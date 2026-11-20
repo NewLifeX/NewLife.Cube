@@ -351,6 +351,9 @@ public class TokenService : ITokenService
                 if (user == null) throw new XException("User [{0}] authentication failed.", username);
             }
 
+            if (user is IUser iu && !iu.Enable)
+                throw new XException(L.T("User [{0}] is disabled.", user));
+
             var token = CreateToken(app, user.Name, null, $"{client_id}#{user.Name}");
 
             log.AccessToken = token.AccessToken;

@@ -1,6 +1,8 @@
 using NewLife.Cube.Entity;
+using NewLife.Cube.Models;
 using NewLife.Log;
 using NewLife.Model;
+using NewLife.Remoting;
 using NewLife.Security;
 using NewLife.Web;
 using XCode;
@@ -203,6 +205,9 @@ public class SsoClientService : ISsoClientService
 
         if (user == null) return null;
 
+        // 禁用账号在写登录统计/成功日志之前拒绝，并以业务码 Failed 返回明确文案，供 WxMiniLogin 等客户端解析提示
+        if (!user.Enable) throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User [{0}] is disabled.", user));
+
         BindingService.Fill(client, user, context);
 
         if (user is User userAv && userAv.Avatar.IsNullOrEmpty())
@@ -229,8 +234,6 @@ public class SsoClientService : ISsoClientService
 
         var log = LogProvider.Provider;
         log?.WriteLog(typeof(User), L.T("SSO sign-in"), true, L.T("[{0}] signed in via [{1}] as [{2}]", user, client.Name, client.UserName ?? client.NickName) + (source.IsNullOrEmpty() ? "" : " " + L.T("Source: {0}", source)), user.Id, user + "");
-
-        if (!user.Enable) throw new InvalidOperationException(L.T("User [{0}] is disabled.", user));
 
         if (prv is ManageProvider2 prv2) user = prv2.CheckAgent(user);
         prv.Current = user;

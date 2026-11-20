@@ -50,5 +50,13 @@ public enum CubeCode
     /// <remarks>data 返回 { mfaToken }，前端指引用户输入 TOTP 后调用 /Mfa/Verify 完成登录。旧版仅用 message="mfa_required:{token}" 传递，保留兼容</remarks>
     [Description("MFA required")]
     MfaRequired = -7,
+
+    /// <summary>账号已禁用：用户存在但 Enable=false（管理员停用或注销），不可登录</summary>
+    /// <remarks>
+    /// 多语言下 message 文案各异（禁用/停用/disabled/…），客户端应优先按本码分支提示，
+    /// 再回退解析 message 关键词以兼容未升级的旧版服务端。
+    /// </remarks>
+    [Description("Account disabled")]
+    AccountDisabled = -8,
 }
 

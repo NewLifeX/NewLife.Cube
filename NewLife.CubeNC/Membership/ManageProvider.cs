@@ -180,6 +180,8 @@ public class ManageProvider2 : ManageProvider
             user.RoleId = Role.GetOrAdd(defRole).Id;
         }
 
+        if (!user.Enable) throw new XException(L.T("User [{0}] is disabled.", user));
+
         user.Logins++;
         user.LastLogin = DateTime.Now;
         user.Save();

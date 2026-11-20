@@ -660,8 +660,8 @@ async function applyLoginResult(
     return;
   }
 
-  // 账号未激活（需邮箱/手机验证）：展示重发激活入口
-  if (res.message?.includes('未激活')) {
+  // 账号未激活（需邮箱/手机验证）：展示重发激活入口；已禁用则只提示，不引导重发
+  if (/未激活|not activated/i.test(res.message || '')) {
     notActivated.value = true;
     notActivatedAccount.value = account;
   }

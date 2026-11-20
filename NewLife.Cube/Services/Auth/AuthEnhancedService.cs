@@ -6,6 +6,7 @@ using NewLife.Cube.Enums;
 using NewLife.Cube.Models;
 using NewLife.Log;
 using NewLife.Model;
+using NewLife.Remoting;
 using NewLife.Security;
 using NewLife.Web;
 using XCode;
@@ -181,7 +182,7 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
                 LogProvider.Provider.WriteLog(typeof(User), L.T("SMS registration"), true, L.T("Mobile: {0}, auto-registered", mobile), user.Id, user + "", ip);
             }
 
-            if (!user.Enable) throw new InvalidOperationException(L.T("User is disabled."));
+            if (!user.Enable) throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
 
             // 验证通过，执行登录
             var provider = ManageProvider.Provider;
@@ -278,7 +279,7 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
                 LogProvider.Provider.WriteLog(typeof(User), L.T("Email registration"), true, L.T("Email: {0}, auto-registered", mail), user.Id, user + "", ip);
             }
 
-            if (!user.Enable) throw new InvalidOperationException(L.T("User is disabled."));
+            if (!user.Enable) throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
 
             // 验证通过，执行登录
             var provider = ManageProvider.Provider;

@@ -16,6 +16,10 @@
     <OutputPath>..\Bin3</OutputPath>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+    <!-- web/wwwroot 文件极多（前端源码与构建产物），须排除出 SDK 默认项，否则 **/*.cs 通配无法展开变成字面量 -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\**;web\**</DefaultItemExcludes>
+    <!-- 本包只嵌入 wwwroot，无 .resx；关闭默认 EmbeddedResource -->
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <SignAssembly>True</SignAssembly>

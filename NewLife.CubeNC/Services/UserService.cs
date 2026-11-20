@@ -171,14 +171,21 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
             {
                 localUser = provider.Login(username, password, remember);
             }
-            catch (EntityException ex) { localFailure = ex; }
+            catch (EntityException ex)
+            {
+                localFailure = ex;
+                if (IsDisabledAccountException(ex))
+                {
+                    return BuildDisabledOrPendingResult(username, set)
+                        ?? new ServiceResult<IToken> { IsSuccess = false, AccountDisabled = true, Message = L.T("User is disabled.") };
+                }
+            }
 
             if (localUser == null)
             {
-                // 未激活账号（需邮箱/手机验证注册）：明确提示而非"密码错误"，前端据此提供重发激活入口
-                var u = User.FindByName(username) ?? User.FindByMail(username) ?? User.FindByMobile(username);
-                if (u != null && !u.Enable)
-                    return new ServiceResult<IToken> { IsSuccess = false, Message = L.T("The account is not activated. Please activate it via email or mobile before signing in.") };
+                // Enable=false 也可能以 null 返回（部分实现）；区分待激活与停用
+                var disabledOrPending = BuildDisabledOrPendingResult(username, set);
+                if (disabledOrPending != null) return disabledOrPending;
 
                 // 本地验证失败，尝试外部验证服务。
                 // 优先 DI 扩展点 IExternalAuthService：有实现且验证成功时短路采用其结果；
@@ -220,6 +227,32 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
             HandleLoginError(ex, "登录", username, ip, key, ipKey, errors, ipErrors, ip24Key, ip24Errors, ip16Key, ip16Errors, set.LoginForbiddenTime);
             throw;
         }
+    }
+
+    /// <summary>判断是否为账号禁用类异常（XCode LoginCore 对 Enable=false 抛 EntityException）</summary>
+    private static Boolean IsDisabledAccountException(Exception ex)
+    {
+        var msg = ex?.GetTrue()?.Message ?? "";
+        return msg.Contains("禁用") || msg.Contains("disabled", StringComparison.OrdinalIgnoreCase)
+            || msg.Contains("停用");
+    }
+
+    /// <summary>
+    /// 将 Enable=false 映射为待激活或已禁用业务结果。
+    /// 待激活：开启邮箱/手机验证且联系方式均未验证；否则视为管理员停用或注销。
+    /// </summary>
+    /// <returns>业务失败结果；用户不存在或仍启用时返回 null</returns>
+    private static ServiceResult<IToken> BuildDisabledOrPendingResult(String username, CubeSetting set)
+    {
+        var u = User.FindByName(username) ?? User.FindByMail(username) ?? User.FindByMobile(username);
+        if (u == null || u.Enable) return null;
+
+        var pendingActivation = !u.MailVerified && !u.MobileVerified
+            && (set.RequireMailVerify || set.RequireMobileVerify);
+        if (pendingActivation)
+            return new ServiceResult<IToken> { IsSuccess = false, Message = L.T("The account is not activated. Please activate it via email or mobile before signing in.") };
+
+        return new ServiceResult<IToken> { IsSuccess = false, AccountDisabled = true, Message = L.T("User is disabled.") };
     }
 
     /// <summary>完成登录，记录统计并生成Token。若用户已开启 MFA 则中断，返回挂起令牌要求二步验证</summary>

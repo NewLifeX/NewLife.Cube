@@ -13,6 +13,7 @@ using NewLife.Cube.Models;
 using NewLife.Cube.Services;
 using NewLife.Cube.ViewModels;
 using NewLife.Reflection;
+using NewLife.Remoting;
 using NewLife.Security;
 using NewLife.Web;
 using XCode;
@@ -76,6 +77,9 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
                 res.MfaToken = loginResult.MfaToken;
                 return res.ToFailApiResponse(CubeCode.MfaRequired, $"mfa_required:{loginResult.MfaToken}");
             }
+            // 账号已禁用：专用业务码，避免多语言下仅靠 message 关键词识别
+            if (loginResult != null && loginResult.AccountDisabled)
+                return res.ToFailApiResponse(CubeCode.AccountDisabled, loginResult.Message);
             if (loginResult?.Data == null || loginResult.Data.AccessToken.IsNullOrEmpty())
                 return res.ToFailApiResponse(loginResult?.Message);
 
@@ -86,6 +90,9 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         }
         catch (Exception ex)
         {
+            // 透传 ApiException 业务码（如短信/邮箱登录抛出的 AccountDisabled）
+            if (ex is ApiException aex)
+                return res.ToFailApiResponse(aex.Code, aex.Message);
             return res.ToFailApiResponse(ex.Message);
         }
     }
