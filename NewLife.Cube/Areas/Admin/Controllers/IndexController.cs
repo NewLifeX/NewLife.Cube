@@ -464,10 +464,13 @@ public class IndexController : ControllerBaseX, IPageDataContext
             asms = AssemblyX.GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
         foreach (var assembly in asms)
         {
+            // 词表在模块初始化时注册；接口只反射元数据，需先触发一次，标题才能按当前语言翻译
+            AssemblyLocalizationHelper.EnsureLocalization(assembly.Asm);
+
             result.Add(new
             {
                 name = assembly.Name,
-                title = assembly.Title,
+                title = L.T(assembly.Title),
                 fileVersion = assembly.FileVersion,
                 version = assembly.Version,
                 compileTime = assembly.Compile.ToFullString(),

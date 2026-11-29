@@ -245,11 +245,16 @@ public class IndexController : ControllerBaseX, IPageDataContext
     {
         ViewBag.Act = id;
         ViewBag.Config = SysConfig.Current;
-        ViewBag.MyAsms = GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
 
-        var Asms = AssemblyX.GetAssemblies(null).ToArray();
-        Asms = Asms.OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
-        ViewBag.Asms = Asms;
+        var myAsms = GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
+        var asms = AssemblyX.GetAssemblies(null).OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
+
+        // 组件词表在模块初始化时注册；本页只反射元数据，需先触发一次，L.T 才能取到标题与描述的译文
+        AssemblyLocalizationHelper.EnsureLocalization(myAsms);
+        AssemblyLocalizationHelper.EnsureLocalization(asms);
+
+        ViewBag.MyAsms = myAsms;
+        ViewBag.Asms = asms;
 
         return ((id + "").ToLower()) switch
         {
