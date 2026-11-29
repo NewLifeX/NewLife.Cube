@@ -65,7 +65,7 @@ public class DbXmlRepositoryTests
         repo.StoreElement(XElement.Parse("<key id=\"a\" />"), "a");
         repo.StoreElement(XElement.Parse("<key id=\"b\" />"), "b");
 
-        var ids = repo.GetAllElements().Select(e => e.Attribute("id")?.Value).OrderBy(e => e).ToArray();
+        var ids = repo.GetAllElements().Select(e => e.Attribute("id")!.Value).OrderBy(e => e).ToArray();
 
         Assert.Equal(["a", "b"], ids);
     }
@@ -91,7 +91,7 @@ public class DbXmlRepositoryTests
         var end = Environment.TickCount64 + 6000;
         while (Environment.TickCount64 < end)
         {
-            ids = repo.GetAllElements().Select(e => e.Attribute("id")?.Value).ToArray();
+            ids = repo.GetAllElements().Select(e => e.Attribute("id")!.Value).ToArray();
             if (!ids.Contains("old")) break;
             Thread.Sleep(200);
         }
@@ -103,7 +103,7 @@ public class DbXmlRepositoryTests
     [Fact(DisplayName = "数据保护密钥_键名为空被拒绝")]
     public void Ctor_EmptyKey_Throws()
     {
-        Assert.Throws<ArgumentNullException>(() => new DbXmlRepository(null));
+        Assert.Throws<ArgumentNullException>(() => new DbXmlRepository(null!));
         Assert.Throws<ArgumentNullException>(() => new DbXmlRepository(""));
     }
 }

@@ -30,7 +30,7 @@ public class WidgetManagerTests
         var info = new WidgetAttribute("Test", "测试") { Permission = "" };
 
         Assert.True(_manager.IsVisible(info, new List<String>()));
-        Assert.True(_manager.IsVisible(info, null));
+        Assert.True(_manager.IsVisible(info, null!));
         Assert.True(_manager.IsVisible(info, new List<String> { "普通用户" }));
     }
 
@@ -50,7 +50,7 @@ public class WidgetManagerTests
 
         Assert.False(_manager.IsVisible(info, new List<String> { "普通用户" }));
         Assert.False(_manager.IsVisible(info, new List<String>()));
-        Assert.False(_manager.IsVisible(info, null));
+        Assert.False(_manager.IsVisible(info, null!));
     }
 
     [Fact(DisplayName = "普通用户看不到AdminOnly系统组件")]

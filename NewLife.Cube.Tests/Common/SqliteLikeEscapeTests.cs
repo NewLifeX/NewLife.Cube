@@ -53,10 +53,10 @@ public class SqliteLikeEscapeTests
         try
         {
             // 下划线必须按字面量匹配，不能当作“任意单字符”通配符
-            Assert.Equal(1, Parameter.FindAllByCategory(category).Count(e => e.Value.Contains("sess_xxxx")));
+            Assert.Equal(1, Parameter.FindAllByCategory(category).Count(e => e.Value?.Contains("sess_xxxx") == true));
 
             // 百分号同理
-            Assert.Equal(1, Parameter.FindAllByCategory(category).Count(e => e.Value.Contains("rate%5")));
+            Assert.Equal(1, Parameter.FindAllByCategory(category).Count(e => e.Value?.Contains("rate%5") == true));
         }
         finally
         {

@@ -211,7 +211,7 @@ public class CubeSkinTests
             Assert.Equal("singleSelect", df!.ItemType);
             Assert.NotNull(df.DataSource);
 
-            var dataSource = (IDictionary)df.DataSource(null)!;
+            var dataSource = (IDictionary)df.DataSource(null!)!;
             Assert.Contains("FakeA", dataSource.Keys.Cast<String>());
             Assert.Contains("Vue", dataSource.Keys.Cast<String>());
         }

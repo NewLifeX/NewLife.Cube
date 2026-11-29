@@ -50,7 +50,7 @@ public class MultiDeviceLoginTests
         return ctx;
     }
 
-    private static String RefreshToken(HttpContext ctx) => ctx.Items["refreshToken"] as String;
+    private static String RefreshToken(HttpContext ctx) => (ctx.Items["refreshToken"] as String)!;
 
     private static Int32 EnabledCount(Int32 userId) => UserToken.FindAllByUserId(userId).Count(e => e.Enable);
 

@@ -30,12 +30,12 @@ public class SsoServerServiceTests
     {
         public App Auth(String client_id, String client_secret, String ip) => app;
 
-        public TokenProvider GetProvider() => null;
+        public TokenProvider GetProvider() => null!;
     }
 
     private sealed class FakeTokenService : ITokenService
     {
-        public NewLife.Log.ILog Log { get; set; }
+        public NewLife.Log.ILog Log { get; set; } = null!;
 
         public void WriteLog(String format, params Object[] args) { }
 
@@ -113,7 +113,7 @@ public class SsoServerServiceTests
         var app = CreateApp("app.example.com/sso");
         var svc = new SsoServerService { AppService = new FakeAppService(app), TokenService = new FakeTokenService() };
 
-        var ex = Assert.ThrowsAny<Exception>(() => svc.Authorize(app.Name, "https://evil.example.net/callback", "code", null, null, "127.0.0.1"));
+        var ex = Assert.ThrowsAny<Exception>(() => svc.Authorize(app.Name, "https://evil.example.net/callback", "code", null!, null!, "127.0.0.1"));
         Assert.False(ex.Message.IsNullOrEmpty());
 
         var logs = AppLog.FindAllByAppId(app.Id);
@@ -127,7 +127,7 @@ public class SsoServerServiceTests
         var app = CreateApp("app.example.com/sso");
         var svc = new SsoServerService { AppService = new FakeAppService(app), TokenService = new FakeTokenService() };
 
-        var key = svc.Authorize(app.Name, "https://app.example.com/sso/callback", "code", null, "st-2", "127.0.0.1");
+        var key = svc.Authorize(app.Name, "https://app.example.com/sso/callback", "code", null!, "st-2", "127.0.0.1");
 
         var url = svc.GetResult(key, _fx.LegacyUser);
 
@@ -146,7 +146,7 @@ public class SsoServerServiceTests
         var app = CreateApp("app.example.com/sso");
         var svc = new SsoServerService { AppService = new FakeAppService(app), TokenService = new FakeTokenService() };
 
-        var key = svc.Authorize(app.Name, "https://app.example.com/sso/callback", "token", null, "st-3", "127.0.0.1");
+        var key = svc.Authorize(app.Name, "https://app.example.com/sso/callback", "token", null!, "st-3", "127.0.0.1");
 
         var url = svc.GetResult(key, _fx.LegacyUser);
 
@@ -158,7 +158,7 @@ public class SsoServerServiceTests
     public void GetResult_UnknownKey_Throws()
     {
         using var _ = TestConnections.Use("Cube", "MapTo=Membership");
-        var svc = new SsoServerService { AppService = new FakeAppService(null), TokenService = new FakeTokenService() };
+        var svc = new SsoServerService { AppService = new FakeAppService(null!), TokenService = new FakeTokenService() };
 
         Assert.Throws<ArgumentOutOfRangeException>(() => svc.GetResult("999999999", _fx.LegacyUser));
     }

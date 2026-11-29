@@ -126,7 +126,7 @@ public class ApiContractTests
         var oldLanguage = cfg.Language;
         try
         {
-            cfg.Language = null;
+            cfg.Language = null!;
             Assert.Null(CubeLocalization.GetForcedLanguage());
 
             cfg.Language = "zh-Hans";

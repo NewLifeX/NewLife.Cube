@@ -61,7 +61,9 @@ public class CronJobExecuteTests
     }
 
     /// <summary>作业方法占位，供作业登记校验（不被调度执行）</summary>
+#pragma warning disable xUnit1013 // 供 CronJob 反射调用的作业入口，必须保持 public static
     public static void Noop(String argument) { }
+#pragma warning restore xUnit1013
 
     private static Dictionary<String, Object> ReadJson(ActionResult rs)
     {

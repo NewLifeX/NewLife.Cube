@@ -86,11 +86,11 @@ public class MenuScanFilterTests : IDisposable
         Assert.True(db.Permissions.ContainsKey((Int32)PermissionFlags.Detail));
 
         // 创建后必须能按类型全名立即查到，供 EntityAuthorizeAttribute 解析菜单
-        Assert.NotNull(Menu.FindByFullName(type.FullName));
+        Assert.NotNull(Menu.FindByFullName(type.FullName!));
 
         // 同命名空间的其它控制器不应被扫描成菜单
-        Assert.Null(Menu.FindByFullName(typeof(PlainScanController).FullName));
-        Assert.Null(Menu.FindByFullName(typeof(LoginOnlyScanController).FullName));
+        Assert.Null(Menu.FindByFullName(typeof(PlainScanController).FullName!));
+        Assert.Null(Menu.FindByFullName(typeof(LoginOnlyScanController).FullName!));
     }
 
     [Fact(DisplayName = "区域外控制器历史菜单清理 - 保留有权限项并隐藏")]
@@ -99,13 +99,13 @@ public class MenuScanFilterTests : IDisposable
         MenuHelper.CleanupNonAreaMenus(TestNamespace);
 
         var root = AddMenu("LegacyScanRoot", TestNamespace, 0);
-        var permission = AddMenu("PermissionScan", typeof(PermissionScanController).FullName, root.Id);
-        var plain = AddMenu("PlainScan", typeof(PlainScanController).FullName, root.Id);
-        var action = AddMenu("Index", typeof(PermissionScanController).FullName + ".Index", root.Id);
+        var permission = AddMenu("PermissionScan", typeof(PermissionScanController).FullName!, root.Id);
+        var plain = AddMenu("PlainScan", typeof(PlainScanController).FullName!, root.Id);
+        var action = AddMenu("Index", typeof(PermissionScanController).FullName! + ".Index", root.Id);
 
         const String areaNamespace = "NewLife.Cube.Tests.LegacyMenuScan.Areas.Legit.Controllers";
         var areaRoot = AddMenu("LegitArea", areaNamespace, 0);
-        var areaChild = AddMenu("User", typeof(User).FullName, areaRoot.Id);
+        var areaChild = AddMenu("User", typeof(User).FullName!, areaRoot.Id);
 
         var count = MenuHelper.CleanupNonAreaMenus(TestNamespace);
         Assert.True(count > 0);

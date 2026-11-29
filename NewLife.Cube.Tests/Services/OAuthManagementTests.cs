@@ -44,7 +44,7 @@ public class OAuthManagementTests
         return config;
     }
 
-    private UserConnect CreateConnect(String provider, Int32 userId, String openId, String unionId = null, String deviceId = null)
+    private UserConnect CreateConnect(String provider, Int32 userId, String openId, String? unionId = null, String? deviceId = null)
     {
         var connect = new UserConnect
         {
@@ -130,10 +130,10 @@ public class OAuthManagementTests
         var config = CreateConfig(0, name, 0);
 
         var page = new PageParameter { PageIndex = 1, PageSize = 10 };
-        var list = OAuthConfig.Search(name, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null, page);
+        var list = OAuthConfig.Search(name, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null!, page);
         Assert.Contains(list, e => e.Id == config.Id);
 
-        var miss = OAuthConfig.Search(Unique("missing"), DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var miss = OAuthConfig.Search(Unique("missing"), DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(miss, e => e.Id == config.Id);
     }
     #endregion
@@ -169,13 +169,13 @@ public class OAuthManagementTests
 
         var start = DateTime.Now.AddHours(-1);
         var end = DateTime.Now.AddHours(1);
-        var hit = UserConnect.Search(provider, userId, start, end, null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var hit = UserConnect.Search(provider, userId, start, end, null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.Contains(hit, e => e.Id == connect.Id);
 
-        var otherProvider = UserConnect.Search(Unique("missing"), userId, start, end, null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var otherProvider = UserConnect.Search(Unique("missing"), userId, start, end, null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(otherProvider, e => e.Id == connect.Id);
 
-        var outside = UserConnect.Search(provider, userId, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var outside = UserConnect.Search(provider, userId, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(outside, e => e.Id == connect.Id);
     }
     #endregion

@@ -127,7 +127,7 @@ public class WxMiniLoginTenantReproTests
     {
         var uc = UserConnect.FindByProviderAndOpenId("WxOpen", WxOpenId);
         Assert.NotNull(uc);
-        return User.FindById(uc.UserId);
+        return User.FindById(uc.UserId)!;
     }
 
     /// <summary>只替换微信网关响应，配置解析与 SetTenant 仍走生产代码</summary>

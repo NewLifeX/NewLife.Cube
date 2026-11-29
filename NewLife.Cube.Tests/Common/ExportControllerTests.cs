@@ -126,7 +126,7 @@ public class ExportControllerTests
             => GetExportFields(fs, list);
 
         /// <summary>测试环境无 HttpContext，重写分页获取避免 WebHelper.Params 空引用</summary>
-        protected override Pager GetCachePager() => null;
+        protected override Pager GetCachePager() => null!;
 
         /// <summary>测试环境无日志上下文，重写日志为空实现</summary>
         protected override void WriteLog(String action, Boolean success, String remark) { }

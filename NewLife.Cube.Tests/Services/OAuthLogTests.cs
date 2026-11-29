@@ -16,7 +16,7 @@ public class OAuthLogTests
 {
     private static String Unique(String prefix) => prefix + Guid.NewGuid().ToString("N")[..8];
 
-    private static OAuthLog Create(String provider, Int32 userId, Boolean success, Int32 connectId = 0, String remark = null)
+    private static OAuthLog Create(String provider, Int32 userId, Boolean success, Int32 connectId = 0, String? remark = null)
     {
         var log = new OAuthLog
         {
@@ -60,13 +60,13 @@ public class OAuthLogTests
 
         var start = DateTime.Now.AddHours(-1);
         var end = DateTime.Now.AddHours(1);
-        var list = OAuthLog.Search(provider, -1, userId, start, end, null, new PageParameter { PageIndex = 1, PageSize = 20 });
+        var list = OAuthLog.Search(provider, -1, userId, start, end, null!, new PageParameter { PageIndex = 1, PageSize = 20 });
 
         Assert.Contains(list, e => e.Id == hit.Id);
         Assert.All(list, e => Assert.Equal(provider, e.Provider));
         Assert.All(list, e => Assert.Equal(userId, e.UserId));
 
-        var outside = OAuthLog.Search(provider, -1, userId, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), null, new PageParameter { PageIndex = 1, PageSize = 20 });
+        var outside = OAuthLog.Search(provider, -1, userId, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), null!, new PageParameter { PageIndex = 1, PageSize = 20 });
         Assert.DoesNotContain(outside, e => e.Id == hit.Id);
     }
 

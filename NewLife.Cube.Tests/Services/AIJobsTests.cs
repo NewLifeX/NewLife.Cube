@@ -30,12 +30,12 @@ public class AIJobsTests
     #region 假 AI 服务
     private sealed class FakeAI : IAIService
     {
-        public String Prompt;
-        public String Data;
+        public String Prompt = null!;
+        public String Data = null!;
         public Int32 Calls;
         public String Result = "AI-REPORT";
 
-        public IChatClient Client => null;
+        public IChatClient Client => null!;
 
         public Task<String> ChatAsync(String prompt, String data, CancellationToken cancellationToken = default)
         {
@@ -76,8 +76,8 @@ public class AIJobsTests
         var before = NotificationRecord.FindAll(NotificationRecord._.Action == "AI_LogSummary").Count;
 
         var ai = new FakeAI();
-        var job = new AILogSummaryJob(ai, null);
-        var rs = await WithSwitch(false, () => job.Execute(null));
+        var job = new AILogSummaryJob(ai, null!);
+        var rs = await WithSwitch(false, () => job.Execute(null!));
 
         Assert.False(rs.IsNullOrEmpty());
         Assert.Equal(0, ai.Calls);
@@ -93,8 +93,8 @@ public class AIJobsTests
         new XCode.Membership.Log { Action = "AiJobTest", Success = false, Remark = marker, CreateTime = DateTime.Now }.Insert();
 
         var ai = new FakeAI();
-        var job = new AILogSummaryJob(ai, null);
-        var rs = await WithSwitch(true, () => job.Execute(null));
+        var job = new AILogSummaryJob(ai, null!);
+        var rs = await WithSwitch(true, () => job.Execute(null!));
 
         Assert.Equal(1, ai.Calls);
         Assert.Contains(marker, ai.Data);
@@ -117,8 +117,8 @@ public class AIJobsTests
         var before = NotificationRecord.FindAll(NotificationRecord._.Action == "AI_SecurityReport").Count;
 
         var ai = new FakeAI();
-        var job = new AISecurityReportJob(ai, null);
-        var rs = await WithSwitch(false, () => job.Execute(null));
+        var job = new AISecurityReportJob(ai, null!);
+        var rs = await WithSwitch(false, () => job.Execute(null!));
 
         Assert.False(rs.IsNullOrEmpty());
         Assert.Equal(0, ai.Calls);
@@ -133,8 +133,8 @@ public class AIJobsTests
         new OAuthLog { Provider = "AiJobTest", Success = false, CreateTime = DateTime.Now, Remark = "失败样例" }.Insert();
 
         var ai = new FakeAI();
-        var job = new AISecurityReportJob(ai, null);
-        var rs = await WithSwitch(true, () => job.Execute(null));
+        var job = new AISecurityReportJob(ai, null!);
+        var rs = await WithSwitch(true, () => job.Execute(null!));
 
         Assert.Equal(1, ai.Calls);
         Assert.Contains("OAuthTotal", ai.Data);

@@ -30,13 +30,13 @@ public class NotificationMessagingTests
         public List<String> Codes { get; } = [];
         public String Result { get; set; } = "OK";
 
-        public Task<String> SendLogin(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => Record("login", code);
+        public Task<String> SendLogin(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => Record("login", code);
 
-        public Task<String> SendReset(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => Record("reset", code);
+        public Task<String> SendReset(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => Record("reset", code);
 
-        public Task<String> SendBind(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => Record("bind", code);
+        public Task<String> SendBind(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => Record("bind", code);
 
-        public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => Record("activate", code);
+        public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => Record("activate", code);
 
         private Task<String> Record(String action, String code)
         {

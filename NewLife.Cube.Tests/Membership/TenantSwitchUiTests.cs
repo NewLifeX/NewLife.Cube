@@ -67,7 +67,7 @@ public class TenantSwitchUiTests
         Assert.False(NewLife.Cube.Membership.MenuHelper.IsTenantMenu(typeof(MailConfigController).FullName!));
 
         Assert.False(NewLife.Cube.Membership.MenuHelper.IsTenantMenu(""));
-        Assert.False(NewLife.Cube.Membership.MenuHelper.IsTenantMenu((String?)null));
+        Assert.False(NewLife.Cube.Membership.MenuHelper.IsTenantMenu((String)null!));
         Assert.False(NewLife.Cube.Membership.MenuHelper.IsTenantMenu("No.Such.Controller"));
     }
 
@@ -78,7 +78,7 @@ public class TenantSwitchUiTests
     /// <summary>测试控制器子类，暴露受保护的 OnGetFields（基类 GetFields 路由已移除，避免遮蔽警告）</summary>
     private class TestTenantUserController : ReadOnlyEntityController<TenantUser>
     {
-        public FieldCollection GetFieldsForTest(ViewKinds kind) => OnGetFields(kind, null);
+        public FieldCollection GetFieldsForTest(ViewKinds kind) => OnGetFields(kind, null!);
     }
 
     [Fact(DisplayName = "OnGetFields：关闭多租户时列表字段不含 TenantId/TenantName，开启时包含")]
@@ -117,7 +117,7 @@ public class TenantSwitchUiTests
     /// <summary>测试控制器子类，暴露 OnProject</summary>
     private class TestProjectController : ReadOnlyEntityController<TenantUser>
     {
-        public ApiRow ProjectForTest(TenantUser entity, IList<DataField>? fields = null) => OnProject(entity, fields);
+        public ApiRow ProjectForTest(TenantUser entity, IList<DataField>? fields = null) => OnProject(entity, fields!);
     }
 
     [Fact(DisplayName = "OnProject：虚拟字段 GetValue 按行计算值，DataVisible=false 跳过")]

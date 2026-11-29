@@ -67,8 +67,8 @@ public class WidgetLayoutFixture : IDisposable
 /// <summary>纯排序逻辑测试。验证组顺序聚合与用户布局覆盖，不依赖数据库</summary>
 public class WidgetOrderTests
 {
-    private static WidgetAttribute W(String name, String category, Int32 sort, WidgetTypes type = WidgetTypes.Content, Type impl = null) =>
-        new(name, name) { Category = category, Sort = sort, WidgetType = type, Type = impl };
+    private static WidgetAttribute W(String name, String category, Int32 sort, WidgetTypes type = WidgetTypes.Content, Type? impl = null) =>
+        new(name, name) { Category = category, Sort = sort, WidgetType = type, Type = impl! };
 
     private static readonly IList<String> DefaultGroups = new List<String> { "System", "Personal", "General" };
 
@@ -79,7 +79,7 @@ public class WidgetOrderTests
         Assert.Equal("Personal", WidgetManager.NormalizeGroup("个人"));
         Assert.Equal("General", WidgetManager.NormalizeGroup("通用"));
         Assert.Equal("IoT", WidgetManager.NormalizeGroup("IoT"));
-        Assert.Null(WidgetManager.NormalizeGroup(null));
+        Assert.Null(WidgetManager.NormalizeGroup(null!));
     }
 
     [Fact(DisplayName = "OrderWidgets_无布局_按组顺序聚合且组内排序")]
@@ -96,7 +96,7 @@ public class WidgetOrderTests
             W("G", "订单", 3),
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups);
 
         // 已配置组在前（系统 < 个人 < 通用），组内按 Sort；未配置组（IoT/订单）排最后按名称
         Assert.Equal(new[] { "B", "A", "C", "F", "D", "E", "G" }, rs.Select(e => e.Name).ToArray());
@@ -111,7 +111,7 @@ public class WidgetOrderTests
             W("B", "General", 2),
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups);
 
         // 空分类按"General"处理，与通用组聚合
         Assert.Equal(new[] { "A", "B" }, rs.Select(e => e.Name).ToArray());
@@ -183,7 +183,7 @@ public class WidgetOrderTests
             ["System"] = new List<String> { "C", "A" },
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups, groupItems);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups, groupItems);
 
         Assert.Equal(new[] { "C", "A", "B", "D" }, rs.Select(e => e.Name).ToArray());
     }
@@ -205,7 +205,7 @@ public class WidgetOrderTests
             ["System"] = new List<String> { "A", "B" },
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups, groupItems);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups, groupItems);
 
         Assert.Equal(new[] { "A", "B", "D", "C" }, rs.Select(e => e.Name).ToArray());
     }
@@ -220,7 +220,7 @@ public class WidgetOrderTests
             W("Kpi", "General", 0, WidgetTypes.Kpi),
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups);
 
         Assert.Equal(new[] { "Kpi", "Content" }, rs.Select(e => e.Name).ToArray());
     }
@@ -237,7 +237,7 @@ public class WidgetOrderTests
             W("CubeContent", "General", 1, WidgetTypes.Content),
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups);
 
         // KPI 簇：BizKpi（外部）→ CubeKpi（内置）；内容区：BizContent（外部）→ CubeContent（内置）
         Assert.Equal(new[] { "BizKpi", "CubeKpi", "BizContent", "CubeContent" }, rs.Select(e => e.Name).ToArray());
@@ -253,7 +253,7 @@ public class WidgetOrderTests
             W("B", "System", 20, WidgetTypes.Kpi, typeof(WidgetOrderTests)),
         };
 
-        var rs = WidgetManager.OrderWidgets(widgets, null, DefaultGroups);
+        var rs = WidgetManager.OrderWidgets(widgets, null!, DefaultGroups);
 
         Assert.Equal(new[] { "B", "A" }, rs.Select(e => e.Name).ToArray());
     }
@@ -393,7 +393,7 @@ public class WidgetLayoutTests : IDisposable
         const Int32 userId = 103;
 
         // 基线顺序：全部可见组件（isAdmin=true 忽略 AdminOnly 过滤）
-        var names = _manager.GetWidgets(null, true, 0).Select(e => e.Name).ToList();
+        var names = _manager.GetWidgets(null!, true, 0).Select(e => e.Name).ToList();
         Assert.True(names.Count >= 2, "测试环境至少应有 2 个可见组件");
 
         var a = names[0];
@@ -407,13 +407,13 @@ public class WidgetLayoutTests : IDisposable
         };
         _manager.SaveLayout(userId, layout);
 
-        var rs = _manager.GetWidgets(null, true, userId).Select(e => e.Name).ToList();
+        var rs = _manager.GetWidgets(null!, true, userId).Select(e => e.Name).ToList();
         Assert.Equal(b, rs[0]);
         Assert.DoesNotContain(a, rs);
         Assert.Equal(names.Count - 1, rs.Count);
 
         // 已隐藏列表包含 a，不含 b
-        var hidden = _manager.GetHiddenWidgets(userId, null, true).Select(e => e.Name).ToList();
+        var hidden = _manager.GetHiddenWidgets(userId, null!, true).Select(e => e.Name).ToList();
         Assert.Contains(a, hidden);
         Assert.DoesNotContain(b, hidden);
     }
@@ -452,7 +452,7 @@ public class WidgetLayoutTests : IDisposable
         Parameter.FindByUserIdAndCategoryAndName(0, WidgetManager.GroupCategory, "System")?.Delete();
 
         // 系统组默认按 Sort：SysInfo(100) 在 LoginLog(120) 前
-        var def = _manager.GetWidgets(null, true, 0)
+        var def = _manager.GetWidgets(null!, true, 0)
             .Where(e => e.Category == "System")
             .Select(e => e.Name)
             .ToList();
@@ -463,7 +463,7 @@ public class WidgetLayoutTests : IDisposable
         // 配置系统组内顺序：LoginLog 在前
         _manager.SetGroupItemOrder("System", new[] { "LoginLog", "SysInfo" });
 
-        var rs = _manager.GetWidgets(null, true, 0)
+        var rs = _manager.GetWidgets(null!, true, 0)
             .Where(e => e.Category == "System")
             .Select(e => e.Name)
             .ToList();

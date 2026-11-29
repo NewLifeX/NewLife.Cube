@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Globalization;
 using NewLife;
@@ -55,7 +55,7 @@ public class MenuDisplayNameTests
     [Fact(DisplayName = "菜单显示 - menu 词条缺译时回退 entity 词条")]
     public void FallsBackToEntityKey()
     {
-        var menu = CreateMenu("我的用户", typeof(User).FullName);
+        var menu = CreateMenu("我的用户", typeof(User).FullName!);
 
         using var _ = new CultureScope("de");
 
@@ -106,7 +106,7 @@ public class MenuDisplayNameTests
     /// <summary>临时切换全局语言，释放时还原</summary>
     private sealed class CultureScope : IDisposable
     {
-        private readonly CultureInfo _prev;
+        private readonly CultureInfo? _prev;
 
         public CultureScope(String name)
         {

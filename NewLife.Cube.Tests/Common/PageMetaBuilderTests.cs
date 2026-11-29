@@ -96,7 +96,7 @@ public class PageMetaBuilderTests
     [Fact(DisplayName = "不传实体工厂时不生成时间区间 对应 EnableTimeRange=false")]
     public void BuildSearch_DisableTimeRange_OmitsRange()
     {
-        var items = PageMetaBuilder.BuildSearch([Search("UpdateTime", "更新时间")], null);
+        var items = PageMetaBuilder.BuildSearch([Search("UpdateTime", "更新时间")], null!);
 
         Assert.DoesNotContain(items, e => e.TryGetValue("kind", out var kind) && (String)kind == "range");
         Assert.Contains(items, e => e.TryGetValue("name", out var name) && (String)name == "UpdateTime");

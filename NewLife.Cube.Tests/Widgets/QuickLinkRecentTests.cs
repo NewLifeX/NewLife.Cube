@@ -86,7 +86,7 @@ public class QuickLinkRecentTests : IDisposable
     }
 
     /// <summary>构造菜单对象（仅内存，不落库）</summary>
-    private static IMenu M(String name, String url, Boolean visible = true, String icon = null)
+    private static IMenu M(String name, String url, Boolean visible = true, String? icon = null)
         => new Menu { Name = name, Url = url, Visible = visible, Icon = icon };
 
     [Fact(DisplayName = "RecordVisit_首次访问_置顶且落库")]

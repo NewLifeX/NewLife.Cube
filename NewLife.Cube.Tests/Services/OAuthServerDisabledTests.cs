@@ -99,7 +99,7 @@ public class OAuthServerDisabledTests
             // 不注入 Setting（模拟服务被直接调用/未走 SsoController 构造的场景）
             var svc = new OAuthAppService();
 
-            var ex = RecordEnglish(() => svc.Auth("app", null, "127.0.0.1"));
+            var ex = RecordEnglish(() => svc.Auth("app", null!, "127.0.0.1"));
             Assert.NotNull(ex);
             Assert.Contains("OAuth service is not enabled.", ex.Message);
         }

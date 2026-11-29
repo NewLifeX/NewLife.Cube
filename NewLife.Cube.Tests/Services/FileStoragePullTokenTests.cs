@@ -23,6 +23,6 @@ public class FileStoragePullTokenTests
     {
         Assert.True(CubeFileStorage.NeedSyncPullToken(true, "markdown,avatar", "WorkOrder"));
         Assert.True(CubeFileStorage.NeedSyncPullToken(true, "", "WorkOrder"));
-        Assert.True(CubeFileStorage.NeedSyncPullToken(true, "markdown", null));
+        Assert.True(CubeFileStorage.NeedSyncPullToken(true, "markdown", null!));
     }
 }

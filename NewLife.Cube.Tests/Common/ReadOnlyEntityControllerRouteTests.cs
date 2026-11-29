@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +13,7 @@ public class ReadOnlyEntityControllerRouteTests
     public void Detail_HasOnlyRestfulIdRoute()
     {
         var method = typeof(ReadOnlyEntityController<>).GetMethod(nameof(ReadOnlyEntityController<XCode.Membership.User>.Detail));
-        var routes = method!.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template).ToArray();
+        var routes = method!.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template!).ToArray();
 
         // 只保留 /api/[area]/[controller]/{id}；旧 Action 风格 /Detail?id= 已移除
         Assert.Equal(["/api/[area]/[controller]/{id}"], routes);
@@ -26,11 +26,11 @@ public class ReadOnlyEntityControllerRouteTests
             .Where(e => e.Name == "Update")
             .ToArray();
         Assert.Single(update);
-        var putRoutes = update[0].GetCustomAttributes<HttpPutAttribute>().Select(e => e.Template).ToArray();
+        var putRoutes = update[0].GetCustomAttributes<HttpPutAttribute>().Select(e => e.Template!).ToArray();
         Assert.Equal(["/api/[area]/[controller]/{id}"], putRoutes);
 
         var delete = typeof(EntityController<,>).GetMethod("Delete");
-        var delRoutes = delete!.GetCustomAttributes<HttpDeleteAttribute>().Select(e => e.Template).ToArray();
+        var delRoutes = delete!.GetCustomAttributes<HttpDeleteAttribute>().Select(e => e.Template!).ToArray();
         Assert.Equal(["/api/[area]/[controller]/{id}"], delRoutes);
 
         // 旧的路径转发动作已并入 Update
@@ -41,13 +41,13 @@ public class ReadOnlyEntityControllerRouteTests
     public void DeleteAll_HasBaseRouteAndIdsParameter()
     {
         var deleteAll = typeof(EntityController<,>).GetMethod("DeleteAll");
-        var routes = deleteAll!.GetCustomAttributes<HttpDeleteAttribute>().Select(e => e.Template).ToArray();
+        var routes = deleteAll!.GetCustomAttributes<HttpDeleteAttribute>().Select(e => e.Template!).ToArray();
 
         // 基路径：DELETE /api/{area}/{controller}?ids= 或 ?<搜索条件>
         Assert.Contains("/api/[area]/[controller]", routes);
 
         // ids 走查询串，需显式 [FromQuery]；有默认值以兼容"纯条件删除"调用
-        var param = deleteAll.GetParameters().Single(e => e.Name == "ids");
+        var param = deleteAll!.GetParameters().Single(e => e.Name == "ids");
         Assert.NotNull(param.GetCustomAttribute<FromQueryAttribute>());
         Assert.True(param.HasDefaultValue);
         Assert.Null(param.DefaultValue);
@@ -82,14 +82,14 @@ public class ReadOnlyEntityControllerRouteTests
         Assert.Null(typeof(ObjectController<>).GetMethod("GetFields"));
 
         var meta = ctrl.GetMethod("Meta")!;
-        Assert.Equal(["/api/[area]/[controller]/meta"], meta.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/meta"], meta.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template!).ToArray());
 
         // 元数据只要求登录，不绑定具体权限位
         var auth = meta.GetCustomAttribute<EntityAuthorizeAttribute>()!;
         Assert.All(auth.Permissions, e => Assert.Equal(XCode.Membership.PermissionFlags.None, e));
 
         var objectMeta = typeof(ObjectController<>).GetMethod("Meta")!;
-        Assert.Equal(["/api/[area]/[controller]/meta"], objectMeta.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/meta"], objectMeta.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template!).ToArray());
     }
 
     [Fact(DisplayName = "图表与导出端点使用 charts/export 路由")]
@@ -98,10 +98,10 @@ public class ReadOnlyEntityControllerRouteTests
         var ctrl = typeof(ReadOnlyEntityController<>);
 
         var charts = ctrl.GetMethod("Charts")!;
-        Assert.Equal(["/api/[area]/[controller]/charts"], charts.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/charts"], charts.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template!).ToArray());
 
         var export = ctrl.GetMethod("Export")!;
-        Assert.Equal(["/api/[area]/[controller]/export"], export.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/export"], export.GetCustomAttributes<HttpGetAttribute>().Select(e => e.Template!).ToArray());
     }
 
     [Fact(DisplayName = "导入与上传端点使用 import/attachments 路由且上传需写权限")]
@@ -110,10 +110,10 @@ public class ReadOnlyEntityControllerRouteTests
         var ctrl = typeof(EntityController<,>);
 
         var import = ctrl.GetMethods(BindingFlags.Public | BindingFlags.Instance).Single(e => e.Name == "Import");
-        Assert.Equal(["/api/[area]/[controller]/import"], import.GetCustomAttributes<HttpPostAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/import"], import.GetCustomAttributes<HttpPostAttribute>().Select(e => e.Template!).ToArray());
 
         var att = ctrl.GetMethods(BindingFlags.Public | BindingFlags.Instance).Single(e => e.Name == "Attachments");
-        Assert.Equal(["/api/[area]/[controller]/attachments"], att.GetCustomAttributes<HttpPostAttribute>().Select(e => e.Template).ToArray());
+        Assert.Equal(["/api/[area]/[controller]/attachments"], att.GetCustomAttributes<HttpPostAttribute>().Select(e => e.Template!).ToArray());
 
         // 新增或修改任一权限即可上传
         var auth = att.GetCustomAttribute<EntityAuthorizeAttribute>()!;

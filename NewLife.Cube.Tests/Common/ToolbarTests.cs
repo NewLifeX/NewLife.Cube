@@ -34,8 +34,8 @@ public class ToolbarTests
         public void Map() { }
     }
 
-    private static IList<ToolbarItem> BuildToolbar(ToolbarCollection source = null)
-        => ToolbarBuilder.Build(source, typeof(TestActions), t => t.AddLink("区域地图", "/Base/Org/Map", target: "_blank"), null, null);
+    private static IList<ToolbarItem> BuildToolbar(ToolbarCollection? source = null)
+        => ToolbarBuilder.Build(source!, typeof(TestActions), t => t.AddLink("区域地图", "/Base/Org/Map", target: "_blank"), null!, null!);
     #endregion
 
     [Fact(DisplayName = "工具栏 - 菜单控制器声明批量刷新按钮")]

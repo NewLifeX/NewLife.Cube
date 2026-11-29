@@ -88,7 +88,7 @@ public class DepartmentTests
     [Fact(DisplayName = "部门_名称必填")]
     public void Department_NameRequired()
     {
-        var dept = new Department { Name = null, TenantId = 0, Enable = true, Visible = true };
+        var dept = new Department { Name = null!, TenantId = 0, Enable = true, Visible = true };
 
         Assert.Throws<ArgumentNullException>(() => dept.Insert());
     }

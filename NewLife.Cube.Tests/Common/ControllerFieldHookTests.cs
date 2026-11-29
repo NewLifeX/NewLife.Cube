@@ -10,7 +10,7 @@ public class ControllerFieldHookTests
 {
     private sealed class HookedUserController : ReadOnlyEntityController<User>
     {
-        public FieldCollection Fields(ViewKinds kind) => OnGetFields(kind, null);
+        public FieldCollection Fields(ViewKinds kind) => OnGetFields(kind, null!);
 
         protected override void OnConfigureFields(ViewKinds kind, FieldCollection fields)
         {
@@ -20,7 +20,7 @@ public class ControllerFieldHookTests
 
     private sealed class AuditController : ReadOnlyEntityController<NewLife.Cube.Entity.AppLog>
     {
-        public FieldCollection Fields(ViewKinds kind) => OnGetFields(kind, null);
+        public FieldCollection Fields(ViewKinds kind) => OnGetFields(kind, null!);
     }
 
     [Fact(DisplayName = "列表默认隐藏审计定位字段，表单与详情不受影响")]

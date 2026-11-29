@@ -34,7 +34,7 @@ public class AccountActivateTests
     [Fact(DisplayName = "联系方式脱敏_空与短值不报错")]
     public void MaskTarget_EmptyAndShort()
     {
-        Assert.Null(AccountActivateService.MaskTarget(null));
+        Assert.Null(AccountActivateService.MaskTarget(null!));
         Assert.Equal("", AccountActivateService.MaskTarget(""));
         Assert.Equal("a****", AccountActivateService.MaskTarget("ab")); // 超短值统一脱敏
     }

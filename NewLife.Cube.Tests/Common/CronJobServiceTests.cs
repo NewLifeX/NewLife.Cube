@@ -26,11 +26,13 @@ public class CronJobServiceTests
 
     /// <summary>被调度的测试方法，累加执行次数</summary>
     /// <param name="argument">作业参数</param>
+#pragma warning disable xUnit1013 // 供 CronJob 反射调用的作业入口，必须保持 public static
     public static void Tick(String argument) => Interlocked.Increment(ref _ticks);
 
     /// <summary>被调度的第二个测试方法，用于验证错误作业不影响其它作业</summary>
     /// <param name="argument">作业参数</param>
     public static void TickOther(String argument) => Interlocked.Increment(ref _otherTicks);
+#pragma warning restore xUnit1013
 
     private static CronJob AddJob(String name, String method, Boolean enable = true)
     {
@@ -52,7 +54,7 @@ public class CronJobServiceTests
     {
         var provider = new ServiceCollection().BuildServiceProvider();
 
-        return new JobService(provider, null);
+        return new JobService(provider, null!);
     }
 
     /// <summary>轮询等待条件成立</summary>

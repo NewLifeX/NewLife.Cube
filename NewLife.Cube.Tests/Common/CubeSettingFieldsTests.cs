@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NewLife.Cube;
@@ -25,7 +25,7 @@ public class CubeSettingFieldsTests
             Assert.NotNull(field.DataSource);
             Assert.Equal("singleSelect", field.ItemType);
 
-            var ds = field.DataSource(null);
+            var ds = field.DataSource(null!);
             Assert.NotNull(ds);
             Assert.True(ds.Count > 0);
         }
@@ -38,7 +38,7 @@ public class CubeSettingFieldsTests
 
         CubeSettingFields.Apply(fields);
 
-        var ds = fields[0].DataSource(null);
+        var ds = fields[0].DataSource(null!);
         Assert.Equal(["0", "1", "2", "3"], ds.Keys.Cast<Object>().Select(e => e + "").ToArray());
     }
 }

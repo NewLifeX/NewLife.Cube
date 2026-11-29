@@ -29,7 +29,7 @@ public class AttachmentSaveFileTests : IDisposable
         var att = new Attachment { Category = "WorkOrder", Title = "peer", UploadTime = DateTime.Now };
         var data = Encoding.UTF8.GetBytes("peer file content");
         using var stream = new MemoryStream(data);
-        Assert.True(await att.SaveFile(stream, null, "peer.png"));
+        Assert.True(await att.SaveFile(stream, null!, "peer.png"));
         var path = att.GetFilePath();
         File.Delete(path);
         var storage = System.Reflection.DispatchProxy.Create<Stardust.Storages.IFileStorage, PeerStorageProxy>();
@@ -95,7 +95,7 @@ public class AttachmentSaveFileTests : IDisposable
         AttachmentProvider.Provider = new AttachmentProvider();
         var att = new Attachment { Category = "WorkOrder", Title = "hash", UploadTime = DateTime.Now };
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes("file race hash regression"));
-        Assert.True(await att.SaveFile(stream, null, "race.png"));
+        Assert.True(await att.SaveFile(stream, null!, "race.png"));
         var oldValidate = CubeSetting.Current.ValidateAttachment;
         CubeSetting.Current.ValidateAttachment = false;
         try
@@ -162,7 +162,7 @@ public class AttachmentSaveFileTests : IDisposable
         var data = Encoding.UTF8.GetBytes("cube local file");
         using (var stream = new MemoryStream(data))
         {
-            Assert.True(await att.SaveFile(stream, null, "order.txt"));
+            Assert.True(await att.SaveFile(stream, null!, "order.txt"));
         }
 
         Assert.Equal("Local", att.Storage);
@@ -196,7 +196,7 @@ public class AttachmentSaveFileTests : IDisposable
         var data2 = Encoding.UTF8.GetBytes("cube cloud file");
         using (var stream = new MemoryStream(data2))
         {
-            Assert.True(await att2.SaveFile(stream, null, "order.txt"));
+            Assert.True(await att2.SaveFile(stream, null!, "order.txt"));
         }
 
         Assert.Equal("Oss", att2.Storage);

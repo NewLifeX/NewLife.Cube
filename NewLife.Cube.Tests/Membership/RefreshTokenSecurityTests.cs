@@ -48,7 +48,7 @@ public class RefreshTokenSecurityTests
         var rs = _fx.UserService.Login(new LoginModel { Username = user.Name, Password = Password }, ctx);
         Assert.True(rs.IsSuccess, rs.Message);
 
-        return ctx.Items["refreshToken"] as String;
+        return (ctx.Items["refreshToken"] as String)!;
     }
     #endregion
 

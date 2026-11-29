@@ -94,7 +94,7 @@ public class SystemManagementTests
         Assert.Equal(3, list.Count());
         Assert.Equal(["a", "b", "c"], list);
 
-        param.SetValue(null);
+        param.SetValue(null!);
         Assert.Null(param.GetValue());
     }
     #endregion
@@ -114,8 +114,8 @@ public class SystemManagementTests
             e => e.Count >= 2);
 
         Assert.Equal(2, list.Count);
-        Assert.Contains(list, e => e.Success && e.Remark.Contains("成功"));
-        Assert.Contains(list, e => !e.Success && e.Remark.Contains("失败"));
+        Assert.Contains(list, e => e.Success && e.Remark?.Contains("成功") == true);
+        Assert.Contains(list, e => !e.Success && e.Remark?.Contains("失败") == true);
         Assert.All(list, e =>
         {
             Assert.Equal(_fx.LegacyUser.Id, e.CreateUserId);
@@ -138,17 +138,17 @@ public class SystemManagementTests
         Assert.NotNull(first);
         Assert.Equal(first.Id, second.Id);
         Assert.Equal(date.Date, first.Date.Date);
-        Assert.Equal(1, UserStat.FindAll(UserStat._.Date == date).Count);
+        Assert.Single(UserStat.FindAll(UserStat._.Date == date));
 
         var found = UserStat.FindByDate(date);
         Assert.NotNull(found);
         Assert.Equal(first.Id, found.Id);
 
         var page = new NewLife.Data.PageParameter { PageIndex = 1, PageSize = 10 };
-        var list = UserStat.SearchByDate(date.AddDays(-1), date.AddDays(1), null, page);
+        var list = UserStat.SearchByDate(date.AddDays(-1), date.AddDays(1), null!, page);
         Assert.Contains(list, e => e.Id == first.Id);
 
-        var outside = UserStat.SearchByDate(date.AddDays(5), date.AddDays(6), null, page);
+        var outside = UserStat.SearchByDate(date.AddDays(5), date.AddDays(6), null!, page);
         Assert.DoesNotContain(outside, e => e.Id == first.Id);
 
         first.Delete();
@@ -163,11 +163,11 @@ public class SystemManagementTests
 
         // 空关键字按区间返回
         var page = new NewLife.Data.PageParameter { PageIndex = 1, PageSize = 5 };
-        var list = UserStat.SearchByDate(start, start.AddDays(7), null, page);
+        var list = UserStat.SearchByDate(start, start.AddDays(7), null!, page);
         Assert.Contains(list, e => e.Id == stat.Id);
 
         // 区间之外不返回
-        var outside = UserStat.SearchByDate(start.AddDays(30), start.AddDays(31), null, new NewLife.Data.PageParameter { PageIndex = 1, PageSize = 5 });
+        var outside = UserStat.SearchByDate(start.AddDays(30), start.AddDays(31), null!, new NewLife.Data.PageParameter { PageIndex = 1, PageSize = 5 });
         Assert.DoesNotContain(outside, e => e.Id == stat.Id);
 
         stat.Delete();

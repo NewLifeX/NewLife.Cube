@@ -65,7 +65,7 @@ public class DataRetentionTests
             var recentLog = new XCode.Membership.Log { Action = "RetentionTest", Success = true, CreateTime = now };
             recentLog.Insert();
 
-            TrimData(new DataRetentionService(set, null));
+            TrimData(new DataRetentionService(set, null!));
 
             Assert.Null(AppLog.FindById(oldAppLog.Id));
             Assert.NotNull(AppLog.FindById(recentAppLog.Id));
@@ -92,7 +92,7 @@ public class DataRetentionTests
             var log = new OAuthLog { Id = OAuthLog.Meta.Factory.Snow.GetId(DateTime.Now.AddDays(-90)), Provider = "RetentionOff", Success = true, CreateTime = DateTime.Now.AddDays(-90) };
             log.Insert();
 
-            TrimData(new DataRetentionService(set, null));
+            TrimData(new DataRetentionService(set, null!));
 
             Assert.NotNull(OAuthLog.FindById(log.Id));
         }

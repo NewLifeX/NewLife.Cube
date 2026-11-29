@@ -44,17 +44,17 @@ public class IdempotencyTests
         var attr = new IdempotentAttribute();
         var key = Guid.NewGuid().ToString("N");
 
-        var first = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object>(), null);
+        var first = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object?>(), null!);
         attr.OnActionExecuting(first);
         Assert.Null(first.Result);
 
-        var executed = new ActionExecutedContext(CreateActionContext(key, 0), [], null)
+        var executed = new ActionExecutedContext(CreateActionContext(key, 0), [], null!)
         {
             Result = new ContentResult { Content = "{\"code\":0,\"data\":1}", StatusCode = 200 },
         };
         attr.OnActionExecuted(executed);
 
-        var second = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object>(), null);
+        var second = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object?>(), null!);
         attr.OnActionExecuting(second);
 
         var replay = Assert.IsType<ContentResult>(second.Result);
@@ -68,13 +68,13 @@ public class IdempotencyTests
         var attr = new IdempotentAttribute();
         var key = Guid.NewGuid().ToString("N");
 
-        var executed = new ActionExecutedContext(CreateActionContext(key, 500), [], null)
+        var executed = new ActionExecutedContext(CreateActionContext(key, 500), [], null!)
         {
             Result = new ContentResult { Content = "{\"code\":500}", StatusCode = 200 },
         };
         attr.OnActionExecuted(executed);
 
-        var next = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object>(), null);
+        var next = new ActionExecutingContext(CreateActionContext(key), [], new Dictionary<String, Object?>(), null!);
         attr.OnActionExecuting(next);
         Assert.Null(next.Result);
     }
@@ -84,14 +84,14 @@ public class IdempotencyTests
     {
         var attr = new IdempotentAttribute();
 
-        var first = new ActionExecutingContext(CreateActionContext(null), [], new Dictionary<String, Object>(), null);
+        var first = new ActionExecutingContext(CreateActionContext(null), [], new Dictionary<String, Object?>(), null!);
         attr.OnActionExecuting(first);
-        attr.OnActionExecuted(new ActionExecutedContext(CreateActionContext(null), [], null)
+        attr.OnActionExecuted(new ActionExecutedContext(CreateActionContext(null), [], null!)
         {
             Result = new ContentResult { Content = "{\"code\":0}", StatusCode = 200 },
         });
 
-        var second = new ActionExecutingContext(CreateActionContext(null), [], new Dictionary<String, Object>(), null);
+        var second = new ActionExecutingContext(CreateActionContext(null), [], new Dictionary<String, Object?>(), null!);
         attr.OnActionExecuting(second);
         Assert.Null(second.Result);
     }

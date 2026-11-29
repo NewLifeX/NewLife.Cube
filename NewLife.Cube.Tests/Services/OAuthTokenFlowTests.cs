@@ -23,7 +23,7 @@ public class OAuthTokenFlowTests
         {
             Calls.Add(action + " " + url);
 
-            return Responses.TryGetValue(action, out var html) ? html : null;
+            return Responses.TryGetValue(action, out var html) ? html : null!;
         }
     }
 

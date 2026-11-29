@@ -94,7 +94,7 @@ public class RememberLoginTests
 
         var token = ctx.Items["jwtToken"] as String;
         var jwt = new JwtBuilder { Algorithm = "HS256", Secret = "CubeTenantReproTestSecret" };
-        Assert.True(jwt.TryDecode(token, out _));
+        Assert.True(jwt.TryDecode(token!, out _));
         var utId = jwt.Id.ToInt();
         Assert.True(utId > 0, "JWT 应携带 jti（UserToken.Id）");
 

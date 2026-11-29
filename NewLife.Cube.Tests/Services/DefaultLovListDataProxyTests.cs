@@ -104,8 +104,8 @@ public class DefaultLovListDataProxyTests
             RequestUrl = "http://external/api/roles",
             Method = "POST",
             Pageable = false,
-            DataPath = null,
-            TotalPath = null,
+            DataPath = null!,
+            TotalPath = null!,
         };
         var request = new LovListDataRequest
         {

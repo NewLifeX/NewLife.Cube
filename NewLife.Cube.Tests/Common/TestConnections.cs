@@ -23,11 +23,12 @@ internal static class TestConnections
     /// <returns>用于还原的作用域</returns>
     public static IDisposable Use(String name, String connStr)
     {
-        DAL.ConnStrs.TryGetValue(name, out var old);
+        String? old = null;
+        DAL.ConnStrs?.TryGetValue(name, out old);
 
         // MapTo 映射按 XCode 约定直接写 ConnStrs；真实连接串走 AddConnStr，让连接信息缓存同步更新
         if (connStr.StartsWith("MapTo=", StringComparison.OrdinalIgnoreCase))
-            DAL.ConnStrs[name] = connStr;
+            DAL.ConnStrs![name] = connStr;
         else
             DAL.AddConnStr(name, connStr, null, null);
 
@@ -52,14 +53,14 @@ internal static class TestConnections
         }
     }
 
-    private sealed class Scope(String name, String old) : IDisposable
+    private sealed class Scope(String name, String? old) : IDisposable
     {
         public void Dispose()
         {
             if (old == null)
-                DAL.ConnStrs.Remove(name);
+                DAL.ConnStrs?.Remove(name);
             else
-                DAL.ConnStrs[name] = old;
+                if (DAL.ConnStrs != null) DAL.ConnStrs[name] = old;
 
             ResetCaches();
         }

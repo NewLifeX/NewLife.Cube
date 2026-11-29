@@ -41,8 +41,8 @@ public class ProtocolGovernanceTests
         return new ActionExecutingContext(
             new ActionContext(http, new Microsoft.AspNetCore.Routing.RouteData(), descriptor),
             [],
-            new Dictionary<String, Object>(),
-            null);
+            new Dictionary<String, Object?>(),
+            null!);
     }
 
     #region CON-07 限流

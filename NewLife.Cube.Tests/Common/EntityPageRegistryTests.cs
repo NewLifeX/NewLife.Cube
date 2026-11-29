@@ -45,7 +45,7 @@ public class EntityPageRegistryTests
     [Fact(DisplayName = "主键为空时默认 Id")]
     public void Register_NullPrimaryKey_DefaultId()
     {
-        EntityPageRegistry.Register(typeof(E3), "/Admin/Role", null);
+        EntityPageRegistry.Register(typeof(E3), "/Admin/Role", null!);
 
         var info = EntityPageRegistry.Get(typeof(E3));
 
@@ -61,8 +61,8 @@ public class EntityPageRegistryTests
     [Fact(DisplayName = "null 实体类型注册与查询均安全")]
     public void NullType_Safe()
     {
-        EntityPageRegistry.Register(null, "/Admin/User", "Id");
-        Assert.Null(EntityPageRegistry.Get(null));
+        EntityPageRegistry.Register(null!, "/Admin/User", "Id");
+        Assert.Null(EntityPageRegistry.Get(null!));
     }
 
     [Fact(DisplayName = "GetLink 按主键拼接完整跳转链接")]

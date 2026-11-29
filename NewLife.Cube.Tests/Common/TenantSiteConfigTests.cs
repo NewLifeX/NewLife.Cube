@@ -24,7 +24,7 @@ public class TenantSiteConfigTests
     /// <param name="fixture">多租户认证夹具</param>
     public TenantSiteConfigTests(TenantAuthFixture fixture) => _fx = fixture;
 
-    private String _code => _fx.Tenant1.Code;
+    private String _code => _fx.Tenant1.Code!;
 
     private void Cleanup() => TenantSiteOptionsStore.Remove(_code);
 

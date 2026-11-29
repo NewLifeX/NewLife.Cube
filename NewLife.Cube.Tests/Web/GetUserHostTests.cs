@@ -21,7 +21,7 @@ public class GetUserHostTests : IDisposable
         _oldLearning = set.TrustedProxyLearning;
 
         set.TrustedProxyLearning = 0;
-        set.LearnedProxies = null;
+        set.LearnedProxies = null!;
     }
 
     /// <summary>恢复原始可信代理配置。学习用例可能已写入配置文件，恢复盘面避免污染后续运行</summary>
@@ -58,7 +58,7 @@ public class GetUserHostTests : IDisposable
     [Fact(DisplayName = "未配置可信代理：兼容旧行为取转发头链首")]
     public void NoTrusted_TakeFirstForwarded()
     {
-        CubeSetting.Current.TrustedProxies = null;
+        CubeSetting.Current.TrustedProxies = null!;
 
         var ctx = CreateContext("10.0.0.1");
         ctx.Request.Headers["X-Forwarded-For"] = "1.2.3.4, 10.0.0.1";
@@ -71,7 +71,7 @@ public class GetUserHostTests : IDisposable
     [Fact(DisplayName = "未配置可信代理：无转发头时取直连地址")]
     public void NoTrusted_FallbackRemote()
     {
-        CubeSetting.Current.TrustedProxies = null;
+        CubeSetting.Current.TrustedProxies = null!;
 
         var ctx = CreateContext("10.9.8.7");
 
@@ -135,7 +135,7 @@ public class GetUserHostTests : IDisposable
     [Fact(DisplayName = "X-Remote-Ip 单值头优先")]
     public void RemoteIpHeader_Priority()
     {
-        CubeSetting.Current.TrustedProxies = null;
+        CubeSetting.Current.TrustedProxies = null!;
 
         var ctx = CreateContext("10.0.0.1");
         ctx.Request.Headers["X-Remote-Ip"] = "5.6.7.8";
@@ -150,8 +150,8 @@ public class GetUserHostTests : IDisposable
     public void AutoLearn_InnerRemote_Learned()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
-        set.LearnedProxies = null;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
         set.TrustedProxyLearning = 4;
 
         var ctx = CreateContext("10.1.2.3");
@@ -168,8 +168,8 @@ public class GetUserHostTests : IDisposable
     public void AutoLearn_PublicRemote_NotLearned()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
-        set.LearnedProxies = null;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
         set.TrustedProxyLearning = 4;
 
         var ctx = CreateContext("8.8.4.4");
@@ -185,7 +185,7 @@ public class GetUserHostTests : IDisposable
     public void LearnedProxies_ParticipateInChain()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
+        set.TrustedProxies = null!;
         set.LearnedProxies = "10.0.0.5";
         set.TrustedProxyLearning = 0;
 
@@ -201,7 +201,7 @@ public class GetUserHostTests : IDisposable
     public void IsTrustedProxyAddress_Learned_Protected()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
+        set.TrustedProxies = null!;
         set.LearnedProxies = "10.0.0.5";
         set.TrustedProxyLearning = 0;
 
@@ -213,8 +213,8 @@ public class GetUserHostTests : IDisposable
     public void AutoLearn_NoForwarded_NotLearned()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
-        set.LearnedProxies = null;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
         set.TrustedProxyLearning = 4;
 
         // 内网直连但不携带转发头：只是普通内网机器，不视为代理
@@ -230,8 +230,8 @@ public class GetUserHostTests : IDisposable
     public void AutoLearn_ZeroDisables()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
-        set.LearnedProxies = null;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
         set.TrustedProxyLearning = 0;
 
         var ctx = CreateContext("10.2.3.5");
@@ -248,7 +248,7 @@ public class GetUserHostTests : IDisposable
     public void AutoLearn_LimitReached()
     {
         var set = CubeSetting.Current;
-        set.TrustedProxies = null;
+        set.TrustedProxies = null!;
         set.LearnedProxies = "10.0.0.9";
         set.TrustedProxyLearning = 1;
 
@@ -266,7 +266,7 @@ public class GetUserHostTests : IDisposable
     {
         var set = CubeSetting.Current;
         set.TrustedProxies = "*";
-        set.LearnedProxies = null;
+        set.LearnedProxies = null!;
         set.TrustedProxyLearning = 0;
 
         // 通配只表示信任所有转发头，所有地址仍可被封禁

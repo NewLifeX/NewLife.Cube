@@ -25,8 +25,8 @@ public class AccessRuleRuntimeTests
     public AccessRuleRuntimeTests(TenantAuthFixture fixture)
     {
         var tracer = default(NewLife.Log.ITracer);
-        _block = new BlockService(_cache, tracer);
-        _access = new AccessService(_cache, tracer, _block, new SecurityEventService(_cache, tracer));
+        _block = new BlockService(_cache, tracer!);
+        _access = new AccessService(_cache, tracer!, _block, new SecurityEventService(_cache, tracer!));
     }
 
     #region 辅助
@@ -64,7 +64,7 @@ public class AccessRuleRuntimeTests
         using var _ = TestConnections.Use("Cube", "MapTo=Membership");
         AccessRule.Meta.Cache.Clear("访问规则测试写入", true);
 
-        return _access.Valid(url, Chrome, ip, null, new Dictionary<String, Object>());
+        return _access.Valid(url, Chrome, ip, null!, new Dictionary<String, Object>());
     }
     #endregion
 
@@ -119,12 +119,12 @@ public class AccessRuleRuntimeTests
         Assert.NotNull(rule);
         Assert.True(rule.IsAutoBlock);
 
-        var hit = _access.Valid("/api/anything", Chrome, ip, null, new Dictionary<String, Object>());
+        var hit = _access.Valid("/api/anything", Chrome, ip, null!, new Dictionary<String, Object>());
         Assert.NotNull(hit);
 
         Assert.True(_block.Unblock(ip) >= 1);
 
-        hit = _access.Valid("/api/anything", Chrome, ip, null, new Dictionary<String, Object>());
+        hit = _access.Valid("/api/anything", Chrome, ip, null!, new Dictionary<String, Object>());
         Assert.Null(hit);
     }
 

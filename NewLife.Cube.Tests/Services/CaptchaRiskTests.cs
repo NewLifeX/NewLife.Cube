@@ -69,7 +69,7 @@ public class CaptchaRiskTests : IDisposable
     [InlineData("::1")]
     public void GetRiskLevel_InnerIp_ReturnsZero(String ip)
     {
-        Assert.Equal(0, _verifyCode.GetRiskLevel(ip, null));
+        Assert.Equal(0, _verifyCode.GetRiskLevel(ip, null!));
     }
 
     [Theory(DisplayName = "GetRiskLevel 公网IP无失败记录 返回1")]
@@ -77,7 +77,7 @@ public class CaptchaRiskTests : IDisposable
     [InlineData("114.114.114.114")]
     public void GetRiskLevel_PublicIpNoFail_ReturnsOne(String ip)
     {
-        Assert.Equal(1, _verifyCode.GetRiskLevel(ip, null));
+        Assert.Equal(1, _verifyCode.GetRiskLevel(ip, null!));
     }
 
     [Fact(DisplayName = "GetRiskLevel 公网IP有登录失败记录 返回2")]
@@ -86,7 +86,7 @@ public class CaptchaRiskTests : IDisposable
         const String ip = "8.8.8.8";
         _cacheProvider.Cache.Set($"{PasswordLoginIpPrefix}{ip}", 1);
 
-        Assert.Equal(2, _verifyCode.GetRiskLevel(ip, null));
+        Assert.Equal(2, _verifyCode.GetRiskLevel(ip, null!));
     }
 
     [Fact(DisplayName = "GetRiskLevel 账号有失败记录 风险提升")]
@@ -104,7 +104,7 @@ public class CaptchaRiskTests : IDisposable
         const String ip = "8.8.8.8";
         _cacheProvider.Cache.Set($"{LoginIpSubnet24Prefix}8.8.8", 1);
 
-        Assert.Equal(2, _verifyCode.GetRiskLevel(ip, null));
+        Assert.Equal(2, _verifyCode.GetRiskLevel(ip, null!));
     }
 
     [Fact(DisplayName = "GetRiskLevel 达到封禁阈值 返回3")]
@@ -113,7 +113,7 @@ public class CaptchaRiskTests : IDisposable
         const String ip = "8.8.8.8";
         _cacheProvider.Cache.Set($"{PasswordLoginIpPrefix}{ip}", 5);
 
-        Assert.Equal(3, _verifyCode.GetRiskLevel(ip, null));
+        Assert.Equal(3, _verifyCode.GetRiskLevel(ip, null!));
     }
 
     #endregion
@@ -201,11 +201,11 @@ public class CaptchaRiskTests : IDisposable
         _cacheProvider.Cache.Set($"{PasswordLoginIpPrefix}{ip}", 1);
 
         // 未标记前要求
-        Assert.True(_verifyCode.RequireCaptcha(1, ip, null, deviceId));
+        Assert.True(_verifyCode.RequireCaptcha(1, ip, null!, deviceId));
 
         // 标记可信后豁免
         _userService.SetTrustedDevice(deviceId, ip);
-        Assert.False(_verifyCode.RequireCaptcha(1, ip, null, deviceId));
+        Assert.False(_verifyCode.RequireCaptcha(1, ip, null!, deviceId));
     }
 
     [Fact(DisplayName = "RequireCaptcha CaptchaScene强制 可信设备不豁免")]
@@ -217,7 +217,7 @@ public class CaptchaRiskTests : IDisposable
         _userService.SetTrustedDevice(deviceId, ip);
 
         // 场景强制不受可信设备豁免
-        Assert.True(_verifyCode.RequireCaptcha(1, ip, null, deviceId));
+        Assert.True(_verifyCode.RequireCaptcha(1, ip, null!, deviceId));
     }
 
     #endregion

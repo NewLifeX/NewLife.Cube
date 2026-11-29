@@ -41,7 +41,7 @@ public class EmbeddedFileProviderTests
         Assert.False(provider.GetFileInfo("/not-exists/file.js").Exists);
         Assert.False(provider.GetFileInfo("not-exists/file.js").Exists);
         Assert.False(provider.GetFileInfo("").Exists);
-        Assert.False(provider.GetFileInfo(null).Exists);
+        Assert.False(provider.GetFileInfo(null!).Exists);
     }
 
     [Fact(DisplayName = "嵌入文件_目录枚举返回全部打包资源")]
@@ -62,7 +62,7 @@ public class EmbeddedFileProviderTests
         var provider = new CubeEmbeddedFileProvider(_assembly, BaseNamespace);
 
         Assert.False(provider.GetDirectoryContents("/js").Exists);
-        Assert.False(provider.GetDirectoryContents(null).Exists);
+        Assert.False(provider.GetDirectoryContents(null!).Exists);
     }
 
     [Fact(DisplayName = "嵌入文件_监视令牌始终可返回")]

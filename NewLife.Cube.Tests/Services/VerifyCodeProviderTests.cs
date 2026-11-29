@@ -11,10 +11,10 @@ public class VerifyCodeProviderTests
     #region 激活邮件模板
     private class TestSmtpMail : SmtpMailVerifyCode
     {
-        public String CapturedSubject;
-        public String CapturedBody;
+        public String CapturedSubject = null!;
+        public String CapturedBody = null!;
 
-        protected override Task<String> SendCore(String mail, String subject, String body, MailVerifyCodeOptions options = null)
+        protected override Task<String> SendCore(String mail, String subject, String body, MailVerifyCodeOptions? options = null)
         {
             CapturedSubject = subject;
             CapturedBody = body;
@@ -62,11 +62,11 @@ public class VerifyCodeProviderTests
     #region 激活短信模板
     private class TestAliyunSms : AliyunSmsVerifyCode
     {
-        public String CapturedTemplate;
-        public String CapturedMobile;
-        public String CapturedCode;
+        public String CapturedTemplate = null!;
+        public String CapturedMobile = null!;
+        public String CapturedCode = null!;
 
-        protected override Task<String> SendAsync(String mobile, String templateCode, String code, Int32 expire, SmsVerifyCodeOptions options = null)
+        protected override Task<String> SendAsync(String mobile, String templateCode, String code, Int32 expire, SmsVerifyCodeOptions? options = null)
         {
             CapturedTemplate = templateCode;
             CapturedMobile = mobile;

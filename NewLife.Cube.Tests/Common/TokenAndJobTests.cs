@@ -68,7 +68,7 @@ public class TokenAndJobTests
             Assert.Equal(target.Id, UserToken.FindByToken(target.Token)?.Id);
             Assert.Equal(target.Id, UserToken.FindByToken(target.Token)?.Id);
             Assert.Null(UserToken.FindByToken(Unique("missing")));
-            Assert.Null(UserToken.FindByToken(null));
+            Assert.Null(UserToken.FindByToken(null!));
             Assert.Null(UserToken.FindByToken(""));
         }
         finally
@@ -83,7 +83,7 @@ public class TokenAndJobTests
     {
         var user = _fx.LegacyUser;
 
-        var ex = Assert.Throws<Exception>(() => UserToken.Valid(null, "127.0.0.1"));
+        var ex = Assert.Throws<Exception>(() => UserToken.Valid(null!, "127.0.0.1"));
         Assert.False(ex.Message.IsNullOrEmpty());
 
         ex = Assert.Throws<Exception>(() => UserToken.Valid(Unique("missing"), "127.0.0.1"));
@@ -151,7 +151,7 @@ public class TokenAndJobTests
         Assert.Single(byToken);
         Assert.Equal(mine.Id, byToken[0].Id);
 
-        var enabled = UserToken.Search(null, mine.UserId, true, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), new Pager { PageIndex = 1, PageSize = 20 });
+        var enabled = UserToken.Search(null!, mine.UserId, true, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), new Pager { PageIndex = 1, PageSize = 20 });
         Assert.Contains(enabled, e => e.Id == mine.Id);
         Assert.All(enabled, e => Assert.True(e.Enable));
 
@@ -194,10 +194,10 @@ public class TokenAndJobTests
         CronJob.Add(name, (Action<String>)TestJob, "0 1 * * *");
 
         var page = new PageParameter { PageIndex = 1, PageSize = 10 };
-        var list = CronJob.Search(name, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null, page);
+        var list = CronJob.Search(name, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null!, page);
         Assert.Contains(list, e => e.Name == name);
 
-        var outside = CronJob.Search(Unique("missing"), DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var outside = CronJob.Search(Unique("missing"), DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(outside, e => e.Name == name);
 
         Assert.Null(CronJob.FindByName(Unique("missing")));

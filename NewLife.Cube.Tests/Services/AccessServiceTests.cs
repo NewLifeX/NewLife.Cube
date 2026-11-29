@@ -93,7 +93,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         CubeSetting.Current.SecurityMode = 1;
 
         var ip = "192.0.2.11";
-        var rs = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         // 观察模式放行
         Assert.Null(rs);
@@ -114,22 +114,22 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         var ua = CreateUa("sqlmap/1.7");
 
         // 前两次：拦截但未达封禁阈值
-        var rs1 = _access.Valid("/Admin/User", null, ua, ip, null, null);
+        var rs1 = _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
         Assert.NotNull(rs1);
         Assert.Equal(AccessActionKinds.Block, rs1!.ActionKind);
         Assert.False(_blocks.IsBlocked(ip));
 
-        var rs2 = _access.Valid("/Admin/User", null, ua, ip, null, null);
+        var rs2 = _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
         Assert.NotNull(rs2);
         Assert.False(_blocks.IsBlocked(ip));
 
         // 第三次：达到阈值自动封禁
-        var rs3 = _access.Valid("/Admin/User", null, ua, ip, null, null);
+        var rs3 = _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
         Assert.NotNull(rs3);
         Assert.True(_blocks.IsBlocked(ip));
 
         // 后续请求直接被自动封禁规则拦截
-        var rs4 = _access.Valid("/Admin/User", null, ua, ip, null, null);
+        var rs4 = _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
         Assert.NotNull(rs4);
         Assert.True(rs4!.IsAutoBlock);
     }
@@ -143,7 +143,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         _blocks.Block(ip, "测试封禁");
         Assert.True(_blocks.IsBlocked(ip));
 
-        var rs = _access.Valid("/Admin/Index", null, CreateUa("Mozilla/5.0 Chrome/126.0"), ip, null, null);
+        var rs = _access.Valid("/Admin/Index", null!, CreateUa("Mozilla/5.0 Chrome/126.0"), ip, null!, null!);
         Assert.NotNull(rs);
         Assert.True(rs!.IsAutoBlock);
 
@@ -168,7 +168,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
             ActionKind = AccessActionKinds.Pass,
         }.Insert();
 
-        var rs = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         Assert.Null(rs);
     }
@@ -191,7 +191,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
             LimitTimes = 1000,
         }.Insert();
 
-        var rs = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         // 限流未超限不应豁免威胁检测
         Assert.NotNull(rs);
@@ -215,7 +215,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
             LimitTimes = 2,
         }.Insert();
 
-        for (var i = 0; i < 3; i++) _access.TrackResponse(404, "/not-exist-" + i, ip, null, null);
+        for (var i = 0; i < 3; i++) _access.TrackResponse(404, "/not-exist-" + i, ip, null!, null!);
 
         Assert.True(_blocks.IsBlocked(ip));
     }
@@ -223,7 +223,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
     [Fact(DisplayName = "阶梯封禁：连续封禁时长按档位递增")]
     public void NextDuration_Escalates()
     {
-        CubeSetting.Current.BlockDurations = null;
+        CubeSetting.Current.BlockDurations = null!;
 
         var ip = "192.0.2.17";
         _cache.Cache.Remove($"security:blockcount:{ip}");
@@ -246,7 +246,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         var ip = "192.0.2.21";
         _cache.Cache.Remove($"security:threat:{ip}");
 
-        var rs = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         // 自动模式单次威胁放行，事件已记录且标记为未拦截
         Assert.Null(rs);
@@ -267,11 +267,11 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         _cache.Cache.Remove($"security:threat:{ip}");
 
         // 前两次观察放行
-        Assert.Null(_access.Valid("/Admin/User", null, ua, ip, null, null));
-        Assert.Null(_access.Valid("/Admin/User", null, ua, ip, null, null));
+        Assert.Null(_access.Valid("/Admin/User", null!, ua, ip, null!, null!));
+        Assert.Null(_access.Valid("/Admin/User", null!, ua, ip, null!, null!));
 
         // 第三次达到累计阈值，拦截并自动封禁
-        var rs = _access.Valid("/Admin/User", null, ua, ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
         Assert.NotNull(rs);
         Assert.Equal(AccessActionKinds.Block, rs!.ActionKind);
         Assert.True(_blocks.IsBlocked(ip));
@@ -290,14 +290,14 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         _cache.Cache.Set("security:auto:global", AccessService.AutoEscalateTimes - 1);
         _cache.Cache.SetExpire("security:auto:global", TimeSpan.FromSeconds(60));
 
-        var rs1 = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs1 = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         // 达到全局阈值：进入临时拦截，本次直接拦截
         Assert.NotNull(rs1);
         Assert.True(_cache.Cache.ContainsKey("security:auto:escalate"));
 
         // 临时拦截期内，其它IP的威胁同样被拦截
-        var rs2 = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), "192.0.2.24", null, null);
+        var rs2 = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), "192.0.2.24", null!, null!);
         Assert.NotNull(rs2);
     }
 
@@ -313,7 +313,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         // 模拟曾经升级且临时拦截已到期
         _cache.Cache.Set("security:auto:escalated", 1, 3600);
 
-        var rs = _access.Valid("/Admin/User", null, CreateUa("sqlmap/1.7"), ip, null, null);
+        var rs = _access.Valid("/Admin/User", null!, CreateUa("sqlmap/1.7"), ip, null!, null!);
 
         // 自动回落：标记被清除并记录恢复事件，本次恢复观察放行
         Assert.Null(rs);

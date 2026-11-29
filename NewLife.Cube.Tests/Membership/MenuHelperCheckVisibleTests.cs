@@ -65,7 +65,7 @@ public class MenuHelperCheckVisibleTests
     [Fact(DisplayName = "null类型：放行（不拦截）")]
     public void NullType_Visible()
     {
-        Assert.True(MenuHelper.CheckVisible(null, false));
-        Assert.True(MenuHelper.CheckVisible(null, true));
+        Assert.True(MenuHelper.CheckVisible(null!, false));
+        Assert.True(MenuHelper.CheckVisible(null!, true));
     }
 }

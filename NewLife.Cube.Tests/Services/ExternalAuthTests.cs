@@ -92,7 +92,7 @@ public class ExternalAuthTests
     [Fact(DisplayName = "外部验证_未配置地址直接返回空")]
     public void Validate_NoUrl_ReturnsNull()
     {
-        Assert.Null(ExternalAuthHelper.Validate("u", "p", null));
+        Assert.Null(ExternalAuthHelper.Validate("u", "p", null!));
         Assert.Null(ExternalAuthHelper.Validate("u", "p", ""));
     }
 
@@ -148,7 +148,7 @@ public class ExternalAuthTests
             Mail = $"{name}@example.com",
             Mobile = "13512345678",
             Avatar = "/ext.png",
-            RoleName = role?.Name,
+            RoleName = role?.Name!,
             Code = "E100",
         };
 
@@ -180,7 +180,7 @@ public class ExternalAuthTests
         {
             UserName = name,
             DisplayName = "新昵称",
-            Mail = null,
+            Mail = null!,
             Mobile = "13600001111",
         }, "127.0.0.1", CubeSetting.Current);
 
@@ -208,13 +208,13 @@ public class ExternalAuthTests
 
     #region IExternalAuthService DI 扩展点
     [Fact(DisplayName = "DI扩展点_默认实现委托静态助手并遵循ExternalAuthUrl语义")]
-    public void DefaultExternalAuthService_DelegatesToStaticHelper()
+    public async Task DefaultExternalAuthService_DelegatesToStaticHelper()
     {
         var svc = new DefaultExternalAuthService();
 
         // 未配置地址：与静态助手一致返回 null
         var url = CubeSetting.Current.ExternalAuthUrl;
-        CubeSetting.Current.ExternalAuthUrl = null;
+        CubeSetting.Current.ExternalAuthUrl = null!;
         try
         {
             Assert.Null(svc.Validate("u", "p"));
@@ -236,7 +236,7 @@ public class ExternalAuthTests
         {
             CubeSetting.Current.ExternalAuthUrl = url;
             listener.Stop();
-            try { serve.GetAwaiter().GetResult(); } catch { }
+            try { await serve; } catch { }
         }
     }
 
@@ -254,7 +254,7 @@ public class ExternalAuthTests
     }
 
     [Fact(DisplayName = "DI扩展点_自定义实现验证成功时短路，不回退静态ExternalAuthUrl")]
-    public void LoginByPassword_CustomExternalAuthService_ShortCircuits()
+    public async Task LoginByPassword_CustomExternalAuthService_ShortCircuits()
     {
         // 静态回退指向一个必失败的外部接口：若 DI 实现未短路而走了静态路径，登录必然失败
         var (server, serve, listener) = StartServer("""{"code":1,"message":"静态路径不应被调用"}""");
@@ -266,7 +266,7 @@ public class ExternalAuthTests
         try
         {
             var name = UniqueName();
-            String capturedUser = null, capturedPass = null;
+            String? capturedUser = null, capturedPass = null;
             var fake = new FakeExternalAuthService
             {
                 OnValidate = (u, p) => { capturedUser = u; capturedPass = p; return new ExternalAuthModel { UserName = name, DisplayName = "外部用户", Code = "E001" }; },
@@ -297,12 +297,12 @@ public class ExternalAuthTests
             CubeSetting.Current.ExternalAuthUrl = oldUrl;
             CubeSetting.Current.EnableTenant = oldTenant;
             listener.Stop();
-            try { serve.GetAwaiter().GetResult(); } catch { }
+            try { await serve; } catch { }
         }
     }
 
     [Fact(DisplayName = "DI扩展点_无实现时回退静态ExternalAuthUrl原逻辑")]
-    public void LoginByPassword_NoImplementation_FallsBackToStaticHelper()
+    public async Task LoginByPassword_NoImplementation_FallsBackToStaticHelper()
     {
         // 不注册 IExternalAuthService：外部验证走静态 ExternalAuthUrl（本用例指向成功响应）
         var json = """{"code":0,"data":{"username":"fallback_user","displayName":"静态用户"}}""";
@@ -334,14 +334,14 @@ public class ExternalAuthTests
             CubeSetting.Current.ExternalAuthUrl = oldUrl;
             CubeSetting.Current.EnableTenant = oldTenant;
             listener.Stop();
-            try { serve.GetAwaiter().GetResult(); } catch { }
+            try { await serve; } catch { }
         }
     }
     #endregion
 
     #region TokenService 密码式授权 md5#/RSA 分支的外部认证回退
     /// <summary>装配令牌服务与启用密码式授权的测试应用。Secret 供 RSA 分支取私钥，null 表示不设置</summary>
-    private TokenService CreateTokenService(IExternalAuthService externalAuth, out App app, String appSecret = null)
+    private TokenService CreateTokenService(IExternalAuthService externalAuth, out App app, String? appSecret = null)
     {
         CubeSetting.Current.EnableOAuthServer = true;
         CubeSetting.Current.AllowLogin = true;
@@ -373,7 +373,7 @@ public class ExternalAuthTests
     public void AccessTokenByPassword_Md5_UnknownUser_FallsBackToExternal()
     {
         // 本地不存在该用户名，md5# 分支 User.Login 抛 EntityException，应捕获后落入外部认证回退
-        String capturedUser = null, capturedPass = null;
+        String? capturedUser = null, capturedPass = null;
         var fake = new FakeExternalAuthService
         {
             OnValidate = (u, p) => { capturedUser = u; capturedPass = p; return new ExternalAuthModel { UserName = u, DisplayName = "MD5外部用户", Code = "M001" }; },
@@ -401,7 +401,7 @@ public class ExternalAuthTests
         var prvKey = keys[0]; // GenerateKey 返回 [含私钥XML, 公钥XML]
         var pubKey = keys[1];
 
-        String capturedUser = null, capturedPass = null;
+        String? capturedUser = null, capturedPass = null;
         var fake = new FakeExternalAuthService
         {
             OnValidate = (u, p) => { capturedUser = u; capturedPass = p; return new ExternalAuthModel { UserName = u, DisplayName = "RSA外部用户", Code = "R001" }; },
@@ -452,7 +452,7 @@ public class ExternalAuthTests
         var called = false;
         var fake = new FakeExternalAuthService
         {
-            OnValidate = (u, p) => { called = true; return null; },
+            OnValidate = (u, p) => { called = true; return null!; },
         };
         var keys = RSAHelper.GenerateKey(1024);
         var svc = CreateTokenService(fake, out var app, appSecret: null);
@@ -476,9 +476,9 @@ public class ExternalAuthTests
 internal sealed class FakeExternalAuthService : IExternalAuthService
 {
     /// <summary>验证行为。返回非 null 模拟验证成功</summary>
-    public Func<String, String, ExternalAuthModel> OnValidate { get; set; }
+    public Func<String, String, ExternalAuthModel> OnValidate { get; set; } = null!;
 
     /// <summary>验证用户名密码</summary>
-    public ExternalAuthModel Validate(String username, String password) => OnValidate?.Invoke(username, password);
+    public ExternalAuthModel Validate(String username, String password) => OnValidate?.Invoke(username, password)!;
 }
 

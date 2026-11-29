@@ -161,7 +161,7 @@ public class TotpMfaServiceTests
         Assert.True(_mfa.Verify(user, ComputeCode(setup.Secret, -1)));
         Assert.False(_mfa.Verify(user, WrongCode(setup.Secret)));
         Assert.False(_mfa.Verify(user, "12345"));
-        Assert.False(_mfa.Verify(user, null));
+        Assert.False(_mfa.Verify(user, null!));
     }
 
     [Fact(DisplayName = "校验备用码_一次性使用后立即失效")]
@@ -191,8 +191,8 @@ public class TotpMfaServiceTests
         Assert.False(_mfa.IsEnabled(user));
         Assert.False(_mfa.Verify(user, ComputeCode(setup.Secret)));
         Assert.False(_mfa.Verify(user, backupCodes[0]));
-        Assert.False(_mfa.IsEnabled(null));
-        Assert.False(_mfa.Verify(null, "123456"));
+        Assert.False(_mfa.IsEnabled(null!));
+        Assert.False(_mfa.Verify(null!, "123456"));
     }
     #endregion
 
@@ -206,7 +206,7 @@ public class TotpMfaServiceTests
         Assert.Equal(1234, _mfa.ConsumePendingToken(token));
         Assert.Equal(0, _mfa.ConsumePendingToken(token));
         Assert.Equal(0, _mfa.ConsumePendingToken("not-exists"));
-        Assert.Equal(0, _mfa.ConsumePendingToken(null));
+        Assert.Equal(0, _mfa.ConsumePendingToken(null!));
     }
     #endregion
 }

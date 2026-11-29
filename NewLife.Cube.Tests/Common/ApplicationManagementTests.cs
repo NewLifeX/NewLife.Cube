@@ -27,7 +27,7 @@ public class ApplicationManagementTests
     #region 辅助
     private static String Unique(String prefix) => prefix + "_" + Guid.NewGuid().ToString("N")[..8];
 
-    private static App CreateApp(String name = null, String secret = null)
+    private static App CreateApp(String? name = null, String? secret = null)
     {
         var app = new App
         {
@@ -93,7 +93,7 @@ public class ApplicationManagementTests
         // 未配置回调地址时全部放行
         Assert.True(new App { Urls = null }.ValidCallback("https://any.example.org/x"));
         // 已配置回调地址时，空地址一律拒绝
-        Assert.False(app.ValidCallback(null));
+        Assert.False(app.ValidCallback(null!));
         // 前缀匹配（自动补齐协议）
         Assert.True(app.ValidCallback("https://example.com/cb?code=1"));
         Assert.True(app.ValidCallback("http://api.foo.com/token"));
@@ -109,7 +109,7 @@ public class ApplicationManagementTests
     {
         // 未配置名单时全部放行
         Assert.True(new App().ValidSource("10.0.0.1"));
-        Assert.True(new App().ValidSource(null));
+        Assert.True(new App().ValidSource(null!));
 
         // 名单使用通配符匹配（* 匹配任意字符）
         var app = new App { Black = "10.0.0.*", White = "192.168.*" };
@@ -156,7 +156,7 @@ public class ApplicationManagementTests
         Assert.All(mine, e => Assert.Equal(app.Id, e.AppId));
 
         var page = new PageParameter { PageIndex = 1, PageSize = 10 };
-        var byApp = AppLog.Search(app.Id, now.AddMinutes(-5), now.AddMinutes(5), null, page);
+        var byApp = AppLog.Search(app.Id, now.AddMinutes(-5), now.AddMinutes(5), null!, page);
         Assert.Equal(2, byApp.Count);
     }
 
@@ -222,17 +222,17 @@ public class ApplicationManagementTests
 
         var start = DateTime.Now.AddHours(-1);
         var end = DateTime.Now.AddHours(1);
-        var byUser = UserOnline.Search(_fx.LegacyUser.Id, session, start, end, null, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var byUser = UserOnline.Search(_fx.LegacyUser.Id, session, start, end, null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.Contains(byUser, e => e.Id == online.Id);
 
         // 每页参数对象独立创建，避免分页状态在多次查询间复用
-        var byKey = UserOnline.Search(-1, null, start, end, session, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var byKey = UserOnline.Search(-1, null!, start, end, session, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.Contains(byKey, e => e.Id == online.Id);
 
-        var outside = UserOnline.Search(-1, null, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), session, new PageParameter { PageIndex = 1, PageSize = 10 });
+        var outside = UserOnline.Search(-1, null!, DateTime.Now.AddDays(-10), DateTime.Now.AddDays(-9), session, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(outside, e => e.Id == online.Id);
 
-        Assert.Null(UserOnline.FindBySessionId(null, false));
+        Assert.Null(UserOnline.FindBySessionId(null!, false));
         Assert.Null(UserOnline.FindBySessionId(Unique("missing"), false));
         Assert.Contains(UserOnline.FindAllByUserId(_fx.LegacyUser.Id), e => e.Id == online.Id);
     }

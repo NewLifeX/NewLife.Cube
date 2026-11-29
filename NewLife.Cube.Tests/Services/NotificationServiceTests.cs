@@ -351,9 +351,9 @@ public class NotificationServiceTests
         var request = Request(_fixture.BoundUser.Id);
         request.TemplateCode = code;
         request.Data = new { name = "部署" };
-        request.Channels = null;
-        request.Title = null;
-        request.Content = null;
+        request.Channels = null!;
+        request.Title = null!;
+        request.Content = null!;
 
         var result = CreateService().Publish(request);
 
@@ -590,7 +590,7 @@ public class NotificationServiceTests
         Assert.True(tickets.Consume(ticket, _fixture.BoundUser.Id, "127.0.0.1"));
         Assert.False(tickets.Consume(ticket, _fixture.BoundUser.Id, "127.0.0.1"));
         Assert.False(tickets.Consume(ticket, _fixture.LegacyUser.Id, "127.0.0.1"));
-        Assert.False(tickets.Consume(null, _fixture.BoundUser.Id, "127.0.0.1"));
+        Assert.False(tickets.Consume(null!, _fixture.BoundUser.Id, "127.0.0.1"));
     }
 
     [Fact(DisplayName = "通知_设备登记_超长令牌用哈希键并可注销")]
@@ -617,7 +617,7 @@ public class NotificationServiceTests
 
         public Int32 Calls { get; private set; }
 
-        public NotificationRecord LastRecord { get; private set; }
+        public NotificationRecord LastRecord { get; private set; } = null!;
 
         public String Name => "TestChannel";
 

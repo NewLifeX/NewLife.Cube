@@ -157,11 +157,11 @@ public class DataFieldLocalizationTests
 
             // 设置描述必须以英文为源文，避免中文源文在其他语言下无法翻译
             Localization.Culture = CultureInfo.GetCultureInfo("en-US");
-            foreach (var item in descs) Assert.False(ContainsCjk(item), item);
+            foreach (var item in descs) Assert.False(ContainsCjk(item!), item);
 
             // 每条描述都要有简体中文译文，缺译文时界面会回退英文
             Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
-            foreach (var item in descs) Assert.True(ContainsCjk(CubeLocalization.T(item)), item);
+            foreach (var item in descs) Assert.True(ContainsCjk(CubeLocalization.T(item!)), item);
         }
         finally
         {
@@ -179,7 +179,7 @@ public class DataFieldLocalizationTests
         {
             // 生成的实体特性：DisplayName 是首句、Description 是整段中文源文；实体模型与文件名保持中文
             var field = new DataField();
-            field.Fill(typeof(Entity.UserConnect).GetProperty(nameof(Entity.UserConnect.UserId)));
+            field.Fill(typeof(Entity.UserConnect).GetProperty(nameof(Entity.UserConnect.UserId))!);
 
             Assert.Equal("用户", field.DisplayName);
             Assert.Equal(source, field.Description);

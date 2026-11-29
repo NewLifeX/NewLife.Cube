@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Reflection;
@@ -34,7 +34,7 @@ public class SiteConfigTests
     [DisplayName("站点配置应返回语言选项与 AI 开关")]
     public void SiteConfig_Should_Expose_Language_And_Features()
     {
-        var model = new SiteConfigModel(null);
+        var model = new SiteConfigModel(null!);
 
         Assert.False(model.Name.IsNullOrEmpty());
         Assert.NotEmpty(model.Language.Options);
@@ -51,10 +51,10 @@ public class SiteConfigTests
         try
         {
             set.EnableMenuSearch = false;
-            Assert.False(new SiteConfigModel(null).Features.MenuSearch);
+            Assert.False(new SiteConfigModel(null!).Features.MenuSearch);
 
             set.EnableMenuSearch = true;
-            Assert.True(new SiteConfigModel(null).Features.MenuSearch);
+            Assert.True(new SiteConfigModel(null!).Features.MenuSearch);
         }
         finally
         {
@@ -86,7 +86,7 @@ public class SiteConfigTests
     {
         var http = new DefaultHttpContext();
         http.Response.Body = new MemoryStream();
-        var controller = new CubeController(null, null, [])
+        var controller = new CubeController(null!, null!, [])
         {
             ControllerContext = new ControllerContext { HttpContext = http },
         };
@@ -123,7 +123,7 @@ public class SiteConfigTests
             cfg.DefaultLanguage = "zh-CN";
             cfg.ApplyLanguage();
 
-            var model = new SiteConfigModel(null);
+            var model = new SiteConfigModel(null!);
             Assert.Equal("zh-CN", model.Language.Default);
             Assert.False(model.Language.Locked);
         }
@@ -143,7 +143,7 @@ public class SiteConfigTests
     {
         var http = new DefaultHttpContext();
         http.Response.Body = new MemoryStream();
-        var controller = new CubeController(null, null, [])
+        var controller = new CubeController(null!, null!, [])
         {
             ControllerContext = new ControllerContext { HttpContext = http },
         };

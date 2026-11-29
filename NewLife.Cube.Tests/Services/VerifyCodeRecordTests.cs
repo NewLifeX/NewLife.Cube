@@ -39,19 +39,19 @@ public class VerifyCodeRecordTests
     private class FakeSms : ISmsVerifyCode
     {
         public String Result = "OK";
-        public String LastCode;
+        public String LastCode = null!;
 
-        public Task<String> SendLogin(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null)
+        public Task<String> SendLogin(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null)
         {
             LastCode = code;
             return Task.FromResult(Result);
         }
 
-        public Task<String> SendReset(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => SendLogin(mobile, code, expire, options);
+        public Task<String> SendReset(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
 
-        public Task<String> SendBind(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => SendLogin(mobile, code, expire, options);
+        public Task<String> SendBind(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
 
-        public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null) => SendLogin(mobile, code, expire, options);
+        public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
     }
 
     private static SmsConfigModel SmsConfig(Int32 id) => new()

@@ -141,7 +141,7 @@ public class MetaContractTests
         {
             var response = base.Meta();
             if (response?.Data is IDictionary<String, Object> data) data["custom"] = new { mode = "m2" };
-            return response;
+            return response!;
         }
 
         public Object CustomAction() => new { ok = true, kind = "m3" };
