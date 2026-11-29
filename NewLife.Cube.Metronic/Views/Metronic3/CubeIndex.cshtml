@@ -19,6 +19,9 @@
 
     var name = cfg == null ? "" : cfg.DisplayName;
 
-    ViewBag.MyAsms = IndexController.GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
+    var myAsms = IndexController.GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
+    // 组件词表在模块初始化时注册；本页只反射元数据，需先触发一次，L.T 才能取到译文
+    AssemblyLocalizationHelper.EnsureLocalization(myAsms);
+    ViewBag.MyAsms = myAsms;
 }
 @await Html.PartialAsync("Main")

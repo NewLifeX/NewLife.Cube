@@ -75,6 +75,9 @@
                                 <tbody>
                                     @foreach (AssemblyX item in ViewBag.Asms)
                                     {
+                                        // 程序集标题与描述以英文源文编译，展示时按当前语言取词表译文
+                                        var title = Localization.Translate(item.Title);
+                                        var desc = Localization.Translate(item.Description);
                                         <tr>
                                             <td>
                                                 <div class="layui-table-cell laytable-cell-1-0-0" data-id="1-0-0">
@@ -83,7 +86,7 @@
                                             </td>
                                             <td>
                                                 <div class="layui-table-cell laytable-cell-1-0-1" data-id="1-0-1">
-                                                    @item.Title
+                                                    @title
                                                 </div>
                                             </td>
                                             <td>
@@ -101,7 +104,7 @@
                                                     @item.Compile.ToFullString()
                                                 </div>
                                             </td>
-                                            <td title="@item.Description">
+                                            <td title="@desc">
                                                 <div class="layui-table-cell laytable-cell-1-0-5" data-id="1-0-5">
                                                     @{
                                                         var location = String.Empty;

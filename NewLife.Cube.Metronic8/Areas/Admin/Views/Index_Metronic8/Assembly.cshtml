@@ -36,12 +36,14 @@
                     }
                     catch { }
 
+                    // 程序集标题以英文源文编译，展示时按当前语言取词表译文
+                    var title = Localization.Translate(item.Title);
                     <tr>
                         <td style="max-width:160px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" data-bs-toggle="tooltip" title="@item.Name">
                             @item.Name
                         </td>
-                        <td style="max-width:160px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" data-bs-toggle="tooltip" title="@item.Title">
-                            @item.Title
+                        <td style="max-width:160px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" data-bs-toggle="tooltip" title="@title">
+                            @title
                         </td>
                         <td>
                             @item.FileVersion

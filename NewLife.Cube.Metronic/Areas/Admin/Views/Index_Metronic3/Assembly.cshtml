@@ -35,12 +35,14 @@
                     }
                     catch { }
 
+                    // 程序集标题以英文源文编译，展示时按当前语言取词表译文
+                    var title = Localization.Translate(item.Title);
                     <tr>
                         <td>
                             @item.Name
                         </td>
                         <td>
-                            @item.Title
+                            @title
                         </td>
                         <td>
                             @item.FileVersion

@@ -145,11 +145,12 @@
 {
     dataList.Add(new  {
         Name= item.Name,
-        Title = item.Title,
+        // 程序集标题与描述以英文源文编译，展示时按当前语言取词表译文
+        Title = Localization.Translate(item.Title),
         FileVersion = item.FileVersion,
         Version = item.Version,
         CreateTime= item.Compile.Year <= 2000 ? "" : item.Compile.ToFullString(),
-        Desc = item.Description,
+        Desc = Localization.Translate(item.Description),
     });
 }
 
