@@ -22,6 +22,12 @@ public class UserBindModel
     /// <summary>平台标识</summary>
     public String Provider { get; set; }
 
+    /// <summary>第三方用户标识。兼容旧版绑定列表字段</summary>
+    public String OpenId { get; set; }
+
+    /// <summary>第三方全局标识。兼容旧版绑定列表字段</summary>
+    public String UnionId { get; set; }
+
     /// <summary>第三方昵称</summary>
     public String NickName { get; set; }
 

@@ -567,7 +567,8 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         userInfo.SetPermission(user.Roles);
         userInfo.SetRoleNames(user.Roles);
 
-        return Json(0, "ok", userInfo);
+        // 兼容旧客户端：保留新字段 roleId 的同时补齐旧字段名 roleID/departmentID/updateUserID
+        return Json(0, "ok", userInfo.ToCompatDictionary());
 
     }
 
@@ -602,8 +603,10 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         entity.Dirtys["Password"] = false;
         user.Update();
 
-        // 回包按编辑表单字段集合投影，密码等只写字段不会带出
-        return Json(0, null, OnProject(user, OnGetOutputFields(ViewKinds.EditForm, user)));
+        // 回包恢复为完整实体（密码置空），保持 9/16 与旧客户端兼容的 camelCase 实体契约。
+        // 客户端（含移动端）会直接把 data 合并进本地用户缓存，字段投影的 PascalCase 键匹配不上 camelCase 字段。
+        user.Password = null;
+        return Json(0, null, user);
     }
 
     /// <summary>上传头像。复用基类 Attachments（SaveFile 核心一致），仅做三件事：
@@ -716,6 +719,8 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             {
                 Id = e.Id,
                 Provider = e.Provider,
+                OpenId = e.OpenId,
+                UnionId = e.UnionId,
                 NickName = e.NickName,
                 Avatar = e.Avatar,
                 Enable = e.Enable,
