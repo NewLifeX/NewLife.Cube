@@ -142,6 +142,9 @@ public static class CubeService
 
             // 添加实体验证元数据提供者，取消实体类的DataAnnotations验证
             options.ModelMetadataDetailsProviders.Add(new EntityValidationMetadataProvider());
+
+            // 同名 API 路由不参与链接生成，保证 Url.Action 生成可 GET 调用的 MVC 动作地址
+            options.Conventions.Add(new ApiRouteLinkConvention());
         });
 
         services.AddCustomApplicationParts();
