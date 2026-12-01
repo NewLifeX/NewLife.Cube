@@ -11,7 +11,7 @@ namespace E2EMvcTest.Tests;
 /// <summary>MVC/ACE 皮肤规范中与 MVC 相关的验证（TC-SKIN-11xx ~ TC-SKIN-13xx）</summary>
 /// <remarks>
 /// 覆盖 SKIN-11（屏幕宽度基础兼容）与 SKIN-13（工作台卡片三能力）在 MVC/ACE 侧的缺口：
-/// 2K/4K 与窄屏不出现页面级横向溢出、窄屏侧边栏可折叠；工作台卡片可隐藏/恢复、可拖拽排序并持久化。
+/// 2K/4K 与窄屏不出现页面级横向溢出、窄屏侧边栏可折叠、菜单过长时侧栏可滚动；工作台卡片可隐藏/恢复、可拖拽排序并持久化。
 /// 列宽规范（SKIN-12）与列表页合规（SKIN-5）的 MVC 侧已由 AceUiTests TC-ACE-010/011/012 覆盖。
 /// </remarks>
 [Collection("E2E")]
@@ -158,6 +158,69 @@ public sealed class SkinMvcComplianceTests : IAsyncLifetime
         await _page.WaitForTimeoutAsync(600);
         var restored = await _page.Locator("#sidebar").EvaluateAsync<Double>("el => el.getBoundingClientRect().width");
         Assert.True(Math.Abs(restored - expanded) < 5, $"[{testId}] 展开后侧边栏宽度未恢复：{expanded} → {restored}");
+    }
+
+    [Fact(DisplayName = "TC-SKIN-1103 二级菜单过多时左侧菜单可滚动")]
+    [Trait("Category", "SkinMvc")]
+    [Trait("Priority", "P1")]
+    public async Task TC_SKIN_1103_SidebarScrollsWhenMenuTooLong()
+    {
+        const String testId = "TC-SKIN-1103";
+        await _page.SetViewportSizeAsync(1280, 600);
+        await GotoAsync("/Admin");
+        await _page.WaitForSelectorAsync("#sidebar .nav-list");
+
+        // 模拟二级菜单过多：展开首个一级菜单并追加 40 个条目
+        await _page.EvaluateAsync(@"() => {
+            const sidebar = document.querySelector('#sidebar');
+            const submenu = sidebar.querySelector('.submenu');
+            if (!submenu) return;
+            submenu.style.display = 'block';
+            const item = submenu.querySelector('li');
+            for (let i = 0; i < 40; i++) {
+                const clone = item.cloneNode(true);
+                clone.querySelector('a').setAttribute('data-url', '/Admin/Fake/' + i);
+                submenu.appendChild(clone);
+            }
+            sidebar.scrollTop = 0;
+        }");
+
+        var scrollable = await _page.Locator("#sidebar").EvaluateAsync<Boolean>(
+            "el => el.scrollHeight > el.clientHeight + 100");
+        Assert.True(scrollable, $"[{testId}] 二级菜单超出视口后侧栏不可滚动");
+
+        var canReachBottom = await _page.Locator("#sidebar").EvaluateAsync<Boolean>(@"el => {
+            el.scrollTop = el.scrollHeight;
+            const items = el.querySelector('.submenu').querySelectorAll('li');
+            const last = items[items.length - 1].getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            return last.bottom <= box.bottom + 1 && last.top >= box.top - 1;
+        }");
+        Assert.True(canReachBottom, $"[{testId}] 滚动到底后仍无法看到最后一个二级菜单");
+
+        var toggleVisible = await _page.Locator("#sidebar .sidebar-toggle").EvaluateAsync<Boolean>(@"el => {
+            const r = el.getBoundingClientRect();
+            const s = el.closest('#sidebar').getBoundingClientRect();
+            return r.bottom <= s.bottom + 1 && r.top >= s.top - 1;
+        }");
+        Assert.True(toggleVisible, $"[{testId}] 菜单过长时折叠按钮不可见");
+
+        // 折叠态悬停弹出子菜单不能被滚动容器裁掉：先清掉手动展开，改由悬停触发
+        await _page.Locator("#sidebar .submenu").First.EvaluateAsync("el => el.style.display = ''");
+        await _page.ClickAsync("#sidebar-collapse");
+        await _page.WaitForTimeoutAsync(600);
+        await _page.HoverAsync("#sidebar .nav-list > li");
+        await _page.WaitForTimeoutAsync(800);
+        var flyoutVisible = await _page.Locator("#sidebar .nav-list > li .submenu").First.EvaluateAsync<Boolean>(
+            @"el => {
+                const sr = document.querySelector('#sidebar').getBoundingClientRect();
+                const r = el.getBoundingClientRect();
+                if (getComputedStyle(el).display !== 'block' || r.width < 100) return false;
+                // 弹出层位于折叠侧栏右侧，命中测试能探测是否被滚动容器裁掉
+                const hit = document.elementFromPoint(sr.right + 20, r.top + Math.min(20, r.height / 2));
+                return hit != null && el.contains(hit);
+            }");
+        Assert.True(flyoutVisible, $"[{testId}] 折叠态悬停子菜单被裁掉");
     }
 
     #endregion
