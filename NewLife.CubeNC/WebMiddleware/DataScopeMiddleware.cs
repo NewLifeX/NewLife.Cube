@@ -90,6 +90,7 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
     /// <returns></returns>
     private static Boolean HasExplicitTenant(HttpContext ctx)
         => !ctx.Request.Headers["X-Tenant"].ToString().IsNullOrEmpty()
+        || !ctx.Request.Headers["X-Tenant-Id"].ToString().IsNullOrEmpty()
         || !ctx.Request.Query["tenantId"].ToString().IsNullOrEmpty()
         || !ctx.Request.Cookies[$"TenantId-{SysConfig.Current.Name}"].IsNullOrEmpty();
 

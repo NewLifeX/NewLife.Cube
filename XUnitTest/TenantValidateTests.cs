@@ -67,6 +67,18 @@ public class TenantValidateTests : IDisposable
         Assert.True(ctx3.ValidateTenant(user));
     }
 
+    [Fact(DisplayName = "多租户校验：X-Tenant-Id 数字编号仍被识别")]
+    public void ExplicitTenantIdHeader()
+    {
+        var tenant = CreateTenant();
+        var user = CreateUser(false);
+        new TenantUser { TenantId = tenant.Id, UserId = user.Id, Enable = true }.Insert();
+
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Headers["X-Tenant-Id"] = tenant.Id + "";
+        Assert.True(ctx.ValidateTenant(user));
+    }
+
     private static User CreateUser(Boolean system)
     {
         var role = new Role { Name = $"租户角色_{Guid.NewGuid():N}", IsSystem = system };

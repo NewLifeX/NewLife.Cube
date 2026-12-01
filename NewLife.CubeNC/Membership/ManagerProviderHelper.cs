@@ -377,6 +377,7 @@ public static class ManagerProviderHelper
         if (req == null) return false;
 
         return !req.Headers["X-Tenant"].ToString().IsNullOrEmpty()
+            || !req.Headers["X-Tenant-Id"].ToString().IsNullOrEmpty()
             || !req.Headers["X-App-Id"].ToString().IsNullOrEmpty()
             || !req.Query["tenantId"].ToString().IsNullOrEmpty()
             || !req.Cookies[$"TenantId-{SysConfig.Current.Name}"].IsNullOrEmpty();
@@ -402,6 +403,13 @@ public static class ManagerProviderHelper
         if (!appId.IsNullOrEmpty())
         {
             var tid = ResolveTenantByAppId(appId);
+            if (tid >= 0) return new TenantResolution { HasIdentifier = true, TenantId = tid };
+
+            // 应用已配置但未设租户、或应用未注册时，回退到 X-Tenant/Query/Cookie。
+            // 兼容 9/16 影子期行为，也避免同一请求携带有效 X-Tenant 仍被 X-App-Id 判为无效而 403。
+            var fallback = context.GetTenantId();
+            if (fallback >= 0) return new TenantResolution { HasIdentifier = true, TenantId = fallback };
+
             return new TenantResolution { HasIdentifier = true, TenantId = tid };
         }
 
@@ -1010,8 +1018,12 @@ public static class ManagerProviderHelper
         var tenant = req.Headers["X-Tenant"].ToString();
         if (!tenant.IsNullOrEmpty()) return ResolveTenantByCode(tenant);
 
+        // X-Tenant-Id 传数字Id。已被 X-Tenant 取代，保留读取以兼容旧客户端
+        var idStr = req.Headers["X-Tenant-Id"].ToString();
+        if (!idStr.IsNullOrEmpty()) return ResolveTenantById(idStr);
+
         // QueryString兜底（一般用于调试/回调等），传数字Id
-        var idStr = req.Query["tenantId"].ToString();
+        idStr = req.Query["tenantId"].ToString();
         if (!idStr.IsNullOrEmpty()) return ResolveTenantById(idStr);
 
         // 最后从Cookie读取（兼容现有浏览器模式），Cookie存的是数字Id
