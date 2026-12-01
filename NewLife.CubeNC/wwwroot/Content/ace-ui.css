@@ -146,6 +146,39 @@ select.form-control:focus {
     border-right-color: #e4e6e9;
 }
 
+/* 左侧菜单过长时可滚动。顶层窗口 body 固定 overflow:hidden，侧栏一旦超出视口，
+   二级菜单底部条目与折叠按钮都无法到达。折叠态（menu-min）不加滚动，避免裁掉悬停弹出的子菜单；
+   固定侧栏（sidebar-fixed）交给 ACE 自带的滚动实现，避免双重滚动。 */
+@media (min-width: 992px) {
+    #sidebar:not(.menu-min):not(.sidebar-fixed) {
+        max-height: calc(100vh - 45px);
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    /* 活动项右侧指示条原为 right:-2px，伸出滚动容器会被裁掉，收回容器内 */
+    #sidebar:not(.menu-min):not(.sidebar-fixed) .nav-list > li.active:after {
+        right: 0;
+    }
+
+    /* 折叠按钮吸底，菜单再长也能直接点；不透明底色避免菜单文字从按钮下透出 */
+    #sidebar:not(.menu-min):not(.sidebar-fixed) .sidebar-toggle {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        background-color: #f3f3f3;
+    }
+}
+
+/* 窄屏展开的侧栏同样受视口高度限制，菜单过长时内部滚动 */
+@media (max-width: 991px) {
+    #sidebar.responsive.display:not(.menu-min):not(.sidebar-fixed) {
+        max-height: calc(100vh - 45px);
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+}
+
 /* 菜单交互：统一过渡动画；静止态底色保持不变 */
 #sidebar .nav-list > li > a,
 #sidebar .submenu > li > a,
