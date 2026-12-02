@@ -28,6 +28,15 @@ test('resolveRequestUrl: base 不带 /api，服务接口不补', () => {
   assert.equal(resolveRequestUrl('http://host:5000', '/Auth/Login'), 'http://host:5000/Auth/Login');
 });
 
+// NotifyController 与 Auth/Cube 服务控制器同级，后端路由为 /Notify/{action}，不能补 /api
+test('resolveRequestUrl: base 不带 /api，Notify 服务接口不补', () => {
+  assert.equal(resolveRequestUrl('http://host:5000', '/Notify/Count'), 'http://host:5000/Notify/Count');
+});
+
+test('resolveRequestUrl: base 带 /api，Notify 服务接口去掉 /api', () => {
+  assert.equal(resolveRequestUrl('http://host:5000/api', '/Notify/Count'), 'http://host:5000/Notify/Count');
+});
+
 test('resolveRequestUrl: 空 base（同源），实体补 /api', () => {
   assert.equal(resolveRequestUrl('', '/Admin/Lov'), '/api/Admin/Lov');
 });
@@ -92,6 +101,8 @@ test('isServiceApiPath: 服务前缀识别', () => {
   assert.equal(isServiceApiPath('/Sso/Login'), true);
   assert.equal(isServiceApiPath('/Mfa/Verify'), true);
   assert.equal(isServiceApiPath('/OAuth/xxx'), true);
+  assert.equal(isServiceApiPath('/Notify/Count'), true);
+  assert.equal(isServiceApiPath('Notify/Count'), true);
 });
 
 test('isServiceApiPath: 实体路径返回 false', () => {

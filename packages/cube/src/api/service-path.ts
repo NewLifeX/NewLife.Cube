@@ -3,12 +3,12 @@
  *
  * 魔方 WebAPI 版路由约定：
  * - 实体/后台控制器位于 {area}，固定带 /api 前缀，如 /api/Admin/User/Index
- * - 服务控制器（Auth/Sso/Mfa/OAuth/CubeController）不带 /api 前缀，如 /Auth/Login、/Sso/Login、/Cube/MenuTree
+ * - 服务控制器（Auth/Sso/Mfa/OAuth/Notify/Ai/CubeController）不带 /api 前缀，如 /Auth/Login、/Sso/Login、/Notify/Count、/Cube/MenuTree
  * - 注意 Cube 区域实体控制器（/Cube/App、/Cube/CronJob 等）仍带 /api 前缀
  */
 
 /** 服务控制器前缀（后端路由无 /api） */
-const SERVICE_PREFIXES = ['/Auth/', '/Sso/', '/Mfa/', '/OAuth/', '/Ai/'];
+const SERVICE_PREFIXES = ['/Auth/', '/Sso/', '/Mfa/', '/OAuth/', '/Notify/', '/Ai/'];
 
 /** CubeController 服务动作（区别于 Cube 区域实体控制器，实体走 /api） */
 const CUBE_SERVICE_ACTIONS = new Set([
