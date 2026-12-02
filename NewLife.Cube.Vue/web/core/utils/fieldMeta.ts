@@ -68,10 +68,33 @@ export function toFieldMeta(field: BackendField): FieldMeta {
   };
 }
 
+/** 服务器写入时自动填充的审计字段：新增表单不该展示，否则非空约束会把「创建者/创建时间」变成必填卡死提交 */
+const AuditFields = new Set([
+  'CreateUser',
+  'CreateUserId',
+  'CreateTime',
+  'CreateIP',
+  'UpdateUser',
+  'UpdateUserId',
+  'UpdateTime',
+  'UpdateIP',
+  'TraceId',
+]);
+
+/** 是否为服务器自动填充的审计字段 */
+export function isAuditField(name?: string): boolean {
+  return !!name && AuditFields.has(name);
+}
+
 /** 后端字段 → 表单字段（过滤主键与只读） */
 export function backendFieldsToFormFields(fields: BackendField[]): FieldMeta[] {
   // 映射字段（RoleName→RoleId）虽然属性只读，但它是可编辑的关联关系，详情视图也要显示名称，故保留
   return fields.filter((f) => !f.primaryKey && (!f.readOnly || f.mapField)).map(toFieldMeta);
+}
+
+/** 后端字段 → 新增表单字段（在通用过滤上再剔除自动填充的审计字段） */
+export function backendFieldsToAddFormFields(fields: BackendField[]): FieldMeta[] {
+  return backendFieldsToFormFields(fields.filter((f) => !isAuditField(f.name)));
 }
 
 /** 后端字段 → 搜索字段（过滤主键与 Guid） */
@@ -121,7 +144,7 @@ export function normalizePageMeta(meta?: CubePageMeta | null): NormalizedPageFie
     listFields,
     searchFields: backendFieldsToSearchFields(rawSearch),
     keyword: keywordField ? toFieldMeta(keywordField) : undefined,
-    addFields: backendFieldsToFormFields(add),
+    addFields: backendFieldsToAddFormFields(add),
     editFields: backendFieldsToFormFields(form),
     detailFields: backendFieldsToFormFields(meta?.detail ?? form),
     ui: meta?.ui ?? {},

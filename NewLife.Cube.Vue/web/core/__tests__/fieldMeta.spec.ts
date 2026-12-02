@@ -35,6 +35,18 @@ describe('normalizePageMeta', () => {
     expect(meta.detailFields.map((item) => item.name)).toEqual(['Name']);
   });
 
+  it('新增表单剔除服务器自动填充的审计字段', () => {
+    const meta = normalizePageMeta({
+      form: [field('Name'), field('CreateUserId'), field('UpdateTime')],
+      add: [field('Name'), field('CreateUserId'), field('CreateTime'), field('CreateIP'), field('UpdateUserId')],
+      detail: [field('Name'), field('CreateUserId')],
+    });
+
+    expect(meta.addFields.map((item) => item.name)).toEqual(['Name']);
+    // 详情仍展示审计字段
+    expect(meta.detailFields.map((item) => item.name)).toEqual(['Name', 'CreateUserId']);
+  });
+
   it('应兼容 api-core 展开后的 addForm/editForm 结构', () => {
     const meta = normalizePageMeta({
       addForm: [field('Name')],

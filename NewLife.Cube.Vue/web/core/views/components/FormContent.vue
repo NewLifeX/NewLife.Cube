@@ -496,6 +496,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           <!-- 布尔开关 -->
           <div v-else-if="controlOf(field) === 'switch'" class="fmc-switch-wrapper">
             <el-switch
+              :id="`fmc-${field.name}`"
               :disabled="props.disabled"
               :model-value="Boolean(getValue(field.name))"
               @change="(v: string | number | boolean) => updateField(field.name, v)"
