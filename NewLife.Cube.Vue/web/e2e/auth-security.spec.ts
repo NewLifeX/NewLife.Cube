@@ -34,6 +34,47 @@ test.describe('登录与鉴权', () => {
     expect(response.status()).toBe(401);
   });
 
+  test('无管理权限的账号访问管理接口返回 403', async ({ playwright }) => {
+    const name = `E2E_GUEST_${Date.now()}`;
+    const password = 'Passw0rd!';
+
+    const anonymous = await playwright.request.newContext({ ignoreHTTPSErrors: true, baseURL: apiBase });
+    const adminLogin = await anonymous.post('/Auth/Login', { data: { username: 'admin', password: 'admin' } });
+    expect(adminLogin.ok()).toBeTruthy();
+    const adminToken = (await adminLogin.json())?.data?.access_token;
+    expect(adminToken).toBeTruthy();
+
+    const admin = await playwright.request.newContext({
+      ignoreHTTPSErrors: true,
+      baseURL: apiBase,
+      extraHTTPHeaders: { Authorization: `bearer ${adminToken}` },
+    });
+
+    let id: unknown;
+    try {
+      const created = await admin.post('/api/Admin/User', {
+        data: { Name: name, Password: password, RoleName: '普通用户', Enable: true, Sex: 0 },
+      });
+      const createdBody = await created.json();
+      expect(createdBody?.code, JSON.stringify(createdBody).slice(0, 300)).toBe(0);
+      id = createdBody?.data?.id;
+
+      const guestLogin = await anonymous.post('/Auth/Login', { data: { username: name, password } });
+      expect(guestLogin.ok()).toBeTruthy();
+      const guestToken = (await guestLogin.json())?.data?.access_token;
+      expect(guestToken).toBeTruthy();
+
+      const denied = await anonymous.get('/api/Admin/User?pageIndex=1&pageSize=1', {
+        headers: { Authorization: `bearer ${guestToken}` },
+      });
+      expect(denied.status()).toBe(403);
+    } finally {
+      if (id) await admin.delete(`/api/Admin/User?ids=${id}`);
+      await admin.dispose();
+      await anonymous.dispose();
+    }
+  });
+
   test('不存在的账号登录被拒绝且停留在登录页', async ({ page }) => {
     await page.goto('/login');
     await expect(page.locator('[data-cy="username"]')).toBeVisible({ timeout: 20000 });
