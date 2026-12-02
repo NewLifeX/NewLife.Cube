@@ -192,31 +192,31 @@ public class AppController : EntityController<App, AppModel>
 
 | 功能 | 關鍵特性 |
 | --- | --- |
-| 多前端共存 | Vue / Blazor / AntDesign / 傳統 Razor 可漸進遷移。 |
+| 多前端共存 | Vue（官方）、7 套倉庫內參考 SPA 面板與傳統 Razor 可漸進遷移；React、ArcoVue、Soybean 由獨立倉庫維護。 |
 | 主題內嵌資源 | `CubeEmbeddedFileProvider` 把主題靜態資源打包進程式集。 |
 | 皮膚註冊 | `AddTheme/AddSkin` 註冊皮膚，Use 階段任選其一（`app.UseMetronic(env)` 等）。 |
 | 自定義主題 | 前端資源實作 `ICubeSkin`，後端能力實作 `IModule`；引用套件即自動探索。 |
 | 檢視覆寫 | 子專案同路徑同名 `.cshtml` 覆蓋父級。 |
 | 多語言 | 11 種執行時語言用於介面訊息，按請求識別區域，並提供 11 語言 Vue 前端。 |
-| 新一代皮膚包 | 基於 pnpm workspace + 公共模組 `@newlifex/cube`（統一 API / Token / 型別、欄位後設資料 → 控制元件對映），8 套皮膚開箱即用，NuGet 引包即得完整前端。 |
+| 新一代皮膚包 | 基於 pnpm workspace + 公共模組 `@newlifex/cube`（統一 API / Token / 型別、欄位後設資料 → 控制元件對映）；Vue 為官方面板，React / ArcoVue / Soybean 由獨立倉庫各自發布 NuGet，其餘 7 套為倉庫內參考實作。 |
 
 | NuGet 包 | 框架 | UI 庫 | 開發埠 |
 |---------|------|-------|---------|
 | `NewLife.Cube.NaiveUI` | Vue 3 | Naive UI | 5180 |
 | `NewLife.Cube.MUI` | React 19 | MUI 6 (Material) | 5181 |
 | `NewLife.Cube.Shadcn` | React 19 | Radix UI + Tailwind CSS 4 | 5182 |
-| `NewLife.Cube.ArcoVue` | Vue 3 | Arco Design Vue (位元組) | 5183 |
 | `NewLife.Cube.Angular` | Angular 19 | NG-ZORRO (Ant Design) | 5184 |
 | `NewLife.Cube.Vuetify` | Vue 3 | Vuetify 3 (Material) | 5185 |
 | `NewLife.Cube.Svelte` | SvelteKit 2 + Svelte 5 | Tailwind CSS 4 | 5186 |
 | `NewLife.Cube.TDesign` | Vue 3 | TDesign (騰訊) | 5187 |
+
+> 獨立面板倉庫：[NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React)（React 19 + Ant Design）、[NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue)（Vue 3 + Arco Design Vue）、[NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean)（Vue 3 + Soybean Admin）。三者均以 NuGet 套件發布，引用後由 `UseCube` 自動探索並可在設定頁切換。
 
 ```csharp
 // 使用示例（任选其一）
 app.UseNaiveUI(app.Environment);
 app.UseMUI(app.Environment);
 app.UseShadcn(app.Environment);
-app.UseArcoVue(app.Environment);
 app.UseAngular(app.Environment);
 app.UseVuetify(app.Environment);
 app.UseSvelte(app.Environment);
@@ -361,7 +361,7 @@ https://github.com/NewLifeX/NewLife.CubeVue · https://github.com/NewLifeX/NewLi
 | NewLife.Cube | 核心（實體控制器、許可權、選單、欄位後設資料、API）。 |
 | NewLife.CubeNC | 舊版 MVC / Razor 相容層。 |
 | 經典皮膚 | AdminLTE / Metronic / Metronic8 / Tabler / LayuiAdmin / ElementUI / Blazor（各獨立包）。 |
-| 新一代皮膚 | pnpm workspace：NaiveUI / MUI / Shadcn / ArcoVue / Angular / Vuetify / Svelte / TDesign。 |
+| 新一代皮膚 | pnpm workspace：NaiveUI / MUI / Shadcn / Angular / Vuetify / Svelte / TDesign。React / ArcoVue / Soybean 由獨立倉庫維護並各自發布 NuGet 包。 |
 | NewLife.Cube.Swagger | 按區域自動分組的 Swagger 文件。 |
 | CubeDemo / CubeDemoNC | 示例。 |
 | CubeSSO | 統一使用者中心 & OAuth 服務端。 |

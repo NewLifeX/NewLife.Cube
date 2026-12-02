@@ -190,33 +190,33 @@ public class AppController : EntityController<App, AppModel>
 
 | Feature | Key Characteristics |
 | --- | --- |
-| Multiple front-ends | Vue (official), eight in-repo reference SPA skins and classic Razor coexist; React (Ant Design) is maintained in a separate CubeAntd repository; Blazor is a frozen MVC-theme experiment. |
+| Multiple front-ends | Vue (official), seven in-repo reference SPA skins and classic Razor coexist; React, ArcoVue and Soybean are maintained in separate repositories; Blazor is a frozen MVC-theme experiment. |
 | Embedded theme assets | `CubeEmbeddedFileProvider` ships theme assets inside the package. |
 | Theme registration | Register skins via `AddTheme/AddSkin` and pick one in `UseCube` (`app.UseMetronic(env)` etc.). |
 | Custom themes | Implement `ICubeSkin` for front-end assets, or `IModule` for backend services; both are discovered automatically once referenced. |
 | View overrides | A `.cshtml` with the same path in a child project overrides the parent. |
 | Localization | 11 runtime languages for API messages, request-level culture detection and an 11-language Vue front-end. |
-| New-generation skins | pnpm workspace with the shared package `@newlifex/cube` (API / token / types, field metadata -> controls). `NewLife.Cube.Vue` is the official skin and is published to NuGet with the compiled front-end embedded; React is published from the separate `NewLife.Cube.React` repository the same way. The other SPA skins live in this repo as reference implementations and are not published — build their `web` project with pnpm, then reference the .NET project. |
+| New-generation skins | pnpm workspace with the shared package `@newlifex/cube` (API / token / types, field metadata -> controls). `NewLife.Cube.Vue` is the official skin and is published to NuGet with the compiled front-end embedded; React, ArcoVue and Soybean are published from their own repositories the same way. The other SPA skins live in this repo as reference implementations and are not published — build their `web` project with pnpm, then reference the .NET project. |
 
 | Skin project | Framework | UI library | Dev port |
 |---------------|-----------|------------|----------|
 | `NewLife.Cube.NaiveUI` | Vue 3 | Naive UI | 5180 |
 | `NewLife.Cube.MUI` | React 19 | MUI 6 (Material) | 5181 |
 | `NewLife.Cube.Shadcn` | React 19 | Radix UI + Tailwind CSS 4 | 5182 |
-| `NewLife.Cube.ArcoVue` | Vue 3 | Arco Design Vue | 5183 |
 | `NewLife.Cube.Angular` | Angular 19 | NG-ZORRO | 5184 |
 | `NewLife.Cube.Vuetify` | Vue 3 | Vuetify 3 | 5185 |
 | `NewLife.Cube.Svelte` | SvelteKit 2 + Svelte 5 | Tailwind CSS 4 | 5186 |
 | `NewLife.Cube.TDesign` | Vue 3 | TDesign | 5187 |
 
-> The skins above are reference implementations kept in this repository and are not published to NuGet. `NewLife.Cube.Vue` (official, full unit and E2E coverage) and `NewLife.Cube.React` (separate repository) are published as NuGet packages with the front-end embedded; after `AddCube` + `UseCube`, Cube auto-detects every referenced skin package and you can switch the active skin via the `SpaSkin` setting without any extra call.
+> The skins above are reference implementations kept in this repository and are not published to NuGet. `NewLife.Cube.Vue` (official, full unit and E2E coverage), `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` and `NewLife.Cube.Soybean` are published as NuGet packages with the front-end embedded; after `AddCube` + `UseCube`, Cube auto-detects every referenced skin package and you can switch the active skin via the `SpaSkin` setting without any extra call.
+>
+> Independent skin repositories: [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) (React 19 + Ant Design), [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) (Vue 3 + Arco Design Vue), [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) (Vue 3 + Soybean Admin).
 
 ```csharp
 // Pick one
 app.UseNaiveUI(app.Environment);
 app.UseMUI(app.Environment);
 app.UseShadcn(app.Environment);
-app.UseArcoVue(app.Environment);
 app.UseAngular(app.Environment);
 app.UseVuetify(app.Environment);
 app.UseSvelte(app.Environment);
@@ -356,7 +356,7 @@ Milestones (excerpt):
 | NewLife.Cube | Core: entity controllers, permissions, menus, field metadata, API. |
 | NewLife.CubeNC | Legacy MVC / Razor compatibility layer. |
 | Classic skins | AdminLTE / Metronic / Metronic8 / Tabler / LayuiAdmin / ElementUI / Blazor (separate packages; feature-frozen — compile-only, no new features and no bug fixes). |
-| New-generation skins | pnpm workspace: NaiveUI / MUI / Shadcn / ArcoVue / Angular / Vuetify / Svelte / TDesign (reference implementations, not published to NuGet). |
+| New-generation skins | pnpm workspace: NaiveUI / MUI / Shadcn / Angular / Vuetify / Svelte / TDesign (reference implementations, not published to NuGet). React / ArcoVue / Soybean live in separate repositories and publish their own NuGet packages. |
 | NewLife.Cube.Swagger | Swagger documents grouped by area. |
 | CubeDemo / CubeDemoNC | Samples. |
 | CubeSSO | Unified user center and OAuth server. |

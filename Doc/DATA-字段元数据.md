@@ -279,7 +279,7 @@ protected override IEnumerable<Product> Search(Pager p)
 
 ## 6.6 字段类型与控件映射
 
-> **一条映射，全皮肤生效**：`ItemType`（含 `FormField.Type` 写法）到控件的映射统一收敛在共享前端包 `@newlifex/cube` 的 `resolveWidget`，与 MVC `_Form_Item` / `_Form_String` / `_Form_Editor` 同口径。八个 SPA 皮肤（NaiveUI/ArcoVue/TDesign/Vuetify/MUI/Shadcn/Svelte/Angular）只负责把抽象 widget 映射到自己的组件库，**不要在皮肤里另写一套 ItemType 判断**；新增 ItemType 时改共享包并补 `packages/cube/tests/resolve-widget.test.cjs`，`tests/skin-compliance.test.cjs` 会校验每个皮肤的控件分支是否齐全。Vue 皮肤在此之上保留了一层更细的控件词表（`mapSelect`/`mapInput`/`multiSelect`/`timeSpan`/`area`），其判定口径与共享引擎一致，**数据换算与地区接口一律复用共享实现**（`timeSpan*`、`AreaCascade`）。
+> **一条映射，全皮肤生效**：`ItemType`（含 `FormField.Type` 写法）到控件的映射统一收敛在共享前端包 `@newlifex/cube` 的 `resolveWidget`，与 MVC `_Form_Item` / `_Form_String` / `_Form_Editor` 同口径。七个 SPA 皮肤（NaiveUI/TDesign/Vuetify/MUI/Shadcn/Svelte/Angular）只负责把抽象 widget 映射到自己的组件库（ArcoVue/Soybean 在独立仓库按同一共享包接入），**不要在皮肤里另写一套 ItemType 判断**；新增 ItemType 时改共享包并补 `packages/cube/tests/resolve-widget.test.cjs`，`tests/skin-compliance.test.cjs` 会校验每个皮肤的控件分支是否齐全。Vue 皮肤在此之上保留了一层更细的控件词表（`mapSelect`/`mapInput`/`multiSelect`/`timeSpan`/`area`），其判定口径与共享引擎一致，**数据换算与地区接口一律复用共享实现**（`timeSpan*`、`AreaCascade`）。
 >
 > 覆盖范围：文本类（text/textarea/password/email/phone/url/color/code/json/icon/html/markdown）、附件类（image/avatar/file/files/attachment 及 `image-*`/`file-*` 前缀）、选择类（select/radio/singleSelect/multipleSelect/checkbox/lovTable/映射 Map 字段）、日期类（date/datetime/time）、数值类（number/percent/money/decimal(p,s)/GMK）、地区类（area/area1~4 级联）、时长类（`TimeSpan`/`TimeSpan:<格式>`）。
 
@@ -392,7 +392,7 @@ var field = new FormField
 
 > **时长按存储值输入**：`ItemType = "TimeSpan"` 的字段本身仍是整数（或小数），单位从字段描述推断——描述含「毫秒/ms」按毫秒、含「小时」按小时、含「分」按分钟，其余按秒（与列表格式化同一口径）。Vue 表单渲染为「时 : 分 : 秒」分栏输入：小时不限位数（可超 24 小时），分/秒限 0~59，毫秒单位的秒保留 3 位小数，对外提交的仍是原始存储值，不做单位换算歧义。`Type = "TimeSpan"`（CLR 时间类型）与时长不是一回事，后者请一律用 `ItemType` 声明。
 >
-> 八个 SPA 皮肤共用同一份换算（`@newlifex/cube` 的 `timeSpanUnitOfDescription`/`splitTimeSpan`/`joinTimeSpan`）：单位推断、分段回显、进位规则完全一致，列表格式化 `formatTimeSpanCell` 也复用它，因此不会出现「列表显示 6 小时、编辑框按秒回显」。
+> 七个 SPA 皮肤共用同一份换算（ArcoVue/Soybean 独立仓库复用同一实现）（`@newlifex/cube` 的 `timeSpanUnitOfDescription`/`splitTimeSpan`/`joinTimeSpan`）：单位推断、分段回显、进位规则完全一致，列表格式化 `formatTimeSpanCell` 也复用它，因此不会出现「列表显示 6 小时、编辑框按秒回显」。
 
 ### 地区级联（area / area1~4）
 
@@ -407,7 +407,7 @@ var district = new FormField { Name = "DistrictId", Type = "area3" }; // 省 →
 var street = new FormField { Name = "StreetId", Type = "area4" };     // 省 → 市 → 区 → 街道
 ```
 
-> **级联层级由 ItemType 决定**：`area` 等同 `area3`（省市区选到底），`area1` 只选省、`area2` 到市、`area4` 到街道；提交值是**最后一级地区编号**。数据来自魔方内置接口 `/Cube/AreaChilds?id=（0 取省）` 与 `/Cube/AreaParents?id=&isContainSelf=true`（回显路径），前端级联状态机在 `@newlifex/cube` 的 `AreaCascade`/`createAreaCascade`，八个 SPA 皮肤与 MVC 的 city-picker 行为一致。
+> **级联层级由 ItemType 决定**：`area` 等同 `area3`（省市区选到底），`area1` 只选省、`area2` 到市、`area4` 到街道；提交值是**最后一级地区编号**。数据来自魔方内置接口 `/Cube/AreaChilds?id=（0 取省）` 与 `/Cube/AreaParents?id=&isContainSelf=true`（回显路径），前端级联状态机在 `@newlifex/cube` 的 `AreaCascade`/`createAreaCascade`，七个 SPA 皮肤与 MVC 的 city-picker 行为一致（ArcoVue/Soybean 独立仓库同口径）。
 
 ### 文件上传 / 图片上传
 
