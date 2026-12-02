@@ -8,7 +8,7 @@
     <PackageDescription>Cube Web API library of the NewLife framework: entity controllers, permission and menu management, field metadata, OAuth server, JWT authentication and runtime localization. Built for front-end/back-end separation with Vue, Blazor and Ant Design front ends, validated with 10 billion rows in a single table. 魔方WebAPI核心库：实体控制器、权限管理、菜单管理、字段元数据、OAuth服务端、JWT认证与运行时多语言；支持前后端分离架构，对接Vue/Blazor/Antd等前端框架，单表100亿级数据验证。</PackageDescription>
     <Company>新生命开发团队</Company>
     <Copyright>©2002-2026 NewLife</Copyright>
-    <VersionPrefix>6.16</VersionPrefix>
+    <VersionPrefix>6.17</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <FileVersion>$(Version)</FileVersion>
@@ -34,7 +34,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>接入编译期词表并将运行时语言扩展到 31 种，API、MVC 视图与 Vue 前端全量本地化；API 标准端点收敛为 RESTful 子资源（meta、{id}、PUT、DELETE、charts/export/import/attachments），原 GetPage/GetFields 等端点下线；新增自描述 meta 与 page-logic 页面呈现配置，列表支持列宽对齐、树形、stat 汇总与批量启用禁用；CubeTable 组件与页面引擎落地，八个 SPA 皮肤补齐工作台真实数据、多标签页、卡片拖拽、窄屏抽屉与列表图表切换；安全防御内置威胁检测、自动封禁与可信代理学习，修复认证绕过、上传穿越、越权并加固 SSO；数据权限回归接口层，用户页非系统角色只读、部门按管理者过滤；新增账号注销扩展点、单设备登录踢旧设备与登录配置 v2；NativeAOT 冒烟 18 场景、多 OS 架构矩阵与 TFM 守门，升级 NewLife.Core 12.0、XCode 12.3、Remoting 4.0 等 2026-10-24 正式版依赖</PackageReleaseNotes>
+    <PackageReleaseNotes>内置实体字段统一 Id 命名，不保留旧 ID 别名，下游升级时按编译错误调整；新增统一通知中心，支持 BizId 发布、延迟投递、邮件短信通道与 Vue 铃铛实时提醒；新增集群配置同步与外部认证 DI 扩展点，登录支持记住我、可选令牌刷新与二步验证重试；页面呈现配置支持可见性/栅格/工具栏、动态必填与默认值，共享字段规则引擎补齐 ItemType 控件、地区级联与时长换算；Vue 前端新增个人中心、菜单搜索与用户角色快捷操作，七套内置 SPA 皮肤对齐通知与 ItemType 控件；加固租户校验、只写凭据字段、附件访问控制与登录日志脱敏，修复认证绕过与越权风险；升级 NewLife.Core 12.1、XCode 12.4、Remoting 4.1、Stardust.Extensions 3.11、Office 1.6、AI 1.8、IP 2.6 等最新正式版依赖</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -129,7 +129,7 @@
     <Compile Include="..\NewLife.CubeNC\WebMiddleware\MiddlewareHelper.cs" Link="WebMiddleware\MiddlewareHelper.cs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="NewLife.AI" Version="1.7.2026.1026-beta0221" />
+    <PackageReference Include="NewLife.AI" Version="1.8.2026.1202" />
     <PackageReference Include="NewLife.Core" Version="12.1.2026.1201" />
     <PackageReference Include="NewLife.IP" Version="2.6.2026.1024" />
     <PackageReference Include="NewLife.Office" Version="1.6.2026.1201" />

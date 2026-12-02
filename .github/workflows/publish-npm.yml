@@ -71,18 +71,18 @@ jobs:
           echo "dist-tag=latest" >> "$GITHUB_OUTPUT"
         fi
 
-    # 稳定版标签必须与包版本一致（v0.1.0）。.NET 发版标签（如 v6.16.2026.1027）不代表 npm 版本，
-    # 直接跳过，避免把 package.json 里的旧版本当 latest 重发而撞 E403。
+    # 稳定版：任意 v* 标签（.NET 发版标签或 npm 版本标签）都按 packages/cube 当前版本发 latest。
+    # 只有本地版本不高于 npm latest 时跳过，避免在旧提交打标签把 latest 降级。
     - name: Check release tag
       id: guard
       run: |
         SKIP=false
         if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-          VER=$(node -p "require('./packages/cube/package.json').version")
-          if [ "v$VER" != "$GITHUB_REF_NAME" ]; then
-            SKIP=true
-            echo "::notice::标签 $GITHUB_REF_NAME 与 packages/cube 版本 v$VER 不一致，跳过 npm 发布"
-          fi
+          NAME=$(node -p "require('./packages/cube/package.json').name")
+          LATEST=$(npm view "$NAME" version 2>/dev/null || true)
+          OUT=$(node scripts/npm-release-guard.mjs "$LATEST")
+          echo "$OUT"
+          SKIP=$(printf '%s\n' "$OUT" | sed -n 's/^skip=//p')
         fi
         echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
 

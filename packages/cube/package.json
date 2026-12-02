@@ -1,6 +1,6 @@
 {
   "name": "@newlifex/cube",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "魔方（NewLife.Cube）前端公共逻辑：API 调用层、字段映射、认证与列表页业务编排，框架无关，附 Pinia/Zustand 适配器",
   "type": "module",
   "main": "./dist/index.cjs",

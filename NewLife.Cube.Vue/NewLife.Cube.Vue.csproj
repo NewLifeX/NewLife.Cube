@@ -7,7 +7,7 @@
     <Description>魔方Vue前端皮肤包，基于Vue3+Element Plus，提供开箱即用的管理后台前端。支持动态菜单、字段元数据驱动的列表和表单、CRUD操作、OAuth登录等功能。引用NuGet包即可获得完整前端，无需前端开发。</Description>
     <Company>新生命开发团队</Company>
     <Copyright>©2002-2026 NewLife</Copyright>
-    <VersionPrefix>1.0</VersionPrefix>
+    <VersionPrefix>1.1</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <FileVersion>$(Version)</FileVersion>
@@ -31,7 +31,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName);Vue;ElementPlus</PackageTags>
-    <PackageReleaseNotes>初始版本，基于QuickVue迁移，提供Vue3+Element Plus内置前端</PackageReleaseNotes>
+    <PackageReleaseNotes>内置 Vue3 + Element Plus 前端同步至 2026-12 版本：新增通知中心与铃铛实时提醒、个人中心、菜单搜索、记住我/令牌刷新联动；列表与表单接入共享字段规则引擎，补齐 ItemType 控件、地区级联、时长换算与动态必填，新增表单不再要求手工填写审计字段；统一 CubeTable 筛选/工具栏样式与列头本地化，修复登录回跳、用户选择器搜索与窄屏布局问题；AI 对话助手支持流式输出与 Markdown 渲染，修复悬浮球入口、通知实时流与字段键大小写取值</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
