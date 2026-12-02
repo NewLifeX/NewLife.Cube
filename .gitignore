@@ -35,13 +35,8 @@ NewLife.Cube.Vue/web/dist/
 NewLife.Cube.React/web/dist/
 NewLife.Cube.Vue/wwwroot/
 NewLife.Cube.React/wwwroot/
-NewLife.Cube.NaiveUI/wwwroot/
-NewLife.Cube.MUI/wwwroot/
-NewLife.Cube.Shadcn/wwwroot/
 
 # Angular CLI 缓存与编译输出
-NewLife.Cube.Angular/web/.angular/
-NewLife.Cube.Angular/wwwroot/
 
 # SvelteKit 生成目录
 */web/.svelte-kit/
@@ -52,9 +47,6 @@ NewLife.Cube.Angular/wwwroot/
 **/*.tsbuildinfo
 
 # 前端编译输出（各皮肤 wwwroot 生成子目录）
-NewLife.Cube.Svelte/wwwroot/_app/
-NewLife.Cube.TDesign/wwwroot/assets/
-NewLife.Cube.Vuetify/wwwroot/assets/
 /XUnitTest/TestResults
 /TestResults/
 .shot/

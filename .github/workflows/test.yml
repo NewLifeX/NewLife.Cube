@@ -438,24 +438,6 @@ jobs:
       run: pnpm --filter ./NewLife.Cube.Vue/web run lint
     - name: Vue unit tests
       run: pnpm --filter ./NewLife.Cube.Vue/web run test:unit
-    - name: Skin unit tests (MUI / Vuetify)
-      run: |
-        pnpm --filter ./NewLife.Cube.MUI/web run test:unit
-        pnpm --filter ./NewLife.Cube.Vuetify/web run test:unit
-    - name: Skin unit tests (NaiveUI / TDesign / Shadcn / Svelte)
-      run: |
-        # Svelte 单测读 tsconfig 里的 ./.svelte-kit/tsconfig.json，需先 sync 生成（build 时会自动做）
-        pnpm --filter ./NewLife.Cube.Svelte/web exec svelte-kit sync
-        pnpm --filter ./NewLife.Cube.NaiveUI/web run test:unit
-        pnpm --filter ./NewLife.Cube.TDesign/web run test:unit
-        pnpm --filter ./NewLife.Cube.Shadcn/web run test:unit
-        pnpm --filter ./NewLife.Cube.Svelte/web run test:unit
-    - name: Use Node 22 for native TS test runner
-      uses: actions/setup-node@v7
-      with:
-        node-version: 22
-    - name: Skin unit tests (Angular)
-      run: pnpm --filter ./NewLife.Cube.Angular/web run test:unit
 
   # Vue 端到端：真实 CubeDemo + SQLite 临时库 + Chromium，串行（单设备登录会互相踢下线）。
   vue-e2e:
@@ -514,36 +496,6 @@ jobs:
           NewLife.Cube.Vue/web/test-results/**
           Bin/CubeDemo/cube-demo.log
         if-no-files-found: ignore
-
-  # 七个 SPA 皮肤构建门禁：CI 原先只跑 Vue，其余皮肤的构建失败会静默漏过。
-  skins:
-    name: skins (${{ matrix.skin }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    strategy:
-      fail-fast: false
-      matrix:
-        skin: [NaiveUI, Vuetify, TDesign, MUI, Shadcn, Angular, Svelte]
-
-    steps:
-    - uses: actions/checkout@v7
-    - uses: pnpm/action-setup@v6
-      with:
-        version: 9.15.0
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 24
-        cache: pnpm
-    - name: Install
-      run: pnpm install --frozen-lockfile
-    - name: Build shared packages
-      run: pnpm build
-    - name: Build skin
-      run: pnpm --filter ./NewLife.Cube.${{ matrix.skin }}/web run build
-    - name: Svelte type check
-      if: matrix.skin == 'Svelte'
-      run: pnpm --filter ./NewLife.Cube.Svelte/web run check
 
   # OpenAPI 契约守门：漏写 [Http*] 动词的 action 会被内建生成器静默丢弃。
   openapi:
