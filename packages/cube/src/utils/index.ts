@@ -68,8 +68,18 @@ export const EXPORT_FORMATS: ExportFormat[] = [
  */
 export function getFieldValue(row: Record<string, unknown> | null | undefined, name: string): unknown {
   if (!row || !name) return undefined;
+  // 精确匹配优先，过渡期两套键名都可能出现
   if (name in row) return row[name];
 
+  // 列表投影键：仅小写首字母（AISwitch → aISwitch、SQLPath → sQLPath、ID → iD）
+  const firstLower = name.charAt(0).toLowerCase() + name.slice(1);
+  if (firstLower !== name && firstLower in row) return row[firstLower];
+
+  // 对象序列化键：System.Text.Json 的 camelCase（AISwitch → aiSwitch、SQLPath → sqlPath）
+  const jsonCamel = toJsonCamelCase(name);
+  if (jsonCamel !== name && jsonCamel !== firstLower && jsonCamel in row) return row[jsonCamel];
+
+  // 兜底：忽略大小写扫描（兼容历史数据/手写配置的各种大小写形态）
   const lowerKey = name.toLowerCase();
   for (const k in row) {
     if (k.toLowerCase() === lowerKey) return row[k];
@@ -105,6 +115,37 @@ export function toCamelCase(str: string): string {
   if (!str) return '';
   const s = str.replace(/[-_](\w)/g, (_, c: string) => (c ? c.toUpperCase() : ''));
   return s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+/**
+ * 按 System.Text.Json 默认 camelCase 策略转换字段名。
+ *
+ * 与 {@link toCamelCase} 的区别：首部连续大写缩写会整体转小写，仅保留最后一个大写
+ * （当其后为小写时）。用于对齐对象接口的 JSON 键名：
+ * `AISwitch → aiSwitch`、`SQLPath → sqlPath`、`IPAddress → ipAddress`、`ID → id`。
+ *
+ * 列表投影接口另有「仅小写首字母」口径（`aISwitch`），两者都需兼容。
+ *
+ * @param name - 实体属性名（PascalCase）
+ * @returns camelCase 键名
+ *
+ * @example
+ * toJsonCamelCase('AISwitch') // 'aiSwitch'
+ * toJsonCamelCase('Name') // 'name'
+ */
+export function toJsonCamelCase(name: string): string {
+  if (!name || name.charAt(0) !== name.charAt(0).toUpperCase()) return name;
+
+  const chars = name.split('');
+  for (let i = 0; i < chars.length; i++) {
+    // 第二个字符不是大写 → 普通 PascalCase，仅需小写首字母
+    if (i === 1 && chars[i] === chars[i].toLowerCase()) break;
+    const hasNext = i + 1 < chars.length;
+    // 当前大写后面跟小写 → 保留当前大写（它是单词首字母），结束
+    if (i > 0 && hasNext && chars[i + 1] === chars[i + 1].toLowerCase()) break;
+    chars[i] = chars[i].toLowerCase();
+  }
+  return chars.join('');
 }
 
 /**

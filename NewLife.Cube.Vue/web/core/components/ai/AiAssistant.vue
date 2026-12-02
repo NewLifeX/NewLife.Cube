@@ -111,7 +111,7 @@ import { marked } from 'marked';
 import { getConfig } from '../../configure';
 import { getCurrentLanguage } from '../../i18n';
 import { getAccessToken } from '../../utils/token';
-import { resolveAssetUrl } from '../../utils/url';
+import { getValueByKey, resolveAssetUrl } from '../../utils/url';
 import { applyAiFillValues } from './aiFormBridge';
 import { renderMermaidBlocks } from './mermaidRenderer';
 
@@ -487,15 +487,11 @@ async function loadConfig() {
     const json = await resp.json();
     const data = json?.data as Record<string, unknown> | undefined;
     if (!data) return;
-    // ASP.NET Core 默认 camelCase（aiSwitch/aiPrimaryColor），大小写不敏感取值，兼容 PascalCase 旧输出
-    const pick = (name: string) => {
-      const hit = Object.keys(data).find((k) => k.toLowerCase() === name.toLowerCase());
-      return hit ? data[hit] : undefined;
-    };
-    enabled.value = !!pick('AISwitch');
-    const primary = pick('AIPrimaryColor');
-    const secondary = pick('AISecondaryColor');
-    const mermaid = pick('MermaidUrl');
+    // 后端 JSON 默认 camelCase（aiSwitch/aiPrimaryColor），按统一容错取值，兼容 PascalCase 输出
+    enabled.value = !!getValueByKey(data, 'AISwitch');
+    const primary = getValueByKey(data, 'AIPrimaryColor');
+    const secondary = getValueByKey(data, 'AISecondaryColor');
+    const mermaid = getValueByKey(data, 'MermaidUrl');
     if (primary) primaryColor.value = String(primary);
     if (secondary) secondaryColor.value = String(secondary);
     if (mermaid) mermaidUrl.value = String(mermaid);

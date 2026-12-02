@@ -10,6 +10,7 @@ const {
   resolveUrl,
   getFieldValue,
   toCamelCase,
+  toJsonCamelCase,
   buildExportUrl,
   decomposePowerOfTwo,
 } = require('../dist/index.cjs');
@@ -76,6 +77,48 @@ test('getFieldValue: 字段名大小写不敏感取值（列表单元格/详情/
   assert.equal(getFieldValue({ name: 'a' }, 'Missing'), undefined);
   assert.equal(getFieldValue(null, 'ID'), undefined);
   assert.equal(getFieldValue({ id: 1 }, ''), undefined);
+});
+
+test('getFieldValue: 兼容两种后端 camelCase 口径（列表投影 / JSON 序列化）', () => {
+  // 列表投影：仅小写首字母
+  assert.equal(getFieldValue({ aISwitch: true }, 'AISwitch'), true);
+  assert.equal(getFieldValue({ sQLPath: '../SqlLog' }, 'SQLPath'), '../SqlLog');
+  assert.equal(getFieldValue({ iD: 3 }, 'ID'), 3);
+  // 对象序列化：System.Text.Json camelCase
+  assert.equal(getFieldValue({ aiSwitch: true }, 'AISwitch'), true);
+  assert.equal(getFieldValue({ sqlPath: '../SqlLog' }, 'SQLPath'), '../SqlLog');
+});
+
+test('toJsonCamelCase: 对齐 System.Text.Json 的 camelCase 策略', () => {
+  assert.equal(toJsonCamelCase('AISwitch'), 'aiSwitch');
+  assert.equal(toJsonCamelCase('SQLPath'), 'sqlPath');
+  assert.equal(toJsonCamelCase('IPAddress'), 'ipAddress');
+  assert.equal(toJsonCamelCase('XFrameOptions'), 'xFrameOptions');
+  assert.equal(toJsonCamelCase('ID'), 'id');
+  assert.equal(toJsonCamelCase('Name'), 'name');
+  assert.equal(toJsonCamelCase('name'), 'name');
+  assert.equal(toJsonCamelCase(''), '');
+});
+
+test('getFieldValue: 兼容两种后端 camelCase 口径（列表投影 / JSON 序列化）', () => {
+  // 列表投影：仅小写首字母
+  assert.equal(getFieldValue({ aISwitch: true }, 'AISwitch'), true);
+  assert.equal(getFieldValue({ sQLPath: '../SqlLog' }, 'SQLPath'), '../SqlLog');
+  assert.equal(getFieldValue({ iD: 3 }, 'ID'), 3);
+  // 对象序列化：System.Text.Json camelCase
+  assert.equal(getFieldValue({ aiSwitch: true }, 'AISwitch'), true);
+  assert.equal(getFieldValue({ sqlPath: '../SqlLog' }, 'SQLPath'), '../SqlLog');
+});
+
+test('toJsonCamelCase: 对齐 System.Text.Json 的 camelCase 策略', () => {
+  assert.equal(toJsonCamelCase('AISwitch'), 'aiSwitch');
+  assert.equal(toJsonCamelCase('SQLPath'), 'sqlPath');
+  assert.equal(toJsonCamelCase('IPAddress'), 'ipAddress');
+  assert.equal(toJsonCamelCase('XFrameOptions'), 'xFrameOptions');
+  assert.equal(toJsonCamelCase('ID'), 'id');
+  assert.equal(toJsonCamelCase('Name'), 'name');
+  assert.equal(toJsonCamelCase('name'), 'name');
+  assert.equal(toJsonCamelCase(''), '');
 });
 
 test('toCamelCase: 下划线与连字符转小驼峰', () => {

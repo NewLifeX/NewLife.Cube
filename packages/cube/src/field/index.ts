@@ -6,6 +6,7 @@
  */
 
 import type { DataField } from '../api';
+import { toJsonCamelCase } from '../utils';
 
 /** 抽象组件类型，各皮肤包自行映射到具体组件 */
 export type WidgetType =
@@ -222,12 +223,21 @@ export function mapValueKey(field: DataField): string {
 export function resolveExistingKey(key: string, model?: Record<string, unknown> | null): string {
   if (!model || !key) return key;
   if (Object.prototype.hasOwnProperty.call(model, key)) return key;
-  const camel = key.charAt(0).toLowerCase() + key.slice(1);
-  if (camel !== key && Object.prototype.hasOwnProperty.call(model, camel)) return camel;
+
+  // 列表投影键：仅小写首字母（AISwitch → aISwitch、SQLPath → sQLPath、ID → iD）
+  const firstLower = key.charAt(0).toLowerCase() + key.slice(1);
+  if (firstLower !== key && Object.prototype.hasOwnProperty.call(model, firstLower)) return firstLower;
+
+  // 对象序列化键：System.Text.Json 的 camelCase（AISwitch → aiSwitch、SQLPath → sqlPath）
+  const jsonCamel = toJsonCamelCase(key);
+  if (jsonCamel !== key && jsonCamel !== firstLower && Object.prototype.hasOwnProperty.call(model, jsonCamel)) {
+    return jsonCamel;
+  }
+
   const pascal = key.charAt(0).toUpperCase() + key.slice(1);
   if (pascal !== key && Object.prototype.hasOwnProperty.call(model, pascal)) return pascal;
 
-  // 「ID」「IP」这类全大写缩写首尾转换后仍是自身，再按大小写不敏感扫描兜底（行数据键为 id/ip）
+  // 兜底：任意大小写形态（如手写配置的 iD、全大写 ID/IP）忽略大小写扫描
   const lowerKey = key.toLowerCase();
   for (const k in model) {
     if (k.toLowerCase() === lowerKey && Object.prototype.hasOwnProperty.call(model, k)) return k;

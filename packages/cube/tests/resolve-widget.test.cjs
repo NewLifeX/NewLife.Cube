@@ -290,6 +290,11 @@ test('模型键归一：resolveExistingKey 与 resolveModelKey', () => {
   assert.equal(resolveExistingKey('ID', { id: 2 }), 'id');
   assert.equal(resolveExistingKey('IP', { ip: '127.0.0.1' }), 'ip');
   assert.equal(resolveExistingKey('ID', { iD: 2 }), 'iD');
+  // 首部连续大写缩写：列表投影（仅首字母小写）与 JSON camelCase 两种口径
+  assert.equal(resolveExistingKey('AISwitch', { aISwitch: true }), 'aISwitch');
+  assert.equal(resolveExistingKey('AISwitch', { aiSwitch: true }), 'aiSwitch');
+  assert.equal(resolveExistingKey('SQLPath', { sQLPath: 'a' }), 'sQLPath');
+  assert.equal(resolveExistingKey('SQLPath', { sqlPath: 'b' }), 'sqlPath');
   // 模型为空或键不存在时返回原键
   assert.equal(resolveExistingKey('Name', {}), 'Name');
   assert.equal(resolveExistingKey('Name', null), 'Name');
