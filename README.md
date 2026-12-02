@@ -72,7 +72,7 @@ Open `/` to sign in, use Swagger for APIs, and call the standard CRUD APIs from 
 | Target frameworks | 6 in one package: net6.0, net7.0, net8.0, net9.0, net10.0, net11.0 |
 | OS and architecture | Windows, Linux, macOS; x64, x86, arm64, arm, loongarch64, riscv64, s390x |
 | Databases | MySql / SQLite / SqlServer / Oracle / PostgreSql / SqlCe / Access / DM |
-| NativeAOT | 18 smoke scenarios for the non-MVC foundation (JIT/AOT); see the badge above for the current count |
+| NativeAOT | 21 smoke scenarios for the non-MVC foundation (JIT/AOT); see the badge above for the current count |
 
 ### ASP.NET Core installation
 
@@ -226,7 +226,7 @@ app.UseTDesign(app.Environment);
 Front-end workspace conventions:
 
 - Root `pnpm build`: builds only the shared modules under `packages/`; it no longer recurses into every skin.
-- Build one skin: `pnpm build:vue`, `pnpm build:naive`, `pnpm build:mui`, `pnpm build:shadcn`, `pnpm build:arco`, `pnpm build:angular`, `pnpm build:vuetify`, `pnpm build:svelte`, `pnpm build:tdesign`.
+- Build one skin: `pnpm build:vue`, `pnpm build:naive`, `pnpm build:mui`, `pnpm build:shadcn`, `pnpm build:angular`, `pnpm build:vuetify`, `pnpm build:svelte`, `pnpm build:tdesign`.
 - Develop one skin: the matching `pnpm dev:xxx`.
 - Build or start everything: `pnpm build:all` / `pnpm dev:all`.
 - Inside a skin's `web/` directory, use its own `pnpm build` / `pnpm dev`.
@@ -254,7 +254,7 @@ Front-end workspace conventions:
 | Unified timing | Filters record elapsed time uniformly and integrate with Stardust APM. |
 | Cheap logging | Log level checks avoid unnecessary string concatenation. |
 | Modern frameworks | Multiple TFMs allow Span / ValueTask optimizations on newer frameworks. |
-| NativeAOT | 18 smoke scenarios for the non-MVC foundation, run as JIT/AOT pairs in CI. |
+| NativeAOT | 21 smoke scenarios for the non-MVC foundation, run as JIT/AOT pairs in CI. |
 
 </details>
 

@@ -87,7 +87,7 @@ dotnet publish -c Release -r win-x64 -o AotSmoke/bin/aot-out      # 原生发布
 - **阻断门禁**：win-x64、linux-x64 不带 `continue-on-error`；其余 job 一律观察期，连续稳定全绿后逐项转阻断。
 - **触发分层**：linux-arm / linux-riscv64 / linux-s390x 冒烟随 push/PR 执行；linux-loongarch64 仅 `workflow_dispatch` 人工触发（龙芯 SDK 240MB、QEMU 较慢，与 NewLife.Core 同策略）。
 - **AOT 矩阵**（`aot.yml`）：win-x64 / linux-x64 阻断；win-arm64、linux-arm64、osx 双架构、linux-musl-x64 / musl-arm64、win-x86 观察期。
-- **为什么非 x64/arm64 不跑单测 / E2E**：魔方的集成用例依赖 SQLite 原生驱动与 Chromium，两者都要按目标架构单独取件，CI 无对应渠道；这些指令集改为在容器内跑两个冒烟件——`AotSmoke`（18 个纯托管场景：本地化、`ApiResponse` 序列化、格式校验、威胁检测、UA 解析、页面设置）与 `WebSmoke`（启动 Kestrel、动态端口绑定并完成一次 HTTP 往返，验证 Web 宿主栈）。两者均由宿主 x64 SDK 构建（IL 与 RID 无关），容器内只提供目标架构运行时。生产部署到这些指令集时应改用 MySQL / PostgreSQL / SqlServer 等托管驱动，或自备对应架构的 SQLite 原生库。
+- **为什么非 x64/arm64 不跑单测 / E2E**：魔方的集成用例依赖 SQLite 原生驱动与 Chromium，两者都要按目标架构单独取件，CI 无对应渠道；这些指令集改为在容器内跑两个冒烟件——`AotSmoke`（21 个纯托管场景：本地化、`ApiResponse` 序列化、格式校验、威胁检测、UA 解析、页面设置）与 `WebSmoke`（启动 Kestrel、动态端口绑定并完成一次 HTTP 往返，验证 Web 宿主栈）。两者均由宿主 x64 SDK 构建（IL 与 RID 无关），容器内只提供目标架构运行时。生产部署到这些指令集时应改用 MySQL / PostgreSQL / SqlServer 等托管驱动，或自备对应架构的 SQLite 原生库。
 
 ### 6.2 指令集取舍
 

@@ -74,7 +74,7 @@ app.Run();
 | 目标框架 | 单包 6 个：net6.0、net7.0、net8.0、net9.0、net10.0、net11.0 |
 | 系统与架构 | Windows、Linux、macOS；x64、x86、arm64、arm、loongarch64、riscv64、s390x |
 | 数据库 | MySql / SQLite / SqlServer / Oracle / PostgreSql / SqlCe / Access / 达梦 |
-| NativeAOT | 非 MVC 底座 18 个冒烟场景（JIT/AOT 双跑），当前数量见上方徽章 |
+| NativeAOT | 非 MVC 底座 21 个冒烟场景（JIT/AOT 双跑），当前数量见上方徽章 |
 
 ### ASP.NET Core 安装
 
@@ -226,7 +226,7 @@ app.UseTDesign(app.Environment);
 前端 workspace 构建约定：
 
 - 仓库根目录 `pnpm build`：仅构建 `packages/` 下公共模块，不再默认递归编译所有皮肤。
-- 仓库根目录单皮肤构建：使用 `pnpm build:vue`、`pnpm build:naive`、`pnpm build:mui`、`pnpm build:shadcn`、`pnpm build:arco`、`pnpm build:angular`、`pnpm build:vuetify`、`pnpm build:svelte`、`pnpm build:tdesign`。
+- 仓库根目录单皮肤构建：使用 `pnpm build:vue`、`pnpm build:naive`、`pnpm build:mui`、`pnpm build:shadcn`、`pnpm build:angular`、`pnpm build:vuetify`、`pnpm build:svelte`、`pnpm build:tdesign`。
 - 仓库根目录单皮肤开发：使用对应的 `pnpm dev:xxx`。
 - 需要一次性构建或启动全部前端时，显式使用 `pnpm build:all` 或 `pnpm dev:all`。
 - 若已进入具体皮肤目录 `web/`，继续使用该目录下的 `pnpm build` / `pnpm dev` 即可，互不干扰。
@@ -254,7 +254,7 @@ app.UseTDesign(app.Environment);
 | 统一耗时记录 | 过滤器统一记录耗时，易接入 Stardust APM。 |
 | 低成本日志 | 日志判级避免无谓字符串拼接。 |
 | 多 TFM 优化 | 多目标框架允许在高版本启用 Span / ValueTask 优化。 |
-| NativeAOT | 非 MVC 底座 18 个冒烟场景，CI 中按 JIT / AOT 双跑。 |
+| NativeAOT | 非 MVC 底座 21 个冒烟场景，CI 中按 JIT / AOT 双跑。 |
 
 </details>
 

@@ -74,7 +74,7 @@ app.Run();
 | 目標框架 | 單包 6 個：net6.0、net7.0、net8.0、net9.0、net10.0、net11.0 |
 | 系統與架構 | Windows、Linux、macOS；x64、x86、arm64、arm、loongarch64、riscv64、s390x |
 | 資料庫 | MySql / SQLite / SqlServer / Oracle / PostgreSql / SqlCe / Access / 達夢 |
-| NativeAOT | 非 MVC 底座 18 個冒煙場景（JIT/AOT 雙跑），當前數量見上方徽章 |
+| NativeAOT | 非 MVC 底座 21 個冒煙場景（JIT/AOT 雙跑），當前數量見上方徽章 |
 
 ### ASP.NET Core 安裝
 
@@ -226,7 +226,7 @@ app.UseTDesign(app.Environment);
 前端 workspace 構建約定：
 
 - 倉庫根目錄 `pnpm build`：僅構建 `packages/` 下公共模組，不再預設遞迴編譯所有皮膚。
-- 倉庫根目錄單皮膚構建：使用 `pnpm build:vue`、`pnpm build:naive`、`pnpm build:mui`、`pnpm build:shadcn`、`pnpm build:arco`、`pnpm build:angular`、`pnpm build:vuetify`、`pnpm build:svelte`、`pnpm build:tdesign`。
+- 倉庫根目錄單皮膚構建：使用 `pnpm build:vue`、`pnpm build:naive`、`pnpm build:mui`、`pnpm build:shadcn`、`pnpm build:angular`、`pnpm build:vuetify`、`pnpm build:svelte`、`pnpm build:tdesign`。
 - 倉庫根目錄單皮膚開發：使用對應的 `pnpm dev:xxx`。
 - 需要一次性構建或啟動全部前端時，顯式使用 `pnpm build:all` 或 `pnpm dev:all`。
 - 若已進入具體皮膚目錄 `web/`，繼續使用該目錄下的 `pnpm build` / `pnpm dev` 即可，互不干擾。
@@ -254,7 +254,7 @@ app.UseTDesign(app.Environment);
 | 統一耗時記錄 | 過濾器統一記錄耗時，易接入 Stardust APM。 |
 | 低成本日誌 | 日誌判級避免無謂字串拼接。 |
 | 多 TFM 最佳化 | 多目標框架允許在高版本啟用 Span / ValueTask 最佳化。 |
-| NativeAOT | 非 MVC 底座 18 個冒煙場景，CI 中按 JIT / AOT 雙跑。 |
+| NativeAOT | 非 MVC 底座 21 個冒煙場景，CI 中按 JIT / AOT 雙跑。 |
 
 </details>
 
