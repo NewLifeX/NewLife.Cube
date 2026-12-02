@@ -1,6 +1,6 @@
 // 皮肤接入契约测试（node:test，零额外依赖）
 //
-// 八个 SPA 皮肤共用同一套共享包，但接入点散落在各自的组件里。本测试以静态契约的方式，
+// 七个 SPA 皮肤共用同一套共享包，但接入点散落在各自的组件里。本测试以静态契约的方式，
 // 校验每个皮肤仍然接入 SKIN-5/6/8/11/12/14 与 SPA-15/17 要求的共享能力，
 // 防止重构时某个皮肤悄悄退回自实现或漏接规范（皮肤 UI 行为级 E2E 见收口记录）。
 const { test } = require('node:test');
@@ -13,7 +13,6 @@ const repoRoot = path.resolve(__dirname, '..');
 /** 皮肤源码根目录（相对仓库根） */
 const skins = {
   NaiveUI: 'NewLife.Cube.NaiveUI/web/src',
-  ArcoVue: 'NewLife.Cube.ArcoVue/web/src',
   TDesign: 'NewLife.Cube.TDesign/web/src',
   Vuetify: 'NewLife.Cube.Vuetify/web/src',
   MUI: 'NewLife.Cube.MUI/web/src',
@@ -100,7 +99,6 @@ for (const skin of chartSkins) {
 /** 每个皮肤的字段渲染组件（控件映射的唯一落点） */
 const fieldInputFiles = {
   NaiveUI: 'NewLife.Cube.NaiveUI/web/src/components/FieldInput.vue',
-  ArcoVue: 'NewLife.Cube.ArcoVue/web/src/components/FieldInput.vue',
   TDesign: 'NewLife.Cube.TDesign/web/src/components/FieldInput.vue',
   Vuetify: 'NewLife.Cube.Vuetify/web/src/components/FieldInput.vue',
   MUI: 'NewLife.Cube.MUI/web/src/components/FieldInput.tsx',
@@ -146,8 +144,8 @@ for (const [skin, file] of Object.entries(fieldInputFiles)) {
   });
 }
 
-/** 已提供找回密码的皮肤（八个 SPA 均已接入；冻结的 MVC 主题不参与对照） */
-const forgotPasswordSkins = ['NaiveUI', 'ArcoVue', 'TDesign', 'Shadcn', 'Vuetify', 'MUI', 'Svelte', 'Angular'];
+/** 已提供找回密码的皮肤（七个 SPA 均已接入；冻结的 MVC 主题不参与对照） */
+const forgotPasswordSkins = ['NaiveUI', 'TDesign', 'Shadcn', 'Vuetify', 'MUI', 'Svelte', 'Angular'];
 
 for (const skin of forgotPasswordSkins) {
   test(`${skin}: 找回密码入口与路由已接入（SKIN-3）`, () => {

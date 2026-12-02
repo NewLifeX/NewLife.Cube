@@ -442,12 +442,11 @@ jobs:
       run: |
         pnpm --filter ./NewLife.Cube.MUI/web run test:unit
         pnpm --filter ./NewLife.Cube.Vuetify/web run test:unit
-    - name: Skin unit tests (NaiveUI / ArcoVue / TDesign / Shadcn / Svelte)
+    - name: Skin unit tests (NaiveUI / TDesign / Shadcn / Svelte)
       run: |
         # Svelte 单测读 tsconfig 里的 ./.svelte-kit/tsconfig.json，需先 sync 生成（build 时会自动做）
         pnpm --filter ./NewLife.Cube.Svelte/web exec svelte-kit sync
         pnpm --filter ./NewLife.Cube.NaiveUI/web run test:unit
-        pnpm --filter ./NewLife.Cube.ArcoVue/web run test:unit
         pnpm --filter ./NewLife.Cube.TDesign/web run test:unit
         pnpm --filter ./NewLife.Cube.Shadcn/web run test:unit
         pnpm --filter ./NewLife.Cube.Svelte/web run test:unit
@@ -516,7 +515,7 @@ jobs:
           Bin/CubeDemo/cube-demo.log
         if-no-files-found: ignore
 
-  # 八个 SPA 皮肤构建门禁：CI 原先只跑 Vue，其余皮肤的构建失败会静默漏过。
+  # 七个 SPA 皮肤构建门禁：CI 原先只跑 Vue，其余皮肤的构建失败会静默漏过。
   skins:
     name: skins (${{ matrix.skin }})
     runs-on: ubuntu-latest
@@ -525,7 +524,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        skin: [NaiveUI, ArcoVue, Vuetify, TDesign, MUI, Shadcn, Angular, Svelte]
+        skin: [NaiveUI, Vuetify, TDesign, MUI, Shadcn, Angular, Svelte]
 
     steps:
     - uses: actions/checkout@v7

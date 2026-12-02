@@ -28,7 +28,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NewLife.Cube.ArcoVue\NewLife.Cube.ArcoVue.csproj" />
     <ProjectReference Include="..\NewLife.Cube.Swagger\NewLife.Cube.Swagger.csproj" />
     <ProjectReference Include="..\NewLife.Cube.Vue\NewLife.Cube.Vue.csproj" />
     <ProjectReference Include="..\NewLife.Cube\NewLife.Cube.csproj" />
