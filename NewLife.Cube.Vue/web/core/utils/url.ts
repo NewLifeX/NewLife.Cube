@@ -43,6 +43,19 @@ export function toKebabCase(str: string) {
 export type RouteNamingStyle = 'pascal' | 'kebab';
 
 /**
+ * 判断菜单地址是否为站外地址（完整 URL 或协议相对地址）。
+ *
+ * 站外菜单由浏览器整页打开，不能交给 vue-router；同时避免被
+ * {@link normalizeMenuUrl} 当成普通路径拆段后拼成 `/https:/...`。
+ *
+ * @param url 菜单地址
+ * @returns 站外地址返回 true
+ */
+export function isExternalUrl(url: string): boolean {
+  return typeof url === 'string' && /^(?:https?:)?\/\//i.test(url);
+}
+
+/**
  * 将后端返回的菜单 URL 路径转换为指定风格的路径
  * 示例（kebab 风格）:
  *   /IoT/Device/Product → /iot/device/product
@@ -51,12 +64,15 @@ export type RouteNamingStyle = 'pascal' | 'kebab';
  *   /IoT/Device/Product → /IoT/Device/Product
  *   /EMS/EnergyReport → /EMS/EnergyReport
  *
+ * 站外地址（http(s)://、//）原样返回，不做路径风格转换。
+ *
  * @param url 后端返回的原始 URL
  * @param style 路由命名风格，默认 pascal
  * @returns 指定风格的 URL
  */
 export function normalizeMenuUrl(url: string, style: RouteNamingStyle = 'pascal'): string {
   if (!url || typeof url !== 'string') return url;
+  if (isExternalUrl(url)) return url;
 
   // 分离路径和查询参数
   const [path, query] = url.split('?');

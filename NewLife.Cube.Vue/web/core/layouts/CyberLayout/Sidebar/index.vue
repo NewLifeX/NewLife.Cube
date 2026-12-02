@@ -91,7 +91,7 @@ function handleFlyoutL1Click(item: TreeMenuItem) {
   if (item.children?.length) {
     flyoutL1.value = flyoutL1.value?.id === item.id ? null : item;
   } else {
-    openMenuTab({ url: item.path, title: item.name });
+    openMenuTab({ url: item.path, title: item.name, newWindow: item.newWindow });
     menuStore.setActiveMenu(item);
     flyoutGroup.value = null;
     flyoutL1.value = null;
@@ -99,7 +99,7 @@ function handleFlyoutL1Click(item: TreeMenuItem) {
 }
 function handleFlyoutL2Click(item: TreeMenuItem) {
   if (!item.children?.length) {
-    openMenuTab({ url: item.path, title: item.name });
+    openMenuTab({ url: item.path, title: item.name, newWindow: item.newWindow });
     menuStore.setActiveMenu(item);
     flyoutGroup.value = null;
     flyoutL1.value = null;

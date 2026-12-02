@@ -40,7 +40,7 @@ const closeMenu = () => {
 
 const handleNavItemClick = (menu: TreeMenuItem) => {
   if (!hasChildren(menu)) {
-    openMenuTab({ url: menu.path, title: menu.name });
+    openMenuTab({ url: menu.path, title: menu.name, newWindow: menu.newWindow });
     menuStore.setActiveMenu(menu);
     closeMenu();
   } else {
@@ -49,7 +49,7 @@ const handleNavItemClick = (menu: TreeMenuItem) => {
 };
 
 const handleSubItemClick = (menu: TreeMenuItem) => {
-  openMenuTab({ url: menu.path, title: menu.name });
+  openMenuTab({ url: menu.path, title: menu.name, newWindow: menu.newWindow });
   menuStore.setActiveMenu(menu);
   closeMenu();
 };

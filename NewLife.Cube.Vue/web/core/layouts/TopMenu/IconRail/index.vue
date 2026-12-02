@@ -20,7 +20,7 @@ const findFirstLeaf = (m: TreeMenuItem): TreeMenuItem => {
 
 const handleClick = (menu: TreeMenuItem) => {
   const target = findFirstLeaf(menu);
-  openMenuTab({ url: target.path, title: target.name });
+  openMenuTab({ url: target.path, title: target.name, newWindow: target.newWindow });
   menuStore.setActiveMenu(target);
 };
 </script>

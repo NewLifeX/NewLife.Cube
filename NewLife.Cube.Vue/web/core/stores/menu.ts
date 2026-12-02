@@ -14,6 +14,8 @@ export interface FlatMenuItem {
   sort?: number;
   parentId?: string | null;
   visible?: boolean;
+  /** 新窗口打开（Menu.NewWindow）。为真时 SPA 不做前端路由，直接打开服务端页面 */
+  newWindow?: boolean;
   active?: boolean;
   /** 拼音全拼。后端按库中源文显示名计算，用于菜单搜索 */
   pinYin?: string;
@@ -32,6 +34,8 @@ export interface TreeMenuItem {
   parentMenu?: TreeMenuItem;
   children?: TreeMenuItem[];
   visible?: boolean;
+  /** 新窗口打开（Menu.NewWindow）。为真时 SPA 不做前端路由，直接打开服务端页面 */
+  newWindow?: boolean;
   active?: boolean;
   /** 拼音全拼。后端按库中源文显示名计算，用于菜单搜索 */
   pinYin?: string;
@@ -109,6 +113,8 @@ const covertMenu = (list: Record<string, unknown>[]): TreeMenuItem[] => {
       icon: item[menuConfig.iconField] as string,
       sort: item[menuConfig.sortField] as number,
       visible: item[menuConfig.visibleField as string] as boolean | undefined,
+      // 新窗口由 /Cube/MenuTree 固定下发（MenuItem.NewWindow），不参与可配置字段映射
+      newWindow: item['newWindow'] === true,
       // 拼音字段由 Cube 菜单树固定下发（/Cube/MenuTree），不参与可配置字段映射
       pinYin: item['pinYin'] as string,
       initials: item['initials'] as string,

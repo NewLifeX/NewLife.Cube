@@ -1,6 +1,6 @@
 import type { Router } from 'vue-router';
 import type { FlatMenuItem } from '@newlifex/cube-vue/core/stores/menu';
-import { normalizeMenuUrl, toKebabCase, type RouteNamingStyle } from './url';
+import { isExternalUrl, normalizeMenuUrl, toKebabCase, type RouteNamingStyle } from './url';
 import { getConfig } from '../configure';
 import { addFrameworkRoute } from '../router/routeOverride';
 // 后备视图（列表/表单）直接静态引入，避免动态 import(`@newlifex/cube-vue/core/views/${type}.vue`)
@@ -328,6 +328,9 @@ export function registerMenuRoutes(
   const pendingNavigations: string[] = [];
 
   for (const menu of leafMenus) {
+    // 站外菜单由浏览器整页打开，不注册前端路由
+    if (isExternalUrl(menu.path)) continue;
+
     // 根据配置风格转换路径
     const normalizedPath = normalizeMenuUrl(menu.path, toStyle);
     if (existingPaths.has(normalizedPath)) continue; // 已被先注册者占用：不重复注册

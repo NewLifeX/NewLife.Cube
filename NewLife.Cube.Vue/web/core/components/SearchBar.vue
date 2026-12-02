@@ -119,7 +119,7 @@ function selectResult(result: MenuSearchResult) {
   const { menu } = result;
   if (menu.path) {
     recentUrls.value = addRecent(menu.path);
-    openMenuTab({ url: menu.path, title: menu.name });
+    openMenuTab({ url: menu.path, title: menu.name, newWindow: menu.newWindow });
     menuStore.setActiveMenu(menu);
   }
   clearSearch();

@@ -55,7 +55,7 @@ const handleClick = () => {
   if (hasChildrenMenu.value) {
     isExpanded.value = !isExpanded.value;
   } else {
-    openMenuTab({ url: props.menu.path, title: props.menu.name });
+    openMenuTab({ url: props.menu.path, title: props.menu.name, newWindow: props.menu.newWindow });
     menuStore.setActiveMenu(props.menu);
   }
 };

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
+import { isExternalUrl, normalizeMenuUrl, resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
 
 // 用可变变量驱动 mock，便于覆盖不同 baseUrl 形态
 const state = vi.hoisted(() => ({ baseUrl: 'http://localhost:5000' }));
@@ -59,5 +59,26 @@ describe('resolveAssetUrl（资源地址拼接 baseUrl）', () => {
     expect(resolveAssetUrl('/Content/images/logo.png')).toBe('/Content/images/logo.png');
     expect(resolveAssetUrl('/Sso/Avatar?id=1')).toBe('/Sso/Avatar?id=1');
     state.baseUrl = 'http://localhost:5000';
+  });
+});
+
+describe('菜单地址：站外识别与命名风格转换', () => {
+  it('isExternalUrl 只认完整 URL 与协议相对地址', () => {
+    expect(isExternalUrl('https://example.com/a')).toBe(true);
+    expect(isExternalUrl('http://example.com/a')).toBe(true);
+    expect(isExternalUrl('//example.com/a')).toBe(true);
+    expect(isExternalUrl('/Admin/User')).toBe(false);
+    expect(isExternalUrl('Admin/User')).toBe(false);
+    expect(isExternalUrl('')).toBe(false);
+  });
+
+  it('站外地址原样返回，不拆段拼接成 /https:/...', () => {
+    expect(normalizeMenuUrl('https://example.com/a/b', 'kebab')).toBe('https://example.com/a/b');
+    expect(normalizeMenuUrl('//example.com/a/b', 'kebab')).toBe('//example.com/a/b');
+  });
+
+  it('站内路径仍按命名风格转换', () => {
+    expect(normalizeMenuUrl('/Admin/User', 'kebab')).toBe('/admin/user');
+    expect(normalizeMenuUrl('/EMS/EnergyReport', 'pascal')).toBe('/EMS/EnergyReport');
   });
 });

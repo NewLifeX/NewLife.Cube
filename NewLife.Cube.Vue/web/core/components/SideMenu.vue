@@ -305,7 +305,7 @@ function handleMenuSelect(index: string) {
   }
 
   // 叶子菜单 — 复用 MenuItem.vue 的核心逻辑
-  openMenuTab({ url: menu.path, title: renderMenuTitle(menu) });
+  openMenuTab({ url: menu.path, title: renderMenuTitle(menu), newWindow: menu.newWindow });
   menuStore.setActiveMenu(menu);
 }
 
@@ -316,7 +316,7 @@ function handleLogoClick() {
     (m) => m.path === "/" || (m.title || m.name) === "工作台",
   );
   if (dashboard) {
-    openMenuTab({ url: dashboard.path, title: renderMenuTitle(dashboard) });
+    openMenuTab({ url: dashboard.path, title: renderMenuTitle(dashboard), newWindow: dashboard.newWindow });
     menuStore.setActiveMenu(dashboard);
   }
 }
@@ -349,7 +349,7 @@ function closeFlyout() {
 
 /** 跳转到叶子菜单并记录激活态 */
 function handleLeafSelect(menu: TreeMenuItem) {
-  openMenuTab({ url: menu.path, title: renderMenuTitle(menu) });
+  openMenuTab({ url: menu.path, title: renderMenuTitle(menu), newWindow: menu.newWindow });
   menuStore.setActiveMenu(menu);
 }
 

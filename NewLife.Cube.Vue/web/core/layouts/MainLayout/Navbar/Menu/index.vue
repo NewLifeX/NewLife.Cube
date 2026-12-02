@@ -142,7 +142,7 @@ const handleMaskTrigger = (e: MouseEvent) => {
 };
 
 const onMenuClick = (menu: TreeMenuItem) => {
-  openMenuTab({ url: menu.path, title: menu.name });
+  openMenuTab({ url: menu.path, title: menu.name, newWindow: menu.newWindow });
   menuStore.setActiveMenu(menu);
   currentMenu.value = undefined;
 };

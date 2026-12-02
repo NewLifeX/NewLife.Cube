@@ -385,6 +385,12 @@ public List<Menu> GetDynamicMenus()
 
 官方 Vue 皮肤（TopMenu 默认布局、Cyber 布局）直接使用已加载的 `menuStore.flatMenus` 本地搜索，不额外请求接口；`/Cube/MenuTree` 为每个菜单下发 `pinYin`/`initials` 供拼音匹配。开关经 `/Cube/Site` 的 `features.menuSearch` 下发。`SearchBar` 组件在 `icon` 模式点击弹出搜索面板，`box` 模式使用内联下拉；MVC 与 API 两端使用同一 localStorage 键 `cube-menu-search-recent` 保存最近使用记录。
 
+API 版菜单同样支持 `NewWindow` 与站外地址：
+
+- `NewWindow=true`：菜单点击（含导航与搜索）新窗口打开服务端页面，适合非实体控制器的自包含 HTML/自定义页；
+- `Url` 以 `http(s)://` 或 `//` 开头：整页跳转，不进入 vue-router，也不注册前端路由；
+- 其余相对路径仍走 SPA 前端路由，未命中自定义视图时由 `/meta` 动态页兜底。
+
 ---
 
 ## 菜单最佳实践
