@@ -66,16 +66,28 @@ jobs:
         pnpm build
         pnpm build:vue
     - name: Verify Vue skin assets
-      run: test -f NewLife.Cube.Vue/wwwroot/index.html
+      run: |
+        test -f NewLife.Cube.Vue/wwwroot/index.html
+        test -n "$(find NewLife.Cube.Vue/wwwroot/assets -maxdepth 1 -name '*.js' -print -quit)"
     - name: Build
       run: |
         dotnet build 魔方.slnx -c Release --version-suffix ${{ env.VERSION }}
+        # 魔方.slnx 不包含皮肤项目，Vue 包单独构建，确保四个包使用同一版本后缀
+        dotnet build NewLife.Cube.Vue/NewLife.Cube.Vue.csproj -c Release --version-suffix ${{ env.VERSION }}
     - name: Pack
       run: |
         dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube/NewLife.Cube.csproj
         dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.CubeNC/NewLife.CubeNC.csproj
         dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj
-        dotnet pack --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube.Vue/NewLife.Cube.Vue.csproj
+        dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube.Vue/NewLife.Cube.Vue.csproj
+    - name: Verify packages
+      run: |
+        for id in NewLife.Cube NewLife.Cube.Core NewLife.Cube.Swagger NewLife.Cube.Vue; do
+          ls out/$id.*.nupkg >/dev/null
+          ls out/$id.*.snupkg >/dev/null
+        done
+        echo "已生成 NuGet 包："
+        ls -1 out
 
     # PR 只做构建/打包验证（能编译、能出包），绝不推送：发布必须来自 master push 或手工触发
     - name: NuGet login (OIDC)
