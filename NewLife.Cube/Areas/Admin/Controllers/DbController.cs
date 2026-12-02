@@ -358,12 +358,14 @@ public class DbController : ControllerBaseX, IPageDataContext
     }
 
     /// <summary>备份数据库</summary>
-    /// <param name="name">连接名；空则处理全部连接</param>
+    /// <param name="name">连接名，必填</param>
     /// <returns>备份后返回数据库列表</returns>
     [EntityAuthorize(PermissionFlags.Insert)]
     [HttpPost]
     public ActionResult Backup(String? name)
     {
+        if (name.IsNullOrEmpty()) return Json(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter"));
+
         var sw = Stopwatch.StartNew();
 
         var dal = DAL.Create(name);
@@ -404,12 +406,14 @@ public class DbController : ControllerBaseX, IPageDataContext
     }
 
     /// <summary>备份并压缩数据库</summary>
-    /// <param name="name">连接名；空则处理全部连接</param>
+    /// <param name="name">连接名，必填</param>
     /// <returns>备份并压缩后返回数据库列表</returns>
     [EntityAuthorize(PermissionFlags.Insert)]
     [HttpPost]
     public ActionResult BackupAndCompress(String? name)
     {
+        if (name.IsNullOrEmpty()) return Json(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter"));
+
         var sw = Stopwatch.StartNew();
 
         var dal = DAL.Create(name);
