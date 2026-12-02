@@ -12,7 +12,7 @@ import {
 import DefaultListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
 import ListChartButton from '@newlifex/cube-vue/core/views/components/ListChartButton.vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
-import { routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
+import { getValueByKey, routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
 import type { CubeRowAction } from '@newlifex/cube-vue/core/components/CubeTable/types';
 import type { Component } from 'vue';
 import UserRoleDialog from './components/UserRoleDialog.vue';
@@ -35,8 +35,10 @@ const currentUserId = ref('');
 const currentUserName = ref('');
 
 function openRole(row: Record<string, unknown>) {
-  currentUserId.value = String(row.id ?? row.ID ?? '');
-  currentUserName.value = String(row.displayName ?? row.name ?? row.Name ?? '');
+  currentUserId.value = String(getValueByKey(row, 'Id') ?? '');
+  currentUserName.value = String(
+    getValueByKey(row, 'DisplayName') ?? getValueByKey(row, 'Name') ?? '',
+  );
   roleVisible.value = true;
 }
 

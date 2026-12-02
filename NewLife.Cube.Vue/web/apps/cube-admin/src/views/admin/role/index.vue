@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
 import ListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
+import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import type { CubeRowAction } from '@newlifex/cube-vue/core/components/CubeTable/types';
 import RolePermissionDialog from './components/RolePermissionDialog.vue';
 
@@ -22,8 +23,8 @@ const currentRoleId = ref(0);
 const currentRoleName = ref('');
 
 const openPermission = (row: Record<string, unknown>) => {
-  currentRoleId.value = Number(row.id ?? row.ID ?? 0);
-  currentRoleName.value = String(row.name ?? row.Name ?? '');
+  currentRoleId.value = Number(getValueByKey(row, 'Id') ?? 0);
+  currentRoleName.value = String(getValueByKey(row, 'Name') ?? '');
   permissionVisible.value = true;
 };
 

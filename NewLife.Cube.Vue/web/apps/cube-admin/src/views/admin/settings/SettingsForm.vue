@@ -10,6 +10,7 @@ import { ElMessage } from 'element-plus';
 import request from '@newlifex/cube-vue/core/utils/request';
 import { routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
 import { serializeSubmitModel, normalizeEmptyTextValues, isRequiredField } from '@newlifex/cube-vue/core/utils/fieldControl';
+import { cleanRowForUpdate } from '@newlifex/cube-vue/core/engine/logic';
 import { backendFieldsToFormFields } from '@newlifex/cube-vue/core/utils/fieldMeta';
 import FormContent from '@newlifex/cube-vue/core/views/components/FormContent.vue';
 import FormActions from '@newlifex/cube-vue/core/views/components/FormActions.vue';
@@ -46,7 +47,7 @@ async function load() {
   loaded.value = false;
   try {
     const res: any = await request({ url: apiPrefix.value, method: 'get' });
-    model.value = res?.data ?? {};
+    model.value = cleanRowForUpdate((res?.data ?? {}) as Record<string, unknown>);
     loaded.value = true;
   } catch {
     error.value = true;
@@ -62,10 +63,10 @@ async function save() {
   saving.value = true;
   try {
     // 文本字段的空值统一转空串：配置模型的 String 属性不可空，null 会被隐式 [Required] 拒收
-    const payload = serializeSubmitModel(
+    const payload = cleanRowForUpdate(serializeSubmitModel(
       normalizeEmptyTextValues(model.value, fields.value),
       fields.value,
-    );
+    ));
     await request({ url: apiPrefix.value, method: 'put', data: payload });
     ElMessage.success(t('common.saveSuccess'));
   } catch {

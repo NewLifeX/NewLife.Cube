@@ -140,6 +140,7 @@ import {
   getColumnLabel,
   registerRows,
 } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
+import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import type {
   LovEnumOption,
   LovListMeta,
@@ -231,12 +232,12 @@ const selectedCountText = computed(() => {
 
 /** 行唯一键（reserve-selection 跨页保留勾选所需） */
 function getRowKey(row: Record<string, unknown>): string {
-  return String(row[props.lovMeta?.valueField || 'id']);
+  return String(getValueByKey(row, props.lovMeta?.valueField || 'id') ?? '');
 }
 
 /** 取行的值字段（单选 radio 的 value） */
 function getRowValue(row: Record<string, unknown>): string | number {
-  return row[props.lovMeta?.valueField || 'id'] as string | number;
+  return getValueByKey(row, props.lovMeta?.valueField || 'id') as string | number;
 }
 
 // ── 当 meta 变化时刷新配置 ──
@@ -334,7 +335,7 @@ async function fetchListData() {
         const lovCode = col.refLovCode;
         if (!lovCode) continue;
         const uncached = tableData.value
-          .map((r) => r[col.field])
+          .map((r) => getValueByKey(r, col.field))
           .filter((v) => v != null && v !== '' && getColumnLabel(lovCode, String(v)) === String(v))
           .map(String);
         if (uncached.length === 0) continue;
@@ -357,9 +358,9 @@ async function fetchListData() {
 }
 
 function getTranslatedText(row: Record<string, unknown>, col: LovTableColumn): string {
-  if (!col.refLovCode) return String(row[col.field] ?? '-');
+  const value = getValueByKey(row, col.field);
+  if (!col.refLovCode) return String(value ?? '-');
 
-  const value = row[col.field];
   if (value == null) return '-';
 
   const cacheKey = `${col.refLovCode}:${value}`;
@@ -400,7 +401,7 @@ function onSelectionChange(vals: Record<string, unknown>[]) {
   // 重放（回显/翻页）期间 el-table 仅上报本次 toggle 的当前页行，若覆盖会裁掉跨页/回显已选 → 见 README 根因 C2/C3
   if (restoringSelection.value) return;
   const valueField = props.lovMeta?.valueField || 'id';
-  selectedValues.value = vals.map((r) => String(r[valueField]));
+  selectedValues.value = vals.map((r) => String(getValueByKey(r, valueField) ?? ''));
 }
 
 /**
@@ -420,7 +421,7 @@ function restoreSelection() {
   restoringSelection.value = true; // 抑制 selection-change 覆盖权威集合
   try {
     for (const row of tableData.value) {
-      const key = String(row[valueField]);
+      const key = String(getValueByKey(row, valueField) ?? '');
       toggle(row, selected.has(key));
     }
   } finally {
@@ -436,7 +437,7 @@ function confirmMulti() {
 /** 行高亮：多选高亮已勾选行；单选高亮已选行（回显） */
 function rowClassName(row: { row: Record<string, unknown> }): string {
   const valueField = props.lovMeta?.valueField || 'id';
-  const val = String(row.row[valueField]);
+  const val = String(getValueByKey(row.row, valueField) ?? '');
   if (props.multiple) {
     return selectedValues.value.includes(val) ? 'lst-row--selected' : '';
   }

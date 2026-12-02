@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import request from '@newlifex/cube-vue/core/utils/request';
 import { enumOptionValue } from '@newlifex/cube-vue/core/utils/fieldControl';
+import { getValueByKey, resolveKey } from '@newlifex/cube-vue/core/utils/url';
 
 interface FieldMetaLite {
   name: string;
@@ -60,8 +61,9 @@ function toOptions(ds: Record<string, string> | undefined): Array<{ value: numbe
 
 function readNumber(row: Record<string, unknown>, keys: string[]): number | undefined {
   for (const key of keys) {
-    if (!(key in row)) continue;
-    const raw = row[key];
+    const actual = resolveKey(row, key);
+    if (!(actual in row)) continue;
+    const raw = row[actual];
     if (raw === null || raw === undefined || raw === '') return undefined;
     const n = Number(raw);
     if (!Number.isNaN(n)) return n;
@@ -70,7 +72,7 @@ function readNumber(row: Record<string, unknown>, keys: string[]): number | unde
 }
 
 function readRoleIds(row: Record<string, unknown>, allowed: Set<number>): number[] {
-  const raw = row.roleIds ?? row.RoleIds;
+  const raw = getValueByKey(row, 'RoleIds');
   if (raw == null || raw === '') return [];
   const parts = Array.isArray(raw) ? raw.map(String) : String(raw).split(',');
   const ids: number[] = [];
@@ -107,12 +109,12 @@ async function load() {
     if (known) {
       roleId.value = current ?? null;
     } else {
-      const label = String(detail.roleName ?? detail.RoleName ?? '');
+      const label = String(getValueByKey(detail, 'RoleName') ?? '');
       roleId.value = primaryOptions.value.find((item) => item.label === label)?.value ?? null;
     }
     const allowed = new Set(groupOptions.value.map((item) => item.value));
     roleIds.value = readRoleIds(detail, allowed);
-    accountName.value = String(detail.name ?? detail.Name ?? '');
+    accountName.value = String(getValueByKey(detail, 'Name') ?? '');
   } catch {
     ElMessage.error(t('common.loadFailed'));
     primaryOptions.value = [];

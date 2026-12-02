@@ -14,6 +14,7 @@ import ListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHea
 import { createDefaultCubeEngineDeps, useCubeEngine } from '@newlifex/cube-vue/core/engine/useCubeEngine';
 import { registerPagePreset } from '@newlifex/cube-vue/core/engine/pagePreset';
 import { dictLabel } from '@newlifex/cube-vue/core/components/CubeTable/cubeTable.logic';
+import { getValueByKey, resolveKey } from '@newlifex/cube-vue/core/utils/url';
 import type { FieldMeta } from '@newlifex/cube-vue/core/types/field';
 
 const PARAMETER_ROUTE = '/Admin/Parameter';
@@ -98,22 +99,21 @@ function previewText(raw: unknown, max = VALUE_PREVIEW_LEN): string {
 }
 
 function rowUserId(row: Record<string, unknown>): number {
-  const v = row.userId ?? row.UserId ?? row.userID ?? row.UserID;
-  return Number(v ?? 0);
+  return Number(getValueByKey(row, 'UserId') ?? 0);
 }
 
 function rowCategory(row: Record<string, unknown>): string {
-  const v = row.category ?? row.Category;
+  const v = getValueByKey(row, 'Category');
   const s = v === null || v === undefined ? '' : String(v).trim();
   return s || t('parameterAdmin.uncategorized');
 }
 
 function pickStoredValue(row: Record<string, unknown>): string {
-  const long = row.longValue ?? row.LongValue;
+  const long = getValueByKey(row, 'LongValue');
   if (long !== null && long !== undefined && String(long).trim() !== '') {
     return String(long);
   }
-  const val = row.value ?? row.Value;
+  const val = getValueByKey(row, 'Value');
   return val !== null && val !== undefined ? String(val) : '';
 }
 
@@ -231,10 +231,8 @@ function handleAdd(): void {
     seedCreateDefaultsOnForm();
     const cat = selectedCategory.value;
     if (!cat) return;
-    const key = categorySearchKey.value;
+    const key = resolveKey(ctx.formModel, categorySearchKey.value);
     ctx.formModel[key] = cat;
-    const lower = key.charAt(0).toLowerCase() + key.slice(1);
-    if (lower !== key) ctx.formModel[lower] = cat;
   });
 }
 

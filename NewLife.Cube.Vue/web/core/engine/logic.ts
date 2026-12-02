@@ -298,18 +298,33 @@ export function findMissingRequiredField(
 /**
  * 清洗「列表行 → 可回传载荷」。
  *
- * Cube 列表回包里布尔字段会同时带 camelCase 与 PascalCase 两个键
- * （如 `enable:true` 与 `Enable:1`）。整行铺开后覆盖目标字段再 PUT 时，
- * 反序列化按出现顺序取到 PascalCase 旧值，实体与库里一致 → XCode 判定「无变化」→
- * **更新被静默忽略**（接口仍返回成功文案）。故 PUT 前必须剔除重复的 PascalCase 别名键。
+ * Cube 列表/详情回包里同一字段可能同时带 camelCase 与 PascalCase 两个键
+ * （如 `enable:true` 与 `Enable:1`，`aiSwitch` 与 `AISwitch`）。整行铺开后覆盖目标字段再 PUT 时，
+ * 反序列化按出现顺序取到旧值，实体与库里一致 → XCode 判定「无变化」→ **更新被静默忽略**
+ * （接口仍返回成功文案）。故 PUT 前按忽略大小写分组，只保留小写开头的规范键。
+ *
+ * 说明：仅在没有小写版本时保留原键（新增模式表单模型统一用元数据 PascalCase 键，不受影响）。
  */
 export function cleanRowForUpdate(row: Record<string, unknown>): Record<string, unknown> {
+  // 先按小写聚合同名键，确定每个字段要保留的规范键（优先首字母小写，其次首个出现）
+  const groups = new Map<string, string[]>();
+  for (const key of Object.keys(row)) {
+    const lower = key.toLowerCase();
+    const keys = groups.get(lower);
+    if (keys) keys.push(key);
+    else groups.set(lower, [key]);
+  }
+
+  const drop = new Set<string>();
+  for (const keys of groups.values()) {
+    if (keys.length < 2) continue;
+    const canonical = keys.find((k) => k.charAt(0) === k.charAt(0).toLowerCase()) ?? keys[0];
+    for (const key of keys) if (key !== canonical) drop.add(key);
+  }
+
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {
-    const camel = key.charAt(0).toLowerCase() + key.slice(1);
-    // 同名小写键存在时丢弃 PascalCase 别名键（它只是回包冗余副本，回传会反向覆盖目标值）
-    if (camel !== key && camel in row) continue;
-    out[key] = value;
+    if (!drop.has(key)) out[key] = value;
   }
   return out;
 }

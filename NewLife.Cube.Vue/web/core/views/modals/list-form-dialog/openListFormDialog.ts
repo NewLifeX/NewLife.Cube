@@ -29,6 +29,7 @@ import { reactive, shallowReactive } from 'vue';
 import { useModal } from '@newlifex/cube-vue/core/composables/useModal';
 import { serializeSubmitModel } from '@newlifex/cube-vue/core/utils/fieldControl';
 import { resolveKey } from '@newlifex/cube-vue/core/utils/url';
+import { cleanRowForUpdate } from '@newlifex/cube-vue/core/engine/logic';
 import request from '@newlifex/cube-vue/core/utils/request';
 // cubeApi 是 useCubeApi 的默认导出（内部已在配置层完成实例化与错误处理挂载）
 import cubeApi from '@newlifex/cube-vue/core/composables/useCubeApi';
@@ -152,8 +153,10 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
     // 用户未操作开关也能以 false 正常提交，避免缺省 undefined 导致必填误报或后端收 null
     if (mode === 'add' && options.fields) {
       for (const f of options.fields) {
-        if (f.typeName === 'Boolean' && (formData[f.name] === undefined || formData[f.name] === null)) {
-          formData[f.name] = false;
+        if (f.typeName === 'Boolean') {
+          // 初值可能由调用方以 camelCase 给出，按实际存在的键判断，避免写入 PascalCase 别名造成双键
+          const key = resolveKey(formData, f.name);
+          if (formData[key] === undefined || formData[key] === null) formData[key] = false;
         }
       }
     }
@@ -195,7 +198,7 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
         const normalized = Object.fromEntries(
           Object.entries(data).map(([k, v]) => [k, v === 'true' ? true : v === 'false' ? false : v]),
         );
-        Object.assign(formData, normalized);
+        Object.assign(formData, cleanRowForUpdate(normalized));
       } catch (err) {
         // 保留弹窗并提示，让用户能关闭重试，而不是静默显示空表单。
         // 业务错误（ApiError）已由 api-core 的 onBusinessError 弹出后端原文，此处不重复提示。
@@ -250,7 +253,7 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
 
             try {
               // 多选字段序列化（数组 → 逗号分隔字符串）
-              const data = serializeSubmitModel(formData, options.fields);
+              const data = cleanRowForUpdate(serializeSubmitModel(formData, options.fields));
 
               // 编辑模式兜底补主键：详情接口若未返回主键字段，PUT 无法定位记录
               if (mode === 'edit') {

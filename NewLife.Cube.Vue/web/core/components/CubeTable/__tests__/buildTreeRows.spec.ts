@@ -19,8 +19,19 @@ describe('buildTreeRows', () => {
     expect((children[0].children as Record<string, unknown>[])[0].name).toBe('grandchild');
   });
 
-  it('找不到父节点的行按根节点处理，不丢行', () => {
+  it('父字段与主键大小写不一致时仍能组装层级', () => {
     const rows = [
+      { ID: 1, ParentId: 0, name: 'root' },
+      { ID: 2, ParentId: 1, name: 'child' },
+    ];
+
+    const tree = buildTreeRows(rows as Record<string, unknown>[]);
+
+    expect(tree).toHaveLength(1);
+    expect((tree[0].children as Record<string, unknown>[])[0].name).toBe('child');
+  });
+
+  it('找不到父节点的行按根节点处理，不丢行', () => {    const rows = [
       { id: 5, parentID: 99, name: 'orphan' },
       { id: 6, parentID: null, name: 'root' },
     ];

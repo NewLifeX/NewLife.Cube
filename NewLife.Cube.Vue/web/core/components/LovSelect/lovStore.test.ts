@@ -62,4 +62,21 @@ describe('lovStore 回显契约（INV-5）', () => {
     registerRows('List.Test.User', [{ id: 1, name: '批量名' }]);
     expect(getSelectedLabel('List.Test.User', 1)).toBe('精确名');
   });
+
+  it('元数据取值为 PascalCase 时，camelCase 行仍能登记与翻译', () => {
+    // 过渡期大小写约定：LOV 配置可能是 DisplayName 等 PascalCase，接口行键是 displayName
+    registerSelectedRow(
+      'List.Test.User.Pascal',
+      { userId: 9, userName: '张老师' },
+      { valueField: 'UserId', labelField: 'UserName' },
+    );
+    expect(getSelectedLabel('List.Test.User.Pascal', 9)).toBe('张老师');
+
+    registerRows(
+      'List.Test.User.Pascal',
+      [{ userId: 10, userName: '李老师' }],
+      { valueField: 'UserId', labelField: 'UserName' },
+    );
+    expect(getSelectedLabel('List.Test.User.Pascal', 10)).toBe('李老师');
+  });
 });

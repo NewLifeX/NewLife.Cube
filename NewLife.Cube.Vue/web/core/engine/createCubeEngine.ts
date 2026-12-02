@@ -31,7 +31,7 @@
  *      兼容旧元数据和页面预设，避免出现两套「必填」口径。
  */
 import { computed, reactive, ref } from 'vue';
-import { routeToApiPrefix } from '../utils/url';
+import { routeToApiPrefix, resolveKey } from '../utils/url';
 import { normalizeOverrideFields, normalizePageMeta } from '../utils/fieldMeta';
 import { applyPagePreset, filterToolbarItems, getPagePreset, type PagePreset } from './pagePreset';
 import { serializeSubmitModel } from '../utils/fieldControl';
@@ -396,7 +396,8 @@ export function createCubeEngine(
   }
 
   async function setFilter(name: string, value: unknown): Promise<void> {
-    searchModel[name] = value;
+    // 按模型实际键写入，避免调用方传 camelCase 时与元数据 PascalCase 形成双键
+    searchModel[resolveKey(searchModel, name)] = value;
     await search();
   }
 

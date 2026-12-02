@@ -12,6 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FormContent from '../../views/components/FormContent.vue';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
+import { resolveKey } from '../../utils/url';
 import { dialogShapeFor } from './cubeTable.logic';
 import type { CubeEngineContext } from '../../engine/types';
 
@@ -47,7 +48,11 @@ watch(
   ([open, mode]) => {
     const writable = open && mode !== 'view';
     if (writable && !unregisterFill) {
-      unregisterFill = registerAiFillTarget((values) => Object.assign(props.ctx.formModel, values));
+      unregisterFill = registerAiFillTarget((values) => {
+        // AI 按元数据字段名（PascalCase）返回，写入模型实际存在的键，避免大小写双键
+        const model = props.ctx.formModel;
+        for (const [key, value] of Object.entries(values)) model[resolveKey(model, key)] = value;
+      });
     } else if (!writable && unregisterFill) {
       unregisterFill();
       unregisterFill = null;

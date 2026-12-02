@@ -210,6 +210,13 @@ describe('engine/logic 主键与回传载荷', () => {
       Remark: 'r',
     });
   });
+
+  it('缩写字面量别名键也能识别 当清洗整行回传载荷时', () => {
+    // AISwitch/SQLPath 这类首部连续大写的字段，别名键不是简单翻转首字母
+    expect(
+      cleanRowForUpdate({ aiSwitch: true, AISwitch: false, sqlPath: 'a', SQLPath: 'b', Name: 'n' }),
+    ).toEqual({ aiSwitch: true, sqlPath: 'a', Name: 'n' });
+  });
 });
 
 describe('engine/logic 单元格格式化', () => {

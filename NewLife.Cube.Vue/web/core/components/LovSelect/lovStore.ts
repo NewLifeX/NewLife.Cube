@@ -22,6 +22,7 @@ import {
   fetchLovListDataDirect,
   shouldDirectRequest,
 } from '@newlifex/cube-vue/core/utils/lov-api';
+import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import type {
   LovMetaItem,
   LovEnumMeta,
@@ -155,8 +156,8 @@ export function registerRows(lovCode: string, rows: Array<Record<string, unknown
     rowCache.set(lovCode, map);
   }
   for (const row of rows) {
-    const v = row[valueField];
-    const l = row[labelField];
+    const v = getValueByKey(row, valueField);
+    const l = getValueByKey(row, labelField);
     if (v == null || l == null) continue;
     const key = `${lovCode}:${v}`;
     map.set(String(v), row);
@@ -171,8 +172,8 @@ export function registerSelectedRow(lovCode: string, row: Record<string, unknown
   const valueField = fieldMeta?.valueField ?? (meta?.type === 'LIST' ? (meta as LovListMeta).valueField || 'id' : 'id');
   const labelField =
     fieldMeta?.labelField ?? (meta?.type === 'LIST' ? (meta as LovListMeta).labelField || 'name' : 'name');
-  const v = row[valueField];
-  const l = row[labelField];
+  const v = getValueByKey(row, valueField);
+  const l = getValueByKey(row, labelField);
   if (v == null || l == null) return;
   const key = `${lovCode}:${v}`;
   let map = rowCache.get(lovCode);

@@ -7,6 +7,7 @@ import {
   getSelectedLabel,
   resolveSelectedLabel,
 } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
+import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 
 /** LovSelect 对外 emit 的 modelValue 类型（多选可为 string[] 或 number[]） */
 export type LovValue = string | number | Array<string | number> | undefined;
@@ -260,7 +261,7 @@ export function useLovSelect(opts: UseLovSelectOptions): UseLovSelectReturn {
     const lov = lovMeta.value as LovListMeta | null;
     const valueField = lov?.valueField || 'id';
     const labelField = lov?.labelField || 'name';
-    const val = row[valueField] as string | number | undefined;
+    const val = getValueByKey(row, valueField) as string | number | undefined;
 
     // 登记到 lovStore（最高优先级，确保回显精确）
     const code = opts.code.value;
@@ -270,7 +271,8 @@ export function useLovSelect(opts: UseLovSelectOptions): UseLovSelectReturn {
 
     const out = coerce(val); // 按 valueType 归一 LIST 选中值
     selectedValue.value = out;
-    displayText.value = row[labelField] != null ? String(row[labelField]) : String(val ?? '');
+    const label = getValueByKey(row, labelField);
+    displayText.value = label != null ? String(label) : String(val ?? '');
     dialogVisible.value = false;
     return out;
   }

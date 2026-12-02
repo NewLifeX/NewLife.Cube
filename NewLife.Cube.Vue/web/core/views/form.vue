@@ -25,6 +25,7 @@ import DefaultFormContent from '@newlifex/cube-vue/core/views/components/FormCon
 import DefaultFormActions from '@newlifex/cube-vue/core/views/components/FormActions.vue';
 import { routeToApiPrefix } from '../utils/url';
 import { serializeSubmitModel } from '../utils/fieldControl';
+import { cleanRowForUpdate } from '../engine/logic';
 import { backendFieldsToFormFields } from '../utils/fieldMeta';
 import type { FieldMeta } from '../types/field';
 import type { BackendField } from '../engine/types';
@@ -125,9 +126,11 @@ async function fetchDetail() {
     console.log('[DefaultForm] Detail:', url);
     const res: any = await request({ url, method: 'get' });
     const data = res?.data ?? res ?? {};
-    // 将字符串 "true"/"false" 转换为布尔值（Enable 等）
-    internalModelValue.value = Object.fromEntries(
-      Object.entries(data).map(([k, v]) => [k, v === 'true' ? true : v === 'false' ? false : v]),
+    // 将字符串 "true"/"false" 转换为布尔值（Enable 等），并剔除大小写重复键
+    internalModelValue.value = cleanRowForUpdate(
+      Object.fromEntries(
+        Object.entries(data).map(([k, v]) => [k, v === 'true' ? true : v === 'false' ? false : v]),
+      ),
     );
   } catch (err) {
     console.error('[DefaultForm] Detail failed:', err);
@@ -141,7 +144,7 @@ async function handleSubmit() {
     if (isSubmitting.value) return;
     isSubmitting.value = true;
     try {
-      const model = serializeSubmitModel(internalModelValue.value, renderFields.value);
+      const model = cleanRowForUpdate(serializeSubmitModel(internalModelValue.value, renderFields.value));
       if (isEdit.value) {
         const editId = route.query.id ?? model.id ?? model.Id;
         await request({ url: `${apiPrefix.value}/${editId}`, method: 'put', data: model });

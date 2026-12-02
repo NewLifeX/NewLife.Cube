@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { CircleCheck, CircleClose, Delete } from '@element-plus/icons-vue';
 import request from '../../utils/request';
+import { getValueByKey } from '../../utils/url';
 import { canBatchEnable, toolbarKeyField } from './cubeTable.logic';
 import { usePagePermissions } from '../../composables/usePagePermissions';
 import type { CubeEngineContext } from '../../engine/types';
@@ -46,11 +47,11 @@ const batchDeleteAvailable = computed(
 
 const keyField = computed(() => toolbarKeyField(props.ctx.listFields.value));
 
-/** 勾选行主键（与工具栏动作同一取键口径） */
+/** 勾选行主键（与工具栏动作同一取键口径，主键大小写不敏感） */
 function selectedKeys(): unknown[] {
   const key = keyField.value;
   return props.ctx.selected.value
-    .map((row) => row[key] ?? row[key.toLowerCase()] ?? row[key.toUpperCase()])
+    .map((row) => getValueByKey(row, key))
     .filter((value) => value !== null && value !== undefined && value !== '');
 }
 

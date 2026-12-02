@@ -211,6 +211,35 @@ describe('useLovSelect（逻辑/事件层）', () => {
     expect(api.dialogVisible.value).toBe(false);
   });
 
+  it('LIST 元数据字段为 PascalCase 时，camelCase 行仍能取值与回显', async () => {
+    const code = ref('List.Test.User');
+    const modelValue = ref<string | number | string[] | undefined>(undefined);
+    const multiple = ref(false);
+    const fetchMeta = vi.fn(async () => ({
+      meta: [
+        {
+          lovCode: 'List.Test.User',
+          type: 'LIST',
+          name: '用户',
+          valueField: 'UserId',
+          labelField: 'UserName',
+          listConfig: null,
+          searchFields: [],
+          tableColumns: [],
+        },
+      ],
+      inlineEnums: {},
+    } as LovMetaResponse));
+    scope = effectScope();
+    const api = scope.run(() => useLovSelect({ code, modelValue, multiple, fetchMeta }))!;
+    await api.loadMeta();
+
+    const v = api.onTableSelect({ userId: 7, userName: '张三' });
+
+    expect(v).toBe(7);
+    expect(api.displayText.value).toBe('张三');
+  });
+
   it('onTableMultiConfirm 更新选中集合、关闭弹窗并返回', async () => {
     const { api } = setup('List.Test.User');
     await api.loadMeta();

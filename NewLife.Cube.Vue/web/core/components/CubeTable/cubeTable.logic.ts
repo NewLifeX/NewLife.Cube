@@ -16,6 +16,7 @@ import {
   resolveSearchControl,
 } from '../../utils/fieldControl';
 import { formatCellDateTime, isMinDateTime } from '../../engine/logic';
+import { getValueByKey } from '../../utils/url';
 import { timeSpanToSeconds, timeSpanUnitOfDescription } from '../TimeSpanInput/timeSpan.logic';
 import i18n from '../../i18n';
 import type { FieldMeta, ListControlType } from '../../types/field';
@@ -852,11 +853,9 @@ export function cellText(
   return maxWidth > 0 ? truncate(text, maxWidth) : text;
 }
 
-/** 读取行值。元数据字段名与行对象可能大小写不一致（Id/id、ID） */
+/** 读取行值。元数据字段名与行对象可能大小写不一致（Id/id、ID、AISwitch/aiSwitch） */
 function readRowValue(row: Record<string, unknown>, key: string): unknown {
-  if (key in row) return row[key];
-  const hit = Object.keys(row).find((k) => k.toLowerCase() === key.toLowerCase());
-  return hit ? row[hit] : undefined;
+  return getValueByKey(row, key);
 }
 
 /** 读取多级路径（如 Parent.Name），逐级大小写不敏感取值 */
@@ -1144,7 +1143,7 @@ export function toolbarKeyField(fields: FieldMeta[]): string {
 /**
  * 把扁平列表按父字段组装成树（`setting.tree` 为真的列表用）。
  *
- * - 父字段按 `parentID` / `parentId` / `ParentID` 依次探测，取行上实际存在的那个；
+ * - 父字段按忽略大小写探测（`parentId` / `parentID` / `ParentID` 等），取行上实际存在的那个；
  * - 找不到父节点的行按根节点处理（分页裁剪、父级被权限过滤时不会丢行）；
  * - 保持同层原顺序，子节点挂在 `children` 上；入参不被修改。
  * @param rows 接口返回的扁平行
@@ -1153,13 +1152,12 @@ export function toolbarKeyField(fields: FieldMeta[]): string {
 export function buildTreeRows(rows: Record<string, unknown>[]): Record<string, unknown>[] {
   if (!rows?.length) return [];
 
-  const parentKeys = ['parentID', 'parentId', 'ParentID', 'ParentId'];
   const first = rows[0];
-  const parentKey = parentKeys.find((key) => key in first);
+  const parentKey = Object.keys(first).find((key) => key.toLowerCase() === 'parentid');
   if (!parentKey) return rows;
 
   const idOf = (row: Record<string, unknown>) => {
-    const id = row['id'] ?? row['ID'] ?? row['Id'];
+    const id = getValueByKey(row, 'id');
     return id == null ? '' : String(id);
   };
 
@@ -1169,7 +1167,7 @@ export function buildTreeRows(rows: Record<string, unknown>[]): Record<string, u
   const roots: Record<string, unknown>[] = [];
   for (const row of rows) {
     const node = nodes.get(idOf(row))!;
-    const parentId = row[parentKey];
+    const parentId = getValueByKey(row, parentKey);
     const parent = parentId == null ? undefined : nodes.get(String(parentId));
 
     if (!parent || parent === node) {
