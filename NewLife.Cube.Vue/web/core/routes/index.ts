@@ -15,6 +15,14 @@ const routes: ConfigRoute[] = [
     meta: titleOf('route.home'),
     component: () => import('../pages/PageHome.vue'),
   },
+  // 菜单里的「工作台」指向后端聚合接口 Admin/Index/Dashboard（纯 JSON，没有实体元数据），
+  // 放开给 AutoPage 会渲染成可编辑的单对象表单，这里显式接管为工作台页面
+  {
+    path: '/Admin/Index/Dashboard',
+    name: 'admin-dashboard',
+    meta: titleOf('layout.dashboard'),
+    component: () => import('../pages/PageHome.vue'),
+  },
   {
     path: '/login',
     name: 'login',

@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 import { ElNotification } from 'element-plus';
 import request from '../utils/request';
 import { getConfig } from '../configure';
+import { resolveRequestUrl } from '@newlifex/cube';
 
 /** 通知列表项 */
 export interface NotificationItem {
@@ -76,8 +77,10 @@ export const useNotificationStore = defineStore('notification', () => {
   const hasUnread = computed(() => unread.value > 0);
 
   function buildStreamUrl(ticket: string): string {
-    const base = (getConfig().request.baseUrl || '').replace(/\/$/, '');
-    return `${base}/Notify/Stream?ticket=${encodeURIComponent(ticket)}&lastId=${lastId}`;
+    // EventSource 不走 request 拦截器，需自行按「服务接口不带 /api」规则拼地址，
+    // 否则 dev 的 baseUrl（…/api）会拼成 /api/Notify/Stream 而 404，实时推送永远连不上
+    const base = getConfig().request.baseUrl || '';
+    return resolveRequestUrl(base, `/Notify/Stream?ticket=${encodeURIComponent(ticket)}&lastId=${lastId}`);
   }
 
   async function refreshUnread(): Promise<void> {

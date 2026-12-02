@@ -27,6 +27,9 @@ const routes: RouteRecordRaw[] = [
     name: 'admin-index',
     component: () => import('../views/admin/index/index.vue'),
   },
+  // 服务器信息（IndexController.Main）是纯 JSON 接口、没有页面元数据，
+  // 直接进 AutoPage 会落到空白的单对象表单；其数据已由监控看板展示，这里直接重定向
+  { path: '/Admin/Index/Main', redirect: '/Admin/Index' },
 
 
   // 角色管理（菜单权限树）
