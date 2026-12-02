@@ -119,7 +119,7 @@ function onFormKeydown(e: KeyboardEvent): void {
     </div>
 
     <el-checkbox v-if="rememberEnabled" :model-value="remember" @update:model-value="updateRemember">
-      {{ t('login.rememberMe', '记住我') }}
+      {{ t('login.rememberMe') }}
     </el-checkbox>
 
     <!-- 登录按钮 -->
