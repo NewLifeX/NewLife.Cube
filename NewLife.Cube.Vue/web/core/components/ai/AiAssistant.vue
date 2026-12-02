@@ -107,7 +107,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Delete, Close, Promotion, FullScreen, CopyDocument } from '@element-plus/icons-vue';
-import { marked } from 'marked';
+import { marked, type MarkedOptions } from 'marked';
 import { getConfig } from '../../configure';
 import { getCurrentLanguage } from '../../i18n';
 import { getAccessToken } from '../../utils/token';
@@ -231,24 +231,40 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** Markdown 渲染：marked 库（GFM + 单换行断行 + XSS 防护） */
+type MarkdownRenderer = NonNullable<MarkedOptions['renderer']>;
+
+/** marked v18 渲染器：必须基于完整 Renderer 实例覆盖方法，局部对象缺少 heading/paragraph 等会抛错 */
+let markdownRenderer: MarkdownRenderer | null = null;
+function getMarkdownRenderer() {
+  if (markdownRenderer) return markdownRenderer;
+
+  // marked 的 Renderer 构造签名没保留泛型（返回 _Renderer<unknown, unknown>），这里收敛为 MarkedOptions 期望的字符串输出类型
+  const renderer = new marked.Renderer() as unknown as MarkdownRenderer;
+  // 安全：AI 输出中的 raw HTML 一律转义显示，防止 XSS
+  renderer.html = (token) => escapeHtml(token.text);
+  // 代码块：语言徽标 + 内容转义 + 深色样式
+  renderer.code = (token) => {
+    const lang = (token.lang || '').match(/^\S+/)?.[0] || '';
+    const label = lang ? `<span class="ai-code-lang">${escapeHtml(lang)}</span>` : '';
+    const body = String(token.text).replace(/\n+$/, '');
+    return `<pre>${label}<code class="language-${escapeHtml(lang)}">${escapeHtml(body)}</code></pre>`;
+  };
+  return (markdownRenderer = renderer);
+}
+
+/** Markdown 渲染：marked 库（GFM + 单换行断行 + XSS 防护）；渲染异常降级纯文本，不能打断对话 */
 function renderMarkdown(text: string): string {
   if (!text) return '';
-  return marked.parse(text, {
-    gfm: true,
-    breaks: true, // 单换行 → <br>，AI 流式输出友好
-    renderer: {
-      // 安全：AI 输出中的 raw HTML 一律转义显示，防止 XSS
-      html: ({ text: t }: { text: string }) => escapeHtml(t),
-      // 代码块：语言徽标 + 内容转义 + 深色样式
-      code: ({ text: t, lang }: { text: string; lang?: string }) => {
-        const l = (lang || '').match(/^\S+/)?.[0] || '';
-        const label = l ? `<span class="ai-code-lang">${escapeHtml(l)}</span>` : '';
-        const body = String(t).replace(/\n+$/, '');
-        return `<pre>${label}<code class="language-${escapeHtml(l)}">${escapeHtml(body)}</code></pre>`;
-      },
-    } as any,
-  }) as string;
+  try {
+    return marked.parse(text, {
+      gfm: true,
+      breaks: true, // 单换行 → <br>，AI 流式输出友好
+      renderer: getMarkdownRenderer(),
+    }) as string;
+  } catch {
+    // 渲染器异常（如上游 API 变更）不应触发外层请求错误提示，降级显示原始文本
+    return escapeHtml(text).replace(/\r?\n/g, '<br>');
+  }
 }
 
 function scrollBottom() {

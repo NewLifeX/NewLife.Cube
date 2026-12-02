@@ -25,6 +25,18 @@ function configResponse(data: Record<string, unknown>) {
   };
 }
 
+/** 模拟 /Ai/AiChat 的 SSE 响应 */
+function chatStream(events: Record<string, unknown>[]) {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const event of events) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      controller.close();
+    },
+  });
+  return { ok: true, body: stream };
+}
+
 async function mountAssistant(page = 'list', data: Record<string, unknown> = { aiSwitch: true }) {
   fetchMock.mockResolvedValue(configResponse(data));
   const wrapper = mount(AiAssistant, {
@@ -96,6 +108,30 @@ describe('AiAssistant', () => {
     expect(quickTexts()).toHaveLength(2);
     expect(quickTexts().some((t) => t.includes('分析当前数据'))).toBe(true);
     expect(quickTexts().some((t) => t.includes('帮我填表'))).toBe(false);
+
+    wrapper.unmount();
+  });
+
+  it('流式 Markdown 能渲染标题/段落/代码块且不触发错误提示（marked v18 回归）', async () => {
+    const wrapper = await mountAssistant('list', { aiSwitch: true });
+    await wrapper.find('.ai-fab').trigger('click');
+
+    const markdown = '# 分析结果\n\n当前共有 **2** 条记录。\n\n```js\nconsole.log(1)\n```';
+    fetchMock.mockResolvedValueOnce(chatStream([{ type: 'content_delta', content: markdown }]));
+
+    await wrapper.find('textarea').setValue('分析当前列表数据');
+    await wrapper.find('button[title="发送"]').trigger('click');
+    await flushPromises();
+    await nextTick();
+
+    const bubbles = wrapper.findAll('.ai-bubble');
+    const html = bubbles[bubbles.length - 1].html();
+    expect(html).toContain('<h1>分析结果</h1>');
+    expect(html).toContain('<strong>2</strong>');
+    expect(html).toContain('<pre>');
+    expect(html).toContain('ai-code-lang');
+    expect(html).not.toContain('⚠️');
+    expect(html).not.toContain('renderer');
 
     wrapper.unmount();
   });
