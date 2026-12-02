@@ -69,4 +69,45 @@ public class CiGateTests
 
         Assert.True(yml.Contains("dotnet test") || yml.Contains("test:unit"), "测试工作流应包含后端或前端测试步骤");
     }
+
+    [Fact(DisplayName = "发布工作流_统一打包四个NuGet包")]
+    public void PublishWorkflows_PackAllPackages()
+    {
+        var dir = FindWorkflowDir();
+        if (dir == null) return;
+
+        foreach (var name in new[] { "publish.yml", "publish-beta.yml" })
+        {
+            var yml = ReadWorkflow(dir, name);
+
+            Assert.Contains("NewLife.Cube/NewLife.Cube.csproj", yml);
+            Assert.Contains("NewLife.CubeNC/NewLife.CubeNC.csproj", yml);
+            Assert.Contains("NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj", yml);
+            Assert.Contains("NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
+            Assert.Contains("dotnet build NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
+            Assert.Contains("dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
+            Assert.Contains("Verify packages", yml);
+
+            // 前端必须先构建，再打包 Vue，否则会把空 wwwroot 发出去
+            var frontend = yml.IndexOf("pnpm build:vue", StringComparison.Ordinal);
+            var pack = yml.IndexOf("dotnet pack --no-build", StringComparison.Ordinal);
+            Assert.True(frontend >= 0 && pack > frontend, $"{name} 中 Vue 前端构建应早于打包");
+        }
+    }
+
+    [Fact(DisplayName = "稳定版发布_创建GitHub Release并校验标签")]
+    public void PublishWorkflow_CreatesGitHubRelease()
+    {
+        var dir = FindWorkflowDir();
+        if (dir == null) return;
+
+        var yml = ReadWorkflow(dir, "publish.yml");
+
+        Assert.Contains("contents: write", yml);
+        Assert.Contains("release create", yml);
+        Assert.Contains("--verify-tag", yml);
+        Assert.Contains("gh \"${args[@]}\"", yml);
+        Assert.Contains("VersionPrefix", yml);
+        Assert.Contains("GITHUB_REF_NAME", yml);
+    }
 }
