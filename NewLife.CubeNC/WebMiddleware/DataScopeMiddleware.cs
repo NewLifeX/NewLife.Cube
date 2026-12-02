@@ -48,6 +48,15 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
                 // 中间件若在此拦截会依赖 ManageProvider.User 加载时机，误拒刚登录的管理员。
             }
 
+            // 请求内快照租户信息。TenantContext 是 AsyncLocal，finally 会还原；
+            // 外层埋点等中间件在请求结束后只能读 HttpContext.Items。
+            if (set.EnableTenant && _tenantContext.Mode != TenantMode.None)
+            {
+                ctx.Items["TenantId"] = _tenantContext.TenantId;
+                var tenant = _tenantContext.Tenant;
+                if (tenant != null) ctx.Items["TenantName"] = tenant.Name;
+            }
+
             // 2. 宿主数据权限声明：实体层以"系统身份"运行，数据权限统一由接口层负责。
             // XCode 数据权限拦截器会在上下文缺失时以 ManageProvider.User 兜底创建，
             // 若此处不注入，请求内一切业务代码（SSO/服务/自定义 Action）都会被隐式收窄；

@@ -1,5 +1,7 @@
 using System;
 using System.Reflection;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using NewLife.Cube;
 using NewLife.Cube.Areas.Admin.Controllers;
 using NewLife.Cube.Entity;
@@ -57,6 +59,45 @@ public class DataScopeDecouplingTests
         Assert.DoesNotContain(Entity<UserToken>.Meta.Filters.Items, e => e is DataScopeFilter);
         Assert.DoesNotContain(Entity<OAuthLog>.Meta.Filters.Items, e => e is DataScopeFilter);
         Assert.DoesNotContain(Entity<NotificationRecord>.Meta.Filters.Items, e => e is DataScopeFilter);
+    }
+
+    [Fact(DisplayName = "数据权限中间件_租户信息快照到Items")]
+    public async Task DataScopeMiddleware_SnapshotsTenantToItems()
+    {
+        var set = CubeSetting.Current;
+        var oldEnable = set.EnableTenant;
+        var oldTenant = TenantContext.Current;
+        try
+        {
+            set.EnableTenant = true;
+            TenantContext.Current = new TenantContext { TenantId = 7, Tenant = new Tenant { Id = 7, Name = "测试租户" } };
+
+            var fake = new FakeTenantContext
+            {
+                Mode = TenantMode.Tenant,
+                TenantId = 7,
+                Tenant = TenantContext.Current.Tenant!,
+            };
+            var ctx = new DefaultHttpContext();
+            var mw = new DataScopeMiddleware(_ => Task.CompletedTask, fake);
+
+            await mw.Invoke(ctx);
+
+            Assert.Equal(7, ctx.Items["TenantId"]);
+            Assert.Equal("测试租户", ctx.Items["TenantName"]);
+        }
+        finally
+        {
+            set.EnableTenant = oldEnable;
+            TenantContext.Current = oldTenant;
+        }
+    }
+
+    private sealed class FakeTenantContext : ITenantContext
+    {
+        public TenantMode Mode { get; set; }
+        public Int32 TenantId { get; set; }
+        public ITenant Tenant { get; set; } = null!;
     }
 
     [Fact(DisplayName = "跨用户查询_任意数据权限上下文_实体层均不过滤")]
