@@ -8,8 +8,10 @@ import { useUserStore } from '../stores/user';
 import { useMenuStore } from '../stores/menu';
 import { useTabsStore } from '../stores/tabs';
 import { getUrlHashToken, getAccessToken } from '../utils/token';
+import { toPascalCase } from '../utils/url';
 import { useLayout } from '../composables/useLayout';
 import TabsView from '../components/TabsView.vue';
+import AiAssistant from '../components/ai/AiAssistant.vue';
 import TopMenuLayout from './TopMenu/index.vue'; // 兜底默认布局
 import { getConfig } from '../configure';
 
@@ -32,6 +34,28 @@ const {
   auth: { reLoginParams },
 } = getConfig();
 const loginPageUrl = reLoginParams?.loginPageUrl || '/login';
+
+/** AI 助手：登录后所有布局页面显示（AISwitch 由组件读取服务端配置控制），登录页与无布局页不显示 */
+const showAi = computed(
+  () => route.matched.length > 0 && route.path !== loginPageUrl && meta.value.layout !== false,
+);
+
+/**
+ * AI 目标页面（区域/控制器）：优先取激活菜单的后端原路径，保证 kebab 路由也能还原为正确控制器；
+ * 只取前两段，动作段（Add/Edit 等）不参与全局 AI 端点解析。
+ */
+const aiTarget = computed(() => {
+  const raw = String(menuStore.activeMenu?.path || route.path || '');
+  const segs = raw
+    .split('?')[0]
+    .split('/')
+    .filter(Boolean)
+    .map((s) => toPascalCase(s));
+  return segs.slice(0, 2).join('/');
+});
+/** 当前记录编号与列表查询条件，路由携带时透传给 AI 工具 */
+const aiId = computed(() => Number(route.query.id) || 0);
+const aiQuery = computed(() => (route.query._query as string) || '');
 
 function checkLogin() {
   const token = getUrlHashToken();
@@ -148,4 +172,7 @@ onMounted(async () => {
       </template>
     </component>
   </template>
+
+  <!-- AI 助手悬浮球：全局单实例，路由切换时由组件内部按页面隔离会话 -->
+  <AiAssistant v-if="showAi" page="list" :id="aiId" :query="aiQuery" :url="aiTarget" />
 </template>

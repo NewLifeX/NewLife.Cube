@@ -8,9 +8,10 @@
  *
  * 表单体复用 `FormContent.vue`（字段 → 控件的唯一分发点），本组件只管容器与动作。
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FormContent from '../../views/components/FormContent.vue';
+import { registerAiFillTarget } from '../ai/aiFormBridge';
 import { dialogShapeFor } from './cubeTable.logic';
 import type { CubeEngineContext } from '../../engine/types';
 
@@ -38,6 +39,27 @@ const formFields = props.ctx.formFields;
 const submitting = props.ctx.submitting;
 
 const readonly = computed(() => props.ctx.formMode.value === 'view');
+
+/** AI 填表：弹窗打开且可写时注册目标，关闭/卸载时注销，fill_form 只作用于当前弹窗表单 */
+let unregisterFill: (() => void) | null = null;
+watch(
+  [dialogVisible, () => props.ctx.formMode.value],
+  ([open, mode]) => {
+    const writable = open && mode !== 'view';
+    if (writable && !unregisterFill) {
+      unregisterFill = registerAiFillTarget((values) => Object.assign(props.ctx.formModel, values));
+    } else if (!writable && unregisterFill) {
+      unregisterFill();
+      unregisterFill = null;
+    }
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  unregisterFill?.();
+  unregisterFill = null;
+});
+
 /** 页面预设的表单布局；未配置时按字段数自适应 */
 const formPreset = computed(() => props.ctx.preset?.value?.form);
 const shape = computed(() => {

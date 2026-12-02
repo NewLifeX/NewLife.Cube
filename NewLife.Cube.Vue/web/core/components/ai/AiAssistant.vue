@@ -47,7 +47,7 @@
             <p>{{ t('ai.greeting') }}</p>
             <div class="ai-quick">
               <el-button
-                v-if="page === 'list'"
+                v-if="page !== 'form'"
                 size="small"
                 round
                 @click="quick(t('ai.promptAnalyzeList'))"
@@ -55,7 +55,7 @@
                 📊 {{ t('ai.actionAnalyze') }}
               </el-button>
               <el-button
-                v-if="page === 'form'"
+                v-if="page !== 'detail'"
                 size="small"
                 round
                 @click="quick(t('ai.promptFillForm'))"
@@ -108,7 +108,11 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Delete, Close, Promotion, FullScreen, CopyDocument } from '@element-plus/icons-vue';
 import { marked } from 'marked';
+import { getConfig } from '../../configure';
+import { getCurrentLanguage } from '../../i18n';
 import { getAccessToken } from '../../utils/token';
+import { resolveAssetUrl } from '../../utils/url';
+import { applyAiFillValues } from './aiFormBridge';
 import { renderMermaidBlocks } from './mermaidRenderer';
 
 interface Props {
@@ -135,6 +139,17 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+/** AI 端点请求头：令牌 + 当前语言 + 站点附加头（多租户 X-Tenant 等），与统一请求库同口径 */
+function buildAiHeaders(json = false): Record<string, string> {
+  const cfg = getConfig().request.additionalRequestHeaders;
+  const extra = !cfg ? {} : typeof cfg === 'function' ? cfg() : cfg;
+  const headers: Record<string, string> = { 'Accept-Language': getCurrentLanguage(), ...extra };
+  const token = getAccessToken();
+  if (token) headers.Authorization = `bearer ${token}`;
+  if (json) headers['Content-Type'] = 'application/json';
+  return headers;
+}
 
 interface Msg {
   id: number;
@@ -280,8 +295,11 @@ function handleTool(status: 'start' | 'done' | 'error', json: any) {
         const data = JSON.parse(json.result);
         if (data && data.kind === 'fill_form' && data.values) {
           emit('fill-form', data.values as Record<string, any>);
-          const names = Object.keys(data.values).join(', ');
-          ElMessage.success(t('ai.prefilled', { count: Object.keys(data.values).length, names }));
+          // 当前打开的表单弹窗经桥接接收；没有表单接收时不误报“已预填”
+          if (applyAiFillValues(data.values)) {
+            const names = Object.keys(data.values).join(', ');
+            ElMessage.success(t('ai.prefilled', { count: Object.keys(data.values).length, names }));
+          }
         }
       } catch {
         /* 解析失败忽略 */
@@ -312,7 +330,7 @@ function serializeResult(v: any): string {
 
 /** 获取浏览器操作回传端点：全局 AI 控制器 OperationResult（统一无区域前缀），所有实体页面共用 */
 function getAiOperationUrl(): string {
-  return '/Ai/OperationResult';
+  return resolveAssetUrl('/Ai/OperationResult');
 }
 
 /** 回传浏览器操作结果到全局 AI 控制器，完成等待中的工具调用 */
@@ -320,10 +338,7 @@ async function postOperationResult(checkpointId: string, result: string) {
   try {
     await fetch(getAiOperationUrl(), {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(getAccessToken() ? { Authorization: `${getAccessToken()}` } : {}),
-      },
+      headers: buildAiHeaders(true),
       body: JSON.stringify({ checkpointId, result }),
     });
   } catch {
@@ -367,12 +382,9 @@ async function send() {
 
   try {
     // 统一走全局 AI 端点，服务端按 area/controller 解析目标控制器能力（实体数据工具/页面上下文/通用工具）
-    const resp = await fetch('/Ai/AiChat', {
+    const resp = await fetch(resolveAssetUrl('/Ai/AiChat'), {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(getAccessToken() ? { Authorization: `${getAccessToken()}` } : {}),
-      },
+      headers: buildAiHeaders(true),
       body: JSON.stringify({
         sessionId,
         message: text,
@@ -468,18 +480,25 @@ function clear() {
 /** 加载 AI 助手配置：开关控制渲染，配色注入 CSS 变量 */
 async function loadConfig() {
   try {
-    const resp = await fetch('/Cube/GetAiConfig', {
-      headers: getAccessToken() ? { Authorization: `${getAccessToken()}` } : {},
+    const resp = await fetch(resolveAssetUrl('/Cube/GetAiConfig'), {
+      headers: buildAiHeaders(),
     });
     if (!resp.ok) return;
     const json = await resp.json();
-    const data = json?.data;
-    if (data) {
-      enabled.value = !!data.AISwitch;
-      if (data.AIPrimaryColor) primaryColor.value = data.AIPrimaryColor;
-      if (data.AISecondaryColor) secondaryColor.value = data.AISecondaryColor;
-      if (data.MermaidUrl) mermaidUrl.value = data.MermaidUrl;
-    }
+    const data = json?.data as Record<string, unknown> | undefined;
+    if (!data) return;
+    // ASP.NET Core 默认 camelCase（aiSwitch/aiPrimaryColor），大小写不敏感取值，兼容 PascalCase 旧输出
+    const pick = (name: string) => {
+      const hit = Object.keys(data).find((k) => k.toLowerCase() === name.toLowerCase());
+      return hit ? data[hit] : undefined;
+    };
+    enabled.value = !!pick('AISwitch');
+    const primary = pick('AIPrimaryColor');
+    const secondary = pick('AISecondaryColor');
+    const mermaid = pick('MermaidUrl');
+    if (primary) primaryColor.value = String(primary);
+    if (secondary) secondaryColor.value = String(secondary);
+    if (mermaid) mermaidUrl.value = String(mermaid);
   } catch {
     // 配置获取失败时保持默认配色，且不显示浮窗（AISwitch 默认关闭）
   }

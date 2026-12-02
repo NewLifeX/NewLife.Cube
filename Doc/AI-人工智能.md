@@ -67,7 +67,7 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 ### 前端
 
 - MVC：`_AiAssistant.cshtml` + `wwwroot/js/ai-assistant.js`。服务端注入 `data-ai-url=/Ai/AiChat` + `data-ai-area` / `data-ai-controller`
-- Vue：`NewLife.Cube.Vue/web/core/components/ai/AiAssistant.vue`，由 `props.url` 解析 area/controller
+- Vue：`NewLife.Cube.Vue/web/core/components/ai/AiAssistant.vue`，由 `RootLayout` 全局挂载于所有登录后布局页面，`AISwitch` 控制显隐；`props.url` 由当前菜单/路由解析 area/controller；`fill_form` 结果经 `aiFormBridge` 写入列表表单弹窗；接口地址经 `resolveAssetUrl` 解析，兼容同源与跨域（开发环境 `VITE_API_URL`）部署
 
 ### 权限与菜单
 
