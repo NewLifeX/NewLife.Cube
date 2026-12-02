@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { isExternalUrl, normalizeMenuUrl, resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
+import { getValueByKey, isExternalUrl, normalizeMenuUrl, resolveAssetUrl, resolveKey } from '@newlifex/cube-vue/core/utils/url';
 
 // 用可变变量驱动 mock，便于覆盖不同 baseUrl 形态
 const state = vi.hoisted(() => ({ baseUrl: 'http://localhost:5000' }));
@@ -80,5 +80,39 @@ describe('菜单地址：站外识别与命名风格转换', () => {
   it('站内路径仍按命名风格转换', () => {
     expect(normalizeMenuUrl('/Admin/User', 'kebab')).toBe('/admin/user');
     expect(normalizeMenuUrl('/EMS/EnergyReport', 'pascal')).toBe('/EMS/EnergyReport');
+  });
+});
+
+describe('resolveKey（字段名大小写容错）', () => {
+  it('精确命中优先', () => {
+    expect(resolveKey({ Name: 'a' }, 'Name')).toBe('Name');
+    expect(resolveKey({ name: 'a' }, 'name')).toBe('name');
+  });
+
+  it('翻转首字母命中常规 PascalCase ↔ camelCase', () => {
+    expect(resolveKey({ enable: true }, 'Enable')).toBe('enable');
+    expect(resolveKey({ Enable: true }, 'enable')).toBe('Enable');
+    expect(resolveKey({ createIP: '1.1.1.1' }, 'CreateIP')).toBe('createIP');
+  });
+
+  it('首部连续大写缩写经 camelCase 序列化后仍能命中', () => {
+    expect(resolveKey({ aiSwitch: true }, 'AISwitch')).toBe('aiSwitch');
+    expect(resolveKey({ ipAddress: '1.1.1.1' }, 'IPAddress')).toBe('ipAddress');
+    expect(resolveKey({ aiModel: 'm' }, 'AIModel')).toBe('aiModel');
+  });
+
+  it('反向（数据 PascalCase、字段 camelCase）与全大写简写仍能命中', () => {
+    expect(resolveKey({ AISwitch: true }, 'aiSwitch')).toBe('AISwitch');
+    expect(resolveKey({ id: 1 }, 'ID')).toBe('id');
+    expect(resolveKey({ ID: 1 }, 'id')).toBe('ID');
+  });
+
+  it('未命中时返回原 key', () => {
+    expect(resolveKey({}, 'AISwitch')).toBe('AISwitch');
+  });
+
+  it('getValueByKey 能读取缩写字段值', () => {
+    expect(getValueByKey({ aiSwitch: true, aiModel: 'm' }, 'AISwitch')).toBe(true);
+    expect(getValueByKey({ aiSwitch: true, aiModel: 'm' }, 'AIModel')).toBe('m');
   });
 });

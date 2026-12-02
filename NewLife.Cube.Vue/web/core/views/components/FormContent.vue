@@ -29,7 +29,7 @@ import {
   resolveNumberStep,
 } from '../../utils/fieldControl';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
-import { toPascalAndCamel } from '../../utils/url';
+import { resolveKey } from '../../utils/url';
 import LovSelect from '../../components/LovSelect/index.vue';
 import AreaSelect from '../../components/AreaSelect/index.vue';
 import TimeSpanInput from '../../components/TimeSpanInput/index.vue';
@@ -193,27 +193,13 @@ function isRequired(field: FieldMeta): boolean {
 }
 
 /**
- * 解析模型中的实际键。后端字段元数据 name 为 PascalCase（如 Name/Enable），
- * 而行数据（列表行 / Detail）为 camelCase（如 name/enable），直接按字段名精确取值会取不到 → 编辑弹窗回填为空。
- * 此处优先精确命中，其次翻转首字母（PascalCase ↔ camelCase），再兼容 ID/UUID 全大写场景。
+ * 取值时按字段名在模型中解析实际键（共用 utils/url 的 resolveKey）。
+ * 后端字段元数据 name 为 PascalCase（如 Name/AISwitch），而行数据为 camelCase
+ * （如 name/aiSwitch），直接按字段名精确取值会取不到 → 编辑弹窗回填为空。
  */
-function resolveKey(key: string): string {
-  if (props.modelValue && key in props.modelValue) return key;
-  const flipped = toPascalAndCamel(key);
-  if (props.modelValue && flipped !== key && flipped in props.modelValue) return flipped;
-  if (props.modelValue && key === key.toUpperCase() && key !== key.toLowerCase()) {
-    const lowerKey = key.toLowerCase();
-    if (lowerKey in props.modelValue) return lowerKey;
-  }
-  if (props.modelValue && key === key.toLowerCase() && /[a-z]/.test(key)) {
-    const upperKey = key.toUpperCase();
-    if (upperKey in props.modelValue) return upperKey;
-  }
-  return key;
-}
-
 function getValue(key: string): unknown {
-  return props.modelValue?.[resolveKey(key)];
+  const model = props.modelValue;
+  return model ? model[resolveKey(model, key)] : undefined;
 }
 
 /** 字段级校验错误：字段名 → 提示文案 */
@@ -288,7 +274,8 @@ function toNumber(val: unknown): number | undefined {
 /** 回写使用模型实际存在的键（保持行数据 camelCase），避免同字段大小写双键共存 */
 function updateField(key: string, value: unknown) {
   clearError(key);
-  emit('update:modelValue', { ...props.modelValue, [resolveKey(key)]: value });
+  const model = props.modelValue ?? {};
+  emit('update:modelValue', { ...model, [resolveKey(model, key)]: value });
 }
 
 /** 数值控件统一回写 number */

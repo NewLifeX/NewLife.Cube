@@ -116,7 +116,9 @@ export function routeToApiPrefix(path: string): string {
  * 两者不一致：直接用 `data[key]` 取值会全部 undefined。列表取值已按此规则容错，
  * 表单取值与回写必须共用同一套规则，否则出现「列表能显示、编辑不回显」。
  *
- * 查找顺序：原名 → 翻转首字母（PascalCase ↔ camelCase）→ 全大写 ↔ 全小写。
+ * 查找顺序：原名 → 翻转首字母（PascalCase ↔ camelCase）→ 忽略大小写匹配。
+ * 最后一步覆盖首部连续大写的缩写字段（如 AISwitch → aiSwitch、IPAddress → ipAddress），
+ * 这类字段翻转首字母得到 aISwitch/iPAddress，命中不到后端序列化结果。
  * 全部未命中时返回原 key（保证回写仍落在字段名义 key 上，新增模式即如此）。
  *
  * @param data - 数据对象（如列表行 / 详情响应）
@@ -128,15 +130,11 @@ export function resolveKey(data: Record<string, unknown>, key: string): string {
   // 翻转首字母再试（容错 PascalCase ↔ camelCase）
   const flipped = toPascalAndCamel(key);
   if (flipped !== key && flipped in data) return flipped;
-  // 如果 key 是全大写，转成全小写再试（如 ID → id, UUID → uuid）
-  if (key === key.toUpperCase() && key !== key.toLowerCase()) {
-    const lowerKey = key.toLowerCase();
-    if (lowerKey in data) return lowerKey;
-  }
-  // 如果 key 是全小写且包含字母，试试全大写（如 id → ID）
-  if (key === key.toLowerCase() && /[a-z]/.test(key)) {
-    const upperKey = key.toUpperCase();
-    if (upperKey in data) return upperKey;
+  // 首部连续大写缩写（AI/IP/URL 等）经 JSON camelCase 序列化后中间字母也变小写，
+  // 翻转首字母命中不到（AISwitch→aISwitch，实际是 aiSwitch），最后忽略大小写精确匹配一次
+  const lower = key.toLowerCase();
+  for (const k in data) {
+    if (k.toLowerCase() === lower) return k;
   }
   return key;
 }

@@ -84,6 +84,32 @@ describe('FormContent 编辑回填', () => {
     // 更新后的对象应只含原 camelCase 键，且值为新输入
     expect(next).toEqual({ name: '半年保养', enable: true });
   });
+
+  it('缩写字段（AIModel/AISwitch）按 camelCase 回填，回写不产生大小写双键', async () => {
+    const fields: FieldMeta[] = [
+      { name: 'AIModel', displayName: 'AI 模型', typeName: 'String', length: 50 },
+      { name: 'AISwitch', displayName: 'AI 开关', typeName: 'Boolean' },
+    ];
+    const wrapper = mount(FormContent, {
+      props: {
+        fields,
+        modelValue: { aiModel: 'newlife-flash', aiSwitch: true },
+      },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+
+    const input = wrapper.find('input.el-input__inner');
+    expect((input.element as HTMLInputElement).value).toBe('newlife-flash');
+    const sw = wrapper.find('.el-switch');
+    expect(sw.classes()).toContain('is-checked');
+
+    await input.setValue('qwen');
+
+    const next = wrapper.emitted('update:modelValue')![0][0] as Record<string, unknown>;
+    expect(next.aiModel).toBe('qwen');
+    expect(next.aiSwitch).toBe(true);
+    expect(next).not.toHaveProperty('AIModel');
+  });
 });
 
 describe('FormContent 分组', () => {
