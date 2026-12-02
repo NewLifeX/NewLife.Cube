@@ -112,6 +112,47 @@ describe('AiAssistant', () => {
     wrapper.unmount();
   });
 
+  it('流式增量到达时逐段更新消息内容（响应式回归）', async () => {
+    const wrapper = await mountAssistant('list', { aiSwitch: true });
+    await wrapper.find('.ai-fab').trigger('click');
+
+    const encoder = new TextEncoder();
+    let controller!: ReadableStreamDefaultController<Uint8Array>;
+    const stream = new ReadableStream<Uint8Array>({
+      start(c) {
+        controller = c;
+      },
+    });
+    fetchMock.mockResolvedValueOnce({ ok: true, body: stream });
+
+    await wrapper.find('textarea').setValue('分析当前列表数据');
+    await wrapper.find('button[title="发送"]').trigger('click');
+    await flushPromises();
+
+    const lastHtml = () => {
+      const bubbles = wrapper.findAll('.ai-bubble');
+      return bubbles[bubbles.length - 1].html();
+    };
+
+    // 第一段到达后应立即出现在气泡里，而不是等流结束才一次性渲染
+    controller.enqueue(encoder.encode('data: {"type":"content_delta","content":"# 第一段"}\n\n'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushPromises();
+    await nextTick();
+    expect(lastHtml()).toContain('第一段');
+    expect(lastHtml()).not.toContain('第二段');
+
+    controller.enqueue(encoder.encode('data: {"type":"content_delta","content":"\\n\\n第二段"}\n\n'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await flushPromises();
+    await nextTick();
+    expect(lastHtml()).toContain('第二段');
+
+    controller.close();
+    await flushPromises();
+    wrapper.unmount();
+  });
+
   it('流式 Markdown 能渲染标题/段落/代码块且不触发错误提示（marked v18 回归）', async () => {
     const wrapper = await mountAssistant('list', { aiSwitch: true });
     await wrapper.find('.ai-fab').trigger('click');
@@ -123,6 +164,10 @@ describe('AiAssistant', () => {
     await wrapper.find('button[title="发送"]').trigger('click');
     await flushPromises();
     await nextTick();
+
+    // 消息元素不能复用根容器类名 ai-assistant，否则会命中根容器的 fixed 全屏定位
+    expect(wrapper.find('.ai-msg.ai-assistant-msg').exists()).toBe(true);
+    expect(wrapper.find('.ai-msg.ai-assistant').exists()).toBe(false);
 
     const bubbles = wrapper.findAll('.ai-bubble');
     const html = bubbles[bubbles.length - 1].html();

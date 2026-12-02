@@ -71,7 +71,8 @@
           <!-- 消息 -->
           <template v-for="m in messages" :key="m.id">
             <div v-if="m.type === 'user'" class="ai-msg ai-user"><div class="ai-bubble">{{ m.text }}</div></div>
-            <div v-else-if="m.type === 'assistant'" class="ai-msg ai-assistant"><div class="ai-bubble" v-html="m.html"></div></div>
+            <!-- 消息元素不要复用根容器类名 ai-assistant：根容器的 fixed 定位会命中消息，把整条回复铺满全屏 -->
+            <div v-else-if="m.type === 'assistant'" class="ai-msg ai-assistant-msg"><div class="ai-bubble" v-html="m.html"></div></div>
           </template>
 
           <!-- 工具卡片 -->
@@ -285,10 +286,11 @@ function appendUser(text: string) {
   scrollBottom();
 }
 function appendAssistant(): Msg {
-  const m: Msg = { id: ++seq, type: 'assistant', html: '' };
-  messages.value.push(m);
+  messages.value.push({ id: ++seq, type: 'assistant', html: '' });
   scrollBottom();
-  return m;
+  // 必须返回数组里的响应式代理：直接返回 push 进去的原始对象，后续 m.html 赋值不会触发视图更新，
+  // 表现为整个回复要等流结束才一次性出现（无流式输出）
+  return messages.value[messages.value.length - 1];
 }
 
 /** 处理工具事件（规范协议：tool_call_start / tool_call_done / tool_call_error，工具编号字段 toolCallId） */
