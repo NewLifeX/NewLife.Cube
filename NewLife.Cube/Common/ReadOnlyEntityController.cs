@@ -162,8 +162,9 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         // 密码等敏感字段只在新增/编辑表单出现（编辑时留空表示不修改），列表/详情/搜索一律不下发
         Func<DataField, Boolean> hideSecret = e => e.IsWriteOnly;
         var listDic = PageMetaBuilder.BuildFields(list, hideSecret);
-        var formDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.EditForm, null));
-        var addDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.AddForm, null));
+        // 新增、编辑分别按各自字段配置计算 required，控制器可以为两种操作指定不同要求。
+        var formDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.EditForm, null), form: true);
+        var addDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.AddForm, null), form: true);
         var detailDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.Detail, null), hideSecret);
         var searchDic = PageMetaBuilder.BuildSearch(OnGetFields(ViewKinds.Search, null), EnableTimeRange ? Factory : null, hideSecret);
 

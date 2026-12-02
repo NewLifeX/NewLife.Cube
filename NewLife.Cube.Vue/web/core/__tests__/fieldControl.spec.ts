@@ -576,45 +576,44 @@ describe('serializeSubmitModel 默认值兜底', () => {
 });
 
 describe('isRequiredField（必填判定）', () => {
-  it('审计 auto-fill 列不产必填（XCode 服务端自动填充）', () => {
-    // 后端 /meta 对审计列不下发 readOnly/nullable 标记，前端若按「非可空即必填」判定，
-    // 用户看不到字段（扩展分组）也会被提交校验拦死。六列由 XCode EntityModules 落库时自动填充。
-    expect(isRequiredField(f({ name: 'CreateUserID', typeName: 'Int32' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'CreateTime', typeName: 'DateTime' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'CreateIP', typeName: 'String' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'UpdateUserID', typeName: 'Int32' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'UpdateTime', typeName: 'DateTime' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'UpdateIP', typeName: 'String' }))).toBe(false);
+  it('采用元数据布尔值，包括覆盖可空性和本地条件', () => {
+    expect(isRequiredField(f({ name: 'Name', typeName: 'String', nullable: true, required: true }))).toBe(true);
+    expect(isRequiredField(f({ name: 'Age', typeName: 'Int32', nullable: false, required: false }))).toBe(false);
+    expect(isRequiredField(f({ name: 'Enable', typeName: 'Boolean', required: true }))).toBe(true);
   });
 
-  it('preset 的 requiredWhen 优先于静态判定（传入 model 时按模型求值）', () => {
-    const field = f({
-      name: 'Logins',
-      typeName: 'Int32',
-      nullable: false,
-      requiredWhen: () => false,
-    });
-    // 不传 model 的静态场景保持原口径，传 model 时按 preset 放开
-    expect(isRequiredField(field)).toBe(true);
-    expect(isRequiredField(field, {})).toBe(false);
+  it('兼容旧字段并保留预设，同时跳过只读控件', () => {
+    // 旧版缺少 required 时保留默认推导，传入 model 时按 preset 条件求值。
+    expect(isRequiredField(f({ name: 'Name', typeName: 'String', nullable: false }))).toBe(true);
+    expect(isRequiredField(f({ name: 'Name', typeName: 'String', required: true, requiredWhen: () => false }), {})).toBe(false);
+    expect(isRequiredField(f({ name: 'Token', typeName: 'Guid', itemType: 'text', required: true }))).toBe(false);
   });
 
-  it('审计列判定大小写不敏感且为精确名匹配', () => {
-    expect(isRequiredField(f({ name: 'createuserid', typeName: 'Int32' }))).toBe(false);
-    expect(isRequiredField(f({ name: 'CREATEUSERID', typeName: 'Int32' }))).toBe(false);
-    // 精确名匹配：仅前缀命中不算审计列，业务列不受影响
-    expect(isRequiredField(f({ name: 'CreateUserIDEx', typeName: 'Int32' }))).toBe(true);
-    expect(isRequiredField(f({ name: 'CreateTimeStr', typeName: 'String' }))).toBe(true);
+  it('选填的不可空数值清空时省略，保留零和可空数值的 null', () => {
+    // 数值字段留空时区分省略、有效的零以及数据库允许的 null。
+    const fields = [
+      f({ name: 'Age', typeName: 'Int32', required: false }),
+      f({ name: 'Ex1', typeName: 'Int32', required: false }),
+      f({ name: 'Ex2', typeName: 'Int32', required: false }),
+      f({ name: 'Rating', typeName: 'Double', nullable: true, required: false }),
+    ];
+    expect(serializeSubmitModel({ age: null, ex1: '', ex2: 0, rating: null }, fields))
+      .toEqual({ ex2: 0, rating: null });
   });
 
-  it('Boolean 例外保留（开关恒有值，false=默认态）', () => {
-    expect(isRequiredField(f({ name: 'Enable', typeName: 'Boolean' }))).toBe(false);
+  it('将必填映射控件唯一回显的选项写入关联键', () => {
+    // 显示名可能重复，只有唯一匹配才能补齐关联键。
+    const field = f({ name: 'RoleName', typeName: 'String', mapField: 'RoleId', required: true, dataSource: { 7: 'Editor' } });
+    expect(serializeSubmitModel({ roleName: 'Editor' }, [field])).toHaveProperty('RoleId', 7);
+    expect(serializeSubmitModel({ roleName: 'Editor' }, [{ ...field, dataSource: { 7: 'Editor', 8: 'Editor' } }]))
+      .not.toHaveProperty('RoleId');
   });
 
-  it('业务列口径不动（nullable 缺省仍判必填）', () => {
-    expect(isRequiredField(f({ name: 'Name', typeName: 'String' }))).toBe(true);
-    expect(isRequiredField(f({ name: 'Name', typeName: 'String', nullable: true }))).toBe(false);
-    expect(isRequiredField(f({ name: 'Id', typeName: 'Int32', primaryKey: true }))).toBe(false);
-    expect(isRequiredField(f({ name: 'Code', typeName: 'String' }))).toBe(true);
+  it('未声明布尔值的本地字段仍可声明模型条件', () => {
+    // 不传 model 时使用静态规则，传入 model 后根据当前表单值计算动态必填。
+    const field = f({ name: 'Reason', typeName: 'String', nullable: true, requiredWhen: (model) => model.enabled === true });
+    expect(isRequiredField(field)).toBe(false);
+    expect(isRequiredField(field, { enabled: true })).toBe(true);
+    expect(isRequiredField(field, { enabled: false })).toBe(false);
   });
 });

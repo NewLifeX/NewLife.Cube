@@ -101,7 +101,7 @@ const ctx = useCubeEngine({
       { name: 'Code', displayName: '编号', typeName: 'String' },
       { name: 'Enable', displayName: '启用', typeName: 'Boolean' },
     ],
-    addFields: [{ name: 'Code', displayName: '编号', typeName: 'String', nullable: false }],
+    addFields: [{ name: 'Code', displayName: '编号', typeName: 'String', required: true }],
   },
 });
 </script>

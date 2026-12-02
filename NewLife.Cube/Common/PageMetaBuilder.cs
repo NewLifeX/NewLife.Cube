@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NewLife.Cube.ViewModels;
 using NewLife.Serialization;
 using XCode;
@@ -18,8 +19,9 @@ internal static class PageMetaBuilder
     /// <summary>构建自描述字段数组</summary>
     /// <param name="fields">字段集合</param>
     /// <param name="skip">需要跳过的字段判定。为空时输出全部字段</param>
-    /// <returns>字段字典数组，含 name 与 virtual 标记</returns>
-    public static List<IDictionary<String, Object>> BuildFields(IEnumerable<DataField> fields, Func<DataField, Boolean> skip = null)
+    /// <param name="form">是否输出表单必填标记</param>
+    /// <returns>字段字典数组，含 name 与 virtual 标记，表单另含 required 布尔值</returns>
+    public static List<IDictionary<String, Object>> BuildFields(IEnumerable<DataField> fields, Func<DataField, Boolean> skip = null, Boolean form = false)
     {
         var list = new List<IDictionary<String, Object>>();
         if (fields == null) return list;
@@ -30,6 +32,8 @@ internal static class PageMetaBuilder
             if (skip != null && skip(field)) continue;
 
             var dic = field.ToDictionary();
+            // 表单始终下发布尔值，包括 false，避免客户端因缺省标记重新推导必填。
+            if (form) dic["required"] = IsRequired(field, dic);
             // 非实体列（链接列、虚拟查询项）由前端只读渲染或交给渲染器
             if (field.Field == null) dic["virtual"] = true;
             // 列表默认隐藏但保留在可用列中，前端表格设置可重新打开
@@ -38,6 +42,57 @@ internal static class PageMetaBuilder
         }
 
         return list;
+    }
+
+    /// <summary>确定表单字段是否必填</summary>
+    /// <param name="field">字段定义</param>
+    /// <param name="meta">待下发的字段元数据</param>
+    /// <returns>是否要求用户填写</returns>
+    private static Boolean IsRequired(DataField field, IDictionary<String, Object> meta)
+    {
+        // 可编辑映射控件提交关联键，虚拟显示属性本身通常是只读的。
+        var mapped = !field.MapField.IsNullOrEmpty();
+        var itemType = field.ItemType?.Trim().ToLowerInvariant();
+        if (field.PrimaryKey || field.ReadOnly && !mapped || itemType == "readonly")
+            return false;
+
+        // 显式设置优先于默认推导。Nullable 描述数据库可空性，RequiredOverride 描述表单要求。
+        // 布尔开关有默认值，映射属性通过关联键提交，审计字段通常由服务端填充，三者默认选填。
+        var required = field.RequiredOverride ??
+            (!mapped && field.Type != typeof(Boolean) && !field.Nullable && !FieldCollection.IsAuditField(field.Name));
+        // 控件最终退化为只读展示时，无法要求用户填写，即使控制器显式设置了必填。
+        return required && IsEditableFormField(field, meta, mapped, itemType);
+    }
+
+    /// <summary>判断字段能否渲染为可编辑的表单控件</summary>
+    /// <param name="field">字段定义</param>
+    /// <param name="meta">包含数据源及 LOV 配置的字段元数据</param>
+    /// <param name="mapped">是否绑定关联键</param>
+    /// <param name="itemType">规范化后的控件类型</param>
+    /// <returns>是否可编辑</returns>
+    private static Boolean IsEditableFormField(DataField field, IDictionary<String, Object> meta, Boolean mapped, String itemType)
+    {
+        // 普通字段有默认输入控件。映射字段和 Guid 可能仅能只读展示，需要进一步判断。
+        if (!mapped && field.Type != typeof(Guid)) return true;
+
+        // 与 Vue 的控件映射一致。无法识别的 ItemType 继续走字段类型的默认分支。
+        if (itemType is "json" or "html" or "richtext" or "markdown" or "color" or "icon"
+            or "mail" or "email" or "mobile" or "phone" or "fax" or "password" or "url" or "textarea" or "number"
+            or "avatar" or "attachment" or "percent" or "percentage" or "money" or "area" or "area1" or "area2"
+            or "area3" or "area4" or "singleselect" or "multipleselect" or "lovtable" or "lovtablemulti")
+            return true;
+        // 文件、图片、时长及带精度参数的 decimal 控件允许类型后缀或参数。
+        if (itemType != null && (itemType.StartsWith("file", StringComparison.Ordinal) ||
+                                 itemType.StartsWith("image", StringComparison.Ordinal) ||
+                                 itemType.StartsWith("timespan", StringComparison.Ordinal) ||
+                                 Regex.IsMatch(itemType, @"^decimal\(\s*\d+\s*,\s*\d+\s*\)$")))
+            return true;
+
+        // 未指定可编辑控件的映射字段，只有 LOV、非空选项数据源或数值关联键能提供输入能力。
+        // 其余映射字段以及未配置专用控件的 Guid 按只读处理。
+        return mapped && (meta.ContainsKey("lovCode") ||
+                          meta.TryGetValue("dataSource", out var source) && source is IDictionary<String, String> { Count: > 0 } ||
+                          field.MapTypeName?.Trim() is "Int32" or "Int64" or "Decimal" or "Double" or "Single");
     }
 
     /// <summary>为 TraceId 列表字段生成星尘追踪链接。控制器显式设置 Url 时不覆盖</summary>

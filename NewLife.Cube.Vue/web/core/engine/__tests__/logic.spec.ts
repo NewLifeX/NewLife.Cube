@@ -240,19 +240,19 @@ describe('engine/logic 单元格格式化', () => {
 
 describe('engine/logic 必填判定', () => {
   it('应该返回第一个未填的必填字段 当非空字符串字段留空时', () => {
-    // nullable:false 且非主键 → isRequiredField 判必填（口径唯一来源 fieldControl）
-    const fields = [str('Code', '编号', { nullable: false }), str('Name', '名称', { nullable: true })];
+    // required:true → isRequiredField 判必填（口径唯一来源 fieldControl）
+    const fields = [str('Code', '编号', { required: true }), str('Name', '名称', { required: false })];
     expect(findMissingRequiredField({ Code: '', Name: '' }, fields)?.name).toBe('Code');
     expect(findMissingRequiredField({ Code: 'A', Name: '' }, fields)).toBeNull();
   });
 
   it('应该容忍大小写键名 当详情返回 PascalCase 键时', () => {
-    const fields = [str('Code', '编号', { nullable: false })];
+    const fields = [str('Code', '编号', { required: true })];
     expect(findMissingRequiredField({ code: 'A' }, fields)).toBeNull();
   });
 
   it('应该把空数组视为未填 当多选字段提交时', () => {
-    const fields = [str('Tags', '标签', { nullable: false, multiple: true })];
+    const fields = [str('Tags', '标签', { required: true, multiple: true })];
     expect(findMissingRequiredField({ Tags: [] }, fields)?.name).toBe('Tags');
     expect(findMissingRequiredField({ Tags: ['a'] }, fields)).toBeNull();
   });
@@ -260,10 +260,16 @@ describe('engine/logic 必填判定', () => {
   it('应该跳过 preset 判定为非必填的字段（requiredWhen=false 时留空可提交）', () => {
     const fields = [
       str('Logins', '登录次数', { nullable: false, requiredWhen: () => false }),
-      str('Name', '名称', { nullable: false }),
+      str('Name', '名称', { required: true }),
     ];
     // 登录次数留空被 requiredWhen 放开，继续查后面的 Name
     expect(findMissingRequiredField({ Logins: '', Name: '' }, fields)?.name).toBe('Name');
     expect(findMissingRequiredField({ Logins: '', Name: 'A' }, fields)).toBeNull();
+  });
+
+  it('跳过不可见的必填字段并校验其余字段', () => {
+    const fields = [str('Hidden', '隐藏字段', { required: true, visibleWhen: () => false }), str('Name', '名称', { required: true })];
+    expect(findMissingRequiredField({}, fields)?.name).toBe('Name');
+    expect(findMissingRequiredField({ name: 'A' }, fields)).toBeNull();
   });
 });

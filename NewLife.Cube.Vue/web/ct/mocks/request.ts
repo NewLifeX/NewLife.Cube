@@ -52,3 +52,16 @@ export const get = routeRequest;
 export const post = postStub;
 export const put = postStub;
 export const del = postStub;
+
+/** useCubeApi 使用的客户端请求桩，保证请求路由到组件测试的本地数据。 */
+export const client = Object.assign(requestStub, { request: routeRequest });
+/** 用户 API 占位导出，供 useCubeApi 初始化使用。 */
+export const user = {};
+/** 菜单 API 占位导出。 */
+export const menu = {};
+/** 页面 API 占位导出。 */
+export const page = {};
+/** 配置 API 占位导出。 */
+export const config = {};
+/** 令牌管理器占位导出。 */
+export const tokenManager = {};

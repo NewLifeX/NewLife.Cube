@@ -42,6 +42,71 @@ public class PageMetaBuilderTests
         Assert.False(items[1].ContainsKey("kind"));
     }
 
+    /// <summary>验证显式必填配置优先于默认规则，且保留实体可空性</summary>
+    [Fact]
+    public void BuildFields_FormRequiredUsesOverrideBeforeDefaults()
+    {
+        var fields = new FormField[]
+        {
+            new() { Name = "Age", Type = typeof(Int32), Required = false },
+            new() { Name = "Name", Type = typeof(String), Nullable = true, Required = true },
+            new() { Name = "Section", Type = typeof(Int32) },
+            new() { Name = "Remark", Type = typeof(String), Nullable = true },
+            new() { Name = "Enabled", Type = typeof(Boolean) },
+            new() { Name = "UpdateUserID", Type = typeof(Int32), Required = true },
+            new() { Name = "Code", Type = typeof(String), ReadOnly = true, Required = true },
+            new() { Name = "RoleName", Type = typeof(String), MapField = "RoleId" },
+        };
+
+        var result = PageMetaBuilder.BuildFields(fields, form: true);
+
+        Assert.Equal(new[] { false, true, true, false, false, true, false, false },
+            result.Select(field => Assert.IsType<Boolean>(field["required"])));
+        Assert.False(fields[0].Nullable);
+        Assert.True(fields[1].Nullable);
+    }
+
+    /// <summary>验证审计字段默认选填且只匹配完整名称</summary>
+    /// <param name="name">审计字段名</param>
+    /// <param name="type">字段数据类型</param>
+    [Theory]
+    [InlineData("CreateUserId", typeof(Int32))]
+    [InlineData("CreateUser", typeof(String))]
+    [InlineData("CreateUserName", typeof(String))]
+    [InlineData("CreateTime", typeof(DateTime))]
+    [InlineData("CreateIP", typeof(String))]
+    [InlineData("updateuserid", typeof(Int32))]
+    [InlineData("UpdateUser", typeof(String))]
+    [InlineData("UpdateUserName", typeof(String))]
+    [InlineData("UpdateTime", typeof(DateTime))]
+    [InlineData("UpdateIP", typeof(String))]
+    public void BuildFields_AuditFieldsDefaultToOptional(String name, Type type)
+    {
+        var field = new FormField { Name = name, Type = type, Nullable = false };
+        var businessField = new FormField { Name = "CreateIPReceiverPhone", Type = typeof(String), Nullable = false };
+
+        var result = PageMetaBuilder.BuildFields([field, businessField], form: true);
+
+        Assert.False(Assert.IsType<Boolean>(result[0]["required"]));
+        Assert.True(Assert.IsType<Boolean>(result[1]["required"]));
+    }
+
+    /// <summary>验证实际回退为只读展示的控件不要求填写</summary>
+    [Fact]
+    public void BuildFields_FormRequiredSkipsControlsThatFallBackToReadOnly()
+    {
+        var fields = new FormField[]
+        {
+            new() { Name = "Token", Type = typeof(Guid), ItemType = "text" },
+            new() { Name = "OwnerName", Type = typeof(String), MapField = "OwnerCode", MapTypeName = "String", ReadOnly = true, Required = true },
+            new() { Name = "OwnerNameWithLov", Type = typeof(String), MapField = "OwnerCode", MapTypeName = "String", ReadOnly = true, Required = true, LovCode = "Owner.Options" },
+        };
+
+        var result = PageMetaBuilder.BuildFields(fields, form: true);
+
+        Assert.Equal(new[] { false, false, true }, result.Select(field => Assert.IsType<Boolean>(field["required"])));
+    }
+
     [Fact(DisplayName = "主时间字段收敛为 dtStart/dtEnd 区间并保留显示名")]
     public void BuildSearch_ConvertsMasterTimeToRange()
     {

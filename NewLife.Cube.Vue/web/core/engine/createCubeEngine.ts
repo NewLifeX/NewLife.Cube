@@ -27,8 +27,8 @@
  *   2. 分页参数由引擎自己带：`pageIndex`（1-based）+ `pageSize` 每次请求现取当前页码，
  *      不依赖调用方回传 —— 草案的 transport 把合并进来的分页参数丢了，
  *      表现是「翻页后请求仍是第 1 页」。
- *   3. 必填判定复用 `fieldControl.isRequiredField()`，不往共享契约 `FieldMeta`
- *      里加草案设想的 `required` 字段（避免出现两套「必填」口径）。
+ *   3. 必填判定复用 `fieldControl.isRequiredField()`，读取表单元数据下发的 `FieldMeta.required`，
+ *      兼容旧元数据和页面预设，避免出现两套「必填」口径。
  */
 import { computed, reactive, ref } from 'vue';
 import { routeToApiPrefix } from '../utils/url';

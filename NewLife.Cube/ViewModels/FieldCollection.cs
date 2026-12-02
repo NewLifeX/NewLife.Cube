@@ -339,11 +339,29 @@ public class FieldCollection : List<DataField>
     #endregion
 
     #region 创建信息/更新信息
+    /// <summary>判断字段是否属于 Cube 约定的创建或更新审计信息</summary>
+    /// <param name="name">字段名</param>
+    /// <returns>是否为审计字段</returns>
+    internal static Boolean IsAuditField(String name) => IsCreateField(name) || IsUpdateField(name);
+
+    // 审计字段按完整名称匹配，忽略大小写。字段移除和 meta 默认必填规则共用同一清单。
+    /// <summary>判断是否为创建信息字段</summary>
+    /// <param name="name">字段名</param>
+    /// <returns>是否为创建信息</returns>
+    private static Boolean IsCreateField(String name) =>
+        name.EqualIgnoreCase("CreateUserId", "CreateUser", "CreateUserName", "CreateTime", "CreateIP");
+
+    /// <summary>判断是否为更新信息字段</summary>
+    /// <param name="name">字段名</param>
+    /// <returns>是否为更新信息</returns>
+    private static Boolean IsUpdateField(String name) =>
+        name.EqualIgnoreCase("UpdateUserId", "UpdateUser", "UpdateUserName", "UpdateTime", "UpdateIP");
+
     /// <summary>设置是否显示创建信息</summary>
     /// <returns></returns>
     public FieldCollection RemoveCreateField()
     {
-        RemoveAll(e => e.Name.EqualIgnoreCase("CreateUserId", "CreateUser", "CreateUserName", "CreateTime", "CreateIP"));
+        RemoveAll(e => IsCreateField(e.Name));
 
         return this;
     }
@@ -352,7 +370,7 @@ public class FieldCollection : List<DataField>
     /// <returns></returns>
     public FieldCollection RemoveUpdateField()
     {
-        RemoveAll(e => e.Name.EqualIgnoreCase("UpdateUserId", "UpdateUser", "UpdateUserName", "UpdateTime", "UpdateIP"));
+        RemoveAll(e => IsUpdateField(e.Name));
 
         return this;
     }

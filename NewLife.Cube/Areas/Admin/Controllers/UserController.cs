@@ -31,6 +31,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [Menu(100, true, Icon = "User", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class UserController(VerifyCodeService verifyCode, AuthEnhancedService authEnhanced, PasswordService passwordService, ITenantContext tenantContext) : EntityController<User, UserModel>
 {
+    /// <summary>初始化用户列表、新增、编辑及详情的字段配置</summary>
     static UserController()
     {
         ListFields.RemoveField("Avatar", "RoleIds", "Online", "Age", "Birthday", "LastLoginIP", "RegisterIP", "RegisterTime");
@@ -105,6 +106,16 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             EditFormFields.AddField("AreaId");
             var df = EditFormFields.GetField("AreaId");
             df.ItemType = "area4";
+        }
+
+        // 年龄、地区及拓展字段均为选填资料；数值列的数据库非空约束不代表用户必须录入。
+        // 新增与编辑统一显式设置 Required，保留原实体 Nullable 和保存校验规则。
+        foreach (var fields in new[] { AddFormFields, EditFormFields })
+        {
+            foreach (var name in new[] { "Age", "AreaId", "Ex1", "Ex2", "Ex3" })
+            {
+                if (fields.GetField(name) is { } field) field.Required = false;
+            }
         }
 
         {

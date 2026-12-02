@@ -114,10 +114,11 @@ export function mapValueKey(field: FieldMeta): string {
 /**
  * 映射下拉的回显值。优先读关联键，缺键时用展示名反查 dataSource。
  * 纯数字键转 number，与选项值类型对齐。
+ * 展示名重复时无法唯一确定关联键，返回 undefined，避免回显或提交错误的选项。
  *
  * @param field 字段元数据
  * @param read 按模型键取值（调用方负责大小写翻转）
- * @returns 与选项同型的值；两边都空时返回 undefined
+ * @returns 与选项同型的值；无有效关联键且无法唯一匹配展示名时返回 undefined
  */
 export function resolveMapSelectValue(field: FieldMeta, read: (key: string) => unknown): string | number | undefined {
   const raw = read(mapValueKey(field));
@@ -131,8 +132,9 @@ export function resolveMapSelectValue(field: FieldMeta, read: (key: string) => u
 
   const label = read(field.name);
   if (label === null || label === undefined || label === '') return undefined;
-  const hit = Object.entries(ds).find(([, name]) => String(name) === String(label));
-  return hit ? enumOptionValue(hit[0]) : undefined;
+  // 展示名可能重复，仅在唯一匹配时反查关联键。
+  const matches = Object.entries(ds).filter(([, name]) => String(name) === String(label));
+  return matches.length === 1 ? enumOptionValue(matches[0][0]) : undefined;
 }
 
 /** 映射键是否为数值类型。无数据源时据此退回数字输入而非文本 */
@@ -326,8 +328,9 @@ export function isFullWidthControl(control: ControlType): boolean {
  * XCode 审计 auto-fill 列名单（精确名，匹配时大小写不敏感）。
  *
  * 这些列由 XCode 实体基类在落库时自动填充（创建人/创建时间/创建 IP/更新人/更新时间/更新 IP），
- * /meta 因后端未标注 readOnly 而表现为 required；客户端必须整体排除出必填校验集，
+ * 旧版 /meta 若未标注 readOnly 或 required，客户端必须在默认推导中排除这些列，
  * 否则表单出现「用户不可见却必填」的死锁（区域级多个页面同因）。
+ * 新版 /meta 已直接下发 required，此名单仅用于兼容旧版元数据和手写字段。
  * 名单为精确名匹配：前缀命中（如 CreateUserIdEx）不算。
  */
 export const SERVER_AUDIT_FILL_FIELDS: ReadonlySet<string> = new Set([
@@ -345,32 +348,50 @@ export function isServerAuditFillField(field: FieldMeta): boolean {
 }
 
 /**
+ * 表单渲染和提交校验使用相同的显隐条件。
+ * @param field 字段元数据
+ * @param model 当前表单模型，用于求值 visibleWhen
+ * @returns 字段是否应显示
+ */
+export function isFormFieldVisible(field: FieldMeta, model: Record<string, unknown>): boolean {
+  return !field.hidden && (field.visibleWhen?.(model) ?? true);
+}
+
+/**
  * 判断字段是否必填（表单星号展示与提交前校验共用同一判定，避免两处口径漂移）。
  *
- * 规则：非可空 且 非主键 且 控件不是只读 —— 与 FormContent 的必填星号保持一致。
- * 例外一：Boolean 开关天然有值（false=否 即默认态），无需强制用户操作，故不计必填。
- * 例外二：XCode 审计 auto-fill 列（CreateUserId/CreateTime/CreateIP/UpdateUserId/
- * UpdateTime/UpdateIP，精确名大小写不敏感）由后端落库时自动填充，
- * 元数据不携带 readOnly 标记；若按「非可空即必填」判定，用户在扩展分组看不到
- * 这些字段也会被提交校验拦死，故一律不产客户端必填。
+ * 主键和只读控件不参与必填。preset 的 requiredWhen 动态必填优先于静态判定，
+ * 传入 model 时按其返回值覆盖；未传 model（静态场景）则使用后端 required。
  *
- * 例外三：preset 的 `requiredWhen` 动态必填优先于静态判定（与 FormContent 的星号口径一致），
- * 传入 `model` 时按其返回值覆盖；未传 `model`（静态场景）仍走静态规则。
+ * 旧版元数据和手写字段缺少 required 时，沿用非可空且可编辑的默认规则：
+ * Boolean 开关天然有值（false=否 即默认态），无需强制用户操作。
+ * 映射字段（RoleName→RoleId）的取值取决于关联键，虚拟属性不可空不代表必须选择。
+ * XCode 审计 auto-fill 列（见 SERVER_AUDIT_FILL_FIELDS）由后端落库时填充，
+ * 避免用户在扩展分组看不到这些字段时也被提交校验拦死。
  *
  * @param field 字段元数据
  * @param model 表单模型；提供时用于求值 `requiredWhen`
  * @returns true 表示必填
  */
 export function isRequiredField(field: FieldMeta, model?: Record<string, unknown>): boolean {
-  // preset 的动态必填优先：FormContent 展示星号与提交前校验共用同一口径
-  if (model && field.requiredWhen) return field.requiredWhen(model);
-  // Boolean 开关恒有值（默认 false=否 即默认态），无需强制用户操作，故不计必填
-  if (field.typeName === 'Boolean') return false;
-  // 映射字段（RoleName→RoleId）的取值取决于关联键，虚拟属性不可空不代表必须选择，与 MVC _Form_Map 同口径
-  if (field.mapField) return false;
-  // 审计 auto-fill 列由服务端填充，客户端不产必填（见 isServerAuditFillField）
-  if (isServerAuditFillField(field)) return false;
-  return !field.nullable && !field.primaryKey && resolveControl(field) !== 'readonly';
+  // 主键及只读控件无法通过用户输入满足必填要求。
+  if (field.primaryKey || (field.readOnly && !field.mapField) || resolveControl(field) === 'readonly') return false;
+  // preset 的动态必填优先：FormContent 展示星号与提交前校验共用同一口径。
+  if (model !== undefined && field.requiredWhen) return field.requiredWhen(model);
+  // 显式 false 是有效配置，只有缺少 required 才进入旧规则。
+  if (field.required !== undefined) return field.required === true;
+  // 兼容旧元数据：开关、映射字段（与 MVC _Form_Map 同口径）、审计 auto-fill 列默认选填。
+  return !field.nullable && field.typeName !== 'Boolean' && !field.mapField && !isServerAuditFillField(field);
+}
+
+/**
+ * 校验值与映射下拉的回显值使用相同规则。
+ * @param field 字段元数据
+ * @param read 按模型键取值的函数
+ * @returns 映射下拉的关联键或普通控件的提交值
+ */
+export function formFieldValue(field: FieldMeta, read: (key: string) => unknown): unknown {
+  return resolveControl(field) === 'mapSelect' ? resolveMapSelectValue(field, read) : read(mapValueKey(field));
 }
 
 /**
@@ -379,10 +400,11 @@ export function isRequiredField(field: FieldMeta, model?: Record<string, unknown
  *
  * 判定多选：field.multiple 为 true，或 itemType 为 'multipleSelect'（lovMulti 控件来源）。
  * 仅当值为数组时才合并，其它类型原样透传。
+ * 后续补齐可唯一反查的必填关联键，处理 preset 默认值及选填的非空数值。
  *
  * @param model 表单数据对象
- * @param fields 字段元数据（用于判定哪些字段是多选）
- * @returns 序列化后的提交对象（多选字段已转为逗号分隔字符串）
+ * @param fields 字段元数据（用于判定多选、关联键、默认值及必填）
+ * @returns 序列化后的提交对象（多选字段已转为逗号分隔字符串，空的选填非空数值已按规则处理）
  */
 export function serializeSubmitModel(
   model: Record<string, unknown>,
@@ -402,14 +424,33 @@ export function serializeSubmitModel(
     }
   }
 
-  // preset 默认值兜底：可空化展示的数值字段留空时，提交 `''`/null 会被后端
-  // 不可空 Int32 等属性拒收，按其声明的 defaultValue 回填（键名大小写不敏感）
+  // 模型键可能来自详情 PascalCase 或前端 camelCase，按大小写不敏感的索引读取。
+  const keys = new Map(Object.keys(out).map((key) => [key.toLowerCase(), key]));
+  const read = (key: string) => out[keys.get(key.toLowerCase()) ?? key];
   for (const field of fields) {
-    if (field.defaultValue === undefined) continue;
-    const key = Object.keys(out).find((k) => k.toLowerCase() === field.name.toLowerCase());
+    const valueKey = mapValueKey(field);
+    const key = keys.get(valueKey.toLowerCase());
+    const required = isRequiredField(field, model);
+    // 详情只返回映射显示名时，必填控件可能已正确回显。唯一反查成功后补齐实际提交的关联键。
+    if (required && field.mapField && isFormFieldVisible(field, model) && (key === undefined || out[key] == null || out[key] === '')) {
+      const value = formFieldValue(field, read);
+      if (value !== undefined) {
+        out[key ?? valueKey] = value;
+        continue;
+      }
+    }
     if (key === undefined) continue;
     const value = out[key];
-    if (value === null || value === undefined || value === '') out[key] = field.defaultValue;
+    if (value !== null && value !== undefined && value !== '') continue;
+
+    // preset 默认值兜底：可空化展示的数值字段留空时，提交 ''/null 会被后端
+    // 不可空 Int32 等属性拒收，按其声明的 defaultValue 回填（键名大小写不敏感）。
+    if (field.defaultValue !== undefined) {
+      out[key] = field.defaultValue;
+    } else if (!required && !field.nullable && !field.mapField && NUMERIC_TYPES.has(field.typeName)) {
+      // 清空选填的不可空数值时省略键，让新增使用默认值，编辑保留原值。
+      delete out[key];
+    }
   }
 
   return out;

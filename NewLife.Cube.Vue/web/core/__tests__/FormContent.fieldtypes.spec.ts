@@ -392,7 +392,7 @@ describe('FormContent 字段类型 → 控件渲染矩阵（§3.2 全矩阵）',
   });
 
   it('disabled 缺省（undefined）时控件可编辑且必填星号正常渲染', async () => {
-    const metas = [fm({ name: 'Name', typeName: 'String', nullable: false })];
+    const metas = [fm({ name: 'Name', typeName: 'String', required: true })];
     const w = mount(FormContent, {
       props: { fields: metas, modelValue: { Name: 'demo' } },
       global: { plugins: [ElementPlus, testI18n] },

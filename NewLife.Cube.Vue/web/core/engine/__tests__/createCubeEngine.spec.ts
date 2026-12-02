@@ -34,9 +34,9 @@ const META: CubePageMeta = {
     { name: 'Name', displayName: '名称', typeName: 'String', length: 50 },
     { name: 'Enable', displayName: '启用', typeName: 'Boolean' },
   ],
-  addForm: [{ name: 'Name', displayName: '名称', typeName: 'String', nullable: false }],
+  addForm: [{ name: 'Name', displayName: '名称', typeName: 'String', nullable: false, required: true }],
   editForm: [
-    { name: 'Name', displayName: '名称', typeName: 'String', nullable: false },
+    { name: 'Name', displayName: '名称', typeName: 'String', nullable: false, required: true },
     { name: 'Enable', displayName: '启用', typeName: 'Boolean' },
   ],
   detail: [],
@@ -201,7 +201,7 @@ describe('createCubeEngine 元数据驱动初始化', () => {
         fields: {
           setting: {},
           listFields: [{ name: 'Code', displayName: '编号', typeName: 'String' }],
-          addFields: [{ name: 'Code', displayName: '编号', typeName: 'String', nullable: false }],
+          addFields: [{ name: 'Code', displayName: '编号', typeName: 'String', nullable: false, required: true }],
         },
       },
       deps,

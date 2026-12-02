@@ -18,7 +18,11 @@ import type {
   PageSetting,
 } from '../engine/types';
 
-/** 后端字段 → 统一 `FieldMeta` */
+/**
+ * 后端字段 → 统一 `FieldMeta`，保留表单必填配置。
+ * @param field 后端字段定义
+ * @returns 用于页面渲染的字段元数据
+ */
 export function toFieldMeta(field: BackendField): FieldMeta {
   return {
     name: field.name,
@@ -43,6 +47,8 @@ export function toFieldMeta(field: BackendField): FieldMeta {
     precision: field.precision,
     scale: field.scale,
     nullable: field.nullable,
+    // 保留显式 false，也保留旧接口缺少 required 时的 undefined。
+    required: field.required,
     primaryKey: field.primaryKey,
     readOnly: field.readOnly,
     lovCode: field.lovCode,

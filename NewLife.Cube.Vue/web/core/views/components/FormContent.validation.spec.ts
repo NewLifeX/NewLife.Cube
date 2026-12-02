@@ -4,7 +4,7 @@
  * 覆盖：
  * 1. 必填字段为空时 validate() 返回 false 并渲染错误提示
  * 2. 必填字段有值时通过
- * 3. nullable / Boolean 字段不参与必填
+ * 3. required=false 的数值字段选填
  * 4. 禁用（详情）模式直接通过
  * 5. 用户修改字段后错误提示立即清除
  * 6. requiredWhen 动态必填生效
@@ -18,12 +18,13 @@ import ElementPlus from 'element-plus';
 import FormContent from './FormContent.vue';
 import type { FieldMeta } from '../../types/field';
 import { testI18n } from '../../__tests__/helpers/i18n';
+import { backendFieldsToFormFields } from '../../utils/fieldMeta';
 
-const FIELDS: FieldMeta[] = [
-  { name: 'Name', displayName: '方案名称', typeName: 'String', length: 100 },
-  { name: 'Remark', displayName: '备注', typeName: 'String', nullable: true },
-  { name: 'Enable', displayName: '是否启用', typeName: 'Boolean' },
-];
+const FIELDS = backendFieldsToFormFields([
+  { name: 'Name', displayName: '方案名称', typeName: 'String', length: 100, nullable: true, required: true },
+  { name: 'Age', displayName: '年龄', typeName: 'Int32', nullable: false, required: false },
+  { name: 'Enable', displayName: '是否启用', typeName: 'Boolean', required: false },
+]);
 
 function mountForm(modelValue: Record<string, unknown>, extra: Record<string, unknown> = {}) {
   return mount(FormContent, {
@@ -53,11 +54,12 @@ describe('FormContent 必填校验', () => {
     expect(wrapper.findAll('.fmc-error').length).toBe(0);
   });
 
-  it('nullable 与 Boolean 字段不参与必填', () => {
+  it('元数据标为选填的不可空字段留空可提交', () => {
     const wrapper = mountForm({ name: 'x' });
 
-    // Remark 为空、Enable 未设置，但二者都不是必填
+    // Age 为空、Enable 未设置，但元数据明确将二者标为选填。
     expect((wrapper.vm as unknown as { validate: () => boolean }).validate()).toBe(true);
+    expect(wrapper.findAll('.fmc-required')).toHaveLength(1);
   });
 
   it('禁用（详情）模式直接通过', () => {
@@ -105,8 +107,8 @@ describe('FormContent 必填校验', () => {
 
   it('Tab 分组下必填错误落在其他页签时自动切换并展示提示', async () => {
     const fields: FieldMeta[] = [
-      { name: 'Name', displayName: '名称', typeName: 'String', category: '基本信息' },
-      { name: 'Level', displayName: '级别', typeName: 'String', category: '高级设置' },
+      { name: 'Name', displayName: '名称', typeName: 'String', category: '基本信息', required: true },
+      { name: 'Level', displayName: '级别', typeName: 'String', category: '高级设置', required: true },
     ];
     const wrapper = mount(FormContent, {
       props: { fields, modelValue: { Name: '已填' } },

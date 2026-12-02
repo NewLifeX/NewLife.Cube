@@ -51,7 +51,7 @@ const META: CubePageMeta = {
     { name: 'Q', kind: 'keyword', displayName: '关键字', typeName: 'String' },
   ],
   addForm: [
-    { name: 'Name', displayName: '名称', typeName: 'String', length: 50, nullable: false },
+    { name: 'Name', displayName: '名称', typeName: 'String', length: 50, required: true },
     { name: 'Status', displayName: '状态', typeName: 'String', lovCode: 'Demo.Status' },
     { name: 'Count', displayName: '数量', typeName: 'Int32' },
     { name: 'Enable', displayName: '启用', typeName: 'Boolean' },
@@ -59,7 +59,7 @@ const META: CubePageMeta = {
   ],
   editForm: [
     { name: 'Id', displayName: '编号', typeName: 'Int32', primaryKey: true, readOnly: true },
-    { name: 'Name', displayName: '名称', typeName: 'String', length: 50, nullable: false },
+    { name: 'Name', displayName: '名称', typeName: 'String', length: 50, required: true },
     { name: 'Status', displayName: '状态', typeName: 'String', lovCode: 'Demo.Status' },
     { name: 'Count', displayName: '数量', typeName: 'Int32' },
     { name: 'Enable', displayName: '启用', typeName: 'Boolean' },

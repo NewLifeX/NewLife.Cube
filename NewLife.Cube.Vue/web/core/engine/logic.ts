@@ -6,7 +6,7 @@
  * 不再自行拼参数、算文件名、判导入结果。
  */
 import { getValueByKey, resolveKey } from '../utils/url';
-import { isRequiredField } from '../utils/fieldControl';
+import { formFieldValue, isFormFieldVisible, isRequiredField } from '../utils/fieldControl';
 import type { FieldMeta } from '../types/field';
 import type { ImportResult } from './types';
 
@@ -271,22 +271,25 @@ export function primaryKeyFromFields(
 /**
  * 找出第一个未填的必填字段。
  *
- * 必填口径唯一来源是 `core/utils/fieldControl.ts` 的 `isRequiredField()`
- * （由 nullable / primaryKey / 控件类型推导），这里不新增 `FieldMeta.required` 同义字段。
+ * 必填口径唯一来源是 `core/utils/fieldControl.ts` 的 `isRequiredField()`，
+ * 读取元数据的 required，兼容缺失标记的旧字段。映射控件按提交键及唯一回显值校验。
  * 取值用 `resolveKey` 做大小写容错：详情接口可能返回 `Id` 而模型键是 `id`。
  *
- * 说明：`openListFormDialog.ts:86-98` 有一份同语义的私有实现，属 P6 收敛项
- * （命令式弹窗届时由 `CubeTableFormDialog` 取代），当前保持两处并存以免改动既有页面。
+ * 命令式 openListFormDialog 与 CubeTable 表单共用此方法，避免重复维护必填校验。
+ * 校验失败时调用方可使用返回字段的显示名提示用户，避免空值直接提交后再弹 fieldErrors。
+ * @param model 表单数据
+ * @param fields 字段元数据
+ * @returns 第一个未填写的可见必填字段；全部通过时返回 null
  */
 export function findMissingRequiredField(
   model: Record<string, unknown>,
   fields: FieldMeta[],
 ): FieldMeta | null {
   for (const field of fields) {
-    // 传入 model 以让 preset 的 requiredWhen 动态必填在提交前校验同样生效
-    if (!isRequiredField(field, model)) continue;
-    const value = model[resolveKey(model, field.name)];
-    if (value === undefined || value === null || value === '') return field;
+    // 传入 model 以让 preset 的显隐条件、requiredWhen 动态必填在提交前校验同样生效。
+    if (!isFormFieldVisible(field, model) || !isRequiredField(field, model)) continue;
+    const value = formFieldValue(field, (key) => model[resolveKey(model, key)]);
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) return field;
     if (Array.isArray(value) && value.length === 0) return field;
   }
   return null;

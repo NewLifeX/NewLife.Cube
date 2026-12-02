@@ -96,7 +96,8 @@ public abstract class ObjectController<TObject> : ControllerBaseX
         {
             ["entity"] = PageMetaBuilder.BuildEntity(typeof(TObject), null),
             ["setting"] = setting,
-            ["form"] = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.EditForm)),
+            // 单对象编辑页同样需要显式下发表单必填标记。
+            ["form"] = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.EditForm), form: true),
         };
 
         // 预留的页面 UI 扩展键。核心不解释内容，原样下发给前端 preset / 渲染器消费

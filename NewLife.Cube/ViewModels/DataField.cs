@@ -87,9 +87,18 @@ public class DataField : IDictionarySource
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Boolean Visible { get; set; }
 
-    /// <summary>是否必填</summary>
+    /// <summary>记录控制器显式设置的表单必填值，null 表示采用框架默认规则</summary>
+    internal Boolean? RequiredOverride { get; private set; }
+
+    // 保留原有 Boolean 属性签名与缺省读取值。由 RequiredOverride 区分未设置和显式 false。
+    // 设置该属性不改变实体 Nullable，表单 required 由 PageMetaBuilder 统一输出。
+    /// <summary>是否必填。显式赋值可覆盖可编辑字段的表单默认规则</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Boolean Required { get; set; }
+    public Boolean Required
+    {
+        get => RequiredOverride == true;
+        set => RequiredOverride = value;
+    }
 
     /// <summary>权限相关。用户自由发挥</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -21,13 +21,14 @@
  *
  * ## 保存
  *
- * 提交前做必填校验（FormContent 只渲染星号、不校验），多选字段序列化后提交；
+ * 提交前共用引擎的必填校验，兼容 FormContent 的星号和条件必填，避免空值直接打到后端再弹 fieldErrors；
+ * 多选字段及其他提交值序列化后提交；
  * 编辑模式若详情未携带主键，按 `idKey` 兜底补上，保证 PUT 能定位记录。
  */
 import { reactive, shallowReactive } from 'vue';
 import { useModal } from '@newlifex/cube-vue/core/composables/useModal';
-import { serializeSubmitModel, isRequiredField } from '@newlifex/cube-vue/core/utils/fieldControl';
-import { getValueByKey, resolveKey } from '@newlifex/cube-vue/core/utils/url';
+import { serializeSubmitModel } from '@newlifex/cube-vue/core/utils/fieldControl';
+import { resolveKey } from '@newlifex/cube-vue/core/utils/url';
 import request from '@newlifex/cube-vue/core/utils/request';
 // cubeApi 是 useCubeApi 的默认导出（内部已在配置层完成实例化与错误处理挂载）
 import cubeApi from '@newlifex/cube-vue/core/composables/useCubeApi';
@@ -35,6 +36,7 @@ import cubeApi from '@newlifex/cube-vue/core/composables/useCubeApi';
 import { ApiError } from '@newlifex/cube';
 import { ElMessage } from 'element-plus';
 import i18n from '../../../i18n';
+import { findMissingRequiredField } from '../../../engine/logic';
 import ListFormDialog from './ListFormDialog.vue';
 import type { FieldMeta } from '@newlifex/cube-vue/core/types/field';
 
@@ -69,30 +71,6 @@ export interface OpenListFormDialogOptions {
   onSuccess?: () => void;
   /** 路由路径，用于 Section 覆盖机制查找对应覆盖组件 */
   routePath?: string;
-}
-
-/**
- * 提交前必填校验。
- *
- * FormContent 只按 `isRequiredField` 渲染星号、不做校验，这里补上，
- * 避免必填项为空直接打到后端再弹 fieldErrors。
- *
- * @param model 表单数据
- * @param fields 字段元数据
- * @returns 第一个未填写的必填字段显示名；全部通过时返回 null
- */
-function findMissingRequired(model: Record<string, unknown>, fields: FieldMeta[]): string | null {
-  for (const field of fields) {
-    if (!isRequiredField(field)) continue;
-    const value = getValueByKey(model, field.name);
-    const empty =
-      value === undefined ||
-      value === null ||
-      value === '' ||
-      (Array.isArray(value) && value.length === 0);
-    if (empty) return field.displayName || field.name;
-  }
-  return null;
 }
 
 /**
@@ -263,9 +241,10 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
               return false;
             }
 
-            const missing = findMissingRequired(formData, options.fields);
+            // 与默认表单共用提交前必填校验，返回字段元数据以便显示字段名。
+            const missing = findMissingRequiredField(formData, options.fields);
             if (missing) {
-              ElMessage.warning(i18n.global.t('form.fieldRequired', { field: missing }));
+              ElMessage.warning(i18n.global.t('form.fieldRequired', { field: missing.displayName || missing.name }));
               return false;
             }
 

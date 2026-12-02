@@ -93,6 +93,8 @@ export interface FieldMeta {
   scale?: number;
   /** 是否允许空 */
   nullable?: boolean;
+  /** 新增或编辑表单的必填标记，由元数据提供。缺省时兼容旧规则，false 表示选填 */
+  required?: boolean;
   /** 是否主键 */
   primaryKey?: boolean;
   /** 是否只读 */

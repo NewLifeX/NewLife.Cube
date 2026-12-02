@@ -42,7 +42,9 @@ vi.mock('element-plus', () => ({
   ElMessage: mocks.ElMessage,
 }));
 
-vi.mock('@newlifex/cube-vue/core/utils/fieldControl', () => ({
+vi.mock('@newlifex/cube-vue/core/utils/fieldControl', async (importOriginal) => ({
+  // 引擎共用此模块的显隐与取值方法，保留真实实现，仅替换本测试关注的入口。
+  ...await importOriginal<typeof import('@newlifex/cube-vue/core/utils/fieldControl')>(),
   serializeSubmitModel: mocks.serializeSubmitModel,
   // 本 spec 聚焦弹窗请求/事件流，不测必填逻辑，故统一放行必填校验
   isRequiredField: () => false,

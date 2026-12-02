@@ -87,6 +87,7 @@ public class MetaContractTests
         public String Serialize(Object data) => OnJsonSerialize(data);
     }
 
+    /// <summary>验证配置页的选填字段在元数据中显式声明 required 为 false</summary>
     [Fact(DisplayName = "配置页字段全部可选，不标必填")]
     public void ConfigMeta_FieldsAreOptional()
     {
@@ -102,7 +103,11 @@ public class MetaContractTests
 
             var json = controller.Serialize(controller.Meta().Data);
 
-            Assert.DoesNotContain("\"required\":", json);
+            // 配置页即使字段为选填，也必须在 JSON 中明确输出 required:false。
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var fields = document.RootElement.GetProperty("form");
+            Assert.Equal(2, fields.GetArrayLength());
+            Assert.All(fields.EnumerateArray(), field => Assert.False(field.GetProperty("required").GetBoolean()));
             Assert.Equal(2, json.Split("\"nullable\":true").Length - 1);
         }
         finally

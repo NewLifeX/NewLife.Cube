@@ -204,7 +204,7 @@ test('新增弹窗-字段控件与必填标记', async ({ page }) => {
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('新增');
   await expect(dialog).toContainText('名称');
-  // 必填口径来自 fieldControl.isRequiredField：名称 nullable:false → 带星号（FormContent 的 .fmc-required）
+  // 必填口径来自 fieldControl.isRequiredField：名称 required:true → 带星号（FormContent 的 .fmc-required）
   const nameItem = dialog.locator('.fmc-field').filter({ hasText: '名称' }).first();
   await expect(nameItem.locator('.fmc-required')).toHaveCount(1);
   await expect(dialog.getByRole('button', { name: '保存' })).toBeVisible();

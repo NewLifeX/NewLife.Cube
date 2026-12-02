@@ -15,10 +15,13 @@ import type { FieldMeta, ControlType } from '../../types/field';
 import {
   areaLevel,
   enumOptionValue,
+  formFieldValue,
+  isFormFieldVisible,
   isFullWidthControl,
   isMoneyItemType,
   isNumericMapKey,
   isPercentItemType,
+  isRequiredField,
   mapValueKey,
   resolveControl,
   resolveMapSelectValue,
@@ -87,9 +90,7 @@ const activeGroupKey = ref('');
 
 /** preset 行级显隐：hidden 与 visibleWhen 共同决定字段是否出现在当前模型下 */
 const visibleFields = computed(() =>
-  props.fields.filter(
-    (field) => !field.hidden && (!field.visibleWhen || field.visibleWhen(props.modelValue ?? {})),
-  ),
+  props.fields.filter((field) => isFormFieldVisible(field, props.modelValue ?? {})),
 );
 
 /** 按 Category 分组；没有分类时保持一个默认分组，模板结构不变 */
@@ -181,14 +182,14 @@ function numberSuffix(field: FieldMeta): string {
   return isPercentItemType(field.itemType) ? '%' : '';
 }
 
+/**
+ * 计算当前模型下的必填状态，供星号和校验共用。
+ * preset 的 requiredWhen 优先于静态必填判定，开关和映射字段的默认例外也由公共方法处理。
+ * @param field 字段元数据
+ * @returns 是否必填
+ */
 function isRequired(field: FieldMeta): boolean {
-  // preset 的 requiredWhen 优先于静态必填判定
-  if (field.requiredWhen) return field.requiredWhen(props.modelValue ?? {});
-  // Boolean 开关恒有值（默认 false），与 fieldControl.isRequiredField 口径一致，避免星号与校验漂移
-  if (field.typeName === 'Boolean') return false;
-  // 映射字段（RoleName→RoleId）的空值由关联键决定，虚拟属性不可空不代表必须选择，与 MVC 一致不做必填
-  if (field.mapField) return false;
-  return !field.nullable && !field.primaryKey && controlOf(field) !== 'readonly';
+  return isRequiredField(field, props.modelValue ?? {});
 }
 
 /**
@@ -231,6 +232,7 @@ function isEmptyValue(value: unknown): boolean {
  *
  * 表单提交前由父组件通过 `defineExpose` 调用；返回 false 时父组件应中止提交。
  * 仅校验当前可见字段，禁用（详情）模式直接通过。
+ * 映射控件按关联键及唯一回显值校验，保持与实际提交值一致。
  * Tab 分组下只渲染当前分组，其他页签的错误不可见；命中错误时自动切到
  * 首个错误字段所在页签，保证提示可见并引导用户回到出错处。
  *
@@ -241,7 +243,7 @@ function validate(): boolean {
   if (!props.disabled) {
     for (const field of visibleFields.value) {
       if (!isRequired(field)) continue;
-      if (isEmptyValue(getValue(mapValueKey(field)))) {
+      if (isEmptyValue(formFieldValue(field, getValue))) {
         next[field.name] = t('form.fieldRequired', { field: field.displayName || field.name });
       }
     }

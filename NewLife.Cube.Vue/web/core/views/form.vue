@@ -81,6 +81,7 @@ const isSubmitting = ref(false);
 /** FormContent 暴露的校验入口（注入组件同样支持） */
 const formRef = ref<{ validate?: () => boolean } | null>(null);
 
+/** 获取默认表单元数据，并为新增表单中必填的布尔开关初始化默认值。 */
 async function fetchPageMeta() {
   if (!auto.value) return;
   try {
@@ -103,6 +104,14 @@ async function fetchPageMeta() {
     const addFields = add.length ? add : legacyAdd.length ? legacyAdd : editFields;
     const sourceFields = isEdit.value ? editFields : addFields;
     internalFields.value = backendFieldsToFormFields(sourceFields.length ? sourceFields : editFields);
+    // 显式必填的开关在新增时默认 false（有效布尔值），已有模型值优先，编辑不覆盖详情数据。
+    if (!isEdit.value) {
+      const switches = internalFields.value.filter((field) => field.typeName === 'Boolean' && field.required);
+      internalModelValue.value = {
+        ...Object.fromEntries(switches.map((field) => [field.name, false])),
+        ...internalModelValue.value,
+      };
+    }
   } catch (err) {
     console.error('[DefaultForm] meta failed:', err);
   }
