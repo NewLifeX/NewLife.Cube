@@ -9,7 +9,7 @@
  *   P0-2: 存量用户锁死——开启多租户没有迁移路径
  *
  * 前提条件：
- *   1. CubeDemo 已在 http://localhost:5000 运行
+ *   1. UserCenter 已在 http://localhost:5000 运行
  *   2. 如需测试多租户场景，需先手动设置 EnableTenant=true
  *      方式：确保 EnableTenant 参数在 Parameter 表中存在且值为 "true"
  *      或直接修改 dbConfig_Cube.json 中的 EnableTenant 字段
@@ -70,7 +70,7 @@ async function test1_connectivity() {
 
   // 1a. 健康检查
   const health = await api('GET', '/cube/info');
-  assert(health.data.code === 0, `CubeDemo 健康检查通过`);
+  assert(health.data.code === 0, `UserCenter 健康检查通过`);
   console.log(`  ℹ️ 服务: ${health.data.data?.name} v${health.data.data?.fileVersion}`);
 
   // 1b. 管理员登录
@@ -127,7 +127,7 @@ async function test2_cubeSettingReadWrite() {
   // 验证登录仍然可用
   const login = await api('POST', '/Auth/Login', { username: 'admin', password: 'admin', remember: false });
   if (login.data.code !== 0) {
-    console.log(`  ❌ 管理员登录失败：JwtSecret 已被破坏，需要重启 CubeDemo`);
+    console.log(`  ❌ 管理员登录失败：JwtSecret 已被破坏，需要重启 UserCenter`);
   } else {
     console.log(`  ✅ 管理员登录仍然正常`);
     adminToken = extractToken(login.data.data);
@@ -197,10 +197,10 @@ async function test5_tenantScenarios() {
   if (enableTenant !== true) {
     console.log('  ⚠️ 当前 EnableTenant=false，跳过多租户场景测试');
     console.log('  ℹ️ 请执行以下步骤手动测试：');
-    console.log('    1. 停止 CubeDemo');
-    console.log('    2. 编辑 Bin/CubeDemo/Data/dbConfig_Cube.json');
+    console.log('    1. 停止 UserCenter');
+    console.log('    2. 编辑 Bin/UserCenter/Data/dbConfig_Cube.json');
     console.log('    3. 添加 "EnableTenant": true');
-    console.log('    4. 重启 CubeDemo');
+    console.log('    4. 重启 UserCenter');
     console.log('    5. 重新运行本测试');
     return;
   }
@@ -243,7 +243,7 @@ async function test5_tenantScenarios() {
   if (login2.data.code === 0) {
     const token = extractToken(login2.data.data);
     const info2 = await fetch(`${BASE}/Auth/Info`, {
-      headers: { Authorization: `Bearer ${token}`, Cookie: 'TenantId-CubeDemo=0' },
+      headers: { Authorization: `Bearer ${token}`, Cookie: 'TenantId-UserCenter=0' },
     });
     const info2Data = await info2.json();
     assert(info2Data.code === 0, `管理员通过认证（code=${info2Data.code}）`);

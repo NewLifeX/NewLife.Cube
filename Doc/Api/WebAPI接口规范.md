@@ -10,7 +10,7 @@
 | 来源 | 位置 | 用途 |
 |------|------|------|
 | OpenAPI（运行期） | `/swagger`（`NewLife.Cube.Swagger`） | 由控制器与实体元数据实时生成，**单一事实源** |
-| OpenAPI（离线快照） | `CubeDemo/contracts/openapi/*.json` | 示例项目接口快照，可做 diff 审查 |
+| OpenAPI（离线快照） | `UserCenter/contracts/openapi/*.json` | 示例项目接口快照，可做 diff 审查 |
 | 前端请求契约 | `NewLife.Cube.Vue/web/docs/standards/api-contract.md` | 前端请求层如何消费本契约 |
 
 - **兼容策略**：客户端必须忽略未知字段；服务端只做增量新增。删除字段、修改字段类型或改变 `code` 语义属于不兼容变更。

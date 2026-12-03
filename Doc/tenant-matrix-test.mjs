@@ -98,7 +98,7 @@ const USERS = [
 const TENANTS = [
   { key: 'none', name: '无租户标识', header: {} },
   { key: 'xtenant', name: `X-Tenant=${TENANT_CODE}`, header: { 'X-Tenant': TENANT_CODE } },
-  { key: 'cookie0', name: 'Cookie=0', header: { Cookie: `TenantId-CubeDemo=0` } },
+  { key: 'cookie0', name: 'Cookie=0', header: { Cookie: `TenantId-UserCenter=0` } },
 ];
 
 /** 预期值（依据代码推演）：

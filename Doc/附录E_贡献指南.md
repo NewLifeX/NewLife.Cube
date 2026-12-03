@@ -1,4 +1,4 @@
-﻿# 附录E 贡献指南
+# 附录E 贡献指南
 
 > 本附录介绍如何参与魔方开源项目的贡献。
 
@@ -252,7 +252,7 @@ dotnet test XUnitTest
 
 ```bash
 # 运行示例项目
-cd CubeDemo
+cd UserCenter
 dotnet run
 ```
 
@@ -282,7 +282,7 @@ NewLife.Cube/
 ├── NewLife.Cube.LayuiAdmin/   # LayuiAdmin 皮肤
 ├── NewLife.Cube.Tabler/       # Tabler 皮肤
 │
-├── CubeDemo/                  # WebAPI 版示例
+├── UserCenter/                  # WebAPI 版示例
 ├── CubeSSO/                   # MVC 版示例（SSO 服务端）
 │
 ├── XUnitTest/                 # 单元测试

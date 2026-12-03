@@ -115,7 +115,7 @@ pnpm install
 
 # 开发服务器
 pnpm dev            # 开发服务器，端口 5187；API 按 VITE_API_URL 直连后端
-pnpm build          # 生产构建，产物输出到 ../wwwroot（由 CubeDemo 的 UseVue() 托管）
+pnpm build          # 生产构建，产物输出到 ../wwwroot（由 UserCenter 的 UseVue() 托管）
 
 # Vitest 单元/组件测试
 pnpm test:unit      # vitest run --config vitest.config.unit.ts
@@ -137,7 +137,7 @@ pnpm lint           # ESLint
 
 ### 后端联调
 - `web/.env.development` 的 `VITE_API_URL` 配置后端地址；当前 `vite.config.ts` 不启用 API proxy，请求会直连该地址。
-- 后端 demo 见 `NewLife.Cube/CubeDemo`（SQLite 本地库，已接入本前端默认模板）。
+- 后端 demo 见 `NewLife.Cube/UserCenter`（SQLite 本地库，已接入本前端默认模板）。
 
 ## 开发流程 / 快捷指令（../skills）
 
@@ -163,4 +163,4 @@ pnpm lint           # ESLint
 
 ## 测试建议
 - **组件测试（推荐锁死「字段类型渲染」）**：挂载 `FormContent` / 列表页，喂入不同 `typeName` / `itemType` 的字段元数据，断言渲染出正确控件（`inputNumber` / `switch` / `datePicker` / `timePicker` / `select` / `upload` / `colorPicker` / `iconSelector` / `textarea` / `jsonEditor`…）。正好覆盖「每种字段类型都能正常渲染」。
-- **E2E（锁死「完整 CRUD」）**：Playwright 启动真实 `CubeDemo` + `web` dev，走 新增 → 列表 → 编辑 → 提交 → 删除。
+- **E2E（锁死「完整 CRUD」）**：Playwright 启动真实 `UserCenter` + `web` dev，走 新增 → 列表 → 编辑 → 提交 → 删除。

@@ -171,7 +171,7 @@ async function onSave() {
   <div class="role-save-page">
     <LovSelectTable
       v-model="selected"
-      :lov-code="props.lovCode ?? 'List.CubeDemo.Role'"
+      :lov-code="props.lovCode ?? 'List.UserCenter.Role'"
       :multiple="props.multiple ?? true"
       dialog-visible
     />

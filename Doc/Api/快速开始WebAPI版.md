@@ -1,4 +1,4 @@
-﻿# 第35章 快速开始（WebAPI版）
+# 第35章 快速开始（WebAPI版）
 
 > 本章介绍第三代魔方（WebAPI版）的快速入门，包括项目创建、配置和与 MVC 版的区别。
 
@@ -287,12 +287,12 @@ const addResult = await fetch('/api/School/Student', {
 
 ---
 
-## 35.6 示例项目 CubeDemo
+## 35.6 示例项目 UserCenter
 
 ### 项目结构
 
 ```
-CubeDemo/
+UserCenter/
 ├── Controllers/
 │   ├── HomeController.cs
 │   └── Areas/
@@ -307,7 +307,7 @@ CubeDemo/
 │   └── StudentInput.cs
 ├── Program.cs
 ├── appsettings.json
-└── CubeDemo.csproj
+└── UserCenter.csproj
 ```
 
 ### 核心代码
@@ -344,7 +344,7 @@ app.Run();
 using NewLife.Cube;
 using NewLife.Web;
 
-namespace CubeDemo.Areas.School.Controllers;
+namespace UserCenter.Areas.School.Controllers;
 
 // Area 特性提供 /api/{area}/{controller} 的路由段与菜单归属；
 // 路由与 [ApiController] 由基类 ControllerBaseX 统一提供，无需重复声明
@@ -374,7 +374,7 @@ public class StudentController : EntityController<Student>
 git clone https://github.com/NewLifeX/NewLife.Cube.git
 
 # 进入 WebAPI 示例目录
-cd NewLife.Cube/CubeDemo
+cd NewLife.Cube/UserCenter
 
 # 运行
 dotnet run
