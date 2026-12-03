@@ -1,9 +1,12 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Tests.Common;
 using NewLife.Cube.Tests.Membership;
 using NewLife.Data;
+using XCode.DataAccessLayer;
 using Xunit;
 
 namespace NewLife.Cube.Tests.Services;
@@ -86,6 +89,60 @@ public class OAuthLogTests
         Assert.True(count >= 1);
         Assert.Null(OAuthLog.FindById(old.Id));
         Assert.NotNull(OAuthLog.FindById(recent.Id));
+    }
+
+    [Fact(DisplayName = "OAuth日志_识别数据库繁忙异常")]
+    public void OAuthLog_IsDatabaseBusy()
+    {
+        Assert.True(OAuthLog.IsDatabaseBusy(new InvalidOperationException("database is locked")));
+        Assert.True(OAuthLog.IsDatabaseBusy(new InvalidOperationException("insert failed", new Exception("System.Data.SQLite.SQLiteException: database is locked"))));
+        Assert.False(OAuthLog.IsDatabaseBusy(new InvalidOperationException("Duplicate entry")));
+        Assert.False(OAuthLog.IsDatabaseBusy(null!));
+    }
+
+    [Fact(DisplayName = "OAuth日志_数据库繁忙时自动重试并成功")]
+    public async Task OAuthLog_Insert_RetriesOnDatabaseBusy()
+    {
+        var dbFile = Path.Combine(Path.GetTempPath(), $"OAuthLogBusy_{Guid.NewGuid():N}.db");
+        using var _ = TestConnections.Use("Cube", $"Data Source={dbFile};provider=sqlite;Default Timeout=0");
+        try
+        {
+            DAL.Create("Cube").SetTables((IDataTable)OAuthLog.Meta.Table.DataTable.Clone());
+
+            // 先占住SQLite写锁，模拟并发写入时的 database is locked
+            var db = DAL.Create("Cube").Db;
+            using var locker = db.OpenConnection();
+            using (var cmd = locker.CreateCommand())
+            {
+                cmd.CommandText = "BEGIN EXCLUSIVE";
+                cmd.ExecuteNonQuery();
+            }
+
+            var log = new OAuthLog { Provider = Unique("Busy"), Action = "Login", CreateTime = DateTime.Now };
+
+            // 首次插入立即失败，100ms后重试；主线程50ms后释放写锁，重试应当成功
+            var task = Task.Run(() => log.Insert());
+            await Task.Delay(50);
+            using (var cmd = locker.CreateCommand())
+            {
+                cmd.CommandText = "COMMIT";
+                cmd.ExecuteNonQuery();
+            }
+
+            Assert.Equal(1, await task);
+            Assert.NotNull(OAuthLog.FindById(log.Id));
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(dbFile)) File.Delete(dbFile);
+            }
+            catch
+            {
+                // ignore cleanup failure
+            }
+        }
     }
 }
 

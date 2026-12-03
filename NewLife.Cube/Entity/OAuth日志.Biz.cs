@@ -2,6 +2,7 @@ using System.Runtime.Serialization;
 using System.Web.Script.Serialization;
 using System.Xml.Serialization;
 using NewLife.Data;
+using NewLife.Log;
 using XCode;
 using XCode.Cache;
 using XCode.Exceptions;
@@ -38,6 +39,38 @@ public partial class OAuthLog : Entity<OAuthLog>
         //if (isNew && !Dirtys[nameof(CreateTime)]) CreateTime = DateTime.Now;
         //if (!Dirtys[nameof(UpdateTime)]) UpdateTime = DateTime.Now;
         //if (isNew && !Dirtys[nameof(CreateIP)]) CreateIP = ManageProvider.UserHost;
+    }
+
+    /// <summary>插入日志。SQLite 等单写入数据库在并发高峰可能因写锁等待超时失败，短暂重试可避免诊断日志拖垮登录主流程</summary>
+    /// <returns>受影响行数</returns>
+    public override Int32 Insert()
+    {
+        for (var i = 0; ; i++)
+        {
+            try
+            {
+                return base.Insert();
+            }
+            catch (Exception ex) when (i < 2 && IsDatabaseBusy(ex))
+            {
+                // 主键为雪花Id，首次尝试已生成，重试不会产生重复主键
+                XTrace.WriteLine("[OAuthLog] Database is busy, retry {0}/2: {1}", i + 1, ex.Message);
+                Thread.Sleep(100 * (i + 1));
+            }
+        }
+    }
+
+    /// <summary>判断异常是否为数据库写锁繁忙。SQLite 写锁等待超时后抛出 database is locked，可短暂重试</summary>
+    /// <param name="ex">异常</param>
+    /// <returns></returns>
+    internal static Boolean IsDatabaseBusy(Exception ex)
+    {
+        for (var e = ex; e != null; e = e.InnerException)
+        {
+            if (e.Message.Contains("database is locked", StringComparison.OrdinalIgnoreCase)) return true;
+        }
+
+        return false;
     }
     #endregion
 
