@@ -43,6 +43,7 @@ Three things make it different:
 | APIs for other clients | RESTful CRUD, `/meta` field metadata, Swagger/Scalar docs and a standard `ApiResponse` envelope |
 | Big data | XCode ORM with automatic sharding, read/write splitting and second-level cache; proven with a single 10-billion-row table |
 | AI | Built-in assistant: chat, form filling, data insight and SSE streaming |
+| Multi-language | Backend runtime localization (32 locales) plus a shared 11-language front-end dictionary (`@newlifex/cube/i18n`); system name, menus and `/meta` fields follow the request language |
 | Any front end | Official Vue skin plus 10 independent skins, all driven by the same metadata |
 
 ## Screenshots
@@ -79,7 +80,7 @@ cd NewLife.Cube
 dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-Open the URL printed in the console and sign in with `admin/admin`. The first user becomes the administrator. You get a working user center with users, roles, menus, permissions, OAuth/SSO, audit logs, a small school sample and a field-control showcase.
+Open the URL printed in the console and sign in with `admin/admin`. The first user becomes the administrator. You get a working user center with users, roles, menus, permissions, OAuth/SSO and audit logs. The project adds no entities, tables or demo controllers; a fresh run only shows the built-in **System** and **Cube management** menus.
 
 ### Create your own project
 
@@ -145,7 +146,7 @@ That is all the front-end work. Cube generates the list, form, search, detail an
 
 ## NewLife user center
 
-`UserCenter/` is a deployable user center built on generation 3. It focuses on identity and platform capabilities: users, roles, menus, permissions, OAuth/SSO, multi-tenant and security audit, plus a small school sample and a field-control showcase.
+`UserCenter/` is a deployable user center built on generation 3. It is a thin host on purpose: no custom entities, tables, demo controllers or test models — only startup, authentication and the built-in **System** and **Cube management** menus. Business data comes from the existing Cube/SSO tables, so a fresh run gives you users, roles, menus, permissions, OAuth/SSO, multi-tenant and security audit without a data migration.
 
 Every generation-3 skin repository ships the same `UserCenter` project wired to that skin. To change the look of your user center, publish that repository's `UserCenter`; the database, permissions and data stay the same. That is how one user center can rotate 10 skins without a data migration.
 

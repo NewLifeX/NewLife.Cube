@@ -173,11 +173,11 @@ onMounted(() => { fetchPageMeta(); });
 除手动在后台配置 LIST 型值集外，可直接在控制器 Action 上标注 `[LovList]` 特性，让 `LovAutoRegisterService` 在启动初始化枚举时一并自动注册列表型值集（Type=LIST, Source=AUTO，含数据源配置、表格列、搜索字段）。
 
 ```csharp
-// UserCenter/Areas/Test/Controllers/TestFieldController.cs
+// UserCenter/Areas/Admin/Controllers/RoleController.cs
 [LovList(
     LovCode = "List.UserCenter.Role",
     Name = "角色",
-    RequestUrl = "/Test/TestField/RoleList",   // 同应用接口（以 / 开头）→ 前端直连，不代理
+    RequestUrl = "/Admin/Role",   // 同应用接口（以 / 开头）→ 前端直连，不代理
     Method = "GET",
     Pageable = false,
     ValueField = "id",
@@ -381,9 +381,9 @@ resolveLovType('List.xxx')  // => 'LIST'
 **同应用接口（直连，推荐）**
 
 ```
-后端：控制器 Action 标注 [LovList(LovCode="List.UserCenter.Role", RequestUrl="/Test/TestField/RoleList", ProxyRequest=false)]
+后端：控制器 Action 标注 [LovList(LovCode="List.UserCenter.Role", RequestUrl="/Admin/Role", ProxyRequest=false)]
       → 启动自动注册 LIST 值集（含配置/列/搜索字段）
-前端：字段 LovCode="List.UserCenter.Role" → 弹窗直连 /Test/TestField/RoleList（requestUrl 以 / 开头强制直连）
+前端：字段 LovCode="List.UserCenter.Role" → 弹窗直连 /Admin/Role（requestUrl 以 / 开头强制直连）
 → 同应用数据无需后端代理，地址对前端可见且无跨域
 ```
 
