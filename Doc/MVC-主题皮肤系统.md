@@ -8,16 +8,16 @@
 
 ## 20.1 内置主题皮肤
 
-魔方提供多种主题皮肤：
+魔方提供多种主题皮肤。`NewLife.Cube.Core` 内置 ACE、layui、Tabler 三套，无需额外安装；其余皮肤为独立兼容包且已冻结。
 
-| 主题 | NuGet 包 | 特点 |
-|------|---------|------|
-| AdminLTE | NewLife.Cube.AdminLTE | 经典管理后台主题 |
-| Tabler | NewLife.Cube.Tabler | 现代简洁风格 |
-| Metronic | NewLife.Cube.Metronic | 企业级主题 |
-| Metronic8 | NewLife.Cube.Metronic8 | Metronic 最新版 |
-| LayuiAdmin | NewLife.Cube.LayuiAdmin | Layui 风格 |
-| ElementUI | NewLife.Cube.ElementUI | ElementUI 风格 |
+| 主题 | 来源 | 特点 |
+|------|------|------|
+| ACE | Core 内置（默认） | 经典 ACE 蓝、iframe 多标签、现有系统零迁移 |
+| layui | Core 内置 | 轻量、中文后台习惯、layui 自带多标签 |
+| Tabler | Core 内置 | Tabler 1.8.1、现代简洁、侧栏 + 顶栏（combined） |
+| AdminLTE | NewLife.Cube.AdminLTE（冻结） | 经典管理后台主题 |
+| Metronic / Metronic8 | 独立包（冻结） | 企业级主题 |
+| LayuiAdmin / ElementUI | 独立包（冻结） | Layui / ElementUI 风格 |
 
 ---
 
@@ -25,12 +25,11 @@
 
 ### 安装主题包
 
-```bash
-# 安装 AdminLTE 主题
-dotnet add package NewLife.Cube.AdminLTE
+ACE / layui / Tabler 已内置到 `NewLife.Cube.Core`，无需安装。旧项目如仍引用 `NewLife.Cube.Tabler`，可保留引用；新版本已改为兼容 shim，视图与静态资源由 Core 提供。
 
-# 安装 Tabler 主题
-dotnet add package NewLife.Cube.Tabler
+```bash
+# 其它冻结主题按需安装
+dotnet add package NewLife.Cube.AdminLTE
 ```
 
 ### 配置主题
@@ -54,10 +53,27 @@ public void ConfigureServices(IServiceCollection services)
 // appsettings.json
 {
   "Cube": {
-    "Skin": "AdminLTE"  // 或 "Tabler"、"Metronic" 等
+    "Theme": "Tabler",  // 内容页主题：ACE / layui / Tabler
+    "Skin": "Tabler"    // 外壳皮肤：ACE / layui / Tabler
   }
 }
 ```
+
+> `Theme` 与 `Skin` 建议同时切换；只配置 `Skin` 时，内容页主题跟随皮肤。
+
+### 三套内置皮肤的内容页分工
+
+| 皮肤 | 外壳（Shell） | 内容页（列表/表单/工作台） |
+| --- | --- | --- |
+| ACE | `Views/ACE/_Layout.cshtml` + iframe 多标签 | `Content/ace-ui.css` 完整内容皮肤 |
+| layui | `Views/layui/_Layout.cshtml`（深色侧栏 + 自带标签页） | **复用 Shared 视图**，再由 `Content/layui/css/layui_cube.css` 覆盖外观 |
+| Tabler | `Views/Tabler/_Layout*.cshtml`（侧栏 + 顶栏 combined） | 复用 Shared 视图 + `Content/tabler/css/cube-tabler.css` |
+
+> layui 不再保留自己的 `List.cshtml`/`_List_Toolbar.cshtml` 等分片（历史上是 layui 官方示例的残留，导致工具栏退化成演示按钮且缺少新增/搜索）。皮肤只负责**外壳与样式**，内容语义统一由 `Views/Shared` 提供。
+
+### 多标签（ACE）
+
+`CubeSetting.EnableTabs` 默认 `true`，ACE 外壳以 iframe 标签打开多个内容页，支持会话恢复与关闭操作；设置为 `false` 后完全回到单 iframe 行为。layui 使用自带多标签；Tabler 为整页导航，不使用该配置。
 
 ---
 
@@ -199,3 +215,7 @@ public ActionResult SetSkin(String skin)
 ## 参考资源
 
 - [魔方主题皮肤](https://newlifex.com/cube/skin)
+
+### 10.5 主题回退（2026-12-04）
+
+`Theme` 与 `Skin` 均可独立配置：`Theme` 为空时内容页跟随 `Skin`，仍为空回退 `ACE`。该逻辑收敛在 `NewLife.Cube.ThemeHelper.GetTheme()`，共享内容视图、`_ViewStart` 与视图定位扩展统一调用，禁止在视图里再各自兜底。

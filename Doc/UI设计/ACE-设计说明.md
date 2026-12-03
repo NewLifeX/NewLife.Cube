@@ -1,7 +1,7 @@
 # ACE 皮肤设计审查与改进说明
 
 > 本文档配合 [`ACE-列表页.html`](ACE-列表页.html)、[`ACE-表单页.html`](ACE-表单页.html) 两份设计稿使用，说明审查结论、设计方案与落地映射。
-> 状态：**设计稿待确认**（确认后实施）。
+> 状态：**已实施**（列表/表单/工作台视觉与三档表格）。多标签见《设计稿/ACE/ACE-补充设计说明.md》§4.6。
 > 审查对象：MVC 版魔方（NewLife.CubeNC）ACE 主题皮肤，生产参考 https://sso.newlifex.com。
 
 ---
@@ -214,3 +214,86 @@
 **实现**：HTML、样式与复制脚本由 `RunTimeMiddleware.GetInfo` 随片段输出，不依赖各皮肤额外引资源，ACE / layui / AdminLTE 等 MVC 皮肤表现一致；仅在 `ShowRunTime` 开启时输出。
 
 **验证**：`TC-ACE-013` 覆盖默认折叠、展开/收起、SQL 明细与复制按钮；本地 CubeSSO 实测摘要条、展开态和复制反馈正常。
+
+---
+
+## 10. 全面视觉精修（2026-12-04）
+
+**目标**：在零功能变更的前提下，把 ACE 内容页拉到与《ACE-列表页》《ACE-表单页》《ACE-补充设计稿》同级或更好。
+
+### 10.1 列表页
+
+| 项 | 做法 | 文件 |
+| --- | --- | --- |
+| 工具栏语义分级 | 添加＝品牌绿实底 `#4f9d69`＋`fa-plus`；批量启用/禁用＝中性描边＋`fa-square-o`；查询保留 ACE 原生 `btn-purple`；高级＝浅蓝描边（设计稿实底降权，避免三个实底争主次） | `ace-ui.css` |
+| 搜索框可识别 | 关键字输入框内嵌放大镜（SVG 背景，聚焦变主色），不新增 DOM | `ace-ui.css` |
+| 表头可排序 | 12.5px、`#6b7480`、字距 +0.2px；排序列尾追加 `fa-sort-desc`，**绝对定位在单元格内**，不参与列宽计算 | `ace-ui.css` |
+| 头像 | 列表 28px 圆形、表单 96px 圆形、区块居中，替代原方形渐变块 | `ace-ui.css` |
+| 表头列名 | `_List_Data` 回退 `DisplayName`，为空则留空（不再露出 `AvatarImage` 这类内部字段名） | `Views/Shared/_List_Data.cshtml` |
+| 分页器 | 当前页实底主色、禁用态降透明、按钮圆角统一 | `ace-ui.css` |
+
+### 10.2 表单页
+
+- **按钮三级权重**：保存实底绿、取消中性描边、清空密码描边橙（警示）。ACE 原生用 `!important` 锁死实底，覆盖必须同级 `!important`。
+- **控件统一**：文件控件用 `::file-selector-button` 收边；bootstrap-switch 颜色改品牌绿；多选框最小高度约束。
+- **标签页**：用户表单的实体导航（基本信息/修改密码/…) 与字段分组 Tab 均沿用 Cube 组件，样式随卡片令牌。
+
+### 10.3 工作台
+
+- 修复 ECharts 6 下 `axisLabel.formatter: "{value}%"` 全渲染成 `0%` 的问题：`ECharts.BuildAxisLabel` 把模板转成脚本回调（`{#fn}` 占位由 `_ECharts.cshtml` 替换），并给 `MonitorWidget` 补 `Grid.Left = 52` 防止百分号刻度被裁。
+
+### 10.4 验证
+
+- `dotnet build NewLife.CubeNC -f net10.0`：0 警告 0 错误；
+- E2E `Category=AceUi`：24/24 通过（含 `TC-ACE-012` 工具栏配色、`TC-ACE-048` 控件规范、`TC-ACE-050` 多标签）；
+- 浏览器实测：列表页、表单页、工作台、服务器信息页逐页比对设计稿，工具栏/表格/表单/图表四处偏差已消除。
+
+> 配色取舍：查询按钮**保留 ACE 原生紫**（`#9585bf`，与设计稿一致），不改为品牌蓝；改 `ace-ui.css` 时若与 `ace.min.css` 冲突，需同等或更高特异性 + `!important`。
+
+---
+
+## 11. 空状态、菜单搜索快捷键与主题回退（2026-12-04 二次精修）
+
+### 11.1 列表空状态
+
+- 无数据时表格不再只剩表头：`_List_Data` / `_ListTree_Data` 输出 `tr.cube-empty-row`，内含收件箱图标、`No data`（无数据）与 `Try adjusting the search conditions`（试试调整搜索条件）两级提示；`colspan` 覆盖勾选列与操作列。
+- 样式基线在 `ace-ui.css`（三皮肤共用），layui/Tabler 仅覆盖图标与标题色；空状态行不参与悬停高亮、不额外画分割线。
+
+### 11.2 菜单搜索快捷键
+
+- `_MenuSearch` 搜索框右侧显示 `Ctrl K` 键帽，开始输入后自动让位；颜色跟随外壳传入的 `--cms-muted`，深色/浅色顶栏均自适应。
+- `menu-search.js` 增加全局快捷键：`Ctrl+K`（macOS `Cmd+K`）聚焦搜索框并全选，与设计稿的“搜索菜单（Ctrl+K）”一致。
+
+### 11.3 主题回退修复（行为变更）
+
+- **问题**：只配置 `Skin`（`Theme` 留空）时，外壳切换成功但内容页仍是 ACE——共享内容视图（`List`/`Form`/`EditForm`/`AddForm`/`Detail`/`ObjectForm`/`ListTree`）各自用 `Theme` 计算 Layout 并在为空时直接回退 ACE，绕过了 `_ViewStart` 的“跟随皮肤”逻辑。
+- **修复**：新增 `ThemeHelper.GetTheme()` 统一优先级（`Theme` → `Skin` → ACE），7 个共享视图、3 个 `_ViewStart.cshtml` 与 `ThemeViewLocationExpander` 全部改为调用它。
+- **影响**：只设 `Skin=layui/Tabler` 时内容页会正确跟随；显式设置 `Theme` 时行为不变。
+
+### 11.4 验证
+
+- `dotnet build NewLife.CubeNC -f net10.0`：0 警告 0 错误；
+- 浏览器实测：ACE/layui/Tabler 三皮肤空列表均显示空状态；ACE 与 layui 顶栏均显示 `Ctrl K` 并可用快捷键聚焦；
+- 主题回退：`Skin=layui + Theme 空` 内容页为 `theme-layui`，`Skin=Tabler + Theme 空` 为 `theme-tabler`。
+
+### 11.5 表单细节（2026-12-04 三次精修）
+
+- **必填标记**：`_Form_Item`（共享与 Tabler）根据 `FieldItem.Required` 输出 `cube-required` 类，星号由 CSS 伪元素绘制，标签文本保持原样，不影响按文案定位的自动化用例；当前内置实体未声明 `Required`，故默认不显示，模型声明后自动生效。
+- **校验提示**：字段级校验从大块 `alert-danger` 改为紧凑红字 + 感叹号图标（`.cube-field-error`），校验失败的输入框补红边描边。
+- **地区级联**：共享视图把地区控件放进 `.input-group` 内的嵌套 `form-group`，默认只有 165px 导致占位文字被截断，现撑满列宽、右侧预留按钮位并省略超长占位（ACE/layui/Tabler 三皮肤一致）。
+
+### 11.6 壳层（2026-12-04 四次精修）
+
+- **Tabler 顶栏补菜单搜索**：加载 `_MenuSearch` 与 `menu-search.css/js`，与 ACE/layui 对齐（设计稿 B-06）。整页导航没有 iframe，`menu-search.js` 新增 `page` 模式直接跳转；`Dashboard` 作为 Tabler 落地页也下发菜单搜索数据（此前只有 `Index` 下发，导致 Tabler 搜索无结果）。
+- **Tabler 用户菜单本地化**：首页/个人信息/系统设置/注销 与 `aria-label` 改走 `L.T`，英文界面不再出现中文。
+- **菜单搜索结果点击错位（影响三皮肤）**：结果项在 `for` 循环里用 `var item` 绑定 `mousedown`，所有闭包都捕获了最后一项——点第一条结果实际打开最后一条。改用 `let` 块级绑定修复；同时把 `scrollIntoView` 限定为键盘导航（悬停滚动会把点击目标挪走）。
+
+### 11.7 状态页（2026-12-04 五次精修）
+
+- layui 与 Tabler 新增 `Error.cshtml` / `NoPermission.cshtml` 主题视图，与 ACE 共用同一套 `status-card` 结构（圆形图标、标题、说明、RequestId/Uri 元信息、返回/首页按钮）；此前两者落到 `Views/Shared/Error.cshtml` 的旧 `panel` 面板。
+- `status-card` 样式提为三皮肤共用的基类，layui 用青、Tabler 用蓝做图标底色；错误堆栈限制最大高度并内部滚动，长堆栈不再撑破卡片；≤640px 自动收边距。
+
+### 11.8 详情页（2026-12-04 六次精修）
+
+- **详情页改为只读呈现**：`Detail`（共享与 Tabler）用 `<fieldset disabled>` 包裹字段区，控件原生禁用并以浅灰底展示，底部新增「编辑 / 返回上一页」操作区（按 `PermissionFlags.Update` 显示编辑）；此前详情页直接复用可编辑表单控件、没有底部操作，用户会误以为能直接改。
+- 详情页不再初始化 bootstrap-multiselect 插件（`fieldset[disabled]` 内跳过），枚举字段显示为灰色禁用下拉，而不是蓝色按钮块。

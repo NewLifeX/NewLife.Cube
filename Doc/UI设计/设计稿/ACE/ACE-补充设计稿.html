@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="新生命团队,NewLife,魔方,Cube - ACE 皮肤补充设计稿：壳层与导航、通知、个人中心与安全、系统管理、状态页">
+    <title>ACE 皮肤补充设计稿 - 魔方</title>
+
+    <!-- 独立设计稿：CDN 引入 Bootstrap3 + FontAwesome4，双击即可预览（需联网加载 CDN）
+         本文件补齐 ACE 皮肤其余 5 屏：壳层与导航 / 通知 / 个人中心与安全 / 系统管理 / 状态页。
+         登录、列表、表单、工作台、用户信息已有专项设计稿，本文件不重复设计。
+         设计稿即规格：色值、间距、结构与 ace-ui.css 的既有令牌保持一致，确认后可直接映射到 Razor 视图。 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+
+    <style>
+        /* ============================================================
+           设计令牌（Design Tokens）
+           与 Doc/UI设计/ACE-列表页.html、工作台.html 同值；落地时迁移为 ace-ui.css 的 CSS 变量
+           ============================================================ */
+        :root {
+            /* 品牌色 */
+            --p: #2b7dbc;              /* 主色：按钮、链接、选中态、进度条 */
+            --p-dark: #1f5f8e;         /* 主色深：hover、按下、深色文字 */
+            --p-light: #e8f1f9;        /* 主色浅：选中底、浅色徽标底 */
+            --ace-navbar: #438eb9;     /* ACE 原生顶栏蓝（E2E 断言锁定，外壳层不改） */
+            --ace-side: #f8f8f8;       /* ACE 侧栏底色 */
+
+            /* 中性色 */
+            --bg: #f0f2f5;             /* 页面底色 */
+            --card: #fff;              /* 卡片/表格底色 */
+            --border: #e4e6e9;         /* 常规边框：卡片外框、表格外框 */
+            --border-l: #eef1f4;       /* 浅边框：卡片内分隔线 */
+            --text: #3a3f44;           /* 正文 */
+            --text-title: #262a2e;     /* 标题/强调文字 */
+            --text-muted: #8a9199;     /* 次要说明、时间戳 */
+            --text-faint: #c3c9d1;     /* 空值、占位、分隔符 */
+
+            /* 语义色（仅表达对应语义，不做装饰） */
+            --success: #5b9a55;
+            --warning: #d9822b;
+            --danger: #d9534f;
+            --info: #6fb3e0;
+            --purple: #9583bf;
+
+            /* 圆角与阴影 */
+            --radius: 6px;             /* 控件圆角：输入框、按钮、分页 */
+            --radius-lg: 10px;         /* 卡片圆角（不超过 12px） */
+            --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);      /* 卡片阴影 */
+            --shadow-lg: 0 6px 20px rgba(43, 125, 188, .10), 0 2px 6px rgba(0, 0, 0, .06); /* 弹层阴影 */
+
+            /* 表格分隔（标准档，详见 ACE-设计说明 §4.1） */
+            --tbl-head: #f5f8fc;       /* 表头底色 */
+            --tbl-line: #e5e9ee;       /* 行线 */
+            --tbl-hover: #f0f6fb;      /* 悬停行 */
+            --tbl-stripe: #fafbfc;     /* 斑马纹 */
+
+            /* 尺寸 */
+            --nav-h: 46px;             /* ACE 顶栏高度 */
+            --side-w: 210px;           /* 侧栏展开宽度 */
+            --side-w-min: 46px;        /* 侧栏折叠宽度 */
+        }
+
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        a { color: var(--p); text-decoration: none; }
+        a:hover { color: var(--p-dark); }
+        h1, h2, h3, h4, h5 { color: var(--text-title); }
+        :focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+        }
+
+        /* ============================================================
+           设计稿工具条（非产品 UI，不属于最终界面）
+           ============================================================ */
+        .demo-bar {
+            position: sticky; top: 0; z-index: 900;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+            padding: 9px 16px;
+            background: #262a2e; color: #e8eef4; font-size: 13px;
+        }
+        .demo-brand { display: flex; align-items: center; gap: 10px; }
+        .demo-logo {
+            width: 34px; height: 34px; border-radius: 8px; flex: 0 0 34px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, var(--ace-navbar), var(--p)); color: #fff;
+            font-size: 12px; font-weight: 700; letter-spacing: .5px;
+        }
+        .demo-brand b { display: block; color: #fff; font-size: 13px; line-height: 1.3; }
+        .demo-sub { display: block; color: #98a2ad; font-size: 11px; line-height: 1.4; }
+        .demo-screens, .demo-widths { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+        .demo-widths > span { color: #98a2ad; font-size: 12px; margin-right: 4px; }
+        .demo-screens button, .demo-widths button {
+            border: 1px solid #4a5058; background: transparent; color: #c7ced6;
+            padding: 5px 11px; font-size: 12px; cursor: pointer; border-radius: 4px;
+        }
+        .demo-screens button + button, .demo-widths button + button { margin-left: 2px; }
+        .demo-screens button:hover, .demo-widths button:hover { border-color: #7b8794; color: #fff; }
+        .demo-screens button.on, .demo-widths button.on { background: var(--p); border-color: var(--p); color: #fff; }
+        .demo-note { color: #98a2ad; font-size: 12px; margin-left: auto; }
+        .demo-note a { color: #9fc7e6; }
+        .demo-note a:hover { color: #fff; }
+
+        /* ============================================================
+           屏幕与屏首说明条
+           ============================================================ */
+        #app { margin: 0 auto; transition: max-width .2s ease; }
+        #app.preview-1440 { max-width: 1440px; }
+        #app.preview-2560 { max-width: 2560px; }
+        #app.preview-390 { max-width: 390px; }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .spec-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+            padding: 13px 20px;
+            background: #fff; border-bottom: 1px solid var(--border);
+        }
+        .spec-id { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+        .spec-id span {
+            display: inline-block; padding: 1px 8px;
+            font-family: Consolas, "Courier New", monospace; font-size: 11.5px;
+            color: var(--p-dark); background: var(--p-light);
+            border: 1px solid #d8e8f5; border-radius: 10px;
+        }
+        .spec-bar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+        .spec-bar p { flex: 1 1 360px; margin: 0; color: var(--text-muted); font-size: 12.5px; }
+        .spec-mvc {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 1px 9px; border-radius: 10px; font-size: 11.5px;
+            color: #8a6d1f; background: #fff8e6; border: 1px solid #f2e2b6;
+        }
+
+        .screen-body { padding: 16px 18px 30px; max-width: 1680px; margin: 0 auto; }
+
+        /* ============================================================
+           通用组件（前缀 cb- / 语义化类名，避开 Bootstrap3 同名样式）
+           ============================================================ */
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        }
+        .stack > .card + .card { margin-top: 14px; }
+        .cols + .card, .notify-layout + .card { margin-top: 14px; }
+        .card-hd {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+            padding: 11px 16px; border-bottom: 1px solid var(--border-l);
+        }
+        .card-hd h3 { margin: 0; font-size: 14px; font-weight: 600; }
+        .card-hd h3 i { color: var(--p); margin-right: 6px; }
+        .card-hd .sub { color: var(--text-muted); font-size: 12px; }
+        .card-hd .spacer { flex: 1; }
+        .card-bd { padding: 16px; }
+        .card-ft {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+            padding: 11px 16px; border-top: 1px solid var(--border-l); background: #fcfdfe;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+        .card.flush .card-bd { padding: 0; }
+
+        .cb-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 30px; padding: 0 12px;
+            border: 1px solid #d5dbe3; border-radius: var(--radius);
+            background: #fff; color: var(--text); font-size: 13px; line-height: 1;
+            cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+        }
+        .cb-btn:hover { border-color: var(--p); color: var(--p); }
+        .cb-btn-primary { background: var(--p); border-color: var(--p); color: #fff; }
+        .cb-btn-primary:hover { background: var(--p-dark); border-color: var(--p-dark); color: #fff; }
+        .cb-btn-success { background: #87b87f; border-color: #87b87f; color: #fff; }
+        .cb-btn-success:hover { background: #76a86e; border-color: #76a86e; color: #fff; }
+        .cb-btn-warn { background: #fff; border-color: #f0c48a; color: #b9701f; }
+        .cb-btn-warn:hover { background: #fff7ec; border-color: #d9822b; color: #a45f14; }
+        .cb-btn-danger { background: #fff; border-color: #e8b4b1; color: #c9433f; }
+        .cb-btn-danger:hover { background: #fdf0ef; border-color: #d9534f; color: #b53a36; }
+        .cb-btn-danger-solid { background: #d9534f; border-color: #d9534f; color: #fff; }
+        .cb-btn-danger-solid:hover { background: #c9433f; border-color: #c9433f; color: #fff; }
+        .cb-btn-sm { height: 26px; padding: 0 9px; font-size: 12px; }
+        .cb-btn-lg { height: 36px; padding: 0 18px; font-size: 14px; }
+        .cb-btn[disabled], .cb-btn.is-disabled { opacity: .55; cursor: not-allowed; }
+        .cb-btn[disabled]:hover, .cb-btn.is-disabled:hover { border-color: #d5dbe3; color: var(--text); background: #fff; }
+        .cb-btn-danger-solid[disabled]:hover { background: #d9534f; border-color: #d9534f; color: #fff; }
+        .cb-link { border: 0; background: transparent; color: var(--p); padding: 0 3px; height: auto; font-size: 12.5px; cursor: pointer; }
+        .cb-link:hover { color: var(--p-dark); text-decoration: underline; }
+        .cb-link.danger { color: #c9433f; }
+        .cb-link.danger:hover { color: #a5302c; }
+
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .toolbar .spacer { flex: 1; }
+        .toolbar-note { color: var(--text-muted); font-size: 12px; }
+
+        .ipt {
+            width: 100%; height: 32px; padding: 0 10px;
+            border: 1px solid #d5dbe3; border-radius: var(--radius);
+            background: #fff; color: var(--text); font-size: 13px; font-family: inherit;
+        }
+        .ipt:focus { border-color: var(--p); box-shadow: 0 0 0 2px rgba(43, 125, 188, .15); outline: none; }
+        textarea.ipt { height: auto; min-height: 74px; padding: 8px 10px; resize: vertical; line-height: 1.6; }
+        select.ipt { padding: 0 6px; }
+        .ipt-sm { height: 28px; font-size: 12.5px; }
+        .ipt-addon { position: relative; }
+        .ipt-addon > i {
+            position: absolute; left: 10px; top: 9px; font-size: 12px; color: var(--text-muted);
+            pointer-events: none;
+        }
+        .ipt-addon > .ipt { padding-left: 28px; }
+        .fld { margin-bottom: 14px; }
+        .fld > label, .fld-label { display: block; margin-bottom: 5px; font-size: 12.5px; color: #5d6570; }
+        .req { color: var(--danger); margin-left: 2px; }
+        .hint { margin-top: 4px; color: var(--text-muted); font-size: 12px; }
+        .hint.warn { color: var(--warning); }
+        .hint.danger { color: var(--danger); }
+        .form-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+        .form-3col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }
+        .col-span-2 { grid-column: 1 / -1; }
+
+        .tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 1px 8px; border-radius: 10px; font-size: 11.5px; line-height: 18px;
+            background: #f1f3f6; color: #6b7480; white-space: nowrap;
+        }
+        .tag-blue { background: var(--p-light); color: var(--p-dark); }
+        .tag-green { background: #eef7ee; color: #4f8a49; }
+        .tag-orange { background: #fff5e8; color: #b9701f; }
+        .tag-red { background: #fdf0ef; color: #c9433f; }
+        .tag-purple { background: #f2effa; color: #6a56b3; }
+        .tag-grey { background: #f1f3f6; color: #8a9199; }
+        .tag-line { background: #fff; border: 1px solid var(--border); color: var(--text-muted); }
+
+        .tgl { position: relative; display: inline-flex; width: 38px; height: 20px; flex: 0 0 38px; vertical-align: middle; }
+        .tgl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .tgl i { position: absolute; inset: 0; background: #c9d0d8; border-radius: 10px; transition: background .15s; }
+        .tgl i::after {
+            content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+            border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+            transition: transform .15s;
+        }
+        .tgl input:checked + i { background: var(--p); }
+        .tgl input:checked + i::after { transform: translateX(18px); }
+        .tgl input:focus-visible + i { outline: 2px solid var(--p); outline-offset: 2px; }
+        .tgl input[disabled] + i { opacity: .5; cursor: not-allowed; }
+
+        .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+        .chk input { width: 14px; height: 14px; margin: 0; accent-color: var(--p); cursor: pointer; }
+
+        /* 表格（标准档：行线为主、无竖线、微斑马纹） */
+        .tbl-wrap { overflow-x: auto; }
+        .tbl { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; }
+        .tbl th, .tbl td {
+            padding: 7px 10px; font-size: 12.5px; text-align: left;
+            border-bottom: 1px solid var(--tbl-line); vertical-align: middle;
+        }
+        .tbl thead th {
+            background: var(--tbl-head); border-bottom: 1px solid #e0e5ea;
+            color: var(--text-title); font-weight: 600; white-space: nowrap;
+        }
+        .tbl tbody tr:nth-child(odd) td { background: var(--tbl-stripe); }
+        .tbl tbody tr:hover td { background: var(--tbl-hover); }
+        .tbl tbody tr:last-child td { border-bottom: none; }
+        .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .tbl .ctr { text-align: center; }
+        .tbl .nowrap { white-space: nowrap; }
+        .tbl .muted { color: var(--text-muted); }
+        .tbl .faint { color: var(--text-faint); }
+
+        /* 分页 */
+        .pgn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; color: var(--text-muted); font-size: 12.5px; }
+        .pgn .btns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+        .pgn .pbtn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 28px; height: 28px; padding: 0 8px;
+            border: 1px solid #d5dbe3; border-radius: var(--radius); background: #fff;
+            color: var(--text); font-size: 12.5px; cursor: pointer;
+        }
+        .pgn .pbtn:hover { border-color: var(--p); color: var(--p); }
+        .pgn .pbtn.on { background: var(--p); border-color: var(--p); color: #fff; font-weight: 600; }
+        .pgn .pbtn.off { color: var(--text-faint); background: #f7f8fa; border-color: #e8eaee; cursor: not-allowed; }
+        .pgn .spacer { flex: 1; }
+
+        .avatar { display: inline-block; border-radius: 50%; vertical-align: middle; flex: 0 0 auto; }
+        .avatar-sm { width: 24px; height: 24px; }
+        .avatar-md { width: 32px; height: 32px; }
+        .avatar-lg { width: 96px; height: 96px; }
+
+        .muted { color: var(--text-muted); }
+        .faint { color: var(--text-faint); }
+        .num-mono { font-variant-numeric: tabular-nums; }
+        .text-danger { color: var(--danger); }
+        .text-success { color: var(--success); }
+        .text-warn { color: var(--warning); }
+        .divider { height: 1px; background: var(--border-l); margin: 14px 0; }
+
+        .notice {
+            display: flex; align-items: flex-start; gap: 8px;
+            padding: 9px 12px; border-radius: var(--radius); font-size: 12.5px;
+            border: 1px solid #d8e8f5; background: #f4f9fd; color: #3d6c8d;
+        }
+        .notice i { margin-top: 2px; }
+        .notice.warn { border-color: #f2e2b6; background: #fffaf0; color: #8a6d1f; }
+        .notice.danger { border-color: #f3d6d5; background: #fdf5f4; color: #a5302c; }
+
+        .block-title {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            margin: 20px 0 10px; font-size: 15px; font-weight: 600; color: var(--text-title);
+        }
+        .block-title:first-child { margin-top: 0; }
+        .block-title .idx {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 6px; background: var(--p-light);
+            color: var(--p-dark); font-size: 12px; font-family: Consolas, monospace;
+        }
+        .block-title .sub { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+
+        /* 屏幕样式（逐屏追加，见各节注释） */
+
+        /* ============================================================
+           屏幕 1：壳层与导航（#screen-shell）
+           实现：NewLife.CubeNC/Views/ACE/CubeIndex.cshtml（iframe 壳层）
+                 + _Navbar.cshtml + _Left.cshtml + _Left_Item.cshtml
+                 + cube-tabs.js / cube-tabs.css（多标签，默认开启，可在魔方设置关闭）
+           MVC 边界：无表格/图表视图切换；菜单高亮由 cubeLocateMenu 按 iframe 地址定位
+           ============================================================ */
+        .shell {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow);
+        }
+        .ace-topbar {
+            display: flex; align-items: center; gap: 4px; height: var(--nav-h); padding: 0 10px;
+            background: var(--ace-navbar); color: #fff; position: relative; z-index: 50;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+        }
+        .tb-left, .tb-right { display: flex; align-items: center; gap: 2px; min-width: 0; }
+        .tb-right { margin-left: auto; }
+        .tb-brand {
+            display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px;
+            border-radius: 4px; color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap;
+        }
+        .tb-brand:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+        .tb-brand .fa { font-size: 16px; }
+        .tb-modules { display: flex; align-items: center; gap: 2px; margin-left: 6px; }
+        .tb-modules a { padding: 5px 10px; border-radius: 4px; font-size: 13px; color: rgba(255, 255, 255, .88); white-space: nowrap; }
+        .tb-modules a:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+        .tb-modules a.on { background: rgba(255, 255, 255, .2); color: #fff; font-weight: 600; }
+        .tb-icon {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent;
+            color: #fff; font-size: 14px; cursor: pointer;
+        }
+        .tb-icon:hover { background: rgba(255, 255, 255, .16); }
+        .tb-icon .n {
+            position: absolute; top: 3px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px;
+            border-radius: 8px; background: #ff4d4f; color: #fff; font-size: 10px; line-height: 15px;
+            text-align: center; font-family: Consolas, monospace;
+        }
+        .tb-drop { position: relative; }
+        .tb-drop > .tb-drop-btn {
+            display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 9px;
+            border: 0; border-radius: 4px; background: transparent; color: #fff; font-size: 12.5px;
+            cursor: pointer; white-space: nowrap;
+        }
+        .tb-drop > .tb-drop-btn:hover, .tb-drop:focus-within > .tb-drop-btn { background: rgba(255, 255, 255, .16); }
+        .tb-drop .drop-panel {
+            display: none; position: absolute; right: 0; top: 36px; min-width: 172px; padding: 5px;
+            background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow-lg); z-index: 85;
+        }
+        .tb-drop:hover .drop-panel, .tb-drop:focus-within .drop-panel { display: block; }
+        .tb-drop .drop-panel a {
+            display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 4px;
+            color: var(--text); font-size: 12.5px; white-space: nowrap;
+        }
+        .tb-drop .drop-panel a:hover { background: var(--p-light); color: var(--p-dark); }
+        .tb-drop .drop-panel a i { width: 14px; color: var(--text-muted); }
+        .tb-drop .drop-panel a.on { background: var(--p-light); color: var(--p-dark); }
+        .tb-drop .drop-panel .sep { height: 1px; margin: 4px 2px; background: var(--border-l); }
+        .tb-user > .tb-drop-btn { gap: 6px; padding-right: 6px; }
+        .tb-user-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+        .tb-tenant > .tb-drop-btn {
+            height: 26px; padding: 0 9px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 12px;
+            background: rgba(255, 255, 255, .12); font-size: 12px;
+        }
+        .tb-tenant .fa-building-o { font-size: 11px; }
+        .tb-drawer { display: none; }
+
+        /* 菜单搜索（顶栏内联 → 弹层） */
+        .tb-search { position: relative; margin-right: 2px; }
+        .tb-search > .fa-search {
+            position: absolute; left: 9px; top: 9px; font-size: 12px;
+            color: rgba(255, 255, 255, .8); pointer-events: none;
+        }
+        .tb-search input {
+            width: 168px; height: 28px; padding: 0 8px 0 27px;
+            border: 1px solid rgba(255, 255, 255, .38); border-radius: 4px;
+            background: rgba(255, 255, 255, .14); color: #fff; font-size: 12px; font-family: inherit;
+        }
+        .tb-search input::placeholder { color: rgba(255, 255, 255, .8); }
+        .tb-search input:focus {
+            background: #fff; color: var(--text); border-color: #fff; outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, .25);
+        }
+        .tb-search input:focus::placeholder { color: var(--text-muted); }
+        .ms-panel {
+            position: absolute; left: -64px; top: 34px; width: 360px; max-width: 86vw;
+            background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg); overflow: hidden; z-index: 90;
+        }
+        .ms-hd {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 7px 12px; background: #fafbfc; border-bottom: 1px solid var(--border-l);
+            color: var(--text-muted); font-size: 12px;
+        }
+        .ms-list { list-style: none; margin: 0; padding: 4px; max-height: 298px; overflow: auto; }
+        .ms-list a {
+            display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px;
+            color: var(--text); font-size: 12.5px;
+        }
+        .ms-list a:hover, .ms-list a.hl { background: var(--p-light); color: var(--p-dark); }
+        .ms-list a > i { width: 14px; color: #9aa4af; }
+        .ms-empty { padding: 16px 12px; text-align: center; color: var(--text-muted); font-size: 12px; }
+        .ms-path { color: var(--text-muted); font-size: 11.5px; }
+        .ms-key {
+            margin-left: auto; padding: 0 4px; border: 1px solid var(--border); border-radius: 3px;
+            color: #b0b8c0; font-size: 10.5px; font-family: Consolas, monospace;
+        }
+        .ms-ft { padding: 6px 12px; border-top: 1px solid var(--border-l); background: #fcfdfe; color: var(--text-muted); font-size: 11.5px; }
+
+        /* 侧栏与多级菜单 */
+        .shell-body { position: relative; display: flex; align-items: stretch; min-height: 640px; }
+        .shell-side {
+            display: flex; flex-direction: column; width: var(--side-w); flex: 0 0 var(--side-w);
+            background: var(--ace-side); border-right: 1px solid var(--border);
+            transition: width .15s ease, flex-basis .15s ease;
+        }
+        .side-scroll { flex: 1; overflow-y: auto; padding-bottom: 6px; }
+        .menu { list-style: none; margin: 0; padding: 6px 0; }
+        .menu a {
+            display: flex; align-items: center; gap: 8px; padding: 9px 13px;
+            border-left: 3px solid transparent; color: var(--text); font-size: 13px;
+        }
+        .menu a:hover { background: #edf3f9; color: var(--p); }
+        .menu > li.active > a {
+            background: var(--p-light); border-left-color: var(--p); color: var(--p-dark); font-weight: 600;
+        }
+        .menu .menu-icon { width: 16px; flex: 0 0 16px; text-align: center; color: #7c8794; font-size: 13px; }
+        .menu > li.active > a .menu-icon { color: var(--p); }
+        .menu .arrow { margin-left: auto; color: #a9b2bc; font-size: 11px; transition: transform .15s; }
+        .menu > li.open > a .arrow { transform: rotate(180deg); }
+        .menu .count {
+            margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+            background: #d9534f; color: #fff; font-size: 10.5px; line-height: 18px; text-align: center;
+        }
+        .menu-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .submenu { list-style: none; margin: 0; padding: 2px 0 4px; background: #fbfcfd; }
+        .submenu a { padding: 7px 13px 7px 34px; font-size: 12.5px; color: #5d6570; }
+        .submenu .menu-icon { width: 14px; flex-basis: 14px; font-size: 10px; color: #a9b2bc; }
+        .submenu li.current > a {
+            background: var(--p-light); border-left-color: var(--p); color: var(--p-dark); font-weight: 600;
+        }
+        .submenu li.current > a .menu-icon { color: var(--p); }
+        .side-foot { padding: 8px 12px; border-top: 1px solid var(--border-l); background: #f4f6f8; }
+        .side-collapse {
+            display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 0;
+            border: 0; background: transparent; color: var(--text-muted); font-size: 12.5px; cursor: pointer;
+        }
+        .side-collapse:hover { color: var(--p); }
+        .side-collapse i { transition: transform .15s; }
+        .shell.collapsed .shell-side { width: var(--side-w-min); flex-basis: var(--side-w-min); }
+        .shell.collapsed .menu-text,
+        .shell.collapsed .arrow,
+        .shell.collapsed .count,
+        .shell.collapsed .submenu,
+        .shell.collapsed .side-collapse-label { display: none; }
+        .shell.collapsed .menu a { justify-content: center; padding: 10px 0; }
+        .shell.collapsed .side-collapse { justify-content: center; }
+        .shell.collapsed .side-collapse i { transform: rotate(180deg); }
+
+        /* 多标签：内容区上方，默认开启；关闭配置后不渲染 */
+        .cube-tabs {
+            display: flex; align-items: stretch; height: 38px; flex: 0 0 38px;
+            background: #fff; border-bottom: 1px solid var(--border); overflow: hidden;
+        }
+        .cube-tabs-scroll { display: flex; align-items: stretch; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+        .cube-tabs-scroll::-webkit-scrollbar { display: none; }
+        .cube-tab {
+            position: relative; display: inline-flex; align-items: center; gap: 6px;
+            padding: 0 10px 0 14px; border-right: 1px solid var(--border-l);
+            color: var(--text-muted); font-size: 12.5px; white-space: nowrap; cursor: pointer;
+        }
+        .cube-tab:hover { background: #f7fafd; color: var(--p); }
+        .cube-tab.active { background: #fff; color: var(--p-dark); font-weight: 600; }
+        .cube-tab.active::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--p);
+        }
+        .cube-tab .close {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 18px; height: 18px; border: 0; border-radius: 4px;
+            background: transparent; color: var(--text-faint); font-size: 11px; cursor: pointer;
+        }
+        .cube-tab .close:hover { background: #f1f3f6; color: var(--danger); }
+        .cube-tab.home .close { display: none; }
+        .cube-tabs-actions {
+            display: flex; align-items: center; gap: 2px; padding: 0 6px;
+            border-left: 1px solid var(--border-l); background: #fcfdfe;
+        }
+        .cube-tab-act {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border: 0; border-radius: 5px;
+            background: transparent; color: var(--text-muted); font-size: 12px; cursor: pointer;
+        }
+        .cube-tab-act:hover { background: var(--p-light); color: var(--p-dark); }
+
+        /* 面包屑与简版首页内容 */
+        .shell-main { display: flex; flex-direction: column; flex: 1; min-width: 0; background: var(--bg); }
+        .crumbs {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+            min-height: 44px; padding: 6px 18px; background: #fff;
+            border-bottom: 1px solid var(--border-l); color: var(--text-muted); font-size: 12.5px;
+        }
+        .crumbs .home { color: var(--p); }
+        .crumbs .sep { color: var(--text-faint); }
+        .crumbs .cur { color: var(--p); font-weight: 600; }
+        .crumbs .tip {
+            margin-left: auto; max-width: 58%; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; font-size: 11.5px;
+        }
+        .shell-content { padding: 16px 18px 24px; }
+        .welcome {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 20px;
+            border-radius: var(--radius-lg); color: #fff;
+            background: linear-gradient(120deg, var(--p) 0%, #4a95c9 62%, #7fb3dd 100%);
+            box-shadow: var(--shadow-lg);
+        }
+        .welcome h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 600; }
+        .welcome .w-sub { font-size: 12.5px; opacity: .92; }
+        .welcome .w-right { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .welcome .w-btn {
+            display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px;
+            border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px;
+            background: rgba(255, 255, 255, .16); color: #fff; font-size: 12.5px;
+        }
+        .welcome .w-btn:hover { background: rgba(255, 255, 255, .28); color: #fff; }
+        .welcome .w-btn.solid { background: #fff; border-color: #fff; color: var(--p); }
+        .welcome .w-btn.solid:hover { background: #eef4fa; color: var(--p-dark); }
+        .kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+        .kpi {
+            display: flex; align-items: center; gap: 12px; flex: 1 1 176px; min-width: 0;
+            padding: 13px 15px; background: var(--card); border: 1px solid var(--border-l);
+            border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        }
+        .kpi-ico {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px;
+            color: #fff; font-size: 17px;
+        }
+        .kpi-val { font-size: 23px; font-weight: 700; line-height: 1.1; color: var(--text-title); font-variant-numeric: tabular-nums; }
+        .kpi-lbl { margin-top: 2px; color: var(--text-muted); font-size: 12px; }
+        .kpi-lbl .up { color: var(--success); }
+        .kpi-lbl .down { color: var(--danger); }
+        .k-blue { background: #2b7dbc; }
+        .k-green { background: #27ae60; }
+        .k-cyan { background: #17a2b8; }
+        .k-orange { background: #e67e22; }
+        .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 14px; margin-top: 14px; align-items: start; }
+        .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .quick {
+            display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+            border: 1px solid var(--border-l); border-radius: var(--radius); color: var(--text); font-size: 12.5px;
+        }
+        .quick:hover { border-color: var(--p); background: var(--p-light); color: var(--p); }
+        .quick i {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; flex: 0 0 28px; border-radius: 7px;
+            background: var(--p-light); color: var(--p); font-size: 13px;
+        }
+        .quick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .act { list-style: none; margin: 0; padding: 0; }
+        .act li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border-l); font-size: 12.5px; }
+        .act li:last-child { border-bottom: 0; }
+        .act .t { flex: 0 0 42px; color: var(--text-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+        .act .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .act .who { color: var(--text-muted); font-size: 11.5px; }
+        .cell-user { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+        /* ============================================================
+           屏幕 2：通知（#screen-notify）
+           实现：Views/Shared/_NotifyBell.cshtml（铃铛）
+                 + /Admin/NotificationRecord（通用只读列表，channel=InApp）
+           MVC 边界：F-03 SSE 实时流、F-04 移动推送为 API 版专属，MVC 用 60 秒轮询兜底
+           ============================================================ */
+        .notify-layout { display: grid; grid-template-columns: minmax(0, 372px) minmax(0, 1fr); gap: 14px; align-items: start; }
+        .bell-stage {
+            padding: 16px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            background: linear-gradient(180deg, #eef3f8, #f7f9fb);
+        }
+        .bell-stage .stage-top { display: flex; justify-content: flex-end; }
+        .bell-anchor {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%; background: var(--ace-navbar);
+            color: #fff; font-size: 17px; box-shadow: var(--shadow);
+        }
+        .bell-anchor .n {
+            position: absolute; top: -2px; right: -2px; min-width: 17px; height: 17px; padding: 0 4px;
+            border-radius: 9px; background: #ff4d4f; color: #fff; font-size: 10.5px;
+            line-height: 17px; text-align: center; font-family: Consolas, monospace;
+        }
+        .bell-panel {
+            margin: 12px 0 0; background: #fff; border: 1px solid var(--border);
+            border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden;
+        }
+        .bell-panel-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border-l); font-size: 12.5px; }
+        .bell-panel-hd b { color: var(--text-title); }
+        .bell-list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+        .bell-item { padding: 9px 12px; border-bottom: 1px dashed var(--border-l); }
+        .bell-item:last-child { border-bottom: 0; }
+        .bell-item .bi-top { display: flex; align-items: center; gap: 6px; }
+        .bell-item .bi-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bell-item .bi-text { margin-top: 2px; color: var(--text-muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bell-item .bi-time { margin-top: 2px; color: var(--text-faint); font-size: 11px; }
+        .bell-item.is-read .bi-title { color: var(--text-muted); font-weight: 400; }
+        .dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; }
+        .dot-blue { background: #2b7dbc; }
+        .dot-orange { background: #faad14; }
+        .dot-red { background: #ff4d4f; }
+        .dot-green { background: #52c41a; }
+        .bell-panel-ft { padding: 7px 12px; border-top: 1px solid var(--border-l); background: #fcfdfe; text-align: center; font-size: 12px; }
+
+        .msg-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--border-l); }
+        .msg-tabs button {
+            position: relative; padding: 9px 12px; border: 0; background: transparent;
+            color: var(--text-muted); font-size: 13px; font-family: inherit; cursor: pointer;
+        }
+        .msg-tabs button:hover { color: var(--p); }
+        .msg-tabs button.on { color: var(--p-dark); font-weight: 600; }
+        .msg-tabs button.on::after {
+            content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px;
+            border-radius: 2px; background: var(--p);
+        }
+        .msg-tabs .n { margin-left: 4px; padding: 0 5px; border-radius: 8px; background: #f1f3f6; color: var(--text-muted); font-size: 10.5px; }
+        .msg-tabs button.on .n { background: var(--p-light); color: var(--p-dark); }
+        .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border-l); }
+        .filters .f-item { display: inline-flex; align-items: center; gap: 6px; }
+        .filters .f-item label { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+        .filters .ipt { width: auto; }
+        .msg-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border-l); background: #fcfdfe; }
+        .msg-ops .spacer { flex: 1; }
+        .msg-title { display: inline-flex; align-items: center; gap: 6px; color: var(--text-title); font-weight: 600; }
+        .msg-title.unread::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--p); }
+        .msg-sub { display: block; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 11.5px; }
+        .pref-table td, .pref-table th { vertical-align: middle; }
+        .pref-table .cat { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .pref-table .cat i {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border-radius: 6px; background: var(--p-light); color: var(--p); font-size: 12px;
+        }
+
+        /* ============================================================
+           屏幕 3：个人中心与安全（#screen-account）
+           实现：Areas/Admin/Views/User/Info.cshtml（资料，已有专项稿）
+                 + ChangePassword.cshtml + Binds.cshtml（Views/Shared/_User_Nav.cshtml 提供页签）
+                 + /Admin/User/CloseAccount、ExportData、RevokeTokens
+           MVC 边界：MFA 管理按 CubeSetting.EnableMfa 显示（当前待补视图）；第三方绑定走 /Sso/Bind、/Sso/UnBind
+           ============================================================ */
+        .acct-layout { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
+        .profile-card { overflow: hidden; }
+        .profile-hero {
+            padding: 20px 18px 15px; text-align: center;
+            background: linear-gradient(180deg, #f4f9fd, #fff); border-bottom: 1px solid var(--border-l);
+        }
+        .profile-hero .avatar-lg { border: 3px solid #fff; box-shadow: 0 2px 10px rgba(43, 125, 188, .25); }
+        .profile-name { margin: 10px 0 2px; font-size: 19px; font-weight: 700; }
+        .profile-account { color: var(--text-muted); font-size: 12px; }
+        .profile-roles { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+        .online { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; color: var(--success); font-size: 12px; }
+        .online::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 2px #eef7ee; }
+        .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-l); }
+        .profile-stats .st { padding: 10px 12px; background: #fff; }
+        .profile-stats .st-lbl { color: var(--text-muted); font-size: 11.5px; }
+        .profile-stats .st-val { color: var(--text-title); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; word-break: break-all; }
+        .profile-links { display: flex; flex-direction: column; }
+        .profile-links a { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-top: 1px solid var(--border-l); color: var(--text); font-size: 12.5px; }
+        .profile-links a:hover { background: var(--p-light); color: var(--p-dark); }
+        .profile-links a > i { width: 14px; color: var(--text-muted); }
+        .profile-links a .tag { margin-left: auto; }
+        .sec-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .sec-head .ico {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 8px; background: var(--p-light); color: var(--p); font-size: 14px;
+        }
+        .sec-head h3 { margin: 0; font-size: 14px; }
+        .sec-head .sub { color: var(--text-muted); font-size: 12px; }
+        .strength { display: flex; gap: 4px; margin-top: 6px; }
+        .strength .bar { flex: 1; height: 4px; border-radius: 2px; background: #e8eaee; }
+        .strength.s1 .bar:nth-child(1) { background: #d9534f; }
+        .strength.s2 .bar:nth-child(-n+2) { background: #f0ad4e; }
+        .strength.s3 .bar { background: #87b87f; }
+        .rule-list {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px;
+            list-style: none; margin: 9px 0 0; padding: 0; color: var(--text-muted); font-size: 11.5px;
+        }
+        .rule-list li::before { content: "\f00c"; font-family: FontAwesome; margin-right: 5px; color: var(--success); font-size: 10px; }
+        .rule-list li.miss::before { content: "\f00d"; color: var(--text-faint); }
+        .bind-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--border-l); }
+        .bind-row:last-child { border-bottom: 0; }
+        .bind-ico {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px;
+            background: #f1f6fb; color: var(--p); font-size: 15px;
+        }
+        .bind-main { flex: 1; min-width: 170px; }
+        .bind-title { color: var(--text-title); font-size: 12.5px; font-weight: 600; }
+        .bind-val { color: var(--text-muted); font-size: 12px; }
+        .bind-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .oauth-logo {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px;
+            background: #f4f6f8; color: #5d6570; font-size: 15px;
+        }
+        .mfa-box { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--border-l); border-radius: var(--radius); background: #fafbfc; }
+        .steps { margin: 10px 0 0; padding-left: 18px; color: var(--text-muted); font-size: 12px; line-height: 2; }
+        .danger-zone { border-color: #f3d6d5; }
+        .danger-zone .card-hd { background: #fdf5f4; border-bottom-color: #f6dedd; }
+        .danger-zone .card-hd h3 i { color: var(--danger); }
+        .confirm-box { padding: 12px; border: 1px dashed #e8b4b1; border-radius: var(--radius); background: #fffafa; }
+        .confirm-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+        /* ============================================================
+           屏幕 4：系统管理（#screen-admin）
+           实现：H-02 Role/SetPermission.cshtml（权限树，字段 p{menuId} / pf{menuId}_{flag}）
+                 H-03 /Admin/User/Edit（RoleId 主角色 + RoleIds 角色组）
+                 H-04 5 个 ConfigController 单对象页 + 4 个列表型配置页
+                 H-05 FileController（启用 CubeSetting.EnableFileManager 时显示）
+                 H-07 视图缺失/接口型控制器降级说明页
+           ============================================================ */
+        .admin-grid { display: grid; grid-template-columns: minmax(0, 264px) minmax(0, 1fr); gap: 14px; align-items: start; }
+        .role-toolbar { padding: 9px 10px; border-bottom: 1px solid var(--border-l); }
+        .role-list { list-style: none; margin: 0; padding: 6px; }
+        .role-list button {
+            display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+            border: 0; border-radius: var(--radius); background: transparent; color: var(--text);
+            font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+        }
+        .role-list button:hover { background: #f2f6fa; }
+        .role-list button.on { background: var(--p-light); color: var(--p-dark); font-weight: 600; }
+        .role-list .r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .role-list .r-count { color: var(--text-muted); font-size: 11px; }
+        .perm-table th, .perm-table td { text-align: center; }
+        .perm-table th:first-child, .perm-table td:first-child { text-align: left; }
+        .perm-table thead th { font-size: 11.5px; }
+        .perm-table .p-node { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .perm-table .p-node i { width: 14px; color: #9aa4af; }
+        .perm-table .indent-1 { padding-left: 22px; }
+        .perm-table .indent-2 { padding-left: 42px; }
+        .perm-table tr.is-group td { background: #f4f8fc; font-weight: 600; }
+        .perm-table input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--p); }
+        .perm-savebar {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+            padding: 10px 16px; border-top: 1px solid var(--border-l); background: #fcfdfe;
+        }
+        .perm-savebar .spacer { flex: 1; }
+
+        .settings-tabs {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+            padding: 8px 12px; border-bottom: 1px solid var(--border-l); background: #fcfdfe;
+        }
+        .settings-tabs button {
+            padding: 5px 11px; border: 1px solid transparent; border-radius: var(--radius);
+            background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12.5px; cursor: pointer;
+        }
+        .settings-tabs button:hover { background: #f2f6fa; color: var(--p); }
+        .settings-tabs button.on { background: #fff; border-color: var(--border); color: var(--p-dark); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+        .settings-tabs .sep { width: 1px; height: 16px; margin: 0 4px; background: var(--border); }
+        .settings-tabs .grp { margin: 0 4px; color: var(--text-faint); font-size: 11px; }
+
+        .file-grid { display: grid; grid-template-columns: minmax(0, 232px) minmax(0, 1fr); gap: 14px; align-items: start; }
+        .tree { list-style: none; margin: 0; padding: 6px; font-size: 12.5px; }
+        .tree ul { list-style: none; margin: 0; padding-left: 16px; }
+        .tree a { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 4px; color: var(--text); }
+        .tree a:hover { background: #f2f6fa; color: var(--p); }
+        .tree a.on { background: var(--p-light); color: var(--p-dark); font-weight: 600; }
+        .tree .fa-folder, .tree .fa-folder-open { color: #e0b25a; width: 14px; }
+        .dropzone {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            margin: 12px 16px; padding: 16px; border: 1.5px dashed #cfe0ee; border-radius: var(--radius);
+            background: #f8fbfe; color: var(--text-muted); font-size: 12.5px; text-align: center; cursor: pointer;
+        }
+        .dropzone i { font-size: 22px; color: var(--p); }
+        .dropzone:hover { border-color: var(--p); background: #f2f8fd; }
+
+        .degrade { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; padding: 20px; }
+        .degrade .big-ico {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 56px; height: 56px; flex: 0 0 56px; border-radius: 14px;
+            background: #f1f3f6; color: #8a9199; font-size: 24px;
+        }
+        .degrade h4 { margin: 0 0 4px; font-size: 15px; }
+        .kv { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 4px 10px; margin-top: 10px; font-size: 12.5px; }
+        .kv dt { color: var(--text-muted); }
+        .kv dd { margin: 0; color: var(--text); word-break: break-all; }
+        .link-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* ============================================================
+           屏幕 5：状态页（#screen-status）
+           实现：Views/Shared/NoPermission.cshtml（403）、Error.cshtml（404/500）
+                 加载与空态为列表/卡片的通用状态，可用同屏示意
+           ============================================================ */
+        .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .status-card {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 26px 20px 20px; text-align: center;
+        }
+        .status-art {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 86px; height: 86px; margin-bottom: 12px; border-radius: 50%; font-size: 32px;
+        }
+        .st-403 { background: #fff5e8; color: #b9701f; }
+        .st-404 { background: #eef4fa; color: #2b7dbc; }
+        .st-500 { background: #fdf0ef; color: #c9433f; }
+        .st-load { background: #f1f6fb; color: #2b7dbc; }
+        .st-empty { background: #f4f6f8; color: #8a9199; }
+        .status-code { color: var(--text-faint); font-family: Consolas, monospace; font-size: 12px; letter-spacing: 2px; }
+        .status-card h3 { margin: 3px 0 6px; font-size: 17px; }
+        .status-card p { max-width: 340px; margin: 0 0 12px; color: var(--text-muted); font-size: 12.5px; }
+        .status-meta { color: var(--text-muted); font-size: 11.5px; }
+        .status-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+        .spinner {
+            width: 34px; height: 34px; border: 3px solid #d8e8f5; border-top-color: var(--p);
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .skeleton { width: 100%; margin-top: 10px; text-align: left; }
+        .skeleton .sk {
+            height: 10px; margin: 7px 0; border-radius: 5px;
+            background: linear-gradient(90deg, #eef1f4 25%, #f7f9fb 37%, #eef1f4 63%);
+            background-size: 400% 100%; animation: shimmer 1.4s infinite;
+        }
+        .skeleton .w40 { width: 40%; }
+        .skeleton .w60 { width: 60%; }
+        .skeleton .w80 { width: 80%; }
+        .skeleton .w100 { width: 100%; }
+        @keyframes shimmer {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        /* 响应式（逐屏追加） */
+        /* ============================================================
+           ≤992px：侧栏抽屉、单列、表格横滚、工具栏收敛
+           实现时对应 @media (max-width: 992px)；设计稿由 JS 给 #app 加 .narrow 模拟，
+           以便顶部「390」宽度示意无需缩放浏览器也能看到手机布局
+           ============================================================ */
+        .narrow .screen-body { padding: 12px 12px 24px; }
+        .narrow .spec-bar { padding: 10px 12px; gap: 5px 10px; }
+        .narrow .spec-bar h1 { font-size: 16px; }
+        .narrow .spec-bar p { flex-basis: 100%; font-size: 12px; }
+        .narrow .spec-mvc { display: none; }
+        .narrow .demo-note { margin-left: 0; }
+
+        .narrow .ace-topbar { padding: 0 6px; gap: 2px; }
+        .narrow .cube-tabs { height: 34px; flex-basis: 34px; }
+        .narrow .cube-tabs-actions { display: none; }
+        .narrow .cube-tab { max-width: 150px; padding-left: 10px; }
+        .narrow .tb-modules, .narrow .tb-search, .narrow .tb-opt { display: none; }
+        .narrow .tb-drawer { display: inline-flex; }
+        .narrow .tb-brand { padding: 0 6px; font-size: 14px; }
+        .narrow .tb-tenant .tenant-text, .narrow .tb-user-name { display: none; }
+        .narrow .tb-user > .tb-drop-btn { padding: 0 4px; }
+
+        .narrow .shell-body { min-height: 520px; }
+        .narrow .shell-side {
+            position: absolute; left: 0; top: 0; bottom: 0; z-index: 70;
+            width: 232px; flex-basis: 232px;
+            transform: translateX(-100%); transition: transform .2s ease;
+            box-shadow: var(--shadow-lg);
+        }
+        .narrow .shell.drawer-open .shell-side { transform: translateX(0); }
+        .drawer-mask[hidden] { display: none; }
+        .narrow .drawer-mask { position: absolute; inset: 0; z-index: 60; background: rgba(15, 23, 32, .32); }
+        .narrow .shell.collapsed .shell-side { width: 232px; flex-basis: 232px; }
+        .narrow .shell.collapsed .menu-text { display: inline; }
+        .narrow .shell.collapsed .arrow { display: inline-block; }
+        .narrow .shell.collapsed .count { display: inline-block; }
+        .narrow .shell.collapsed .submenu { display: block; }
+        .narrow .shell.collapsed .side-collapse-label { display: inline; }
+        .narrow .shell.collapsed .menu a { justify-content: flex-start; padding: 9px 13px; }
+        .narrow .shell.collapsed .side-collapse { justify-content: flex-start; }
+
+        .narrow .crumbs { padding: 6px 12px; }
+        .narrow .crumbs .tip { display: none; }
+        .narrow .shell-content { padding: 12px; }
+        .narrow .welcome { padding: 14px; }
+        .narrow .welcome h2 { font-size: 16px; }
+        .narrow .welcome .w-right { margin-left: 0; }
+        .narrow .kpi { flex-basis: calc(50% - 6px); }
+        .narrow .cols { grid-template-columns: minmax(0, 1fr); }
+        .narrow .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        .narrow .notify-layout,
+        .narrow .acct-layout,
+        .narrow .admin-grid,
+        .narrow .file-grid,
+        .narrow .status-grid { grid-template-columns: minmax(0, 1fr); }
+
+        .narrow .form-2col, .narrow .form-3col { grid-template-columns: minmax(0, 1fr); }
+        .narrow .col-span-2 { grid-column: auto; }
+        .narrow .rule-list { grid-template-columns: 1fr; }
+        .narrow .filters { padding: 10px 12px; }
+        .narrow .filters .f-item { flex: 1 1 100%; }
+        .narrow .filters .ipt { width: 100%; }
+        .narrow .card-hd, .narrow .card-bd, .narrow .card-ft { padding-left: 12px; padding-right: 12px; }
+        .narrow .msg-ops, .narrow .pgn { padding-left: 12px; padding-right: 12px; }
+        .narrow .msg-ops .spacer { display: none; }
+        .narrow .bell-stage { padding: 12px; }
+        .narrow .profile-links a { padding: 9px 12px; }
+        .narrow .degrade { padding: 14px; }
+        .narrow .kv { grid-template-columns: 84px minmax(0, 1fr); }
+        .narrow .perm-table { min-width: 620px; }
+        .narrow .tbl { min-width: 560px; }
+        .narrow .pref-table { min-width: 520px; }
+        .narrow .demo-screens button, .narrow .demo-widths button { padding: 4px 8px; font-size: 11.5px; }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 顶部设计稿工具条（非产品 UI） ========== -->
+    <div class="demo-bar" role="region" aria-label="设计稿工具条">
+        <div class="demo-brand">
+            <span class="demo-logo" aria-hidden="true">ACE</span>
+            <div>
+                <b>ACE 皮肤补充设计稿</b>
+                <span class="demo-sub">5 屏 · Bootstrap 3.3.7 · 设计稿即规格</span>
+            </div>
+        </div>
+        <nav class="demo-screens" aria-label="切换屏幕">
+            <button type="button" data-screen="shell" class="on" aria-pressed="true">壳层与导航</button>
+            <button type="button" data-screen="notify" aria-pressed="false">通知</button>
+            <button type="button" data-screen="account" aria-pressed="false">个人中心与安全</button>
+            <button type="button" data-screen="admin" aria-pressed="false">系统管理</button>
+            <button type="button" data-screen="status" aria-pressed="false">状态页</button>
+        </nav>
+        <div class="demo-widths" role="group" aria-label="预览宽度示意" title="预览宽度受浏览器窗口限制：2560 需窗口宽度足够时生效">
+            <span>宽度</span>
+            <button type="button" data-width="1440" class="on" aria-pressed="true">1440</button>
+            <button type="button" data-width="2560" aria-pressed="false">2560</button>
+            <button type="button" data-width="390" aria-pressed="false">390</button>
+        </div>
+        <div class="demo-note">
+            登录/列表/表单/工作台/用户信息见已有专项稿：
+            <a href="../../登录页-MVC版.html">登录</a> ·
+            <a href="../../ACE-列表页.html">列表</a> ·
+            <a href="../../ACE-表单页.html">表单</a> ·
+            <a href="../../工作台.html">工作台</a> ·
+            <a href="../../用户信息.html">用户信息</a>
+        </div>
+    </div>
+
+    <main id="app" class="preview-1440">
+        <!-- SCREENS -->
+        <!-- ==================== 屏幕 1：壳层与导航 ==================== -->
+        <section class="screen active" id="screen-shell" aria-labelledby="shell-title">
+            <div class="spec-bar">
+                <span class="spec-id"><span>B-01</span><span>B-02</span><span>B-03</span><span>B-04</span><span>B-05</span><span>B-06</span><span>B-07</span><span>B-09</span><span>J-02</span></span>
+                <h1 id="shell-title">壳层与导航</h1>
+                <p>用途：ACE 深蓝顶栏 + 左侧多级菜单 + 多标签 + 面包屑 + 租户切换 + 菜单搜索；内容区以简版首页示意。菜单、图标、权限、拼音均由后端下发，前端只渲染。</p>
+                <span class="spec-mvc"><i class="fa fa-info-circle"></i>多标签默认开启（可在魔方设置关闭）；无表格/图表视图切换</span>
+            </div>
+            <div class="screen-body">
+
+                <!-- [B-01] 壳层：NewLife.CubeNC/Views/ACE/CubeIndex.cshtml；左侧菜单 iframe（name=main）承载内容页 -->
+                <!-- [B-05] 多标签：cube-tabs.js / cube-tabs.css；打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复；CubeSetting.EnableTabs 默认 true -->
+                <!-- [B-02] 菜单渲染：_Left.cshtml / _Left_Item.cshtml；权限过滤、visible、newWindow、图标映射由后端 MenuTree 完成 -->
+                <!-- [B-03] 用户区：_Navbar.cshtml；/Admin/User/Info、/Admin/User/Logout -->
+                <!-- [B-04] 租户切换：CubeSetting.EnableTenant=true 时渲染；/Admin/Index?tenantid={id}（Views/ACE/_Navbar.cshtml） -->
+                <!-- [B-06] 菜单搜索：Views/Shared/_MenuSearch.cshtml + /Content/js/menu-search.js；数据来自 ViewBag.MenuSearch（含 pinYin/initials） -->
+                <!-- [B-07] 主题/语言：语言切换走词表并同步 html lang；主题为皮肤令牌预留（ACE 暂无暗色） -->
+                <div class="shell" id="aceShell">
+                    <header class="ace-topbar">
+                        <div class="tb-left">
+                            <button type="button" class="tb-icon tb-drawer" id="btnDrawer" aria-label="展开菜单" aria-expanded="false">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                            <a class="tb-brand" href="#screen-shell">
+                                <i class="fa fa-cube" aria-hidden="true"></i><span>魔方用户中心</span>
+                            </a>
+                            <nav class="tb-modules" aria-label="模块切换">
+                                <a href="#screen-shell" class="on" aria-current="true">管理后台</a>
+                                <a href="#screen-account">用户中心</a>
+                                <a href="#screen-notify">消息</a>
+                            </nav>
+                        </div>
+                        <div class="tb-right">
+                            <!-- 菜单搜索：输入名称/拼音全拼/首字母均可；选中后切换 iframe 并展开左侧父级菜单 -->
+                            <div class="tb-search">
+                                <i class="fa fa-search" aria-hidden="true"></i>
+                                <input type="search" id="menuSearch" value="用户" placeholder="搜索菜单（Ctrl+K）" aria-label="搜索菜单" autocomplete="off">
+                                <div class="ms-panel" id="menuSearchPanel">
+                                    <div class="ms-hd">
+                                        <span>搜索结果 · “用户”</span>
+                                        <span>6 项</span>
+                                    </div>
+                                    <ul class="ms-list" role="listbox" aria-label="菜单搜索结果">
+                                        <li><a href="#screen-admin" class="hl" role="option" aria-selected="true">
+                                            <i class="fa fa-user" aria-hidden="true"></i>
+                                            <span>用户管理</span>
+                                            <span class="ms-path">系统管理</span>
+                                            <span class="ms-key">Enter</span>
+                                        </a></li>
+                                        <li><a href="#screen-account" role="option" aria-selected="false">
+                                            <i class="fa fa-id-card-o" aria-hidden="true"></i>
+                                            <span>用户信息</span>
+                                            <span class="ms-path">个人中心</span>
+                                        </a></li>
+                                        <li><a href="#screen-admin" role="option" aria-selected="false">
+                                            <i class="fa fa-users" aria-hidden="true"></i>
+                                            <span>用户在线</span>
+                                            <span class="ms-path">系统管理 / 用户管理</span>
+                                        </a></li>
+                                        <li><a href="#screen-admin" role="option" aria-selected="false">
+                                            <i class="fa fa-bar-chart" aria-hidden="true"></i>
+                                            <span>用户统计</span>
+                                            <span class="ms-path">系统管理 / 用户管理</span>
+                                        </a></li>
+                                        <li><a href="#screen-admin" role="option" aria-selected="false">
+                                            <i class="fa fa-user-plus" aria-hidden="true"></i>
+                                            <span>角色管理</span>
+                                            <span class="ms-path">系统管理</span>
+                                        </a></li>
+                                        <li><a href="#screen-admin" role="option" aria-selected="false">
+                                            <i class="fa fa-navicon" aria-hidden="true"></i>
+                                            <span>菜单管理</span>
+                                            <span class="ms-path">系统管理</span>
+                                        </a></li>
+                                        <li class="ms-empty" id="msEmpty" hidden>未找到匹配菜单，试试拼音首字母，如 jsgl</li>
+                                    </ul>
+                                    <div class="ms-ft">支持中文名、拼音全拼（yonghu）与首字母（yh）；↑↓ 选择，Enter 打开，Esc 关闭</div>
+                                </div>
+                            </div>
+                            <button type="button" class="tb-icon tb-opt" aria-label="刷新当前页" title="刷新">
+                                <i class="fa fa-refresh" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="tb-icon tb-opt" aria-label="全屏显示" title="全屏">
+                                <i class="fa fa-arrows-alt" aria-hidden="true"></i>
+                            </button>
+                            <div class="tb-drop tb-opt">
+                                <button type="button" class="tb-drop-btn" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fa fa-language" aria-hidden="true"></i><span>简体中文</span><i class="fa fa-caret-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="drop-panel">
+                                    <a href="#screen-shell" class="on"><i class="fa fa-check"></i>简体中文</a>
+                                    <a href="#screen-shell"><i class="fa"></i>English</a>
+                                    <a href="#screen-shell"><i class="fa"></i>繁體中文</a>
+                                </div>
+                            </div>
+                            <div class="tb-drop tb-opt">
+                                <button type="button" class="tb-drop-btn" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fa fa-paint-brush" aria-hidden="true"></i><span>主题</span><i class="fa fa-caret-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="drop-panel">
+                                    <a href="#screen-shell" class="on"><i class="fa fa-check"></i>浅色（默认）</a>
+                                    <a href="#screen-shell"><i class="fa"></i>深色（扩展项）</a>
+                                </div>
+                            </div>
+                            <a class="tb-icon" href="#screen-notify" aria-label="通知，3 条未读" title="通知">
+                                <i class="fa fa-bell-o" aria-hidden="true"></i><span class="n">3</span>
+                            </a>
+                            <div class="tb-drop tb-tenant">
+                                <button type="button" class="tb-drop-btn" aria-haspopup="true" aria-expanded="false" title="切换租户（多租户开启时显示）">
+                                    <i class="fa fa-building-o" aria-hidden="true"></i>
+                                    <span class="tenant-text">魔方用户中心</span>
+                                    <i class="fa fa-caret-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="drop-panel">
+                                    <a href="#screen-shell" class="on"><i class="fa fa-check"></i>魔方用户中心</a>
+                                    <a href="#screen-shell"><i class="fa fa-building"></i>新生命演示租户</a>
+                                    <div class="sep"></div>
+                                    <a href="#screen-admin"><i class="fa fa-cog"></i>系统管理后台</a>
+                                </div>
+                            </div>
+                            <div class="tb-drop tb-user">
+                                <button type="button" class="tb-drop-btn" aria-haspopup="true" aria-expanded="false">
+                                    <svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="大石头头像">
+                                        <circle cx="16" cy="16" r="16" fill="#2b7dbc"></circle>
+                                        <text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">大</text>
+                                    </svg>
+                                    <span class="tb-user-name">大石头</span>
+                                    <i class="fa fa-caret-down" aria-hidden="true"></i>
+                                </button>
+                                <div class="drop-panel">
+                                    <a href="#screen-account"><i class="fa fa-user"></i>个人中心</a>
+                                    <a href="#screen-account"><i class="fa fa-shield"></i>安全中心</a>
+                                    <a href="#screen-notify"><i class="fa fa-bell-o"></i>我的消息 <span class="tag tag-red">3</span></a>
+                                    <div class="sep"></div>
+                                    <a href="#screen-shell"><i class="fa fa-home"></i>系统首页</a>
+                                    <a href="#screen-shell"><i class="fa fa-power-off"></i>退出登录</a>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="shell-body" id="shellBody">
+                        <div class="drawer-mask" id="drawerMask" hidden></div>
+
+                        <!-- 左侧多级菜单：一级图标 + 二级缩进；当前项左侧 3px 主色指示条 -->
+                        <aside class="shell-side" id="aceSide" aria-label="主菜单">
+                            <div class="side-scroll">
+                                <ul class="menu">
+                                    <li class="active">
+                                        <a href="#screen-shell" aria-current="page">
+                                            <i class="menu-icon fa fa-tachometer" aria-hidden="true"></i>
+                                            <span class="menu-text">工作台</span>
+                                        </a>
+                                    </li>
+                                    <li class="open">
+                                        <a href="#screen-admin" aria-expanded="true">
+                                            <i class="menu-icon fa fa-desktop" aria-hidden="true"></i>
+                                            <span class="menu-text">系统管理</span>
+                                            <b class="arrow fa fa-angle-down" aria-hidden="true"></b>
+                                        </a>
+                                        <ul class="submenu">
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-user" aria-hidden="true"></i><span class="menu-text">用户管理</span></a></li>
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-user-plus" aria-hidden="true"></i><span class="menu-text">角色管理</span></a></li>
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-navicon" aria-hidden="true"></i><span class="menu-text">菜单管理</span></a></li>
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-wrench" aria-hidden="true"></i><span class="menu-text">参数配置</span></a></li>
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-history" aria-hidden="true"></i><span class="menu-text">日志中心</span></a></li>
+                                            <li><a href="#screen-admin"><i class="menu-icon fa fa-file-o" aria-hidden="true"></i><span class="menu-text">文件管理</span></a></li>
+                                        </ul>
+                                    </li>
+                                    <li>
+                                        <a href="#screen-notify">
+                                            <i class="menu-icon fa fa-bell" aria-hidden="true"></i>
+                                            <span class="menu-text">通知中心</span>
+                                            <span class="count">3</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="side-foot">
+                                <button type="button" class="side-collapse" id="btnCollapse" aria-label="折叠侧栏" aria-expanded="true">
+                                    <i class="fa fa-angle-double-left" aria-hidden="true"></i>
+                                    <span class="side-collapse-label">收起菜单</span>
+                                </button>
+                            </div>
+                        </aside>
+
+                        <div class="shell-main">
+                            <!-- [B-05] 多标签：首页固定不可关；其余标签按 URL 去重；右键/按钮支持关闭其他与关闭全部 -->
+                            <div class="cube-tabs" role="tablist" aria-label="打开的页面">
+                                <div class="cube-tabs-scroll">
+                                    <div class="cube-tab home active" role="tab" aria-selected="true">
+                                        <i class="fa fa-home" aria-hidden="true"></i><span>工作台</span>
+                                    </div>
+                                    <div class="cube-tab" role="tab" aria-selected="false">
+                                        <span>用户管理</span>
+                                        <button type="button" class="close" aria-label="关闭用户管理"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                    </div>
+                                    <div class="cube-tab" role="tab" aria-selected="false">
+                                        <span>角色管理</span>
+                                        <button type="button" class="close" aria-label="关闭角色管理"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                    </div>
+                                    <div class="cube-tab" role="tab" aria-selected="false">
+                                        <span>菜单管理</span>
+                                        <button type="button" class="close" aria-label="关闭菜单管理"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
+                                <div class="cube-tabs-actions">
+                                    <button type="button" class="cube-tab-act" title="刷新当前页" aria-label="刷新当前页"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                                    <button type="button" class="cube-tab-act" title="关闭其他" aria-label="关闭其他"><i class="fa fa-columns" aria-hidden="true"></i></button>
+                                    <button type="button" class="cube-tab-act" title="关闭全部" aria-label="关闭全部"><i class="fa fa-times-circle-o" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- 面包屑：Views/ACE/_Layout_Nav.cshtml；当前页取 ViewBag.Menu，右侧为菜单说明 -->
+                            <div class="crumbs">
+                                <i class="fa fa-home home" aria-hidden="true"></i>
+                                <span>首页</span>
+                                <span class="sep">/</span>
+                                <span class="cur">工作台</span>
+                                <span class="tip" title="系统基于角色授权，每个角色对不同的功能模块具备添删改查以及自定义权限等多种权限设定。">系统基于角色授权，每个角色对不同的功能模块具备添删改查以及自定义权限等多种权限设定。</span>
+                            </div>
+
+                            <!-- 简版首页：工作台完整卡片见已有《工作台.html》，此处只示意壳层内容区比例 -->
+                            <div class="shell-content">
+                                <div class="welcome">
+                                    <svg class="avatar" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="大石头头像">
+                                        <circle cx="24" cy="24" r="24" fill="#ffffff" opacity=".22"></circle>
+                                        <circle cx="24" cy="24" r="21" fill="#4a95c9"></circle>
+                                        <text x="24" y="31" text-anchor="middle" font-size="19" fill="#fff">大</text>
+                                    </svg>
+                                    <div>
+                                        <h2>下午好，大石头</h2>
+                                        <div class="w-sub">2026-12-04 星期五 · 上次登录 2026-12-03 09:31 · 上海（116.226.83.14）</div>
+                                    </div>
+                                    <div class="w-right">
+                                        <a class="w-btn solid" href="#screen-admin"><i class="fa fa-plus" aria-hidden="true"></i>新增用户</a>
+                                        <a class="w-btn" href="#screen-notify"><i class="fa fa-bell-o" aria-hidden="true"></i>查看通知</a>
+                                    </div>
+                                </div>
+
+                                <div class="kpis">
+                                    <div class="kpi">
+                                        <span class="kpi-ico k-blue"><i class="fa fa-users" aria-hidden="true"></i></span>
+                                        <div>
+                                            <div class="kpi-val">9,698</div>
+                                            <div class="kpi-lbl">用户总数 · <span class="up">本周 +12</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="kpi">
+                                        <span class="kpi-ico k-green"><i class="fa fa-sign-in" aria-hidden="true"></i></span>
+                                        <div>
+                                            <div class="kpi-val">312</div>
+                                            <div class="kpi-lbl">今日登录 · <span class="up">较昨日 +8.6%</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="kpi">
+                                        <span class="kpi-ico k-cyan"><i class="fa fa-circle-o-notch" aria-hidden="true"></i></span>
+                                        <div>
+                                            <div class="kpi-val">18</div>
+                                            <div class="kpi-lbl">当前在线 · 会话 60 分钟</div>
+                                        </div>
+                                    </div>
+                                    <div class="kpi">
+                                        <span class="kpi-ico k-orange"><i class="fa fa-list-alt" aria-hidden="true"></i></span>
+                                        <div>
+                                            <div class="kpi-val">2,431</div>
+                                            <div class="kpi-lbl">24h 日志 · <span class="down">较昨日 -3.1%</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="cols">
+                                    <div class="card">
+                                        <div class="card-hd">
+                                            <h3><i class="fa fa-th-large" aria-hidden="true"></i>快捷入口</h3>
+                                            <span class="sub">按当前角色权限渲染，无权限的入口不出现</span>
+                                        </div>
+                                        <div class="card-bd">
+                                            <div class="quick-grid">
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-user" aria-hidden="true"></i><span>用户管理</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-user-plus" aria-hidden="true"></i><span>角色权限</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-navicon" aria-hidden="true"></i><span>菜单管理</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-sliders" aria-hidden="true"></i><span>参数配置</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-history" aria-hidden="true"></i><span>审计日志</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-folder-open-o" aria-hidden="true"></i><span>文件管理</span></a>
+                                                <a class="quick" href="#screen-notify"><i class="fa fa-bell-o" aria-hidden="true"></i><span>通知中心</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-cogs" aria-hidden="true"></i><span>设置中心</span></a>
+                                                <a class="quick" href="#screen-admin"><i class="fa fa-building-o" aria-hidden="true"></i><span>租户管理</span></a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="card">
+                                        <div class="card-hd">
+                                            <h3><i class="fa fa-clock-o" aria-hidden="true"></i>最近动态</h3>
+                                            <a class="sub" href="#screen-admin">全部日志</a>
+                                        </div>
+                                        <div class="card-bd">
+                                            <ul class="act">
+                                                <li><span class="t">09:31</span><span class="txt">大石头 登录成功</span><span class="who">上海</span></li>
+                                                <li><span class="t">09:12</span><span class="txt">熊六云 修改用户「王芳」的角色</span><span class="who">管理员</span></li>
+                                                <li><span class="t">08:47</span><span class="txt">系统 数据库备份完成（428 MB）</span><span class="who">自动任务</span></li>
+                                                <li><span class="t">08:05</span><span class="txt">李明 导出用户列表（Excel，1,204 行）</span><span class="who">财务部</span></li>
+                                                <li><span class="t">07:58</span><span class="txt">ichov 登录失败：密码错误（第 2 次）</span><span class="who">普通用户</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-hd">
+                                        <h3><i class="fa fa-list-alt" aria-hidden="true"></i>最近登录记录</h3>
+                                        <span class="sub">来自审计日志（XLog），只读</span>
+                                        <span class="spacer"></span>
+                                        <a class="cb-link" href="#screen-admin">查看全部</a>
+                                    </div>
+                                    <div class="tbl-wrap">
+                                        <table class="tbl">
+                                            <thead>
+                                                <tr>
+                                                    <th>用户</th>
+                                                    <th>动作</th>
+                                                    <th>IP</th>
+                                                    <th>客户端</th>
+                                                    <th>结果</th>
+                                                    <th class="nowrap">时间</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><span class="cell-user"><svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="大石头头像"><circle cx="16" cy="16" r="16" fill="#2b7dbc"></circle><text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">大</text></svg> 大石头</span></td>
+                                                    <td>登录成功</td>
+                                                    <td class="num-mono">116.226.83.14</td>
+                                                    <td>Chrome 131 · Windows</td>
+                                                    <td><span class="tag tag-green"><i class="fa fa-check"></i>成功</span></td>
+                                                    <td class="nowrap muted">2026-12-04 09:31:08</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="cell-user"><svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="熊六云头像"><circle cx="16" cy="16" r="16" fill="#9583bf"></circle><text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">熊</text></svg> 熊六云</span></td>
+                                                    <td>修改用户角色</td>
+                                                    <td class="num-mono">10.12.3.88</td>
+                                                    <td>Edge 130 · Windows</td>
+                                                    <td><span class="tag tag-green"><i class="fa fa-check"></i>成功</span></td>
+                                                    <td class="nowrap muted">2026-12-04 09:12:44</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="cell-user"><svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="李明头像"><circle cx="16" cy="16" r="16" fill="#27ae60"></circle><text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">李</text></svg> 李明</span></td>
+                                                    <td>导出用户列表</td>
+                                                    <td class="num-mono">10.12.3.61</td>
+                                                    <td>Chrome 131 · Windows</td>
+                                                    <td><span class="tag tag-green"><i class="fa fa-check"></i>成功</span></td>
+                                                    <td class="nowrap muted">2026-12-04 08:05:19</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="cell-user"><svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="王芳头像"><circle cx="16" cy="16" r="16" fill="#e67e22"></circle><text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">王</text></svg> 王芳</span></td>
+                                                    <td>登录成功</td>
+                                                    <td class="num-mono">223.104.5.19</td>
+                                                    <td>Safari 18 · iPhone</td>
+                                                    <td><span class="tag tag-green"><i class="fa fa-check"></i>成功</span></td>
+                                                    <td class="nowrap muted">2026-12-03 22:18:03</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="cell-user"><svg class="avatar avatar-sm" viewBox="0 0 32 32" role="img" aria-label="ichov 头像"><circle cx="16" cy="16" r="16" fill="#7fb3dd"></circle><text x="16" y="21" text-anchor="middle" font-size="13" fill="#fff">I</text></svg> ichov</span></td>
+                                                    <td>登录失败</td>
+                                                    <td class="num-mono">45.88.12.7</td>
+                                                    <td>Firefox 133 · macOS</td>
+                                                    <td><span class="tag tag-red"><i class="fa fa-times"></i>密码错误</span></td>
+                                                    <td class="nowrap muted">2026-12-03 20:44:57</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ==================== 屏幕 2：通知 ==================== -->
+        <section class="screen" id="screen-notify" aria-labelledby="notify-title">
+            <div class="spec-bar">
+                <span class="spec-id"><span>F-01</span><span>F-02</span><span>J-02</span></span>
+                <h1 id="notify-title">通知</h1>
+                <p>用途：铃铛未读数与最近 5 条消息、消息中心筛选与批量操作、通知偏好开关。未读数轮询更新，条目展开停留数秒后自动标记已读。</p>
+                <span class="spec-mvc"><i class="fa fa-info-circle"></i>实时流与移动推送为 API 版专属，MVC 用轮询兜底</span>
+            </div>
+            <div class="screen-body">
+
+                <!-- [F-01] 铃铛：Views/Shared/_NotifyBell.cshtml；GET /Admin/NotificationRecord/NotifyCount、NotifyRecent?size=8、POST NotifyMarkRead、NotifyMarkAllRead -->
+                <!-- [F-02] 消息中心：/Admin/NotificationRecord?channel=InApp&category=&read=&handled=；MVC 复用通用只读列表（ReadOnlyEntityController） -->
+                <div class="notify-layout">
+                    <div class="card bell-demo">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-bell-o" aria-hidden="true"></i>铃铛下拉</h3>
+                            <span class="sub">未读数 + 最近 5 条 + 查看全部</span>
+                        </div>
+                        <div class="bell-stage">
+                            <div class="stage-top">
+                                <span class="bell-anchor" role="img" aria-label="通知铃铛，3 条未读">
+                                    <i class="fa fa-bell-o" aria-hidden="true"></i>
+                                    <span class="n">3</span>
+                                </span>
+                            </div>
+                            <div class="bell-panel">
+                                <div class="bell-panel-hd">
+                                    <b>未读通知（3）</b>
+                                    <a href="#screen-notify" class="cb-link">全部已读</a>
+                                </div>
+                                <ul class="bell-list">
+                                    <li class="bell-item">
+                                        <div class="bi-top"><span class="dot dot-blue" aria-hidden="true"></span><span class="bi-title">系统公告</span><span class="tag tag-blue">系统</span></div>
+                                        <div class="bi-text">数据库备份完成：cube_sso（428 MB），耗时 1 分 12 秒</div>
+                                        <div class="bi-time">今天 00:12 · 广播</div>
+                                    </li>
+                                    <li class="bell-item">
+                                        <div class="bi-top"><span class="dot dot-orange" aria-hidden="true"></span><span class="bi-title">审批待办</span><span class="tag tag-orange">审批</span></div>
+                                        <div class="bi-text">角色「财务专员」申请导出权限，等待你审批</div>
+                                        <div class="bi-time">昨天 22:41 · 王芳</div>
+                                    </li>
+                                    <li class="bell-item">
+                                        <div class="bi-top"><span class="dot dot-red" aria-hidden="true"></span><span class="bi-title">安全告警</span><span class="tag tag-red">紧急</span></div>
+                                        <div class="bi-text">检测到异地登录（上海 116.226.83.14），已要求二次验证</div>
+                                        <div class="bi-time">昨天 20:05 · 安全中心</div>
+                                    </li>
+                                    <li class="bell-item">
+                                        <div class="bi-top"><span class="dot dot-green" aria-hidden="true"></span><span class="bi-title">业务提醒</span><span class="tag tag-green">业务</span></div>
+                                        <div class="bi-text">订单 SO20261203018 已发货（顺丰 SF1234567890）</div>
+                                        <div class="bi-time">昨天 18:30 · 订单系统</div>
+                                    </li>
+                                    <li class="bell-item">
+                                        <div class="bi-top"><span class="dot dot-blue" aria-hidden="true"></span><span class="bi-title">团队共享</span><span class="tag tag-purple">团队</span></div>
+                                        <div class="bi-text">研发部共享：周报请在周五 18:00 前提交</div>
+                                        <div class="bi-time">昨天 10:20 · 熊六云</div>
+                                    </li>
+                                </ul>
+                                <div class="bell-panel-ft"><a href="#screen-notify">查看全部通知 <i class="fa fa-angle-right" aria-hidden="true"></i></a></div>
+                            </div>
+                        </div>
+                        <div class="card-ft" style="justify-content:space-between;">
+                            <span class="toolbar-note">未读数每 60 秒轮询；条目展开 3 秒后自动已读</span>
+                            <span class="tag tag-line">F-01</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-envelope-open-o" aria-hidden="true"></i>消息中心</h3>
+                            <span class="sub">站内信 · 支持分类、状态与时间筛选</span>
+                            <span class="spacer"></span>
+                            <span class="tag tag-line">F-02</span>
+                        </div>
+
+                        <!-- 分类 Tabs：与 category 查询参数一致；数量为未读数 -->
+                        <div class="msg-tabs" role="tablist" aria-label="通知分类">
+                            <button type="button" class="on" role="tab" aria-selected="true">全部 <span class="n">6</span></button>
+                            <button type="button" role="tab" aria-selected="false">系统 <span class="n">2</span></button>
+                            <button type="button" role="tab" aria-selected="false">业务 <span class="n">1</span></button>
+                            <button type="button" role="tab" aria-selected="false">审批 <span class="n">1</span></button>
+                            <button type="button" role="tab" aria-selected="false">安全 <span class="n">1</span></button>
+                            <button type="button" role="tab" aria-selected="false">团队 <span class="n">1</span></button>
+                        </div>
+
+                        <div class="filters">
+                            <div class="f-item">
+                                <label for="notifyKey">关键字</label>
+                                <input class="ipt ipt-sm" id="notifyKey" type="text" value="备份" aria-label="通知关键字">
+                            </div>
+                            <div class="f-item">
+                                <label for="notifyRange">时间</label>
+                                <select class="ipt ipt-sm" id="notifyRange" aria-label="时间范围">
+                                    <option>近 7 天</option>
+                                    <option>今天</option>
+                                    <option>近 30 天</option>
+                                    <option>自定义区间</option>
+                                </select>
+                            </div>
+                            <div class="f-item">
+                                <label for="notifyState">状态</label>
+                                <select class="ipt ipt-sm" id="notifyState" aria-label="读取状态">
+                                    <option>全部</option>
+                                    <option>未读</option>
+                                    <option>已读</option>
+                                    <option>已处理</option>
+                                </select>
+                            </div>
+                            <button type="button" class="cb-btn cb-btn-primary cb-btn-sm"><i class="fa fa-search" aria-hidden="true"></i>查询</button>
+                            <button type="button" class="cb-btn cb-btn-sm">重置</button>
+                            <span class="spacer"></span>
+                            <span class="toolbar-note">共 128 条 · 未读 3 条</span>
+                        </div>
+
+                        <div class="msg-ops">
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-check-square-o" aria-hidden="true"></i>标记已读</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-check-circle-o" aria-hidden="true"></i>全部已读</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-share-square-o" aria-hidden="true"></i>处理</button>
+                            <button type="button" class="cb-btn cb-btn-sm cb-btn-danger"><i class="fa fa-trash-o" aria-hidden="true"></i>删除</button>
+                            <span class="spacer"></span>
+                            <span class="toolbar-note">删除需二次确认，且仅对本人消息生效</span>
+                        </div>
+
+                        <div class="tbl-wrap">
+                            <table class="tbl">
+                                <thead>
+                                    <tr>
+                                        <th style="width:30px;"><input type="checkbox" aria-label="全选当前页"></th>
+                                        <th>标题</th>
+                                        <th>分类</th>
+                                        <th>渠道</th>
+                                        <th>级别</th>
+                                        <th class="nowrap">时间</th>
+                                        <th>状态</th>
+                                        <th class="nowrap">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：数据库备份完成"></td>
+                                        <td>
+                                            <span class="msg-title unread">数据库备份完成：cube_sso</span>
+                                            <span class="msg-sub">备份文件 428 MB，耗时 1 分 12 秒，已上传至 /Backup/20261204</span>
+                                        </td>
+                                        <td><span class="tag tag-blue">系统</span></td>
+                                        <td>站内信</td>
+                                        <td><span class="tag tag-grey">普通</span></td>
+                                        <td class="nowrap muted">今天 00:12</td>
+                                        <td><span class="tag tag-blue">未读</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link">标为已读</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：角色导出权限审批"></td>
+                                        <td>
+                                            <span class="msg-title unread">角色「财务专员」申请导出权限</span>
+                                            <span class="msg-sub">申请人王芳 · 财务部 · 期望有效期 30 天，等待管理员审批</span>
+                                        </td>
+                                        <td><span class="tag tag-orange">审批</span></td>
+                                        <td>站内信</td>
+                                        <td><span class="tag tag-orange">警告</span></td>
+                                        <td class="nowrap muted">昨天 22:41</td>
+                                        <td><span class="tag tag-blue">未读</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link">处理</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：异地登录告警"></td>
+                                        <td>
+                                            <span class="msg-title unread">检测到异地登录，已要求二次验证</span>
+                                            <span class="msg-sub">登录地：上海 116.226.83.14 · 设备：Chrome 131 / Windows · 如非本人操作请立即改密</span>
+                                        </td>
+                                        <td><span class="tag tag-red">安全</span></td>
+                                        <td>站内信 + 邮件</td>
+                                        <td><span class="tag tag-red">紧急</span></td>
+                                        <td class="nowrap muted">昨天 20:05</td>
+                                        <td><span class="tag tag-blue">未读</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link">标为已读</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：订单发货"></td>
+                                        <td>
+                                            <span class="msg-title">订单 SO20261203018 已发货</span>
+                                            <span class="msg-sub">承运商：顺丰速运 · 运单号 SF1234567890 · 预计 12 月 6 日送达</span>
+                                        </td>
+                                        <td><span class="tag tag-green">业务</span></td>
+                                        <td>站内信</td>
+                                        <td><span class="tag tag-grey">普通</span></td>
+                                        <td class="nowrap muted">昨天 18:30</td>
+                                        <td><span class="tag tag-grey">已读</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：站点名称更新"></td>
+                                        <td>
+                                            <span class="msg-title">参数 Site.Name 已更新为「魔方用户中心」</span>
+                                            <span class="msg-sub">操作人：大石头 · 变更前：NewLife 用户中心 · 已写入审计日志</span>
+                                        </td>
+                                        <td><span class="tag tag-blue">系统</span></td>
+                                        <td>站内信</td>
+                                        <td><span class="tag tag-grey">普通</span></td>
+                                        <td class="nowrap muted">昨天 16:02</td>
+                                        <td><span class="tag tag-grey">已读</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link">处理</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><input type="checkbox" aria-label="选择通知：周报提交提醒"></td>
+                                        <td>
+                                            <span class="msg-title">研发部共享：周报请在周五 18:00 前提交</span>
+                                            <span class="msg-sub">共享人：熊六云 · 已同步给研发部 18 名成员 · 截止 2026-12-05 18:00</span>
+                                        </td>
+                                        <td><span class="tag tag-purple">团队</span></td>
+                                        <td>站内信</td>
+                                        <td><span class="tag tag-grey">普通</span></td>
+                                        <td class="nowrap muted">昨天 10:20</td>
+                                        <td><span class="tag tag-green">已处理</span></td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">详情</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pgn">
+                            <span>共 128 条 · 每页 20 条</span>
+                            <span class="spacer"></span>
+                            <span class="btns">
+                                <button type="button" class="pbtn off" aria-label="上一页" disabled><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+                                <button type="button" class="pbtn on" aria-current="page">1</button>
+                                <button type="button" class="pbtn">2</button>
+                                <button type="button" class="pbtn">3</button>
+                                <button type="button" class="pbtn" aria-label="更多页">…</button>
+                                <button type="button" class="pbtn">7</button>
+                                <button type="button" class="pbtn" aria-label="下一页"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- [F-02] 通知偏好：类别开关；服务端保存为扩展项（MVC 待补设置页），短信通道依赖 /Admin/SmsConfig -->
+                <div class="card">
+                    <div class="card-hd">
+                        <h3><i class="fa fa-sliders" aria-hidden="true"></i>通知偏好</h3>
+                        <span class="sub">按类别选择接收渠道；安全告警的站内信不可关闭</span>
+                        <span class="spacer"></span>
+                        <span class="tag tag-line">F-02</span>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table class="tbl pref-table">
+                            <thead>
+                                <tr>
+                                    <th>通知类别</th>
+                                    <th class="ctr">站内信</th>
+                                    <th class="ctr">邮件</th>
+                                    <th class="ctr">短信</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-bullhorn" aria-hidden="true"></i>系统公告</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="系统公告站内信"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="系统公告邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="系统公告短信"><i></i></label></td>
+                                    <td class="muted">维护、备份、版本发布等系统事件</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-shopping-cart" aria-hidden="true"></i>业务提醒</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="业务提醒站内信"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="业务提醒邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="业务提醒短信"><i></i></label></td>
+                                    <td class="muted">订单、库存、对账等业务状态变化</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-check-square-o" aria-hidden="true"></i>审批待办</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="审批待办站内信"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="审批待办邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="审批待办短信"><i></i></label></td>
+                                    <td class="muted">权限申请、数据变更等需要人工确认的事项</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-shield" aria-hidden="true"></i>安全告警</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked disabled aria-label="安全告警站内信，不可关闭"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="安全告警邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="安全告警短信"><i></i></label></td>
+                                    <td class="muted">异地登录、连续失败、令牌异常等安全事件（站内信强制）</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-users" aria-hidden="true"></i>团队共享</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" checked aria-label="团队共享站内信"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="团队共享邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="团队共享短信"><i></i></label></td>
+                                    <td class="muted">部门或小组内的共享消息</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="cat"><i class="fa fa-bullseye" aria-hidden="true"></i>产品动态</span></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="产品动态站内信"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="产品动态邮件"><i></i></label></td>
+                                    <td class="ctr"><label class="tgl"><input type="checkbox" aria-label="产品动态短信"><i></i></label></td>
+                                    <td class="muted">新功能说明与使用技巧，默认关闭</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-ft">
+                        <button type="button" class="cb-btn">恢复默认</button>
+                        <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-save" aria-hidden="true"></i>保存偏好</button>
+                    </div>
+                </div>
+
+                <div class="notice warn" style="margin-top:14px;">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                    <div><b>F-03 / F-04 边界：</b>SSE 实时流（<code>/Notify/StreamTicket</code> + <code>/Notify/Stream</code>）与移动端设备注册为 API 版专属，MVC 皮肤不实现；MVC 由 <code>_NotifyBell.cshtml</code> 每 60 秒轮询未读数兜底。</div>
+                </div>
+            </div>
+        </section>
+        <!-- ==================== 屏幕 3：个人中心与安全 ==================== -->
+        <section class="screen" id="screen-account" aria-labelledby="account-title">
+            <div class="spec-bar">
+                <span class="spec-id"><span>G-01</span><span>G-02</span><span>G-03</span><span>J-02</span></span>
+                <h1 id="account-title">个人中心与安全</h1>
+                <p>用途：资料卡、修改密码、绑定/换绑邮箱手机、第三方绑定与解绑、MFA 管理（按配置）、关闭账号危险区。资料编辑表单见已有《用户信息.html》。</p>
+                <span class="spec-mvc"><i class="fa fa-info-circle"></i>MFA 管理按 CubeSetting.EnableMfa 显示</span>
+            </div>
+            <div class="screen-body">
+                <div class="acct-layout">
+
+                    <!-- [G-01] 资料卡：/Admin/User/Info（Areas/Admin/Views/User/Info.cshtml，已有专项设计稿）；
+                         字段 Name/DisplayName/Roles/Logins/LastLogin/LastLoginIP/CreateTime 由后端实体下发 -->
+                    <div>
+                        <div class="card profile-card">
+                            <div class="profile-hero">
+                                <svg class="avatar avatar-lg" viewBox="0 0 96 96" role="img" aria-label="大石头头像">
+                                    <circle cx="48" cy="48" r="48" fill="#2b7dbc"></circle>
+                                    <circle cx="48" cy="48" r="45" fill="none" stroke="#ffffff" stroke-width="2" opacity=".35"></circle>
+                                    <text x="48" y="60" text-anchor="middle" font-size="36" fill="#fff">大</text>
+                                </svg>
+                                <div class="profile-name">大石头</div>
+                                <div class="profile-account">545813550@qq.com</div>
+                                <div class="profile-roles">
+                                    <span class="tag tag-red">管理员</span>
+                                    <span class="tag tag-blue">财务专员</span>
+                                    <span class="tag tag-line">系统角色</span>
+                                </div>
+                                <div class="online">在线 · 会话剩余 42 分钟</div>
+                            </div>
+                            <div class="profile-stats">
+                                <div class="st">
+                                    <div class="st-lbl">登录次数</div>
+                                    <div class="st-val">13,278</div>
+                                </div>
+                                <div class="st">
+                                    <div class="st-lbl">上次登录</div>
+                                    <div class="st-val">2026-12-03 09:31</div>
+                                </div>
+                                <div class="st">
+                                    <div class="st-lbl">上次登录 IP</div>
+                                    <div class="st-val">116.226.83.14</div>
+                                </div>
+                                <div class="st">
+                                    <div class="st-lbl">注册时间</div>
+                                    <div class="st-val">2018-05-12</div>
+                                </div>
+                            </div>
+                            <div class="profile-links">
+                                <a href="#screen-account"><i class="fa fa-id-card-o" aria-hidden="true"></i>基本资料 <span class="tag tag-line">Info</span></a>
+                                <a href="#acct-pwd"><i class="fa fa-key" aria-hidden="true"></i>修改密码</a>
+                                <a href="#acct-oauth"><i class="fa fa-plug" aria-hidden="true"></i>第三方授权</a>
+                                <a href="#acct-mfa"><i class="fa fa-shield" aria-hidden="true"></i>安全设置</a>
+                                <a href="#screen-notify"><i class="fa fa-bell-o" aria-hidden="true"></i>我的消息 <span class="tag tag-red">3</span></a>
+                            </div>
+                        </div>
+
+                        <div class="notice" style="margin-top:14px;">
+                            <i class="fa fa-info-circle" aria-hidden="true"></i>
+                            <div>资料卡字段全部来自登录用户实体；头像为空时显示首字母圆（纯 CSS/SVG 兜底，不发额外请求）。</div>
+                        </div>
+                    </div>
+
+                    <div class="stack">
+                        <!-- [G-02] 修改密码：POST /Admin/User/ChangePassword；成功后其它设备令牌失效（可配合 /Admin/User/RevokeTokens） -->
+                        <div class="card" id="acct-pwd">
+                            <div class="card-hd">
+                                <div class="sec-head">
+                                    <span class="ico"><i class="fa fa-key" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>修改密码</h3>
+                                        <div class="sub">修改后所有其它设备需重新登录</div>
+                                    </div>
+                                </div>
+                                <span class="spacer"></span>
+                                <span class="tag tag-line">G-02</span>
+                            </div>
+                            <div class="card-bd">
+                                <div class="form-2col">
+                                    <div class="fld col-span-2">
+                                        <label for="acctOldPwd">当前密码<span class="req">*</span></label>
+                                        <input class="ipt" id="acctOldPwd" type="password" value="********" autocomplete="current-password" aria-describedby="acctOldPwdHint">
+                                        <div class="hint" id="acctOldPwdHint">首次登录强制改密时可不填当前密码，由后端校验场景</div>
+                                    </div>
+                                    <div class="fld">
+                                        <label for="acctNewPwd">新密码<span class="req">*</span></label>
+                                        <input class="ipt" id="acctNewPwd" type="password" value="Cube@2026" autocomplete="new-password" aria-describedby="acctPwdStrength">
+                                        <div class="strength s2" id="acctPwdStrength" role="img" aria-label="密码强度：中">
+                                            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                                        </div>
+                                        <div class="hint">强度：中 · 再增加 1 位符号可提升为「强」</div>
+                                    </div>
+                                    <div class="fld">
+                                        <label for="acctNewPwd2">确认新密码<span class="req">*</span></label>
+                                        <input class="ipt" id="acctNewPwd2" type="password" value="Cube@2026" autocomplete="new-password">
+                                        <div class="hint">两次输入需完全一致</div>
+                                    </div>
+                                </div>
+                                <ul class="rule-list">
+                                    <li>长度 8–32 位</li>
+                                    <li>包含大写字母</li>
+                                    <li>包含数字</li>
+                                    <li class="miss">包含特殊符号（建议）</li>
+                                </ul>
+                            </div>
+                            <div class="card-ft">
+                                <button type="button" class="cb-btn">取消</button>
+                                <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-save" aria-hidden="true"></i>保存新密码</button>
+                            </div>
+                        </div>
+
+                        <!-- [G-02] 绑定邮箱/手机：MVC 在 /Admin/User/Info 表单提交 Mail/Mobile 字段；
+                             验证码换绑（verifyContact）为 API 版能力，MVC 依赖 MailConfig/SmsConfig 通道 -->
+                        <div class="card" id="acct-contact">
+                            <div class="card-hd">
+                                <div class="sec-head">
+                                    <span class="ico"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>邮箱与手机</h3>
+                                        <div class="sub">用于找回密码、安全告警与审批通知</div>
+                                    </div>
+                                </div>
+                                <span class="spacer"></span>
+                                <span class="tag tag-line">G-02</span>
+                            </div>
+                            <div class="card-bd">
+                                <div class="bind-row">
+                                    <span class="bind-ico"><i class="fa fa-envelope" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">邮箱 <span class="tag tag-green"><i class="fa fa-check"></i>已验证</span></div>
+                                        <div class="bind-val">dashi****@qq.com · 绑定于 2021-06-08</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm">更换</button>
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-danger">解绑</button>
+                                    </div>
+                                </div>
+                                <div class="bind-row">
+                                    <span class="bind-ico"><i class="fa fa-mobile" aria-hidden="true" style="font-size:19px;"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">手机 <span class="tag tag-green"><i class="fa fa-check"></i>已验证</span></div>
+                                        <div class="bind-val">138****6688 · 绑定于 2022-09-16 · 归属地 上海</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm">更换</button>
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-danger">解绑</button>
+                                    </div>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="form-3col">
+                                    <div class="fld">
+                                        <label for="acctNewContact">新邮箱 / 手机号</label>
+                                        <input class="ipt" id="acctNewContact" type="text" placeholder="name@example.com 或 11 位手机号">
+                                    </div>
+                                    <div class="fld">
+                                        <label for="acctContactCode">验证码</label>
+                                        <input class="ipt" id="acctContactCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字">
+                                    </div>
+                                    <div class="fld">
+                                        <label>&nbsp;</label>
+                                        <button type="button" class="cb-btn" style="width:100%;">发送验证码（60s）</button>
+                                    </div>
+                                </div>
+                                <div class="hint">未绑定时此处显示「立即绑定」；换绑需同时验证原联系方式与新联系方式；短信通道需在「短信配置」中启用。</div>
+                            </div>
+                        </div>
+
+                        <!-- [G-02] 第三方绑定：/Admin/User/Binds（Areas/Admin/Views/User/Binds.cshtml）；
+                             绑定 /Sso/Bind/{name}、解绑 /Sso/UnBind/{name}；平台清单来自 OAuthConfig -->
+                        <div class="card" id="acct-oauth">
+                            <div class="card-hd">
+                                <div class="sec-head">
+                                    <span class="ico"><i class="fa fa-plug" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>第三方账号</h3>
+                                        <div class="sub">绑定后可使用第三方账号一键登录</div>
+                                    </div>
+                                </div>
+                                <span class="spacer"></span>
+                                <span class="tag tag-line">G-02</span>
+                            </div>
+                            <div class="card-bd">
+                                <div class="bind-row">
+                                    <span class="oauth-logo" style="color:#2aae67;"><i class="fa fa-weixin" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">微信 <span class="tag tag-green"><i class="fa fa-check"></i>已绑定</span></div>
+                                        <div class="bind-val">昵称：大石头 · 绑定于 2024-03-18</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-danger">解绑</button>
+                                    </div>
+                                </div>
+                                <div class="bind-row">
+                                    <span class="oauth-logo" style="color:#2b7dbc;"><i class="fa fa-weixin" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">企业微信 <span class="tag tag-grey">未绑定</span></div>
+                                        <div class="bind-val">绑定后可通过企业微信免密进入管理后台</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-primary">立即绑定</button>
+                                    </div>
+                                </div>
+                                <div class="bind-row">
+                                    <span class="oauth-logo"><i class="fa fa-github" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">GitHub <span class="tag tag-grey">未绑定</span></div>
+                                        <div class="bind-val">适用于研发同事的代码平台账号</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-primary">立即绑定</button>
+                                    </div>
+                                </div>
+                                <div class="bind-row">
+                                    <span class="oauth-logo" style="color:#1f8fe5;"><i class="fa fa-commenting" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">钉钉 <span class="tag tag-grey">未绑定</span></div>
+                                        <div class="bind-val">绑定后接收审批待办提醒</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-primary">立即绑定</button>
+                                    </div>
+                                </div>
+                                <div class="hint">解绑需二次确认；解绑后该平台将无法登录本账号。未配置任何平台时显示「前往 OAuth 配置」引导。</div>
+                            </div>
+                        </div>
+
+                        <!-- [G-03] MFA 管理：CubeSetting.EnableMfa=true 时显示；MVC 当前无 MFA 管理视图（待补），
+                             开启/关闭需后端 TOTP 接口支持；A-05 MFA 登录为 API 版专属，MVC 不实现 -->
+                        <div class="card" id="acct-mfa">
+                            <div class="card-hd">
+                                <div class="sec-head">
+                                    <span class="ico"><i class="fa fa-shield" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>多因素认证（MFA）</h3>
+                                        <div class="sub">基于 TOTP，登录时需额外输入 6 位动态码</div>
+                                    </div>
+                                </div>
+                                <span class="spacer"></span>
+                                <span class="tag tag-orange">按配置显示</span>
+                            </div>
+                            <div class="card-bd">
+                                <div class="mfa-box">
+                                    <span class="bind-ico" style="background:#fff5e8;color:#b9701f;"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">当前状态：<span class="text-warn">未开启</span></div>
+                                        <div class="bind-val">开启后，密码登录成功仍需输入验证器动态码；建议管理员账号开启。</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-primary">开启 MFA</button>
+                                    </div>
+                                </div>
+                                <ol class="steps">
+                                    <li>使用 Google Authenticator / Microsoft Authenticator 扫描服务端生成的二维码；</li>
+                                    <li>输入应用显示的 6 位动态码完成激活，并抄设备用恢复码；</li>
+                                    <li>关闭 MFA 需再次输入动态码，防止会话被盗后直接关闭。</li>
+                                </ol>
+                                <div class="hint">显隐由后端配置 <code>CubeSetting.EnableMfa</code> 控制；未开启时不渲染本卡片。</div>
+                            </div>
+                        </div>
+
+                        <!-- [G-03] 关闭账号：POST /Admin/User/CloseAccount；危险操作必须二次确认（输入登录名 + 红色实底按钮） -->
+                        <div class="card danger-zone" id="acct-danger">
+                            <div class="card-hd">
+                                <div class="sec-head">
+                                    <span class="ico" style="background:#fdf0ef;color:#c9433f;"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span>
+                                    <div>
+                                        <h3>危险操作</h3>
+                                        <div class="sub">关闭账号后 30 天内可联系管理员恢复，逾期数据不可恢复</div>
+                                    </div>
+                                </div>
+                                <span class="spacer"></span>
+                                <span class="tag tag-red">需二次确认</span>
+                            </div>
+                            <div class="card-bd">
+                                <div class="confirm-box">
+                                    <div><b>关闭账号「大石头」</b></div>
+                                    <div class="hint danger">账号将立即退出所有设备，无法登录；名下数据保留 30 天后清除。</div>
+                                    <div class="confirm-row">
+                                        <label class="sr-only" for="acctCloseConfirm">输入登录名以确认</label>
+                                        <input class="ipt" id="acctCloseConfirm" type="text" style="max-width:280px;" placeholder="输入 545813550@qq.com 以确认">
+                                        <button type="button" class="cb-btn cb-btn-danger-solid" disabled>确认关闭账号</button>
+                                        <button type="button" class="cb-btn">我再想想</button>
+                                    </div>
+                                    <div class="hint">按钮在输入完全匹配前保持禁用；提交时服务端再次校验令牌与用户名。</div>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="bind-row">
+                                    <span class="bind-ico"><i class="fa fa-download" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">导出我的数据</div>
+                                        <div class="bind-val">导出个人资料、登录记录与通知记录（Zip / Json）</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm">导出数据</button>
+                                    </div>
+                                </div>
+                                <div class="bind-row">
+                                    <span class="bind-ico"><i class="fa fa-ticket" aria-hidden="true"></i></span>
+                                    <div class="bind-main">
+                                        <div class="bind-title">撤销所有登录令牌</div>
+                                        <div class="bind-val">立即让其它浏览器与移动端的登录状态失效</div>
+                                    </div>
+                                    <div class="bind-actions">
+                                        <button type="button" class="cb-btn cb-btn-sm cb-btn-warn">撤销令牌</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="notice warn" style="margin-top:14px;">
+                            <i class="fa fa-info-circle" aria-hidden="true"></i>
+                            <div><b>MVC 边界：</b>短信验证码登录、邮箱验证码登录、MFA 登录与 OAuth 回跳注册属 API 版能力，MVC 皮肤不实现；本屏只保留改密、绑定与关闭账号等现有 MVC 端点。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ==================== 屏幕 4：系统管理 ==================== -->
+        <section class="screen" id="screen-admin" aria-labelledby="admin-title">
+            <div class="spec-bar">
+                <span class="spec-id"><span>H-02</span><span>H-03</span><span>H-04</span><span>H-05</span><span>H-06</span><span>H-07</span><span>J-02</span></span>
+                <h1 id="admin-title">系统管理</h1>
+                <p>用途：角色权限树、用户角色分配、设置中心（5 个单对象 + 4 个列表型配置）、文件管理，以及无视图/接口型控制器的降级说明页。全部按后端权限与配置渲染。</p>
+                <span class="spec-mvc"><i class="fa fa-info-circle"></i>权限树复用 Role 编辑表单，不调用 API 版 PermissionTree</span>
+            </div>
+            <div class="screen-body">
+
+                <!-- ==================== H-02 角色权限树 ==================== -->
+                <h2 class="block-title"><span class="idx">01</span>角色权限树 <span class="sub">H-02 · 菜单树 + 6 个权限位 + 保存</span></h2>
+                <!-- [H-02] 权限树：Areas/Admin/Views/Role/SetPermission.cshtml（Role/_Form_Group.cshtml 引入）；
+                     字段 p{menuId} 控制整项授权、pf{menuId}_{flag} 控制权限位；保存 POST /Admin/Role/Edit/{id}。
+                     权限位：详情 0x01 / 新增 0x02 / 修改 0x04 / 删除 0x08 / 审批 0x10 / 导出 0x20 -->
+                <div class="admin-grid">
+                    <div class="card">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-users" aria-hidden="true"></i>角色</h3>
+                            <span class="sub">5 个</span>
+                        </div>
+                        <div class="role-toolbar">
+                            <div class="ipt-addon">
+                                <i class="fa fa-search" aria-hidden="true"></i>
+                                <input class="ipt ipt-sm" id="roleSearch" type="search" value="财务" aria-label="搜索角色">
+                            </div>
+                        </div>
+                        <ul class="role-list">
+                            <li><button type="button" aria-pressed="false">
+                                <span class="r-name">管理员</span><span class="r-count">4 人</span><span class="tag tag-red">系统</span>
+                            </button></li>
+                            <li><button type="button" class="on" aria-pressed="true">
+                                <span class="r-name">财务专员</span><span class="r-count">6 人</span>
+                            </button></li>
+                            <li><button type="button" aria-pressed="false">
+                                <span class="r-name">运维值班</span><span class="r-count">3 人</span>
+                            </button></li>
+                            <li><button type="button" aria-pressed="false">
+                                <span class="r-name">只读审计</span><span class="r-count">2 人</span>
+                            </button></li>
+                            <li><button type="button" aria-pressed="false">
+                                <span class="r-name">访客</span><span class="r-count">0 人</span><span class="tag tag-grey">未启用</span>
+                            </button></li>
+                        </ul>
+                        <div class="card-ft" style="justify-content:flex-start;">
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-plus" aria-hidden="true"></i>新增角色</button>
+                            <span class="toolbar-note">角色归属租户</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-key" aria-hidden="true"></i>角色「财务专员」· 菜单权限</h3>
+                            <span class="sub">父子级联：勾选子项自动带上父级</span>
+                            <span class="spacer"></span>
+                            <span class="tag tag-line">H-02</span>
+                        </div>
+                        <div class="toolbar" style="padding:10px 16px;border-bottom:1px solid var(--border-l);background:#fcfdfe;">
+                            <button type="button" class="cb-btn cb-btn-sm">全选</button>
+                            <button type="button" class="cb-btn cb-btn-sm">清空</button>
+                            <button type="button" class="cb-btn cb-btn-sm">仅只读（0x01）</button>
+                            <button type="button" class="cb-btn cb-btn-sm">全部权限（0x3F）</button>
+                            <span class="spacer"></span>
+                            <span class="toolbar-note">租户管理员只能授予自己拥有的权限位</span>
+                        </div>
+                        <div class="tbl-wrap">
+                            <table class="tbl perm-table">
+                                <thead>
+                                    <tr>
+                                        <th>菜单 / 资源</th>
+                                        <th title="PermissionFlags.Detail">0x01<br>详情</th>
+                                        <th title="PermissionFlags.Insert">0x02<br>新增</th>
+                                        <th title="PermissionFlags.Update">0x04<br>修改</th>
+                                        <th title="PermissionFlags.Delete">0x08<br>删除</th>
+                                        <th title="PermissionFlags.Approve">0x10<br>审批</th>
+                                        <th title="PermissionFlags.Export">0x20<br>导出</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="is-group">
+                                        <td><span class="p-node"><i class="fa fa-desktop" aria-hidden="true"></i>系统管理</span></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 详情"></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 新增"></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 修改"></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 删除"></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 审批"></td>
+                                        <td><input type="checkbox" checked aria-label="系统管理 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-user" aria-hidden="true"></i>用户管理</span></td>
+                                        <td><input type="checkbox" checked aria-label="用户管理 详情"></td>
+                                        <td><input type="checkbox" checked aria-label="用户管理 新增"></td>
+                                        <td><input type="checkbox" checked aria-label="用户管理 修改"></td>
+                                        <td><input type="checkbox" aria-label="用户管理 删除"></td>
+                                        <td><input type="checkbox" aria-label="用户管理 审批"></td>
+                                        <td><input type="checkbox" checked aria-label="用户管理 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-user-plus" aria-hidden="true"></i>角色管理</span></td>
+                                        <td><input type="checkbox" checked aria-label="角色管理 详情"></td>
+                                        <td><input type="checkbox" aria-label="角色管理 新增"></td>
+                                        <td><input type="checkbox" aria-label="角色管理 修改"></td>
+                                        <td><input type="checkbox" aria-label="角色管理 删除"></td>
+                                        <td><input type="checkbox" aria-label="角色管理 审批"></td>
+                                        <td><input type="checkbox" aria-label="角色管理 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-navicon" aria-hidden="true"></i>菜单管理</span></td>
+                                        <td><input type="checkbox" checked aria-label="菜单管理 详情"></td>
+                                        <td><input type="checkbox" aria-label="菜单管理 新增"></td>
+                                        <td><input type="checkbox" aria-label="菜单管理 修改"></td>
+                                        <td><input type="checkbox" aria-label="菜单管理 删除"></td>
+                                        <td><input type="checkbox" aria-label="菜单管理 审批"></td>
+                                        <td><input type="checkbox" aria-label="菜单管理 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-wrench" aria-hidden="true"></i>参数配置</span></td>
+                                        <td><input type="checkbox" checked aria-label="参数配置 详情"></td>
+                                        <td><input type="checkbox" aria-label="参数配置 新增"></td>
+                                        <td><input type="checkbox" checked aria-label="参数配置 修改"></td>
+                                        <td><input type="checkbox" aria-label="参数配置 删除"></td>
+                                        <td><input type="checkbox" aria-label="参数配置 审批"></td>
+                                        <td><input type="checkbox" aria-label="参数配置 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-history" aria-hidden="true"></i>日志中心</span></td>
+                                        <td><input type="checkbox" checked aria-label="日志中心 详情"></td>
+                                        <td><input type="checkbox" aria-label="日志中心 新增"></td>
+                                        <td><input type="checkbox" aria-label="日志中心 修改"></td>
+                                        <td><input type="checkbox" aria-label="日志中心 删除"></td>
+                                        <td><input type="checkbox" aria-label="日志中心 审批"></td>
+                                        <td><input type="checkbox" checked aria-label="日志中心 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-file-o" aria-hidden="true"></i>文件管理</span></td>
+                                        <td><input type="checkbox" checked aria-label="文件管理 详情"></td>
+                                        <td><input type="checkbox" aria-label="文件管理 新增"></td>
+                                        <td><input type="checkbox" aria-label="文件管理 修改"></td>
+                                        <td><input type="checkbox" aria-label="文件管理 删除"></td>
+                                        <td><input type="checkbox" aria-label="文件管理 审批"></td>
+                                        <td><input type="checkbox" checked aria-label="文件管理 导出"></td>
+                                    </tr>
+                                    <tr class="is-group">
+                                        <td><span class="p-node"><i class="fa fa-bell" aria-hidden="true"></i>通知中心</span></td>
+                                        <td><input type="checkbox" checked aria-label="通知中心 详情"></td>
+                                        <td><input type="checkbox" aria-label="通知中心 新增"></td>
+                                        <td><input type="checkbox" aria-label="通知中心 修改"></td>
+                                        <td><input type="checkbox" aria-label="通知中心 删除"></td>
+                                        <td><input type="checkbox" aria-label="通知中心 审批"></td>
+                                        <td><input type="checkbox" aria-label="通知中心 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-envelope-o" aria-hidden="true"></i>通知记录</span></td>
+                                        <td><input type="checkbox" checked aria-label="通知记录 详情"></td>
+                                        <td><input type="checkbox" aria-label="通知记录 新增"></td>
+                                        <td><input type="checkbox" aria-label="通知记录 修改"></td>
+                                        <td><input type="checkbox" aria-label="通知记录 删除"></td>
+                                        <td><input type="checkbox" aria-label="通知记录 审批"></td>
+                                        <td><input type="checkbox" checked aria-label="通知记录 导出"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="p-node indent-1"><i class="fa fa-bullhorn" aria-hidden="true"></i>通知发送</span></td>
+                                        <td><input type="checkbox" checked aria-label="通知发送 详情"></td>
+                                        <td><input type="checkbox" checked aria-label="通知发送 新增"></td>
+                                        <td><input type="checkbox" aria-label="通知发送 修改"></td>
+                                        <td><input type="checkbox" aria-label="通知发送 删除"></td>
+                                        <td><input type="checkbox" aria-label="通知发送 审批"></td>
+                                        <td><input type="checkbox" aria-label="通知发送 导出"></td>
+                                    </tr>
+                                    <tr class="is-group">
+                                        <td><span class="p-node"><i class="fa fa-tachometer" aria-hidden="true"></i>工作台</span></td>
+                                        <td><input type="checkbox" checked aria-label="工作台 详情"></td>
+                                        <td><input type="checkbox" aria-label="工作台 新增"></td>
+                                        <td><input type="checkbox" aria-label="工作台 修改"></td>
+                                        <td><input type="checkbox" aria-label="工作台 删除"></td>
+                                        <td><input type="checkbox" aria-label="工作台 审批"></td>
+                                        <td><input type="checkbox" aria-label="工作台 导出"></td>
+                                    </tr>
+                                    <tr class="is-group">
+                                        <td><span class="p-node"><i class="fa fa-building-o" aria-hidden="true"></i>租户管理</span></td>
+                                        <td><input type="checkbox" aria-label="租户管理 详情"></td>
+                                        <td><input type="checkbox" aria-label="租户管理 新增"></td>
+                                        <td><input type="checkbox" aria-label="租户管理 修改"></td>
+                                        <td><input type="checkbox" aria-label="租户管理 删除"></td>
+                                        <td><input type="checkbox" aria-label="租户管理 审批"></td>
+                                        <td><input type="checkbox" aria-label="租户管理 导出"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="perm-savebar">
+                            <span class="tag tag-orange"><i class="fa fa-pencil"></i>已修改 3 项</span>
+                            <span class="toolbar-note">最近保存：2026-12-03 18:20 · 大石头</span>
+                            <span class="spacer"></span>
+                            <button type="button" class="cb-btn">取消</button>
+                            <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-save" aria-hidden="true"></i>保存权限</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== H-03 用户角色分配 ==================== -->
+                <h2 class="block-title"><span class="idx">02</span>用户角色分配 <span class="sub">H-03 · 主角色 + 角色组 + 数据范围</span></h2>
+                <!-- [H-03] 用户角色：/Admin/User/Edit/{id}（UserController 重写 Edit）；
+                     字段 RoleId（主角色）+ RoleIds（角色组）；保存后刷新用户权限缓存 -->
+                <div class="card">
+                    <div class="card-hd">
+                        <div class="sec-head">
+                            <span class="ico"><i class="fa fa-user-plus" aria-hidden="true"></i></span>
+                            <div>
+                                <h3>分配「熊六云」的角色</h3>
+                                <div class="sub">主角色决定默认数据范围，角色组取权限并集</div>
+                            </div>
+                        </div>
+                        <span class="spacer"></span>
+                        <span class="tag tag-line">H-03</span>
+                    </div>
+                    <div class="card-bd">
+                        <div class="form-3col">
+                            <div class="fld">
+                                <label for="assignUser">用户</label>
+                                <div class="ipt-addon">
+                                    <i class="fa fa-search" aria-hidden="true"></i>
+                                    <input class="ipt" id="assignUser" type="search" value="熊六云（xiongliuyun）" aria-label="搜索用户">
+                                </div>
+                                <div class="hint">支持用户名、昵称、邮箱、手机号</div>
+                            </div>
+                            <div class="fld">
+                                <label for="assignRole">主角色<span class="req">*</span></label>
+                                <select class="ipt" id="assignRole">
+                                    <option selected>管理员</option>
+                                    <option>财务专员</option>
+                                    <option>运维值班</option>
+                                    <option>只读审计</option>
+                                </select>
+                                <div class="hint">同一用户只能有一个主角色</div>
+                            </div>
+                            <div class="fld">
+                                <label for="assignRange">数据范围</label>
+                                <select class="ipt" id="assignRange">
+                                    <option selected>全公司</option>
+                                    <option>本部门及下级</option>
+                                    <option>本部门</option>
+                                    <option>仅本人</option>
+                                </select>
+                                <div class="hint">部门数据权限随主角色生效</div>
+                            </div>
+                        </div>
+                        <div class="fld">
+                            <span class="fld-label">角色组（可多选，权限取并集）</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px 20px;">
+                                <label class="chk"><input type="checkbox" checked aria-label="角色组：财务专员">财务专员 <span class="tag tag-line">6 人</span></label>
+                                <label class="chk"><input type="checkbox" aria-label="角色组：运维值班">运维值班 <span class="tag tag-line">3 人</span></label>
+                                <label class="chk"><input type="checkbox" checked aria-label="角色组：只读审计">只读审计 <span class="tag tag-line">2 人</span></label>
+                                <label class="chk"><input type="checkbox" aria-label="角色组：访客">访客 <span class="tag tag-line">未启用</span></label>
+                            </div>
+                        </div>
+                        <div class="notice">
+                            <i class="fa fa-info-circle" aria-hidden="true"></i>
+                            <div>生效权限预览：系统管理（详情 / 新增 / 修改 / 导出）、通知中心（详情）、工作台（详情）。角色变更在用户下次请求时生效。</div>
+                        </div>
+                    </div>
+                    <div class="card-ft">
+                        <button type="button" class="cb-btn">重置</button>
+                        <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-save" aria-hidden="true"></i>保存角色</button>
+                    </div>
+                </div>
+
+                <!-- ==================== H-04 设置中心 ==================== -->
+                <h2 class="block-title"><span class="idx">03</span>设置中心 <span class="sub">H-04 · 5 个单对象配置 + 4 个列表型配置</span></h2>
+                <!-- [H-04] 单对象配置：/Admin/Sys（SysConfig）、/Admin/Cube（CubeSetting）、/Admin/Core（NewLife.Setting）、
+                     /Admin/Star（StarSetting）、/Admin/XCode（XCodeSetting），均继承 ConfigController<T>；
+                     列表型配置：/Admin/MailConfig、/Admin/SmsConfig、/Admin/OAuthConfig、/Admin/AccessRule（「更多设置」分组，
+                     见 Areas/Admin/Views/Shared/_Object_Nav.cshtml）；字典参数仍走独立菜单 /Admin/Parameter。
+                     每个 Tab 对应独立路由，本稿只展示「系统设置」表单结构 -->
+                <div class="card">
+                    <div class="card-hd">
+                        <h3><i class="fa fa-sliders" aria-hidden="true"></i>设置中心</h3>
+                        <span class="sub">留空表示沿用默认值；保存后热更新配置</span>
+                        <span class="spacer"></span>
+                        <span class="tag tag-line">H-04</span>
+                    </div>
+                    <div class="settings-tabs" role="tablist" aria-label="设置中心分类">
+                        <span class="grp">单对象</span>
+                        <button type="button" role="tab" aria-selected="false">基础设置</button>
+                        <button type="button" class="on" role="tab" aria-selected="true">系统设置</button>
+                        <button type="button" role="tab" aria-selected="false">星尘设置</button>
+                        <button type="button" role="tab" aria-selected="false">数据中间件</button>
+                        <button type="button" role="tab" aria-selected="false">魔方设置</button>
+                        <span class="sep" aria-hidden="true"></span>
+                        <span class="grp">列表型</span>
+                        <button type="button" role="tab" aria-selected="false">邮件配置</button>
+                        <button type="button" role="tab" aria-selected="false">短信配置</button>
+                        <button type="button" role="tab" aria-selected="false">OAuth 配置</button>
+                        <button type="button" role="tab" aria-selected="false">访问规则</button>
+                    </div>
+                    <div class="card-bd">
+                        <div class="notice" style="margin-bottom:14px;">
+                            <i class="fa fa-link" aria-hidden="true"></i>
+                            <div>当前 Tab：<code>/Admin/Sys</code>（<code>ConfigController&lt;SysConfig&gt;</code>，视图 <code>Views/Shared/ObjectForm.cshtml</code>，导航 <code>_Object_Nav.cshtml</code>）；切换 Tab 即路由跳转。</div>
+                        </div>
+                        <div class="form-2col">
+                            <div class="fld">
+                                <label for="setSiteName">站点名称</label>
+                                <input class="ipt" id="setSiteName" type="text" value="魔方用户中心">
+                                <div class="hint">显示在登录页与浏览器标题</div>
+                            </div>
+                            <div class="fld">
+                                <label for="setSiteUrl">站点地址</label>
+                                <input class="ipt" id="setSiteUrl" type="text" value="https://sso.newlifex.com">
+                                <div class="hint">用于邮件链接与 OAuth 回跳</div>
+                            </div>
+                            <div class="fld">
+                                <label for="setIcp">备案号</label>
+                                <input class="ipt" id="setIcp" type="text" value="沪ICP备2025143774号-1">
+                            </div>
+                            <div class="fld">
+                                <label for="setCopyright">版权信息</label>
+                                <input class="ipt" id="setCopyright" type="text" value="©2002-2026 NewLife">
+                            </div>
+                            <div class="fld">
+                                <label for="setLoginTitle">登录页标题</label>
+                                <input class="ipt" id="setLoginTitle" type="text" value="登录后即可访问管理后台">
+                            </div>
+                            <div class="fld">
+                                <label for="setLang">默认语言</label>
+                                <select class="ipt" id="setLang">
+                                    <option selected>简体中文（zh-CN）</option>
+                                    <option>English（en-US）</option>
+                                    <option>繁體中文（zh-TW）</option>
+                                </select>
+                                <div class="hint">文案走词表，切换后即时生效</div>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="form-3col">
+                            <div class="fld" style="margin-bottom:0;">
+                                <span class="fld-label">开放注册</span>
+                                <label class="tgl"><input type="checkbox" checked aria-label="开放注册"><i></i></label>
+                                <div class="hint">关闭后仅管理员可创建用户</div>
+                            </div>
+                            <div class="fld" style="margin-bottom:0;">
+                                <span class="fld-label">启用租户</span>
+                                <label class="tgl"><input type="checkbox" checked aria-label="启用租户"><i></i></label>
+                                <div class="hint">开启后顶栏显示租户切换</div>
+                            </div>
+                            <div class="fld" style="margin-bottom:0;">
+                                <span class="fld-label">启用文件管理</span>
+                                <label class="tgl"><input type="checkbox" checked aria-label="启用文件管理"><i></i></label>
+                                <div class="hint">控制「文件管理」菜单与页面</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-ft">
+                        <button type="button" class="cb-btn">恢复默认</button>
+                        <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-save" aria-hidden="true"></i>保存设置</button>
+                    </div>
+                </div>
+
+                <!-- ==================== H-05 文件管理 ==================== -->
+                <h2 class="block-title"><span class="idx">04</span>文件管理 <span class="sub">H-05 · 目录树 + 列表 + 上传（按 CubeSetting.EnableFileManager 显示）</span></h2>
+                <!-- [H-05] 文件管理：/Admin/File/Index?r={path}；上传 Upload、下载 Download、删除 Delete、
+                     压缩 Compress、解压 Decompress、复制 Copy + Paste、移动 Move；菜单受 CubeSetting.EnableFileManager 控制 -->
+                <div class="file-grid">
+                    <div class="card">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-folder-o" aria-hidden="true"></i>目录</h3>
+                            <span class="spacer"></span>
+                            <button type="button" class="cb-btn cb-btn-sm" aria-label="新建文件夹"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="role-toolbar">
+                            <div class="ipt-addon">
+                                <i class="fa fa-search" aria-hidden="true"></i>
+                                <input class="ipt ipt-sm" id="fileSearch" type="search" aria-label="搜索文件" placeholder="搜索当前目录">
+                            </div>
+                        </div>
+                        <ul class="tree">
+                            <li>
+                                <a href="#screen-admin"><i class="fa fa-hdd-o" aria-hidden="true" style="color:#8a9199;"></i>根目录</a>
+                                <ul>
+                                    <li><a href="#screen-admin" class="on"><i class="fa fa-folder-open" aria-hidden="true"></i>Upload</a></li>
+                                    <li><a href="#screen-admin"><i class="fa fa-folder" aria-hidden="true"></i>Avatar</a></li>
+                                    <li><a href="#screen-admin"><i class="fa fa-folder" aria-hidden="true"></i>Export</a></li>
+                                    <li><a href="#screen-admin"><i class="fa fa-folder" aria-hidden="true"></i>Backup</a></li>
+                                    <li><a href="#screen-admin"><i class="fa fa-trash-o" aria-hidden="true" style="color:#c3c9d1;"></i>回收站</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <div class="card-ft" style="justify-content:flex-start;">
+                            <span class="toolbar-note">根目录容量 12.6 GB / 50 GB</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-hd">
+                            <h3><i class="fa fa-folder-open-o" aria-hidden="true"></i>Upload</h3>
+                            <span class="sub">根目录 / Upload</span>
+                            <span class="spacer"></span>
+                            <span class="tag tag-line">H-05</span>
+                        </div>
+                        <div class="toolbar" style="padding:10px 16px;border-bottom:1px solid var(--border-l);">
+                            <button type="button" class="cb-btn cb-btn-sm cb-btn-primary"><i class="fa fa-upload" aria-hidden="true"></i>上传</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-folder-o" aria-hidden="true"></i>新建文件夹</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-file-archive-o" aria-hidden="true"></i>压缩</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-expand" aria-hidden="true"></i>解压</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-copy" aria-hidden="true"></i>复制</button>
+                            <button type="button" class="cb-btn cb-btn-sm"><i class="fa fa-arrows" aria-hidden="true"></i>移动</button>
+                            <span class="spacer"></span>
+                            <button type="button" class="cb-btn cb-btn-sm cb-btn-danger"><i class="fa fa-trash-o" aria-hidden="true"></i>删除</button>
+                        </div>
+                        <div class="dropzone" role="button" tabindex="0" aria-label="拖拽文件到此处或点击上传">
+                            <i class="fa fa-cloud-upload" aria-hidden="true"></i>
+                            <div><b>拖拽文件到此处</b>，或点击选择文件</div>
+                            <div class="hint">单文件 ≤ 20 MB；禁止上传 .exe / .dll 等可执行文件</div>
+                        </div>
+                        <div class="tbl-wrap">
+                            <table class="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>名称</th>
+                                        <th>类型</th>
+                                        <th class="num">大小</th>
+                                        <th class="nowrap">修改时间</th>
+                                        <th class="nowrap">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><i class="fa fa-file-excel-o" style="color:#4f8a49;" aria-hidden="true"></i> 2026-12-用户导入.xlsx</td>
+                                        <td>Excel 工作簿</td>
+                                        <td class="num">2.4 MB</td>
+                                        <td class="nowrap muted">2026-12-03 16:22</td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">下载</button>
+                                            <button type="button" class="cb-link">复制</button>
+                                            <button type="button" class="cb-link">移动</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-file-image-o" style="color:#2b7dbc;" aria-hidden="true"></i> logo-2026.png</td>
+                                        <td>PNG 图片</td>
+                                        <td class="num">86 KB</td>
+                                        <td class="nowrap muted">2026-12-02 11:05</td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">下载</button>
+                                            <button type="button" class="cb-link">复制</button>
+                                            <button type="button" class="cb-link">移动</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-file-archive-o" style="color:#b9701f;" aria-hidden="true"></i> cube-sso-20261203.zip</td>
+                                        <td>ZIP 压缩包</td>
+                                        <td class="num">412 MB</td>
+                                        <td class="nowrap muted">2026-12-03 00:12</td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">下载</button>
+                                            <button type="button" class="cb-link">解压</button>
+                                            <button type="button" class="cb-link">移动</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-file-code-o" style="color:#6a56b3;" aria-hidden="true"></i> appsettings.production.json</td>
+                                        <td>JSON 配置</td>
+                                        <td class="num">12 KB</td>
+                                        <td class="nowrap muted">2026-11-28 09:40</td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">下载</button>
+                                            <button type="button" class="cb-link">复制</button>
+                                            <button type="button" class="cb-link">移动</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-file-text-o" style="color:#5d6570;" aria-hidden="true"></i> 用户导出-财务部.csv</td>
+                                        <td>CSV 文本</td>
+                                        <td class="num">1.8 MB</td>
+                                        <td class="nowrap muted">2026-11-26 15:33</td>
+                                        <td class="nowrap">
+                                            <button type="button" class="cb-link">下载</button>
+                                            <button type="button" class="cb-link">复制</button>
+                                            <button type="button" class="cb-link">移动</button>
+                                            <button type="button" class="cb-link danger">删除</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-ft" style="justify-content:space-between;">
+                            <span class="toolbar-note">5 个文件 · 共 414.3 MB</span>
+                            <span class="toolbar-note">删除进入回收站，需二次确认</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== H-07 降级说明 ==================== -->
+                <h2 class="block-title"><span class="idx">05</span>特殊页降级 <span class="sub">H-07 · 无视图 / 接口型控制器不白屏、不 404</span></h2>
+                <!-- [H-07] 降级：控制器无对应视图、或仅提供 JSON 接口时，渲染说明页（不抛 404、不白屏）；
+                     MVC 与 SPA「无 /meta」等价，判断依据由视图查找结果换成 ViewResult / 视图存在性 -->
+                <div class="card">
+                    <div class="card-hd">
+                        <h3><i class="fa fa-file-o" aria-hidden="true"></i>页面说明</h3>
+                        <span class="sub">接口型控制器 · 无管理视图</span>
+                        <span class="spacer"></span>
+                        <span class="tag tag-line">H-07</span>
+                    </div>
+                    <div class="degrade">
+                        <span class="big-ico"><i class="fa fa-plug" aria-hidden="true"></i></span>
+                        <div style="flex:1;min-width:260px;">
+                            <h4>该页面暂未提供管理界面</h4>
+                            <div class="muted">当前地址由只提供 JSON 数据的接口型 Action 提供，或对应视图尚未补充。皮肤不渲染空白表单，改为展示本说明页，保证不白屏、不 404。</div>
+                            <dl class="kv">
+                                <dt>请求路径</dt><dd><code>/Admin/NotificationRecord/NotifyCount</code></dd>
+                                <dt>控制器</dt><dd><code>NotificationRecordController</code>（<code>ReadOnlyEntityController&lt;NotificationRecord&gt;</code>）</dd>
+                                <dt>视图</dt><dd>无（Action 直接返回 JSON，不经过视图引擎）</dd>
+                                <dt>返回内容</dt><dd><code>{ "code": 0, "data": { "count": 3 } }</code></dd>
+                                <dt>处理建议</dt><dd>查看通知请进入「消息中心」；需要接口数据时使用调试工具访问，不要直接粘贴到浏览器地址栏当作页面使用。</dd>
+                            </dl>
+                            <div class="toolbar" style="margin-top:14px;">
+                                <a class="cb-btn cb-btn-primary" href="#screen-notify"><i class="fa fa-bell-o" aria-hidden="true"></i>前往消息中心</a>
+                                <a class="cb-btn" href="#screen-shell"><i class="fa fa-home" aria-hidden="true"></i>返回工作台</a>
+                                <button type="button" class="cb-btn">复制地址</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- [H-06] 其它系统页：数据库/模型/值集/定时作业/工作台部件/通知发送等，各自控制器 + 通用列表页，本轮只列入口 -->
+                    <div class="card-ft" style="justify-content:flex-start;">
+                        <span class="toolbar-note">其它系统页：</span>
+                        <span class="link-chips">
+                            <a class="tag tag-line" href="#screen-admin">数据库</a>
+                            <a class="tag tag-line" href="#screen-admin">数据模型</a>
+                            <a class="tag tag-line" href="#screen-admin">值集</a>
+                            <a class="tag tag-line" href="#screen-admin">定时作业</a>
+                            <a class="tag tag-line" href="#screen-admin">工作台部件</a>
+                            <a class="tag tag-line" href="#screen-admin">通知发送</a>
+                            <a class="tag tag-line" href="#screen-admin">服务器信息</a>
+                            <a class="tag tag-line" href="#screen-admin">缓存</a>
+                            <a class="tag tag-line" href="#screen-admin">会话</a>
+                            <a class="tag tag-line" href="#screen-admin">程序集</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ==================== 屏幕 5：状态页 ==================== -->
+        <section class="screen" id="screen-status" aria-labelledby="status-title">
+            <div class="spec-bar">
+                <span class="spec-id"><span>B-08</span><span>J-02</span><span>J-03</span></span>
+                <h1 id="status-title">状态页</h1>
+                <p>用途：403 / 404 / 500 与加载、空态五张状态卡；统一图标、文案、操作与焦点态，保证任何异常都不白屏。</p>
+                <span class="spec-mvc"><i class="fa fa-info-circle"></i>401 统一跳登录并带 returnUrl</span>
+            </div>
+            <div class="screen-body">
+
+                <!-- [B-08] 状态页：403 → Views/Shared/NoPermission.cshtml；404/500 → Views/Shared/Error.cshtml；
+                     加载/空态为列表页通用状态（J-02）；401 由认证中间件跳转登录 -->
+                <div class="status-grid">
+                    <div class="card status-card">
+                        <span class="status-art st-403"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                        <div class="status-code">403 FORBIDDEN</div>
+                        <h3>没有访问权限</h3>
+                        <p>你没有访问「角色管理」的权限。请联系管理员分配角色，或切换到有权限的账号后重试。</p>
+                        <div class="status-meta">当前账号：大石头 · 角色：财务专员</div>
+                        <div class="status-actions">
+                            <button type="button" class="cb-btn cb-btn-primary">申请权限</button>
+                            <a class="cb-btn" href="#screen-shell">返回工作台</a>
+                        </div>
+                    </div>
+
+                    <div class="card status-card">
+                        <span class="status-art st-404"><i class="fa fa-map-o" aria-hidden="true"></i></span>
+                        <div class="status-code">404 NOT FOUND</div>
+                        <h3>页面不存在</h3>
+                        <p>地址 <code>/Admin/Unknown/Index</code> 未找到，可能已被移动、重命名或删除。</p>
+                        <div class="status-meta">请检查地址拼写，或从左侧菜单重新进入</div>
+                        <div class="status-actions">
+                            <a class="cb-btn cb-btn-primary" href="#screen-shell">返回工作台</a>
+                            <button type="button" class="cb-btn">搜索菜单</button>
+                        </div>
+                    </div>
+
+                    <div class="card status-card">
+                        <span class="status-art st-500"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span>
+                        <div class="status-code">500 SERVER ERROR</div>
+                        <h3>服务器开小差了</h3>
+                        <p>请求处理失败，错误已记录。请稍后重试；若持续出现，请联系管理员并提供请求编号。</p>
+                        <div class="status-meta">请求编号：TRC-20261204-0012</div>
+                        <div class="status-actions">
+                            <button type="button" class="cb-btn cb-btn-primary"><i class="fa fa-refresh" aria-hidden="true"></i>重试</button>
+                            <a class="cb-btn" href="#screen-admin">查看审计日志</a>
+                        </div>
+                    </div>
+
+                    <div class="card status-card">
+                        <span class="status-art st-load"><span class="spinner" role="status" aria-label="正在加载"></span></span>
+                        <div class="status-code">LOADING</div>
+                        <h3>正在加载</h3>
+                        <p>正在读取用户数据，请稍候。超过 10 秒仍未完成时显示重试入口。</p>
+                        <div class="skeleton" aria-hidden="true">
+                            <div class="sk w40"></div>
+                            <div class="sk w100"></div>
+                            <div class="sk w80"></div>
+                            <div class="sk w60"></div>
+                        </div>
+                        <div class="status-actions">
+                            <button type="button" class="cb-btn cb-btn-sm" disabled>加载中…</button>
+                        </div>
+                    </div>
+
+                    <div class="card status-card">
+                        <span class="status-art st-empty"><i class="fa fa-inbox" aria-hidden="true"></i></span>
+                        <div class="status-code">EMPTY</div>
+                        <h3>暂无通知记录</h3>
+                        <p>当前筛选条件下没有数据。试试调整时间范围、清空关键字，或切换到「全部」分类。</p>
+                        <div class="status-meta">筛选：关键字「备份」· 近 7 天 · 仅未读</div>
+                        <div class="status-actions">
+                            <button type="button" class="cb-btn cb-btn-primary">清空筛选</button>
+                            <button type="button" class="cb-btn"><i class="fa fa-refresh" aria-hidden="true"></i>刷新</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notice" style="margin-top:14px;">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                    <div>
+                        <b>J-03 异常码分流：</b>401 未登录 → 跳转登录页并携带 returnUrl；403 无权限 → 本屏 403 卡；404 未找到 → 本屏 404 卡；429 请求过频 → 顶部提示 + 倒计时禁用；5xx 服务异常 → 本屏 500 卡 + 请求编号。<br>
+                        状态页不暴露堆栈与服务器路径；错误详情只写入服务端日志，界面仅展示请求编号，便于用户报障时定位。
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- SCREENS-END -->
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var SCREENS = ['shell', 'notify', 'account', 'admin', 'status'];
+            var app = document.getElementById('app');
+            var navButtons = Array.prototype.slice.call(document.querySelectorAll('.demo-screens button'));
+            var widthButtons = Array.prototype.slice.call(document.querySelectorAll('.demo-widths button'));
+            var currentWidth = '1440';
+
+            /* ---------- 屏幕切换：与 location.hash 双向同步 ---------- */
+            function screenFromHash() {
+                var raw = (location.hash || '').replace('#', '');
+                var name = raw.indexOf('screen-') === 0 ? raw.slice(7) : raw;
+                return SCREENS.indexOf(name) >= 0 ? name : null;
+            }
+
+            function showScreen(name, updateHash) {
+                if (SCREENS.indexOf(name) < 0) name = 'shell';
+
+                Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) {
+                    s.classList.remove('active');
+                });
+                var target = document.getElementById('screen-' + name);
+                if (target) target.classList.add('active');
+
+                navButtons.forEach(function (b) {
+                    var on = b.getAttribute('data-screen') === name;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+
+                if (updateHash) {
+                    if (history.replaceState) history.replaceState(null, '', '#screen-' + name);
+                    else location.hash = 'screen-' + name;
+                }
+            }
+
+            navButtons.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    showScreen(b.getAttribute('data-screen'), true);
+                    window.scrollTo(0, 0);
+                });
+            });
+
+            window.addEventListener('hashchange', function () {
+                var name = screenFromHash();
+                if (name) showScreen(name, false);
+            });
+
+            var initial = screenFromHash();
+            showScreen(initial || 'shell', false);
+
+            /* ---------- 宽度示意：1440 / 2560 / 390 ---------- */
+            function syncNarrow() {
+                app.classList.toggle('narrow', currentWidth === '390' || window.innerWidth <= 992);
+            }
+
+            function applyWidth(width) {
+                currentWidth = width;
+                app.classList.remove('preview-1440', 'preview-2560', 'preview-390');
+                app.classList.add('preview-' + width);
+                widthButtons.forEach(function (b) {
+                    var on = b.getAttribute('data-width') === width;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                syncNarrow();
+            }
+
+            widthButtons.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    applyWidth(b.getAttribute('data-width'));
+                    window.scrollTo(0, 0);
+                });
+            });
+
+            window.addEventListener('resize', syncNarrow);
+            applyWidth('1440');
+
+            /* ---------- 壳层：侧栏折叠 + 手机抽屉 ---------- */
+            var shell = document.getElementById('aceShell');
+            var collapseBtn = document.getElementById('btnCollapse');
+            var drawerBtn = document.getElementById('btnDrawer');
+            var drawerMask = document.getElementById('drawerMask');
+
+            if (collapseBtn && shell) {
+                collapseBtn.addEventListener('click', function () {
+                    var collapsed = shell.classList.toggle('collapsed');
+                    collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    collapseBtn.setAttribute('aria-label', collapsed ? '展开侧栏' : '折叠侧栏');
+                    var label = collapseBtn.querySelector('.side-collapse-label');
+                    if (label) label.textContent = collapsed ? '展开菜单' : '收起菜单';
+                });
+            }
+
+            function closeDrawer() {
+                if (!shell || !drawerBtn || !drawerMask) return;
+                shell.classList.remove('drawer-open');
+                drawerBtn.setAttribute('aria-expanded', 'false');
+                drawerMask.hidden = true;
+            }
+
+            if (drawerBtn && shell && drawerMask) {
+                drawerBtn.addEventListener('click', function () {
+                    var open = shell.classList.toggle('drawer-open');
+                    drawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    drawerMask.hidden = !open;
+                });
+                drawerMask.addEventListener('click', closeDrawer);
+            }
+
+            /* ---------- 菜单搜索：纯前端过滤已有结果（真实实现按 pinYin/initials 匹配） ---------- */
+            var searchInput = document.getElementById('menuSearch');
+            var searchPanel = document.getElementById('menuSearchPanel');
+            if (searchInput && searchPanel) {
+                var searchItems = Array.prototype.slice.call(searchPanel.querySelectorAll('.ms-list a'));
+                var countLabel = searchPanel.querySelector('.ms-hd span:last-child');
+                var emptyItem = document.getElementById('msEmpty');
+
+                var filterMenu = function () {
+                    var q = (searchInput.value || '').trim().toLowerCase();
+                    var shown = 0;
+                    searchItems.forEach(function (a) {
+                        var hit = !q || a.textContent.toLowerCase().indexOf(q) >= 0;
+                        a.parentNode.style.display = hit ? '' : 'none';
+                        if (hit) shown++;
+                    });
+                    if (countLabel) countLabel.textContent = shown + ' 项';
+                    if (emptyItem) emptyItem.hidden = shown !== 0;
+                };
+
+                searchInput.addEventListener('input', function () {
+                    searchPanel.style.display = '';
+                    filterMenu();
+                });
+                searchInput.addEventListener('focus', function () {
+                    searchPanel.style.display = '';
+                });
+                document.addEventListener('click', function (e) {
+                    if (!searchInput.parentNode.contains(e.target)) searchPanel.style.display = 'none';
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') searchPanel.style.display = 'none';
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+                        e.preventDefault();
+                        searchPanel.style.display = '';
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                });
+                filterMenu();
+            }
+
+            /* ---------- 页签与角色选中的视觉切换（设计稿交互示意） ---------- */
+            function bindTabs(selector) {
+                Array.prototype.forEach.call(document.querySelectorAll(selector), function (group) {
+                    var tabs = Array.prototype.slice.call(group.querySelectorAll('[role="tab"]'));
+                    tabs.forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            tabs.forEach(function (x) {
+                                x.classList.remove('on');
+                                x.setAttribute('aria-selected', 'false');
+                            });
+                            btn.classList.add('on');
+                            btn.setAttribute('aria-selected', 'true');
+                        });
+                    });
+                });
+            }
+            bindTabs('.msg-tabs');
+            bindTabs('.settings-tabs');
+
+            var roleList = document.querySelector('.role-list');
+            if (roleList) {
+                var roleButtons = Array.prototype.slice.call(roleList.querySelectorAll('button'));
+                roleButtons.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        roleButtons.forEach(function (x) {
+                            x.classList.remove('on');
+                            x.setAttribute('aria-pressed', 'false');
+                        });
+                        btn.classList.add('on');
+                        btn.setAttribute('aria-pressed', 'true');
+                    });
+                });
+            }
+
+            /* ---------- 关闭账号：输入完整登录名后才允许提交 ---------- */
+            var closeInput = document.getElementById('acctCloseConfirm');
+            if (closeInput) {
+                var closeSubmit = closeInput.parentNode.querySelector('.cb-btn-danger-solid');
+                closeInput.addEventListener('input', function () {
+                    if (closeSubmit) closeSubmit.disabled = closeInput.value.trim() !== '545813550@qq.com';
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
