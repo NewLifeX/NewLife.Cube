@@ -2227,3 +2227,7 @@
 "过期时间。过期后不再展示与发送": "Ablaufzeit. Nach Ablauf keine Anzeige und kein Versand mehr"
 "消息通知": "Nachrichtenbenachrichtigung"
 "通知发送": "Benachrichtigungsversand"
+"租户关系": "Mandantenbeziehung"
+
+# 兼容历史菜单数据
+"应用插件": "App-Plugins"

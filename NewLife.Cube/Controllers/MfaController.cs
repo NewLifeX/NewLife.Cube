@@ -49,7 +49,8 @@ public class MfaController : ControllerBaseX
         var user = ManageProvider.User as User;
         if (user == null) return Json(-1, L.T("The current user is invalid."));
 
-        var sysName = NewLife.Common.SysConfig.Current.DisplayName;
+        // TOTP issuer 必须跨语言稳定，不能使用可翻译显示名，否则同一账号切换界面语言后会出现两条记录
+        var sysName = NewLife.Common.SysConfig.Current.Name;
         var result = _mfa.SetupTotp(user, sysName.IsNullOrEmpty() ? "NewLife.Cube" : sysName);
         return Json(0, null, result);
     }

@@ -155,7 +155,7 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         };
 
         // 列表字段直接平铺下发；显隐与顺序由前端 localStorage 保存
-        var list = OnGetFields(ViewKinds.List, null);
+        var list = DataField.Localize(OnGetFields(ViewKinds.List, null));
         // 配置星尘地址时自动为 TraceId 生成追踪链接
         PageMetaBuilder.ApplyTraceUrl(list, CubeSetting.Current.StarWeb);
 
@@ -163,10 +163,10 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         Func<DataField, Boolean> hideSecret = e => e.IsWriteOnly;
         var listDic = PageMetaBuilder.BuildFields(list, hideSecret);
         // 新增、编辑分别按各自字段配置计算 required，控制器可以为两种操作指定不同要求。
-        var formDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.EditForm, null), form: true);
-        var addDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.AddForm, null), form: true);
-        var detailDic = PageMetaBuilder.BuildFields(OnGetFields(ViewKinds.Detail, null), hideSecret);
-        var searchDic = PageMetaBuilder.BuildSearch(OnGetFields(ViewKinds.Search, null), EnableTimeRange ? Factory : null, hideSecret);
+        var formDic = PageMetaBuilder.BuildFields(DataField.Localize(OnGetFields(ViewKinds.EditForm, null)), form: true);
+        var addDic = PageMetaBuilder.BuildFields(DataField.Localize(OnGetFields(ViewKinds.AddForm, null)), form: true);
+        var detailDic = PageMetaBuilder.BuildFields(DataField.Localize(OnGetFields(ViewKinds.Detail, null)), hideSecret);
+        var searchDic = PageMetaBuilder.BuildSearch(DataField.Localize(OnGetFields(ViewKinds.Search, null)), EnableTimeRange ? Factory : null, hideSecret);
 
         var data = new Dictionary<String, Object>
         {

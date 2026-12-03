@@ -169,7 +169,7 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
     /// <returns>系统提示词</returns>
     public virtual String BuildFormSystemPrompt(AiChatRequest req)
     {
-        var sysName = SysConfig.Current?.DisplayName;
+        var sysName = CubeLocalization.GetSystemName();
         if (sysName.IsNullOrEmpty()) sysName = "魔方后台管理系统";
 
         var sb = Pool.StringBuilder.Get();

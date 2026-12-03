@@ -645,3 +645,7 @@
 "过期时间。过期后不再展示与发送": "Expiration time. Not displayed or sent after expiration"
 "消息通知": "Message notification"
 "通知发送": "Notification delivery"
+"租户关系": "Tenant Relation"
+
+# 兼容历史菜单数据
+"应用插件": "App plugins"

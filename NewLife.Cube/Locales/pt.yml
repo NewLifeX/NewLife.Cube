@@ -1543,3 +1543,19 @@
 "Team shared": "Compartilhado com a equipe"
 "Online sessions": "Sessões online"
 "Tenant members": "Membros do locatário"
+"租户关系": "Relação de locatário"
+
+# 内置菜单与工具栏补充文案
+"工作台布局": "Layout do painel"
+"保存工作台布局": "Salvar layout do painel"
+"值集管理": "Gerenciamento de conjuntos de valores"
+"通知发送": "Envio de notificações"
+"进程模块列表": "Módulos do processo"
+"程序集列表": "Assemblies"
+"重置工作台布局": "Redefinir layout do painel"
+"服务器变量列表": "Variáveis do servidor"
+"通知记录": "Registros de notificações"
+"工作台数据": "Dados do painel"
+
+# 兼容历史菜单数据
+"应用插件": "Plugins de aplicativos"

@@ -147,7 +147,7 @@ public class LoginConfigModel
         {
             Name = s.Name,
             Logo = s.Logo,
-            NickName = s.NickName,
+            NickName = s.NickName.IsNullOrEmpty() ? s.NickName : L.T(s.NickName),
         }).ToList();
 
     /// <summary>安全策略配置</summary>

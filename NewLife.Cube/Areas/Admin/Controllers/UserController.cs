@@ -64,6 +64,13 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
 
         SearchFields.RemoveField("MailVerified", "MobileVerified");
 
+        // 登录统计与注册来源由登录流程和维护任务写入，不能作为新增/编辑表单项要求用户填写，
+        // 否则非空约束会让“只填名称和性别”的正常建档卡在客户端校验。
+        foreach (var fields in new[] { AddFormFields, EditFormFields })
+        {
+            fields.RemoveField("Logins", "LastLogin", "LastLoginIP", "RegisterIP", "RegisterTime", "OnlineTime", "Online");
+        }
+
         {
             // 角色搜索：下拉多选。角色未以值集声明（无 LovCode），改用角色缓存作为数据源；
             // ItemType=multipleSelect 触发 DataField 下发 multiple=true，前端 LovSelect 渲染为多选下拉，多选值经逗号串 roleId=1,2 提交
@@ -434,10 +441,9 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
     private LoginViewModel GetViewModel(String returnUrl)
     {
         var set = CubeSetting.Current;
-        var sys = SysConfig.Current;
         var model = new LoginViewModel
         {
-            DisplayName = sys.DisplayName,
+            DisplayName = CubeLocalization.GetSystemName(),
 
             AllowLogin = set.AllowLogin,
             AllowRegister = set.AllowRegister,

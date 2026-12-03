@@ -2238,3 +2238,7 @@
 "过期时间。过期后不再展示与发送": "Heure d'expiration. Plus affiché ni envoyé après expiration"
 "消息通知": "Notification de message"
 "通知发送": "Envoi de notification"
+"租户关系": "Relation de locataire"
+
+# 兼容历史菜单数据
+"应用插件": "Extensions d'application"

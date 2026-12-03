@@ -34,13 +34,14 @@ namespace NewLife.Cube.Controllers;
 /// <param name="tokenService"></param>
 /// <param name="sources"></param>
 /// <param name="fileStorage">分布式文件存储服务</param>
+/// <param name="skinManager">前端皮肤管理器，用于站点配置下发当前皮肤标识</param>
 [DisplayName("Cube data API")]
 [Description("""
     Common APIs that Cube provides to front-end controls, such as user lookup and avatar retrieval.
     """)]
 //[ApiExplorerSettings(GroupName = "Cube")]
 [Route("[controller]/[action]")]
-public class CubeController(PageService pageService, TokenService tokenService, IEnumerable<EndpointDataSource> sources, IFileStorage fileStorage = null) : ControllerBaseX
+public class CubeController(PageService pageService, TokenService tokenService, IEnumerable<EndpointDataSource> sources, IFileStorage fileStorage = null, CubeSkinManager skinManager = null) : ControllerBaseX
 {
     private readonly IList<EndpointDataSource> _sources = sources.ToList();
     private static String[] _attachmentApis = [nameof(Avatar), nameof(Image), nameof(File)];
@@ -185,7 +186,7 @@ public class CubeController(PageService pageService, TokenService tokenService, 
     [RateLimit]
     public ActionResult Site(String tenant = null)
     {
-        var model = new SiteConfigModel(ResolveTenant(tenant));
+        var model = new SiteConfigModel(ResolveTenant(tenant), skinManager?.CurrentName);
 
         // 站点配置按语言与租户公共缓存，条件请求命中时返回 304
         var notModified = CheckNotModified(model);

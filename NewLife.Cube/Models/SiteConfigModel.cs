@@ -73,20 +73,25 @@ public class SiteConfigModel
 
     /// <summary>实例化站点配置</summary>
     /// <param name="tenant">当前租户，为 null 时返回站点级配置</param>
-    public SiteConfigModel(ITenant tenant)
+    /// <param name="skin">当前启用的 SPA 皮肤标识，如 Vue、React；仅用于界面展示，不参与系统名</param>
+    public SiteConfigModel(ITenant tenant, String skin = null)
     {
         _set = CubeSetting.Current;
         _sys = SysConfig.Current;
         _tenant = tenant;
         _options = TenantSiteOptionsStore.Load(tenant?.Code);
+        Skin = skin;
 
         Language = BuildLanguage();
         _language = Language.Current;
         Features = new(_set);
     }
 
-    /// <summary>站点名称。按语言的租户覆盖优先，其次租户名称，最后回退全局显示名</summary>
-    public String Name => Pick(_options?.Names) ?? (!_tenant?.Name.IsNullOrEmpty() == true ? _tenant.Name : _sys.DisplayName);
+    /// <summary>站点名称。按语言的租户覆盖优先，其次租户名称，最后回退当前语言的系统名</summary>
+    public String Name => Pick(_options?.Names) ?? (!_tenant?.Name.IsNullOrEmpty() == true ? _tenant.Name : CubeLocalization.GetSystemName());
+
+    /// <summary>当前启用的 SPA 皮肤标识。用于页脚/关于页展示，不拼进站点名称</summary>
+    public String Skin { get; }
 
     /// <summary>站点 Logo。按语言的租户覆盖优先，其次租户 Logo，最后回退登录页 Logo 配置；留空时由前端使用内置默认</summary>
     public String Logo => Pick(_options?.Logos) ?? (!_tenant?.Logo.IsNullOrEmpty() == true ? _tenant.Logo : _set.LoginLogo);

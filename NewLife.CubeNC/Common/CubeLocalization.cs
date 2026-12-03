@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.DependencyInjection;
+using NewLife.Common;
 
 namespace NewLife.Cube;
 
@@ -46,6 +47,29 @@ public static class CubeLocalization
     /// <param name="template">英文原文模板</param>
     /// <returns>本地化文本；缺少翻译时返回原文</returns>
     public static String T(String template) => Localization.Translate(template);
+
+    /// <summary>获取当前语言下的系统名</summary>
+    /// <returns>系统名；未配置时返回 <c>Cube</c></returns>
+    /// <remarks>
+    /// 系统名 <see cref="SysConfig.Name"/> 本身是英文名，英文界面直接使用；
+    /// 其余语言把显示名 <see cref="SysConfig.DisplayName"/> 当作可翻译源文走 <c>Locales</c> 词表，
+    /// 缺译文时回退显示名，最后回退系统名。
+    /// </remarks>
+    public static String GetSystemName()
+    {
+        var sys = SysConfig.Current;
+        var name = sys?.Name;
+        var display = sys?.DisplayName;
+        if (display.IsNullOrEmpty()) display = name;
+        if (display.IsNullOrEmpty()) return "Cube";
+
+        var culture = Localization.Culture ?? CultureInfo.CurrentUICulture;
+        if (!name.IsNullOrEmpty() && culture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return name;
+
+        var text = Localization.Translate(display);
+
+        return text.IsNullOrEmpty() ? display : text;
+    }
 
     /// <summary>获取语言选项，供基本设置等页面的语言下拉框绑定</summary>
     /// <returns>语言键到显示名称的映射，空键表示自动跟随系统/浏览器</returns>

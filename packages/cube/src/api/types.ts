@@ -521,6 +521,8 @@ export interface SiteConfig {
   buildTime?: string;
   /** 当前租户编码。非空表示处于租户上下文 */
   tenantCode?: string;
+  /** 当前启用的 SPA 皮肤标识，如 Vue、React；仅用于界面展示 */
+  skin?: string;
   /** 语言信息 */
   language?: SiteLanguage;
   /** 功能开关 */

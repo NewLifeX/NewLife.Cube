@@ -117,7 +117,7 @@ public class AiController : ControllerBaseX
     /// <returns>系统提示词文本</returns>
     private static String BuildChatSystemPrompt(AiChatRequest req)
     {
-        var sysName = SysConfig.Current?.DisplayName;
+        var sysName = CubeLocalization.GetSystemName();
         if (sysName.IsNullOrEmpty()) sysName = L.T("Cube admin console");
 
         var sb = Pool.StringBuilder.Get();

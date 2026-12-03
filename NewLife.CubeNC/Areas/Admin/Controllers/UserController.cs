@@ -392,10 +392,9 @@ public class UserController : EntityController<User, UserModel>
     private LoginViewModel GetViewModel(String returnUrl)
     {
         var set = CubeSetting.Current;
-        var sys = SysConfig.Current;
         var model = new LoginViewModel
         {
-            DisplayName = sys.DisplayName,
+            DisplayName = CubeLocalization.GetSystemName(),
 
             AllowLogin = set.AllowLogin,
             AllowRegister = set.AllowRegister,

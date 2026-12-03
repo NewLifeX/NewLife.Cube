@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using NewLife.Common;
+using NewLife.Cube;
 using NewLife.Cube.Entity;
 using NewLife.Reflection;
 using Scalar.AspNetCore;
@@ -42,7 +43,7 @@ public static class SwaggerService
             var asm = AssemblyX.Entry;
             // 文档标题默认读项目系统展示名（SysConfig.DisplayName，即 LoginConfig 返回给前端的同源字段），
             // 未配置时回退框架原名，零侵入兼容既有宿主；项目入口只需设置 DisplayName 一处
-            var sysName = SysConfig.Current.DisplayName;
+            var sysName = CubeLocalization.GetSystemName();
             if (sysName.IsNullOrEmpty()) sysName = "第三代魔方";
             options.SwaggerDoc("v1", new OpenApiInfo { Title = sysName, Description = $"{sysName}WebApi接口，用于前后端分离。", Version = asm?.FileVersion });
             //options.SwaggerDoc("Basic", new OpenApiInfo { Version = "basic", Title = "基础模块" });
@@ -138,7 +139,7 @@ public static class SwaggerService
         {
             var asm = AssemblyX.Entry;
             // 页面标题同样优先系统展示名，回退入口程序集标题
-            var sysName = SysConfig.Current.DisplayName;
+            var sysName = CubeLocalization.GetSystemName();
             var asmTitle = asm?.Title;
             options.DocumentTitle = !sysName.IsNullOrEmpty() ? sysName : (!asmTitle.IsNullOrEmpty() ? asmTitle : "魔方Web开发平台");
 
@@ -206,7 +207,7 @@ public static class SwaggerService
             branch.UseEndpoints(endpoints => endpoints.MapScalarApiReference(options =>
             {
                 // 标题缺省链：显式传入 > 系统展示名 > 应用名 > 框架原名
-                options.WithTitle(title ?? SysConfig.Current.DisplayName ?? app.Environment.ApplicationName ?? "魔方接口文档");
+                options.WithTitle(title ?? CubeLocalization.GetSystemName() ?? app.Environment.ApplicationName ?? "魔方接口文档");
                 options.AddPreferredSecuritySchemes("JwtBearer");
                 options.AddHttpAuthentication("JwtBearer", auth => auth.Token = app.Configuration["Scalar:JwtToken"] ?? String.Empty);
                 options.WithJavaScriptConfiguration("/scalar/config.js");

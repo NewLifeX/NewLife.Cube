@@ -1561,3 +1561,6 @@
 "The entity does not support enabling or disabling.": "该实体不支持启用或禁用。"
 "Too many incorrect verification codes; please sign in again.": "验证码错误次数过多，请重新登录。"
 "Team shared": "团队共享"
+
+# 兼容历史菜单数据
+"应用插件": "应用插件"

@@ -173,7 +173,7 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
     [HttpPost]
     public virtual String BuildFormSystemPrompt(AiChatRequest req)
     {
-        var sysName = SysConfig.Current?.DisplayName;
+        var sysName = CubeLocalization.GetSystemName();
         if (sysName.IsNullOrEmpty()) sysName = L.T("Cube admin console");
 
         var sb = Pool.StringBuilder.Get();

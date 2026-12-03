@@ -81,6 +81,16 @@ public class SiteConfigTests
     }
 
     [Fact]
+    [DisplayName("站点配置皮肤标识独立于系统名")]
+    public void SiteConfig_Skin_Should_Be_Independent()
+    {
+        var model = new SiteConfigModel(null!, "React");
+
+        Assert.Equal("React", model.Skin);
+        Assert.DoesNotContain("React", model.Name);
+    }
+
+    [Fact]
     [DisplayName("站点配置应写入公共缓存头并支持 304")]
     public void SiteEndpoint_Should_Emit_Cache_Headers_And_304()
     {
@@ -134,6 +144,38 @@ public class SiteConfigTests
             cfg.ApplyLanguage();
             Localization.Culture = oldCulture;
             Localization.LogCulture = oldLog;
+        }
+    }
+
+    [Fact]
+    [DisplayName("站点配置系统名英文取系统名、中文取显示名")]
+    public void SiteConfig_SystemName_Should_Localize()
+    {
+        var sys = NewLife.Common.SysConfig.Current;
+        var oldName = sys.Name;
+        var oldDisplay = sys.DisplayName;
+        var oldCulture = Localization.Culture;
+        try
+        {
+            sys.Name = "CubePlatform";
+            sys.DisplayName = "魔方平台";
+
+            Localization.Culture = new System.Globalization.CultureInfo("en-US");
+            Assert.Equal("CubePlatform", new SiteConfigModel(null!).Name);
+
+            Localization.Culture = new System.Globalization.CultureInfo("zh-CN");
+            Assert.Equal("魔方平台", new SiteConfigModel(null!).Name);
+
+            // 系统名为空时，英文界面回退显示名词表
+            sys.Name = "";
+            Localization.Culture = new System.Globalization.CultureInfo("en-US");
+            Assert.Equal("Cube platform", new SiteConfigModel(null!).Name);
+        }
+        finally
+        {
+            sys.Name = oldName;
+            sys.DisplayName = oldDisplay;
+            Localization.Culture = oldCulture;
         }
     }
 
