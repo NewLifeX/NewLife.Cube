@@ -86,11 +86,12 @@ dotnet run
 
 | 功能 | MVC 版 | WebAPI 版 |
 |------|--------|-----------|
-| 视图渲染 | ? Razor 视图 | ? 无视图 |
-| 管理界面 | ? 内置 | ? 需配合前端 |
-| API 接口 | ? 支持 | ? 主要功能 |
-| Swagger | ? 需额外配置 | ? 推荐使用 |
-| 前端技术 | 服务端渲染 | Vue/React/Angular |
+| 视图渲染 | ✅ Razor 服务端渲染 | ❌ 无视图，由 SPA 渲染 |
+| 管理界面 | ✅ 内置 | ✅ 引用前端皮肤包即可获得完整界面 |
+| API 接口 | ✅ 支持 | ✅ 主要形态，统一信封与 `/meta` |
+| Swagger | ◐ 需额外配置 | ✅ 推荐使用 `NewLife.Cube.Swagger` |
+| 前端技术 | Razor + 主题皮肤 | Vue / React / Angular / Svelte 等 SPA 皮肤 |
+| 前端公共逻辑 | 视图内共享 | `@newlifex/cube` 共享包（认证/字段/列表/词表） |
 
 ### 控制器基类对比
 
@@ -101,12 +102,12 @@ public class StudentController : EntityController<Student>
     // 同时支持视图和 API
 }
 
-// WebAPI 版：继承 EntityController 或 ApiController
-[Route("api/[controller]")]
-[ApiController]
+// WebAPI 版：继承 EntityController，由基类提供路由与 [ApiController]
+[SchoolArea]
 public class StudentController : EntityController<Student>
 {
-    // 只返回 JSON
+    // 基类已提供 /api/School/Student 的 CRUD、/meta、导入导出、/charts 等端点
+    // 不要重复声明 [Route] 与 [ApiController]
 }
 ```
 
@@ -430,15 +431,90 @@ public class StudentController : EntityController<Student>
 
 ---
 
+## 35.8 接入前端皮肤（推荐路径）
+
+WebAPI 版只提供 API，管理界面由前端皮肤提供。最省事的做法是引用官方皮肤 NuGet 包，无需前端开发：
+
+```xml
+<!-- 任选其一；皮肤包只提供静态前端，控制器仍由 NewLife.Cube + 业务项目提供 -->
+<PackageReference Include="NewLife.Cube.Vue" Version="1.1.*" />
+```
+
+```csharp
+using NewLife.Cube;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddCube();
+
+var app = builder.Build();
+
+// UseCube 自动发现已引用的皮肤包，注册嵌入式静态资源与 SPA 回退
+app.UseCube(app.Environment);
+
+// MapControllers 必须在 UseCube 之后：API 端点优先，SPA 回退兜底
+app.MapControllers();
+
+app.Run();
+```
+
+- **不需要**额外调用 `UseVue`、`MapFallbackToFile` 或 `UseStaticFiles`；皮肤包把 `wwwroot` 编译进 DLL，由 `UseCube` 统一注册。
+- 多皮肤包可同时引用；通过 `CubeSetting.SpaSkin` 切换，或代码强制 `app.UseCubeSkin(skin: "Vue")`。
+- 皮肤包版本应与 `NewLife.Cube` 同批次（日期后缀一致），避免前端与后端契约错位。
+- 发布时确认包内含 `wwwroot/index.html`；缺失时打包会直接报错。
+- 皮肤选择、嵌入式资源与回退细节见《[内置前端皮肤](内置前端皮肤.md)》；功能完整度验收见《[皮肤功能清单](../UI设计/皮肤功能清单.md)》。
+
+**最短验收路径**：打开首页看到登录页 → 登录 → 菜单 → 任意实体列表 → 新增/编辑 → 刷新页面不 404。
+
+## 35.9 自建 SPA 接入
+
+如果要自己写 Vue/React/Angular/Svelte 前端，优先使用框架无关的 `@newlifex/cube`，不要重新实现认证、字段映射与列表编排：
+
+```ts
+import { createCubeApi } from '@newlifex/cube';
+
+const api = createCubeApi({ baseURL: '/', tokenStorage: localStorage });
+
+// 1. 登录（服务路由不带 /api）
+const login = await api.user.login({ username: 'admin', password: 'admin' });
+// login.data.accessToken / refreshToken
+
+// 2. 用户与菜单
+const info = await api.user.info();
+const menus = await api.menu.getMenuTree();
+
+// 3. 页面元数据（实体路由带 /api/{area}/{controller}）
+const meta = await api.page.getPage('/api/Admin/User');
+
+// 4. 列表与 CRUD
+const list = await api.page.getList('/api/Admin/User', { pageIndex: 1, pageSize: 20 });
+```
+
+接入要点：
+
+1. **路径前缀**：`/Auth`、`/Sso`、`/Mfa`、`/Notify`、`/Ai`、`/Cube/*` 不带 `/api`；实体与后台控制器为 `/api/{area}/{controller}/...`。
+2. **元数据驱动**：列表列、查询项、表单字段、工具栏按钮全部来自 `/meta`；字段名与提示取后端，禁止前端手写字段标签。
+3. **统一信封**：只按 `code === 0` 判成功；`401/403`、`-2 fieldErrors`、`-6 captcha`、`-7 mfaToken`、`429` 都要处理。
+4. **权限**：按 `menuId + requiredPermissions + UserInfo.permission` 控制按钮；后端仍强校验。
+5. **刷新与退出**：`/Auth/Refresh` 轮换令牌；401 清理并跳登录；SSE 等场景用一次性 ticket，不把令牌放 URL。
+6. **验收**：按《[皮肤功能清单](../UI设计/皮肤功能清单.md)》的 P0/P1/P2 逐项实现；设计交互按《[皮肤设计规范](../UI设计/皮肤设计规范.md)》核对。
+
+> `@newlifex/cube` 的入口：`@newlifex/cube`（框架无关）、`/pinia`（Vue）、`/zustand`（React）、`/i18n`（11 语词表）。
+
+---
+
 ## 本章小结
 
 本章介绍了 WebAPI 版魔方的快速入门：
 
 1. **项目创建**：使用 VS 或命令行创建 WebAPI 项目
-2. **与 MVC 版的区别**：前后端分离，只提供 API
+2. **与 MVC 版的区别**：前后端分离，只提供 API；管理界面由皮肤包提供
 3. **配置说明**：连接字符串、跨域、JWT
 4. **Swagger 集成**：API 文档自动生成
 5. **前后端分离架构**：典型的开发流程
+6. **前端皮肤接入**：引用 NuGet 皮肤包即可开箱即用；自建 SPA 复用 `@newlifex/cube`
+7. **功能验收**：按《[皮肤功能清单](../UI设计/皮肤功能清单.md)》的 P0/P1/P2 逐项核对
 
 WebAPI 版魔方适合构建现代化的前后端分离应用。
 

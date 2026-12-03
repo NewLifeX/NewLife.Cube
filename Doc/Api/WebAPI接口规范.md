@@ -2,6 +2,7 @@
 
 > 本章定义魔方 WebAPI 的**公共契约**：路由与端点、响应信封、错误码、分页排序、搜索过滤、写操作语义、字段校验、认证授权与异常边界。
 > 单个接口的字段级契约以 OpenAPI（`/swagger`）为准；两者冲突时以 OpenAPI 与源码为准。
+> 皮肤需要实现哪些功能、达到什么等级，见《[皮肤功能清单](../UI设计/皮肤功能清单.md)》；本文只定义接口契约。
 
 ---
 
@@ -95,7 +96,7 @@ HTTP 状态码与 body.code 双轨：
 
 ## 36.4 错误码与异常边界
 
-错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-6`）。
+错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-7`）。
 
 | 码 | 来源 | 场景 |
 |---|------|------|
@@ -104,6 +105,7 @@ HTTP 状态码与 body.code 双轨：
 | -2 | `CubeCode.ParamError` | 模型绑定失败、字段校验、缺少主键、主键与路径不一致、条件删除无条件 |
 | -3 ~ -5 | `CubeCode` | 远程调用失败 / 需重新登录 / 内部错误 |
 | -6 | `CubeCode.CaptchaRequired` | 登录需要图形验证码，`data` 含 `captchaId`/`image`/`captchaUrl` |
+| -7 | `CubeCode.MfaRequired` | 账号密码正确但已开启 MFA，`data` 含 `mfaToken`；前端携 `mfaToken + code` 调 `POST /Mfa/Verify` |
 | 401 / 403 | `ApiCode.Unauthorized` / `Forbidden` | 认证 / 授权失败（HTTP 同步） |
 | 404 | `ApiCode.NotFound` | 删除不存在的记录 |
 | 500 | `ApiCode.InternalServerError` | `XException` 及其它非 `ApiException` 异常 |
@@ -137,7 +139,7 @@ HTTP 状态码与 body.code 双轨：
 
 | 码段 | 归属 | 用途 |
 |------|------|------|
-| `-1` ~ `-6` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码 |
+| `-1` ~ `-7` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码/二步验证 |
 | `1` ~ `999` | — | 保留，未分配 |
 | `1000` ~ `9999` | — | 魔方自身未占用；留给业务系统 |
 
@@ -301,6 +303,216 @@ HTTP 403  { "code": 403, "message": "用户 admin 访问资源 [Student/Delete] 
 - 权限：`toolbar` 由服务端按当前用户过滤；新增/编辑/删除/批量按钮由前端按 `menuId + requiredPermissions + UserInfo.permission` 过滤。`requiresSelection` 的按钮在未选中数据时禁用。
 - 响应带 `ETag` / `Cache-Control: private, no-cache`，并按用户、租户、语言区分；`@newlifex/cube` 的 `getPage` 按页面缓存展开结果。
 - 字段对象结构见《第6章 字段元数据》；`view` / `props` 为渲染器名与扩展属性透传。
+
+---
+
+## 36.11 皮肤依赖的非实体接口索引
+
+> 实体 CRUD 见 36.2；本节只列皮肤还会用到的服务控制器、后台聚合与特殊页接口。认证列中“匿名”表示 `[AllowAnonymous]`，“登录”表示需要有效令牌；“权限”表示还需要对应 `PermissionFlags`。
+
+| 模块 | 方法 | 路径 | 认证 | 说明 |
+|------|------|------|------|------|
+| 认证 | POST | `/Auth/Login` | 匿名 | 密码/验证码登录，返回 `accessToken`/`refreshToken` |
+| 认证 | POST | `/Auth/Refresh` | 匿名 | 刷新令牌并轮换旧令牌 |
+| 认证 | GET | `/Auth/LoginConfig` | 匿名 | 登录/注册/OAuth/安全/租户能力 |
+| 认证 | GET | `/Auth/Captcha` | 匿名 | SVG 图片验证码 |
+| 认证 | GET | `/Auth/Challenge` | 匿名 | Challenge-Response 公钥与 `challengeId` |
+| 认证 | POST | `/Auth/SendCode` | 匿名 | 发送短信/邮件验证码 |
+| 认证 | POST | `/Auth/Register` | 匿名 | 统一注册（密码/手机/邮箱/OAuth） |
+| 认证 | POST | `/Auth/ResetPassword` | 匿名 | 验证码重置密码 |
+| 认证 | GET/POST | `/Auth/Activate`、`/Auth/SendActivateCode` | 匿名 | 账号激活 |
+| 认证 | GET | `/Auth/OAuthPendingInfo` | 匿名 | OAuth 回跳预填信息 |
+| 认证 | GET | `/Auth/Info` | 登录 | 当前用户、角色、权限、租户 |
+| 认证 | POST | `/Auth/SwitchTenant` | 登录 | 切换租户，成功后前端刷新 |
+| 认证 | POST | `/Auth/Logout` | 匿名/令牌 | 注销当前令牌 |
+| MFA | POST | `/Mfa/Verify` | 匿名（凭 `mfaToken`） | 完成登录二步验证 |
+| MFA | GET/POST | `/Mfa/Setup`、`Activate`、`Disable`、`Status` | 登录 | 安全中心 MFA 管理 |
+| 第三方 | GET | `/Sso/Login/{name}`、`LoginInfo` | 匿名 | OAuth/SSO 登录与回跳 |
+| 第三方 | GET/POST | `/Sso/Bind/{name}`、`UnBind/{name}` | 登录 | 绑定/解绑第三方账号 |
+| 第三方 | POST | `/Sso/WxMiniLogin`、`WxAppLogin` | 匿名 | 微信小程序/App 登录 |
+| 第三方 | GET/POST | `/Sso/Authorize`、`Token`、`UserInfo`、`Refresh_Token`、`OpenIdConfiguration` 等 | 匿名 | OAuth/OIDC 服务端端点 |
+| 站点 | GET | `/Cube/Site` | 匿名 | 品牌、语言、AI 开关、租户上下文 |
+| 站点 | GET | `/Cube/Health` | 匿名 | 健康探针 |
+| 菜单 | GET | `/Cube/MenuTree` | 登录 | 当前用户可见菜单树 |
+| 字典 | GET | `/Cube/Lookup?codes=` | 登录 | 枚举字典 |
+| 选择器 | GET | `/Cube/UserSearch`、`DepartmentSearch` | 登录 | 用户/部门选择 |
+| 地区 | GET | `/Cube/GetArea`、`AreaChilds`、`AreaParents`、`AreaAllParents` | 登录 | 地区级联 |
+| 附件 | GET | `/Cube/Image?id=`、`/Cube/File?id=`、`/Cube/Avatar/{id}` | 登录（Avatar 匿名） | 图片/文件/头像访问 |
+| 工作台 | GET | `/api/Admin/Index/Dashboard` | 登录 | KPI/内容卡/快捷入口/个人信息/系统信息 |
+| 监控 | GET | `/api/Admin/Index/MonitorData` | 登录 | `xs`/`series` 监控数据 |
+| 工作台布局 | GET/POST | `/api/Admin/Index/GetWidgetLayout`、`SaveWidgetLayout`、`ResetWidgetLayout` | 登录 | 按用户保存排序/隐藏 |
+| 工作台诊断 | GET | `/api/Admin/Index/AiDiagnose` | 登录 + 权限 | SSE 系统诊断 |
+| 通知 | GET/POST | `/Notify/*` | 登录（Stream 凭 ticket） | 未读、列表、已读、处理、删除、偏好 |
+| 通知 SSE | POST/GET | `/Notify/StreamTicket`、`/Notify/Stream` | 登录 / ticket | 实时通知，见 36.12 |
+| 文件管理 | GET/POST | `/api/Admin/File/*` | 登录 + 权限 | 浏览/上传/下载/删除/压缩/解压/复制/移动/头像 |
+| AI | POST | `/Ai/AiChat`、`/Ai/OperationResult` | 登录 + Detail | AI 对话与操作结果回传（SSE） |
+| 角色权限 | GET | `/api/Admin/Role/PermissionTree?roleId=` | 登录 + Detail | 菜单权限树 + 已授权位，见 36.15 |
+| 角色权限 | POST | `/api/Admin/Role/SavePermission` | 登录 + Update | 保存权限串 |
+| 值集 | GET/POST | `/api/Admin/Lov/*` | 登录 + 权限 | 值集元数据/列表/配置 |
+| 数据库 | GET/POST | `/api/Admin/Db/*` | 登录 + 权限 | 表/实体/模型差异/备份 |
+| 模型 | GET/PUT | `/api/Admin/XCode` | 登录 + 权限 | XCode 配置页 |
+| 工作台部件 | GET/POST | `/api/Cube/Widget`、`Enable`、`SaveGroupOrder`、`SaveGroupItemOrder` | 登录 + 权限 | 部件启停与排序 |
+| 定时作业 | GET/POST | `/api/Cube/CronJob`、`ExecuteNow` | 登录 + 权限 | 作业列表与立即执行 |
+| 通知发送 | GET/POST | `/api/Admin/NotificationSend/*` | 登录 + 权限 | 发送/重试/记录/模板 |
+
+> 服务控制器（`Auth`/`Sso`/`Mfa`/`Notify`/`Ai`/`Cube`）不带 `/api` 前缀；实体与后台控制器统一 `/api/{area}/{controller}/...`。
+
+---
+
+## 36.12 通知实时流（SSE）契约
+
+通知中心可由“轮询 + SSE”组合实现；SSE 不可用时必须回退到轮询，不能阻塞主流程。
+
+### 36.12.1 建立连接
+
+```http
+POST /Notify/StreamTicket
+Authorization: Bearer {accessToken}
+```
+
+```json
+{ "code": 0, "data": { "ticket": "…", "expiresIn": 60 } }
+```
+
+- ticket 绑定用户与 IP，一次性消费，60 秒内有效；**访问令牌不放入 URL**。
+- 建立流：
+
+```http
+GET /Notify/Stream?ticket={ticket}&lastId=0
+Accept: text/event-stream
+```
+
+### 36.12.2 事件格式
+
+```text
+retry: 3000
+
+id: 123
+event: notification
+data: {"id":123,"title":"…","content":"…","category":"System","read":false,…}
+
+event: count
+data: {"count":5}
+
+: ping
+```
+
+| 事件 | 触发 | 前端动作 |
+|------|------|----------|
+| `notification` | 新站内信 | 用 `id` 去重，插入列表/提示，更新未读数 |
+| `count` | 未读数变化（约 10 秒检查一次） | 更新铃铛角标；与本地已读状态同步 |
+| `: ping`（注释） | 约 20 秒一次 | 保活，不解析 |
+
+- 请求头 `Last-Event-ID` 存在时优先于查询串 `lastId`，用于断线重连补发。
+- 服务端每 3 秒轮询兜底一次；客户端断线后按 `retry: 3000` 重连，并从最后 `id` 继续。
+- 连接失败/403 时停止重连并提示；不要无限重试。HTTP 层失败按统一信封或 403 处理。
+
+---
+
+## 36.13 对象页与配置页契约
+
+`ObjectController<T>` / `ConfigController<T>` 用于单对象配置页（系统设置、邮件/短信/OAuth 配置等），与列表页的响应形态不同：
+
+| 方法 | 路径 | 响应 | 说明 |
+|------|------|------|------|
+| GET | `/api/{area}/{controller}` | `{code:0,data:{…}}` | 当前对象；无分页字段 |
+| GET | `/api/{area}/{controller}/meta` | `{code:0,data:{entity,setting,form}}` | 只含 `form`，无 `list` |
+| PUT | `/api/{area}/{controller}` | 保存后的对象/统一信封 | 整体保存；字段白名单由模型绑定决定 |
+| POST | `/api/{area}/{controller}/GetFormSchema` | 表单 schema（AI 扩展） | 可选，非核心 |
+| POST | `/api/{area}/{controller}/FillForm` | AI 预填结果 | 可选，非核心 |
+
+- 消费端按“有 `page` 字段 → 列表页；有 `code` 且 `data` 是对象 → 单对象页”分流，避免把配置页渲染成空列表。
+- 配置页同样受权限控制；保存后应刷新页面数据与菜单标题（若配置影响菜单）。
+- 接口型控制器没有列表/表单时返回 4xx 属正常探测结果，前端不要弹全局错误（参考 `AutoPage`）。
+
+---
+
+## 36.14 附件、文件与头像契约
+
+### 36.14.1 实体附件上传
+
+```http
+POST /api/{area}/{controller}/attachments
+Content-Type: multipart/form-data
+```
+
+| 字段 | 必填 | 说明 |
+|------|:----:|------|
+| `file` | 是 | 文件流 |
+| `id` | 否 | 实体主键；已有记录时关联该记录 |
+| `title` | 否 | 附件标题/主记录显示名 |
+
+响应：
+
+```json
+{ "code": 0, "data": { "attId": 123, "filePath": "/Cube/File?id=123", "contentType": "application/pdf" } }
+```
+
+- **新增场景**：主记录尚未保存时先不带 `id` 上传，保存主记录时通过 `attachmentIds`（查询串或表单）绑定；服务端 `BindAttachments` 补写关联。
+- **幂等**：支持可选 `Idempotency-Key`，同一用户+路径+键 10 分钟内重复提交重放首次结果。
+- **限制**：`CubeSetting.UploadMaxSize`（MB，默认 20，0 不限）；扩展名黑名单拒绝可执行文件；超限返回明确业务码。
+
+### 36.14.2 下载与预览
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/Cube/Image?id=` | 图片附件，返回图片流；登录 + 权限/租户校验 |
+| GET | `/Cube/File?id=` | 文件附件，按 `Content-Disposition` 下载 |
+| GET | `/Cube/Avatar/{id}` | 用户头像，匿名可访问 |
+| POST | `/api/Admin/File/UploadAvatar` | 头像上传，jpg/png + 大小限制 |
+
+### 36.14.3 文件管理
+
+`/api/Admin/File/*` 提供目录浏览、上传、下载、删除、压缩/解压、复制/粘贴/移动；受 `CubeSetting.EnableFileManager` 与权限控制。前端应把文件流按 `content-type` 处理，失败按统一信封提示。
+
+---
+
+## 36.15 角色权限树契约
+
+角色管理页的“菜单权限”不能退化成文本框，使用以下两个端点：
+
+### 36.15.1 读取权限树
+
+```http
+GET /api/Admin/Role/PermissionTree?roleId=12
+```
+
+```json
+{
+  "code": 0,
+  "data": {
+    "role": { "id": 12, "name": "管理员" },
+    "tree": [
+      {
+        "id": 1,
+        "name": "Admin",
+        "displayName": "系统管理",
+        "flags": [ { "value": 1, "name": "查看" }, { "value": 2, "name": "新增" } ],
+        "granted": 3,
+        "children": []
+      }
+    ]
+  }
+}
+```
+
+- `flags` 是该菜单可分配的权限位；`granted` 是当前角色已授权位（位组合）。
+- 租户管理员受限模式只返回自己拥有的权限位，避免越权勾选。
+
+### 36.15.2 保存权限
+
+```http
+POST /api/Admin/Role/SavePermission
+Content-Type: application/json
+```
+
+```json
+{ "roleId": 12, "permission": "1#3,2#8,3#1" }
+```
+
+- `permission` 格式：`资源Id#权限位`，逗号分隔；与 MVC `SetPermission` 一致。
+- 权限位：`Detail=1`、`Insert=2`、`Update=4`、`Delete=8`、`Approve=16`、`Export=32`；多个位按位或组合。
+- 保存后服务端清角色缓存；前端提示成功并关闭弹窗。
 
 ---
 
