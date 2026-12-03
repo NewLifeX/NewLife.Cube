@@ -2224,3 +2224,10 @@
 
 # 兼容历史菜单数据
 "应用插件": "應用外掛"
+
+# 列表空狀態提示
+"Try adjusting the search conditions": "試試調整搜尋條件"
+
+# Tabler 使用者選單與導覽無障礙文案
+"Open user menu": "開啟使用者選單"
+"Toggle navigation": "切換導覽"

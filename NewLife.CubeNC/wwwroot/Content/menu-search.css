@@ -278,3 +278,29 @@
     display: flex;
     align-items: center;
 }
+
+/* 快捷键提示：输入框为空时显示 Ctrl K，开始输入后让位。
+   颜色全部跟随外壳传入的 --cms-muted，浅色/深色顶栏都能自适应。 */
+.cube-menu-search .cube-menu-search-box .cube-menu-search-kbd {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--cms-muted) 38%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--cms-muted) 12%, transparent);
+    color: var(--cms-muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    line-height: 15px;
+    letter-spacing: .3px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.cube-menu-search .cube-menu-search-box .cube-menu-search-input:not(:placeholder-shown) ~ .cube-menu-search-kbd {
+    display: none;
+}
+
+.cube-menu-search .cube-menu-search-box:focus-within .cube-menu-search-kbd {
+    color: var(--cms-panel-accent);
+    border-color: color-mix(in srgb, var(--cms-panel-accent) 45%, transparent);
+}

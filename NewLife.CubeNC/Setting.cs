@@ -417,6 +417,11 @@ public class CubeSetting : Config<CubeSetting>
     [Category("UI")]
     public Boolean EnableMenuSearch { get; set; } = true;
 
+    /// <summary>多标签。外壳页以 iframe 标签打开多个内容页，默认true</summary>
+    [Description("Tabs. Opens content pages in iframe tabs inside the admin shell, default true")]
+    [Category("UI")]
+    public Boolean EnableTabs { get; set; } = true;
+
     /// <summary>ECharts主题。图表样式主题</summary>
     [Description("ECharts theme. Chart theme")]
     [Category("UI")]

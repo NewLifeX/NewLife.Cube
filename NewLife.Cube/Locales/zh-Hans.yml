@@ -1506,6 +1506,15 @@
 # 菜单搜索
 "Menu search": "菜单搜索"
 "Menu search. Shows a search box in the navigation bar for fuzzy menu search, default true": "菜单搜索。在导航栏显示菜单搜索框，支持按显示名/菜单名/地址模糊搜索，默认true"
+"Tabs": "多标签"
+"Tabs. Opens content pages in iframe tabs inside the admin shell, default true": "多标签。外壳页以 iframe 标签打开多个内容页，默认true"
+"Open pages": "打开的页面"
+"Close others": "关闭其他"
+"Close all": "关闭全部"
+"Fullscreen": "全屏"
+"Access denied": "无权访问"
+"Error details": "错误详情"
+"The request could not be completed. Try again later or contact the administrator with the request id below.": "请求未能完成。请稍后重试，或把下方请求编号提供给管理员。"
 "Search menu": "搜索菜单"
 
 # 日志等级
@@ -1564,3 +1573,10 @@
 
 # 兼容历史菜单数据
 "应用插件": "应用插件"
+
+# 列表空状态提示
+"Try adjusting the search conditions": "试试调整搜索条件"
+
+# Tabler 用户菜单与导航无障碍文案
+"Open user menu": "打开用户菜单"
+"Toggle navigation": "切换导航"

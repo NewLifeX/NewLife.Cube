@@ -1,0 +1,215 @@
+/* ============================================================
+   cube-tabs.css — MVC 外壳 iframe 多标签（ACE / 可复用）
+   仅由启用 EnableTabs 的外壳页引入；内容页不感知
+   ============================================================ */
+
+.cube-tabs {
+    display: flex;
+    align-items: stretch;
+    height: 38px;
+    flex: 0 0 38px;
+    background: #fff;
+    border: 1px solid var(--cube-border, #e4e6e9);
+    border-bottom: 0;
+    border-radius: var(--cube-radius-lg, 10px) var(--cube-radius-lg, 10px) 0 0;
+    overflow: hidden;
+}
+
+.cube-tabs-scroll {
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.cube-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.cube-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    padding: 0 8px 0 14px;
+    border-right: 1px solid var(--cube-border-light, #eef1f4);
+    color: var(--cube-text-muted, #8a9199);
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cube-tab:hover {
+    background: #f7fafd;
+    color: var(--cube-primary, #2b7dbc);
+}
+
+.cube-tab.active {
+    background: #fff;
+    color: var(--cube-primary-dark, #1f5f8e);
+    font-weight: 600;
+}
+
+.cube-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--cube-primary, #2b7dbc);
+}
+
+.cube-tab .cube-tab-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cube-tab > i {
+    flex: 0 0 auto;
+    color: #9aa4af;
+    font-size: 12px;
+}
+
+.cube-tab.active > i {
+    color: var(--cube-primary, #2b7dbc);
+}
+
+.cube-tab .close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cube-text-faint, #c3c9d1);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cube-tab .close:hover {
+    background: #f1f3f6;
+    color: #d9534f;
+}
+
+.cube-tab.home .close {
+    display: none;
+}
+
+.cube-tabs-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    border-left: 1px solid var(--cube-border-light, #eef1f4);
+    background: #fcfdfe;
+}
+
+.cube-tab-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--cube-text-muted, #8a9199);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cube-tab-act:hover {
+    background: var(--cube-primary-light, #e8f1f9);
+    color: var(--cube-primary-dark, #1f5f8e);
+}
+
+.cube-tab-panes {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: var(--cube-bg, #f0f2f5);
+}
+
+.cube-tab-pane {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+}
+
+.cube-tab-pane.active {
+    display: block;
+}
+
+.cube-tab-pane > iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--cube-card, #fff);
+    border-radius: 0 0 var(--cube-radius-lg, 10px) var(--cube-radius-lg, 10px);
+    box-shadow: var(--cube-shadow, 0 1px 3px rgba(0, 0, 0, .06));
+}
+
+/* 右键菜单 */
+.cube-tab-menu {
+    position: fixed;
+    z-index: 10050;
+    min-width: 132px;
+    padding: 4px 0;
+    border: 1px solid var(--cube-border, #e4e6e9);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+}
+
+.cube-tab-menu a {
+    display: block;
+    padding: 6px 14px;
+    color: var(--cube-text, #3a3f44);
+    font-size: 12.5px;
+}
+
+.cube-tab-menu a:hover {
+    background: var(--cube-primary-light, #e8f1f9);
+    color: var(--cube-primary-dark, #1f5f8e);
+}
+
+.cube-tab-menu .sep {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--cube-border-light, #eef1f4);
+}
+
+@media (max-width: 992px) {
+    .cube-tabs {
+        height: 34px;
+        flex-basis: 34px;
+        border-radius: 0;
+    }
+
+    .cube-tab {
+        max-width: 160px;
+        padding-left: 10px;
+    }
+
+    .cube-tabs-actions {
+        display: none;
+    }
+}

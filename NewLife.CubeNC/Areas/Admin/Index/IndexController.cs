@@ -95,6 +95,10 @@ public class IndexController : ControllerBaseX, IPageDataContext
 
         ViewBag.Main = startPage;
 
+        // Tabler 为整页导航皮肤，直接进入起始页，避免 /Admin 只渲染服务器信息
+        if (set.Skin.EqualIgnoreCase("Tabler") && String.IsNullOrEmpty(Request.Query["page"]) && String.IsNullOrEmpty(Request.Query["module"]))
+            return Redirect(startPage);
+
         var module = Request.GetRequestValue("module");
         //var modules = (user as User)?.GetModules();
         ViewBag.Menus = GetMenu(module);
@@ -142,6 +146,9 @@ public class IndexController : ControllerBaseX, IPageDataContext
         ViewBag.IsAdmin = isAdmin;
         // 用户已隐藏的组件（恢复面板用）
         ViewBag.HiddenWidgets = _widgetManager.GetHiddenWidgets(user?.Id ?? 0, roleNames, isAdmin);
+
+        // 工作台作为整页导航外壳（如 Tabler）的落地页时，同样需要下发菜单搜索数据
+        if (CubeSetting.Current.EnableMenuSearch) ViewBag.MenuSearch = GetMenuSearch();
 
         return View();
     }

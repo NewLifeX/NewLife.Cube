@@ -12,6 +12,13 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+
+    // 多标签：首页 URL 为空时回退到工作台；关闭后完全回到单 iframe
+    var mainUrl = ViewBag.Main as String;
+    if (String.IsNullOrEmpty(mainUrl)) mainUrl = set.StartPage;
+    if (String.IsNullOrEmpty(mainUrl)) mainUrl = "/Admin/Index/Dashboard";
+    var enableTabs = set.EnableTabs;
+    var homeTitle = L.T("Dashboard");
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
@@ -50,6 +57,11 @@
     <link rel="stylesheet" href="@res/ace-ui.css" type="text/css" />
     <!-- 菜单搜索 -->
     <link rel="stylesheet" href="@res/menu-search.css" type="text/css" />
+    @if (enableTabs)
+    {
+        <!-- 多标签 -->
+        <link rel="stylesheet" href="@res/cube-tabs.css" type="text/css" />
+    }
     <!-- ace settings handler -->
     <script src="@res/ace/js/ace-extra.min.js"></script>
 
@@ -96,8 +108,31 @@
         <div class="main-content">
             <div class="main-content-inner">
                 <!-- /section:basics/content.breadcrumbs -->
-                <div class="page-content" style="padding: 0px;">
-                    <iframe style="width: 100%; height: 100%; margin: 0; padding: 0; border: none;" id="main" name="main" src="@ViewBag.Main"></iframe>
+                <div class="page-content @(enableTabs ? "cube-tabs-enabled" : "")" style="padding: 0px;">
+                    @if (enableTabs)
+                    {
+                        <div class="cube-tabs" id="cubeTabs" role="tablist" aria-label="@L.T("Open pages")" data-home-url="@mainUrl" data-home-title="@homeTitle" data-max="10">
+                            <div class="cube-tabs-scroll" id="cubeTabsScroll">
+                                <div class="cube-tab home active" role="tab" aria-selected="true" tabindex="0" data-url="@mainUrl">
+                                    <i class="fa fa-home" aria-hidden="true"></i><span class="cube-tab-title">@homeTitle</span>
+                                </div>
+                            </div>
+                            <div class="cube-tabs-actions">
+                                <button type="button" class="cube-tab-act" data-action="refresh" title="@L.T("Refresh")" aria-label="@L.T("Refresh")"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                                <button type="button" class="cube-tab-act" data-action="close-others" title="@L.T("Close others")" aria-label="@L.T("Close others")"><i class="fa fa-columns" aria-hidden="true"></i></button>
+                                <button type="button" class="cube-tab-act" data-action="close-all" title="@L.T("Close all")" aria-label="@L.T("Close all")"><i class="fa fa-times-circle-o" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <div class="cube-tab-panes" id="cubeTabPanes">
+                            <div class="cube-tab-pane active" data-url="@mainUrl">
+                                <iframe id="main" name="main" src="@mainUrl"></iframe>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <iframe style="width: 100%; height: 100%; margin: 0; padding: 0; border: none;" id="main" name="main" src="@mainUrl"></iframe>
+                    }
                 </div>
                 <!-- /.page-content -->
             </div>
@@ -122,10 +157,18 @@
 
     <!-- 菜单搜索：纯前端内存过滤，选择后切换 iframe 并定位左侧菜单 -->
     <script src="@res/js/menu-search.js"></script>
+    @if (enableTabs)
+    {
+        <!-- 多标签：打开/切换/关闭/刷新/会话恢复 -->
+        <script src="@res/js/cube-tabs.js"></script>
+    }
 
     <script type="text/javascript">
         $(function () {
             var $frmContent = $('#main');
+            @if (!enableTabs)
+            {
+                <text>
             function fixFrmContentSize() {
                 var offset = $frmContent.offset();
                 var top = offset.top;
@@ -134,6 +177,8 @@
             }
             fixFrmContentSize();
             $(window).resize(fixFrmContentSize);
+                </text>
+            }
 
             //增加iframe被嵌套的检测2015-6-4 景裔增加
             if (window != top) {

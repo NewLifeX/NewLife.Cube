@@ -142,6 +142,12 @@
             var target = item.module || 'base';
             var shellUrl = root.getAttribute('data-shell') || window.location.pathname;
 
+            // 整页导航外壳（如 Tabler）没有 iframe，直接跳转目标地址
+            if (mode === 'page') {
+                window.location.href = item.url;
+                return;
+            }
+
             if (mode === 'frame') {
                 if (target === current) {
                     var frame = document.getElementById('main');
@@ -153,8 +159,13 @@
                 return;
             }
 
-            if (target === current && typeof window.cubeAddTab === 'function') {
-                window.cubeAddTab(item.url, item.displayName);
+            if (target === current) {
+                if (typeof window.cubeAddTab === 'function') {
+                    window.cubeAddTab(item.url, item.displayName);
+                } else {
+                    var frame = document.getElementById('main');
+                    if (frame) frame.src = item.url;
+                }
                 if (typeof window.cubeLocateMenu === 'function') window.cubeLocateMenu(item.url);
                 return;
             }
@@ -170,7 +181,8 @@
             empty.hidden = results.length > 0 || !keyword;
 
             for (var j = 0; j < results.length; j++) {
-                var item = results[j];
+                // 用块级作用域绑定当前项：var 会让所有 mousedown 闭包都捕获最后一项
+                let item = results[j];
                 var li = document.createElement('li');
                 li.className = 'cube-menu-search-result' + (j === activeIndex ? ' is-active' : '');
                 li.setAttribute('role', 'option');
@@ -250,7 +262,7 @@
             renderResults('');
         }
 
-        function setActive(index) {
+        function setActive(index, scroll) {
             if (index < 0 || index >= results.length) return;
             activeIndex = index;
             for (var i = 0; i < list.children.length; i++) {
@@ -258,7 +270,8 @@
                 var active = i === index;
                 li.classList.toggle('is-active', active);
                 li.setAttribute('aria-selected', active ? 'true' : 'false');
-                if (active) li.scrollIntoView({ block: 'nearest' });
+                // 仅键盘导航时滚动到位；鼠标悬停不得滚动，否则点击目标会在 mousedown 前被挪走
+                if (active && scroll) li.scrollIntoView({ block: 'nearest' });
             }
         }
 
@@ -274,10 +287,10 @@
                 if (panel.hidden) {
                     if (input.value.trim()) render(); else renderRecent();
                 }
-                setActive(Math.min(activeIndex + 1, results.length - 1));
+                setActive(Math.min(activeIndex + 1, results.length - 1), true);
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setActive(Math.max(activeIndex - 1, 0));
+                setActive(Math.max(activeIndex - 1, 0), true);
             } else if (e.key === 'Enter') {
                 if (!panel.hidden && results.length) {
                     e.preventDefault();
@@ -309,6 +322,21 @@
         var nodes = document.querySelectorAll('.cube-menu-search');
         for (var i = 0; i < nodes.length; i++) init(nodes[i]);
     }
+
+    // Ctrl+K（macOS 为 Cmd+K）聚焦菜单搜索，与设计稿的快捷键提示一致
+    function focusSearch(e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+        if ((e.key || '').toLowerCase() !== 'k') return;
+
+        var input = document.querySelector('.cube-menu-search-input');
+        if (!input || input.disabled || input.readOnly) return;
+
+        e.preventDefault();
+        input.focus();
+        input.select();
+    }
+
+    document.addEventListener('keydown', focusSearch);
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initAll);

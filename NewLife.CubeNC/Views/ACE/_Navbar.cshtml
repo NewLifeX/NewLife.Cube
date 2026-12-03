@@ -87,8 +87,15 @@
         <!-- #section:basics/navbar.dropdown -->
         <div class="navbar-buttons navbar-header pull-right" role="navigation">
             <ul class="nav ace-nav">
-                <!-- 菜单搜索 -->
-                @await Html.PartialAsync("_MenuSearch", "frame")
+                <!-- 菜单搜索：启用多标签时走 cubeAddTab，否则直接切换 iframe -->
+                @await Html.PartialAsync("_MenuSearch", set.EnableTabs ? "tab" : "frame")
+
+                <!-- 全屏：纯前端能力，不改变业务状态 -->
+                <li class="light-blue">
+                    <a href="javascript:void(0);" id="cubeFullscreen" title="@L.T("Fullscreen")" aria-label="@L.T("Fullscreen")">
+                        <i class="ace-icon fa fa-arrows-alt" aria-hidden="true"></i>
+                    </a>
+                </li>
 
                 <!--tenant-->
                 @if (set.EnableTenant && user != null)
@@ -192,6 +199,25 @@
     <!-- /.navbar-container -->
 </div>
 <!-- /section:basics/navbar.layout -->
+<script type="text/javascript">
+    $(function () {
+        // 退出登录时清空多标签会话，避免下一个登录用户恢复上一个用户的标签
+        $('a[href*="/Admin/User/Logout"]').on('click', function () {
+            try { sessionStorage.removeItem('cube-tabs-v1'); } catch (err) { }
+        });
+
+        $('#cubeFullscreen').on('click', function (e) {
+            e.preventDefault();
+            try {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                }
+            } catch (err) { }
+        });
+    });
+</script>
 @if (ms.Count > 1)
 {
     <script type="text/javascript">
