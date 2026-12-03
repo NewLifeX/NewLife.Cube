@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 
     var User = ViewBag.User;
@@ -22,6 +22,7 @@
     <title>@title</title>
 
     <link rel="stylesheet" href="@res/layui/css/layui.css">
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css">
     <link rel="stylesheet" href="@res/layui/css/layui_main_cube.css">
     <link rel="stylesheet" href="@res/menu-search.css">
     @*artdialog style*@
@@ -41,7 +42,7 @@
             <div class="cube-tab-title">
                 <ul class='layui-tab-title'>
                     <li class="layui-this cube-homeHeader" lay-id="@ViewBag.Main">
-                        <i class="layui-icon layui-icon-home"></i>
+                        <i class="layui-icon layui-icon-home" aria-hidden="true"></i><span class="cube-tab-home-label">@L.T("Home")</span>
                     </li>
                 </ul>
             </div>

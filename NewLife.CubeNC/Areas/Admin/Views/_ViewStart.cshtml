@@ -1,6 +1,5 @@
-﻿@{
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+@{
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 }

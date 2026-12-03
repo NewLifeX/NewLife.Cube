@@ -8,6 +8,8 @@
     var fields = ViewBag.Fields as FieldCollection;
     var ukey = fact.Unique;
     var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
+    var hasAction = this.Has(PermissionFlags.Detail, PermissionFlags.Update, PermissionFlags.Delete);
+    var colSpan = fields.Count + (set.EnableSelect && ukey != null ? 1 : 0) + (hasAction ? 1 : 0);
 }
 <table class="table table-bordered table-hover table-striped table-condensed table-data-list">
     <thead>
@@ -20,7 +22,9 @@
             {
                 var sortUrl = !item.MapField.IsNullOrEmpty() ? page.GetSortUrl(item.MapField) : page.GetSortUrl(item.Name);
                 var df = item as ListField;
-                var name = df?.Header ?? item.DisplayName ?? item.Name;
+                // 未显式配置表头时用显示名；都为空则保持空表头（不暴露内部字段名）
+                var name = df?.Header;
+                if (name.IsNullOrEmpty()) name = item.DisplayName;
                 var title = df?.HeaderTitle ?? item.Description;
 
                 if (item.Type == typeof(DateTime) && item.Services.Count == 0 && df?.GetValue == null)
@@ -44,6 +48,18 @@
         </tr>
     </thead>
     <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr class="cube-empty-row">
+                <td colspan="@colSpan">
+                    <div class="cube-empty">
+                        <i class="fa fa-inbox" aria-hidden="true"></i>
+                        <p class="cube-empty-title">@L.T("No data")</p>
+                        <p class="cube-empty-desc">@L.T("Try adjusting the search conditions")</p>
+                    </div>
+                </td>
+            </tr>
+        }
         @foreach (var entity in Model)
         {
             <tr class="@(fields.GetRowClass?.Invoke(entity))">
@@ -68,7 +84,7 @@
                     {
                         var title = df.GetTitle(entity, page);
                         var tdClass = df.GetTextClass(entity);
-                        <td class="@tdClass)" title="@title">@Html.Raw(txt)</td>
+                        <td class="@tdClass" title="@title">@Html.Raw(txt)</td>
                     }
                     else
                     {

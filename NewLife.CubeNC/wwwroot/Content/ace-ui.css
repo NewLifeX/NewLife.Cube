@@ -853,13 +853,32 @@ body.skin-3 {
         background: var(--cube-bg);
     }
 
+    body.skin-3 .main-container {
+        height: calc(100vh - 45px);
+    }
+
+    body.skin-3 .main-content,
     body.skin-3 .main-content-inner {
+        height: 100%;
+    }
+
+    body.skin-3 .main-content-inner {
+        display: flex;
+        flex-direction: column;
         padding: 0;
     }
 
     body.skin-3 .page-content {
         background: var(--cube-bg);
         padding: 12px 16px;
+    }
+
+    body.skin-3 .page-content.cube-tabs-enabled {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0;
     }
 
     body.skin-3 #main {
@@ -1677,4 +1696,702 @@ body.skin-3 {
         width: 100% !important;
         padding: 6px;
     }
+}
+
+/* ========== 设计稿补充：壳层下拉、通知、状态页与系统页 ========== */
+/* 顶栏下拉与用户区：统一圆角、阴影与 hover，不改变 ACE 原生底色 */
+body.skin-3 #navbar .ace-nav > li > a {
+    height: 46px;
+    display: flex;
+    align-items: center;
+}
+
+body.skin-3 #navbar .ace-nav > li.open > a,
+body.skin-3 #navbar .ace-nav > li > a:hover {
+    background: rgba(0, 0, 0, .08);
+}
+
+body.skin-3 #navbar .dropdown-menu {
+    min-width: 168px;
+    padding: 6px 0;
+    border: 1px solid var(--cube-border);
+    border-radius: 8px;
+    box-shadow: var(--cube-shadow-lg);
+}
+
+body.skin-3 #navbar .dropdown-menu > li > a {
+    padding: 7px 14px;
+    color: var(--cube-text);
+    font-size: 13px;
+    transition: background .15s ease, color .15s ease;
+}
+
+body.skin-3 #navbar .dropdown-menu > li > a:hover,
+body.skin-3 #navbar .dropdown-menu > li > a:focus {
+    background: var(--cube-primary-light);
+    color: var(--cube-primary-dark);
+}
+
+body.skin-3 #navbar .dropdown-menu > li > a > .ace-icon {
+    width: 18px;
+    color: var(--cube-text-muted);
+}
+
+body.skin-3 #navbar .dropdown-menu > li > a:hover > .ace-icon {
+    color: var(--cube-primary);
+}
+
+body.skin-3 #navbar .navbar-brand {
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+/* 通知铃铛：共享局部视图使用内联样式，这里用 !important 做 ACE 视觉收口 */
+body.skin-3 .cube-notify-panel {
+    border: 1px solid var(--cube-border) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--cube-shadow-lg) !important;
+    overflow: hidden;
+}
+
+body.skin-3 .cube-notify-panel > div:first-child {
+    background: #f8fafc;
+}
+
+body.skin-3 .cube-notify-item {
+    padding: 10px 14px !important;
+    border-bottom-color: var(--cube-border-light) !important;
+}
+
+body.skin-3 .cube-notify-item:hover {
+    background: #f8fafc;
+}
+
+body.skin-3 .cube-notify-title {
+    color: var(--cube-text-title) !important;
+    font-size: 12.5px !important;
+}
+
+body.skin-3 .cube-notify-text {
+    color: var(--cube-text-muted) !important;
+}
+
+body.skin-3 .cube-notify-time {
+    color: var(--cube-text-faint) !important;
+}
+
+/* 状态页：内容卡内不再套一层 Bootstrap panel，保持单一卡片层次 */
+.theme-ace .content-wrapper > .panel.panel-default {
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.theme-ace .content-wrapper > .panel.panel-default > .panel-body {
+    padding: 0;
+}
+
+.theme-ace .content-wrapper > .panel.panel-default > .panel-footer {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--cube-border-light);
+    background: transparent;
+}
+
+.theme-ace .status-card {
+    max-width: 680px;
+    margin: 36px auto 48px;
+    padding: 34px 32px 28px;
+    border: 1px solid var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+    background: var(--cube-card);
+    box-shadow: var(--cube-shadow);
+    text-align: center;
+}
+
+.theme-ace .status-card .status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--cube-primary-light);
+    color: var(--cube-primary);
+    font-size: 28px;
+}
+
+.theme-ace .status-card.status-danger .status-icon {
+    background: #fdeeee;
+    color: #d9534f;
+}
+
+.theme-ace .status-card h2 {
+    margin: 0 0 8px;
+    color: var(--cube-text-title);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.theme-ace .status-card .status-desc {
+    margin: 0 auto 18px;
+    max-width: 520px;
+    color: var(--cube-text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.theme-ace .status-card .status-meta {
+    margin: 0 auto 20px;
+    padding: 10px 14px;
+    border-radius: var(--cube-radius);
+    background: #f8fafc;
+    color: var(--cube-text-muted);
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    text-align: left;
+    word-break: break-all;
+}
+
+.theme-ace .status-card .status-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.theme-ace .status-details {
+    text-align: left;
+}
+
+.theme-ace .status-details > summary {
+    cursor: pointer;
+    color: var(--cube-text-muted);
+    font-size: 12.5px;
+}
+
+/* 文件管理与权限页：表格与工具栏纳入统一卡片令牌 */
+.theme-ace .content-wrapper > .form-inline {
+    padding: 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--cube-border-light);
+    border-radius: var(--cube-radius);
+    background: #f8fafc;
+}
+
+.theme-ace .content-wrapper > .form-inline form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-ace .content-wrapper table.table-bordered:not(.table-data-list) {
+    border-color: var(--cube-border);
+}
+
+.theme-ace .content-wrapper table.table-bordered:not(.table-data-list) > thead > tr > th {
+    background: #f5f8fc;
+    border-color: var(--cube-border);
+    color: var(--cube-text-title);
+    font-weight: 600;
+}
+
+.theme-ace .content-wrapper table.table-bordered:not(.table-data-list) > tbody > tr > td {
+    border-color: var(--cube-border-light);
+    vertical-align: middle;
+}
+
+.theme-ace .profile-card {
+    border-radius: var(--cube-radius-lg);
+    box-shadow: var(--cube-shadow);
+}
+
+/* 键盘焦点可见性 */
+.theme-ace a:focus-visible,
+.theme-ace button:focus-visible,
+.theme-ace input:focus-visible,
+.theme-ace select:focus-visible,
+.theme-ace textarea:focus-visible {
+    outline: 2px solid rgba(43, 125, 188, .45);
+    outline-offset: 1px;
+}
+
+/* ============================================================
+   2026-12-04 全面视觉精修（对齐 Doc/UI设计 列表页/表单页设计稿）
+   目标：工具栏按钮语义分级、表头可排序提示、头像圆形化、
+   表单按钮三级权重、文件控件与开关统一到 Cube 令牌。
+   约束：不改 DOM 结构，不破坏 AceUiTests 既有断言（30px 高度、
+   #e5e9ee 行线、#e0e5ea 表头线等）。
+   ============================================================ */
+
+/* ---------- 工具栏：按钮语义分级（主操作 / 次要 / 警示） ---------- */
+/* 添加：主操作实底，绿改为更沉稳的品牌绿，hover 加深 */
+.theme-ace .tableTools-container a.btn-success,
+.theme-ace .tableTools-container button.btn-success {
+    background-color: #4f9d69 !important;
+    border-color: #4f9d69 !important;
+    color: #fff !important;
+    font-weight: 500;
+}
+
+    .theme-ace .tableTools-container a.btn-success:hover,
+    .theme-ace .tableTools-container button.btn-success:hover {
+        background-color: #438757 !important;
+        border-color: #438757 !important;
+    }
+
+/* 批量启用/禁用：次要操作改中性描边，不与“添加”争抢视觉重量 */
+.theme-ace .tableTools-container .toolbar-batch .btn-purple {
+    background-color: #fff !important;
+    border-color: #d5dbe3 !important;
+    color: #4a5563 !important;
+    font-weight: 500;
+}
+
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple:hover:not([disabled]) {
+        background-color: #f4f8fc !important;
+        border-color: #a9c5de !important;
+        color: var(--cube-primary) !important;
+    }
+
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[disabled] {
+        background-color: #f7f8fa !important;
+        border-color: #e6eaef !important;
+        color: #aab2bc !important;
+        opacity: 1 !important;
+    }
+
+/* 查询：保留 ACE 原生 btn-purple 实底紫（设计稿同色），只补字重 */
+.theme-ace .tableTools-container .input-group-btn .btn-purple {
+    font-weight: 500;
+}
+
+/* 高级：设计稿浅蓝实底降为浅蓝描边，保留蓝色语义但不与查询争主次 */
+.theme-ace .tableTools-container .btn-info {
+    background-color: #fff !important;
+    border-color: #a8d3ec !important;
+    color: #4a93c4 !important;
+    font-weight: 500;
+}
+
+    .theme-ace .tableTools-container .btn-info:hover,
+    .theme-ace .tableTools-container .btn-info:focus {
+        background-color: #f1f8fd !important;
+        border-color: #8cc6e6 !important;
+        color: #3782b4 !important;
+    }
+
+/* 关键字输入框内嵌放大镜，提升“这是搜索框”的可识别度 */
+.theme-ace .tableTools-container input[name=q] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a9199' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 9px 50%;
+    background-size: 14px 14px;
+    padding-left: 30px;
+}
+
+    .theme-ace .tableTools-container input[name=q]:focus {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b7dbc' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+    }
+
+/* 添加按钮前置加号图标（纯样式实现，不改变按钮文本与本地化） */
+.theme-ace .tableTools-container a.btn-success::before {
+    content: "\f067";
+    font-family: FontAwesome;
+    font-size: 11px;
+    margin-right: 6px;
+    position: relative;
+    top: -1px;
+}
+
+/* 批量按钮前置勾选框图标，强化“批量处理”语义 */
+.theme-ace .tableTools-container .toolbar-batch .btn-purple::before {
+    content: "\f096";
+    font-family: FontAwesome;
+    font-size: 12px;
+    margin-right: 6px;
+    position: relative;
+    top: -1px;
+}
+
+/* ---------- 列表表头：可排序提示 + 更克制的排版 ---------- */
+.theme-ace .table-data-list > thead > tr > th {
+    font-size: 12.5px;
+    letter-spacing: .2px;
+    color: #6b7480;
+}
+
+    .theme-ace .table-data-list > thead > tr > th > a {
+        color: #6b7480;
+        text-decoration: none;
+    }
+
+        /* 排序提示绝对定位在单元格内边距里，不参与列宽计算，避免多列累加导致表格变宽 */
+        .theme-ace .table-data-list > thead > tr > th {
+            position: relative;
+        }
+
+        .theme-ace .table-data-list > thead > tr > th > a::after {
+            content: "\f0dc";
+            font-family: FontAwesome;
+            font-size: 10px;
+            position: absolute;
+            right: 1px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: .28;
+            transition: opacity .15s ease;
+        }
+
+        .theme-ace .table-data-list > thead > tr > th:hover > a {
+            color: var(--cube-primary);
+        }
+
+        .theme-ace .table-data-list > thead > tr > th:hover > a::after {
+            opacity: .7;
+        }
+
+/* 表头复选框与行复选框统一主色 */
+.theme-ace .table-data-list input[type=checkbox] {
+    accent-color: var(--cube-primary);
+    cursor: pointer;
+}
+
+/* ---------- 头像：列表与表单统一圆形 + 细描边 ---------- */
+.theme-ace .table-data-list td img[src*="Avatar"],
+.theme-ace .form-horizontal img[src*="Avatar"] {
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--cube-border), 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+.theme-ace .table-data-list td img[src*="Avatar"] {
+    width: 28px !important;
+    height: 28px !important;
+    vertical-align: middle;
+}
+
+.theme-ace .form-horizontal img[src*="Avatar"] {
+    display: block;
+    width: 96px !important;
+    height: 96px !important;
+    margin: 10px 0 4px;
+}
+
+/* ---------- 表单：按钮三级视觉权重 ---------- */
+/* 清空密码等警示操作：白底橙边（ace.min.css 用 !important 锁死实底，需同级 !important 覆盖） */
+.theme-ace .form-actions .btn-warning {
+    background-color: #fff !important;
+    border-color: #f0a94a !important;
+    color: #d9822b !important;
+}
+
+    .theme-ace .form-actions .btn-warning:hover,
+    .theme-ace .form-actions .btn-warning:focus {
+        background-color: #fff8ee !important;
+        border-color: #e79a35 !important;
+        color: #c8741f !important;
+    }
+
+/* 取消等次要操作：白底中性描边（原 btn-default 为实底灰） */
+.theme-ace .form-actions .btn-default {
+    background-color: #fff !important;
+    border-color: #d5dbe3 !important;
+    color: #4a5563 !important;
+}
+
+    .theme-ace .form-actions .btn-default:hover,
+    .theme-ace .form-actions .btn-default:focus {
+        background-color: #f4f6f9 !important;
+        border-color: #b9c4d2 !important;
+        color: var(--cube-text-title) !important;
+    }
+
+/* 保存/新增：主操作实底（ACE 绿偏灰，统一为品牌绿并加深 hover） */
+.theme-ace .form-actions .btn-success {
+    background-color: #4f9d69 !important;
+    border-color: #4f9d69 !important;
+    color: #fff !important;
+}
+
+    .theme-ace .form-actions .btn-success:hover,
+    .theme-ace .form-actions .btn-success:focus {
+        background-color: #438757 !important;
+        border-color: #438757 !important;
+    }
+
+/* ---------- 表单：文件控件与开关 ---------- */
+.theme-ace input[type=file] {
+    font-size: 12.5px;
+    color: var(--cube-text-muted);
+}
+
+    .theme-ace input[type=file]::file-selector-button {
+        margin-right: 8px;
+        padding: 4px 12px;
+        border: 1px solid #d5dbe3;
+        border-radius: var(--cube-radius);
+        background: #f7f9fc;
+        color: #4a5563;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .theme-ace input[type=file]::file-selector-button:hover {
+        border-color: var(--cube-primary);
+        background: var(--cube-primary-light);
+        color: var(--cube-primary-dark);
+    }
+
+/* 开关：开启态使用品牌主色（bootstrap-switch 默认蓝绿与皮肤不一致） */
+.theme-ace .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary,
+.theme-ace .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-success {
+    background-color: var(--cube-primary) !important;
+    background-image: none !important;
+}
+
+.theme-ace .bootstrap-switch {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.theme-ace .bootstrap-switch .bootstrap-switch-handle-on,
+.theme-ace .bootstrap-switch .bootstrap-switch-handle-off,
+.theme-ace .bootstrap-switch .bootstrap-switch-label {
+    font-size: 11.5px;
+    letter-spacing: .3px;
+}
+
+/* ---------- 分页器：当前页实底、禁用态弱化 ---------- */
+.theme-ace .panel-footer .pager-btn-current {
+    background: var(--cube-primary);
+    border-color: var(--cube-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.theme-ace .panel-footer .pager-btn.disabled {
+    background: #f7f8fa;
+    border-color: #eceff3;
+    color: #c8ced6;
+}
+
+/* ============================================================
+   2026-12-04 二次精修：列表空状态（三皮肤共用的组件基线）
+   ============================================================ */
+.cube-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px 52px;
+    text-align: center;
+    color: var(--cube-text-muted);
+}
+
+    .cube-empty > i {
+        display: block;
+        margin-bottom: 10px;
+        color: #c8d2de;
+        font-size: 34px;
+        line-height: 1;
+    }
+
+    .cube-empty > .cube-empty-title {
+        margin: 0;
+        color: var(--cube-text-title);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .cube-empty > .cube-empty-desc {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+
+/* 空状态行不参与悬停高亮，也不额外画分割线 */
+.table-data-list > tbody > tr.cube-empty-row > td {
+    padding: 0 !important;
+    border-top: 0 !important;
+}
+
+.table-data-list.table-hover > tbody > tr.cube-empty-row:hover > td {
+    background: transparent !important;
+}
+
+/* ============================================================
+   2026-12-04 三次精修：表单必填标记与行内校验提示
+   ============================================================ */
+/* 必填星号用伪元素输出，标签文本保持原样（不影响按文案定位的用例） */
+.cube-form-page .control-label.cube-required::after {
+    content: "*";
+    margin-left: 3px;
+    color: #f2654f;
+    font-weight: 600;
+}
+
+/* 校验提示：去掉 alert 大色块，改为字段下方紧凑红字 + 感叹号图标 */
+.cube-form-page .cube-field-error {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #d9534f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+    .cube-form-page .cube-field-error::before {
+        content: "\f06a";
+        font-family: FontAwesome;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+/* 校验失败的输入框描边 */
+.cube-form-page .input-validation-error,
+.cube-form-page .has-error .form-control {
+    border-color: #e8776f !important;
+    box-shadow: 0 0 0 2px rgba(232, 119, 111, .12);
+}
+
+/* 地区级联：共享视图把地区控件放进 .input-group 内的嵌套 form-group，
+   默认只占 165px 导致占位文字被截断，统一撑满该列并留出右侧按钮位置 */
+.cube-form-page .input-group > .form-group {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.cube-form-page input[data-toggle="city-picker"] {
+    width: 100% !important;
+    padding-right: 26px;
+    text-overflow: ellipsis;
+}
+
+/* ============================================================
+   状态页（错误 / 无权限）：三皮肤共用的卡片基线
+   ============================================================ */
+.status-card {
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 34px 28px 30px;
+    border: 1px solid var(--cube-border-light, #e4e6e9);
+    border-radius: var(--cube-radius-lg, 10px);
+    background: #fff;
+    box-shadow: var(--cube-shadow, 0 2px 8px rgba(15, 23, 42, .06));
+    text-align: center;
+}
+
+    .status-card .status-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 62px;
+        height: 62px;
+        margin-bottom: 16px;
+        border-radius: 50%;
+        background: var(--cube-primary-light, #e8f1f9);
+        color: var(--cube-primary, #2b7dbc);
+        font-size: 28px;
+    }
+
+    .status-card.status-danger .status-icon {
+        background: #fdeeee;
+        color: #d9534f;
+    }
+
+    .status-card h2 {
+        margin: 0 0 8px;
+        color: var(--cube-text-title, #263238);
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .status-card .status-desc {
+        margin: 0 auto 18px;
+        max-width: 520px;
+        color: var(--cube-text-muted, #7a848c);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .status-card .status-meta {
+        margin: 0 auto 20px;
+        padding: 10px 14px;
+        border-radius: var(--cube-radius, 6px);
+        background: #f8fafc;
+        color: var(--cube-text-muted, #7a848c);
+        font-family: Consolas, monospace;
+        font-size: 11.5px;
+        text-align: left;
+        word-break: break-all;
+    }
+
+    .status-card .status-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+/* 错误详情块：长堆栈不撑破卡片，超宽时内部滚动 */
+.status-card > .alert {
+    max-width: 100%;
+    max-height: 320px;
+    overflow: auto;
+    margin-bottom: 0;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+    .status-card {
+        width: calc(100% - 24px);
+        margin: 24px auto;
+        padding: 24px 16px;
+    }
+}
+
+/* ============================================================
+   详情页：只读呈现（fieldset disabled + 灰底控件）
+   ============================================================ */
+.cube-detail-page .cube-detail-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+    /* 禁用态保留可读性：白底改为浅灰、文字保持正文色，弱化"可编辑"暗示 */
+    .cube-detail-page .cube-detail-fieldset .form-control,
+    .cube-detail-page .cube-detail-fieldset input,
+    .cube-detail-page .cube-detail-fieldset select,
+    .cube-detail-page .cube-detail-fieldset textarea {
+        background-color: #f7f9fc !important;
+        border-color: #e6eaef !important;
+        color: var(--cube-text-title, #263238) !important;
+        opacity: 1;
+        cursor: default;
+    }
+
+    .cube-detail-page .cube-detail-fieldset .bootstrap-switch,
+    .cube-detail-page .cube-detail-fieldset .input-group-addon {
+        opacity: .85;
+    }
+
+/* 详情页底部只在详情视图出现，表单视图沿用原操作区样式 */
+.cube-detail-page .form-actions {
+    margin-top: 18px;
 }

@@ -1,12 +1,11 @@
-﻿@using NewLife;
+@using NewLife;
 @using System.Reflection
 @using XCode
 @using XCode.Configuration
 @using Microsoft.AspNetCore.Mvc.Rendering;
 @{
     // 强制设置Layout，因为最终项目可能给前端设置Layout，会覆盖影响魔方内部页面
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 
@@ -28,6 +27,7 @@
 <input type="hidden" id="aiMode" value="@(isNew ? "add" : "edit")" />
 @if (aiKey != null && !isNew) { <input type="hidden" id="aiId" value="@aiKey" /> }
 
+<div class="cube-page cube-form-page">
 <div class="form-horizontal">
     @await Html.PartialAsync("_Form_Header", entity)
     @using (Html.BeginForm((isNew ? "Add" : "Edit"), null, isNew ? null : rv, FormMethod.Post, null, htmlAttributes))
@@ -50,3 +50,5 @@
         @await Html.PartialAsync("_Form_Action", entity)
     }
 </div>
+</div>
+

@@ -5,8 +5,7 @@
 @using NewLife.Serialization;
 @{
     // 强制设置Layout，因为最终项目可能给前端设置Layout，会覆盖影响魔方内部页面
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 

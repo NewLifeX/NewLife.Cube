@@ -10,15 +10,17 @@ public class ThemeViewLocationExpander : IViewLocationExpander
     /// <param name="context"></param>
     public void PopulateValues(ViewLocationExpanderContext context)
     {
-        // 选择视图使用的主题样式，首页的视图特殊处理
-        var set = CubeSetting.Current;
-        var theme = set.Theme;
+        // 选择视图使用的主题样式，首页的视图特殊处理；为空时跟随皮肤
+        var theme = ThemeHelper.GetTheme();
         if (context.AreaName.EqualIgnoreCase("Admin") &&
             context.ControllerName.EqualIgnoreCase("Index") &&
             context.ActionContext.ActionDescriptor is ControllerActionDescriptor act &&
             act.ActionName.EqualIgnoreCase("Index"))
-            theme = set.Skin;
-        context.Values["theme"] = theme.IsNullOrEmpty() ? "ACE" : theme;
+        {
+            var skin = CubeSetting.Current.Skin;
+            if (!skin.IsNullOrEmpty()) theme = skin;
+        }
+        context.Values["theme"] = theme;
     }
 
     /// <summary>扩展搜索路径</summary>

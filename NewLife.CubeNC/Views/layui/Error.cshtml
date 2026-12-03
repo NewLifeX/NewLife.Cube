@@ -1,0 +1,37 @@
+@model ErrorModel;
+@using NewLife.Cube.ViewModels;
+@using Microsoft.AspNetCore.Mvc.Filters
+@{
+    Layout = "_Layout.cshtml";
+    ViewBag.Title = L.T("An error occurred while processing your request");
+
+    var error = L.T("No exception information captured");
+
+    var ex = Model?.Exception;
+    if (ex != null)
+    {
+        if (NewLife.Cube.CubeSetting.Current.Debug)
+        {
+            error = ex + "";
+        }
+        else
+        {
+            error = String.Format(L.T("Internal error: {0}"), ex.GetTrue().GetType().FullName);
+        }
+        error = error?.Replace("--->", "--->" + Environment.NewLine);
+    }
+}
+<div class="status-card status-danger">
+    <div class="status-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></div>
+    <h2>@L.T("An error occurred while processing your request")</h2>
+    <p class="status-desc">@L.T("The request could not be completed. Try again later or contact the administrator with the request id below.")</p>
+    <div class="status-meta">
+        <div>RequestId: @Model?.RequestId</div>
+        <div>Uri: @Model?.Uri</div>
+    </div>
+    <div class="alert alert-danger" role="alert" style="text-align:left;">@error</div>
+    <div class="status-actions" style="margin-top:18px;">
+        <a href="javascript: history.go(-1);" class="btn btn-default"><i class="fa fa-arrow-left"></i> @L.T("Back")</a>
+        <a href="~/Admin" class="btn btn-primary"><i class="fa fa-home"></i> @L.T("Home")</a>
+    </div>
+</div>

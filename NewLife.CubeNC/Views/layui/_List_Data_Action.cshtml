@@ -7,44 +7,33 @@
 
     var rv = entity.GetRouteKey();
 }
-
-<script type="text/html" id="barOpt">
-    @if (set.IsReadOnly)
+@* ACE 主题覆盖：操作列按钮化（保留 editcell/data-action/data-confirm 等关键行为） *@
+@if (set.IsReadOnly)
+{
+    if (this.Has(PermissionFlags.Detail))
     {
-        if (this.Has(PermissionFlags.Detail))
-        {
-            @*<i class="glyphicon glyphicon-edit" style="color: blue;"></i>
-                <a href="@Url.Action("Detail", rv)" class="editcell">查看</a>*@
-            <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">@L.T("View")</a>
-        }
+        <a href="@Url.Action("Detail", rv)" class="op-btn op-btn-op-detail editcell" title="@L.T("Double-click any cell in the row to view the record")"><i class="glyphicon glyphicon-eye-open"></i>@L.T("View")</a>
     }
-    else if (this.Has(PermissionFlags.Update))
+}
+else if (this.Has(PermissionFlags.Update))
+{
+    <a href="@Url.Action("Edit", rv)" class="op-btn op-btn-op-edit editcell" title="@L.T("Double-click any cell in the row to edit the record")"><i class="glyphicon glyphicon-edit"></i>@L.T("Edit")</a>
+}
+else if (this.Has(PermissionFlags.Detail))
+{
+    <a href="@Url.Action("Detail", rv)" class="op-btn op-btn-op-detail editcell" title="@L.T("Double-click any cell in the row to view the record")"><i class="glyphicon glyphicon-eye-open"></i>@L.T("View")</a>
+}
+@if (this.Has(PermissionFlags.Delete))
+{
+    var fact = ViewBag.Factory as IEntityFactory;
+    var fi = (fact == null || fact.Fields == null) ? null : fact.Fields.FirstOrDefault(e => e.Name.EqualIgnoreCase("Deleted", "IsDelete", "IsDeleted"));
+    if (fi != null && fi.Type == typeof(Boolean) && (Boolean)entity[fi.Name])
     {
-        @*<i class="glyphicon glyphicon-edit" style="color: blue;"></i>
-            <a href="@Url.Action("Edit", rv)" class="editcell">编辑</a>*@
-        <a class="layui-btn layui-btn-warm layui-btn-xs" lay-event="edit">@L.T("Edit")</a>
+        rv["restore"] = 1;
+        <a href="@Url.Action("Delete", rv)" class="op-btn op-btn-op-restore" data-action="action" data-confirm="@L.T("Confirm restore?")"><i class="glyphicon glyphicon-transfer"></i>@L.T("Undelete")</a>
     }
-    else if (this.Has(PermissionFlags.Detail))
+    else
     {
-        @*<i class="glyphicon glyphicon-edit" style="color: blue;"></i>
-            <a href="@Url.Action("Detail", rv)" class="editcell">查看</a>*@
-        <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit">@L.T("View")</a>
+        <a href="@Url.Action("Delete", rv)" class="op-btn op-btn-op-delete" data-action="action" data-confirm="@L.T("Confirm delete?")"><i class="glyphicon glyphicon-remove"></i>@L.T("Delete")</a>
     }
-    @if (this.Has(PermissionFlags.Delete))
-    {
-        var fact = ViewBag.Factory as IEntityFactory;
-        var fi = (fact == null || fact.Fields == null) ? null : fact.Fields.FirstOrDefault(e => e.Name.EqualIgnoreCase("Deleted", "IsDelete", "IsDeleted"));
-        if (fi != null && fi.Type == typeof(Boolean) && (Boolean)entity[fi.Name])
-        {
-            @*<i class="glyphicon glyphicon-transfer" style="color: green;"></i>
-                <a href="@Url.Action("Delete", rv)" data-action="action" data-confirm='@L.T("Confirm restore?")'>恢复</a>*@
-            <a class="layui-btn layui-btn-xs" lay-event="del">@L.T("Delete")</a>
-        }
-        else
-        {
-            @*<i class="glyphicon glyphicon-remove" style="color: red;"></i>
-                <a href="@Url.Action("Delete", rv)" data-action="action" data-confirm='@L.T("Confirm delete?")'>删除</a>*@
-            <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">@L.T("Delete")</a>
-        }
-    }
-</script>
+}

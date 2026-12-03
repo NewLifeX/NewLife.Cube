@@ -1,11 +1,11 @@
-﻿@using NewLife;
+@using NewLife;
 @using System.Reflection
 @using XCode
 @using XCode.Configuration
 @using Microsoft.AspNetCore.Mvc.Rendering;
+@using NewLife.Cube
 @{
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 
@@ -26,6 +26,7 @@
         @await Html.PartialAsync(set.NavView)
     </div>
 }
+<div class="cube-page cube-form-page cube-detail-page">
 <div class="form-horizontal">
     <ul>
         @foreach (var item in ViewData.ModelState.Values)
@@ -36,7 +37,23 @@
             }
         }
     </ul>
-    @await Html.PartialAsync("_Form_Body", entity)
+    @* 详情页只读：fieldset disabled 原生禁用内部控件，避免误以为可编辑 *@
+    <fieldset class="cube-detail-fieldset" disabled>
+        @await Html.PartialAsync("_Form_Body", entity)
+    </fieldset>
 
     @await Html.PartialAsync("_Form_Footer", entity)
+
+    <div class="clearfix form-actions">
+        @if (this.Has(PermissionFlags.Update))
+        {
+            <button type="button" class="btn btn-success btn-sm" onclick="location.href='@Url.Action("Edit", entity.GetRouteKey())'">
+                <i class="glyphicon glyphicon-pencil"></i><strong>@L.T("Edit")</strong>
+            </button>
+        }
+        <button type="button" class="btn btn-default btn-sm" onclick="history.go(-1);">
+            <i class="glyphicon glyphicon-arrow-left"></i><strong>@L.T("Back")</strong>
+        </button>
+    </div>
+</div>
 </div>

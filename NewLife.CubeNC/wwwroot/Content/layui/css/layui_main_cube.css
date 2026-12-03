@@ -112,3 +112,149 @@
      width: 100%;
      position: absolute;
  }
+/* ============================================================
+   2026-12-04 外壳精修：深色侧栏 + 品牌区 + 菜单图标与活动态 + 标签栏
+   目标：对齐《UI设计/设计稿/LayuiAdmin》的视觉语言（深色侧栏、青绿主色）。
+   ============================================================ */
+
+:root {
+    --lay-primary: #16baaa;
+    --lay-primary-dark: #0f9d90;
+    --lay-side: #1f2229;
+    --lay-side-deep: #17191f;
+}
+
+/* 顶栏：深色底 + 品牌区 */
+.layui-layout-admin .layui-header {
+    background-color: var(--lay-side);
+    border-bottom: 1px solid rgba(255, 255, 255, .04);
+}
+
+    .layui-layout-admin .layui-header .layui-logo,
+    .layui-layout-admin .layui-header .layui-logo-mobile {
+        background-color: var(--lay-side-deep);
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: .3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+/* 侧栏：深色底、菜单 38px、活动项左侧竖条 */
+.layui-layout-admin .layui-side,
+.layui-layout-admin .layui-side .layui-nav-tree {
+    background-color: var(--lay-side);
+}
+
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-item > a {
+        height: 42px;
+        line-height: 42px;
+        color: #b7bcc5;
+        font-size: 13.5px;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-item > a .fa {
+            width: 18px;
+            margin-right: 8px;
+            text-align: center;
+            color: #8d939d;
+            transition: color .15s ease;
+        }
+
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-item > a:hover {
+            background-color: #262a32;
+            color: #fff;
+        }
+
+            .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-item > a:hover .fa {
+                color: #fff;
+            }
+
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-itemed > a {
+        color: #fff;
+    }
+
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a {
+        height: 38px;
+        line-height: 38px;
+        padding-left: 44px;
+        color: #8d939d;
+        font-size: 13px;
+    }
+
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a .fa {
+            width: 16px;
+            margin-right: 6px;
+            font-size: 11px;
+            color: #6f757e;
+        }
+
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a:hover {
+            background-color: #262a32;
+            color: #fff;
+        }
+
+            .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a:hover .fa {
+                color: var(--lay-primary);
+            }
+
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-this > a,
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a {
+        background-color: rgba(22, 186, 170, .12) !important;
+        color: var(--lay-primary) !important;
+        box-shadow: inset 3px 0 0 var(--lay-primary);
+    }
+
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a .fa {
+            color: var(--lay-primary);
+        }
+
+/* 标签栏：白底、活动标签青绿下划线 + 圆角 */
+.cube-tab-title ul {
+    background: #fff;
+    border-bottom-color: #e6e9ef;
+}
+
+.cube-tab-title ul li {
+    color: #5b6470;
+    font-size: 13px;
+}
+
+    .cube-tab-title ul li:hover {
+        color: var(--lay-primary-dark);
+    }
+
+.cube-tab-title .layui-this {
+    background-color: #fff;
+    color: var(--lay-primary-dark);
+    font-weight: 600;
+}
+
+.cube-tab-title li.layui-this::after {
+    background-color: var(--lay-primary);
+}
+
+.cube-tab-title ul li .layui-tab-close:hover {
+    background-color: #ff5722;
+    color: #fff;
+    border-radius: 50%;
+}
+
+/* 内容载体：浅灰蓝底，与内容卡片形成层次 */
+.layui-layout-admin .cube-body {
+    background-color: #f2f4f7;
+}
+
+/* ---------- 首页标签：图标 + 文案，避免只剩一个小图标显得空 ---------- */
+.layui-tab-title .cube-homeHeader {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .layui-tab-title .cube-homeHeader .cube-tab-home-label {
+        font-size: 13px;
+        line-height: 1;
+    }

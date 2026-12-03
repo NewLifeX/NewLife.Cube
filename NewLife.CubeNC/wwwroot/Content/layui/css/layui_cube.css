@@ -1,3 +1,774 @@
-.layui-fluid {
-    padding: 15px;
+/* ============================================================
+   layui_cube.css — layui 皮肤内容页样式
+   定位：layui 负责外壳（深色侧栏 + 标签页），内容页复用 Cube 共享视图
+        （工具栏 / 数据表 / 表单 / 分页），由本文件统一为 layui 视觉语言。
+   令牌：主色 #16baaa、浅灰蓝底 #f2f4f7、白卡片、8px 圆角、细边框。
+   ============================================================ */
+
+:root {
+    --lay-primary: #16baaa;
+    --lay-primary-dark: #0f9d90;
+    --lay-primary-light: #e7f7f5;
+    --lay-bg: #f2f4f7;
+    --lay-card: #fff;
+    --lay-border: #e6e9ef;
+    --lay-border-light: #eef1f5;
+    --lay-text: #1f2a30;
+    --lay-text-title: #111a1f;
+    --lay-muted: #7a848c;
+    --lay-radius: 8px;
+    --lay-radius-lg: 10px;
+    --lay-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+}
+
+body.theme-layui {
+    background: var(--lay-bg);
+    color: var(--lay-text);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+}
+
+/* ========== 页面骨架 ========== */
+.cube-content {
+    padding: 14px 16px 28px;
+}
+
+.cube-breadcrumbs {
+    background: var(--lay-card);
+    border: 1px solid var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+    padding: 0 14px;
+    margin-bottom: 12px;
+    height: 46px;
+    line-height: 46px;
+}
+
+    .cube-breadcrumbs .breadcrumb {
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+    }
+
+        .cube-breadcrumbs .breadcrumb > li {
+            color: var(--lay-muted);
+        }
+
+        .cube-breadcrumbs .breadcrumb > li + li::before {
+            color: #c3c9d1;
+            content: "/\00a0";
+        }
+
+        .cube-breadcrumbs .breadcrumb a {
+            color: var(--lay-muted);
+        }
+
+            .cube-breadcrumbs .breadcrumb a:hover {
+                color: var(--lay-primary);
+            }
+
+        .cube-breadcrumbs .breadcrumb > li:last-child a {
+            color: var(--lay-primary);
+            font-weight: 600;
+        }
+
+        .cube-breadcrumbs .breadcrumb .home-icon {
+            color: var(--lay-primary);
+        }
+
+/* ========== 内容卡片 ========== */
+.cube-page {
+    background: var(--lay-card);
+    border: 1px solid var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+    padding: 16px;
+}
+
+.cube-page + .cube-page {
+    margin-top: 12px;
+}
+
+/* 表单页：面板头部与底部按钮区贴合卡片边缘 */
+.cube-form-page .form-actions {
+    margin: 16px -16px -16px;
+    border-top: 1px solid var(--lay-border-light);
+}
+
+/* ========== 工具栏 ========== */
+.tableTools-container {
+    margin-bottom: 14px;
+}
+
+    .tableTools-container form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    .tableTools-container .toolbar-batch {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .tableTools-container .pull-right.form-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        float: none !important;
+        margin-left: auto !important;
+        margin-right: 0;
+        margin-bottom: 0;
+    }
+
+    .tableTools-container .form-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 0;
+    }
+
+        .tableTools-container .form-group .control-label {
+            margin-bottom: 0;
+            white-space: nowrap;
+            font-weight: 500;
+            color: var(--lay-text-title);
+        }
+
+        .tableTools-container .col-lg-12 {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+
+    .tableTools-container .btn,
+    .tableTools-container .form-control,
+    .tableTools-container .input-group-addon {
+        height: 30px;
+        border-radius: var(--lay-radius);
+        font-size: 13px;
+    }
+
+    .tableTools-container .btn {
+        line-height: 18px;
+        padding: 4px 12px;
+        border-width: 1px;
+        white-space: nowrap;
+    }
+
+    .tableTools-container .form-control {
+        padding: 4px 10px;
+        border-color: #d5dbe3;
+        box-shadow: none;
+    }
+
+    .tableTools-container .input-group .form-control {
+        border-radius: var(--lay-radius) !important;
+    }
+
+    .tableTools-container .input-group-addon {
+        padding: 4px 10px;
+        border-color: #d5dbe3;
+        background: #f7f9fc;
+        color: var(--lay-muted);
+    }
+
+    /* 添加：主操作 */
+    .tableTools-container a.btn-success,
+    .tableTools-container button.btn-success {
+        background-color: var(--lay-primary) !important;
+        border-color: var(--lay-primary) !important;
+        color: #fff !important;
+        font-weight: 500;
+    }
+
+        .tableTools-container a.btn-success::before {
+            content: "\f067";
+            font-family: FontAwesome;
+            font-size: 11px;
+            margin-right: 6px;
+            position: relative;
+            top: -1px;
+        }
+
+        .tableTools-container a.btn-success:hover,
+        .tableTools-container button.btn-success:hover {
+            background-color: var(--lay-primary-dark) !important;
+            border-color: var(--lay-primary-dark) !important;
+        }
+
+    /* 批量：次要操作 */
+    .tableTools-container .toolbar-batch .btn-purple {
+        background-color: #fff !important;
+        border-color: #d5dbe3 !important;
+        color: #4a5563 !important;
+        font-weight: 500;
+    }
+
+        .tableTools-container .toolbar-batch .btn-purple::before {
+            content: "\f096";
+            font-family: FontAwesome;
+            font-size: 12px;
+            margin-right: 6px;
+            position: relative;
+            top: -1px;
+        }
+
+        .tableTools-container .toolbar-batch .btn-purple:hover:not([disabled]) {
+            background-color: var(--lay-primary-light) !important;
+            border-color: #9adfd8 !important;
+            color: var(--lay-primary-dark) !important;
+        }
+
+        .tableTools-container .toolbar-batch .btn-purple[disabled] {
+            background-color: #f7f8fa !important;
+            border-color: #e6eaef !important;
+            color: #aab2bc !important;
+            opacity: 1 !important;
+        }
+
+    /* 查询：主操作实底 */
+    .tableTools-container .input-group-btn .btn-purple {
+        background-color: var(--lay-primary) !important;
+        border-color: var(--lay-primary) !important;
+        color: #fff !important;
+    }
+
+        .tableTools-container .input-group-btn .btn-purple:hover {
+            background-color: var(--lay-primary-dark) !important;
+            border-color: var(--lay-primary-dark) !important;
+        }
+
+    /* 高级：次要操作描边 */
+    .tableTools-container .btn-info {
+        background-color: #fff !important;
+        border-color: #b7e3df !important;
+        color: var(--lay-primary-dark) !important;
+    }
+
+        .tableTools-container .btn-info:hover,
+        .tableTools-container .btn-info:focus {
+            background-color: var(--lay-primary-light) !important;
+            border-color: var(--lay-primary) !important;
+        }
+
+    /* 关键字输入框内嵌放大镜 */
+    .tableTools-container input[name=q] {
+        max-width: 168px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a848c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 9px 50%;
+        background-size: 14px 14px;
+        padding-left: 30px !important;
+    }
+
+    /* 关键字框与查询按钮拉开间距，各自完整圆角 */
+    .tableTools-container .input-group input[name=q] + .input-group-btn {
+        padding-left: 12px;
+    }
+
+    /* 页内 chip 链接 */
+    .tableTools-container .toolbar-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border: 1px solid var(--lay-border);
+        border-radius: 14px;
+        color: var(--lay-primary-dark);
+        background: #f6fbfa;
+        font-size: 12px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all .15s ease;
+    }
+
+        .tableTools-container .toolbar-link:hover {
+            color: #fff;
+            background: var(--lay-primary);
+            border-color: var(--lay-primary);
+        }
+
+/* ========== 数据表 ========== */
+.table-responsive {
+    border: none;
+}
+
+.table-data-list {
+    margin-bottom: 0;
+    border: 1px solid var(--lay-border) !important;
+    border-radius: var(--lay-radius);
+    overflow: hidden;
+    background: #fff;
+}
+
+    .table-data-list > thead > tr > th {
+        position: relative;
+        background: #f7f9fb;
+        border-bottom: 1px solid #e2e7ee !important;
+        color: #64707b;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: .2px;
+        padding: 9px 10px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+        .table-data-list > thead > tr > th > a {
+            color: #64707b;
+            text-decoration: none;
+        }
+
+            .table-data-list > thead > tr > th > a::after {
+                content: "\f0dc";
+                font-family: FontAwesome;
+                font-size: 10px;
+                position: absolute;
+                right: 1px;
+                top: 50%;
+                transform: translateY(-50%);
+                opacity: .28;
+                transition: opacity .15s ease;
+            }
+
+            .table-data-list > thead > tr > th:hover > a {
+                color: var(--lay-primary-dark);
+            }
+
+            .table-data-list > thead > tr > th:hover > a::after {
+                opacity: .7;
+            }
+
+    .table-data-list > tbody > tr > td {
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--lay-border-light);
+        border-right: none;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .table-data-list > tbody > tr:last-child > td {
+        border-bottom: none;
+    }
+
+    .table-data-list > tbody > tr:hover > td {
+        background: #f6fbfa;
+    }
+
+    .table-data-list.table-striped > tbody > tr:nth-child(odd) > td {
+        background: #fcfdfe;
+    }
+
+        .table-data-list.table-striped > tbody > tr:nth-child(odd):hover > td {
+            background: #f6fbfa;
+        }
+
+    .table-data-list input[type=checkbox] {
+        accent-color: var(--lay-primary);
+        cursor: pointer;
+    }
+
+    .table-data-list td img[src*="Avatar"] {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--lay-border), 0 1px 3px rgba(0, 0, 0, .08);
+        vertical-align: middle;
+    }
+
+/* 操作列按钮 */
+.op-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    margin: 1px 2px;
+    border: 1px solid #d5dbe3;
+    border-radius: 14px;
+    background: #fff;
+    color: #4a5563;
+    font-size: 12px;
+    line-height: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all .15s ease;
+}
+
+    .op-btn:hover,
+    .op-btn:focus {
+        text-decoration: none;
+        background: #f4f7fb;
+        border-color: #b9c4d2;
+        color: var(--lay-text-title);
+    }
+
+.op-btn-op-edit,
+.op-btn-op-detail {
+    color: var(--lay-primary-dark);
+    border-color: #b7e3df;
+    background: #f6fbfa;
+}
+
+    .op-btn-op-edit:hover,
+    .op-btn-op-detail:hover {
+        background: var(--lay-primary-light);
+        border-color: var(--lay-primary);
+        color: var(--lay-primary-dark);
+    }
+
+.op-btn-op-delete {
+    color: #d9534f;
+    border-color: #f0c4c2;
+    background: #fdf7f7;
+}
+
+    .op-btn-op-delete:hover {
+        background: #fdeeee;
+        border-color: #e08e8a;
+        color: #c9302c;
+    }
+
+/* 统计行 */
+.table-data-list tfoot > tr > td,
+.table-data-list .stat-row td {
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+/* ========== 分页器 ========== */
+.panel-footer {
+    background: transparent;
+    border: none;
+    padding: 14px 0 0;
+    margin: 0;
+}
+
+    .panel-footer form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .panel-footer .pager-info {
+        color: var(--lay-muted);
+        font-size: 13px;
+    }
+
+        .panel-footer .pager-info b {
+            color: var(--lay-text-title);
+            font-weight: 600;
+        }
+
+    .panel-footer .pager-btns {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .panel-footer .pager-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--lay-border);
+        border-radius: var(--lay-radius);
+        background: #fff;
+        color: #4a5563;
+        font-size: 13px;
+        text-decoration: none;
+        transition: all .15s ease;
+    }
+
+        .panel-footer .pager-btn:hover {
+            border-color: var(--lay-primary);
+            color: var(--lay-primary-dark);
+            text-decoration: none;
+        }
+
+        .panel-footer .pager-btn.disabled {
+            background: #f7f8fa;
+            border-color: #eceff3;
+            color: #c8ced6;
+            cursor: not-allowed;
+        }
+
+    .panel-footer .pager-btn-current {
+        background: var(--lay-primary);
+        border-color: var(--lay-primary);
+        color: #fff;
+        font-weight: 600;
+    }
+
+        .panel-footer .pager-btn-current:hover {
+            background: var(--lay-primary);
+            border-color: var(--lay-primary);
+            color: #fff;
+        }
+
+    .panel-footer .pager-jump {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--lay-muted);
+        font-size: 13px;
+    }
+
+    .panel-footer input[type=text] {
+        height: 30px;
+        border: 1px solid #d5dbe3;
+        border-radius: var(--lay-radius);
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+
+    .panel-footer select {
+        height: 30px;
+        border: 1px solid #d5dbe3;
+        border-radius: var(--lay-radius);
+        padding: 0 6px;
+        font-size: 13px;
+        background: #fff;
+    }
+
+/* ========== 表单 ========== */
+.form-horizontal .control-label {
+    color: var(--lay-text-title);
+    font-weight: 500;
+    padding-top: 7px;
+}
+
+.form-horizontal .form-control {
+    border-color: #d5dbe3;
+    border-radius: var(--lay-radius);
+    box-shadow: none;
+    height: 32px;
+    padding: 5px 10px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+    .form-horizontal textarea.form-control {
+        height: auto;
+    }
+
+    .form-horizontal .form-control:focus {
+        border-color: var(--lay-primary);
+        box-shadow: 0 0 0 2px rgba(22, 186, 170, .16);
+    }
+
+.form-horizontal .help-block {
+    color: var(--lay-muted);
+    font-size: 12px;
+}
+
+.form-horizontal .nav-tabs {
+    border-bottom: 1px solid var(--lay-border-light);
+    margin-bottom: 16px;
+}
+
+    .form-horizontal .nav-tabs > li > a {
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        color: var(--lay-muted);
+        padding: 8px 18px;
+    }
+
+        .form-horizontal .nav-tabs > li > a:hover {
+            background: transparent;
+            color: var(--lay-primary-dark);
+            border-bottom-color: #cdeeea;
+        }
+
+    .form-horizontal .nav-tabs > li.active > a,
+    .form-horizontal .nav-tabs > li.active > a:hover,
+    .form-horizontal .nav-tabs > li.active > a:focus {
+        border: none;
+        border-bottom: 2px solid var(--lay-primary);
+        color: var(--lay-primary-dark);
+        font-weight: 600;
+        background: transparent;
+    }
+
+/* 表单底部按钮区：三级视觉权重 */
+.form-actions {
+    background: #fafbfc;
+    border-radius: 0 0 var(--lay-radius-lg) var(--lay-radius-lg);
+    padding: 14px 16px;
+}
+
+    .form-actions .btn {
+        min-width: 84px;
+        height: 32px;
+        padding: 5px 20px;
+        border-radius: var(--lay-radius);
+        font-size: 14px;
+    }
+
+    .form-actions .btn i {
+        margin-right: 4px;
+    }
+
+    .form-actions .btn-success {
+        background-color: var(--lay-primary) !important;
+        border-color: var(--lay-primary) !important;
+        color: #fff !important;
+    }
+
+        .form-actions .btn-success:hover {
+            background-color: var(--lay-primary-dark) !important;
+            border-color: var(--lay-primary-dark) !important;
+        }
+
+    .form-actions .btn-warning {
+        background-color: #fff !important;
+        border-color: #f0a94a !important;
+        color: #d9822b !important;
+    }
+
+        .form-actions .btn-warning:hover {
+            background-color: #fff8ee !important;
+            border-color: #e79a35 !important;
+        }
+
+    .form-actions .btn-default {
+        background-color: #fff !important;
+        border-color: #d5dbe3 !important;
+        color: #4a5563 !important;
+    }
+
+        .form-actions .btn-default:hover {
+            background-color: #f4f6f9 !important;
+            border-color: #b9c4d2 !important;
+        }
+
+/* 表单头像与文件控件 */
+.form-horizontal img[src*="Avatar"] {
+    display: block;
+    width: 96px !important;
+    height: 96px !important;
+    margin: 10px 0 4px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--lay-border), 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+.form-horizontal input[type=file] {
+    font-size: 12.5px;
+    color: var(--lay-muted);
+}
+
+    .form-horizontal input[type=file]::file-selector-button {
+        margin-right: 8px;
+        padding: 4px 12px;
+        border: 1px solid #d5dbe3;
+        border-radius: var(--lay-radius);
+        background: #f7f9fc;
+        color: #4a5563;
+        font-size: 12.5px;
+        cursor: pointer;
+    }
+
+    .form-horizontal input[type=file]::file-selector-button:hover {
+        border-color: var(--lay-primary);
+        background: var(--lay-primary-light);
+        color: var(--lay-primary-dark);
+    }
+
+/* 开关（Bootstrap 3 bootstrap-switch）跟随主色 */
+.bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary,
+.bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-success {
+    background-color: var(--lay-primary) !important;
+    background-image: none !important;
+}
+
+.bootstrap-switch {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* ========== 详情 / 单对象表单 ========== */
+.panel.panel-default {
+    background: var(--lay-card);
+    border: 1px solid var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+}
+
+    .panel.panel-default > .panel-heading {
+        background: #f8fafc;
+        border-bottom: 1px solid var(--lay-border-light);
+        color: var(--lay-text-title);
+        font-weight: 600;
+        border-radius: var(--lay-radius-lg) var(--lay-radius-lg) 0 0;
+    }
+
+/* ========== 状态页 ========== */
+.cube-status-card {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 28px;
+    text-align: center;
+    background: var(--lay-card);
+    border: 1px solid var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+    .cube-content {
+        padding: 10px;
+    }
+
+    .cube-page {
+        padding: 12px;
+    }
+
+    .form-actions {
+        margin: 12px -12px -12px;
+    }
+
+    .tableTools-container .pull-right.form-group {
+        margin-left: 0 !important;
+    }
+}
+
+/* ---------- 列表空状态：layui 主色淡化 ---------- */
+.theme-layui .cube-empty > i {
+    color: #b6ded9;
+}
+
+.theme-layui .cube-empty > .cube-empty-title {
+    color: #2b3a3a;
+}
+
+
+/* layui 表单：必填星号与行内校验提示 */
+.theme-layui .cube-form-page .control-label.cube-required::after {
+    content: "*";
+    margin-left: 3px;
+    color: #f2654f;
+    font-weight: 600;
+}
+
+.theme-layui .cube-form-page .cube-field-error {
+    color: #e05b4e;
+}
+
+/* 状态页主色跟随 layui 青 */
+.theme-layui .status-card .status-icon {
+    background: #e6f7f5;
+    color: #16baaa;
 }

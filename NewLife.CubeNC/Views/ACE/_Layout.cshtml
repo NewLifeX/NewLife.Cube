@@ -204,6 +204,8 @@
         {
             <text>
                         $('.multiselect').each(function () {
+                            // 详情页等只读场景（fieldset disabled）不初始化插件，保持原生禁用外观
+                            if (this.disabled || $(this).closest('fieldset[disabled]').length) return;
                             $(this).multiselect({
                                 // 下拉列表仅在列表项比较多时显示过滤框
                                 enableFiltering: $(this).children().length > 10,

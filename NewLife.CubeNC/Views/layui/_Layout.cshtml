@@ -1,4 +1,4 @@
-﻿@using NewLife.Common;
+@using NewLife.Common;
 @using NewLife.Cube.WebMiddleware;
 @using NewLife.Cube.Charts;
 @{
@@ -16,6 +16,9 @@
     res = res.TrimEnd('/');
 
     var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
+
+    var charts = ViewBag.Charts as IList<ECharts>;
+    var charts2 = ViewBag.Charts2 as IList<ECharts>;
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
@@ -28,22 +31,175 @@
     <title>@title</title>
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon">
 
-    <!-- 页面内联样式 -->
-    <link rel="stylesheet" href="@res/layui/css/layui.css" />
-    <link rel="stylesheet" href="@res/layui/css/layui_cube.css" />
+    @if (set != null && set.BootstrapSelect)
+    {
+        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css">
+    }
+
+    <link rel="stylesheet" href="@res/DateTimePicker/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="@res/bootstrap_switch/bootstrap-switch.min.css">
+
+    @* 内容页沿用 Cube 通用组件：Bootstrap 3 栅格/表单/表格 + FontAwesome 图标，layui 只负责外壳 *@
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css">
+    <link rel="stylesheet" href="@res/layui/css/layui.css">
+    @* ace-ui.css 提供工作台组件、数据表、表单、分页器等 Cube 内容组件基线；layui_cube.css 在其上做 layui 化覆盖 *@
+    <link rel="stylesheet" href="@res/Cube.css?v=@ver">
+    <link rel="stylesheet" href="@res/ace-ui.css?v=@ver">
+    <link rel="stylesheet" href="@res/layui/css/layui_cube.css?v=@ver">
     @RenderSection("css", required: false)
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
     <script src="@res/js/jquery-3.6.0.min.js"></script>
-</head>
-<body>
+    @if (charts != null && charts.Count > 0 || charts2 != null && charts2.Count > 0)
+    {
+        <script src="@res/echarts/echarts.min.js"></script>
 
-    @RenderBody()
+        // 图表主题
+        var name = set.EChartsTheme;
+        if (name.EqualIgnoreCase("Default")) name = "";
+        if (!name.IsNullOrEmpty())
+        {
+            <script src="@res/echarts/theme/@(name).js"></script>
+        }
+    }
+</head>
+<body class="theme-layui">
+
+    <div class="cube-content">
+        @if (set2.EnableNavbar)
+        {
+            <div class="cube-breadcrumbs">
+                <ul class="breadcrumb">
+                    @await Html.PartialAsync("_Layout_Nav")
+                </ul>
+            </div>
+        }
+        @RenderBody()
+    </div>
 
     <!-- 脚本 -->
+    <script src="@res/bootstrap/js/bootstrap.min.js"></script>
+    @if (set != null && set.BootstrapSelect)
+    {
+        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js"></script>
+    }
     <script src="@res/layui/layui.js"></script>
     <script src="@res/layui/layui_cube.js"></script>
+
     @RenderSection("scripts", required: false)
+
+    <script src="@res/DateTimePicker/bootstrap-datetimepicker.min.js"></script>
+    @* 日期控件只内置中文词包，非中文界面回退控件自带英文，避免德语界面出现中文月份 *@
+    @if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh")
+    {
+        <script src="@res/DateTimePicker/bootstrap-datetimepicker.zhCN.js"></script>
+    }
+    <script>
+        $(function () {
+            $('.form_datetime').each(function () {
+                var df = $(this).attr('dateformat');
+                if (!df) {
+                    $(this).attr('dateformat', 'yyyy-mm-dd hh:ii:ss');
+                    $(this).width(140);
+                }
+                else {
+                    // 把C#标准格式化替换为控件格式
+                    df = df.replace('mm', 'ii').replace('MM', 'mm').replace('HH', 'hh');
+                    $(this).attr('dateformat', df);
+
+                    // 根据时间日期格式，锁定日期输入框宽度
+                    if (df.indexOf('hh') >= 0)
+                        $(this).width(140);
+                    else
+                        $(this).width(80);
+                }
+
+                //根据日期格式自动推算日期选择view显示的范围
+                var sv = 2;
+                var mv = 2;
+                var autoView = $(this).attr('autoView');
+                if (autoView != 'false') {
+                    df = $(this).attr('dateformat');
+                    if (df.indexOf('ii') >= 0) {
+                        mv = 0;
+                        if (df.indexOf('dd') >= 0) {
+                            sv = 2;
+                        } else {
+                            sv = 1;
+                        }
+                    } else if (df.indexOf('hh') >= 0) {
+                        mv = 1;
+                        if (df.indexOf('dd') >= 0) {
+                            sv = 2;
+                        } else {
+                            sv = 1;
+                        }
+                    } else if (df.indexOf('dd') >= 0) {
+                        mv = 2;
+                        sv = 2;
+                    } else if (df.indexOf('mm') >= 0) {
+                        mv = 3;
+                        sv = 3;
+                    } else if (df.indexOf('yyyy') >= 0) {
+                        mv = 4;
+                        sv = 4;
+                    }
+                }
+
+                $(this).attr('startview', sv);
+                $(this).attr('minview', mv);
+            });
+            $("[dateformat]").each(function () {
+                $(this).datetimepicker({
+                    format: $(this).attr("dateformat"),
+                    autoclose: true,
+                    language: "@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "zh-CN" : "en")",
+                    forceParse: false,
+                    startView: parseInt($(this).attr('startview')),
+                    minView: parseInt($(this).attr('minview'))
+                });
+            });
+
+        @if (set != null && set.BootstrapSelect)
+        {
+            <text>
+            $('.multiselect').each(function () {
+                $(this).multiselect({
+                    enableFiltering: $(this).children().length > 10,
+                    buttonClass: 'btn btn-white btn-primary',
+                    templates: {
+                        button: '<button type="button" class="multiselect dropdown-toggle" data-toggle="dropdown"></button>',
+                        ul: '<ul class="multiselect-container dropdown-menu"></ul>',
+                        filter: '<li class="multiselect-item filter"><div class="input-group"><span class="input-group-addon"><i class="fa fa-search"></i></span><input class="form-control multiselect-search" type="text"></div></li>',
+                        filterClearBtn: '<span class="input-group-btn"><button class="btn btn-default btn-white btn-grey multiselect-clear-filter" type="button"><i class="fa fa-times-circle red2"></i></button></span>',
+                        li: '<li><a href="javascript:void(0);"><label></label></a></li>',
+                        divider: '<li class="multiselect-item divider"></li>',
+                        liGroup: '<li class="multiselect-item group"><label class="multiselect-group"></label></li>'
+                    },
+                    filterPlaceholder: '@L.T("Filter options")',
+                    nonSelectedText: '@L.T("None")',
+                    allSelectedText: '@L.T("Select all")'
+                });
+            });
+            </text>
+        }
+        });
+    </script>
+
+    <!--开关插件-->
+    <script src="@res/bootstrap_switch/bootstrap-switch.min.js"></script>
+    <script>
+        $(function () {
+            $("input.chkSwitch").bootstrapSwitch();
+        })
+    </script>
+
+    @*artDialog*@
+    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    @*模态窗Ajax删除提示*@
+    <script src="@res/Cube.js?v=@ver"></script>
 
     @* AI 助手浮窗 *@
     @await Html.PartialAsync("_AiAssistant")

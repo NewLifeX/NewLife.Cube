@@ -1,4 +1,5 @@
-﻿@using NewLife.Cube.Membership;
+﻿@using NewLife;
+@using NewLife.Cube.Membership;
 @using NewLife.Model;
 @using NewLife.Cube.ViewModels;
 @{
@@ -8,6 +9,9 @@
     // 根据租户模式过滤菜单
     var set = CubeSetting.Current;
     if (set.EnableTenant) menus = MenuHelper.FilterByTenant(menus, TenantContext.CurrentId > 0);
+
+    String[] icos = new String[] { "fa-tachometer", "fa-desktop", "fa-list", "fa-pencil-square-o", "fa-list-alt", "fa-calendar", "fa-picture-o", "fa-tag", "fa-file-o" };
+    var idx = 0;
 }
 
 <div class="layui-side layui-bg-black">
@@ -18,8 +22,11 @@
                 var childs = menu.Children ?? new List<MenuTree>();
                 if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, TenantContext.CurrentId > 0);
 
+                if (idx >= icos.Length) idx = 0;
+                var ico = !menu.Icon.IsNullOrEmpty() ? menu.Icon : icos[idx++];
+
                 <li class="layui-nav-item @(flag?"layui-nav-itemed":"")">
-                <a href="javascript:;">@menu.DisplayName</a>
+                <a href="javascript:;"><i class="fa @ico"></i>@menu.DisplayName</a>
                 @if (childs.Any())
                 {
                     <dl class="layui-nav-child">

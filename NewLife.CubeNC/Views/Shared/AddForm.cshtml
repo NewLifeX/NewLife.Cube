@@ -1,11 +1,10 @@
-﻿@using NewLife;
+@using NewLife;
 @using System.Reflection
 @using XCode
 @using XCode.Configuration
 @using Microsoft.AspNetCore.Mvc.Rendering;
 @{
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 
@@ -19,6 +18,7 @@
 @* AI 助手页面上下文 *@
 <input type="hidden" id="aiPage" value="form" />
 <input type="hidden" id="aiMode" value="add" />
+<div class="cube-page cube-form-page">
 @if (!set.NavView.IsNullOrEmpty())
 {
     <div class="row">
@@ -44,4 +44,5 @@
 
         @await Html.PartialAsync("_Form_Action", entity)
     }
+</div>
 </div>

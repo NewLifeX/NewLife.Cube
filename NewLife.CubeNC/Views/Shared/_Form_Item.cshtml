@@ -23,6 +23,8 @@
     if (!item.DisplayName.IsNullOrEmpty()) des = des?.TrimPrefix(item.DisplayName);
     des = des?.TrimStart(new Char[] { '.', '。', ',', '，', ';', '；', ':', '：', '\r', '\n' });
     var display = dataField?.DisplayName ?? item.DisplayName;
+    // 必填星号由 CSS 输出，保持标签文本不变，避免影响按文案定位的自动化用例
+    var required = item.Required;
 
     // 优化对雪花Id的支持
     if (des.IsNullOrEmpty() && item.Type == typeof(Int64) && itemModel.Value.ToLong() > 700_00000000_00000000)
@@ -47,7 +49,7 @@
     }
     var input = total - label - span;
 }
-<label class="control-label col-xs-12 col-sm-@label text-ellipsis" title="@display">@display</label>
+<label class="control-label col-xs-12 col-sm-@label text-ellipsis@(required ? " cube-required" : "")" title="@display">@display</label>
 <div class="input-group col-xs-12 col-sm-@input">
     @if (dataSource != null)
     {
@@ -190,7 +192,7 @@
 </div>
 @if (err > 0)
 {
-    <span class="col-xs-12 col-sm-@span alert alert-danger">
+    <span class="col-xs-12 col-sm-@span alert alert-danger cube-field-error">
         @Html.ValidationMessage(item.Name)
     </span>
 }

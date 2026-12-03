@@ -1,11 +1,10 @@
-﻿@using NewLife.Web;
+@using NewLife.Web;
 @using XCode;
 @using NewLife.Cube.Charts;
 @using NewLife.Security;
 @{
     // 强制设置Layout，因为最终项目可能给前端设置Layout，会覆盖影响魔方内部页面
-    var theme = NewLife.Cube.CubeSetting.Current.Theme;
-    if (String.IsNullOrEmpty(theme)) theme = "ACE";
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
 
     Layout = "~/Views/" + theme + "/_Layout.cshtml";
 
@@ -22,6 +21,8 @@
 }
 <input type="hidden" id="aiPage" value="list" />
 @if (!String.IsNullOrEmpty(aiQuery)) { <input type="hidden" id="aiQuery" value="@aiQuery" /> }
+@* 皮肤内容卡：ACE 用作透明容器（内容卡由 .content-wrapper 提供），layui/Tabler 用作白卡片 *@
+<div class="cube-page cube-list-page">
 @if (!set.NavView.IsNullOrEmpty())
 {
     <div class="row">
@@ -58,3 +59,4 @@
         }
     </div>
 }
+</div>
