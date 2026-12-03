@@ -86,13 +86,13 @@
           {{ info?.logins ?? '-' }}
         </el-descriptions-item>
         <el-descriptions-item :label="t('profile.lastLogin')">
-          {{ info?.lastLogin || '-' }}
+          {{ dateText(info?.lastLogin) }}
         </el-descriptions-item>
         <el-descriptions-item :label="t('profile.lastLoginIP')">
           {{ info?.lastLoginIP || '-' }}
         </el-descriptions-item>
         <el-descriptions-item :label="t('profile.registerTime')">
-          {{ info?.registerTime || '-' }}
+          {{ dateText(info?.registerTime) }}
         </el-descriptions-item>
         <el-descriptions-item :label="t('profile.registerIP')">
           {{ info?.registerIP || '-' }}
@@ -138,6 +138,8 @@ const info = ref<ProfileInfo | null>(null);
 const loading = ref(false);
 /** 头像加载失败标志（回退首字母） */
 const avatarError = ref(false);
+/** 后端未填写的日期返回 0001-01-01，统一显示为占位符 */
+const dateText = (value?: string) => (!value || value.startsWith('0001-01-01') ? '-' : value);
 
 const displayName = computed(
   () => info.value?.displayName || info.value?.name || t('userMenu.user'),

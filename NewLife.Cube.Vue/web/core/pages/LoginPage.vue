@@ -153,7 +153,7 @@
                   class="oauth-logo"
                   :alt="item.nickName || item.name"
                 />
-                <span v-else class="oauth-name">{{ item.nickName || item.name }}</span>
+                <span class="oauth-name">{{ item.nickName || item.name }}</span>
               </button>
             </div>
           </div>
@@ -1203,6 +1203,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   transition:
     background 0.25s ease,
     border-color 0.25s ease,
