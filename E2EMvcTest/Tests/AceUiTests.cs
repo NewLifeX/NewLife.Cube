@@ -827,4 +827,84 @@ public sealed class AceUiTests : IAsyncLifetime
     }
 
     #endregion
+
+    #region D.6 多标签
+
+    [Fact(DisplayName = "TC-ACE-050 多标签打开/切换与菜单高亮")]
+    [Trait("Category", "AceUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_050_TabsOpenAndSwitch()
+    {
+        const String testId = "TC-ACE-050";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        Assert.True(await _page.IsVisibleAsync("#cubeTabs"), $"[{testId}] 多标签栏未渲染");
+        Assert.True(await _page.Locator(".cube-tab").CountAsync() >= 1, $"[{testId}] 首页标签不存在");
+
+        // 打开用户列表，新增一个标签
+        await _page.Locator(".nav-list a[data-url='/Admin/User']").First.EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(600);
+
+        Assert.Equal(2, await _page.Locator(".cube-tab").CountAsync());
+        var activeUrl = await _page.Locator(".cube-tab.active").GetAttributeAsync("data-url");
+        Assert.Equal("/Admin/User", activeUrl);
+        Assert.True(await _page.IsVisibleAsync(".cube-tab-pane.active iframe"), $"[{testId}] 活动标签没有 iframe");
+
+        // 只允许活动 iframe 使用 name=main，保证 target=main 指向当前标签
+        var mainCount = await _page.Locator(".cube-tab-pane iframe[name='main']").CountAsync();
+        Assert.Equal(1, mainCount);
+
+        // 切回首页，菜单高亮回到首页
+        await _page.Locator(".cube-tab.home").EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        Assert.True(await _page.Locator(".cube-tab.home").EvaluateAsync<Boolean>("el => el.classList.contains('active')"));
+
+        // 再次点击菜单，复用已有标签而不是新建
+        await _page.Locator(".nav-list a[data-url='/Admin/User']").First.EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        Assert.Equal(2, await _page.Locator(".cube-tab").CountAsync());
+    }
+
+    [Fact(DisplayName = "TC-ACE-051 多标签关闭与会话恢复")]
+    [Trait("Category", "AceUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_051_TabsCloseAndRestore()
+    {
+        const String testId = "TC-ACE-051";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 打开用户与角色两个标签
+        await _page.Locator(".nav-list a[data-url='/Admin/User']").First.EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        await _page.Locator(".nav-list a[data-url='/Admin/Role']").First.EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(500);
+        Assert.Equal(3, await _page.Locator(".cube-tab").CountAsync());
+
+        // 关闭当前角色标签，自动激活相邻标签
+        await _page.Locator(".cube-tab[data-url='/Admin/Role'] .close").EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        Assert.Equal(2, await _page.Locator(".cube-tab").CountAsync());
+
+        // 刷新外壳后恢复标签与激活项
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await _page.WaitForTimeoutAsync(700);
+        Assert.Equal(2, await _page.Locator(".cube-tab").CountAsync());
+        var activeUrl = await _page.Locator(".cube-tab.active").GetAttributeAsync("data-url");
+        Assert.Equal("/Admin/User", activeUrl);
+
+        // 关闭其他：保留首页与当前标签
+        await _page.Locator("[data-action='close-others']").EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        Assert.Equal(2, await _page.Locator(".cube-tab").CountAsync());
+
+        // 关闭全部：只保留首页
+        await _page.Locator("[data-action='close-all']").EvaluateAsync("el => el.click()");
+        await _page.WaitForTimeoutAsync(400);
+        Assert.Equal(1, await _page.Locator(".cube-tab").CountAsync());
+        Assert.True(await _page.Locator(".cube-tab.home.active").CountAsync() == 1);
+    }
+
+    #endregion
 }

@@ -241,16 +241,19 @@ public sealed class AuthTests : IAsyncLifetime
         // 使用已注册的测试账号（而非 admin），避免多次错误登录锁定管理员账号影响后续所有测试
         // 仅尝试 3 次（< MaxLoginError=5），防止 IP 错误计数达到阈值后导致同 IP 的后续所有登录被封禁 300 秒
         var testUser = _registeredUsername ?? "e2e_no_such_user_9999";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
         for (var i = 0; i < 3; i++)
         {
-            await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
             await _page.FillAsync("#username", testUser);
             await _page.FillAsync("#password", $"WrongPass@{i}");
 
-            // 登录按钮先异步获取 RSA 公钥再提交，必须等登录导航完全结束再进入下一轮，
-            // 否则下一次 GotoAsync 会中断仍在进行的登录导航（navigation interrupted）
+            // 登录按钮先异步获取 RSA 公钥再提交。失败登录后 URL 仍是登录页，
+            // 不能用 WaitForURL 判断结束；提交后按钮被禁用，等新页面上可用的按钮出现，
+            // 即可确认导航已完成，避免下一轮操作与仍在进行的导航相互中断。
+            var response = _page.WaitForResponseAsync(r => r.Request.Method == "POST" && r.Url.Contains("/User/Login"), new PageWaitForResponseOptions { Timeout = 15_000 });
             await _page.ClickAsync("#login-btn");
-            await _page.WaitForURLAsync("**/User/Login**", new PageWaitForURLOptions { Timeout = 15_000, WaitUntil = WaitUntilState.NetworkIdle });
+            await response;
+            await _page.WaitForSelectorAsync("#login-btn:not([disabled])", new PageWaitForSelectorOptions { State = WaitForSelectorState.Visible, Timeout = 15_000 });
             await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
             await PageHelpers.AssertUrlContainsAsync(_page, "/User/Login", $"{testId}[{i}]");

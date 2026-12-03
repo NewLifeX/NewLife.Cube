@@ -237,10 +237,13 @@ public sealed class EntityCrudTests : IAsyncLifetime
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
 
         var rows = await _page.Locator("table.table-data-list tbody tr").CountAsync();
-        var hasEmptyText = await _page.IsVisibleAsync("text=没有数据")
+        // 空状态统一由 .cube-empty 组件渲染（图标 + 无数据 + 调整搜索条件提示）
+        var hasEmptyBlock = await _page.IsVisibleAsync(".cube-empty");
+        var hasEmptyText = await _page.IsVisibleAsync("text=无数据")
+                        || await _page.IsVisibleAsync("text=没有数据")
                         || await _page.IsVisibleAsync("text=暂无数据")
                         || await _page.IsVisibleAsync("text=No data");
-        if (rows > 0 && !hasEmptyText)
+        if (rows > 0 && !hasEmptyBlock && !hasEmptyText)
         {
             var qv = await _page.InputValueAsync("input[name=q]");
             Assert.Fail($"[{testId}] 空结果未展示友好空状态，行数={rows}, q={qv}, url={_page.Url}");

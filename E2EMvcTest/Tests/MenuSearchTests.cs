@@ -45,6 +45,15 @@ public sealed class MenuSearchTests : IAsyncLifetime
         await _page.WaitForSelectorAsync(".cube-menu-search-input", new PageWaitForSelectorOptions { Timeout = 30_000 });
     }
 
+    /// <summary>等待用户页在 iframe 中打开（兼容单 iframe 与多标签两种外壳）</summary>
+    private async Task WaitForUserPageAsync()
+    {
+        await _page.WaitForFunctionAsync(
+            "() => { const main = document.querySelector('#main'); if (main && (main.getAttribute('src') || '').includes('/Admin/User')) return true; return [...document.querySelectorAll('.cube-tab-pane iframe')].some(f => (f.getAttribute('src') || '').includes('/Admin/User')); }",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 10_000 });
+    }
+
     [Fact(DisplayName = "TC-MENU-SEARCH-001 输入关键字出现匹配菜单")]
     [Trait("Category", "MenuSearch")]
     [Trait("Priority", "P0")]
@@ -74,16 +83,17 @@ public sealed class MenuSearchTests : IAsyncLifetime
         // 结果项监听 mousedown，直接派发可绕开页面持续加载导致的可点击性等待
         await result.DispatchEventAsync("mousedown");
 
-        await _page.WaitForFunctionAsync(
-            "() => (document.querySelector('#main')?.getAttribute('src') || '').includes('/Admin/User')",
-            null,
-            new PageWaitForFunctionOptions { Timeout = 10_000 });
+        await WaitForUserPageAsync();
 
-        var src = await _page.GetAttributeAsync("#main", "src");
-        Assert.Contains("/Admin/User", src, StringComparison.OrdinalIgnoreCase);
+        // 多标签开启时活动标签为 /Admin/User；关闭时 #main 的 src 切换到用户页
+        var activeTab = await _page.Locator(".cube-tab.active").GetAttributeAsync("data-url");
+        if (!String.IsNullOrEmpty(activeTab))
+            Assert.Contains("/Admin/User", activeTab, StringComparison.OrdinalIgnoreCase);
+        else
+            Assert.Contains("/Admin/User", await _page.GetAttributeAsync("#main", "src"), StringComparison.OrdinalIgnoreCase);
 
-        var active = _page.Locator(".nav-list li.active a[data-url='/Admin/User']");
-        Assert.True(await active.CountAsync() > 0, "左侧菜单应定位到用户菜单");
+        var active = _page.Locator(".nav-list li.active a[data-url*='/Admin/User']");
+        Assert.True(await active.CountAsync() > 0, "左侧菜单应定位到用户相关菜单");
     }
 
     [Fact(DisplayName = "TC-MENU-SEARCH-004 拼音全拼与首字母可命中中文菜单")]
@@ -114,10 +124,7 @@ public sealed class MenuSearchTests : IAsyncLifetime
         var result = _page.Locator(".cube-menu-search-result").First;
         await result.WaitForAsync(new LocatorWaitForOptions { Timeout = 10_000 });
         await result.DispatchEventAsync("mousedown");
-        await _page.WaitForFunctionAsync(
-            "() => (document.querySelector('#main')?.getAttribute('src') || '').includes('/Admin/User')",
-            null,
-            new PageWaitForFunctionOptions { Timeout = 10_000 });
+        await WaitForUserPageAsync();
 
         // 清空关键字后展示最近使用（本次会话刚打开过用户菜单）
         await _page.FillAsync(".cube-menu-search-input", "");
