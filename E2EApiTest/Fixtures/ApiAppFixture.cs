@@ -178,17 +178,6 @@ public sealed class ApiAppFixture : IAsyncLifetime
                 "$1Data Source=" + db + ";provider=sqlite$2");
         }
 
-        // 示例项目未声明的业务连接（School/Bill）也固定到运行目录，避免写入构建输出目录
-        foreach (var name in new[] { "School", "Bill" })
-        {
-            var db = System.IO.Path.Combine(DataDir, name + ".db").Replace("\\", "\\\\");
-            var line = $"    \"{name}\": \"Data Source={db};provider=sqlite\",\n";
-            if (text.Contains($"\"{name}\"", StringComparison.OrdinalIgnoreCase))
-                text = Regex.Replace(text, $"(\"{name}\"\\s*:\\s*\")[^\"]*(\")", "$1Data Source=" + db + ";provider=sqlite$2");
-            else
-                text = Regex.Replace(text, "(\"ConnectionStrings\"\\s*:\\s*\\{)", "$1\n" + line);
-        }
-
         System.IO.File.WriteAllText(file, text);
     }
 

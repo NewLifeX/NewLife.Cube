@@ -7,10 +7,10 @@ using Xunit;
 
 namespace E2EApiTest.Tests;
 
-/// <summary>实体 CRUD E2E（以 Student 为样本，覆盖标准十类场景与写操作语义）</summary>
+/// <summary>实体 CRUD E2E（以内置 User 用户表为样本，覆盖标准十类场景与写操作语义）</summary>
 public sealed class ApiEntityCrudTests : ApiTestBase
 {
-    private const String BasePath = "/api/School/Student";
+    private const String BasePath = "/api/Admin/User";
 
     [Fact(DisplayName = "TC-API-CRUD-001 列表返回信封与分页信息")]
     [Trait("Category", "Crud")]
@@ -37,11 +37,11 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             ApiAssert.Ok(rs, "TC-API-CRUD-002");
             var id = ApiResult.GetInt32(rs.Data?["id"]);
             Assert.True(id > 0, $"新增未返回主键。响应：{rs.Content}");
-            Assert.Equal(1, ApiDatabaseHelper.CountStudentsByName(name));
+            Assert.Equal(1, ApiDatabaseHelper.CountUsersByName(name));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -55,11 +55,11 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             var rs = await Admin.PostJsonAsync(BasePath, Json(new { id = 123456, name }));
 
             Assert.NotEqual(0, rs.Code);
-            Assert.Equal(0, ApiDatabaseHelper.CountStudentsByName(name));
+            Assert.Equal(0, ApiDatabaseHelper.CountUsersByName(name));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -107,11 +107,11 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             Assert.Equal(11, ApiResult.GetInt32(detail.Data?["age"]));
             Assert.Equal("13900000000", ApiResult.GetString(detail.Data?["mobile"]));
             Assert.Equal(name, ApiResult.GetString(detail.Data?["name"]));
-            Assert.Equal(11, Convert.ToInt32(ApiDatabaseHelper.GetStudentField(name, "Age")));
+            Assert.Equal(11, Convert.ToInt32(ApiDatabaseHelper.GetUserField(name, "Age")));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -129,14 +129,14 @@ public sealed class ApiEntityCrudTests : ApiTestBase
 
             var rs = await Admin.DeleteAsync($"{BasePath}/{id}");
             ApiAssert.Ok(rs, "TC-API-CRUD-006");
-            Assert.Equal(0, ApiDatabaseHelper.CountStudentsByName(name));
+            Assert.Equal(0, ApiDatabaseHelper.CountUsersByName(name));
 
             var detail = await Admin.GetAsync($"{BasePath}/{id}");
             Assert.NotEqual(0, detail.Code);
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -167,13 +167,13 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             var rs = await Admin.DeleteAsync($"{BasePath}?ids={id1},{id2}");
             ApiAssert.Ok(rs, "TC-API-CRUD-008");
 
-            Assert.Equal(0, ApiDatabaseHelper.CountStudentsByName(name1));
-            Assert.Equal(0, ApiDatabaseHelper.CountStudentsByName(name2));
+            Assert.Equal(0, ApiDatabaseHelper.CountUsersByName(name1));
+            Assert.Equal(0, ApiDatabaseHelper.CountUsersByName(name2));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name1);
-            ApiDatabaseHelper.DeleteStudentsByName(name2);
+            ApiDatabaseHelper.DeleteUserByName(name1);
+            ApiDatabaseHelper.DeleteUserByName(name2);
         }
     }
 
@@ -243,7 +243,7 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -265,7 +265,7 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -287,7 +287,7 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -320,23 +320,24 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         var csvNames = new[] { NewName("imporC1"), NewName("imporC2") };
         try
         {
+            const String importPath = "/api/Admin/Department/import";
             var json = System.Text.Encoding.UTF8.GetBytes(
                 Json(new[] { new { name = jsonNames[0] }, new { name = jsonNames[1] } }));
-            var rs = await Admin.PostMultipartAsync($"{BasePath}/import", "file", "e2e.json", json, "application/json");
+            var rs = await Admin.PostMultipartAsync(importPath, "file", "e2e.json", json, "application/json");
             ApiAssert.Ok(rs, "TC-API-CRUD-019");
             foreach (var name in jsonNames)
-                Assert.Equal(1, ApiDatabaseHelper.CountStudentsByName(name));
+                Assert.Equal(1, ApiDatabaseHelper.CountDepartmentsByName(name));
 
             var csv = System.Text.Encoding.UTF8.GetBytes("Name\n" + String.Join("\n", csvNames));
-            rs = await Admin.PostMultipartAsync($"{BasePath}/import", "file", "e2e.csv", csv, "text/csv");
+            rs = await Admin.PostMultipartAsync(importPath, "file", "e2e.csv", csv, "text/csv");
             ApiAssert.Ok(rs, "TC-API-CRUD-019");
             foreach (var name in csvNames)
-                Assert.Equal(1, ApiDatabaseHelper.CountStudentsByName(name));
+                Assert.Equal(1, ApiDatabaseHelper.CountDepartmentsByName(name));
         }
         finally
         {
             foreach (var name in jsonNames.Concat(csvNames))
-                ApiDatabaseHelper.DeleteStudentsByName(name);
+                ApiDatabaseHelper.DeleteDepartmentByName(name);
         }
     }
 
@@ -393,7 +394,7 @@ public sealed class ApiEntityCrudTests : ApiTestBase
         var name = "E2E-中文-" + DateTime.Now.ToString("HHmmssfff");
         try
         {
-            var created = await Admin.PostJsonAsync(BasePath, Json(new { name, address = "上海市浦东新区" }));
+            var created = await Admin.PostJsonAsync(BasePath, Json(new { name, remark = "上海市浦东新区" }));
             ApiAssert.Ok(created, "TC-API-CRUD-022");
             var id = ApiResult.GetInt32(created.Data?["id"]) ?? 0;
             Assert.True(id > 0);
@@ -401,11 +402,11 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             var detail = await Admin.GetAsync($"{BasePath}/{id}");
             ApiAssert.Ok(detail, "TC-API-CRUD-022");
             Assert.Equal(name, ApiResult.GetString(detail.Data?["name"]));
-            Assert.Equal("上海市浦东新区", ApiResult.GetString(detail.Data?["address"]));
+            Assert.Equal("上海市浦东新区", ApiResult.GetString(detail.Data?["remark"]));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -413,16 +414,17 @@ public sealed class ApiEntityCrudTests : ApiTestBase
     [Trait("Category", "Crud")]
     public async Task TC_API_CRUD_020_Attachment()
     {
+        const String attachPath = "/api/Admin/Department";
         var name = NewName("attach");
         try
         {
-            var created = await Admin.PostJsonAsync(BasePath, Json(new { name }));
+            var created = await Admin.PostJsonAsync(attachPath, Json(new { name }));
             ApiAssert.Ok(created, "TC-API-CRUD-020");
             var id = ApiResult.GetInt32(created.Data?["id"]);
             Assert.True(id > 0);
 
             var content = System.Text.Encoding.UTF8.GetBytes("hello cube e2e");
-            var rs = await Admin.PostMultipartAsync($"{BasePath}/attachments", "file", "e2e.txt", content, "text/plain",
+            var rs = await Admin.PostMultipartAsync($"{attachPath}/attachments", "file", "e2e.txt", content, "text/plain",
                 new System.Collections.Generic.Dictionary<String, String>
                 {
                     ["id"] = id.GetValueOrDefault().ToString(),
@@ -439,12 +441,12 @@ public sealed class ApiEntityCrudTests : ApiTestBase
             Assert.Equal("hello cube e2e", download.Content);
 
             using var anonymous = CreateAnonymous();
-            var denied = await anonymous.PostMultipartAsync($"{BasePath}/attachments", "file", "e2e.txt", content, "text/plain");
+            var denied = await anonymous.PostMultipartAsync($"{attachPath}/attachments", "file", "e2e.txt", content, "text/plain");
             ApiAssert.HttpStatus(denied, 401, "TC-API-CRUD-020");
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteDepartmentByName(name);
         }
     }
 }

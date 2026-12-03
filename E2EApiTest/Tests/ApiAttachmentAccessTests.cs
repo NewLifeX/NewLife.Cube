@@ -11,7 +11,7 @@ namespace E2EApiTest.Tests;
 /// <summary>附件访问控制 E2E：匿名拦截、公开分类、仅本人分类</summary>
 public sealed class ApiAttachmentAccessTests : ApiTestBase
 {
-    private const String Category = "Student";
+    private const String Category = "User";
 
     [Fact(DisplayName = "TC-API-ATT-001 非公开附件匿名访问被拒，登录后可下载")]
     [Trait("Category", "Attachment")]
@@ -114,7 +114,7 @@ public sealed class ApiAttachmentAccessTests : ApiTestBase
     private async Task<String> UploadAsync()
     {
         var content = Encoding.UTF8.GetBytes("probe attachment " + Guid.NewGuid().ToString("N"));
-        var upload = await Admin.PostMultipartAsync("/api/School/Student/attachments", "file", "probe.txt", content, "text/plain");
+        var upload = await Admin.PostMultipartAsync("/api/Admin/User/attachments", "file", "probe.png", content, "image/png");
         ApiAssert.Ok(upload, "上传附件");
 
         var attId = ApiResult.GetString(upload.Data?["attId"]);

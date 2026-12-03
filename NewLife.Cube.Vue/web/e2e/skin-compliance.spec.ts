@@ -10,29 +10,13 @@
  */
 import { test, expect } from '@playwright/test';
 
-const testFieldPath = '/Test/TestField';
+const userPath = '/Admin/User';
 
 /** 通过真实接口播种一条测试字段记录（页面当前角色未开放新增按钮） */
 async function seedRow(request: import('@playwright/test').APIRequestContext, name: string) {
   const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
-  const res = await request.post(`${apiBase}/api/Test/TestField`, {
-    data: {
-      ShortText: name,
-      LongText: '',
-      FileUrl: '',
-      Avatar: '',
-      JsonVal: '',
-      HtmlVal: '',
-      MarkdownVal: '',
-      ColorVal: '',
-      IconVal: '',
-      MailVal: '',
-      MobileVal: '',
-      UrlVal: '',
-      UserId: '',
-      MultiVal: '',
-      ListMVal: '',
-    },
+  const res = await request.post(`${apiBase}/api/Admin/User`, {
+    data: { name, displayName: name },
     ignoreHTTPSErrors: true,
   });
   expect(res.ok()).toBeTruthy();
@@ -44,7 +28,7 @@ async function seedRow(request: import('@playwright/test').APIRequestContext, na
 
 async function removeRow(request: import('@playwright/test').APIRequestContext, id: unknown) {
   const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
-  if (id) await request.delete(`${apiBase}/api/Test/TestField?ids=${id}`, { ignoreHTTPSErrors: true });
+  if (id) await request.delete(`${apiBase}/api/Admin/User?ids=${id}`, { ignoreHTTPSErrors: true });
 }
 
 test.describe('皮肤列表页合规', () => {
@@ -53,9 +37,10 @@ test.describe('皮肤列表页合规', () => {
     const id = await seedRow(request, name);
 
     try {
-      await page.goto(testFieldPath);
+      await page.goto(userPath);
       await expect(page.locator('.el-table')).toBeVisible({ timeout: 20000 });
-      await expect(page.getByText(name)).toBeVisible({ timeout: 20000 });
+      const row = page.locator('.el-table__body tr', { hasText: name }).first();
+      await expect(row).toBeVisible({ timeout: 20000 });
       // 断言不写死文案：操作列取最后一列，工具栏按钮按结构断言
       await expect(page.locator('.el-table__header th').last()).toBeVisible();
       expect(await page.locator('.cube-table button').count()).toBeGreaterThan(1);
@@ -69,7 +54,7 @@ test.describe('皮肤列表页合规', () => {
     const id = await seedRow(request, name);
 
     try {
-      await page.goto(testFieldPath);
+      await page.goto(userPath);
       await expect(page.locator('.el-table')).toBeVisible({ timeout: 20000 });
 
       // 搜索框占位符随界面语言变化，按结构取首个可见输入框
@@ -81,7 +66,7 @@ test.describe('皮肤列表页合规', () => {
 
       await input.fill(name);
       await input.press('Enter');
-      await expect(page.getByText(name)).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.el-table__body tr', { hasText: name }).first()).toBeVisible({ timeout: 20000 });
     } finally {
       await removeRow(request, id);
     }

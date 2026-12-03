@@ -10,7 +10,7 @@ namespace E2EApiTest.Tests;
 /// <summary>接口契约 E2E：分页、排序、搜索、序列化约定与错误边界</summary>
 public sealed class ApiContractTests : ApiTestBase
 {
-    private const String BasePath = "/api/School/Student";
+    private const String BasePath = "/api/Admin/User";
 
     [Fact(DisplayName = "TC-API-CT-001 分页信息自洽且 longTotalCount 与 totalCount 一致")]
     [Trait("Category", "Contract")]
@@ -56,7 +56,7 @@ public sealed class ApiContractTests : ApiTestBase
         finally
         {
             foreach (var name in names)
-                ApiDatabaseHelper.DeleteStudentsByName(name);
+                ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -80,7 +80,7 @@ public sealed class ApiContractTests : ApiTestBase
         finally
         {
             foreach (var name in names)
-                ApiDatabaseHelper.DeleteStudentsByName(name);
+                ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -104,7 +104,7 @@ public sealed class ApiContractTests : ApiTestBase
         finally
         {
             foreach (var name in names)
-                ApiDatabaseHelper.DeleteStudentsByName(name);
+                ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class ApiContractTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -146,10 +146,11 @@ public sealed class ApiContractTests : ApiTestBase
     [Trait("Category", "Contract")]
     public async Task TC_API_CT_008_TimeFormat()
     {
+        const String path = "/api/Admin/Department";
         var name = NewName("time");
         try
         {
-            var created = await Admin.PostJsonAsync(BasePath, Json(new { name }));
+            var created = await Admin.PostJsonAsync(path, Json(new { name }));
             ApiAssert.Ok(created, "TC-API-CT-008");
 
             var time = ApiResult.GetString(created.Data?["createTime"]);
@@ -157,7 +158,7 @@ public sealed class ApiContractTests : ApiTestBase
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteDepartmentByName(name);
         }
     }
 
@@ -206,12 +207,12 @@ public sealed class ApiContractTests : ApiTestBase
                 ApiAssert.Ok(rs, "TC-API-CT-011");
 
             foreach (var name in names)
-                Assert.Equal(1, ApiDatabaseHelper.CountStudentsByName(name));
+                Assert.Equal(1, ApiDatabaseHelper.CountUsersByName(name));
         }
         finally
         {
             foreach (var name in names)
-                ApiDatabaseHelper.DeleteStudentsByName(name);
+                ApiDatabaseHelper.DeleteUserByName(name);
         }
     }
 
@@ -231,7 +232,7 @@ public sealed class ApiContractTests : ApiTestBase
     [Trait("Category", "Contract")]
     public async Task TC_API_CT_013_InvalidOrderBy()
     {
-        var rs = await Admin.GetAsync($"{BasePath}?orderBy={Uri.EscapeDataString("Id desc;drop table Student")}");
+        var rs = await Admin.GetAsync($"{BasePath}?orderBy={Uri.EscapeDataString("Id desc;drop table User")}");
 
         ApiAssert.Ok(rs, "TC-API-CT-013");
         Assert.NotNull(rs.Page);

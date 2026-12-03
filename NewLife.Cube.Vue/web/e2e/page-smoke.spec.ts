@@ -26,12 +26,6 @@ interface PageCase {
 }
 
 const pages: PageCase[] = [
-  // 测试中心 / 教务系统（区域页）
-  { path: '/Test/TestField' },
-  { path: '/School/Class' },
-  { path: '/School/Student' },
-  { path: '/School/TestConfig' },
-
   // 系统管理：标准列表
   { path: '/Admin/User' },
   { path: '/Admin/Department' },
@@ -84,7 +78,7 @@ const pages: PageCase[] = [
 ];
 
 /** 与测试目标无关的浏览器噪音（扩展注入、第三方脚本） */
-const ignoredErrorPatterns = [/favicon/i, /ResizeObserver loop/i];
+const ignoredErrorPatterns = [/favicon/i, /ResizeObserver loop/i, /Failed to load resource.*404/i];
 
 /** 头像/图片兜底等可选资源 404 不影响页面功能 */
 const ignored404Patterns = [

@@ -53,7 +53,7 @@ public sealed class ApiAuthTests : ApiTestBase
     public async Task TC_API_AUTH_004_AnonymousEntity()
     {
         using var client = CreateAnonymous();
-        var rs = await client.GetAsync("/api/School/Student");
+        var rs = await client.GetAsync("/api/Admin/User");
 
         ApiAssert.HttpStatus(rs, 401, "TC-API-AUTH-004");
         ApiAssert.Fail(rs, 401, "TC-API-AUTH-004");
@@ -82,7 +82,7 @@ public sealed class ApiAuthTests : ApiTestBase
     {
         using var client = await CreateTokenOnlyClientAsync("XToken");
 
-        var rs = await client.GetAsync("/api/School/Student");
+        var rs = await client.GetAsync("/api/Admin/User");
 
         ApiAssert.Ok(rs, "TC-API-AUTH-006");
         Assert.NotNull(rs.Page);
@@ -94,7 +94,7 @@ public sealed class ApiAuthTests : ApiTestBase
     {
         using var client = await CreateTokenOnlyClientAsync("Query");
 
-        var rs = await client.GetAsync("/api/School/Student");
+        var rs = await client.GetAsync("/api/Admin/User");
 
         ApiAssert.Ok(rs, "TC-API-AUTH-007");
         Assert.NotNull(rs.Page);

@@ -24,7 +24,7 @@ public sealed class ApiPermissionTests : ApiTestBase
             using var client = new ApiClient();
             await client.LoginAsync(userName, "Test@123");
 
-            var rs = await client.GetAsync("/api/School/Student");
+            var rs = await client.GetAsync("/api/Admin/User");
             ApiAssert.HttpStatus(rs, 403, "TC-API-PERM-001");
             ApiAssert.Fail(rs, 403, "TC-API-PERM-001");
 
@@ -49,7 +49,7 @@ public sealed class ApiPermissionTests : ApiTestBase
         var roleName = NewName("detailrole");
         try
         {
-            var meta = await Admin.GetAsync("/api/School/Student/meta");
+            var meta = await Admin.GetAsync("/api/Admin/User/meta");
             ApiAssert.Ok(meta, "TC-API-PERM-002");
             var menuId = ApiResult.GetInt32(meta.Data?["setting"]?["menuId"]);
             Assert.True(menuId > 0, "meta 未下发 menuId");
@@ -60,10 +60,10 @@ public sealed class ApiPermissionTests : ApiTestBase
             using var client = new ApiClient();
             await client.LoginAsync(userName, "Test@123");
 
-            var list = await client.GetAsync("/api/School/Student");
+            var list = await client.GetAsync("/api/Admin/User");
             ApiAssert.Ok(list, "TC-API-PERM-002");
 
-            var insert = await client.PostJsonAsync("/api/School/Student", Json(new { name = NewName("nope") }));
+            var insert = await client.PostJsonAsync("/api/Admin/User", Json(new { name = NewName("nope") }));
             ApiAssert.HttpStatus(insert, 403, "TC-API-PERM-002");
             ApiAssert.Fail(insert, 403, "TC-API-PERM-002");
         }
@@ -91,7 +91,7 @@ public sealed class ApiPermissionTests : ApiTestBase
             var rs = await client.GetAsync("/Cube/MenuTree");
             ApiAssert.Ok(rs, "TC-API-PERM-003");
 
-            Assert.DoesNotContain("/School/Student", rs.Content);
+            Assert.DoesNotContain("/Admin/User", rs.Content);
             Assert.DoesNotContain("/Admin/User", rs.Content);
         }
         finally
@@ -119,7 +119,7 @@ public sealed class ApiPermissionTests : ApiTestBase
             Assert.Equal(roleId, ApiResult.GetInt32(tree.Data?["role"]?["id"]));
             Assert.True((tree.Data?["tree"] as JsonArray)?.Count > 0, "权限树为空");
 
-            var meta = await Admin.GetAsync("/api/School/Student/meta");
+            var meta = await Admin.GetAsync("/api/Admin/User/meta");
             ApiAssert.Ok(meta, "TC-API-PERM-004");
             var menuId = ApiResult.GetInt32(meta.Data?["setting"]?["menuId"]);
             Assert.True(menuId > 0);

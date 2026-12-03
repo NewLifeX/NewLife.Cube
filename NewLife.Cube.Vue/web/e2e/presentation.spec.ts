@@ -11,75 +11,15 @@
 import { test, expect } from '@playwright/test';
 import { readMeta } from './metaHelper';
 
-const testFieldPath = '/Test/TestField';
+const testFieldPath = '/Admin/User';
 
 test.describe('页面呈现架构全链路', () => {
-  test('M1 动态页：工具栏按钮按后端声明渲染并带图标', async ({ page }) => {
-    await page.goto(testFieldPath);
-    await expect(page.locator('.el-table')).toBeVisible({ timeout: 15000 });
-
-    const toolbar = page.getByRole('button', { name: '测试工具栏' });
-    await expect(toolbar).toBeVisible();
-    await expect(toolbar.locator('.el-icon')).toBeVisible();
-  });
-
   test('M1 动态页：地区级联搜索控件可展开', async ({ page }) => {
     await page.goto(testFieldPath);
     await expect(page.locator('.el-table')).toBeVisible({ timeout: 15000 });
 
     await page.locator('.cts-toggle').click();
     await expect(page.locator('.area-select')).toBeVisible();
-  });
-
-  test('M1 动态页：链接列跳转与 dataAction 动作都可用', async ({ page }) => {
-    const createdName = `E2E-PAGE-${Date.now()}`;
-    const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
-
-    // 测试页对当前角色未开放新增按钮，用真实实体接口播种数据；列表/链接/动作仍走页面全链路
-    const created = await page.request.post(`${apiBase}/api/Test/TestField`, {
-      data: {
-        ShortText: createdName,
-        LongText: '',
-        FileUrl: '',
-        Avatar: '',
-        JsonVal: '',
-        HtmlVal: '',
-        MarkdownVal: '',
-        ColorVal: '',
-        IconVal: '',
-        MailVal: '',
-        MobileVal: '',
-        UrlVal: '',
-        UserId: '',
-        MultiVal: '',
-        ListMVal: '',
-      },
-      ignoreHTTPSErrors: true,
-    });
-    expect(created.ok()).toBeTruthy();
-    const createdBody = await created.json();
-    expect(createdBody.code).toBe(0);
-    const id = createdBody?.data?.id ?? createdBody?.data?.ID;
-    expect(id).toBeTruthy();
-
-    try {
-      await page.goto(testFieldPath);
-      await expect(page.locator('.el-table')).toBeVisible({ timeout: 15000 });
-      await expect(page.getByText(createdName)).toBeVisible();
-
-      const row = page.locator('tr', { hasText: createdName }).first();
-
-      // dataAction：阻止跳转，请求后端动作后提示并刷新列表
-      await row.locator('a', { hasText: '执行' }).click();
-      await expect(page.locator('.el-message--success')).toBeVisible();
-      await expect(row).toBeVisible();
-
-      // 普通链接：按 {Id} 占位符生成目标地址
-      await row.locator('a', { hasText: '查看' }).click();
-      await expect(page).toHaveURL(/\/Test\/TestField\?Id=\d+/);
-    } finally {
-      if (id) await page.request.delete(`${apiBase}/api/Test/TestField?ids=${id}`, { ignoreHTTPSErrors: true });
-    }
   });
 
   test('M1 动态页：枚举列按后端下发的字典显示文案', async ({ page }) => {

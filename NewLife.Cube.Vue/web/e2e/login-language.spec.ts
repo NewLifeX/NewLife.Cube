@@ -11,10 +11,14 @@ import { test, expect } from '@playwright/test';
  * `/Cube/Site` 的 name 能写入 document.title。
  */
 test.describe('登录页语言切换', () => {
+  const apiUrl = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
+
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test('语言下拉可打开并切换到 English', async ({ page }) => {
     await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e-language-seeded')) return;
+      sessionStorage.setItem('e2e-language-seeded', '1');
       localStorage.setItem('cube-language', 'zh-CN');
     });
 
@@ -49,5 +53,40 @@ test.describe('登录页语言切换', () => {
     await expect(page.locator('[data-cy="username"]')).toBeVisible({ timeout: 15000 });
 
     await expect(page).toHaveTitle('E2E 站点');
+  });
+
+  test('英文界面下系统名、菜单与快捷入口均为英文', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('cube-language', 'en-US');
+    });
+
+    const response = await page.request.post(`${apiUrl}/Auth/Login`, {
+      data: { username: 'admin', password: 'admin' },
+    });
+    expect(response.ok()).toBeTruthy();
+    const body = await response.json();
+    expect(body.code, body.message).toBe(0);
+
+    const token = body.data?.accessToken || body.data?.access_token || body.data?.Token;
+    expect(token).toBeTruthy();
+
+    const apiCookies = (await page.request.storageState()).cookies;
+    if (apiCookies.length > 0) await page.context().addCookies(apiCookies);
+
+    await page.addInitScript((value) => {
+      localStorage.setItem('token', value);
+    }, token);
+
+    await page.goto('/');
+    await expect(page.locator('[data-cy="workbench"]')).toBeVisible({ timeout: 20000 });
+
+    // 英文界面直接使用 SysConfig.Name（系统英文名），不能显示数据库里的中文显示名
+    await expect(page).toHaveTitle('UserCenter');
+    await expect(page.getByText('System', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('用户', { exact: true })).toHaveCount(0);
+
+    const quickLinks = page.locator('.wb-link');
+    await expect(quickLinks.first()).toBeVisible();
+    await expect(quickLinks.filter({ hasText: 'User' }).first()).toBeVisible();
   });
 });

@@ -9,7 +9,7 @@ namespace E2EApiTest.Tests;
 /// <summary>数据导入容错 E2E：文件类型、解析失败、空文件与非法数值</summary>
 public sealed class ApiImportTests : ApiTestBase
 {
-    private const String ImportPath = "/api/School/Student/import";
+    private const String ImportPath = "/api/Admin/Department/import";
 
     [Fact(DisplayName = "TC-API-IMP-001 未上传文件与不支持的扩展名返回参数错误")]
     [Trait("Category", "Import")]
@@ -39,7 +39,7 @@ public sealed class ApiImportTests : ApiTestBase
     [Trait("Category", "Import")]
     public async Task TC_API_IMP_003_EmptyCsv()
     {
-        var rs = await Admin.PostMultipartAsync(ImportPath, "file", "empty.csv", Encoding.UTF8.GetBytes("Name,Age\n"), "text/csv");
+        var rs = await Admin.PostMultipartAsync(ImportPath, "file", "empty.csv", Encoding.UTF8.GetBytes("Name,Sort\n"), "text/csv");
 
         ApiAssert.Ok(rs, "TC-API-IMP-003");
         Assert.Contains("0", rs.Message ?? "");
@@ -52,15 +52,15 @@ public sealed class ApiImportTests : ApiTestBase
         var name = "E2E-badcsv-" + Random.Shared.Next(1000, 9999);
         try
         {
-            var csv = Encoding.UTF8.GetBytes($"Name,Age\n{name},not-a-number\n");
+            var csv = Encoding.UTF8.GetBytes($"Name,Sort\n{name},not-a-number\n");
             var rs = await Admin.PostMultipartAsync(ImportPath, "file", "bad.csv", csv, "text/csv");
 
             ApiAssert.Ok(rs, "TC-API-IMP-004");
-            Assert.Equal(1, ApiDatabaseHelper.CountStudentsByName(name));
+            Assert.Equal(1, ApiDatabaseHelper.CountDepartmentsByName(name));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(name);
+            ApiDatabaseHelper.DeleteDepartmentByName(name);
         }
     }
 }

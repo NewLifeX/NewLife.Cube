@@ -1,7 +1,7 @@
 /**
  * 实体 CRUD 全流程 E2E（真实落库）
  *
- * 用「班级」这个字段少、强约束低的实体，走完 新增 → 刷新可查 → 编辑 → 删除 全链路，
+ * 用内置「用户」列表走完 新增 → 刷新可查 → 编辑 → 删除 全链路，
  * 每一步都回查接口，避免只断言 UI 假成功。测试数据用 E2E- 前缀并在 finally 清理。
  *
  * 运行：pnpm test:e2e --grep "实体 CRUD 全流程"
@@ -9,8 +9,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
-const pagePath = '/School/Class';
-const apiPath = '/api/School/Class';
+const pagePath = '/Admin/User';
+const apiPath = '/api/Admin/User';
 
 async function listRows(page: Page, keyword: string) {
   const res = await page.request.get(`${apiBase}${apiPath}?q=${encodeURIComponent(keyword)}&pageSize=20`, {
@@ -46,8 +46,8 @@ async function search(page: Page, keyword: string) {
 }
 
 test.describe('实体 CRUD 全流程', () => {
-  test('班级：新增 → 刷新可查 → 编辑 → 删除', async ({ page }) => {
-    const name = `E2E-CLASS-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  test('用户：新增 → 刷新可查 → 编辑 → 删除', async ({ page }) => {
+    const name = `E2E-USER-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const renamed = `${name}-R`;
     let id: unknown;
 
@@ -60,6 +60,9 @@ test.describe('实体 CRUD 全流程', () => {
       const dialog = page.locator('.el-dialog:visible');
       await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
       await page.locator('#fmc-Name').fill(name);
+      // 性别是用户新增表单的必填下拉项，不选会卡在客户端校验；按结构取首个下拉，避免依赖界面语言
+      await dialog.locator('.el-select').first().click();
+      await page.locator('.el-select-dropdown__item:visible').first().click();
       await dialog.locator('.el-dialog__footer .el-button--primary').click();
       await expect(dialog).toBeHidden({ timeout: 20000 });
 
@@ -131,11 +134,11 @@ test.describe('实体 CRUD 全流程', () => {
     await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 
-  test('班级：搜索不存在的关键字显示空状态而不是白屏', async ({ page }) => {
+  test('用户：搜索不存在的关键字显示空状态而不是白屏', async ({ page }) => {
     await page.goto(pagePath);
     await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
-    await search(page, `__no_such_class_${Date.now()}`);
+    await search(page, `__no_such_user_${Date.now()}`);
     await expect(page.locator('.el-table__empty-text, .el-empty').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.cube-table')).toBeVisible();
   });

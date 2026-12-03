@@ -22,40 +22,40 @@ const LANG_KEY = 'cube-language';
 const DESKTOP = { width: 1728, height: 900 };
 const MOBILE = { width: 390, height: 844 };
 
-const SEED_NAMES = ['张明', '李静', '王浩', '赵雪'];
+const SEED_NAMES = ['Alice Chen', 'Bob Li', 'Carol Wang', 'David Zhao'];
 const SEED_ROWS = [
-  { Name: SEED_NAMES[0], Sex: 1, Age: 18, Weight: 62.5, Amount: 1200, Enable: true },
-  { Name: SEED_NAMES[1], Sex: 2, Age: 19, Weight: 51.2, Amount: 980, Enable: true },
-  { Name: SEED_NAMES[2], Sex: 1, Age: 20, Weight: 70.1, Amount: 1500, Enable: true },
-  { Name: SEED_NAMES[3], Sex: 2, Age: 18, Weight: 48.6, Amount: 760, Enable: true },
+  { Name: 'alice', DisplayName: SEED_NAMES[0], Sex: 2, Age: 28, Mobile: '13800000001', Enable: true, Remark: 'Product manager' },
+  { Name: 'bob', DisplayName: SEED_NAMES[1], Sex: 1, Age: 31, Mobile: '13800000002', Enable: true, Remark: 'Backend engineer' },
+  { Name: 'carol', DisplayName: SEED_NAMES[2], Sex: 2, Age: 26, Mobile: '13800000003', Enable: true, Remark: 'Designer' },
+  { Name: 'david', DisplayName: SEED_NAMES[3], Sex: 1, Age: 35, Mobile: '13800000004', Enable: true, Remark: 'Operations' },
 ];
 
 const AI_ANSWER = {
   'zh-CN': [
-    '## 学生数据概览',
+    '## 用户数据概览',
     '',
-    '当前列表共 **4** 名学生，平均年龄 18.5 岁，全部处于启用状态。',
+    '当前列表共 **4** 名用户，平均年龄 30 岁，全部处于启用状态。',
     '',
     '| 指标 | 数值 |',
     '| --- | --- |',
-    '| 学生总数 | 4 |',
-    '| 平均年龄 | 18.5 |',
+    '| 用户总数 | 4 |',
+    '| 平均年龄 | 30 |',
     '| 启用比例 | 100% |',
     '',
-    '> 建议先补齐「班级」数据，再按班级维度做分布分析。',
+    '> 建议按角色或部门维度继续拆分，观察用户分布。',
   ].join('\n'),
   'en-US': [
-    '## Student overview',
+    '## User overview',
     '',
-    'The current list has **4** students, average age 18.5, all enabled.',
+    'The current list has **4** users, average age 30, all enabled.',
     '',
     '| Metric | Value |',
     '| --- | --- |',
-    '| Students | 4 |',
-    '| Average age | 18.5 |',
+    '| Users | 4 |',
+    '| Average age | 30 |',
     '| Enabled | 100% |',
     '',
-    '> Fill in the class data first to analyze distribution by class.',
+    '> Break the data down by role or department to see the distribution.',
   ].join('\n'),
 };
 
@@ -107,16 +107,17 @@ async function login(page) {
 }
 
 async function seed(page) {
-  const list = await page.request.get('/api/School/Student?pageIndex=0&pageSize=100');
+  const list = await page.request.get('/api/Admin/User?pageIndex=0&pageSize=100');
   if (list.ok()) {
     const json = await list.json();
     const rows = json?.data?.rows ?? json?.data ?? [];
     for (const row of Array.isArray(rows) ? rows : []) {
-      if (row?.id != null && SEED_NAMES.includes(row.name ?? row.Name)) await page.request.delete(`/api/School/Student/${row.id}`);
+      const display = row?.displayName ?? row?.DisplayName;
+      if (row?.id != null && SEED_NAMES.includes(display)) await page.request.delete(`/api/Admin/User/${row.id}`);
     }
   }
   for (const row of SEED_ROWS) {
-    await page.request.post('/api/School/Student', { data: { ...row, ClassId: 0 } });
+    await page.request.post('/api/Admin/User', { data: row });
   }
 }
 
@@ -172,12 +173,12 @@ async function captureLanguage(browser, lang) {
   shots.push(await shot(page, dir, 'workbench'));
 
   await seed(page);
-  await page.goto('/School/Student');
+  await page.goto('/Admin/User');
   await page.locator('.cube-table').waitFor({ timeout: 30000 });
   await settle(page, 900);
   shots.push(await shot(page, dir, 'list'));
 
-  await page.goto('/School/Class');
+  await page.goto('/Admin/User');
   await page.locator('.cube-table').waitFor({ timeout: 30000 });
   await page.locator('[data-role="add"]').click();
   await page.locator('.el-dialog:visible').waitFor();
@@ -196,9 +197,9 @@ async function captureLanguage(browser, lang) {
   await settle(page, 900);
   await page.locator('.ai-fab').click();
   await page.locator('.ai-panel').waitFor();
-  await page.locator('.ai-panel-footer textarea').fill(isZh ? '分析当前学生数据' : 'Analyze the student list');
+  await page.locator('.ai-panel-footer textarea').fill(isZh ? '分析当前用户数据' : 'Analyze the user list');
   await page.locator('.ai-panel-footer button.el-button--primary').click();
-  await page.locator('.ai-panel .ai-msg .ai-bubble').last().getByText(isZh ? '学生数据概览' : 'Student overview').waitFor({ timeout: 15000 });
+  await page.locator('.ai-panel .ai-msg .ai-bubble').last().getByText(isZh ? '用户数据概览' : 'User overview').waitFor({ timeout: 15000 });
   await settle(page, 800);
   shots.push(await shot(page, dir, 'ai-assistant'));
   await page.locator('.ai-panel-header button').last().click();

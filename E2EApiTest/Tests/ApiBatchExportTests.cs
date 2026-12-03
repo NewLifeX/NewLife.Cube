@@ -8,7 +8,7 @@ namespace E2EApiTest.Tests;
 /// <summary>批量启用/禁用与多格式导出 E2E</summary>
 public sealed class ApiBatchExportTests : ApiTestBase
 {
-    private const String BasePath = "/api/School/Student";
+    private const String BasePath = "/api/Admin/User";
 
     [Fact(DisplayName = "TC-API-BAT-001 批量禁用与启用按主键生效并落库")]
     [Trait("Category", "Batch")]
@@ -24,18 +24,18 @@ public sealed class ApiBatchExportTests : ApiTestBase
             var disable = await Admin.PostJsonAsync($"{BasePath}/disableSelect?keys={firstId},{secondId}", "{}");
             ApiAssert.Ok(disable, "TC-API-BAT-001 disable");
             Assert.Equal(2, ApiResult.GetInt32(disable.Data));
-            Assert.Equal(0, Convert.ToInt32(ApiDatabaseHelper.GetStudentField(firstName, "Enable") ?? 0));
-            Assert.Equal(0, Convert.ToInt32(ApiDatabaseHelper.GetStudentField(secondName, "Enable") ?? 0));
+            Assert.Equal(0, Convert.ToInt32(ApiDatabaseHelper.GetUserField(firstName, "Enable") ?? 0));
+            Assert.Equal(0, Convert.ToInt32(ApiDatabaseHelper.GetUserField(secondName, "Enable") ?? 0));
 
             var enable = await Admin.PostJsonAsync($"{BasePath}/enableSelect?keys={firstId},{secondId}", "{}");
             ApiAssert.Ok(enable, "TC-API-BAT-001 enable");
             Assert.Equal(2, ApiResult.GetInt32(enable.Data));
-            Assert.Equal(1, Convert.ToInt32(ApiDatabaseHelper.GetStudentField(firstName, "Enable") ?? 0));
+            Assert.Equal(1, Convert.ToInt32(ApiDatabaseHelper.GetUserField(firstName, "Enable") ?? 0));
         }
         finally
         {
-            ApiDatabaseHelper.DeleteStudentsByName(firstName);
-            ApiDatabaseHelper.DeleteStudentsByName(secondName);
+            ApiDatabaseHelper.DeleteUserByName(firstName);
+            ApiDatabaseHelper.DeleteUserByName(secondName);
         }
     }
 

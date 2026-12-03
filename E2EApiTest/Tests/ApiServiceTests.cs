@@ -23,14 +23,14 @@ public sealed class ApiServiceTests : ApiTestBase
         var roots = ApiAssert.Rows(rs, "TC-API-SVC-001");
         Assert.NotEmpty(roots);
 
-        var school = roots.FirstOrDefault(e => ApiResult.GetString(e?["name"]) == "School");
-        Assert.NotNull(school);
-        Assert.False(String.IsNullOrWhiteSpace(ApiResult.GetString(school!["pinYin"])));
-        Assert.False(String.IsNullOrWhiteSpace(ApiResult.GetString(school["initials"])));
+        var admin = roots.FirstOrDefault(e => ApiResult.GetString(e?["name"]) == "Admin");
+        Assert.NotNull(admin);
+        Assert.False(String.IsNullOrWhiteSpace(ApiResult.GetString(admin!["pinYin"])));
+        Assert.False(String.IsNullOrWhiteSpace(ApiResult.GetString(admin["initials"])));
 
-        var children = school["children"] as JsonArray;
-        Assert.True(children?.Count > 0, "School 模块缺少子菜单");
-        Assert.Contains(children!, e => ApiResult.GetString(e?["url"]) == "/School/Student");
+        var children = admin["children"] as JsonArray;
+        Assert.True(children?.Count > 0, "Admin 模块缺少子菜单");
+        Assert.Contains(children!, e => ApiResult.GetString(e?["url"]) == "/Admin/User");
     }
 
     [Fact(DisplayName = "TC-API-SVC-002 枚举字典按全名返回选项")]
@@ -67,7 +67,7 @@ public sealed class ApiServiceTests : ApiTestBase
     [Trait("Category", "Service")]
     public async Task TC_API_SVC_004_GetPageConfig()
     {
-        var rs = await Admin.GetAsync("/Cube/GetPageConfig?kind=list&page=/Test/TestField");
+        var rs = await Admin.GetAsync("/Cube/GetPageConfig?kind=list&page=/Admin/User");
 
         ApiAssert.Ok(rs, "TC-API-SVC-004");
     }
@@ -206,12 +206,12 @@ public sealed class ApiServiceTests : ApiTestBase
     [Trait("Category", "Service")]
     public async Task TC_API_SVC_015_MenuTreeModule()
     {
-        var rs = await Admin.GetAsync("/Cube/MenuTree?module=School");
+        var rs = await Admin.GetAsync("/Cube/MenuTree?module=Admin");
 
         ApiAssert.Ok(rs, "TC-API-SVC-015");
         var rows = ApiAssert.Rows(rs, "TC-API-SVC-015");
         Assert.NotEmpty(rows);
-        Assert.All(rows, e => Assert.StartsWith("/School/", ApiResult.GetString(e?["url"])));
+        Assert.All(rows, e => Assert.StartsWith("/Admin/", ApiResult.GetString(e?["url"])));
     }
 
     [Fact(DisplayName = "TC-API-SVC-016 站点配置条件请求命中 304")]

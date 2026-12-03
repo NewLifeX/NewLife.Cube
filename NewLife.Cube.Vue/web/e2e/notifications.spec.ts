@@ -28,7 +28,8 @@ test.describe('消息通知', () => {
     await expect(bell).toBeVisible();
 
     await page.goto('/notifications');
-    await expect(page.locator('.notification-page')).toBeVisible();
-    await expect(page.locator('.notification-page h2')).toBeVisible();
+    // 首次访问需要 Vite 冷编译页面 chunk，10 个并行 worker 下会比常规路由慢
+    await expect(page.locator('.notification-page')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('.notification-page h2')).toBeVisible({ timeout: 30000 });
   });
 });

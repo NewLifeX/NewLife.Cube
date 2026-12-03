@@ -133,8 +133,24 @@ public sealed class ApiClient : IDisposable
     /// <summary>使用管理员账号登录并记录令牌</summary>
     public async Task LoginAsync(String? user = null, String? pass = null)
     {
-        var body = JsonSerializer.Serialize(new { username = user ?? ApiAppFixture.AdminUser, password = pass ?? ApiAppFixture.AdminPass });
+        var name = user ?? ApiAppFixture.AdminUser;
+        var body = JsonSerializer.Serialize(new { username = name, password = pass ?? ApiAppFixture.AdminPass });
         var rs = await PostJsonAsync("/Auth/Login", body);
+
+        // 测试库可能来自 CubeSSO 历史数据，密码未知或管理员角色缺失：
+        // 直接清空密码并授予系统管理员角色后重试，只操作临时 SQLite
+        if (rs.Code != 0 && user == null)
+        {
+            foreach (var candidate in new[] { name, "test" })
+            {
+                if (!ApiDatabaseHelper.EnsureUserAdmin(candidate)) continue;
+
+                body = JsonSerializer.Serialize(new { username = candidate, password = pass ?? ApiAppFixture.AdminPass });
+                rs = await PostJsonAsync("/Auth/Login", body);
+                if (rs.Code == 0) break;
+            }
+        }
+
         ApiAssert.Ok(rs, "Login");
 
         Token = ApiResult.GetString(rs.Data?["access_token"]);

@@ -20,9 +20,6 @@ public static class ApiDatabaseHelper
     /// <summary>Cube 数据库（参数、附件、通知）</summary>
     private static String CubeConnStr => ConnStr("Cube.db");
 
-    /// <summary>School 数据库（学生、班级）</summary>
-    private static String SchoolConnStr => ConnStr("School.db");
-
     #endregion
 
     #region 写入辅助
@@ -88,31 +85,6 @@ public static class ApiDatabaseHelper
 
     #endregion
 
-    #region 学生（School.db）
-
-    /// <summary>统计学生表中名称精确匹配的行数</summary>
-    public static Int32 CountStudentsByName(String name) =>
-        ExecuteScalar<Int32>(SchoolConnStr, "SELECT COUNT(*) FROM Student WHERE Name = @name", ("@name", name));
-
-    /// <summary>读取学生指定字段（白名单）</summary>
-    public static Object? GetStudentField(String name, String field)
-    {
-        var allowed = new HashSet<String>(StringComparer.OrdinalIgnoreCase)
-        {
-            "Id", "Name", "Sex", "Age", "Mobile", "Address", "Enable", "Avatar", "Weight", "Amount", "ClassId", "Remark",
-        };
-        if (!allowed.Contains(field)) throw new ArgumentException($"不允许查询字段: {field}", nameof(field));
-
-        var row = ExecuteRow(SchoolConnStr, $"SELECT {field} FROM Student WHERE Name = @name LIMIT 1", ("@name", name));
-        return row.TryGetValue(field, out var value) ? value : null;
-    }
-
-    /// <summary>按名称删除学生（测试清理）</summary>
-    public static Int32 DeleteStudentsByName(String name) =>
-        ExecuteWrite(ConnStr("School.db", false), "DELETE FROM Student WHERE Name = @name", ("@name", name));
-
-    #endregion
-
     #region 用户与角色（Membership.db）
 
     /// <summary>统计用户名精确匹配的行数</summary>
@@ -123,6 +95,34 @@ public static class ApiDatabaseHelper
     public static Int32 DeleteUserByName(String name) =>
         ExecuteWrite(ConnStr("Membership.db", false), "DELETE FROM User WHERE Name = @name", ("@name", name));
 
+    /// <summary>读取用户指定字段（白名单）</summary>
+    public static Object? GetUserField(String name, String field)
+    {
+        var allowed = new HashSet<String>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Id", "Name", "DisplayName", "Sex", "Mail", "Mobile", "Age", "Birthday", "Enable", "Avatar", "Remark", "RoleId", "RoleIds",
+        };
+        if (!allowed.Contains(field)) throw new ArgumentException($"不允许查询字段: {field}", nameof(field));
+
+        var row = ExecuteRow(MembershipConnStr, $"SELECT {field} FROM User WHERE Name = @name LIMIT 1", ("@name", name));
+        return row.TryGetValue(field, out var value) ? value : null;
+    }
+
+    /// <summary>清空用户密码并授予系统管理员角色。用于测试实例无法登录时的兜底</summary>
+    /// <param name="name">用户名，如 admin、test</param>
+    /// <returns>是否找到并更新了用户</returns>
+    public static Boolean EnsureUserAdmin(String name)
+    {
+        var roleId = GetRoleIdByName("管理员");
+        if (roleId <= 0) return false;
+
+        ExecuteWrite(ConnStr("Membership.db", false),
+            "UPDATE User SET Password = NULL, RoleId = @roleId, RoleIds = NULL, Enable = 1 WHERE Name = @name",
+            ("@roleId", roleId), ("@name", name));
+
+        return CountUsersByName(name) > 0;
+    }
+
     /// <summary>按角色名获取角色编号</summary>
     public static Int32 GetRoleIdByName(String name) =>
         ExecuteScalar<Int32>(MembershipConnStr, "SELECT IFNULL(Id, 0) FROM Role WHERE Name = @name LIMIT 1", ("@name", name));
@@ -130,6 +130,18 @@ public static class ApiDatabaseHelper
     /// <summary>按名称删除角色（测试清理）</summary>
     public static Int32 DeleteRoleByName(String name) =>
         ExecuteWrite(ConnStr("Membership.db", false), "DELETE FROM Role WHERE Name = @name", ("@name", name));
+
+    #endregion
+
+    #region 部门（Membership.db）
+
+    /// <summary>统计部门表中名称精确匹配的行数</summary>
+    public static Int32 CountDepartmentsByName(String name) =>
+        ExecuteScalar<Int32>(MembershipConnStr, "SELECT COUNT(*) FROM Department WHERE Name = @name", ("@name", name));
+
+    /// <summary>按名称删除部门（测试清理）</summary>
+    public static Int32 DeleteDepartmentByName(String name) =>
+        ExecuteWrite(ConnStr("Membership.db", false), "DELETE FROM Department WHERE Name = @name", ("@name", name));
 
     #endregion
 
