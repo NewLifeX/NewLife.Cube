@@ -30,7 +30,7 @@
 - **خادم واحد، واجهات أمامية متعددة.** الجيل الثالث يعتمد API أولاً ويفصل الواجهة عن الخادم. يعمل الخادم نفسه مع واجهة Vue الرسمية و10 واجهات مستقلة (React وAngular وSvelte وغيرها). تغيير الواجهة يعني تغيير مرجع حزمة واحد.
 - **مُثبت في الإنتاج.** الكود نفسه يشغّل العرض العام <https://cube.newlifex.com> ومركز مستخدمي NewLife <https://sso.newlifex.com>. تعاملت طبقة البيانات مع جدول واحد من 10 مليارات صف.
 
-**المحتويات**: [ما يمكنه فعله](#ما-يمكنه-فعله) · [كيفية الاستخدام](#كيفية-الاستخدام) · [جيلان](#جيلان) · [مصفوفة الواجهات](#مصفوفة-الواجهات) · [مركز المستخدمين](#مركز-مستخدمي-newlife) · [التوثيق](#التوثيق)
+**المحتويات**: [ما يمكنه فعله](#ما-يمكنه-فعله) · [لقطات الشاشة](#لقطات-الشاشة) · [كيفية الاستخدام](#كيفية-الاستخدام) · [جيلان](#جيلان) · [مصفوفة الواجهات](#مصفوفة-الواجهات) · [مركز المستخدمين](#مركز-مستخدمي-newlife) · [التوثيق](#التوثيق)
 
 ## ما يمكنه فعله
 
@@ -44,6 +44,30 @@
 | أحجام كبيرة | XCode ORM مع تقسيم تلقائي وفصل القراءة/الكتابة وذاكرة من المستوى الثاني؛ مُثبت بجدول من 10 مليارات صف |
 | الذكاء الاصطناعي | مساعد مدمج: محادثة، وتعبئة نماذج، وتحليل بيانات، وبث SSE |
 | أي واجهة أمامية | واجهة Vue الرسمية و10 واجهات مستقلة، جميعها تعمل بالبيانات الوصفية نفسها |
+
+## لقطات الشاشة
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="تسجيل الدخول"></a><br><sub>تسجيل الدخول · رمز التحقق / OAuth / تعدد المستأجرين</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="القائمة"></a><br><sub>القائمة · البحث / الأعمدة / عرض الرسم البياني</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="النموذج"></a><br><sub>النموذج · عناصر تعتمد على البيانات الوصفية</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="مركز الحساب"></a><br><sub>مركز الحساب · الملف الشخصي والأمان</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="مساعد AI"></a><br><sub>مساعد AI · محادثة متدفقة وملء النماذج</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="السمة الداكنة"></a><br><sub>السمة الداكنة</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="الجوال"></a><br><sub>تصميم الجوال</sub></td>
+  </tr>
+</table>
 
 ## كيفية الاستخدام
 

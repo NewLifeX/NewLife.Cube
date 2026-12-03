@@ -30,7 +30,7 @@
 - **하나의 백엔드, 여러 프런트엔드.** 3세대는 API 우선이며 프런트엔드와 백엔드를 분리합니다. 같은 백엔드가 공식 Vue 스킨과 10개의 독립 스킨(React, Angular, Svelte 등)에서 동작합니다. 패키지 참조 하나만 바꾸면 화면이 바뀝니다.
 - **실제 운영에서 검증됨.** 같은 코드가 공개 데모 <https://cube.newlifex.com>와 NewLife 사용자 센터 <https://sso.newlifex.com>를 운영합니다. 데이터 계층은 단일 테이블 100억 행을 처리한 실적이 있습니다.
 
-**목차**: [할 수 있는 일](#할-수-있는-일) · [사용 방법](#사용-방법) · [두 세대](#두-세대) · [스킨 매트릭스](#스킨-매트릭스) · [사용자 센터](#newlife-사용자-센터) · [문서](#문서)
+**목차**: [할 수 있는 일](#할-수-있는-일) · [스크린샷](#스크린샷) · [사용 방법](#사용-방법) · [두 세대](#두-세대) · [스킨 매트릭스](#스킨-매트릭스) · [사용자 센터](#newlife-사용자-센터) · [문서](#문서)
 
 ## 할 수 있는 일
 
@@ -44,6 +44,30 @@
 | 대용량 | XCode ORM의 자동 분할, 읽기/쓰기 분리, 2차 캐시. 단일 테이블 100억 행 검증 |
 | AI | 내장 어시스턴트: 채팅, 폼 자동 채우기, 데이터 분석, SSE 스트리밍 |
 | 모든 프런트엔드 | 공식 Vue 스킨 + 10개 독립 스킨, 모두 같은 메타데이터로 구동 |
+
+## 스크린샷
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="로그인"></a><br><sub>로그인 · 캡차 / OAuth / 멀티테넌트</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="목록"></a><br><sub>목록 · 검색 / 열 설정 / 차트 보기</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="폼"></a><br><sub>폼 · 메타데이터 기반 컨트롤</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="계정 센터"></a><br><sub>계정 센터 · 프로필 및 보안</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="AI 어시스턴트"></a><br><sub>AI 어시스턴트 · 스트리밍 대화와 폼 채우기</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="다크 테마"></a><br><sub>다크 테마</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="모바일"></a><br><sub>모바일 레이아웃</sub></td>
+  </tr>
+</table>
 
 ## 사용 방법
 

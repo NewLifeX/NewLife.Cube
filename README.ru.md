@@ -30,7 +30,7 @@
 - **Один бэкенд, много фронтендов.** Третье поколение — API-first с разделением фронтенда и бэкенда. Один и тот же бэкенд работает с официальным скином Vue и 10 независимыми скинами (React, Angular, Svelte и другие). Смена скина — это смена одной ссылки на пакет.
 - **Проверено в продакшене.** Тот же код обслуживает публичное демо <https://cube.newlifex.com> и центр пользователей NewLife <https://sso.newlifex.com>. Слой данных выдерживал одну таблицу на 10 миллиардов строк.
 
-**Содержание**: [Что умеет](#что-умеет) · [Как использовать](#как-использовать) · [Два поколения](#два-поколения) · [Матрица скинов](#матрица-скинов) · [Центр пользователей](#центр-пользователей-newlife) · [Документация](#документация)
+**Содержание**: [Что умеет](#что-умеет) · [Скриншоты](#скриншоты) · [Как использовать](#как-использовать) · [Два поколения](#два-поколения) · [Матрица скинов](#матрица-скинов) · [Центр пользователей](#центр-пользователей-newlife) · [Документация](#документация)
 
 ## Что умеет
 
@@ -44,6 +44,30 @@
 | Большие объёмы | XCode ORM с автосекционированием, разделением чтения/записи и кэшем второго уровня; проверено на 10 млрд строк |
 | ИИ | Встроенный ассистент: чат, заполнение форм, анализ данных и SSE-стриминг |
 | Любой фронтенд | Официальный скин Vue плюс 10 независимых скинов, все на одних метаданных |
+
+## Скриншоты
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="Вход"></a><br><sub>Вход · капча / OAuth / мультитенантность</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="Список"></a><br><sub>Список · поиск / колонки / вид графика</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="Форма"></a><br><sub>Форма · элементы по метаданным</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="Центр аккаунта"></a><br><sub>Центр аккаунта · профиль и безопасность</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="AI-ассистент"></a><br><sub>AI-ассистент · потоковый чат и заполнение форм</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="Тёмная тема"></a><br><sub>Тёмная тема</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="Мобильная версия"></a><br><sub>Мобильная вёрстка</sub></td>
+  </tr>
+</table>
 
 ## Как использовать
 

@@ -30,7 +30,7 @@
 - **一套後端，多套前端。** 三代魔方是 API 優先、前後端分離：同一套後端既可用官方 Vue 皮膚，也可用 10 套獨立皮膚（React、Angular、Svelte 等）。換皮膚只改一個套件參考。
 - **不是展示品。** 同一份程式碼跑著公開展示 <https://cube.newlifex.com> 和新生命使用者中心 <https://sso.newlifex.com>；資料層經歷過單表 100 億行考驗。
 
-**目錄**：[能做什麼](#能做什麼) · [怎麼用](#怎麼用) · [兩代怎麼選](#兩代怎麼選) · [皮膚矩陣](#皮膚矩陣) · [使用者中心](#新生命使用者中心) · [文件](#文件)
+**目錄**：[能做什麼](#能做什麼) · [介面預覽](#介面預覽) · [怎麼用](#怎麼用) · [兩代怎麼選](#兩代怎麼選) · [皮膚矩陣](#皮膚矩陣) · [使用者中心](#新生命使用者中心) · [文件](#文件)
 
 ## 能做什麼
 
@@ -44,6 +44,30 @@
 | 大資料量 | XCode ORM：自動分表、讀寫分離、二級快取；真實專案單表 100 億行 |
 | AI | 內建 AI 助手：對話、表單智慧填充、資料洞察、SSE 流式輸出 |
 | 任意前端 | 官方 Vue 皮膚 + 10 套獨立皮膚，全部由同一份中繼資料驅動 |
+
+## 介面預覽
+
+<p align="center">
+  <a href="Doc/screenshots/zh-CN/workbench.png"><img src="Doc/screenshots/zh-CN/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/login.png"><img src="Doc/screenshots/zh-CN/login.png" width="420" alt="登入"></a><br><sub>登入 · 驗證碼 / OAuth / 多租戶</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/list.png"><img src="Doc/screenshots/zh-CN/list.png" width="480" alt="列表頁"></a><br><sub>列表頁 · 搜尋 / 欄位設定 / 圖表切換</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/form.png"><img src="Doc/screenshots/zh-CN/form.png" width="480" alt="表單頁"></a><br><sub>表單頁 · 中繼資料驅動控制項</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/user-center.png"><img src="Doc/screenshots/zh-CN/user-center.png" width="480" alt="使用者中心"></a><br><sub>使用者中心 · 資料與安全</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/ai-assistant.png"><img src="Doc/screenshots/zh-CN/ai-assistant.png" width="480" alt="AI 助手"></a><br><sub>AI 助手 · 串流對話與表單填寫</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/dark.png"><img src="Doc/screenshots/zh-CN/dark.png" width="480" alt="暗色主題"></a><br><sub>暗色主題</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/zh-CN/mobile.png"><img src="Doc/screenshots/zh-CN/mobile.png" width="220" alt="行動裝置"></a><br><sub>行動裝置適配</sub></td>
+  </tr>
+</table>
 
 ## 怎麼用
 

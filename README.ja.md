@@ -30,7 +30,7 @@
 - **1 つのバックエンド、多数のフロントエンド。** 第 3 世代は API ファーストでフロントエンドを分離しています。同じバックエンドが公式 Vue スキンと 10 個の独立スキン（React、Angular、Svelte など）で動きます。見た目を変えるにはパッケージ参照を 1 つ変えるだけです。
 - **本番で実証済み。** 同じコードが公開デモ <https://cube.newlifex.com> と NewLife ユーザーセンター <https://sso.newlifex.com> を動かしています。データ層は単一テーブル 100 億行を扱った実績があります。
 
-**目次**: [できること](#できること) · [使い方](#使い方) · [2 つの世代](#2-つの世代) · [スキンマトリクス](#スキンマトリクス) · [ユーザーセンター](#newlife-ユーザーセンター) · [ドキュメント](#ドキュメント)
+**目次**: [できること](#できること) · [スクリーンショット](#スクリーンショット) · [使い方](#使い方) · [2 つの世代](#2-つの世代) · [スキンマトリクス](#スキンマトリクス) · [ユーザーセンター](#newlife-ユーザーセンター) · [ドキュメント](#ドキュメント)
 
 ## できること
 
@@ -44,6 +44,30 @@
 | 大規模データ | XCode ORM による自動分割、読み書き分離、二次キャッシュ。単一テーブル 100 億行の実績 |
 | AI | 内蔵アシスタント: チャット、フォーム自動入力、データ分析、SSE ストリーミング |
 | 任意のフロントエンド | 公式 Vue スキン + 10 個の独立スキン。すべて同じメタデータで動作 |
+
+## スクリーンショット
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="ログイン"></a><br><sub>ログイン · 認証コード / OAuth / マルチテナント</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="一覧"></a><br><sub>一覧 · 検索 / 列設定 / グラフ表示</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="フォーム"></a><br><sub>フォーム · メタデータ駆動コントロール</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="アカウントセンター"></a><br><sub>アカウントセンター · プロフィールとセキュリティ</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="AI アシスタント"></a><br><sub>AI アシスタント · ストリーミング対話とフォーム入力</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="ダークテーマ"></a><br><sub>ダークテーマ</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="モバイル"></a><br><sub>モバイル対応</sub></td>
+  </tr>
+</table>
 
 ## 使い方
 

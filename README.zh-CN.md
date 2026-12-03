@@ -30,7 +30,7 @@
 - **一套后端，多套前端。** 三代魔方是 API 优先、前后端分离：同一套后端既可用官方 Vue 皮肤，也可用 10 套独立皮肤（React、Angular、Svelte 等）。换皮肤只改一个包引用。
 - **不是演示品。** 同一份代码跑着公开演示 <https://cube.newlifex.com> 和新生命用户中心 <https://sso.newlifex.com>；数据层经历过单表 100 亿行考验。
 
-**目录**：[能做什么](#能做什么) · [怎么用](#怎么用) · [两代怎么选](#两代怎么选) · [皮肤矩阵](#皮肤矩阵) · [用户中心](#新生命用户中心) · [文档](#文档)
+**目录**：[能做什么](#能做什么) · [界面预览](#界面预览) · [怎么用](#怎么用) · [两代怎么选](#两代怎么选) · [皮肤矩阵](#皮肤矩阵) · [用户中心](#新生命用户中心) · [文档](#文档)
 
 ## 能做什么
 
@@ -44,6 +44,30 @@
 | 大数据量 | XCode ORM：自动分表、读写分离、二级缓存；真实项目单表 100 亿行 |
 | AI | 内置 AI 助手：对话、表单智能填充、数据洞察、SSE 流式输出 |
 | 任意前端 | 官方 Vue 皮肤 + 10 套独立皮肤，全部由同一份元数据驱动 |
+
+## 界面预览
+
+<p align="center">
+  <a href="Doc/screenshots/zh-CN/workbench.png"><img src="Doc/screenshots/zh-CN/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/login.png"><img src="Doc/screenshots/zh-CN/login.png" width="420" alt="登录"></a><br><sub>登录 · 验证码 / OAuth / 多租户</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/list.png"><img src="Doc/screenshots/zh-CN/list.png" width="480" alt="列表页"></a><br><sub>列表页 · 搜索 / 列设置 / 图表切换</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/form.png"><img src="Doc/screenshots/zh-CN/form.png" width="480" alt="表单页"></a><br><sub>表单页 · 元数据驱动控件</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/user-center.png"><img src="Doc/screenshots/zh-CN/user-center.png" width="480" alt="用户中心"></a><br><sub>用户中心 · 资料与安全</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/zh-CN/ai-assistant.png"><img src="Doc/screenshots/zh-CN/ai-assistant.png" width="480" alt="AI 助手"></a><br><sub>AI 助手 · 流式对话与表单填充</sub></td>
+    <td align="center"><a href="Doc/screenshots/zh-CN/dark.png"><img src="Doc/screenshots/zh-CN/dark.png" width="480" alt="暗色主题"></a><br><sub>暗色主题</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/zh-CN/mobile.png"><img src="Doc/screenshots/zh-CN/mobile.png" width="220" alt="移动端"></a><br><sub>移动端适配</sub></td>
+  </tr>
+</table>
 
 ## 怎么用
 

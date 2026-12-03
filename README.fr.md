@@ -30,7 +30,7 @@ Trois points le distinguent :
 - **Un backend, plusieurs front-ends.** La troisième génération est API-first et sépare le front-end du backend. Le même backend fonctionne avec le skin officiel Vue et 10 skins indépendants (React, Angular, Svelte, etc.). Changer de skin revient à changer une référence de paquet.
 - **Éprouvé en production.** Le même code fait tourner la démo publique <https://cube.newlifex.com> et le centre utilisateurs NewLife <https://sso.newlifex.com>. La couche de données a traité une seule table de 10 milliards de lignes.
 
-**Sommaire** : [Ce qu'il fait](#ce-quil-fait) · [Comment l'utiliser](#comment-lutiliser) · [Deux générations](#deux-générations) · [Matrice des skins](#matrice-des-skins) · [Centre utilisateurs](#centre-utilisateurs-newlife) · [Documentation](#documentation)
+**Sommaire** : [Ce qu'il fait](#ce-quil-fait) · [Captures d'écran](#captures-décran) · [Comment l'utiliser](#comment-lutiliser) · [Deux générations](#deux-générations) · [Matrice des skins](#matrice-des-skins) · [Centre utilisateurs](#centre-utilisateurs-newlife) · [Documentation](#documentation)
 
 ## Ce qu'il fait
 
@@ -44,6 +44,30 @@ Trois points le distinguent :
 | Gros volumes | XCode ORM avec partitionnement automatique, séparation lecture/écriture et cache de second niveau ; éprouvé avec 10 milliards de lignes |
 | IA | Assistant intégré : chat, remplissage de formulaires, analyse de données et streaming SSE |
 | N'importe quel front-end | Skin officiel Vue plus 10 skins indépendants, tous pilotés par les mêmes métadonnées |
+
+## Captures d'écran
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="Connexion"></a><br><sub>Connexion · captcha / OAuth / multi-tenant</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="Liste"></a><br><sub>Liste · recherche / colonnes / vue graphique</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="Formulaire"></a><br><sub>Formulaire · contrôles pilotés par métadonnées</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="Centre de compte"></a><br><sub>Centre de compte · profil et sécurité</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="Assistant IA"></a><br><sub>Assistant IA · chat en streaming et remplissage de formulaires</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="Thème sombre"></a><br><sub>Thème sombre</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="Mobile"></a><br><sub>Affichage mobile</sub></td>
+  </tr>
+</table>
 
 ## Comment l'utiliser
 

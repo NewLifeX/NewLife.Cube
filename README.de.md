@@ -30,7 +30,7 @@ Drei Dinge zeichnen es aus:
 - **Ein Backend, viele Frontends.** Generation 3 ist API-first und trennt Frontend und Backend. Dasselbe Backend läuft mit dem offiziellen Vue-Skin und 10 unabhängigen Skins (React, Angular, Svelte und mehr). Ein Paketverweis wechselt das Aussehen.
 - **In Produktion bewährt.** Derselbe Code betreibt die öffentliche Demo <https://cube.newlifex.com> und das NewLife-Benutzerzentrum <https://sso.newlifex.com>. Die Datenschicht hat eine einzelne Tabelle mit 10 Milliarden Zeilen verarbeitet.
 
-**Inhalt**: [Was es kann](#was-es-kann) · [So verwenden](#so-verwenden) · [Zwei Generationen](#zwei-generationen) · [Skin-Matrix](#skin-matrix) · [Benutzerzentrum](#newlife-benutzerzentrum) · [Dokumentation](#dokumentation)
+**Inhalt**: [Was es kann](#was-es-kann) · [Screenshots](#screenshots) · [So verwenden](#so-verwenden) · [Zwei Generationen](#zwei-generationen) · [Skin-Matrix](#skin-matrix) · [Benutzerzentrum](#newlife-benutzerzentrum) · [Dokumentation](#dokumentation)
 
 ## Was es kann
 
@@ -44,6 +44,30 @@ Drei Dinge zeichnen es aus:
 | Große Datenmengen | XCode ORM mit automatischem Sharding, Lese-/Schreibtrennung und Second-Level-Cache; bewährt mit 10 Milliarden Zeilen |
 | KI | Eingebauter Assistent: Chat, Formularausfüllung, Datenanalyse und SSE-Streaming |
 | Jedes Frontend | Offizieller Vue-Skin plus 10 unabhängige Skins, alle von denselben Metadaten gesteuert |
+
+## Screenshots
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="Anmeldung"></a><br><sub>Anmeldung · Captcha / OAuth / Mandant</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="Liste"></a><br><sub>Liste · Suche / Spalten / Diagrammansicht</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="Formular"></a><br><sub>Formular · metadatengesteuerte Felder</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="Konto-Center"></a><br><sub>Konto-Center · Profil & Sicherheit</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="KI-Assistent"></a><br><sub>KI-Assistent · Streaming-Chat & Formularfüllung</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="Dunkles Theme"></a><br><sub>Dunkles Theme</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="Mobil"></a><br><sub>Mobile Ansicht</sub></td>
+  </tr>
+</table>
 
 ## So verwenden
 

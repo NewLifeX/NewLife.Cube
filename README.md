@@ -30,7 +30,7 @@ Three things make it different:
 - **One backend, many front ends.** Generation 3 is API-first and front-end separated. The same backend works with the official Vue skin and 10 independent skins (React, Angular, Svelte and more). Change one package reference to change the look.
 - **Proven in production.** The same code runs the public demo <https://cube.newlifex.com> and the NewLife user center <https://sso.newlifex.com>. The data layer has handled a single table of 10 billion rows.
 
-**Contents**: [What it can do](#what-it-can-do) · [How to use](#how-to-use) · [Two generations](#two-generations) · [Skin matrix](#skin-matrix) · [User center](#newlife-user-center) · [Documentation](#documentation)
+**Contents**: [What it can do](#what-it-can-do) · [Screenshots](#screenshots) · [How to use](#how-to-use) · [Two generations](#two-generations) · [Skin matrix](#skin-matrix) · [User center](#newlife-user-center) · [Documentation](#documentation)
 
 ## What it can do
 
@@ -44,6 +44,30 @@ Three things make it different:
 | Big data | XCode ORM with automatic sharding, read/write splitting and second-level cache; proven with a single 10-billion-row table |
 | AI | Built-in assistant: chat, form filling, data insight and SSE streaming |
 | Any front end | Official Vue skin plus 10 independent skins, all driven by the same metadata |
+
+## Screenshots
+
+<p align="center">
+  <a href="Doc/screenshots/en-US/workbench.png"><img src="Doc/screenshots/en-US/workbench.png" width="900" alt="Workbench"></a>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/login.png"><img src="Doc/screenshots/en-US/login.png" width="420" alt="Sign-in"></a><br><sub>Sign-in · captcha / OAuth / tenant</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/list.png"><img src="Doc/screenshots/en-US/list.png" width="480" alt="List"></a><br><sub>List · search / columns / chart view</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/form.png"><img src="Doc/screenshots/en-US/form.png" width="480" alt="Form"></a><br><sub>Form · metadata-driven controls</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/user-center.png"><img src="Doc/screenshots/en-US/user-center.png" width="480" alt="Account center"></a><br><sub>Account center · profile & security</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Doc/screenshots/en-US/ai-assistant.png"><img src="Doc/screenshots/en-US/ai-assistant.png" width="480" alt="AI assistant"></a><br><sub>AI assistant · streaming chat & form fill</sub></td>
+    <td align="center"><a href="Doc/screenshots/en-US/dark.png"><img src="Doc/screenshots/en-US/dark.png" width="480" alt="Dark theme"></a><br><sub>Dark theme</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="Doc/screenshots/en-US/mobile.png"><img src="Doc/screenshots/en-US/mobile.png" width="220" alt="Mobile"></a><br><sub>Mobile layout</sub></td>
+  </tr>
+</table>
 
 ## How to use
 
