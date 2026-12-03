@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyTitle>魔方用户中心</AssemblyTitle>
+    <Description>基于第三代魔方（API 前后端分离）的正式用户中心：统一身份、角色菜单权限、OAuth/SSO、多租户与安全审计。内置 Vue 官方皮肤，也可替换为任意魔方皮肤包；薄宿主不新增实体、表或演示控制器。</Description>
+    <Company>新生命开发团队</Company>
+    <Copyright>©2002-2026 NewLife</Copyright>
+    <VersionPrefix>6.8</VersionPrefix>
+    <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <FileVersion>$(Version)</FileVersion>
+    <AssemblyVersion>$(VersionPrefix).*</AssemblyVersion>
+    <Deterministic>false</Deterministic>
+    <OutputPath>..\Bin\UserCenter</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- 编译期生成 OpenAPI json：本地源码直连消费者须自行开启（NewLife.Cube.Swagger 的 buildTransitive props 对 ProjectReference 不生效） -->
+    <!-- 关闭官方内建 target，改由下方自定义 target 调用：官方 target 把应用 stderr 一律当作错误（LogStandardErrorAsError=true），
+         而 UserCenter 启动时部分组件会向 stderr 输出非致命信息，导致构建被误判失败 -->
+    <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/obj/openapi</OpenApiDocumentsDirectory>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\Doc\newlife.snk</AssemblyOriginatorKeyFile>
+    <NoWarn>1701;1702;NU5104;NETSDK1138;CS7035</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NewLife.Cube.Swagger\NewLife.Cube.Swagger.csproj" />
+    <ProjectReference Include="..\NewLife.Cube.Vue\NewLife.Cube.Vue.csproj" />
+    <ProjectReference Include="..\NewLife.Cube\NewLife.Cube.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 应用自身词条：系统显示名等；NewLife.Core 源生成器编译期写入词表 -->
+    <AdditionalFiles Include="Locales/*.yml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NewLife.MySql" Version="1.7.2026.1201" />
+    <!-- 编译期生成 OpenAPI json 的 build target 来源；本地源码直连消费者需自行显式引用 -->
+    <!-- 固定 10.0.14：10.0.15 的 dotnet-getdocument 内置 Microsoft.OpenApi 2.13，与站点 Microsoft.AspNetCore.OpenApi 10.0.14 带来的 2.12 冲突，生成文档时抛 FileLoadException -->
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.14" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!--
+    构建后守卫（UserCenter 每次编译产出 openapi.json 后触发）：
+    (a) 确保 pre-commit hook 已安装：幂等地把 core.hooksPath 指向 .githooks，给绕过构建直接提交的人兜底。
+        仅当本目录是 Cube 的 git 克隆（存在 ../.githooks）时执行，失败也不阻断构建。
+    (b) 构建期直接跑 OpenAPI 基线比对：接口/方法从基线消失（典型=漏写 [Http*] 动词被内建生成器静默丢弃）
+        则让整个 build 失败——比 hook 更自动：任何人 clone 后首次 build 即生效，不依赖 git config。
+    逃生阀：dotnet build -p:SkipOpenApiContractCheck=true （改接口、基线尚未刷新时临时放行）。
+    构建期比对依赖 git-bash 的 bash（Windows 需 bash 在 PATH；缺失时本 Exec 会失败，可临时 Skip，或改由 pre-commit hook / CI 跑同一脚本——那两处一定有 sh）。
+  -->
+  <!--
+    自定义 OpenAPI 文档生成 target：
+    与官方 GenerateOpenApiDocuments 等价，但 LogStandardErrorAsError=false，避免应用 stderr 日志导致构建失败。
+    通过 Inputs/Outputs 保持与官方一致的增量判断；生成失败（非零退出码）仍会中断构建。
+  -->
+  <Target Name="UserCenterGenerateOpenApiDocuments" AfterTargets="Build"
+          Condition="'$(OpenApiGenerateDocuments)' == 'true' And '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(TargetPath)" Outputs="$(_OpenApiDocumentsCache)">
+    <PropertyGroup>
+      <_CubeOpenApiCommand>dotnet "$([System.IO.Path]::Combine('$(PkgMicrosoft_Extensions_ApiDescription_Server)', 'tools', 'dotnet-getdocument.dll'))" --assembly "$(TargetPath)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand>$(_CubeOpenApiCommand) --file-list "$(_OpenApiDocumentsCache)" --framework "$(TargetFrameworkMoniker)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand>$(_CubeOpenApiCommand) --output "$([System.IO.Path]::GetFullPath('$(OpenApiDocumentsDirectory)').TrimEnd('\'))" --project "$(MSBuildProjectName)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand Condition="'$(ProjectAssetsFile)' != ''">$(_CubeOpenApiCommand) --assets-file "$(ProjectAssetsFile)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand Condition="'$(PlatformTarget)' != ''">$(_CubeOpenApiCommand) --platform "$(PlatformTarget)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand Condition="'$(PlatformTarget)' == '' And '$(Platform)' != ''">$(_CubeOpenApiCommand) --platform "$(Platform)"</_CubeOpenApiCommand>
+      <_CubeOpenApiCommand>$(_CubeOpenApiCommand) $(OpenApiGenerateDocumentsOptions)</_CubeOpenApiCommand>
+    </PropertyGroup>
+    <Message Importance="high" Text="%0AUserCenterGenerateOpenApiDocuments:" />
+    <Message Importance="high" Text="  $(_CubeOpenApiCommand)" />
+    <Exec Command="$(_CubeOpenApiCommand)" LogStandardErrorAsError="false" />
+  </Target>
+
+  <Target Name="UserCenterDropOpenApiGeneratedRuntimeConfig" AfterTargets="UserCenterGenerateOpenApiDocuments">
+    <!-- getdocument 的入口程序集不是 UserCenter，首次生成 Config/Sys.config 会把系统名写成工具名。
+         只清理被工具污染的临时配置，运行时重启会按 UserCenter 程序集重新生成正确名称。 -->
+    <XmlPeek XmlInputPath="$(OutputPath)Config/Sys.config" Query="//DisplayName[starts-with(text(),'GetDocument.')]/text()" Condition="Exists('$(OutputPath)Config/Sys.config')">
+      <Output TaskParameter="Result" ItemName="_CubeSysDisplayNames" />
+    </XmlPeek>
+    <Delete Files="$(OutputPath)Config/Sys.config" Condition="'@(_CubeSysDisplayNames)' != ''" />
+  </Target>
+
+  <Target Name="UserCenterPostBuildGuards" AfterTargets="UserCenterGenerateOpenApiDocuments">
+    <!-- Windows 的 system32\bash.exe 是 WSL 存根，未安装发行版时退出码 127；优先使用 Git for Windows 自带的 bash -->
+    <PropertyGroup>
+      <_CubeBashExe Condition="'$(OS)' == 'Windows_NT' And Exists('C:\Program Files\Git\bin\bash.exe')">C:\Program Files\Git\bin\bash.exe</_CubeBashExe>
+      <_CubeBashExe Condition="'$(OS)' != 'Windows_NT'">bash</_CubeBashExe>
+    </PropertyGroup>
+    <Exec Condition="Exists('$(MSBuildProjectDirectory)/../.githooks')"
+          Command="git -C &quot;$(MSBuildProjectDirectory)/..&quot; config core.hooksPath .githooks"
+          IgnoreExitCode="true" />
+    <Exec Condition="'$(SkipOpenApiContractCheck)' != 'true' And Exists('$(OpenApiDocumentsDirectory)') And '$(_CubeBashExe)' != ''"
+          Command="&quot;$(_CubeBashExe)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/check-openapi.sh&quot; &quot;$(MSBuildProjectDirectory)/contracts/openapi&quot; &quot;$(OpenApiDocumentsDirectory)&quot;"
+          StandardOutputImportance="high" />
+    <Warning Condition="'$(SkipOpenApiContractCheck)' != 'true' And Exists('$(OpenApiDocumentsDirectory)') And '$(_CubeBashExe)' == ''"
+             Text="未找到 bash，已跳过 OpenAPI 契约校验；可在 CI 或安装 Git for Windows 后运行 scripts/check-openapi.sh" />
+  </Target>
+
+</Project>

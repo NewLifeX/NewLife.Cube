@@ -25,7 +25,7 @@ const pagedLovMeta = {
 
 const base = {
   dialogVisible: false, // 由 spec 通过 setStoryProps 打开，触发真实 watch 加载数据
-  lovCode: 'List.CubeDemo.Role',
+  lovCode: 'List.UserCenter.Role',
   lovMeta: baseLovMeta,
   inlineEnums: {},
 };

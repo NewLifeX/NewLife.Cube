@@ -76,7 +76,7 @@ import ColorPicker from '../components/ColorPicker.vue';
 import IconSelector from '../components/IconSelector.vue';
 import { testI18n } from './helpers/i18n';
 
-const ENUM_LOV = 'Enum.CubeDemo.Areas.Test.测试枚举';
+const ENUM_LOV = 'Enum.UserCenter.Areas.Test.测试枚举';
 
 /** 构造 FieldMeta */
 function fm(partial: Partial<FieldMeta> & { name: string; typeName: string }): FieldMeta {

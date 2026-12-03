@@ -14,7 +14,7 @@ namespace NewLife.Cube;
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
 public class LovListAttribute : Attribute
 {
-    /// <summary>值集编码。须以 List. 开头，如 List.CubeDemo.Role</summary>
+    /// <summary>值集编码。须以 List. 开头，如 List.UserCenter.Role</summary>
     public String LovCode { get; set; } = "";
 
     /// <summary>显示名称</summary>

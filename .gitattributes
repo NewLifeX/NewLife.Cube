@@ -4,4 +4,4 @@
 # 仅约束这几类，不触碰仓库中既有的其它文件（含历史以 CRLF 存储的 .cs 等）。
 *.sh        text eol=lf
 .githooks/* text eol=lf
-CubeDemo/contracts/openapi/*.json text eol=lf
+UserCenter/contracts/openapi/*.json text eol=lf

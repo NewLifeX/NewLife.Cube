@@ -173,9 +173,9 @@ onMounted(() => { fetchPageMeta(); });
 除手动在后台配置 LIST 型值集外，可直接在控制器 Action 上标注 `[LovList]` 特性，让 `LovAutoRegisterService` 在启动初始化枚举时一并自动注册列表型值集（Type=LIST, Source=AUTO，含数据源配置、表格列、搜索字段）。
 
 ```csharp
-// CubeDemo/Areas/Test/Controllers/TestFieldController.cs
+// UserCenter/Areas/Test/Controllers/TestFieldController.cs
 [LovList(
-    LovCode = "List.CubeDemo.Role",
+    LovCode = "List.UserCenter.Role",
     Name = "角色",
     RequestUrl = "/Test/TestField/RoleList",   // 同应用接口（以 / 开头）→ 前端直连，不代理
     Method = "GET",
@@ -206,7 +206,7 @@ public Object RoleList()
 - `LovCode` 必须以 `List.` 开头；`Source=AUTO` 的值集启动时自动同步，手工管理（`MANUAL`）的不覆盖。
 - `Columns` 格式 `"Field:Title:Width:Align"`（Width/Align 可省略）；`SearchFields` 格式 `"Field:Title:ComponentType:ParamType:Required"`（Required 可省略）。
 - `RequestUrl` 指向同应用接口（以 `/` 开头）时，`ProxyRequest` 应为 `false`，前端直连、不暴露也无需后端代理。
-- 字段侧与普通 LIST 值集完全一致：设置 `LovCode = "List.CubeDemo.Role"` 即可。
+- 字段侧与普通 LIST 值集完全一致：设置 `LovCode = "List.UserCenter.Role"` 即可。
 
 ## 后端 LovController API
 
@@ -381,9 +381,9 @@ resolveLovType('List.xxx')  // => 'LIST'
 **同应用接口（直连，推荐）**
 
 ```
-后端：控制器 Action 标注 [LovList(LovCode="List.CubeDemo.Role", RequestUrl="/Test/TestField/RoleList", ProxyRequest=false)]
+后端：控制器 Action 标注 [LovList(LovCode="List.UserCenter.Role", RequestUrl="/Test/TestField/RoleList", ProxyRequest=false)]
       → 启动自动注册 LIST 值集（含配置/列/搜索字段）
-前端：字段 LovCode="List.CubeDemo.Role" → 弹窗直连 /Test/TestField/RoleList（requestUrl 以 / 开头强制直连）
+前端：字段 LovCode="List.UserCenter.Role" → 弹窗直连 /Test/TestField/RoleList（requestUrl 以 / 开头强制直连）
 → 同应用数据无需后端代理，地址对前端可见且无跨域
 ```
 

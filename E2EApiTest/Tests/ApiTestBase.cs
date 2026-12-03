@@ -7,7 +7,7 @@ using Xunit;
 
 namespace E2EApiTest.Tests;
 
-/// <summary>API E2E 测试集合。共享同一个 CubeDemo 进程，串行执行避免数据竞争</summary>
+/// <summary>API E2E 测试集合。共享同一个 UserCenter 进程，串行执行避免数据竞争</summary>
 [CollectionDefinition("E2EApi")]
 public class ApiTestCollection : ICollectionFixture<ApiAppFixture> { }
 

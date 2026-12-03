@@ -344,9 +344,9 @@ jobs:
         }
     - name: Test
       run: dotnet test E2EMvcTest/E2EMvcTest.csproj -c Release --nologo --logger "trx;LogFileName=E2E-${{ matrix.name }}.trx" --results-directory TestResults
-    # WebAPI 版端到端：构建 CubeDemo 后由 E2EApiTest 夹具启动独立实例（端口 8082 + 临时 SQLite）
-    - name: Build CubeDemo
-      run: dotnet build CubeDemo/CubeDemo.csproj -c Release --nologo
+    # WebAPI 版端到端：构建 UserCenter 后由 E2EApiTest 夹具启动独立实例（端口 8082 + 临时 SQLite）
+    - name: Build UserCenter
+      run: dotnet build UserCenter/UserCenter.csproj -c Release --nologo
     - name: API E2E Test
       run: dotnet test E2EApiTest/E2EApiTest.csproj -c Release --nologo --logger "trx;LogFileName=E2E-Api-${{ matrix.name }}.trx" --results-directory TestResults
     - name: Upload E2E artifacts
@@ -439,7 +439,7 @@ jobs:
     - name: Vue unit tests
       run: pnpm --filter ./NewLife.Cube.Vue/web run test:unit
 
-  # Vue 端到端：真实 CubeDemo + SQLite 临时库 + Chromium，串行（单设备登录会互相踢下线）。
+  # Vue 端到端：真实 UserCenter + SQLite 临时库 + Chromium，串行（单设备登录会互相踢下线）。
   vue-e2e:
     name: vue e2e
     runs-on: ubuntu-latest
@@ -464,21 +464,21 @@ jobs:
       run: pnpm install --frozen-lockfile
     - name: Build shared packages
       run: pnpm build
-    - name: Build CubeDemo
+    - name: Build UserCenter
       # Debug 构建：跨域来源 CorsOrigins 的默认值 "*" 只在 #if DEBUG 下生效，
       # 而 Playwright 驱动的 SPA 跑在 :5187、API 在 :7116，Release 构建缺少 CORS 头会让浏览器请求全部被拦
-      run: dotnet build CubeDemo/CubeDemo.csproj -c Debug --nologo
-    - name: Start CubeDemo (fresh SQLite)
+      run: dotnet build UserCenter/UserCenter.csproj -c Debug --nologo
+    - name: Start UserCenter (fresh SQLite)
       run: |
-        cd Bin/CubeDemo
-        ASPNETCORE_URLS=http://localhost:7116 ASPNETCORE_ENVIRONMENT=Development nohup dotnet CubeDemo.dll > cube-demo.log 2>&1 &
+        cd Bin/UserCenter
+        ASPNETCORE_URLS=http://localhost:7116 ASPNETCORE_ENVIRONMENT=Development nohup dotnet UserCenter.dll > user-center.log 2>&1 &
         for i in $(seq 1 60); do
           if curl -sf -X POST http://localhost:7116/Auth/Login -H 'Content-Type: application/json' -d '{"username":"admin","password":"admin"}' > /tmp/login.json; then
-            echo "CubeDemo is up"; exit 0
+            echo "UserCenter is up"; exit 0
           fi
           sleep 2
         done
-        echo "CubeDemo failed to start"; cat cube-demo.log; exit 1
+        echo "UserCenter failed to start"; cat user-center.log; exit 1
     - name: Install Playwright browsers
       run: pnpm --filter ./NewLife.Cube.Vue/web exec playwright install --with-deps chromium
     - name: Vue e2e
@@ -494,7 +494,7 @@ jobs:
         path: |
           NewLife.Cube.Vue/web/playwright-report/**
           NewLife.Cube.Vue/web/test-results/**
-          Bin/CubeDemo/cube-demo.log
+          Bin/UserCenter/user-center.log
         if-no-files-found: ignore
 
   # OpenAPI 契约守门：漏写 [Http*] 动词的 action 会被内建生成器静默丢弃。

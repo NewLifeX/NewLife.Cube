@@ -6,7 +6,7 @@
 //
 // 功能：
 //   1. 创建本次运行目录 Bin/E2ETest/Api-Run-{yyyyMMdd-HHmmss}/
-//   2. 发布 CubeDemo 到运行目录
+//   2. 发布 UserCenter 到运行目录
 //   3. 设置环境变量，启动 dotnet test（E2EApiTest）
 //   4. 生成 TRX + HTML 报告
 //   5. 显示摘要
@@ -69,25 +69,25 @@ Directory.CreateDirectory(dataDir);
 Console.WriteLine($"[E2E-API] 本次运行目录: {runDir}");
 
 // ============================================================
-// 发布 CubeDemo
+// 发布 UserCenter
 // ============================================================
 
-var demoDir = Path.Combine(repoRoot, "CubeDemo");
+var demoDir = Path.Combine(repoRoot, "UserCenter");
 
-Console.WriteLine("[E2E-API] 发布 CubeDemo...");
+Console.WriteLine("[E2E-API] 发布 UserCenter...");
 var publishResult = RunProcess("dotnet",
     $"publish \"{demoDir}\" -c Release -o \"{appDir}\" --nologo -v minimal -p:SkipOpenApiContractCheck=true");
 
 if (publishResult != 0)
 {
-    // 宿主正在调试运行 CubeDemo 时会锁定 Bin/CubeDemo 的输出文件，导致发布失败。
+    // 宿主正在调试运行 UserCenter 时会锁定 Bin/UserCenter 的输出文件，导致发布失败。
     // 回退为直接复制既有构建输出（测试夹具运行期亦采用同样方式）。
     Console.ForegroundColor = ConsoleColor.Yellow;
-    Console.WriteLine("[E2E-API] ⚠ CubeDemo 发布失败，回退为复制既有构建输出 Bin/CubeDemo。");
+    Console.WriteLine("[E2E-API] ⚠ UserCenter 发布失败，回退为复制既有构建输出 Bin/UserCenter。");
     Console.ResetColor();
 
-    var fallback = Path.Combine(repoRoot, "Bin", "CubeDemo");
-    if (!File.Exists(Path.Combine(fallback, "CubeDemo.dll")))
+    var fallback = Path.Combine(repoRoot, "Bin", "UserCenter");
+    if (!File.Exists(Path.Combine(fallback, "UserCenter.dll")))
     {
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("[E2E-API] 未找到可用构建输出，退出。");
@@ -98,7 +98,7 @@ if (publishResult != 0)
     CopyDirectory(fallback, appDir);
 }
 
-Console.WriteLine("[E2E-API] CubeDemo 就绪。");
+Console.WriteLine("[E2E-API] UserCenter 就绪。");
 
 // SQLite 驱动：优先随发布输出携带，缺失时从既有运行目录缓存复制
 var pluginsDir = Path.Combine(appDir, "Plugins");
@@ -121,7 +121,7 @@ if (!File.Exists(Path.Combine(pluginsDir, "System.Data.SQLite.dll")))
         }
     }
     else
-        Console.WriteLine("[E2E-API] ⚠ 未找到 SQLite 驱动缓存，CubeDemo 可能因插件缺失无法启动。");
+        Console.WriteLine("[E2E-API] ⚠ 未找到 SQLite 驱动缓存，UserCenter 可能因插件缺失无法启动。");
 }
 
 // ============================================================

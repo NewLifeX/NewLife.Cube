@@ -9,14 +9,14 @@ using Xunit;
 
 namespace XUnitTest;
 
-/// <summary>GetMenuTree HTTP 接口集成测试（需要本地运行的 CubeDemo 服务器）</summary>
+/// <summary>GetMenuTree HTTP 接口集成测试（需要本地运行的 UserCenter 服务器）</summary>
 /// <remarks>
-/// 前置条件：CubeDemo 已在 https://localhost:5001 运行，且使用默认管理员账号 admin/admin123。
+/// 前置条件：UserCenter 已在 https://localhost:5001 运行，且使用默认管理员账号 admin/admin123。
 /// 若服务器未运行，用例会抛出 HttpRequestException 被自动跳过（SkipException）。
 /// </remarks>
 public class MenuTreeApiTests
 {
-    /// <summary>CubeDemo 服务器根地址</summary>
+    /// <summary>UserCenter 服务器根地址</summary>
     private const String BaseUrl = "https://localhost:5001";
 
     /// <summary>GetMenuTree 接口路径</summary>

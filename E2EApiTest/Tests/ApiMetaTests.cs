@@ -60,8 +60,8 @@ public sealed class ApiMetaTests : ApiTestBase
         var lovCodes = form.Where(e => !String.IsNullOrEmpty(ApiResult.GetString(e?["lovCode"])))
                            .Select(e => ApiResult.GetString(e?["lovCode"])!)
                            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.Contains("Enum.CubeDemo.Areas.Test.测试枚举", lovCodes);
-        Assert.Contains("List.CubeDemo.Role", lovCodes);
+        Assert.Contains("Enum.UserCenter.Areas.Test.测试枚举", lovCodes);
+        Assert.Contains("List.UserCenter.Role", lovCodes);
 
         var search = (rs.Data?["search"] as JsonArray)!;
         Assert.Contains(search, e => ApiResult.GetString(e?["itemType"]) == "area3");

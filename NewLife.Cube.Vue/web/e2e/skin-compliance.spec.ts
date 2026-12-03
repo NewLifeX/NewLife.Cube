@@ -5,7 +5,7 @@
  * 本文件只验证列表页的皮肤级合规——数据行/操作列齐备、工具栏入口齐备、
  * 搜索无结果时显示空状态而不是白屏。
  *
- * 运行前需启动 CubeDemo（https://localhost:7116）与 Vue 开发服务器（默认 5187）：
+ * 运行前需启动 UserCenter（https://localhost:7116）与 Vue 开发服务器（默认 5187）：
  *   pnpm test:e2e --grep "皮肤列表页"
  */
 import { test, expect } from '@playwright/test';

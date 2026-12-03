@@ -7,7 +7,7 @@ using Xunit;
 
 namespace E2EApiTest.Fixtures;
 
-/// <summary>全局 E2E 测试夹具，负责启动 CubeDemo（WebAPI 版）进程</summary>
+/// <summary>全局 E2E 测试夹具，负责启动 UserCenter（WebAPI 版）进程</summary>
 public sealed class ApiAppFixture : IAsyncLifetime
 {
     #region 属性
@@ -18,13 +18,13 @@ public sealed class ApiAppFixture : IAsyncLifetime
         ?? System.IO.Path.GetFullPath(System.IO.Path.Combine(
             AppContext.BaseDirectory, "..", "..", "Bin", "E2ETest",
             "Api-Run-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")));
-    /// <summary>CubeDemo 运行目录，由环境变量 E2E_API_APP_DIR 注入（= RunDir\app）</summary>
+    /// <summary>UserCenter 运行目录，由环境变量 E2E_API_APP_DIR 注入（= RunDir\app）</summary>
     public static String AppDir { get; } =
         Environment.GetEnvironmentVariable("E2E_API_APP_DIR")
         ?? System.IO.Path.Combine(RunDir, "app");
 
     /// <summary>数据目录（SQLite 文件位于此处）</summary>
-    /// <remarks>CubeDemo appsettings.json 使用 ..\Data 相对路径，数据库落在 RunDir\Data 而非 AppDir\Data</remarks>
+    /// <remarks>UserCenter appsettings.json 使用 ..\Data 相对路径，数据库落在 RunDir\Data 而非 AppDir\Data</remarks>
     public static String DataDir => System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDir, "..", "Data"));
 
     /// <summary>基础 URL，默认 http://localhost:8082</summary>
@@ -35,7 +35,7 @@ public sealed class ApiAppFixture : IAsyncLifetime
     public static String AdminUser { get; } =
         Environment.GetEnvironmentVariable("E2E_API_ADMIN_USER") ?? "admin";
 
-    /// <summary>管理员密码（CubeDemo 内置账号）</summary>
+    /// <summary>管理员密码（UserCenter 内置账号）</summary>
     public static String AdminPass { get; } =
         Environment.GetEnvironmentVariable("E2E_API_ADMIN_PASS") ?? "admin";
 
@@ -53,7 +53,7 @@ public sealed class ApiAppFixture : IAsyncLifetime
 
     #region 生命周期
 
-    /// <summary>初始化：准备运行目录，启动 CubeDemo，等待健康检查通过</summary>
+    /// <summary>初始化：准备运行目录，启动 UserCenter，等待健康检查通过</summary>
     public async Task InitializeAsync()
     {
         EnsureDirectories();
@@ -64,11 +64,11 @@ public sealed class ApiAppFixture : IAsyncLifetime
             return;
         }
 
-        _process = StartCubeDemo();
+        _process = StartUserCenter();
         await WaitForServerReadyAsync(TimeSpan.FromSeconds(180));
     }
 
-    /// <summary>清理：停止测试启动的 CubeDemo 进程</summary>
+    /// <summary>清理：停止测试启动的 UserCenter 进程</summary>
     public Task DisposeAsync()
     {
         if (_process != null && !_process.HasExited)
@@ -89,22 +89,22 @@ public sealed class ApiAppFixture : IAsyncLifetime
         System.IO.Directory.CreateDirectory(DataDir);
     }
 
-    private static Process StartCubeDemo()
+    private static Process StartUserCenter()
     {
-        // 优先复制构建输出（Bin/CubeDemo）：appsettings.json 使用 ..\Data 相对路径，
+        // 优先复制构建输出（Bin/UserCenter）：appsettings.json 使用 ..\Data 相对路径，
         // 只有把工作目录定在 AppDir，数据库才会落到 RunDir\Data
         var repoRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", ".."));
-        var buildDir = System.IO.Path.Combine(repoRoot, "Bin", "CubeDemo");
-        var dllPath = System.IO.Path.Combine(AppDir, "CubeDemo.dll");
+        var buildDir = System.IO.Path.Combine(repoRoot, "Bin", "UserCenter");
+        var dllPath = System.IO.Path.Combine(AppDir, "UserCenter.dll");
 
-        if (System.IO.File.Exists(System.IO.Path.Combine(buildDir, "CubeDemo.dll")))
+        if (System.IO.File.Exists(System.IO.Path.Combine(buildDir, "UserCenter.dll")))
         {
             CopyDirectory(buildDir, AppDir);
             RewriteConnectionStrings(System.IO.Path.Combine(AppDir, "appsettings.json"));
         }
 
         if (!System.IO.File.Exists(dllPath))
-            throw new InvalidOperationException($"未找到 CubeDemo 构建输出，请先执行 dotnet build CubeDemo。查找路径：{dllPath}");
+            throw new InvalidOperationException($"未找到 UserCenter 构建输出，请先执行 dotnet build UserCenter。查找路径：{dllPath}");
 
         var psi = new ProcessStartInfo("dotnet", $"\"{dllPath}\"")
         {
@@ -204,7 +204,7 @@ public sealed class ApiAppFixture : IAsyncLifetime
         }
 
         throw new TimeoutException(
-            $"CubeDemo 未在 {timeout.TotalSeconds} 秒内就绪，请检查应用是否正常启动。BaseUrl={BaseUrl}");
+            $"UserCenter 未在 {timeout.TotalSeconds} 秒内就绪，请检查应用是否正常启动。BaseUrl={BaseUrl}");
     }
 
     private static async Task<Boolean> IsServerReadyAsync(TimeSpan timeout)

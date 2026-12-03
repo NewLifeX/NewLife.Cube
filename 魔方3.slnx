@@ -20,7 +20,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/WebApi版/">
-    <Project Path="CubeDemo/CubeDemo.csproj" />
+    <Project Path="UserCenter/UserCenter.csproj" />
     <Project Path="NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj" />
     <Project Path="NewLife.Cube/NewLife.Cube.csproj" />
   </Folder>

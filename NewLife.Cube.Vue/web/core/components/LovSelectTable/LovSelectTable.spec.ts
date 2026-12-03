@@ -104,7 +104,7 @@ vi.mock('@newlifex/cube-vue/core/components/LovSelect/lovStore', () => ({
 // ── 测试夹具 ──
 function buildLovMeta(): LovListMeta {
   return {
-    lovCode: 'List.CubeDemo.Role',
+    lovCode: 'List.UserCenter.Role',
     type: 'LIST',
     name: '角色',
     valueField: 'id',
@@ -155,7 +155,7 @@ function footerCountText(): string {
 
 const baseProps = (multiple: boolean, modelValue?: string | number | string[]) => ({
   dialogVisible: false,
-  lovCode: 'List.CubeDemo.Role',
+  lovCode: 'List.UserCenter.Role',
   lovMeta: buildLovMeta(),
   inlineEnums: {},
   translateCache: new Map<string, string>(),

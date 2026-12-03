@@ -38,7 +38,7 @@ function f(partial: Partial<FieldMeta> & { name: string; typeName: string }): Fi
   return { itemType: undefined, length: 0, ...partial } as FieldMeta;
 }
 
-const ENUM_LOV = 'Enum.CubeDemo.Areas.Test.测试枚举';
+const ENUM_LOV = 'Enum.UserCenter.Areas.Test.测试枚举';
 
 describe('resolveControl（表单编辑控件）', () => {
   it('短文本 String(Length<300) → input', () => {

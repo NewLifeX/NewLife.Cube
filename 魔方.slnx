@@ -14,7 +14,6 @@
     <Project Path="NewLife.Cube.Tabler/NewLife.Cube.Tabler.csproj" />
   </Folder>
   <Folder Name="/MVC版/">
-    <Project Path="CubeDemoNC/CubeDemoNC.csproj" />
     <Project Path="CubeSSO/CubeSSO.csproj" />
     <Project Path="NewLife.CubeNC/NewLife.CubeNC.csproj" />
   </Folder>
@@ -30,7 +29,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/WebApi版/">
-    <Project Path="CubeDemo/CubeDemo.csproj" />
+    <Project Path="UserCenter/UserCenter.csproj" />
     <Project Path="NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj" />
     <Project Path="NewLife.Cube/NewLife.Cube.csproj" />
   </Folder>

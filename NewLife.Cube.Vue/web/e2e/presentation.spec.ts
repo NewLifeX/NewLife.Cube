@@ -5,7 +5,7 @@
  * M2 混合页的自定义行操作（角色页，见 dynamic-pages.spec.ts），
  * 以及 M3 自定义页不经过 CubeTable 的整页接管。
  *
- * 运行前需启动 CubeDemo（https://localhost:7116）与 Vue 开发服务器（默认 5187）：
+ * 运行前需启动 UserCenter（https://localhost:7116）与 Vue 开发服务器（默认 5187）：
  *   pnpm test:e2e --grep "页面呈现"
  */
 import { test, expect } from '@playwright/test';

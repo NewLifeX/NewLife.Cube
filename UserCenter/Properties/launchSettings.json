@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "UserCenter": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:7116"
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json"
+}

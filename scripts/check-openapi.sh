@@ -9,7 +9,7 @@
 #
 # 用法:
 #   bash check-openapi.sh                    # 比对(默认路径,需先编译出 obj/openapi)
-#   bash check-openapi.sh --build            # 先 dotnet build CubeDemo 产 json 再比对
+#   bash check-openapi.sh --build            # 先 dotnet build UserCenter 产 json 再比对
 #   bash check-openapi.sh --update-baseline  # 用生成结果覆盖基线(确认无误后刷新)
 #   bash check-openapi.sh <BASE_DIR> <GEN_DIR>   # 显式路径(供 CI / MSBuild target 调用)
 # 覆盖路径 env: BASE_DIR / GEN_DIR
@@ -17,9 +17,9 @@ set -euo pipefail
 
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(git -C "$SELF" rev-parse --show-toplevel)"
-CUBEDEMO="$ROOT/CubeDemo"
-BASE="${BASE_DIR:-$CUBEDEMO/contracts/openapi}"
-GEN="${GEN_DIR:-$CUBEDEMO/obj/openapi}"
+UserCenter="$ROOT/UserCenter"
+BASE="${BASE_DIR:-$UserCenter/contracts/openapi}"
+GEN="${GEN_DIR:-$UserCenter/obj/openapi}"
 
 MODE="check"
 POS=()
@@ -33,8 +33,8 @@ done
 if [ "${#POS[@]}" -ge 2 ]; then BASE="${POS[0]}"; GEN="${POS[1]}"; fi
 
 if [ "$MODE" = "build" ]; then
-  echo "==> dotnet build CubeDemo（编译期生成 openapi json）"
-  dotnet build "$CUBEDEMO/CubeDemo.csproj" -c Debug -clp:ErrorsOnly
+  echo "==> dotnet build UserCenter（编译期生成 openapi json）"
+  dotnet build "$UserCenter/UserCenter.csproj" -c Debug -clp:ErrorsOnly
 fi
 
 if [ "$MODE" = "update" ]; then
@@ -46,7 +46,7 @@ if [ "$MODE" = "update" ]; then
 fi
 
 [ -d "$BASE" ] || { echo "基线目录不存在: $BASE（先 --update-baseline 建立基线）" >&2; exit 2; }
-[ -d "$GEN" ]  || { echo "生成目录不存在: $GEN（先编译 CubeDemo 或加 --build）" >&2; exit 2; }
+[ -d "$GEN" ]  || { echo "生成目录不存在: $GEN（先编译 UserCenter 或加 --build）" >&2; exit 2; }
 
 # 提取一个 openapi.json 里所有 (path, HTTP方法) 配对，每行 "path|method"，排序去重。
 # 字符级状态机：正确处理字符串/转义，用"键栈"K[depth] 判定结构层级，不依赖缩进/换行/是否单行。

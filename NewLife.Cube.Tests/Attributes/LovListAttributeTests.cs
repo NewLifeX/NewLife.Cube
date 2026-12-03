@@ -28,7 +28,7 @@ public class LovListAttributeTests
     public void LovCodePrefix_Convention()
     {
         // 列表型值集约定 LovCode 以 List. 开头（RegisterList 会校验）
-        var attr = new LovListAttribute { LovCode = "List.CubeDemo.Role" };
+        var attr = new LovListAttribute { LovCode = "List.UserCenter.Role" };
         Assert.StartsWith("List.", attr.LovCode, StringComparison.OrdinalIgnoreCase);
     }
 }

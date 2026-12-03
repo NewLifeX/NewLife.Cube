@@ -9,10 +9,10 @@ using Xunit;
 
 namespace XUnitTest;
 
-/// <summary>统一注册接口 HTTP 回归测试（依赖本地运行的 CubeDemo 服务）</summary>
+/// <summary>统一注册接口 HTTP 回归测试（依赖本地运行的 UserCenter 服务）</summary>
 public class AuthRegisterApiTests
 {
-    /// <summary>CubeDemo 服务器根地址</summary>
+    /// <summary>UserCenter 服务器根地址</summary>
     private const String BaseUrl = "https://localhost:5001";
 
     /// <summary>统一注册路径</summary>
