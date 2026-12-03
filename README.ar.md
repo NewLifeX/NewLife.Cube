@@ -1,4 +1,4 @@
-# NewLife.Cube - إطار تطوير ويب وإدارة سريع
+# NewLife.Cube (魔方) - حوّل جدول قاعدة بيانات إلى نظام إدارة جاهز
 
 ![GitHub top language](https://img.shields.io/github/languages/top/NewLifeX/NewLife.Cube?logo=github)
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Cube?logo=github)
@@ -22,39 +22,146 @@
 🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md)
 <!-- lang:end -->
 
-> قد تتأخر هذه الترجمة عن [English README](README.md)، والنسخة الإنجليزية هي المرجع.
+**NewLife.Cube هو إطار ويب .NET يحوّل جدول قاعدة بيانات إلى نظام إدارة جاهز للاستخدام.** تعطيه فئة كيان (أو جدولاً)، فيمنحك تسجيل الدخول والمستخدمين والأدوار والقوائم والصلاحيات على مستوى الإجراءات وصفحات القائمة والتفاصيل والإضافة والتعديل والحذف والبحث والتصدير والرسوم وسجل التدقيق وتعدد المستأجرين وواجهة Web API قياسية. لا تكتب أي كود للواجهة الأمامية.
 
-NewLife.Cube إطار تطوير ويب سريع يجمع الصلاحيات وSSO وOAuth وCRUD للكيانات؛ ومع XCode يمكن بناء لوحة إدارة شبه دون كود.
+ثلاثة أمور تميّزه:
 
-## التثبيت
+- **حقل يُعرّف مرة واحدة، وكل الصفحات تتبعه.** ينشر الخادم بيانات الحقول الوصفية على `/meta`، وتبني كل واجهة القوائم والنماذج والبحث والتفاصيل منها. أضف عموداً فيتحدث الواجهة تلقائياً.
+- **خادم واحد، واجهات أمامية متعددة.** الجيل الثالث يعتمد API أولاً ويفصل الواجهة عن الخادم. يعمل الخادم نفسه مع واجهة Vue الرسمية و10 واجهات مستقلة (React وAngular وSvelte وغيرها). تغيير الواجهة يعني تغيير مرجع حزمة واحد.
+- **مُثبت في الإنتاج.** الكود نفسه يشغّل العرض العام <https://cube.newlifex.com> ومركز مستخدمي NewLife <https://sso.newlifex.com>. تعاملت طبقة البيانات مع جدول واحد من 10 مليارات صف.
+
+**المحتويات**: [ما يمكنه فعله](#ما-يمكنه-فعله) · [كيفية الاستخدام](#كيفية-الاستخدام) · [جيلان](#جيلان) · [مصفوفة الواجهات](#مصفوفة-الواجهات) · [مركز المستخدمين](#مركز-مستخدمي-newlife) · [التوثيق](#التوثيق)
+
+## ما يمكنه فعله
+
+| ما تحتاجه | ما يقدمه Cube |
+| --- | --- |
+| لوحة إدارة لجدولك | `EntityController<T>`: القائمة والتفاصيل والإضافة والتعديل والحذف والحذف الجماعي والبحث والتصدير والرسوم وسجل التغييرات من فئة تحكم واحدة |
+| المستخدمون والأدوار والصلاحيات | نموذج مدمج للمستخدم/الدور/القائمة/الإجراء. أول مستخدم يصبح مسؤولاً |
+| مركز مستخدمين أو SSO | خادم OAuth 2.0، وSSO كعميل/خادم، وJWT، وتسجيل دخول خارجي، وMFA، وتحقق بالبريد/الرسائل |
+| SaaS متعدد المستأجرين | مفتاح واحد لعزل المستأجرين وقوائمهم وحقولهم والتبديل أثناء التشغيل |
+| API لعملاء آخرين | CRUD بنمط REST، وبيانات `/meta`، وتوثيق Swagger/Scalar، ومغلّف `ApiResponse` القياسي |
+| أحجام كبيرة | XCode ORM مع تقسيم تلقائي وفصل القراءة/الكتابة وذاكرة من المستوى الثاني؛ مُثبت بجدول من 10 مليارات صف |
+| الذكاء الاصطناعي | مساعد مدمج: محادثة، وتعبئة نماذج، وتحليل بيانات، وبث SSE |
+| أي واجهة أمامية | واجهة Vue الرسمية و10 واجهات مستقلة، جميعها تعمل بالبيانات الوصفية نفسها |
+
+## كيفية الاستخدام
+
+### شغّل مركز المستخدمين الجاهز أولاً
 
 ```bash
-dotnet add package NewLife.Cube
+git clone https://github.com/NewLifeX/NewLife.Cube
+cd NewLife.Cube
+dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-## البدء السريع
+افتح العنوان الظاهر في الطرفية وسجّل الدخول بـ `admin/admin`. أول مستخدم يصبح مسؤولاً. ستحصل على مركز مستخدمين عامل: المستخدمون والأدوار والقوائم والصلاحيات وOAuth/SSO وسجل التدقيق، مع مثال مدرسي صغير ومعرض لعناصر التحكم.
+
+### أنشئ مشروعك
+
+```bash
+dotnet new install NewLife.Templates
+dotnet new cube --name MyAdmin
+cd MyAdmin
+dotnet run
+```
+
+### أضف جدولاً
 
 ```csharp
-services.AddCube();
-app.UseCube();
-
-public class UserController : EntityController<User> { }
+[Menu(100)]
+public class StudentController : EntityController<Student>
+{
+    static StudentController()
+    {
+        ListFields.RemoveField("Secret");
+    }
+}
 ```
 
-## الميزات الرئيسية
+هذا كل عمل الواجهة الأمامية. يولّد Cube القائمة والنموذج والبحث والتفاصيل وAPI من بيانات الكيان الوصفية.
 
-<details>
-<summary><b>الميزات الرئيسية</b> (3)</summary>
+## جيلان
 
-- توليد الكود وواجهات قوية الأنواع مع تقليل الكود المتكرر
-- المصادقة والتفويض والتشفير والحماية الأمنية
-- تكامل سلس مع منظومة NewLife (XCode/Cube/Remoting)
+| | الجيل الثاني (MVC) | الجيل الثالث (API، موصى به) |
+| --- | --- | --- |
+| NuGet | `NewLife.CubeNC` | `NewLife.Cube` |
+| العرض | Razor على الخادم | SPA منفصلة عن الواجهة |
+| الواجهات | ACE (افتراضي) وLayui؛ 7 سمات مجمدة | Vue الرسمية + 10 واجهات مستقلة |
+| الأنسب لـ | مشاريع MVC القائمة والصفحات المعروضة على الخادم | المشاريع الجديدة والواجهات المتعددة والجوال والتطبيقات المصغرة |
+| مركز المستخدمين | `CubeSSO` | `UserCenter` |
 
-</details>
+## مصفوفة الواجهات
+
+### الجيل الثاني (MVC): ACE وLayui هما الخياران الشائعان
+
+| الواجهة | التقنية | الموقع | الحالة |
+| --- | --- | --- | --- |
+| **ACE** (default) | Razor + Bootstrap | `NewLife.CubeNC/Views/ACE` | Maintained |
+| **Layui** | Razor + Layui | `NewLife.CubeNC/Views/layui` | Maintained |
+| AdminLTE, ElementUI, LayuiAdmin, Metronic, Metronic8, Tabler, Blazor | Razor | This repository, separate NuGet packages | Frozen: compiles only, no new features |
+
+### الجيل الثالث (API): Vue الرسمية + 10 واجهات مستقلة
+
+| الواجهة | التقنية | المستودع |
+| --- | --- | --- |
+| **Vue** (official) | Vue 3 + Element Plus | `NewLife.Cube.Vue` in this repository |
+| React | React 19 + Ant Design 6 | [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) |
+| ArcoVue | Vue 3 + Arco Design Vue | [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) |
+| Soybean | Vue 3 + Soybean Admin + Element Plus | [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) |
+| NaiveUI | Vue 3 + Naive UI | [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) |
+| Vuetify | Vue 3 + Vuetify 3 | [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) |
+| TDesign | Vue 3 + TDesign | [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) |
+| MUI | React 19 + MUI 6 | [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) |
+| Shadcn | React 19 + Radix UI + Tailwind CSS 4 | [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) |
+| Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
+| Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
+
+> تستهلك جميع واجهات الجيل الثالث بيانات الخادم الوصفية نفسها وحزمة npm المشتركة `@newlifex/cube`. أضف مرجع حزمة (أو مشروع) الواجهة وسيكتشفها Cube تلقائياً؛ اختر الواجهة النشطة بإعداد `SpaSkin`. حزم `NewLife.Cube.Vue` و`NewLife.Cube.React` و`NewLife.Cube.ArcoVue` و`NewLife.Cube.Soybean` منشورة على NuGet، والبقية تُبنى من مستودعاتها.
+
+## مركز مستخدمي NewLife
+
+`UserCenter/` مركز مستخدمين قابل للنشر مبني على الجيل الثالث. يركز على الهوية والمنصة: المستخدمون والأدوار والقوائم والصلاحيات وOAuth/SSO وتعدد المستأجرين وتدقيق الأمان، مع مثال مدرسي صغير ومعرض لعناصر التحكم.
+
+يحتوي كل مستودع واجهة من الجيل الثالث على مشروع `UserCenter` نفسه موصولاً بواجهته. لتغيير مظهر مركز المستخدمين، انشر `UserCenter` من ذلك المستودع؛ تبقى قاعدة البيانات والصلاحيات والبيانات كما هي. بهذه الطريقة يمكن لمركز مستخدمين واحد تدوير 10 واجهات دون ترحيل بيانات.
+
+```bash
+dotnet run --project UserCenter/UserCenter.csproj
+```
+
+تسجيل الدخول الافتراضي: `admin/admin`؛ أول مستخدم يصبح مسؤولاً.
+
+## عروض مباشرة
+
+| الموقع | المحتوى |
+| --- | --- |
+| <https://cube.newlifex.com> | عرض الجيل الثالث بواجهة Vue الرسمية |
+| <https://sso.newlifex.com> | مركز مستخدمي NewLife (إصدار MVC، يتم استبداله بـ `UserCenter`) |
+| <https://cube3.newlifex.com> | توثيق API مع Swagger وScalar |
+
+## دعم المنصات
+
+| العنصر | التغطية |
+| --- | --- |
+| أطر العمل الهدف | net6.0 وnet7.0 وnet8.0 وnet9.0 وnet10.0 وnet11.0 |
+| نظام التشغيل والمعالج | Windows وLinux وmacOS؛ x64 وx86 وarm64 وarm وloongarch64 وriscv64 وs390x |
+| قواعد البيانات | MySql وSQLite وSqlServer وOracle وPostgreSql وSqlCe وAccess وDM |
+| NativeAOT | 21 سيناريو دخاني للأساس غير MVC، بأزواج JIT/AOT |
 
 ## التوثيق
 
-> 📖 التوثيق الكامل (بالصينية): [مستندات المستودع](Doc)
+- دليل Cube: <https://newlifex.com/cube>
+- دليل XCode: <https://newlifex.com/xcode>
+- دليل مكتبة Core: <https://newlifex.com/core>
+- المتطلبات وقائمة الميزات والهندسة (بالصينية): [`Doc/`](Doc/)
+
+## المساهمة
+
+- اقرأ [`Doc/规范/前端.md`](Doc/规范/前端.md) قبل العمل على الواجهة الأمامية.
+- البناء والاختبار: `dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release` و`dotnet test XUnitTest -c Release`.
+- في البلاغات اذكر السيناريو والمتوقع وخطوات الإعادة؛ وأرفق حجم البيانات لموضوعات الأداء.
+- الواجهات الجديدة تُوضع في مستودع منفصل مع README يشرح البناء.
+- تأكد من ترجمة جميع TFM قبل الإرسال.
 
 ## خريطة المنظومة
 

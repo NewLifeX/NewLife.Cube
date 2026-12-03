@@ -1,4 +1,4 @@
-# NewLife.Cube - Web rapid development and admin framework
+# NewLife.Cube (魔方) - turn a database table into a working admin system
 
 ![GitHub top language](https://img.shields.io/github/languages/top/NewLifeX/NewLife.Cube?logo=github)
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Cube?logo=github)
@@ -22,370 +22,146 @@
 🌐 [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
 <!-- lang:end -->
 
-NewLife.Cube is a rapid web development platform for "data-driven + fast iteration + deep customization" scenarios. In minutes, an entity class or database table becomes a complete admin UI with permissions, lists, details, CRUD, export and statistics, while standard APIs are exposed for Vue (official front-end) / React / Antd / mobile or third-party systems. The default template has been proven in real projects with a single table of 10 billion rows.
+**NewLife.Cube is a .NET web framework that turns a database table into a working admin system.** Give it an entity class (or point it at a table); it gives you login, users, roles, menus, action-level permissions, list/detail/add/edit/delete pages, search, export, charts, audit logs, multi-tenant and a standard Web API. You write no front-end code.
 
-Demo: <https://cube.newlifex.com> `CentOS7 + CDN` · SSO center: <https://sso.newlifex.com> `OAuth server` · Swagger: <https://cube3.newlifex.com>  
+Three things make it different:
 
-Cube tutorial: <https://newlifex.com/cube> · XCode tutorial: <https://newlifex.com/xcode> · Core library tutorial: <https://newlifex.com/core>
+- **One field definition, every page follows.** The backend publishes field metadata at `/meta`; every skin renders lists, forms, search and detail pages from it. Add a column to the entity and the UI updates by itself.
+- **One backend, many front ends.** Generation 3 is API-first and front-end separated. The same backend works with the official Vue skin and 10 independent skins (React, Angular, Svelte and more). Change one package reference to change the look.
+- **Proven in production.** The same code runs the public demo <https://cube.newlifex.com> and the NewLife user center <https://sso.newlifex.com>. The data layer has handled a single table of 10 billion rows.
 
-**Contents**: [Quick Start](#quick-start) · [Main Features](#main-features) · [Ecosystem Map](#ecosystem-map) · [Documentation](#documentation) · [Contributing](#contributing) · [Team](#team) · [License](#license)
+**Contents**: [What it can do](#what-it-can-do) · [How to use](#how-to-use) · [Two generations](#two-generations) · [Skin matrix](#skin-matrix) · [User center](#newlife-user-center) · [Documentation](#documentation)
 
-## Quick Start
+## What it can do
 
-### Install
+| You need | Cube gives you |
+| --- | --- |
+| An admin backend for your tables | `EntityController<T>`: list, detail, add, edit, delete, batch delete, search, export, charts and change log, from one controller class |
+| Users, roles and permissions | Built-in user/role/menu/action permission model. The first user becomes administrator |
+| A user center or SSO | OAuth 2.0 server, SSO client/server, JWT, external logins, MFA and email/SMS verification |
+| Multi-tenant SaaS | One switch for tenant isolation, tenant menus, tenant fields and runtime tenant switching |
+| APIs for other clients | RESTful CRUD, `/meta` field metadata, Swagger/Scalar docs and a standard `ApiResponse` envelope |
+| Big data | XCode ORM with automatic sharding, read/write splitting and second-level cache; proven with a single 10-billion-row table |
+| AI | Built-in assistant: chat, form filling, data insight and SSE streaming |
+| Any front end | Official Vue skin plus 10 independent skins, all driven by the same metadata |
 
-Install `NewLife.Cube.Core` from NuGet. MIT licensed; you may replace the "NewLife" string for private builds. Works with Visual Studio and the CLI. `newlife.snk` is public for strong-name consistency.
+## How to use
+
+### Run the ready-made user center first
 
 ```bash
-dotnet add package NewLife.Cube
+git clone https://github.com/NewLifeX/NewLife.Cube
+cd NewLife.Cube
+dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-### Template scaffolding
+Open the URL printed in the console and sign in with `admin/admin`. The first user becomes the administrator. You get a working user center with users, roles, menus, permissions, OAuth/SSO, audit logs, a small school sample and a field-control showcase.
 
-```
+### Create your own project
+
+```bash
 dotnet new install NewLife.Templates
-dotnet new cube --name CubeWeb
-dotnet new xcode --name Zero.Data
-cd CubeWeb
-dotnet build
-start http://localhost:6080
+dotnet new cube --name MyAdmin
+cd MyAdmin
 dotnet run
 ```
 
-### Minimal example (.NET 8/9 Minimal Hosting)
+### Add a table
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddCube(); // registers permissions, menus, entity controller scanning
-var app = builder.Build();
-app.UseMetronic(app.Environment); // or UseAdminLTE / UseTabler ...
-app.UseCube(app.Environment);      // routing, static assets and middleware
-app.Run();
+[Menu(100)]
+public class StudentController : EntityController<Student>
+{
+    static StudentController()
+    {
+        ListFields.RemoveField("Secret");
+    }
+}
 ```
 
-Open `/` to sign in, use Swagger for APIs, and call the standard CRUD APIs from any front-end.
+That is all the front-end work. Cube generates the list, form, search, detail and API from the entity metadata.
 
-### Platform support
+## Two generations
+
+| | Generation 2 (MVC) | Generation 3 (API, recommended) |
+| --- | --- | --- |
+| NuGet | `NewLife.CubeNC` | `NewLife.Cube` |
+| Rendering | Server-side Razor | Front-end separated SPA |
+| Skins | ACE (default) and Layui; 7 frozen themes | Official Vue + 10 independent skins |
+| Best for | Existing MVC projects and server-rendered pages | New projects, multiple front ends, mobile and mini-programs |
+| User center | `CubeSSO` | `UserCenter` |
+
+## Skin matrix
+
+### Generation 2 (MVC): ACE and Layui are the common choices
+
+| Skin | Stack | Location | Status |
+| --- | --- | --- | --- |
+| **ACE** (default) | Razor + Bootstrap | `NewLife.CubeNC/Views/ACE` | Maintained |
+| **Layui** | Razor + Layui | `NewLife.CubeNC/Views/layui` | Maintained |
+| AdminLTE, ElementUI, LayuiAdmin, Metronic, Metronic8, Tabler, Blazor | Razor | This repository, separate NuGet packages | Frozen: compiles only, no new features |
+
+### Generation 3 (API): official Vue + 10 independent skins
+
+| Skin | Stack | Repository |
+| --- | --- | --- |
+| **Vue** (official) | Vue 3 + Element Plus | `NewLife.Cube.Vue` in this repository |
+| React | React 19 + Ant Design 6 | [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) |
+| ArcoVue | Vue 3 + Arco Design Vue | [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) |
+| Soybean | Vue 3 + Soybean Admin + Element Plus | [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) |
+| NaiveUI | Vue 3 + Naive UI | [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) |
+| Vuetify | Vue 3 + Vuetify 3 | [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) |
+| TDesign | Vue 3 + TDesign | [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) |
+| MUI | React 19 + MUI 6 | [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) |
+| Shadcn | React 19 + Radix UI + Tailwind CSS 4 | [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) |
+| Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
+| Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
+
+> All generation-3 skins consume the same backend metadata and the shared npm package `@newlifex/cube`. Reference a skin package (or project) and Cube discovers it; choose the active skin with the `SpaSkin` setting. `NewLife.Cube.Vue`, `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` and `NewLife.Cube.Soybean` are already on NuGet; the other skins build from their own repositories.
+
+## NewLife user center
+
+`UserCenter/` is a deployable user center built on generation 3. It focuses on identity and platform capabilities: users, roles, menus, permissions, OAuth/SSO, multi-tenant and security audit, plus a small school sample and a field-control showcase.
+
+Every generation-3 skin repository ships the same `UserCenter` project wired to that skin. To change the look of your user center, publish that repository's `UserCenter`; the database, permissions and data stay the same. That is how one user center can rotate 10 skins without a data migration.
+
+```bash
+dotnet run --project UserCenter/UserCenter.csproj
+```
+
+Default login: `admin/admin`; the first user becomes administrator.
+
+## Online demos
+
+| Site | What it shows |
+| --- | --- |
+| <https://cube.newlifex.com> | Generation 3 demo with the official Vue skin |
+| <https://sso.newlifex.com> | NewLife user center (MVC edition, being replaced by `UserCenter`) |
+| <https://cube3.newlifex.com> | API documentation with Swagger and Scalar |
+
+## Platform support
 
 | Item | Coverage |
 | --- | --- |
-| Target frameworks | 6 in one package: net6.0, net7.0, net8.0, net9.0, net10.0, net11.0 |
-| OS and architecture | Windows, Linux, macOS; x64, x86, arm64, arm, loongarch64, riscv64, s390x |
-| Databases | MySql / SQLite / SqlServer / Oracle / PostgreSql / SqlCe / Access / DM |
-| NativeAOT | 21 smoke scenarios for the non-MVC foundation (JIT/AOT); see the badge above for the current count |
+| Target frameworks | net6.0, net7.0, net8.0, net9.0, net10.0, net11.0 |
+| OS and CPU | Windows, Linux, macOS; x64, x86, arm64, arm, loongarch64, riscv64, s390x |
+| Databases | MySql, SQLite, SqlServer, Oracle, PostgreSql, SqlCe, Access, DM |
+| NativeAOT | 21 smoke scenarios for the non-MVC foundation, run as JIT/AOT pairs |
 
-### ASP.NET Core installation
+## Documentation
 
-* Create an `ASP.NET Core Web` project in Visual Studio.
-* Reference `NewLife.Cube.Core` from NuGet, or build the latest [Cube NewLife.CubeNC](http://github.com/NewLifeX/NewLife.Cube) source.
-* Set a connection string named `Membership` in `appsettings.json`; users, roles, permissions and menus are stored there.
-* The database type is detected automatically; the default is `Data Source=../Data/Membership.db`.
-* Build the project, right-click -> View -> View in Browser to run Cube.
-* MySQL/SQLite/Oracle/SqlCe drivers are downloaded automatically (x86/x64); change `PluginServer` in `Config/Core.config` if needed.
-* Scripts and styles are downloaded automatically; change `PluginServer` in `Config/Cube.config` if needed.
-* The default login is `admin/admin`; third-party OAuth such as NewLife also works. The first user becomes administrator and `admin` is disabled.
-* When publishing, copy `*.dll`, `appsettings.json`, `*.deps.json`, `*.runtimeconfig.json` and your own assets.
+- Cube tutorial: <https://newlifex.com/cube>
+- XCode tutorial: <https://newlifex.com/xcode>
+- Core library tutorial: <https://newlifex.com/core>
+- Requirements, feature list and architecture (Chinese): [`Doc/`](Doc/)
 
-### ASP.NET MVC installation
+## Contributing
 
-* Create an `ASP.NET MVC` project in Visual Studio.
-* Reference `NewLife.Cube` from NuGet, or build the latest [Cube NewLife.Cube](http://github.com/NewLifeX/NewLife.Cube) source.
-* Set a connection string named `Membership` in the `<connectionStrings>` section of `Web.config`.
-* The database type is detected automatically; the default is `<add name="Membership" connectionString="Data Source=../Data/Membership.db" providerName="Sqlite"/>`.
-* Build the project, right-click -> View -> View in Browser to run Cube.
-* MySQL/SQLite/Oracle/SqlCe drivers are downloaded automatically (x86/x64); change `PluginServer` in `Config/Core.config` if needed.
-* Scripts and styles are downloaded automatically; change `PluginServer` in `Config/Cube.config` if needed.
-* The default login is `admin/admin`; third-party OAuth such as NewLife also works. The first user becomes administrator and `admin` is disabled.
-* Installing the *Razor Generator* Visual Studio extension and setting it as the custom tool for `.cshtml` files compiles views into the DLL.
-* Publish and copy the DLLs, configuration and assets.
-
-## Main Features
-
-<details>
-<summary><b>Data-to-UI productivity</b> (9)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| EntityController scaffolding | Entity class + controller gives CRUD, statistics, export and permissions immediately; `ReadOnlyEntityController` covers read-only lists. |
-| Static-constructor configuration | Configure fields, action buttons, related links, statistics and export in a controller static constructor. |
-| Field metadata API | `meta` (page settings + List / Detail / AddForm / EditForm / Search fields) drives dynamic front-end generation — no hard coding. |
-| Menu tree | `/Cube/MenuTree` builds multi-level menus from permissions; `/Admin/Index/GetMenuTree` serves the classic MVC UI. |
-| Standard API response | `ApiResponse` wraps code / data / page / stat for every endpoint. |
-| Zero deployment | Schema creation and seed data happen automatically on first run, with no manual intervention. |
-| Powerful view engine | A child project can override any parent view at the same path (`.cshtml`). |
-| Built-in editors | Rich text (Quill) and Markdown (EasyMDE) with image upload and security controls. |
-| Scalar API docs | Scalar UI grouped by area alongside Swagger, for easier online debugging. |
-
-</details>
-
-<details>
-<summary><b>Field and UI customization</b> (3)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| Field set customization | `ListFields.RemoveField` / `AddListField` adjust columns, links and targets per controller. |
-| Change log | `LogOnChange = true` writes an audit entry for every modification. |
-| Dynamic front-end fields | The front-end fetches `/Cube/App/meta` for page metadata and field definitions — no hard coding. |
-
-```csharp
-public class AppController : EntityController<App, AppModel>
-{
-    static AppController()
-    {
-        LogOnChange = true;                 // change log
-        ListFields.RemoveField("Secret");   // hide a sensitive column
-        var log = ListFields.AddListField("Log", "UpdateUserId");
-        log.DisplayName = "Change log";
-        log.Url = "/Admin/Log?category=App&linkId={ID}";
-        log.Target = "_blank";
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><b>API and front-end separation</b> (6)</summary>
-
-| Endpoint | Purpose |
-| --- | --- |
-| `/Auth/Login` | Sign in and receive a JWT token (header / cookie / query). |
-| `/Cube/MenuTree` | Permission-aware menu tree. |
-| `/{Area}/{Controller}/meta` | Page metadata for list / detail / add form / edit form / search. |
-| Main route + dynamic parameters | Query with paging, sorting and condition composition. |
-| `GET {id}` / `POST` / `PUT {id}` / `DELETE {id}` | RESTful CRUD sub-resources; batch delete on the base path, plus `charts` / `export` / `import` / `attachments`. |
-| `stat` / `page` | Statistics row and paging information. |
-
-</details>
-
-<details>
-<summary><b>Permissions and security</b> (7)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| Generic permission management | Users, roles, menus and actions with controller-action granularity. |
-| EntityAuthorize | Login + role + menu action checks on every action. |
-| First user becomes administrator | The built-in `admin` account is disabled afterwards; `admin/admin` works for the first sign-in. |
-| Unified identity | External OAuth / SSO / JWT across desktops, web and mobile clients. |
-| Security defense | Built-in threat detection (scanners / injection / honeypots), persistent auto-ban with escalating durations and a security audit trail. Automatic mode bans repeated attackers, temporarily blocks broad attacks and recovers automatically; trusted proxies can be configured or learned to prevent spoofing; observation / blocking modes are switchable. |
-| Production advice | Disable unused third-party logins, enable HTTPS and enforce a strong password policy. |
-| Multi-tenancy switch | Enable or disable multi-tenancy with one switch; tenant menus and fields are hidden when off, and runtime tenant switching is supported. |
-
-</details>
-
-<details>
-<summary><b>AI capabilities</b> (4)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| AI assistant | A single chat panel in the lower-right corner with page / entity / query context. The global `AiController.AiChat` endpoint (`/Ai/AiChat`) plus NAI `AiChatService` orchestrate session history, the tool loop and SSE streaming events. |
-| Extension point | Entity controllers expose data queries, tool sets and prompt overrides through `IEntityAiContext` (`SearchData` / `CreateCubeTools` / `BuildChatSystemPrompt`). Tools include `get_data_context`, `get_form_schema`, `fill_form`, `get_page_context`, `get_system_info` and `run_js`. |
-| AI insight | Merged into the assistant; `AiInsightHelper` remains for data collection (14 sensitive-field blacklists). One-click analysis offers statistics, anomaly detection, trend prediction and actionable advice with deep reasoning, on both MVC and Vue. |
-| Dashboard widgets | Dashboards are composed of configurable widgets (KPI, charts, monitoring) with personalized layouts and `/Cube/Widget` management. |
-
-</details>
-
-<details>
-<summary><b>Front-ends, themes and skins</b> (7)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| Multiple front-ends | Vue (official), seven in-repo reference SPA skins and classic Razor coexist; React, ArcoVue and Soybean are maintained in separate repositories; Blazor is a frozen MVC-theme experiment. |
-| Embedded theme assets | `CubeEmbeddedFileProvider` ships theme assets inside the package. |
-| Theme registration | Register skins via `AddTheme/AddSkin` and pick one in `UseCube` (`app.UseMetronic(env)` etc.). |
-| Custom themes | Implement `ICubeSkin` for front-end assets, or `IModule` for backend services; both are discovered automatically once referenced. |
-| View overrides | A `.cshtml` with the same path in a child project overrides the parent. |
-| Localization | 11 runtime languages for API messages, request-level culture detection and an 11-language Vue front-end. |
-| New-generation skins | pnpm workspace with the shared package `@newlifex/cube` (API / token / types, field metadata -> controls). `NewLife.Cube.Vue` is the official skin kept in this repository and published to NuGet with the compiled front-end embedded. All other SPA skins — React, ArcoVue, Soybean, NaiveUI, Vuetify, TDesign, MUI, Shadcn, Angular and Svelte — live in their own repositories and publish their own NuGet packages the same way. |
-
-| Independent skin repository | Framework | UI library |
-|---------------|-----------|------------|
-| [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) | React 19 | Ant Design 6 |
-| [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) | Vue 3 | Arco Design Vue |
-| [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) | Vue 3 | Soybean Admin |
-| [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) | Vue 3 | Naive UI |
-| [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) | Vue 3 | Vuetify 3 |
-| [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) | Vue 3 | TDesign |
-| [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) | React 19 | MUI 6 |
-| [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) | React 19 | Radix UI + Tailwind CSS 4 |
-| [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) | Angular 19 | NG-ZORRO |
-| [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) | SvelteKit 2 + Svelte 5 | Tailwind CSS 4 |
-
-> Every skin above is published as its own NuGet package with the front-end embedded; `NewLife.Cube.Vue` (official, full unit and E2E coverage) is the only one kept in this repository. After `AddCube` + `UseCube`, Cube auto-detects every referenced skin package and you can switch the active skin via the `SpaSkin` setting without any extra call.
-
-
-```csharp
-// Skins are discovered automatically once their NuGet packages are referenced.
-app.UseCube(app.Environment);
-```
-
-Front-end workspace conventions:
-
-- Root `pnpm build`: builds only the shared modules under `packages/`.
-- Build the official Vue skin: `pnpm build:vue`; develop it with `pnpm dev:vue`.
-- Other SPA skins live in their own repositories and are built there.
-
-</details>
-
-<details>
-<summary><b>Data and big data</b> (5)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| XCode data layer | Schema synchronization, field evolution, automatic sharding, read/write splitting and second-level cache. |
-| Multiple databases | MySql / SQLite / SqlServer / Oracle / PostgreSql / SqlCe / Access / DM. |
-| Database separation | Three-database example: Membership (permissions) / Cube (business) / Log (logs). |
-| PluginServer | Downloads database drivers and front-end assets automatically on first run; configurable. |
-| Proven scale | Real projects with a single table of 10 billion rows. |
-
-</details>
-
-<details>
-<summary><b>Performance and NativeAOT</b> (4)</summary>
-
-| Feature | Key Characteristics |
-| --- | --- |
-| Unified timing | Filters record elapsed time uniformly and integrate with Stardust APM. |
-| Cheap logging | Log level checks avoid unnecessary string concatenation. |
-| Modern frameworks | Multiple TFMs allow Span / ValueTask optimizations on newer frameworks. |
-| NativeAOT | 21 smoke scenarios for the non-MVC foundation, run as JIT/AOT pairs in CI. |
-
-</details>
-
-<details>
-<summary><b>Deployment and operations</b> (5)</summary>
-
-| Scenario | How |
-| --- | --- |
-| Single machine | `dotnet publish`, then copy the DLLs and configuration. |
-| Service | Use `NewLife.Agent` for Windows Service or systemd. |
-| Cluster | Publish, zip, start under the StarAgent daemon or deploy via Stardust. |
-| Container | A simple Dockerfile (copy the publish folder, set environment variables). |
-| Scale-out | Stateless instances sharing the database and cache. |
-
-#### Deploying the user center
-
-1. Clone the [source](https://github.com/NewLifeX/NewLife.Cube), build CubeSSO, go to `Bin/SSO`, adjust `appsettings.json`, package the exe/dll/appsettings/runtimeconfig files and deploy.
-```json
-{
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  },
-  "AllowedHosts": "*",
-  "Urls": "http://*:8080;https://*:8081",
-  //"StarServer": "http://star.newlifex.com:6600",
-  "ConnectionStrings": {
-    "Membership": "Data Source=../Data/Membership.db;provider=sqlite",
-    "Cube": "Data Source=../Data/Cube.db;provider=sqlite",
-    "Log": "Data Source=../Data/Log.db;provider=sqlite"
-  }
-}
-```
-2. Start and open the SSO site. The first login can use `admin/admin` or a third-party login; the first user becomes administrator and `admin` is disabled.
-3. For a production user center, disable third-party login: Cube settings -> OAuth -> disable all.
-4. Rename the system in Cube settings -> System -> Display name.
-
-</details>
-
-<details>
-<summary><b>Cube generation 3</b> (5)</summary>
-
-| Item | Description |
-| --- | --- |
-| Focus | Front-end/back-end separation + multi-front-end ecosystem + minimal intrusion. |
-| Backend | WebApi APIs live in master (`NewLife.Cube`); MVC stays in `NewLife.CubeNC`. |
-| Front-ends | Independent repositories (Vue / QuickVue / Antd / Blazor). |
-| Blueprint | Modern UI while keeping the override mechanism; multi-framework front-ends (Vue/React/Angular/Svelte + 8 ready-to-use skins); NuGet package brings the default skin; mobile, mini-programs and hybrid apps; enhanced data dashboards. |
-| Tasks | <https://github.com/orgs/NewLifeX/projects/1> |
-
-Front-end repositories:  
-<https://github.com/NewLifeX/NewLife.CubeVue> · <https://github.com/NewLifeX/NewLife.QuickVue> · <https://github.com/NewLifeX/NewLife.CubeAntd> · <https://github.com/NewLifeX/NewLife.CubeBlazor>
-
-Live sites: Vue <https://vue.newlifex.com>, <https://quickvue.newlifex.com> · Antd <https://antd.newlifex.com> · Swagger <https://cube3.newlifex.com/swagger/index.html>
-
-Participation notes:
-
-1. Join the NewLifeX team and submit to the dev branch.
-2. WebApi backend: `NewLife.Cube`; MVC stays in `NewLife.CubeNC`.
-3. New front-ends live in independent repositories (e.g. `NewLife.CubeAntd`).
-4. Mark owners in docs and code.
-5. Tasks: <https://github.com/orgs/NewLifeX/projects/1>.
-
-Milestones (excerpt):
-
-- [x] New WebApi project `NewLife.Cube`
-- [x] Move NetCore-specific code to `NewLife.CubeNC`
-- [x] New `EntityController` / `EntityReadOnlyController`
-- [x] API docs and Vue login page
-- [ ] Vue user/role list and forms
-
-</details>
-
-<details>
-<summary><b>Architecture and projects</b> (9)</summary>
-
-```
-+-------------------------------------------------------------+
-|         Front-end (Vue / Blazor / Antd / classic Razor)      |
-+----------------------+------------------+-------------------+
-|  Skin views (Razor)  |  API Controllers | Swagger by area   |
-+----------------------+------------------+-------------------+
-|  EntityController / ReadOnlyEntityController core            |
-+------------------+---------------------+--------------------+
-| Permissions (EntityAuthorize) | Filters (ApiFilter) | ApiResponse |
-+-------------------------------------------------------------+
-|            Entities & business logic (XCode ORM + extensions)|
-+-------------------------------------------------------------+
-| Data access: MySql/SqlServer/SQLite/Oracle/PostgreSQL/DM ... |
-+-------------------------------------------------------------+
-| NewLife.Core (logging/config/cache/serialization/tracing)     |
-+-------------------------------------------------------------+
-```
-
-| Project | Role |
-| --- | --- |
-| NewLife.Cube | Core: entity controllers, permissions, menus, field metadata, API. |
-| NewLife.CubeNC | Legacy MVC / Razor compatibility layer. |
-| Classic skins | AdminLTE / Metronic / Metronic8 / Tabler / LayuiAdmin / ElementUI / Blazor (separate packages; feature-frozen — compile-only, no new features and no bug fixes). |
-| New-generation skins | pnpm workspace with the shared package `@newlifex/cube` (API / token / types, field metadata -> controls). `NewLife.Cube.Vue` is the official skin kept in this repository and published to NuGet with the compiled front-end embedded. All other SPA skins — React, ArcoVue, Soybean, NaiveUI, Vuetify, TDesign, MUI, Shadcn, Angular and Svelte — live in their own repositories and publish their own NuGet packages the same way. |
-| NewLife.Cube.Swagger | Swagger documents grouped by area. |
-| CubeDemo / CubeDemoNC | Samples. |
-| CubeSSO | Unified user center and OAuth server. |
-| NewLife.Cube.Blazor | Blazor experiment (frozen MVC theme). |
-| Test / XUnitTest / NewLife.Cube.Tests / E2EMvcTest / AotSmoke / WebSmoke | Tests and verification (WebSmoke starts Kestrel and does one HTTP round-trip on non-x64/arm64 instruction sets). |
-
-</details>
-
-<details>
-<summary><b>Core concepts</b> (7)</summary>
-
-| Concept | Description |
-| --- | --- |
-| EntityController | Configure fields, action buttons, related links, statistics and export in a static constructor. |
-| Field metadata API | `meta` (page settings + List / Detail / AddForm / EditForm / Search fields) drives dynamic front-end generation. |
-| Menu tree | `/Admin/Index/GetMenuTree` builds multi-level menus from permissions. |
-| Permission model | User -> role -> menu (action set). The first registered user becomes administrator and `admin` is disabled. |
-| ApiResponse | Standard response wrapper with code / data / page / stat. |
-| Extensions | Referencing a package is enough: `IModule` (services / middleware / endpoints) and `ICubeSkin` (front-end assets) are discovered automatically. |
-| AI assistant | Global `AiController.AiChat` endpoint (`/Ai/AiChat`) plus NAI `AiChatService` orchestration (session history, tool loop, SSE events); entity controllers expose capabilities through `IEntityAiContext`. `AiInsightHelper` remains for data collection (14 sensitive-field blacklists). |
-
-</details>
-
-<details>
-<summary><b>Common scenarios</b> (5)</summary>
-
-| Scenario | Typical use |
-| --- | --- |
-| Enterprise / department admin | Internal management backends and SaaS control panels. |
-| IoT operations | Device / point / log / alert management and data export. |
-| Data platform | Rapid publication of standard query APIs. |
-| Identity center | Unified identity and authorization (SSO / OAuth). |
-| Operations support | Orders, configuration, scheduling and release management. |
-
-</details>
+- Front-end work: read [`Doc/规范/前端.md`](Doc/规范/前端.md) first.
+- Build and test: `dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release` and `dotnet test XUnitTest -c Release`.
+- New issues: describe the scenario, expectation and reproduction; include data scale for performance topics.
+- New skins: keep them in a separate repository with a README that explains the build.
+- Make sure all target frameworks compile before submitting.
 
 ## Ecosystem Map
 
@@ -447,73 +223,6 @@ NewLife is a layered ecosystem of independently versioned open-source projects. 
 | [LuckyClover](https://github.com/NewLifeX/LuckyClover) | Installs the matching .NET runtime automatically when launched from an older host. | — |
 
 > Badges show the primary package of each project; theme, extension and satellite packages are listed on their NuGet pages. The 30+ packages not listed here (FTP, Office extensions, protocol drivers and more) are available under the [NewLifeX organization](https://github.com/NewLifeX) and on [newlifex.com](https://newlifex.com).
-
-## Documentation
-
-### Guides
-
-Detailed requirements, feature tracking and architecture live in [`Doc/`](Doc/) (written in Chinese):
-
-- 📋 [Requirements](Doc/需求文档.md) — vision, goals, functional requirements
-- ✅ [Feature list](Doc/功能清单.md) — implementation/test/comment tracking
-- 🏗️ [Architecture](Doc/架构设计.md) — layering, modules, key decisions
-- 🧩 [Page presentation](Doc/Api/页面呈现架构.md) — dynamic / hybrid / custom pages, backend and frontend extension ladders
-- 🤖 [AI](Doc/AI-人工智能.md) — AI capabilities, configuration and extension points
-- 🔔 [Alerts and inbox](Doc/ALM-在线告警与站内信.md) — online threshold alerts and broadcast messages
-- ✉️ [Email/phone verification](Doc/AUTH-邮箱手机验证.md) — activation contract and UI integration
-- 🛡️ [Security](Doc/PERM-安全防御.md) — threat detection, auto-ban and security audit
-- 📚 [User manual](Doc/魔方用户手册.md) — full user and developer guide
-
-### Tutorials
-
-- Cube tutorial: <https://newlifex.com/cube>
-- XCode tutorial: <https://newlifex.com/xcode>
-- Core library tutorial: <https://newlifex.com/core>
-- Online demo: <https://cube.newlifex.com> · SSO center: <https://sso.newlifex.com> · Swagger: <https://cube3.newlifex.com>
-
-### FAQ
-
-Q: Hide a field?  
-A: In the controller static constructor: `ListFields.RemoveField("Field")`.
-
-Q: Custom statistics?  
-A: Override search logic and fill `stat` on the returned collection.
-
-Q: Switch themes?  
-A: Reference a theme package and call `app.UseXXX(env)`; the default is configurable in the admin UI.
-
-Q: Where do database drivers come from?  
-A: Downloaded from `PluginServer` on first run; configurable.
-
-Q: Integrate a custom front-end?  
-A: Use the field metadata API plus the standard CRUD/JWT endpoints.
-
-## Contributing
-
-### Build and test
-
-Cube builds with the .NET SDK 10 (or the matching SDK for your target framework) and also opens in Visual Studio. The front-end skins use pnpm.
-
-```bash
-dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release
-dotnet test XUnitTest -c Release
-```
-
-- End-to-end MVC tests: `E2EMvcTest/`
-- NativeAOT smoke: `AotSmoke/`, CI in `.github/workflows/aot.yml`
-- Web smoke: `WebSmoke/` starts Kestrel and performs one HTTP round-trip
-
-### Release
-
-Push a `v`-prefixed tag to trigger `.github/workflows/publish.yml`; the workflow packs `NewLife.Cube` / `NewLife.Cube.Core` and publishes them to NuGet.org. Package README is generated from `README.md` by `sync-readme-package.ps1`, language switchers by `sync-readme-languages.ps1` and metric badges by `sync-readme-metrics.ps1`; each script supports `-Check` for CI.
-
-### Feedback
-
-- Conventions: see `.github/copilot-instructions.md`.
-- Issues/PRs: describe the scenario, expectation and reproduction; include data scale for performance topics.
-- New themes: separate repository + README describing the build.
-- Prefer the NewLife ecosystem and avoid unnecessary dependencies.
-- Make sure all TFMs compile before submitting.
 
 ## Team
 

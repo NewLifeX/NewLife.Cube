@@ -1,4 +1,4 @@
-# NewLife.Cube - Framework web de desarrollo rápido y administración
+# NewLife.Cube (魔方): convierte una tabla de base de datos en un sistema de administración
 
 ![GitHub top language](https://img.shields.io/github/languages/top/NewLifeX/NewLife.Cube?logo=github)
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Cube?logo=github)
@@ -22,39 +22,146 @@
 🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
 <!-- lang:end -->
 
-> Esta traducción puede estar desactualizada; la versión autorizada es el [English README](README.md).
+**NewLife.Cube es un framework web .NET que convierte una tabla de base de datos en un sistema de administración listo para usar.** Le das una clase de entidad (o una tabla); te devuelve inicio de sesión, usuarios, roles, menús, permisos por acción, listas, detalle, alta/edición/borrado, búsqueda, exportación, gráficos, auditoría, multiinquilino y una API web estándar. No escribes código de front-end.
 
-NewLife.Cube es un framework web de desarrollo rápido que integra permisos, SSO, OAuth y CRUD de entidades; con XCode, el panel de administración requiere casi ningún código.
+Tres cosas lo diferencian:
 
-## Instalación
+- **Un campo definido una vez, todas las páginas lo siguen.** El backend publica los metadatos de los campos en `/meta`; cada skin renderiza listas, formularios, búsqueda y detalle a partir de ellos. Añade una columna y la interfaz se actualiza sola.
+- **Un backend, muchos front-ends.** La tercera generación es API-first y separa front-end y back-end. El mismo backend funciona con el skin oficial Vue y 10 skins independientes (React, Angular, Svelte y más). Cambiar de skin es cambiar una referencia de paquete.
+- **Probado en producción.** El mismo código ejecuta la demo pública <https://cube.newlifex.com> y el centro de usuarios de NewLife <https://sso.newlifex.com>. La capa de datos ha soportado una sola tabla de 10 000 millones de filas.
+
+**Contenido**: [Qué puede hacer](#qué-puede-hacer) · [Cómo usarlo](#cómo-usarlo) · [Dos generaciones](#dos-generaciones) · [Matriz de skins](#matriz-de-skins) · [Centro de usuarios](#centro-de-usuarios-newlife) · [Documentación](#documentación)
+
+## Qué puede hacer
+
+| Necesitas | Cube te da |
+| --- | --- |
+| Un panel para tus tablas | `EntityController<T>`: lista, detalle, alta, edición, borrado, borrado por lotes, búsqueda, exportación, gráficos y registro de cambios con una sola clase de controlador |
+| Usuarios, roles y permisos | Modelo integrado de usuario/rol/menú/acción. El primer usuario se convierte en administrador |
+| Centro de usuarios o SSO | Servidor OAuth 2.0, SSO cliente/servidor, JWT, inicio de sesión externo, MFA y verificación por correo/SMS |
+| SaaS multiinquilino | Un interruptor para aislamiento, menús, campos y cambio de inquilino en tiempo de ejecución |
+| API para otros clientes | CRUD RESTful, metadatos `/meta`, documentación Swagger/Scalar y el sobre estándar `ApiResponse` |
+| Grandes volúmenes | XCode ORM con particionado automático, separación lectura/escritura y caché de segundo nivel; probado con 10 000 millones de filas |
+| IA | Asistente integrado: chat, relleno de formularios, análisis de datos y streaming SSE |
+| Cualquier front-end | Skin oficial Vue más 10 skins independientes, todos guiados por los mismos metadatos |
+
+## Cómo usarlo
+
+### Ejecuta primero el centro de usuarios listo
 
 ```bash
-dotnet add package NewLife.Cube
+git clone https://github.com/NewLifeX/NewLife.Cube
+cd NewLife.Cube
+dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-## Inicio rápido
+Abre la URL que muestra la consola e inicia sesión con `admin/admin`. El primer usuario se convierte en administrador. Obtienes un centro de usuarios funcional: usuarios, roles, menús, permisos, OAuth/SSO, auditoría, un pequeño ejemplo escolar y una vitrina de controles.
+
+### Crea tu propio proyecto
+
+```bash
+dotnet new install NewLife.Templates
+dotnet new cube --name MyAdmin
+cd MyAdmin
+dotnet run
+```
+
+### Añade una tabla
 
 ```csharp
-services.AddCube();
-app.UseCube();
-
-public class UserController : EntityController<User> { }
+[Menu(100)]
+public class StudentController : EntityController<Student>
+{
+    static StudentController()
+    {
+        ListFields.RemoveField("Secret");
+    }
+}
 ```
 
-## Características
+Eso es todo el trabajo de front-end. Cube genera la lista, el formulario, la búsqueda, el detalle y la API a partir de los metadatos de la entidad.
 
-<details>
-<summary><b>Características</b> (3)</summary>
+## Dos generaciones
 
-- Generación de código y API fuertemente tipadas con menos código repetitivo
-- Autenticación, autorización, cifrado y protecciones de seguridad
-- Integración perfecta con el ecosistema NewLife (XCode/Cube/Remoting)
+| | Generación 2 (MVC) | Generación 3 (API, recomendada) |
+| --- | --- | --- |
+| NuGet | `NewLife.CubeNC` | `NewLife.Cube` |
+| Renderizado | Razor en servidor | SPA separada del front-end |
+| Skins | ACE (por defecto) y Layui; 7 temas congelados | Vue oficial + 10 skins independientes |
+| Ideal para | Proyectos MVC existentes y páginas renderizadas en servidor | Proyectos nuevos, múltiples front-ends, móvil y mini-programas |
+| Centro de usuarios | `CubeSSO` | `UserCenter` |
 
-</details>
+## Matriz de skins
+
+### Generación 2 (MVC): ACE y Layui son las opciones habituales
+
+| Skin | Stack | Ubicación | Estado |
+| --- | --- | --- | --- |
+| **ACE** (default) | Razor + Bootstrap | `NewLife.CubeNC/Views/ACE` | Maintained |
+| **Layui** | Razor + Layui | `NewLife.CubeNC/Views/layui` | Maintained |
+| AdminLTE, ElementUI, LayuiAdmin, Metronic, Metronic8, Tabler, Blazor | Razor | This repository, separate NuGet packages | Frozen: compiles only, no new features |
+
+### Generación 3 (API): Vue oficial + 10 skins independientes
+
+| Skin | Stack | Repositorio |
+| --- | --- | --- |
+| **Vue** (official) | Vue 3 + Element Plus | `NewLife.Cube.Vue` in this repository |
+| React | React 19 + Ant Design 6 | [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) |
+| ArcoVue | Vue 3 + Arco Design Vue | [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) |
+| Soybean | Vue 3 + Soybean Admin + Element Plus | [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) |
+| NaiveUI | Vue 3 + Naive UI | [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) |
+| Vuetify | Vue 3 + Vuetify 3 | [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) |
+| TDesign | Vue 3 + TDesign | [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) |
+| MUI | React 19 + MUI 6 | [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) |
+| Shadcn | React 19 + Radix UI + Tailwind CSS 4 | [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) |
+| Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
+| Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
+
+> Todos los skins de la generación 3 consumen los mismos metadatos del backend y el paquete npm compartido `@newlifex/cube`. Referencia un paquete (o proyecto) de skin y Cube lo descubre; elige el skin activo con la configuración `SpaSkin`. `NewLife.Cube.Vue`, `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` y `NewLife.Cube.Soybean` ya están en NuGet; los demás se compilan desde sus propios repositorios.
+
+## Centro de usuarios NewLife
+
+`UserCenter/` es un centro de usuarios desplegable construido sobre la generación 3. Se centra en identidad y plataforma: usuarios, roles, menús, permisos, OAuth/SSO, multiinquilino y auditoría de seguridad, además de un pequeño ejemplo escolar y una vitrina de controles.
+
+Cada repositorio de skin de la generación 3 incluye el mismo proyecto `UserCenter` conectado a su skin. Para cambiar el aspecto de tu centro de usuarios, publica el `UserCenter` de ese repositorio; la base de datos, los permisos y los datos no cambian. Así un centro de usuarios puede rotar 10 skins sin migrar datos.
+
+```bash
+dotnet run --project UserCenter/UserCenter.csproj
+```
+
+Acceso por defecto: `admin/admin`; el primer usuario se convierte en administrador.
+
+## Demos en línea
+
+| Sitio | Qué muestra |
+| --- | --- |
+| <https://cube.newlifex.com> | Demo de la generación 3 con el skin oficial Vue |
+| <https://sso.newlifex.com> | Centro de usuarios NewLife (edición MVC, siendo reemplazada por `UserCenter`) |
+| <https://cube3.newlifex.com> | Documentación de API con Swagger y Scalar |
+
+## Plataformas compatibles
+
+| Elemento | Cobertura |
+| --- | --- |
+| Frameworks destino | net6.0, net7.0, net8.0, net9.0, net10.0, net11.0 |
+| SO y CPU | Windows, Linux, macOS; x64, x86, arm64, arm, loongarch64, riscv64, s390x |
+| Bases de datos | MySql, SQLite, SqlServer, Oracle, PostgreSql, SqlCe, Access, DM |
+| NativeAOT | 21 escenarios de humo para la base no MVC, en pares JIT/AOT |
 
 ## Documentación
 
-> 📖 Documentación completa (en chino): [documentos del repositorio](Doc)
+- Tutorial de Cube: <https://newlifex.com/cube>
+- Tutorial de XCode: <https://newlifex.com/xcode>
+- Tutorial de la librería Core: <https://newlifex.com/core>
+- Requisitos, lista de funciones y arquitectura (chino): [`Doc/`](Doc/)
+
+## Contribuir
+
+- Para cambios de front-end, lee primero [`Doc/规范/前端.md`](Doc/规范/前端.md).
+- Compilar y probar: `dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release` y `dotnet test XUnitTest -c Release`.
+- Nuevos issues: describe el escenario, lo esperado y la reproducción; incluye el volumen de datos en temas de rendimiento.
+- Nuevos skins: mantenlos en un repositorio separado con un README que explique la compilación.
+- Asegúrate de que todos los TFM compilan antes de enviar.
 
 ## Mapa del ecosistema
 

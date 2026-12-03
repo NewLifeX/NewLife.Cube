@@ -1,4 +1,4 @@
-# NewLife.Cube - Web 高速開発・管理画面フレームワーク
+# NewLife.Cube(魔方) - データベースのテーブルを使える管理システムに
 
 ![GitHub top language](https://img.shields.io/github/languages/top/NewLifeX/NewLife.Cube?logo=github)
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Cube?logo=github)
@@ -22,39 +22,146 @@
 🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
 <!-- lang:end -->
 
-> この翻訳は [English README](README.md) より遅れている場合があります。英語版が正式な基準です。
+**NewLife.Cube は、データベースのテーブルをそのまま使える管理システムに変える .NET Web フレームワークです。** エンティティクラス（またはテーブル）を渡すだけで、ログイン、ユーザー、ロール、メニュー、アクション単位の権限、一覧・詳細・追加・編集・削除、検索、エクスポート、グラフ、監査ログ、マルチテナント、標準 Web API が手に入ります。フロントエンドのコードは書きません。
 
-NewLife.Cube は権限、SSO、OAuth、エンティティ CRUD を統合した Web 高速開発フレームワークです。XCode と組み合わせれば管理画面をほぼコードなしで構築できます。
+他と違う点は 3 つです。
 
-## インストール
+- **フィールドを一度定義すれば、すべての画面が追随します。** バックエンドが `/meta` でフィールドメタデータを公開し、各スキンがそれを使って一覧・フォーム・検索・詳細を描画します。列を追加すれば UI も自動で増えます。
+- **1 つのバックエンド、多数のフロントエンド。** 第 3 世代は API ファーストでフロントエンドを分離しています。同じバックエンドが公式 Vue スキンと 10 個の独立スキン（React、Angular、Svelte など）で動きます。見た目を変えるにはパッケージ参照を 1 つ変えるだけです。
+- **本番で実証済み。** 同じコードが公開デモ <https://cube.newlifex.com> と NewLife ユーザーセンター <https://sso.newlifex.com> を動かしています。データ層は単一テーブル 100 億行を扱った実績があります。
+
+**目次**: [できること](#できること) · [使い方](#使い方) · [2 つの世代](#2-つの世代) · [スキンマトリクス](#スキンマトリクス) · [ユーザーセンター](#newlife-ユーザーセンター) · [ドキュメント](#ドキュメント)
+
+## できること
+
+| 必要なもの | Cube が提供するもの |
+| --- | --- |
+| テーブル用の管理画面 | `EntityController<T>`: 1 つのコントローラクラスで一覧、詳細、追加、編集、削除、一括削除、検索、エクスポート、グラフ、変更履歴 |
+| ユーザー・ロール・権限 | ユーザー/ロール/メニュー/アクションの権限モデルを内蔵。最初のユーザーが管理者になります |
+| ユーザーセンター / SSO | OAuth 2.0 サーバー、SSO クライアント/サーバー、JWT、外部ログイン、MFA、メール/SMS 認証 |
+| マルチテナント SaaS | 1 つのスイッチでテナント分離、テナントメニュー、テナントフィールド、実行時のテナント切替 |
+| 他クライアント向け API | RESTful CRUD、`/meta` フィールドメタデータ、Swagger/Scalar ドキュメント、標準 `ApiResponse` エンベロープ |
+| 大規模データ | XCode ORM による自動分割、読み書き分離、二次キャッシュ。単一テーブル 100 億行の実績 |
+| AI | 内蔵アシスタント: チャット、フォーム自動入力、データ分析、SSE ストリーミング |
+| 任意のフロントエンド | 公式 Vue スキン + 10 個の独立スキン。すべて同じメタデータで動作 |
+
+## 使い方
+
+### まず完成済みのユーザーセンターを起動
 
 ```bash
-dotnet add package NewLife.Cube
+git clone https://github.com/NewLifeX/NewLife.Cube
+cd NewLife.Cube
+dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-## クイックスタート
+コンソールに表示された URL を開き、`admin/admin` でログインします。最初のユーザーが管理者になります。ユーザー、ロール、メニュー、権限、OAuth/SSO、監査ログ、小さな学校サンプル、コントロールショーケースを備えたユーザーセンターが動きます。
+
+### 自分のプロジェクトを作る
+
+```bash
+dotnet new install NewLife.Templates
+dotnet new cube --name MyAdmin
+cd MyAdmin
+dotnet run
+```
+
+### テーブルを追加する
 
 ```csharp
-services.AddCube();
-app.UseCube();
-
-public class UserController : EntityController<User> { }
+[Menu(100)]
+public class StudentController : EntityController<Student>
+{
+    static StudentController()
+    {
+        ListFields.RemoveField("Secret");
+    }
+}
 ```
 
-## 主な機能
+フロントエンドの作業はこれだけです。一覧、フォーム、検索、詳細、API はエンティティのメタデータから自動生成されます。
 
-<details>
-<summary><b>主な機能</b> (3)</summary>
+## 2 つの世代
 
-- コード生成と強く型付けされた API で定型的なコードを削減
-- 認証・認可・暗号化・セキュリティ対策を完備
-- NewLife エコシステム（XCode/Cube/Remoting）とシームレスに連携
+| | 第 2 世代（MVC） | 第 3 世代（API、推奨） |
+| --- | --- | --- |
+| NuGet | `NewLife.CubeNC` | `NewLife.Cube` |
+| レンダリング | サーバーサイド Razor | フロントエンド分離 SPA |
+| スキン | ACE（既定）と Layui、7 つの凍結テーマ | 公式 Vue + 10 個の独立スキン |
+| 向いている用途 | 既存 MVC プロジェクト、サーバーサイド描画 | 新規プロジェクト、マルチフロントエンド、モバイル、ミニプログラム |
+| ユーザーセンター | `CubeSSO` | `UserCenter` |
 
-</details>
+## スキンマトリクス
+
+### 第 2 世代（MVC）: 常用的なのは ACE と Layui
+
+| スキン | スタック | 場所 | 状態 |
+| --- | --- | --- | --- |
+| **ACE** (default) | Razor + Bootstrap | `NewLife.CubeNC/Views/ACE` | Maintained |
+| **Layui** | Razor + Layui | `NewLife.CubeNC/Views/layui` | Maintained |
+| AdminLTE, ElementUI, LayuiAdmin, Metronic, Metronic8, Tabler, Blazor | Razor | This repository, separate NuGet packages | Frozen: compiles only, no new features |
+
+### 第 3 世代（API）: 公式 Vue + 10 個の独立スキン
+
+| スキン | スタック | リポジトリ |
+| --- | --- | --- |
+| **Vue** (official) | Vue 3 + Element Plus | `NewLife.Cube.Vue` in this repository |
+| React | React 19 + Ant Design 6 | [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) |
+| ArcoVue | Vue 3 + Arco Design Vue | [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) |
+| Soybean | Vue 3 + Soybean Admin + Element Plus | [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) |
+| NaiveUI | Vue 3 + Naive UI | [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) |
+| Vuetify | Vue 3 + Vuetify 3 | [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) |
+| TDesign | Vue 3 + TDesign | [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) |
+| MUI | React 19 + MUI 6 | [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) |
+| Shadcn | React 19 + Radix UI + Tailwind CSS 4 | [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) |
+| Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
+| Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
+
+> 第 3 世代のスキンはすべて同じバックエンドメタデータと共有 npm パッケージ `@newlifex/cube` を利用します。スキンパッケージ（またはプロジェクト）を参照すると Cube が自動検出し、`SpaSkin` 設定で有効なスキンを選べます。`NewLife.Cube.Vue`、`NewLife.Cube.React`、`NewLife.Cube.ArcoVue`、`NewLife.Cube.Soybean` は NuGet 公開済み、その他は各リポジトリでビルドします。
+
+## NewLife ユーザーセンター
+
+`UserCenter/` は第 3 世代で作られたデプロイ可能なユーザーセンターです。ユーザー、ロール、メニュー、権限、OAuth/SSO、マルチテナント、セキュリティ監査といったアイデンティティとプラットフォーム機能に加え、小さな学校サンプルとコントロールショーケースを含みます。
+
+第 3 世代の各スキンリポジトリには、そのスキンに接続した同じ `UserCenter` プロジェクトが入っています。外観を変えたいときは、そのリポジトリの `UserCenter` を公開するだけです。データベース、権限、データは変わりません。これにより、データ移行なしで 1 つのユーザーセンターが 10 のスキンをローテーションできます。
+
+```bash
+dotnet run --project UserCenter/UserCenter.csproj
+```
+
+既定のログイン: `admin/admin`。最初のユーザーが管理者になります。
+
+## オンラインデモ
+
+| サイト | 内容 |
+| --- | --- |
+| <https://cube.newlifex.com> | 第 3 世代デモ（公式 Vue スキン） |
+| <https://sso.newlifex.com> | NewLife ユーザーセンター（MVC 版、`UserCenter` に置き換え中） |
+| <https://cube3.newlifex.com> | Swagger と Scalar による API ドキュメント |
+
+## プラットフォーム対応
+
+| 項目 | 範囲 |
+| --- | --- |
+| ターゲットフレームワーク | net6.0、net7.0、net8.0、net9.0、net10.0、net11.0 |
+| OS と CPU | Windows、Linux、macOS。x64、x86、arm64、arm、loongarch64、riscv64、s390x |
+| データベース | MySql、SQLite、SqlServer、Oracle、PostgreSql、SqlCe、Access、DM |
+| NativeAOT | 非 MVC 基盤の 21 スモークシナリオ（JIT/AOT 両方） |
 
 ## ドキュメント
 
-> 📖 詳細ドキュメント（中国語）： [リポジトリ内ドキュメント](Doc)
+- Cube チュートリアル: <https://newlifex.com/cube>
+- XCode チュートリアル: <https://newlifex.com/xcode>
+- Core ライブラリチュートリアル: <https://newlifex.com/core>
+- 要件、機能一覧、アーキテクチャ（中国語）: [`Doc/`](Doc/)
+
+## コントリビュート
+
+- フロントエンドの作業は先に [`Doc/规范/前端.md`](Doc/规范/前端.md) を読んでください。
+- ビルドとテスト: `dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release`、`dotnet test XUnitTest -c Release`。
+- Issue にはシナリオ、期待値、再現手順を記載してください。性能の話題にはデータ規模も添えてください。
+- 新しいスキンは独立リポジトリに置き、ビルド方法を README に書いてください。
+- 提出前にすべての TFM がコンパイルできることを確認してください。
 
 ## エコシステムマップ
 

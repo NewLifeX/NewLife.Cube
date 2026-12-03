@@ -1,4 +1,4 @@
-# NewLife.Cube - Веб-фреймворк быстрой разработки и администрирования
+# NewLife.Cube (魔方) — таблица базы данных становится системой управления
 
 ![GitHub top language](https://img.shields.io/github/languages/top/NewLifeX/NewLife.Cube?logo=github)
 ![GitHub License](https://img.shields.io/github/license/NewLifeX/NewLife.Cube?logo=github)
@@ -22,39 +22,146 @@
 🌐 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [日本語](README.ja.md) | [Français](README.fr.md) | [Português](README.pt.md) | [한국어](README.ko.md) | [العربية](README.ar.md)
 <!-- lang:end -->
 
-> Перевод может отставать от [English README](README.md); официальной является английская версия.
+**NewLife.Cube — это веб-фреймворк .NET, превращающий таблицу базы данных в готовую систему управления.** Передайте ему класс сущности (или таблицу) — и получите вход, пользователей, роли, меню, права на уровне действий, списки, карточку, создание/редактирование/удаление, поиск, экспорт, графики, журнал аудита, мультитенантность и стандартный Web API. Код фронтенда писать не нужно.
 
-NewLife.Cube — веб-фреймворк быстрой разработки с правами, SSO, OAuth и CRUD сущностей; вместе с XCode админ-панель создаётся почти без кода.
+Три отличия:
 
-## Установка
+- **Поле описано один раз — все страницы следуют за ним.** Бэкенд публикует метаданные полей в `/meta`; каждый скин строит списки, формы, поиск и карточку из них. Добавьте колонку — интерфейс обновится сам.
+- **Один бэкенд, много фронтендов.** Третье поколение — API-first с разделением фронтенда и бэкенда. Один и тот же бэкенд работает с официальным скином Vue и 10 независимыми скинами (React, Angular, Svelte и другие). Смена скина — это смена одной ссылки на пакет.
+- **Проверено в продакшене.** Тот же код обслуживает публичное демо <https://cube.newlifex.com> и центр пользователей NewLife <https://sso.newlifex.com>. Слой данных выдерживал одну таблицу на 10 миллиардов строк.
+
+**Содержание**: [Что умеет](#что-умеет) · [Как использовать](#как-использовать) · [Два поколения](#два-поколения) · [Матрица скинов](#матрица-скинов) · [Центр пользователей](#центр-пользователей-newlife) · [Документация](#документация)
+
+## Что умеет
+
+| Вам нужно | Cube даёт |
+| --- | --- |
+| Админка для ваших таблиц | `EntityController<T>`: список, карточка, создание, редактирование, удаление, групповое удаление, поиск, экспорт, графики и журнал изменений из одного класса контроллера |
+| Пользователи, роли и права | Встроенная модель пользователь/роль/меню/действие. Первый пользователь становится администратором |
+| Центр пользователей или SSO | Сервер OAuth 2.0, SSO клиент/сервер, JWT, внешний вход, MFA, подтверждение e-mail/SMS |
+| Мультитенантный SaaS | Один переключатель для изоляции, меню, полей и смены тенанта во время работы |
+| API для других клиентов | RESTful CRUD, метаданные `/meta`, документация Swagger/Scalar и стандартный конверт `ApiResponse` |
+| Большие объёмы | XCode ORM с автосекционированием, разделением чтения/записи и кэшем второго уровня; проверено на 10 млрд строк |
+| ИИ | Встроенный ассистент: чат, заполнение форм, анализ данных и SSE-стриминг |
+| Любой фронтенд | Официальный скин Vue плюс 10 независимых скинов, все на одних метаданных |
+
+## Как использовать
+
+### Сначала запустите готовый центр пользователей
 
 ```bash
-dotnet add package NewLife.Cube
+git clone https://github.com/NewLifeX/NewLife.Cube
+cd NewLife.Cube
+dotnet run --project UserCenter/UserCenter.csproj
 ```
 
-## Быстрый старт
+Откройте URL из консоли и войдите как `admin/admin`. Первый пользователь становится администратором. Вы получите рабочий центр пользователей: пользователи, роли, меню, права, OAuth/SSO, аудит, небольшой школьный пример и витрину элементов управления.
+
+### Создайте свой проект
+
+```bash
+dotnet new install NewLife.Templates
+dotnet new cube --name MyAdmin
+cd MyAdmin
+dotnet run
+```
+
+### Добавьте таблицу
 
 ```csharp
-services.AddCube();
-app.UseCube();
-
-public class UserController : EntityController<User> { }
+[Menu(100)]
+public class StudentController : EntityController<Student>
+{
+    static StudentController()
+    {
+        ListFields.RemoveField("Secret");
+    }
+}
 ```
 
-## Возможности
+Это вся работа с фронтендом. Cube создаёт список, форму, поиск, карточку и API из метаданных сущности.
 
-<details>
-<summary><b>Возможности</b> (3)</summary>
+## Два поколения
 
-- Генерация кода и строго типизированные API без лишнего кода
-- Аутентификация, авторизация, шифрование и защита безопасности
-- Бесшовная интеграция с экосистемой NewLife (XCode/Cube/Remoting)
+| | Поколение 2 (MVC) | Поколение 3 (API, рекомендуется) |
+| --- | --- | --- |
+| NuGet | `NewLife.CubeNC` | `NewLife.Cube` |
+| Рендеринг | Razor на сервере | SPA с разделением фронтенда |
+| Скины | ACE (по умолчанию) и Layui; 7 замороженных тем | Официальный Vue + 10 независимых скинов |
+| Для чего | Существующие MVC-проекты и серверный рендеринг | Новые проекты, несколько фронтендов, мобильные и мини-программы |
+| Центр пользователей | `CubeSSO` | `UserCenter` |
 
-</details>
+## Матрица скинов
+
+### Поколение 2 (MVC): обычно используют ACE и Layui
+
+| Скин | Стек | Расположение | Статус |
+| --- | --- | --- | --- |
+| **ACE** (default) | Razor + Bootstrap | `NewLife.CubeNC/Views/ACE` | Maintained |
+| **Layui** | Razor + Layui | `NewLife.CubeNC/Views/layui` | Maintained |
+| AdminLTE, ElementUI, LayuiAdmin, Metronic, Metronic8, Tabler, Blazor | Razor | This repository, separate NuGet packages | Frozen: compiles only, no new features |
+
+### Поколение 3 (API): официальный Vue + 10 независимых скинов
+
+| Скин | Стек | Репозиторий |
+| --- | --- | --- |
+| **Vue** (official) | Vue 3 + Element Plus | `NewLife.Cube.Vue` in this repository |
+| React | React 19 + Ant Design 6 | [NewLife.Cube.React](https://github.com/NewLifeX/NewLife.Cube.React) |
+| ArcoVue | Vue 3 + Arco Design Vue | [NewLife.Cube.ArcoVue](https://github.com/NewLifeX/NewLife.Cube.ArcoVue) |
+| Soybean | Vue 3 + Soybean Admin + Element Plus | [NewLife.Cube.Soybean](https://github.com/NewLifeX/NewLife.Cube.Soybean) |
+| NaiveUI | Vue 3 + Naive UI | [NewLife.Cube.NaiveUI](https://github.com/NewLifeX/NewLife.Cube.NaiveUI) |
+| Vuetify | Vue 3 + Vuetify 3 | [NewLife.Cube.Vuetify](https://github.com/NewLifeX/NewLife.Cube.Vuetify) |
+| TDesign | Vue 3 + TDesign | [NewLife.Cube.TDesign](https://github.com/NewLifeX/NewLife.Cube.TDesign) |
+| MUI | React 19 + MUI 6 | [NewLife.Cube.MUI](https://github.com/NewLifeX/NewLife.Cube.MUI) |
+| Shadcn | React 19 + Radix UI + Tailwind CSS 4 | [NewLife.Cube.Shadcn](https://github.com/NewLifeX/NewLife.Cube.Shadcn) |
+| Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
+| Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
+
+> Все скины третьего поколения используют одни метаданные бэкенда и общий npm-пакет `@newlifex/cube`. Добавьте ссылку на пакет (или проект) скина — Cube найдёт его сам; активный скин выбирается настройкой `SpaSkin`. `NewLife.Cube.Vue`, `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` и `NewLife.Cube.Soybean` уже в NuGet; остальные собираются в своих репозиториях.
+
+## Центр пользователей NewLife
+
+`UserCenter/` — развёртываемый центр пользователей на третьем поколении. Он сосредоточен на идентичности и платформе: пользователи, роли, меню, права, OAuth/SSO, мультитенантность и аудит безопасности, плюс небольшой школьный пример и витрина элементов управления.
+
+В каждом репозитории скина третьего поколения есть тот же проект `UserCenter`, подключённый к этому скину. Чтобы изменить внешний вид центра, опубликуйте `UserCenter` из нужного репозитория; база данных, права и данные не меняются. Так один центр пользователей может менять 10 скинов без миграции данных.
+
+```bash
+dotnet run --project UserCenter/UserCenter.csproj
+```
+
+Вход по умолчанию: `admin/admin`; первый пользователь становится администратором.
+
+## Онлайн-демо
+
+| Сайт | Что показывает |
+| --- | --- |
+| <https://cube.newlifex.com> | Демо третьего поколения с официальным скином Vue |
+| <https://sso.newlifex.com> | Центр пользователей NewLife (редакция MVC, заменяется на `UserCenter`) |
+| <https://cube3.newlifex.com> | Документация API со Swagger и Scalar |
+
+## Поддержка платформ
+
+| Пункт | Охват |
+| --- | --- |
+| Целевые фреймворки | net6.0, net7.0, net8.0, net9.0, net10.0, net11.0 |
+| ОС и CPU | Windows, Linux, macOS; x64, x86, arm64, arm, loongarch64, riscv64, s390x |
+| Базы данных | MySql, SQLite, SqlServer, Oracle, PostgreSql, SqlCe, Access, DM |
+| NativeAOT | 21 смоук-сценарий для не-MVC базы, в парах JIT/AOT |
 
 ## Документация
 
-> 📖 Полная документация (на китайском): [документы репозитория](Doc)
+- Учебник Cube: <https://newlifex.com/cube>
+- Учебник XCode: <https://newlifex.com/xcode>
+- Учебник библиотеки Core: <https://newlifex.com/core>
+- Требования, список функций и архитектура (китайский): [`Doc/`](Doc/)
+
+## Участие
+
+- Перед работой с фронтендом прочитайте [`Doc/规范/前端.md`](Doc/规范/前端.md).
+- Сборка и тесты: `dotnet build NewLife.Cube/NewLife.Cube.csproj -c Release` и `dotnet test XUnitTest -c Release`.
+- В issue укажите сценарий, ожидание и воспроизведение; для задач производительности — объём данных.
+- Новые скины — в отдельном репозитории с README, объясняющим сборку.
+- Перед отправкой убедитесь, что все TFM компилируются.
 
 ## Карта экосистемы
 
