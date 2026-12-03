@@ -11,6 +11,7 @@
 | 页面工具 | 权限码（`Auth`）、菜单查找、URL 变量替换、导出链接 |
 | 认证逻辑 | 登录 / 登出 / 注册 / 激活 / 找回密码 / MFA，框架无关核心 + Pinia/Zustand 适配器 |
 | 列表页编排 | 字段加载、分页查询、CRUD、导入导出、页签、工作台视图模型 |
+| 多语言词表 | `@newlifex/cube/i18n`：11 语（zh-CN/zh-TW/en-US/es-ES/de-DE/ja-JP/fr-FR/pt-BR/ru-RU/ko-KR/ar-SA）词表、语言归一化与译文查询，各皮肤共用同一份键集合 |
 | 类型定义 | `CubeApi` / `DataField` / `UserInfo` / `PageMeta` 等 |
 
 ## 安装
@@ -44,6 +45,13 @@ import { createZustandAuthStore, createPageStore } from '@newlifex/cube/zustand'
 export const useUserStore = createZustandAuthStore(api);
 ```
 
+```ts
+// 多语言词表（无框架依赖）
+import { messages, supportedLanguages, translate } from '@newlifex/cube/i18n';
+
+const text = translate('en-US', '保存', 'Save');
+```
+
 ## 入口
 
 | 入口 | 用途 | 需要的 peer 依赖 |
@@ -51,6 +59,7 @@ export const useUserStore = createZustandAuthStore(api);
 | `@newlifex/cube` | 框架无关核心 | 无 |
 | `@newlifex/cube/pinia` | Vue 皮肤适配器 | `pinia`、`vue` |
 | `@newlifex/cube/zustand` | React 皮肤适配器 | `zustand` |
+| `@newlifex/cube/i18n` | 11 语共享词表与语言归一化 | 无 |
 
 ## 许可
 

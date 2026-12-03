@@ -62,7 +62,8 @@ const currentLanguageLabel = computed(() => {
 function handleCommand(command: CubeLocale) {
   if (command === currentLanguage.value) return;
 
-  setLanguage(command);
+  // 菜单、字段与工作台数据由后端按请求语言返回，整页刷新保证前后端口径一致
+  setLanguage(command, true, true);
   emit('change', command);
 }
 </script>

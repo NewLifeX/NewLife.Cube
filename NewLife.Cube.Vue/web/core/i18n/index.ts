@@ -166,8 +166,9 @@ export default i18n;
  *
  * @param lang 语言代码
  * @param persist 是否写入本地偏好。用户显式切换为 true；自动跟随/站点锁定为 false
+ * @param reload 是否整页刷新。菜单、字段、工作台数据由后端按请求语言返回，用户显式切换时需要刷新
  */
-export function setLanguage(lang: CubeLocale, persist = true) {
+export function setLanguage(lang: CubeLocale, persist = true, reload = false) {
   const locale = normalizeLanguage(lang);
   i18n.global.locale.value = locale;
   if (persist && typeof localStorage !== 'undefined') {
@@ -176,6 +177,8 @@ export function setLanguage(lang: CubeLocale, persist = true) {
   }
   document.querySelector('html')?.setAttribute('lang', locale);
   document.querySelector('html')?.setAttribute('dir', locale === 'ar-SA' ? 'rtl' : 'ltr');
+
+  if (reload && typeof window !== 'undefined') window.location.reload();
 }
 
 /** 同步 URL 中已有的 lang 参数，避免刷新后被旧语言覆盖 */
