@@ -46,6 +46,7 @@ export default function vitePluginCubeFront() {
   const microAppsName = 'micro-apps';
   const configName = 'config';
   const sectionsName = 'sections';
+  const hostViewsId = virtualModuleIdPrefix + 'views';
 
   /** 配置信息 */
   let config: ResolvedConfig & { routes: ConfigRoute[]; };
@@ -57,6 +58,12 @@ export default function vitePluginCubeFront() {
     enforce: 'post',
     config: (_config, _m) => {
       return {
+        // Cube 自身引用宿主虚拟模块，需经 Vite 插件链处理。
+        // 提前优化其内部依赖，避免开发环境直接按浏览器 ESM 加载 CommonJS。
+        optimizeDeps: {
+          exclude: ['@newlifex/cube-vue'],
+          include: ['@newlifex/cube-vue > @newlifex/cube', '@newlifex/cube-vue > lodash'],
+        },
         // resolve: {
         //   alias: {
         //     '@newlifex/cube-vue': path.resolve(__dirname, './'),
@@ -150,11 +157,6 @@ export default function vitePluginCubeFront() {
             fs.readFileSync(configPath, 'utf-8'),
           ) as Array<MicroAppConfig>;
 
-          // 判断当前是否在 @newlifex/cube-vue 源码目录运行
-          // 如果 config.root 包含 '@newlifex/cube-vue' 但不是直接运行，说明是外部项目引用
-          const isExternalProject =
-            !config.root.endsWith('@newlifex/cube-vue') && config.root.includes('@newlifex/cube-vue');
-
           // 构建应用配置代码
           const microAppConfigsStrList = microAppConfigs.map((app) => {
             let importPath: string;
@@ -223,27 +225,18 @@ export default function vitePluginCubeFront() {
 
                 importPath = `${packageName}${packagePath}/src/main.ts`;
               }
-            } else if (isExternalProject) {
-              // 外部项目引用 @newlifex/cube-vue，使用 node_modules/@newlifex/cube-vue 路径
-              importPath = `node_modules/@newlifex/cube-vue/apps/${app.name}/src/main.ts`;
             } else {
-              // @newlifex/cube-vue 源码本身运行，使用内置的 apps 目录
-              importPath = `${config.root}/apps/${app.name}/src/main.ts`;
+              // 本地微应用优先。安装包通过 package exports 解析同一入口。
+              const localApp = path.resolve(config.root, 'apps', app.name, 'src/main.ts');
+              importPath = fs.existsSync(localApp)
+                ? localApp.replace(/\\/g, '/')
+                : `@newlifex/cube-vue/apps/${app.name}/src/main.ts`;
             }
 
-            return {
-              name: app.name,
-              prefix: app.prefix,
-              module: `() => import('${importPath}')`,
-            };
+            return `{ name: ${JSON.stringify(app.name)}, prefix: ${JSON.stringify(app.prefix)}, module: () => import(${JSON.stringify(importPath)}) }`;
           });
 
-          let code = `
-const microAppConfigs = ${JSON.stringify(microAppConfigsStrList)}
-export default microAppConfigs
-`;
-          code = code.replace(/"(\(\)\s+=>\s+import\([^)]+\))"/g, '$1'); // 去掉属性名的引号
-          return code;
+          return `export default [\n  ${microAppConfigsStrList.join(',\n  ')}\n];`;
         } catch (error) {
           console.error('Failed to load microAppConfig.json', error);
           return `
@@ -354,7 +347,20 @@ export default { configData, currentEnv };
     },
   };
 
-  return [viteCubeApp, viteCubeAppNames, viteCubeConfig, viteCubeSections];
+  // 宿主页面依赖宿主的 Vite 根目录。预编译 Cube 只保留对这个虚拟模块的引用。
+  const viteCubeHostViews: PluginOption = {
+    name: 'vite:cube-views',
+    resolveId(id) {
+      if (id === hostViewsId) return '\0' + id;
+    },
+    load(id) {
+      if (id === '\0' + hostViewsId) {
+        return "export default import.meta.glob('/apps/*/src/views/**/index.vue')";
+      }
+    },
+  };
+
+  return [viteCubeApp, viteCubeAppNames, viteCubeConfig, viteCubeSections, viteCubeHostViews];
 }
 
 // ─── 工具函数（模块顶层，供插件复用）──────────────────────────────────────

@@ -29,6 +29,11 @@ describe('menuRoutes 自定义视图解析', () => {
     expect(component).not.toBe(AutoPage);
   });
 
+  it.each(['/Admin/User', '/Admin/Parameter'])('自动发现未逐页注册的内置页面 %s', async (path) => {
+    expect(hasMatchingCustomView(path)).toBe(true);
+    expect(await loadDefault(resolvePageComponent(path))).not.toBe(AutoPage);
+  });
+
   it('应该回退 AutoPage 当没有匹配的自定义视图时', async () => {
     const component = await loadDefault(resolvePageComponent('/Admin/NotExists'));
 

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.app.json",
+  "include": ["env.d.ts", "core/**/*", "apps/*/src/**/*"],
+  "exclude": ["apps/cube-v1", "**/__tests__/**", "**/*.spec.ts", "**/*.test.ts", "**/*.story.ts"],
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": ".",
+    "outDir": "./dist/npm/dist",
+    "incremental": false,
+    "tsBuildInfoFile": null
+  }
+}

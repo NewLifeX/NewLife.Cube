@@ -64,7 +64,8 @@ function hControl(
   return (h as any)(type, props, children) as VNode;
 }
 
-export default defineComponent({
+// 公开声明使用 Vue 的 Component，避免导出类型引用 pnpm 下的传递依赖私有路径。
+const ModalContainer: Component = defineComponent({
   name: 'ModalContainer',
   setup() {
     const contentRefs = ref<Record<string, unknown>>({});
@@ -484,4 +485,5 @@ export default defineComponent({
     return this.renderNodes();
   },
 });
+export default ModalContainer;
 </script>

@@ -18,12 +18,14 @@ import vue from '@vitejs/plugin-vue';
  */
 function cubeVirtualConfigStub() {
   const id = 'virtual:@newlifex/cube-vue-config';
+  const viewsId = 'virtual:@newlifex/cube-vue-views';
   return {
     name: 'cube-virtual-config-stub',
     resolveId(source: string) {
-      return source === id ? source : null;
+      return source === id || source === viewsId ? source : null;
     },
     load(loadId: string) {
+      if (loadId === viewsId) return 'export default {}';
       if (loadId === id) {
         return `export const configData = {}; export const currentEnv = 'development';`;
       }

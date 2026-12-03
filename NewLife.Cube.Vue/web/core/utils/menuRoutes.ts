@@ -7,6 +7,7 @@ import { addFrameworkRoute } from '../router/routeOverride';
 // 在 Vite 开发服务器下因别名+变量模板无法解析而静默失败（主内容区空白）。
 import AutoPage from '../views/AutoPage.vue';
 import FormView from '../views/form.vue';
+import hostViewModules from 'virtual:@newlifex/cube-vue-views';
 
 /** 视图组件异步加载器 */
 type ComponentLoader = () => Promise<{ default: unknown; }>;
@@ -19,20 +20,15 @@ type ComponentLoader = () => Promise<{ default: unknown; }>;
 const viewComponentCache = new Map<string, ComponentLoader>();
 
 /**
- * 预加载所有框架项目视图目录
- * 路径格式：
- *   /apps/&#42;/src/views/xxx/yyy/index.vue
- *   /@newlifex/cube-vue/core/apps/&#42;/src/views/xxx/yyy/index.vue
- *
- * Vite import.meta.glob 要求使用字面量，不能拼接变量，
- * 所以这里预先 glob 所有视图，再在运行时按需查找。
+ * Cube 内置视图在发包构建时生成懒加载映射。源码兼容模式下由宿主 Vite 展开，
+ * 此时当前模块可能位于 node_modules，需为这个限定目录启用 exhaustive。
  */
-const allViewModules = import.meta.glob([
-  '/apps/*/src/views/**/index.vue',
-  '/@newlifex/cube-vue/core/apps/*/src/views/**/index.vue',
-  // cube-vue 包内微应用（宿主以 link/npm 接入时，宿主 apps/ 可能只有业务子应用，须从此处收集 cube-admin 等内置视图）
-  '../../apps/*/src/views/**/index.vue',
-], { eager: false });
+const builtinViewModules = import.meta.glob<{ default: unknown }>(
+  '../../apps/*/src/views/**/index.vue', { exhaustive: true },
+);
+
+/** 宿主与内置页面按来源分别排序，保证同路径的宿主定制优先。 */
+const allViewModules = { ...hostViewModules, ...builtinViewModules };
 
 /**
  * 归一化路径数组（统一小写、反斜杠转正斜杠）
@@ -140,14 +136,6 @@ function scanViewModules(
   const matches: MatchResult[] = [];
 
   for (const normalizedPath of normalizedModulePaths) {
-    let isFrameworkProject = false;
-
-    if (normalizedPath.includes('/apps/')) {
-      isFrameworkProject = true;
-    } else if (!normalizedPath.includes('/@newlifex/cube-vue/core/apps/')) {
-      continue;
-    }
-
     const viewsIndex = normalizedPath.indexOf('/views/');
     if (viewsIndex === -1) continue;
 
@@ -158,9 +146,10 @@ function scanViewModules(
     if (viewDirCandidates.has(viewRelativeDir)) {
       // 仅仅检查是否含有短横线来区分命名风格
       const isKebab = viewRelativeDir.includes('-');
-      const priority = isFrameworkProject ? (isKebab ? 1 : 2) : (isKebab ? 3 : 4);
       const originalKey = normalizedToOriginal.get(normalizedPath);
       if (originalKey) {
+        const fromHost = Object.hasOwn(hostViewModules, originalKey);
+        const priority = fromHost ? (isKebab ? 1 : 2) : (isKebab ? 3 : 4);
         matches.push({
           loader: allViewModules[originalKey] as ComponentLoader,
           priority,

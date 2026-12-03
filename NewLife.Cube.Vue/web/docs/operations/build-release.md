@@ -17,6 +17,21 @@ pnpm run test:unit
 pnpm build
 ```
 
+## npm 包
+
+在 `web/` 目录执行 `pnpm pack:npm`。该命令生成预编译 npm 包，包含 ESM、类型声明及 CSS。
+也可先执行 `pnpm build:npm`，再将 `dist/npm` 交给 npm 发布。
+构建读取 `CUBE_VUE_VERSION` 和 `CUBE_JS_VERSION` 作为 Vue 包版本及公共逻辑包版本的可选覆盖。
+
+宿主通过包导出导入 Vite 插件、Vue 组件和工具函数。将旧 Vite 配置中指向包目录的
+`@newlifex/cube-vue` 路径别名移除，使包管理器按 `package.json` 的 `exports` 解析。
+宿主入口继续加载 `@newlifex/cube-vue/core/global.css`，该入口包含预编译组件的样式。
+
+Cube 构建时收集内置页面。宿主 Vite 插件按宿主目录发现自己的自定义页，同路径时宿主优先。
+找不到自定义视图时，框架按菜单与页面元数据加载通用页面。
+源码兼容包可用 `pnpm build:npm --source` 生成，发布目录为 `dist/npm-source`。
+源码包的宿主继续提供 TypeScript 和 Sass，并用 Vite 的 `--configLoader runner` 加载插件。
+
 ## CI/CD 卡点
 
 为保证 [前端可测试渐进式开发与测试规范](../standards/frontend-testable-development.md) 不被破坏，流水线加入强制卡点（工具尚未安装，首次落地需 `pnpm add -D husky lint-staged @vitest/coverage-v8`）。
