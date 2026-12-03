@@ -1,0 +1,5 @@
+﻿@model Boolean
+@{
+    var flag = Model;
+}
+<i class="fa @(flag ? "fa-check" : "fa-times")" style="color: @(flag ? "green" : "red");font-size:20px"></i>

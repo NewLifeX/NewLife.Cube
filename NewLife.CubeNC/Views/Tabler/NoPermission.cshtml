@@ -1,0 +1,25 @@
+@using NewLife;
+@{
+    Layout = "_Layout.cshtml";
+
+    var res = ViewBag.Resource;
+    var permission = (PermissionFlags)ViewBag.Permission;
+    var pm = L.T(permission.GetDescription());
+    var menu = ViewBag.Menu as IMenu;
+
+    ViewBag.Title = String.Format(L.T("No permission [{1}] to access resource [{0}]"), res, pm);
+}
+<div class="status-card status-danger">
+    <div class="status-icon"><i class="fa fa-lock" aria-hidden="true"></i></div>
+    <h2>@L.T("Access denied")</h2>
+    <div class="alert alert-danger" role="alert">@String.Format(L.T("Accessing resource {0} requires permission {1}"), res, pm)</div>
+    @if (menu != null && !menu.FullName.IsNullOrEmpty())
+    {
+        <div class="status-meta">@menu.FullName</div>
+    }
+    <div class="status-actions">
+        <a href="javascript: history.go(-1);" class="btn btn-default"><i class="fa fa-arrow-left"></i> @L.T("Back")</a>
+        <a href="~/Admin/User/Logout" class="btn btn-primary"><i class="fa fa-power-off"></i> @L.T("Sign in as another user")</a>
+        <a href="~/Admin" class="btn btn-default"><i class="fa fa-home"></i> @L.T("Home")</a>
+    </div>
+</div>

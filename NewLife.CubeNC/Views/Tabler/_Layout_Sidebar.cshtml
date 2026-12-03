@@ -1,0 +1,26 @@
+@using NewLife.Common;
+@using NewLife.Cube;
+@{
+    var cfg = ViewBag.Config as SysConfig;
+    if (cfg == null) cfg = SysConfig.Current;
+    var name = cfg == null ? "" : cfg.DisplayName;
+}
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <h1 class="navbar-brand navbar-brand-autodark">
+            <a href="/Admin" class="d-flex align-items-center gap-2" title="@name">
+                <img src="/Content/images/logo/NewLife.png" width="30" height="30" alt="" class="navbar-brand-image" />
+                <span class="sidebar-brand-text">@name</span>
+            </a>
+        </h1>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            @await Html.PartialAsync("_Layout_Menu")
+            <div class="sidebar-footer mt-auto px-3 py-3 small text-secondary">
+                NewLife.Cube · Tabler
+            </div>
+        </div>
+    </div>
+</aside>

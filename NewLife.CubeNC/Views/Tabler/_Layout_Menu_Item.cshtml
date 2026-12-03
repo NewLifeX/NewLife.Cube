@@ -1,0 +1,37 @@
+﻿@using NewLife.Model;
+@using XCode.Membership;
+@using NewLife.Cube.ViewModels;
+@{
+    var item = Model as MenuTree;
+    var childs = item.Children ?? new List<MenuTree>();
+    var url = item.Url.IsNullOrEmpty() ? "" : Url.Content(item.Url);
+    var current = ViewBag.Menu as IMenu;
+    var path = Context.Request.Path.Value ?? "";
+    var active = current != null && current.Id == item.Id;
+    if (!active && !url.IsNullOrEmpty())
+    {
+        var index = url.IndexOf('?');
+        var pathUrl = index >= 0 ? url[..index] : url;
+        active = path.Equals(pathUrl, StringComparison.OrdinalIgnoreCase) || path.StartsWith(pathUrl + "/", StringComparison.OrdinalIgnoreCase);
+    }
+}
+@if (childs == null || childs.Count == 0)
+{
+    <a class="dropdown-item @(active ? "active" : "")" href="@url" target="@(item.NewWindow ? "_blank" : "_self")">
+        @item.DisplayName
+    </a>
+}
+else
+{
+    <div class="dropend">
+        <a class="dropdown-item dropdown-toggle @(active ? "active" : "")" href="#sidebar-@item.Id" data-bs-toggle="dropdown" role="button" aria-expanded="false">
+            @item.DisplayName
+        </a>
+        <div class="dropdown-menu">
+            @foreach (var menu in childs.Where(w => w.Visible))
+            {
+                @await Html.PartialAsync("_Layout_Menu_Item", menu)
+            }
+        </div>
+    </div>
+}

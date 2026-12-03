@@ -1,0 +1,35 @@
+﻿@using NewLife;
+@using System.Reflection
+@using XCode
+@using XCode.Configuration
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using NewLife.Cube
+@{
+	//Layout = NewLife.Cube.Setting.Current.Layout;
+
+	var entity = Model as IEntity;
+	var fields = ViewBag.Fields as FieldCollection;
+	var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
+}
+
+<div class="cube-page cube-form-page cube-detail-page">
+	<div class="card">
+		<div class="card-body">
+			@* 详情页只读：fieldset disabled 原生禁用内部控件，避免误以为可编辑 *@
+			<fieldset class="cube-detail-fieldset" disabled>
+				@await Html.PartialAsync("_Form_Body", entity)
+			</fieldset>
+		</div>
+	</div>
+	<div class="clearfix form-actions">
+		@if (this.Has(PermissionFlags.Update))
+		{
+			<button type="button" class="btn btn-primary" onclick="location.href='@Url.Action("Edit", entity.GetRouteKey())'">
+				<i class="fa fa-pencil"></i><strong>@L.T("Edit")</strong>
+			</button>
+		}
+		<button type="button" class="btn btn-outline-secondary" onclick="history.go(-1);">
+			<i class="fa fa-arrow-left"></i><strong>@L.T("Back")</strong>
+		</button>
+	</div>
+</div>

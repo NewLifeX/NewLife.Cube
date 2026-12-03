@@ -95,6 +95,9 @@ namespace NewLife.Cube.Extensions
 
                 ui.AddTheme("layui");
                 ui.AddSkin("layui");
+
+                ui.AddTheme("Tabler");
+                ui.AddSkin("Tabler");
             }
 
             return app;

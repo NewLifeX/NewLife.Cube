@@ -1,0 +1,1127 @@
+/* ============================================================
+   cube-tabler.css — Tabler 1.8.1 皮肤覆盖层
+   只做品牌令牌、密度与 Bootstrap 3 遗留类兼容，不重写 Tabler 组件
+   ============================================================ */
+
+:root {
+    --cube-primary: #206bc4;
+    --cube-primary-dark: #1a5aa6;
+    --cube-primary-light: #e8f1fb;
+    --cube-bg: #f6f8fb;
+    --cube-card: #fff;
+    --cube-border: #e6e9ef;
+    --cube-border-light: #eef1f5;
+    --cube-text: #1f2937;
+    --cube-text-title: #111827;
+    --cube-text-muted: #6b7280;
+    --cube-text-faint: #9ca3af;
+    --cube-radius: 8px;
+    --cube-radius-lg: 12px;
+    --cube-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    --cube-shadow-lg: 0 18px 44px rgba(15, 23, 42, .18);
+}
+
+body.theme-tabler {
+    background: var(--cube-bg);
+    color: var(--cube-text);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+}
+
+body.theme-tabler .page-wrapper {
+    min-height: 100vh;
+}
+
+body.theme-tabler .page-wrapper > .navbar {
+    background: #fff;
+    border-bottom: 1px solid var(--cube-border);
+}
+
+body.theme-tabler .navbar-brand {
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+/* ========== 侧栏导航 ========== */
+body.theme-tabler .navbar-vertical {
+    background: #16232f;
+    border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+body.theme-tabler .navbar-vertical .navbar-brand {
+    max-width: 100%;
+    overflow: hidden;
+    color: #fff;
+}
+
+body.theme-tabler .sidebar-brand-text {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.theme-tabler .navbar-vertical .nav-link {
+    margin: 2px 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, .72);
+}
+
+body.theme-tabler .navbar-vertical .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+}
+
+body.theme-tabler .navbar-vertical .nav-item.active > .nav-link {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+body.theme-tabler .navbar-vertical .nav-link-icon {
+    width: 20px;
+    text-align: center;
+}
+
+body.theme-tabler .navbar-vertical .dropdown-menu {
+    border: 0;
+    background: #1d2c3b;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+}
+
+body.theme-tabler .navbar-vertical .dropdown-item {
+    border-radius: 6px;
+    color: rgba(255, 255, 255, .68);
+}
+
+body.theme-tabler .navbar-vertical .dropdown-item:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+body.theme-tabler .navbar-vertical .navbar-collapse .dropdown-menu .dropdown-item.active {
+    color: #fff !important;
+    background: var(--cube-primary) !important;
+}
+
+body.theme-tabler .sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+body.theme-tabler .page-header {
+    margin: 18px 0 14px;
+}
+
+body.theme-tabler .page-title {
+    color: var(--cube-text-title);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body.theme-tabler .card {
+    border: 1px solid var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+    box-shadow: var(--cube-shadow);
+}
+
+body.theme-tabler .card-header {
+    background: #fff;
+    border-bottom: 1px solid var(--cube-border-light);
+}
+
+body.theme-tabler .table thead th {
+    background: #f8fafc;
+    border-bottom-color: var(--cube-border);
+    color: var(--cube-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.theme-tabler .table tbody td {
+    border-bottom-color: var(--cube-border-light);
+    vertical-align: middle;
+}
+
+body.theme-tabler .table-hover tbody tr:hover {
+    background: #f8fafc;
+}
+
+body.theme-tabler .btn {
+    border-radius: var(--cube-radius);
+    font-weight: 500;
+}
+
+body.theme-tabler .form-control,
+body.theme-tabler .form-select {
+    border-color: #d8dee8;
+    border-radius: var(--cube-radius);
+}
+
+body.theme-tabler .form-control:focus,
+body.theme-tabler .form-select:focus {
+    border-color: var(--cube-primary);
+    box-shadow: 0 0 0 2px rgba(32, 107, 196, .15);
+}
+
+body.theme-tabler .form-label {
+    color: var(--cube-text-title);
+    font-weight: 500;
+}
+
+body.theme-tabler .breadcrumb {
+    margin-bottom: 0;
+    font-size: 12.5px;
+}
+
+body.theme-tabler .dropdown-menu {
+    border-color: var(--cube-border);
+    border-radius: 10px;
+    box-shadow: var(--cube-shadow-lg);
+}
+
+body.theme-tabler .dropdown-item {
+    padding: .45rem .85rem;
+    font-size: 13px;
+}
+
+body.theme-tabler .dropdown-item:hover {
+    background: var(--cube-primary-light);
+    color: var(--cube-primary-dark);
+}
+
+/* ========== Bootstrap 3 遗留类兼容（共享视图仍在使用） ========== */
+body.theme-tabler .form-group {
+    margin-bottom: 1rem;
+}
+
+body.theme-tabler .control-label {
+    display: block;
+    margin-bottom: .375rem;
+    color: var(--cube-text-title);
+    font-weight: 500;
+}
+
+body.theme-tabler .form-horizontal .control-label {
+    padding-top: .4375rem;
+    text-align: right;
+}
+
+body.theme-tabler .help-block,
+body.theme-tabler .help-text {
+    display: block;
+    margin-top: .25rem;
+    color: var(--cube-text-muted);
+    font-size: 12px;
+}
+
+body.theme-tabler .input-group-addon {
+    display: flex;
+    align-items: center;
+    padding: .375rem .75rem;
+    border: 1px solid #d8dee8;
+    border-right: 0;
+    border-radius: var(--cube-radius) 0 0 var(--cube-radius);
+    background: #f8fafc;
+    color: var(--cube-text-muted);
+}
+
+body.theme-tabler .input-group-addon + .form-control {
+    border-radius: 0 var(--cube-radius) var(--cube-radius) 0;
+}
+
+body.theme-tabler .btn-default {
+    border: 1px solid #d8dee8;
+    background: #fff;
+    color: var(--cube-text);
+}
+
+body.theme-tabler .btn-default:hover {
+    border-color: var(--cube-primary);
+    background: var(--cube-primary-light);
+    color: var(--cube-primary-dark);
+}
+
+body.theme-tabler .btn-xs {
+    padding: .15rem .4rem;
+    font-size: 11px;
+    border-radius: 5px;
+}
+
+body.theme-tabler .panel {
+    margin-bottom: 1rem;
+    border: 1px solid var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+    background: #fff;
+    box-shadow: var(--cube-shadow);
+}
+
+body.theme-tabler .panel-heading {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--cube-border-light);
+    font-weight: 600;
+}
+
+body.theme-tabler .panel-body {
+    padding: 1rem;
+}
+
+body.theme-tabler .panel-footer {
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--cube-border-light);
+    background: #f8fafc;
+}
+
+body.theme-tabler .pagination > li > a,
+body.theme-tabler .pagination > li > span {
+    display: block;
+    padding: .375rem .65rem;
+    border: 1px solid var(--cube-border);
+    color: var(--cube-text);
+    text-decoration: none;
+}
+
+body.theme-tabler .pagination > li:first-child > a,
+body.theme-tabler .pagination > li:first-child > span {
+    border-radius: var(--cube-radius) 0 0 var(--cube-radius);
+}
+
+body.theme-tabler .pagination > li:last-child > a,
+body.theme-tabler .pagination > li:last-child > span {
+    border-radius: 0 var(--cube-radius) var(--cube-radius) 0;
+}
+
+body.theme-tabler .pagination > .active > a,
+body.theme-tabler .pagination > .active > span {
+    border-color: var(--cube-primary);
+    background: var(--cube-primary);
+    color: #fff;
+}
+
+body.theme-tabler .label {
+    display: inline-block;
+    padding: .15rem .45rem;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+body.theme-tabler .label-primary { background: var(--cube-primary); color: #fff; }
+body.theme-tabler .label-success { background: #2fb344; color: #fff; }
+body.theme-tabler .label-info { background: #4299e1; color: #fff; }
+body.theme-tabler .label-warning { background: #f59f00; color: #fff; }
+body.theme-tabler .label-danger { background: #d63939; color: #fff; }
+
+body.theme-tabler .alert.info {
+    border-color: #b6d4fe;
+    background: #e8f1fb;
+    color: #1a5aa6;
+}
+
+body.theme-tabler .table-condensed > thead > tr > th,
+body.theme-tabler .table-condensed > tbody > tr > td {
+    padding: .35rem .5rem;
+}
+
+body.theme-tabler .form-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+body.theme-tabler .pull-right { float: right; }
+body.theme-tabler .pull-left { float: left; }
+body.theme-tabler .text-right { text-align: right; }
+body.theme-tabler .text-left { text-align: left; }
+body.theme-tabler .img-responsive { max-width: 100%; height: auto; }
+
+@media (max-width: 767px) {
+    body.theme-tabler .hidden-xs {
+        display: none !important;
+    }
+}
+
+body.theme-tabler .glyphicon {
+    display: inline-block;
+    font-family: "FontAwesome", "Segoe UI Symbol", sans-serif;
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.theme-tabler .glyphicon-ok::before { content: "\f00c"; }
+body.theme-tabler .glyphicon-remove::before { content: "\f00d"; }
+body.theme-tabler .glyphicon-search::before { content: "\f002"; }
+body.theme-tabler .glyphicon-folder-open::before { content: "\f07c"; }
+body.theme-tabler .glyphicon-file::before { content: "\f15b"; }
+body.theme-tabler .glyphicon-floppy-disk::before,
+body.theme-tabler .glyphicon-floppy-save::before { content: "\f0c7"; }
+body.theme-tabler .glyphicon-retweet::before { content: "\f079"; }
+body.theme-tabler .glyphicon-step-backward::before { content: "\f048"; }
+body.theme-tabler .glyphicon-step-forward::before { content: "\f051"; }
+body.theme-tabler .glyphicon-chevron-left::before { content: "\f053"; }
+body.theme-tabler .glyphicon-chevron-right::before { content: "\f054"; }
+body.theme-tabler .glyphicon-refresh::before { content: "\f021"; }
+body.theme-tabler .glyphicon-plus::before { content: "\f067"; }
+body.theme-tabler .glyphicon-trash::before { content: "\f1f8"; }
+body.theme-tabler .glyphicon-pencil::before { content: "\f040"; }
+body.theme-tabler .glyphicon-eye-open::before { content: "\f06e"; }
+body.theme-tabler .glyphicon-download::before { content: "\f019"; }
+body.theme-tabler .glyphicon-upload::before { content: "\f093"; }
+body.theme-tabler .glyphicon-arrow-left::before { content: "\f060"; }
+body.theme-tabler .glyphicon-home::before { content: "\f015"; }
+body.theme-tabler .glyphicon-cog::before { content: "\f013"; }
+body.theme-tabler .glyphicon-user::before { content: "\f007"; }
+body.theme-tabler .glyphicon-lock::before { content: "\f023"; }
+body.theme-tabler .glyphicon-warning-sign::before { content: "\f071"; }
+body.theme-tabler .glyphicon-question-sign::before { content: "\f059"; }
+body.theme-tabler .glyphicon-info-sign::before { content: "\f05a"; }
+body.theme-tabler .glyphicon-time::before { content: "\f017"; }
+body.theme-tabler .glyphicon-calendar::before { content: "\f073"; }
+body.theme-tabler .glyphicon-sort::before { content: "\f0dc"; }
+body.theme-tabler .glyphicon-filter::before { content: "\f0b0"; }
+body.theme-tabler .glyphicon-list::before { content: "\f03a"; }
+body.theme-tabler .glyphicon-th::before { content: "\f00a"; }
+body.theme-tabler .glyphicon-print::before { content: "\f02f"; }
+body.theme-tabler .glyphicon-envelope::before { content: "\f0e0"; }
+body.theme-tabler .glyphicon-phone::before { content: "\f095"; }
+body.theme-tabler .glyphicon-star::before { content: "\f005"; }
+body.theme-tabler .glyphicon-heart::before { content: "\f004"; }
+body.theme-tabler .glyphicon-play::before { content: "\f04b"; }
+body.theme-tabler .glyphicon-pause::before { content: "\f04c"; }
+body.theme-tabler .glyphicon-stop::before { content: "\f04d"; }
+body.theme-tabler .glyphicon-forward::before { content: "\f04e"; }
+body.theme-tabler .glyphicon-backward::before { content: "\f04a"; }
+
+body.theme-tabler .datatable tbody td {
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+}
+
+/* bootstrap-multiselect（Bootstrap 3 插件）在 Tabler 下的显隐与层级 */
+body.theme-tabler .multiselect-container.dropdown-menu {
+    display: none;
+}
+
+body.theme-tabler .multiselect-container.dropdown-menu.show,
+body.theme-tabler .open > .multiselect-container.dropdown-menu {
+    display: block;
+}
+
+body.theme-tabler .multiselect-container > li > a > label {
+    padding: .35rem .85rem;
+}
+
+/* 原生 multiple 下拉在工具栏/表单里保持紧凑高度，可滚动选择 */
+body.theme-tabler select[multiple].multiselect,
+body.theme-tabler select[multiple] {
+    height: 34px;
+    min-height: 34px;
+    padding: .25rem .5rem;
+}
+
+/* ========== 移动端：侧栏转为抽屉，不占据页面顶部 ========== */
+body.theme-tabler .sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    body.theme-tabler .navbar-vertical {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1050;
+        width: 260px;
+        max-width: 84vw;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+    }
+
+    body.theme-tabler.sidebar-open .navbar-vertical {
+        transform: none;
+    }
+
+    body.theme-tabler .navbar-vertical .navbar-toggler {
+        display: none;
+    }
+
+    body.theme-tabler .navbar-vertical .container-fluid {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding-top: 8px;
+    }
+
+    body.theme-tabler .navbar-vertical .navbar-brand {
+        margin: 8px 12px 12px;
+    }
+
+    body.theme-tabler .navbar-vertical .navbar-collapse {
+        display: block !important;
+    }
+
+    body.theme-tabler.sidebar-open .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(15, 23, 42, .45);
+    }
+
+    body.theme-tabler .page-wrapper {
+        margin-left: 0;
+    }
+}
+
+
+/* ============================================================
+   2026-12-04 内容层精修：与 ACE/layui 统一的卡片、工具栏语义与表格细节
+   Tabler 外壳由 tabler.min.css 提供，这里只补 Cube 共享视图的适配层。
+   ============================================================ */
+
+/* 内容卡：列表/表单共用 */
+body.theme-tabler .cube-page {
+    background: #fff;
+    border: 1px solid var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+    box-shadow: var(--cube-shadow);
+    padding: 16px;
+}
+
+    body.theme-tabler .cube-page + .cube-page {
+        margin-top: 12px;
+    }
+
+/* 面包屑条与内容卡同宽 */
+body.theme-tabler .page-header {
+    margin: 14px 0 12px;
+}
+
+body.theme-tabler .breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+
+/* 工具栏：与内容卡同一套排布（flex 两端） */
+body.theme-tabler .tableTools-container {
+    margin-bottom: 14px;
+}
+
+    body.theme-tabler .tableTools-container form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    body.theme-tabler .tableTools-container .toolbar-batch {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    body.theme-tabler .tableTools-container .pull-right.form-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        float: none !important;
+        margin-left: auto !important;
+        margin-bottom: 0;
+    }
+
+    body.theme-tabler .tableTools-container .form-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 0;
+    }
+
+        body.theme-tabler .tableTools-container .form-group .control-label {
+            margin-bottom: 0;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        body.theme-tabler .tableTools-container .col-lg-12 {
+            float: none;
+            width: auto;
+            padding: 0;
+        }
+
+    body.theme-tabler .tableTools-container .btn,
+    body.theme-tabler .tableTools-container .form-control,
+    body.theme-tabler .tableTools-container .input-group-addon {
+        height: 30px;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    body.theme-tabler .tableTools-container .btn {
+        line-height: 18px;
+        padding: 4px 12px;
+        white-space: nowrap;
+    }
+
+    body.theme-tabler .tableTools-container .form-control {
+        padding: 4px 10px;
+    }
+
+    body.theme-tabler .tableTools-container .input-group .form-control {
+        border-radius: 6px !important;
+    }
+
+    body.theme-tabler .tableTools-container .input-group-addon {
+        padding: 4px 10px;
+        background: #f8fafc;
+        color: var(--cube-text-muted);
+    }
+
+    /* 添加：主操作 */
+    body.theme-tabler .tableTools-container a.btn-success {
+        background-color: #2fb344 !important;
+        border-color: #2fb344 !important;
+        color: #fff !important;
+        font-weight: 500;
+    }
+
+        body.theme-tabler .tableTools-container a.btn-success::before {
+            content: "\f067";
+            font-family: FontAwesome;
+            font-size: 11px;
+            margin-right: 6px;
+            position: relative;
+            top: -1px;
+        }
+
+        body.theme-tabler .tableTools-container a.btn-success:hover {
+            background-color: #279c3a !important;
+            border-color: #279c3a !important;
+        }
+
+    /* 批量：次要操作描边 */
+    body.theme-tabler .tableTools-container .toolbar-batch .btn-purple {
+        background-color: #fff !important;
+        border-color: #d8dee8 !important;
+        color: #4a5563 !important;
+    }
+
+        body.theme-tabler .tableTools-container .toolbar-batch .btn-purple::before {
+            content: "\f096";
+            font-family: FontAwesome;
+            font-size: 12px;
+            margin-right: 6px;
+            position: relative;
+            top: -1px;
+        }
+
+        body.theme-tabler .tableTools-container .toolbar-batch .btn-purple:hover:not([disabled]) {
+            background-color: var(--cube-primary-light) !important;
+            border-color: #a9c5de !important;
+            color: var(--cube-primary) !important;
+        }
+
+        body.theme-tabler .tableTools-container .toolbar-batch .btn-purple[disabled] {
+            background-color: #f7f8fa !important;
+            border-color: #e6eaef !important;
+            color: #aab2bc !important;
+            opacity: 1 !important;
+        }
+
+    /* 查询：主操作实底 */
+    body.theme-tabler .tableTools-container .input-group-btn .btn-purple {
+        background-color: var(--cube-primary) !important;
+        border-color: var(--cube-primary) !important;
+        color: #fff !important;
+    }
+
+        body.theme-tabler .tableTools-container .input-group-btn .btn-purple:hover {
+            background-color: var(--cube-primary-dark) !important;
+            border-color: var(--cube-primary-dark) !important;
+        }
+
+    /* 高级：次要操作描边 */
+    body.theme-tabler .tableTools-container .btn-info {
+        background-color: #fff !important;
+        border-color: #c3d6ea !important;
+        color: var(--cube-primary) !important;
+    }
+
+        body.theme-tabler .tableTools-container .btn-info:hover,
+        body.theme-tabler .tableTools-container .btn-info:focus {
+            background-color: #f2f7fc !important;
+            border-color: var(--cube-primary) !important;
+        }
+
+    /* 关键字输入框内嵌放大镜 */
+    body.theme-tabler .tableTools-container input[name=q] {
+        max-width: 168px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.6-3.6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 9px 50%;
+        background-size: 14px 14px;
+        padding-left: 30px;
+    }
+
+    body.theme-tabler .tableTools-container .input-group input[name=q] + .input-group-btn {
+        padding-left: 12px;
+    }
+
+    body.theme-tabler .tableTools-container .toolbar-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border: 1px solid var(--cube-border);
+        border-radius: 14px;
+        color: var(--cube-primary);
+        background: var(--cube-primary-light);
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+        body.theme-tabler .tableTools-container .toolbar-link:hover {
+            color: #fff;
+            background: var(--cube-primary);
+            border-color: var(--cube-primary);
+        }
+
+/* 表格：表头可排序提示、复选框主色、头像圆形 */
+body.theme-tabler .table-data-list {
+    margin-bottom: 0;
+}
+
+    body.theme-tabler .table-data-list > thead > tr > th {
+        position: relative;
+        white-space: nowrap;
+    }
+
+        body.theme-tabler .table-data-list > thead > tr > th > a {
+            color: var(--cube-text-muted);
+            text-decoration: none;
+        }
+
+            body.theme-tabler .table-data-list > thead > tr > th > a::after {
+                content: "\f0dc";
+                font-family: FontAwesome;
+                font-size: 10px;
+                position: absolute;
+                right: 1px;
+                top: 50%;
+                transform: translateY(-50%);
+                opacity: .3;
+            }
+
+            body.theme-tabler .table-data-list > thead > tr > th:hover > a {
+                color: var(--cube-primary);
+            }
+
+    body.theme-tabler .table-data-list input[type=checkbox] {
+        accent-color: var(--cube-primary);
+        cursor: pointer;
+    }
+
+    body.theme-tabler .table-data-list td img[src*="Avatar"] {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px var(--cube-border);
+        vertical-align: middle;
+    }
+
+/* 分页器当前页主色 */
+body.theme-tabler .panel-footer .pager-btn-current {
+    background: var(--cube-primary);
+    border-color: var(--cube-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+body.theme-tabler .panel-footer .pager-btn.disabled {
+    background: #f7f8fa;
+    border-color: #eceff3;
+    color: #c8ced6;
+}
+
+/* 表单：主操作主色、警示描边、取消中性 */
+body.theme-tabler .form-actions {
+    background: #fafbfc;
+    border-top: 1px solid var(--cube-border-light);
+    border-radius: 0 0 var(--cube-radius-lg) var(--cube-radius-lg);
+    padding: 14px 16px;
+    margin: 16px -16px -16px;
+}
+
+    body.theme-tabler .form-actions .btn {
+        height: 32px;
+        padding: 5px 20px;
+        border-radius: 6px;
+    }
+
+    body.theme-tabler .form-actions .btn-success {
+        background-color: #2fb344 !important;
+        border-color: #2fb344 !important;
+        color: #fff !important;
+    }
+
+    body.theme-tabler .form-actions .btn-warning {
+        background-color: #fff !important;
+        border-color: #f0a94a !important;
+        color: #d9822b !important;
+    }
+
+    body.theme-tabler .form-actions .btn-default {
+        background-color: #fff !important;
+        border-color: #d8dee8 !important;
+        color: #4a5563 !important;
+    }
+
+body.theme-tabler .form-horizontal .form-control:focus {
+    border-color: var(--cube-primary) !important;
+    box-shadow: 0 0 0 2px rgba(32, 107, 196, .15) !important;
+}
+
+body.theme-tabler .form-horizontal img[src*="Avatar"] {
+    display: block;
+    width: 96px !important;
+    height: 96px !important;
+    margin: 10px 0 4px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--cube-border);
+}
+
+body.theme-tabler .form-horizontal .nav-tabs > li.active > a {
+    border-bottom: 2px solid var(--cube-primary);
+    color: var(--cube-primary);
+    font-weight: 600;
+}
+
+/* 窄屏：内容卡内边距收紧 */
+@media (max-width: 767.98px) {
+    body.theme-tabler .cube-page {
+        padding: 12px;
+    }
+
+    body.theme-tabler .form-actions {
+        margin: 12px -12px -12px;
+    }
+
+    body.theme-tabler .tableTools-container .pull-right.form-group {
+        margin-left: 0 !important;
+    }
+}
+
+/* 多选下拉（角色/角色组等）：原生 multiple 在 Tabler 下给足高度与统一边框 */
+body.theme-tabler select[multiple] {
+    min-width: 100%;
+    min-height: 84px;
+    padding: 4px 6px;
+    border: 1px solid #d8dee8;
+    border-radius: var(--cube-radius);
+    background: #fff;
+}
+
+/* 表单底部操作区（Tabler 表单页：卡片下方独立一行） */
+body.theme-tabler .form-actions {
+    margin: 16px 0 0;
+    padding: 12px 0 0;
+    background: transparent;
+    border-top: 1px solid var(--cube-border-light);
+    border-radius: 0;
+}
+
+/* 多选下拉：覆盖 Tabler .form-select 的固定高度与箭头，保证角色/角色组可正常多选 */
+body.theme-tabler select[multiple],
+body.theme-tabler select.multiselect {
+    height: auto !important;
+    min-height: 84px !important;
+    padding: 6px 8px !important;
+    background-image: none !important;
+    border: 1px solid #d8dee8;
+    border-radius: var(--cube-radius);
+}
+
+/* ---------- 表单底部操作区：BS3 栅格在 Tabler 下会竖排，改用 flex 一级按钮 ---------- */
+body.theme-tabler .form-actions {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0 !important;
+    padding: 14px 0 0 !important;
+    background: transparent !important;
+    border-top: 1px solid var(--cube-border-light);
+    border-radius: 0;
+}
+
+    /* 原来用空 label 占位做左缩进，Flex 布局下直接隐藏 */
+    body.theme-tabler .form-actions > label {
+        display: none !important;
+    }
+
+    body.theme-tabler .form-actions > .btn-warning,
+    body.theme-tabler .form-actions > a.btn-warning {
+        margin-right: auto !important;
+    }
+
+    body.theme-tabler .form-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        float: none !important;
+        width: auto !important;
+        min-width: 92px;
+        height: 36px;
+        padding: 0 20px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+    }
+
+/* ---------- 日期/图标输入：共享视图把 addon 与 input 平级输出，
+   Tabler 下会各占一行；这里让 addon 叠在输入框左侧内部 ---------- */
+body.theme-tabler .form-group .col:has(> .input-group-addon) {
+    position: relative;
+}
+
+    body.theme-tabler .form-group .col > .input-group-addon {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 0;
+        background: transparent;
+        color: #8a94a6;
+        pointer-events: none;
+    }
+
+        body.theme-tabler .form-group .col > .input-group-addon + .form-control,
+        body.theme-tabler .form-group .col > .input-group-addon + input {
+            padding-left: 36px;
+        }
+
+/* 单值下拉：Tabler 的 .form-select 会缩到内容宽度，统一撑满列宽 */
+body.theme-tabler .form-group select.form-control,
+body.theme-tabler .form-group select.form-select {
+    width: 100%;
+}
+
+/* 布尔字段开关（Tabler 1.8 form-switch）与说明文字对齐 */
+body.theme-tabler .form-check.form-switch {
+    padding-top: 6px;
+}
+
+/* 兜底：表单列内的原生 select 一律撑满，避免枚举/部门下拉缩成小方块 */
+body.theme-tabler .form-group .col > select:not([multiple]) {
+    width: 100%;
+    min-width: 120px;
+}
+
+/* ---------- 列表空状态：Tabler 主色淡化 ---------- */
+body.theme-tabler .cube-empty > i {
+    color: #bcd0ea;
+}
+
+body.theme-tabler .cube-empty > .cube-empty-title {
+    color: #1f2d3d;
+}
+
+/* ---------- 列表工具栏：多选下拉压成单行，避免撑高/压住相邻控件 ---------- */
+body.theme-tabler .tableTools-container select[multiple],
+body.theme-tabler .tableTools-container select.multiselect {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 2px 6px !important;
+    vertical-align: middle;
+}
+
+/* 关键字输入框：放大镜需要内边距让位（压过 .form-control 基础值） */
+body.theme-tabler .tableTools-container input[name=q] {
+    padding-left: 30px !important;
+    background-position: 9px 50%;
+}
+
+/* Tabler 列表使用 .datatable 类名，空状态行同样不参与悬停/分割线 */
+body.theme-tabler .datatable > tbody > tr.cube-empty-row > td {
+    padding: 0 !important;
+    border-top: 0 !important;
+}
+
+body.theme-tabler .datatable.table-hover > tbody > tr.cube-empty-row:hover > td {
+    background: transparent !important;
+}
+
+/* ---------- 共享列表在 Tabler 下的排版修正 ---------- */
+/* 表格：单行不换行，避免窄列把日期/动作按钮挤成多行 */
+body.theme-tabler .table-data-list > thead > tr > th,
+body.theme-tabler .table-data-list > tbody > tr > td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+body.theme-tabler .table-data-list > thead > tr > th a {
+    white-space: nowrap;
+}
+
+body.theme-tabler .table-data-list > tbody > tr > td:last-child .btn {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0 4px;
+}
+
+/* 工具栏：允许换行但行距整齐 */
+body.theme-tabler .tableTools-container form {
+    row-gap: 8px;
+}
+
+body.theme-tabler .tableTools-container .toolbar-link {
+    white-space: nowrap;
+}
+
+/* ---------- Tabler 列表：宽表横向滚动 + 操作列吸附右侧 ---------- */
+body.theme-tabler .table-responsive {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+    body.theme-tabler .table-responsive::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    body.theme-tabler .table-responsive::-webkit-scrollbar-thumb {
+        background: #c9d3e0;
+        border-radius: 4px;
+    }
+
+body.theme-tabler .table-responsive > table > thead > tr > th:last-child,
+body.theme-tabler .table-responsive > table > tbody > tr > td:last-child {
+    position: sticky;
+    right: 0;
+    background: #fff;
+    box-shadow: -6px 0 8px -6px rgba(15, 23, 42, .18);
+    z-index: 1;
+}
+
+body.theme-tabler .table-responsive > table > thead > tr > th:last-child {
+    z-index: 2;
+}
+
+/* 工具栏压缩：窄屏（有侧栏）时优先两行排布，不出现孤立按钮 */
+body.theme-tabler .tableTools-container input[name=q] {
+    max-width: 140px;
+}
+
+body.theme-tabler .tableTools-container .toolbar-link {
+    padding: 3px 8px;
+    font-size: 12.5px;
+}
+
+/* 列多时收紧单元格内边距，让 17 列在 1440 视口内靠压缩而不靠横向滚动放下 */
+body.theme-tabler .table-responsive > table > thead > tr > th,
+body.theme-tabler .table-responsive > table > tbody > tr > td {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    font-size: 12.5px;
+}
+
+/* 多选框只显示一行，避免半行文字溢出到工具栏外 */
+body.theme-tabler .tableTools-container select[multiple],
+body.theme-tabler .tableTools-container select.multiselect {
+    overflow-y: hidden;
+}
+
+/* 工具栏紧凑：缩小控件间距与下拉宽度，让 高级 与查询同行 */
+body.theme-tabler .tableTools-container .form-inline form {
+    gap: 6px;
+}
+
+body.theme-tabler .tableTools-container select:not([multiple]),
+body.theme-tabler .tableTools-container .multiselect-container {
+    max-width: 132px;
+}
+
+body.theme-tabler .tableTools-container .btn {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* 工具栏：再压一档，让“高级”与查询按钮同处一行 */
+body.theme-tabler .tableTools-container input[name=q] {
+    max-width: 118px;
+}
+
+body.theme-tabler .tableTools-container .toolbar-link {
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+body.theme-tabler .tableTools-container .form-group {
+    margin-right: 4px;
+}
+
+/* Tabler 表单：必填星号与行内校验提示 */
+body.theme-tabler .cube-form-page .form-label.cube-required::after {
+    content: "*";
+    margin-left: 3px;
+    color: #f2654f;
+    font-weight: 600;
+}
+
+body.theme-tabler .cube-form-page .cube-field-error {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #d63939;
+    font-size: 12px;
+}
+
+/* 地区级联：Tabler 表单下同样撑满列宽 */
+body.theme-tabler .cube-form-page .col > .form-group {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+body.theme-tabler .cube-form-page input[data-toggle="city-picker"] {
+    width: 100% !important;
+    padding-right: 26px;
+    text-overflow: ellipsis;
+}
+
+/* 菜单搜索在 Tabler 顶栏的间距与窄屏隐藏 */
+body.theme-tabler .cube-menu-search {
+    width: 236px;
+}
+
+@media (max-width: 991.98px) {
+    body.theme-tabler .cube-menu-search-item {
+        display: none;
+    }
+}
+
+/* 状态页主色跟随 Tabler 蓝 */
+body.theme-tabler .status-card .status-icon {
+    background: #e8f0fb;
+    color: #206bc4;
+}

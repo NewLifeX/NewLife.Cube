@@ -4,7 +4,7 @@
     <OutputType>Library</OutputType>
     <TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyTitle>魔方Tabler主题</AssemblyTitle>
-    <Description>魔方Tabler主题皮肤包，基于轻量级开源框架Tabler，提供简洁现代的界面设计、响应式布局和丰富的图标库。包含Razor视图、静态资源，支持视图覆写和深度定制。</Description>
+    <Description>魔方Tabler主题兼容包。Tabler 1.8.1 皮肤已内置到 NewLife.Cube.Core，本包仅保留 UseTabler() 兼容入口，不再携带视图与静态资源。</Description>
     <Company>新生命开发团队</Company>
     <Copyright>©2002-2026 NewLife</Copyright>
     <VersionPrefix>6.9</VersionPrefix>
@@ -50,36 +50,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="wwwroot\**\*" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Remove="wwwroot\Content\tabler\css\apexcharts.css" />
-    <Content Remove="wwwroot\Content\tabler\css\nouislider.min.css" />
-    <Content Remove="wwwroot\Content\tabler\css\tabler-social.min.css" />
-    <Content Remove="wwwroot\Content\tabler\js\bootstrap.bundle.min.js.map" />
-    <Content Remove="wwwroot\Content\tabler\js\countUp.min.js" />
-    <Content Remove="wwwroot\Content\tabler\js\litepicker.amd.js" />
-    <Content Remove="wwwroot\Content\tabler\js\litepicker.commonjs2.js" />
-    <Content Remove="wwwroot\Content\tabler\js\litepicker.umd.js" />
-    <Content Remove="wwwroot\Content\tabler\js\nouislider.min.js" />
-    <Content Remove="wwwroot\Content\tabler\js\tom-select.base.min.js" />
-    <Content Remove="wwwroot\Content\tabler\js\tom-select.base.min.js.map" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Content Include="..\Doc\leaf.png" Link="leaf.png" PackagePath="\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Update="Views\Tabler\_Layout_Menu.cshtml">
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
-    <Content Update="Views\Tabler\_Layout_Menu_Item.cshtml">
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
   </ItemGroup>
 
 </Project>
