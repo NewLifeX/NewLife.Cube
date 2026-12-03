@@ -19,6 +19,8 @@ public class MonitorWidget : IWidget
             Name = "Monitor",
             Height = 320,
         };
+        // 左侧留出百分比刻度（0%~100%）与轴名空间，避免刻度被画布边缘裁切
+        chart.Grid.Left = 52;
 
         var now = DateTime.Now;
         // CPU / 内存统一为百分比，单 Y 轴 0~100，避免双轴尺度差异（内存MB vs CPU%）导致曲线视觉失真

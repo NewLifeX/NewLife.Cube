@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Text.Json;
 using System.Web.Script.Serialization;
 using NewLife.Collections;
 using NewLife.Cube.Charts.Models;
@@ -201,7 +202,7 @@ public class ECharts : IExtend
     /// <param name="formatter">数值格式化模板</param>
     public YAxis SetY(String name, String type, String formatter)
     {
-        var axis = new YAxis { Name = name, Type = type, AxisLabel = new { formatter } };
+        var axis = new YAxis { Name = name, Type = type, AxisLabel = BuildAxisLabel(formatter, 0) };
         YAxis = [axis];
         return axis;
     }
@@ -224,12 +225,13 @@ public class ECharts : IExtend
         for (var i = 0; i < names.Length; i++)
         {
             var formatter = formatters != null && formatters.Length > i ? formatters[i] : null;
+            var axisLabel = BuildAxisLabel(formatter, i);
             if (i == 0)
-                list.Add(new YAxis { Name = names[i], Type = type, AxisLabel = new { formatter } });
+                list.Add(new YAxis { Name = names[i], Type = type, AxisLabel = axisLabel });
             else if (i == 1)
-                list.Add(new YAxis { Name = names[i], Type = type, Position = "right", AxisLabel = new { formatter } });
+                list.Add(new YAxis { Name = names[i], Type = type, Position = "right", AxisLabel = axisLabel });
             else
-                list.Add(new YAxis { Name = names[i], Type = type, Position = "right", Offset = 40 * (i - 1), AxisLine = new { show = true }, AxisLabel = new { formatter } });
+                list.Add(new YAxis { Name = names[i], Type = type, Position = "right", Offset = 40 * (i - 1), AxisLine = new { show = true }, AxisLabel = axisLabel });
         }
 
         // 多Y轴时，右边偏移加大
@@ -237,8 +239,35 @@ public class ECharts : IExtend
         if (n > 0) Grid.Right *= n;
 
         YAxis = list;
-
         return list.ToArray();
+    }
+
+    /// <summary>构造坐标轴数值格式化</summary>
+    /// <remarks>
+    /// ECharts 6 的 axisLabel 字符串模板不再替换 <c>{value}</c>（所有刻度都会渲染成 0），
+    /// 因此含 <c>{value}</c> 的模板改为生成 JS 回调，保证 “{value}%” 这类格式正确显示。
+    /// </remarks>
+    /// <param name="formatter">格式模板，如 <c>{value}%</c></param>
+    /// <param name="index">轴序号，用于生成唯一回调函数名</param>
+    private Object BuildAxisLabel(String formatter, Int32 index)
+    {
+        if (formatter.IsNullOrEmpty() || !formatter.Contains("{value}")) return new { formatter };
+
+        var key = new String((Name + "").Select(ch => Char.IsLetterOrDigit(ch) ? ch : '_').ToArray());
+        var fn = $"cubeAxisLabel_{key}_{index}";
+
+        var tokens = new List<String>();
+        var parts = formatter.Split("{value}");
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (i > 0) tokens.Add("value");
+            if (parts[i].Length > 0) tokens.Add(JsonSerializer.Serialize(parts[i]));
+        }
+
+        var exp = tokens.Count > 0 ? String.Join(" + ", tokens) : "value";
+        Scripts.Add($"function {fn}(value) {{ return {exp}; }}");
+
+        return new { formatter = $"{{#{fn}}}" };
     }
 
     /// <summary>设置工具栏</summary>
