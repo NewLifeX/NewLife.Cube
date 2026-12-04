@@ -1746,8 +1746,10 @@ body.skin-3 #navbar .navbar-brand {
     letter-spacing: .2px;
 }
 
-/* 通知铃铛：共享局部视图使用内联样式，这里用 !important 做 ACE 视觉收口 */
+/* 通知铃铛：对齐补充设计稿 372px 下拉层（共享局部视图的内联样式在此收口） */
 body.skin-3 .cube-notify-panel {
+    width: 372px !important;
+    max-width: 92vw !important;
     border: 1px solid var(--cube-border) !important;
     border-radius: 10px !important;
     box-shadow: var(--cube-shadow-lg) !important;
@@ -1755,11 +1757,23 @@ body.skin-3 .cube-notify-panel {
 }
 
 body.skin-3 .cube-notify-panel > div:first-child {
-    background: #f8fafc;
+    padding: 9px 12px !important;
+    background: color-mix(in srgb, var(--cube-card) 94%, var(--cube-text) 6%);
 }
 
+    body.skin-3 .cube-notify-panel > div:first-child b {
+        color: var(--cube-text-title);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    body.skin-3 .cube-notify-panel > div:first-child a {
+        color: var(--cube-primary);
+        font-size: 12px;
+    }
+
 body.skin-3 .cube-notify-item {
-    padding: 10px 14px !important;
+    padding: 9px 12px !important;
     border-bottom-color: var(--cube-border-light) !important;
 }
 
@@ -1770,15 +1784,29 @@ body.skin-3 .cube-notify-item:hover {
 body.skin-3 .cube-notify-title {
     color: var(--cube-text-title) !important;
     font-size: 12.5px !important;
+    font-weight: 600;
 }
 
 body.skin-3 .cube-notify-text {
     color: var(--cube-text-muted) !important;
+    font-size: 11.5px !important;
 }
 
 body.skin-3 .cube-notify-time {
     color: var(--cube-text-faint) !important;
+    font-size: 11px !important;
 }
+
+body.skin-3 .cube-notify-panel > div:last-child {
+    padding: 7px 12px !important;
+    border-top: 1px solid var(--cube-border-light) !important;
+    background: color-mix(in srgb, var(--cube-card) 96%, var(--cube-text) 4%);
+}
+
+    body.skin-3 .cube-notify-panel > div:last-child a {
+        color: var(--cube-primary);
+        font-size: 12px;
+    }
 
 /* 状态页：内容卡内不再套一层 Bootstrap panel，保持单一卡片层次 */
 .theme-ace .content-wrapper > .panel.panel-default {
@@ -2081,7 +2109,27 @@ body.skin-3 .cube-notify-time {
     margin: 10px 0 4px;
 }
 
+/* 头像上传缩略图由 profile.css 定位在 80px 圆框内，不能套用上方 96px 的表单预览尺寸 */
+.theme-ace .form-horizontal .avatar-upload .avatar-thumb img[src*="Avatar"] {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: calc(100% + 4px) !important;
+    height: calc(100% + 4px) !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
 /* ---------- 表单：按钮三级视觉权重 ---------- */
+/* ACE 基础按钮自带 4~5px 边框，表单按钮会形成一圈彩色外环；改为 1px 细边并保持原有高度 */
+.theme-ace .form-actions .btn {
+    height: 39px;
+    padding: 9px 25px;
+    line-height: 19px;
+    border-width: 1px;
+}
+
 /* 清空密码等警示操作：白底橙边（ace.min.css 用 !important 锁死实底，需同级 !important 覆盖） */
 .theme-ace .form-actions .btn-warning {
     background-color: #fff !important;
