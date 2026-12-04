@@ -197,6 +197,11 @@ function showErrorNotification(info: ResponseErrorInfo) {
     notification.error({ message: intl.get('notification.network.typeError').d('网络请求异常') });
     return;
   }
+  // 429：限流单独提示，避免被当成普通业务错误反复重试
+  if (info.status === 429) {
+    notification.autoNotification('warning', info.message || intl.get('notification.rateLimit').d('请求过于频繁，请稍后再试'), info.description || undefined);
+    return;
+  }
   notification.autoNotification('error', info.message, info.description || undefined);
 }
 

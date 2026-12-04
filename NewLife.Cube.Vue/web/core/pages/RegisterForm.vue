@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { User, Lock, Message } from '@element-plus/icons-vue';
 import { usePasswordRules } from '../composables/usePasswordRules';
-import type { LoginConfig } from '@newlifex/cube';
+import type { LoginConfig, OAuthPendingInfo } from '@newlifex/cube';
 
 const { t } = useI18n();
 
@@ -24,6 +24,10 @@ const props = defineProps<{
   loginConfig?: LoginConfig;
   /** 是否正在提交（由父组件控制，展示 loading 并禁用按钮） */
   submitting?: boolean;
+  /** OAuth 回跳注册临时令牌（/register?oauthToken=） */
+  oauthToken?: string;
+  /** OAuth 回跳预填信息 */
+  oauth?: OAuthPendingInfo;
 }>();
 
 const emit = defineEmits<{
@@ -35,7 +39,7 @@ const emit = defineEmits<{
 
 /** 注册提交载荷 */
 export interface RegisterPayload {
-  category: 'password' | 'mail' | 'mobile';
+  category: 'password' | 'mail' | 'mobile' | 'oauth';
   username?: string;
   email?: string;
   mobile?: string;
@@ -44,6 +48,7 @@ export interface RegisterPayload {
   code?: string;
   captchaId?: string;
   captchaCode?: string;
+  oauthToken?: string;
 }
 
 // 表单状态（展示组件内部维护，不向上依赖）
@@ -57,6 +62,18 @@ const form = ref<{
   mobileCode: string;
 }>({ username: '', email: '', mobile: '', password: '', confirmPassword: '', mailCode: '', mobileCode: '' });
 const errors = ref<Record<string, string | undefined>>({});
+
+/** OAuth 回跳注册：预填后端返回的用户名/邮箱/手机，减少用户重复输入 */
+watch(
+  () => props.oauth,
+  (oauth) => {
+    if (!oauth) return;
+    form.value.username = oauth.username || form.value.username;
+    form.value.email = oauth.email || form.value.email;
+    form.value.mobile = oauth.mobile || form.value.mobile;
+  },
+  { immediate: true },
+);
 
 // 密码规则：由 strength + 当前输入派生
 const { passwordRuleDefs, showPasswordHints } = usePasswordRules(
@@ -132,14 +149,16 @@ function handleSubmit(): void {
   const hasMobileCode = !!form.value.mobileCode.trim();
 
   let category: RegisterPayload['category'] = 'password';
-  if (hasMobileCode) {
+  if (props.oauthToken) {
+    category = 'oauth';
+  } else if (hasMobileCode) {
     category = 'mobile';
   } else if (hasMailCode) {
     category = 'mail';
   }
 
   // 按注册方式校验
-  if (category === 'password') {
+  if (category === 'password' || category === 'oauth') {
     if (!username) {
       errors.value.username = t('register.enterUsername');
       valid = false;
@@ -197,6 +216,7 @@ function handleSubmit(): void {
     password: form.value.password,
     confirmPassword: form.value.confirmPassword,
     code: hasMobileCode ? form.value.mobileCode.trim() : hasMailCode ? form.value.mailCode.trim() : undefined,
+    oauthToken: props.oauthToken,
   });
 }
 

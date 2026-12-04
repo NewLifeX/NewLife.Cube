@@ -135,6 +135,111 @@
       </el-form>
     </el-card>
 
+    <!-- 第三方账号绑定（SSO 绑定/解绑） -->
+    <el-card class="contact-card" shadow="never" data-cy="oauth-binds">
+      <template #header>
+        <div class="card-head">
+          <span>{{ t('security.oauthBinds') }}</span>
+          <span class="card-hint">{{ t('security.oauthBindsHint') }}</span>
+        </div>
+      </template>
+      <div v-if="bindItems.length === 0" class="empty-hint">{{ t('security.oauthEmpty') }}</div>
+      <div v-for="item in bindItems" :key="item.name" class="bind-row" :data-cy="`bind-${item.name}`">
+        <div class="bind-info">
+          <img v-if="item.logo" :src="item.logo" class="bind-logo" :alt="item.nickName || item.name" />
+          <div>
+            <div class="bind-name">{{ item.nickName || item.name }}</div>
+            <div class="bind-account">
+              {{ item.bound ? item.account || t('security.bound') : t('security.unbound') }}
+            </div>
+          </div>
+        </div>
+        <el-button
+          v-if="item.bound"
+          type="danger"
+          plain
+          size="small"
+          :loading="unbinding === item.name"
+          @click="handleUnbind(item.name)"
+        >
+          {{ t('apiHome.api.unbind.name') }}
+        </el-button>
+        <el-button v-else type="primary" plain size="small" @click="handleBind(item.name)">
+          {{ t('apiHome.api.bind.name') }}
+        </el-button>
+      </div>
+    </el-card>
+
+    <!-- MFA 管理 -->
+    <el-card v-if="mfa.available" class="contact-card" shadow="never" data-cy="mfa-card">
+      <div class="contact-row">
+        <div class="contact-info">
+          <div class="contact-label">{{ t('security.mfaTitle') }}</div>
+          <div class="contact-value">
+            <el-tag :type="mfa.enabled ? 'success' : 'info'" size="small">
+              {{ mfa.enabled ? t('security.mfaEnabled') : t('security.mfaDisabled') }}
+            </el-tag>
+            <span class="contact-text">{{ mfa.enabled ? t('security.mfaEnabledHint') : t('security.mfaDisabledHint') }}</span>
+          </div>
+        </div>
+        <el-button
+          v-if="mfa.enabled"
+          type="danger"
+          plain
+          size="small"
+          :loading="mfaBusy"
+          @click="handleMfaDisable"
+        >
+          {{ t('security.mfaDisable') }}
+        </el-button>
+        <el-button v-else type="primary" plain size="small" :loading="mfaBusy" @click="startMfaSetup">
+          {{ t('security.mfaSetup') }}
+        </el-button>
+      </div>
+
+      <div v-if="mfaSetupData" class="mfa-setup">
+        <p class="mfa-tip">{{ t('security.mfaScanHint') }}</p>
+        <div class="mfa-secret">
+          <span class="mfa-secret-label">{{ t('security.mfaSecret') }}</span>
+          <code>{{ mfaSetupData.secret }}</code>
+        </div>
+        <div class="mfa-uri">{{ mfaSetupData.qrCodeUri }}</div>
+        <el-input
+          v-model="mfaSetupCode"
+          data-cy="mfa-setup-code"
+          :placeholder="t('security.mfaCodePlaceholder')"
+          maxlength="6"
+          class="mfa-code-input"
+        />
+        <div class="mfa-actions">
+          <el-button @click="cancelMfaSetup">{{ t('button.cancel') }}</el-button>
+          <el-button type="primary" :loading="mfaBusy" @click="confirmMfaSetup">
+            {{ t('security.mfaActivate') }}
+          </el-button>
+        </div>
+      </div>
+
+      <div v-if="backupCodes.length > 0" class="mfa-backup" data-cy="mfa-backup-codes">
+        <p class="mfa-tip">{{ t('security.mfaBackupHint') }}</p>
+        <code v-for="code in backupCodes" :key="code" class="backup-code">{{ code }}</code>
+      </div>
+    </el-card>
+
+    <!-- 注销账号 -->
+    <el-card class="contact-card danger-card" shadow="never">
+      <div class="contact-row">
+        <div class="contact-info">
+          <div class="contact-label">{{ t('security.closeAccount') }}</div>
+          <div class="contact-value">
+            <span class="contact-text">{{ t('security.closeAccountHint') }}</span>
+          </div>
+        </div>
+        <el-button type="danger" size="small" :loading="closeBusy" @click="handleCloseAccount">
+          {{ t('security.closeAccount') }}
+        </el-button>
+      </div>
+    </el-card>
+
     <p class="security-tip">
       {{ t('security.tip') }}
     </p>
@@ -142,13 +247,65 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import request from '../utils/request';
-import { sendCode, verifyContact } from '../utils/loginApi';
+import {
+  closeAccount,
+  getBinds,
+  mfaActivate,
+  mfaDisable,
+  mfaSetup,
+  mfaStatus,
+  sendCode,
+  unbind as unbindApi,
+  verifyContact,
+} from '../utils/loginApi';
+import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
+import { useRouter } from 'vue-router';
 
 const { t } = useI18n();
+const userStore = useUserStore();
+const router = useRouter();
+
+/** 第三方绑定条目 */
+interface BindItem {
+  name: string;
+  nickName?: string;
+  logo?: string;
+  bound: boolean;
+  account?: string;
+}
+
+const binds = ref<Array<{
+  name: string;
+  nickName?: string;
+  logo?: string;
+  connects?: Array<{ provider?: string; nickName?: string; name?: string }>;
+}>>([]);
+const bindItems = computed<BindItem[]>(() =>
+  binds.value.map((item) => {
+    const connect = item.connects?.find((c) => (c.provider || '').toLowerCase() === item.name.toLowerCase());
+    return {
+      name: item.name,
+      nickName: item.nickName,
+      logo: item.logo,
+      bound: !!connect,
+      account: connect?.nickName || connect?.name,
+    };
+  }),
+);
+const unbinding = ref('');
+
+/** MFA 状态与操作 */
+const mfa = reactive({ available: false, enabled: false });
+const mfaBusy = ref(false);
+const mfaSetupData = ref<{ qrCodeUri: string; secret: string } | null>(null);
+const mfaSetupCode = ref('');
+const backupCodes = ref<string[]>([]);
+
+const closeBusy = ref(false);
 
 interface SecurityInfo {
   mail?: string;
@@ -311,8 +468,168 @@ async function handleVerify(): Promise<void> {
   }
 }
 
+/** 加载第三方绑定列表 */
+async function loadBinds(): Promise<void> {
+  try {
+    const res = await getBinds();
+    if (res.code === 0 && res.data) {
+      const data = res.data as unknown as {
+        connects?: Array<{ provider?: string; nickName?: string; name?: string }>;
+        oAuthItems?: Array<{ name: string; nickName?: string; logo?: string }>;
+      };
+      binds.value = (data.oAuthItems || []).map((item) => ({
+        ...item,
+        connects: data.connects || [],
+      }));
+    }
+  } catch {
+    // 未启用 SSO 时接口可能不可用，保持空列表
+  }
+}
+
+/** 发起第三方绑定：打开 SSO 授权页，完成后回到本页手动刷新 */
+function handleBind(name: string): void {
+  window.open(`/Sso/Bind/${encodeURIComponent(name)}`, '_blank', 'noopener');
+}
+
+/** 解绑第三方账号 */
+async function handleUnbind(name: string): Promise<void> {
+  try {
+    await ElMessageBox.confirm(t('security.unbindConfirm'), t('apiHome.api.unbind.name'), {
+      confirmButtonText: t('button.confirm'),
+      cancelButtonText: t('button.cancel'),
+      type: 'warning',
+    });
+    unbinding.value = name;
+    const res = await unbindApi(name);
+    if (res.code === 0) {
+      ElMessage.success(t('security.unbindSuccess'));
+      await loadBinds();
+    } else {
+      ElMessage.error(res.message || t('security.unbindFailed'));
+    }
+  } catch (err) {
+    if (err !== 'cancel') ElMessage.error(err instanceof Error ? err.message : t('security.unbindFailed'));
+  } finally {
+    unbinding.value = '';
+  }
+}
+
+/** 查询 MFA 状态 */
+async function loadMfa(): Promise<void> {
+  try {
+    const res = await mfaStatus();
+    if (res.code === 0 && res.data) {
+      mfa.available = res.data.available === true;
+      mfa.enabled = res.data.enabled === true;
+    }
+  } catch {
+    // 后端未开启 MFA 时不展示该卡片
+  }
+}
+
+/** 开始 MFA 初始化，展示密钥与 otpauth URI */
+async function startMfaSetup(): Promise<void> {
+  mfaBusy.value = true;
+  try {
+    const res = await mfaSetup();
+    if (res.code === 0 && res.data) {
+      mfaSetupData.value = res.data;
+      mfaSetupCode.value = '';
+      backupCodes.value = [];
+    } else {
+      ElMessage.error(res.message || t('security.mfaSetupFailed'));
+    }
+  } catch (err) {
+    ElMessage.error(err instanceof Error ? err.message : t('security.mfaSetupFailed'));
+  } finally {
+    mfaBusy.value = false;
+  }
+}
+
+/** 取消 MFA 初始化 */
+function cancelMfaSetup(): void {
+  mfaSetupData.value = null;
+  mfaSetupCode.value = '';
+}
+
+/** 输入首个动态码完成 MFA 激活，展示备用码 */
+async function confirmMfaSetup(): Promise<void> {
+  if (!mfaSetupCode.value.trim()) {
+    ElMessage.warning(t('security.enterCode'));
+    return;
+  }
+  mfaBusy.value = true;
+  try {
+    const res = await mfaActivate(mfaSetupCode.value.trim());
+    if (res.code === 0) {
+      backupCodes.value = res.data?.backupCodes || [];
+      mfaSetupData.value = null;
+      mfa.enabled = true;
+      ElMessage.success(t('security.mfaActivated'));
+    } else {
+      ElMessage.error(res.message || t('security.mfaActivateFailed'));
+    }
+  } catch (err) {
+    ElMessage.error(err instanceof Error ? err.message : t('security.mfaActivateFailed'));
+  } finally {
+    mfaBusy.value = false;
+  }
+}
+
+/** 关闭 MFA */
+async function handleMfaDisable(): Promise<void> {
+  try {
+    const { value } = await ElMessageBox.prompt(t('security.mfaDisablePrompt'), t('security.mfaDisable'), {
+      inputPattern: /^\d{6}$/,
+      inputErrorMessage: t('security.mfaCodeInvalid'),
+      confirmButtonText: t('button.confirm'),
+      cancelButtonText: t('button.cancel'),
+    });
+    mfaBusy.value = true;
+    const res = await mfaDisable(String(value || '').trim());
+    if (res.code === 0) {
+      mfa.enabled = false;
+      backupCodes.value = [];
+      ElMessage.success(t('security.mfaDisabled'));
+    } else {
+      ElMessage.error(res.message || t('security.mfaDisableFailed'));
+    }
+  } catch (err) {
+    if (err !== 'cancel') ElMessage.error(err instanceof Error ? err.message : t('security.mfaDisableFailed'));
+  } finally {
+    mfaBusy.value = false;
+  }
+}
+
+/** 注销账号（不可恢复，二次确认后清理本地登录态） */
+async function handleCloseAccount(): Promise<void> {
+  try {
+    await ElMessageBox.confirm(t('security.closeAccountConfirm'), t('security.closeAccount'), {
+      confirmButtonText: t('button.confirm'),
+      cancelButtonText: t('button.cancel'),
+      type: 'error',
+    });
+    closeBusy.value = true;
+    const res = await closeAccount();
+    if (res.code === 0) {
+      ElMessage.success(t('security.closeAccountDone'));
+      await userStore.logout();
+      router.push('/login');
+    } else {
+      ElMessage.error(res.message || t('security.closeAccountFailed'));
+    }
+  } catch (err) {
+    if (err !== 'cancel') ElMessage.error(err instanceof Error ? err.message : t('security.closeAccountFailed'));
+  } finally {
+    closeBusy.value = false;
+  }
+}
+
 onMounted(() => {
   fetchInfo();
+  loadBinds();
+  loadMfa();
 });
 </script>
 
@@ -386,5 +703,118 @@ onMounted(() => {
   color: var(--el-text-color-secondary);
   line-height: 1.7;
   margin: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-hint {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.empty-hint {
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.bind-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.bind-row:last-child {
+  border-bottom: 0;
+}
+
+.bind-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bind-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.bind-name {
+  font-size: 14px;
+  color: var(--el-text-color-primary);
+}
+
+.bind-account {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.mfa-setup {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mfa-tip {
+  margin: 0;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.6;
+}
+
+.mfa-secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.mfa-secret code,
+.backup-code {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  word-break: break-all;
+}
+
+.mfa-uri {
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
+  word-break: break-all;
+}
+
+.mfa-code-input {
+  max-width: 220px;
+}
+
+.mfa-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mfa-backup {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger-card {
+  border-color: var(--el-color-danger-light-5);
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import Navbar from './Navbar/index.vue';
 import Content from './Content/index.vue';
 import Sider from './Sider/index.vue';
@@ -7,25 +7,55 @@ import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 
 const userStore = useUserStore();
 const collapsed = ref(false);
-
+/** 手机端侧栏抽屉开关 */
+const mobileOpen = ref(false);
+const isMobile = ref(false);
 const navbarHeight = 56;
-const menuWidth = collapsed.value ? 64 : 240;
-const paddingLeft = { paddingLeft: menuWidth + 'px' };
-const paddingTop = { paddingTop: navbarHeight + 'px' };
 
-const paddingStyle = { ...paddingLeft, ...paddingTop };
+/** 断点与 CubeTable/设计规范保持一致：≤768px 进入抽屉布局 */
+function updateMobile(): void {
+  isMobile.value = window.innerWidth <= 768;
+  if (!isMobile.value) mobileOpen.value = false;
+}
+
+const menuWidth = computed(() => collapsed.value ? 64 : 240);
+const paddingStyle = computed(() => ({
+  paddingLeft: isMobile.value ? '0px' : `${menuWidth.value}px`,
+  paddingTop: `${navbarHeight}px`,
+}));
+
+onMounted(() => {
+  updateMobile();
+  window.addEventListener('resize', updateMobile);
+});
+onUnmounted(() => window.removeEventListener('resize', updateMobile));
 </script>
 
 <template>
-  <div class="layout">
+  <div class="layout" :class="{ 'layout-mobile': isMobile }">
     <div class="layoutNavbar">
-      <Navbar :currentUser="userStore.userInfo" :logout="userStore.logout" :collapsed="collapsed" />
+      <Navbar
+        :currentUser="userStore.userInfo"
+        :logout="userStore.logout"
+        :collapsed="collapsed"
+        :mobile="isMobile"
+        @toggle-mobile="mobileOpen = !mobileOpen"
+      />
     </div>
     <div class="layoutMain">
-      <div class="layoutSidebar" :style="{ ...paddingTop, width: menuWidth + 'px' }">
+      <div
+        v-if="isMobile && mobileOpen"
+        class="layout-mobile-mask"
+        @click="mobileOpen = false"
+      ></div>
+      <div
+        class="layoutSidebar"
+        :class="{ 'is-mobile': isMobile, 'is-open': mobileOpen }"
+        :style="{ paddingTop: navbarHeight + 'px', width: menuWidth + 'px' }"
+      >
         <Sider />
       </div>
-      <div class="layoutContent" :style="paddingStyle">
+      <div class="layoutContent" :style="paddingStyle" @click="mobileOpen = false">
         <div class="layoutContentWrapper">
           <Content>
             <slot></slot>
@@ -71,7 +101,24 @@ $nav-size-height: 56px;
     left: 0;
     z-index: 99;
     box-sizing: border-box;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+  }
+
+  .layoutSidebar.is-mobile {
+    width: 240px !important;
+    transform: translateX(-100%);
+    box-shadow: 8px 0 24px var(--el-box-shadow-light);
+  }
+
+  .layoutSidebar.is-mobile.is-open {
+    transform: translateX(0);
+  }
+
+  .layout-mobile-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 98;
+    background: color-mix(in srgb, var(--el-text-color-primary) 32%, transparent);
   }
 
   .layoutContent {
@@ -98,6 +145,22 @@ $nav-size-height: 56px;
     box-shadow:
       0 4px 24px var(--el-box-shadow-light),
       0 1px 3px var(--el-box-shadow-light);
+  }
+}
+
+@media (max-width: 768px) {
+  .layoutMain {
+    .layoutContent {
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+
+    .layoutContentWrapper {
+      border-radius: 0;
+      padding: 16px 12px 0;
+      border-left: 0;
+      border-right: 0;
+    }
   }
 }
 </style>

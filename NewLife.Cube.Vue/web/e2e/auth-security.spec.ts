@@ -38,30 +38,21 @@ test.describe('登录与鉴权', () => {
     const name = `E2E_GUEST_${Date.now()}`;
     const password = 'Passw0rd!';
 
-    const anonymous = await playwright.request.newContext({ ignoreHTTPSErrors: true, baseURL: apiBase });
-    const adminLogin = await anonymous.post('/Auth/Login', { data: { username: 'admin', password: 'admin' } });
-    expect(adminLogin.ok()).toBeTruthy();
-    const adminToken = (await adminLogin.json())?.data?.access_token;
-    expect(adminToken).toBeTruthy();
-
-    const admin = await playwright.request.newContext({
+    // 多租户宿主开启 DenyWithEmpty，注册需显式携带租户（测试库默认租户 Default）
+    const anonymous = await playwright.request.newContext({
       ignoreHTTPSErrors: true,
       baseURL: apiBase,
-      extraHTTPHeaders: { Authorization: `bearer ${adminToken}` },
+      extraHTTPHeaders: { 'X-Tenant': 'Default' },
     });
 
-    let id: unknown;
     try {
-      const created = await admin.post('/api/Admin/User', {
-        data: { Name: name, Password: password, RoleName: '普通用户', Enable: true, Sex: 0 },
+      const registered = await anonymous.post('/Auth/Register', {
+        data: { username: name, password, confirmPassword: password },
       });
-      const createdBody = await created.json();
-      expect(createdBody?.code, JSON.stringify(createdBody).slice(0, 300)).toBe(0);
-      id = createdBody?.data?.id;
+      const registerBody = await registered.json();
+      expect(registerBody?.code, JSON.stringify(registerBody).slice(0, 300)).toBe(0);
 
-      const guestLogin = await anonymous.post('/Auth/Login', { data: { username: name, password } });
-      expect(guestLogin.ok()).toBeTruthy();
-      const guestToken = (await guestLogin.json())?.data?.access_token;
+      const guestToken = registerBody?.data?.accessToken;
       expect(guestToken).toBeTruthy();
 
       const denied = await anonymous.get('/api/Admin/User?pageIndex=1&pageSize=1', {
@@ -69,8 +60,6 @@ test.describe('登录与鉴权', () => {
       });
       expect(denied.status()).toBe(403);
     } finally {
-      if (id) await admin.delete(`/api/Admin/User?ids=${id}`);
-      await admin.dispose();
       await anonymous.dispose();
     }
   });

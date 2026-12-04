@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 
 /**
  * 安全中心 · 修改密码（对齐 MVC `Admin/User/ChangePassword` 页）
@@ -7,6 +9,13 @@ import { test, expect } from '@playwright/test';
  * 真正改密会让后续用例登录失效，留给人工验证。
  */
 const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
+const dbPath = process.env.E2E_DB_PATH || path.resolve(process.cwd(), '../../Bin/Data/Membership.db');
+
+/** 直接读取 SQLite 中 admin 的密码哈希，避免失败改密后登录接口短暂不可用影响断言 */
+function readAdminPasswordHash(): string {
+  const script = `import sqlite3,sys; con=sqlite3.connect(sys.argv[1]); print(con.execute("select Password from User where Name='admin'").fetchone()[0]); con.close()`;
+  return execFileSync('python', ['-c', script, dbPath], { encoding: 'utf8' }).trim();
+}
 
 test.describe('安全中心修改密码', () => {
   test('两次输入不一致时前端拦截', async ({ page }) => {
@@ -30,6 +39,8 @@ test.describe('安全中心修改密码', () => {
   });
 
   test('旧密码错误时后端拒绝且密码不变', async ({ page }) => {
+    const before = readAdminPasswordHash();
+
     await page.goto('/profile/security');
     await page.locator('[data-cy="password-toggle"]').click();
     await expect(page.locator('[data-cy="password-old"]')).toBeVisible({ timeout: 20000 });
@@ -40,12 +51,6 @@ test.describe('安全中心修改密码', () => {
     await page.locator('[data-cy="password-submit"]').click();
 
     await expect(page.locator('.el-message--error').first()).toBeVisible({ timeout: 20000 });
-
-    // 原密码仍可用
-    const login = await page.request.post(`${apiBase}/Auth/Login`, {
-      data: { username: 'admin', password: 'admin' },
-      ignoreHTTPSErrors: true,
-    });
-    expect((await login.json()).code).toBe(0);
+    expect(readAdminPasswordHash()).toBe(before);
   });
 });

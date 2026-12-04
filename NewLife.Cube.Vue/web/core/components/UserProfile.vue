@@ -18,6 +18,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import { resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
+import { user as userApi } from '../utils/request';
 
 interface Props {
   /** 显示变体 */
@@ -49,6 +50,34 @@ const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
 const avatarUrl = computed(() =>
   userId.value ? resolveAssetUrl(`/Cube/Avatar/${userId.value}`) : '',
 );
+
+/** 多租户字段由后端 /Auth/Info 下发，旧版 store 类型未声明，这里按接口形状断言 */
+const tenantUser = computed(() => currentUser.value as unknown as {
+  enableTenant?: boolean;
+  tenantId?: number;
+  tenants?: Array<{ id: number; name?: string; code?: string }>;
+});
+
+/** 多租户切换：仅系统启用且用户有可切换租户时展示 */
+const tenants = computed(() => tenantUser.value?.tenants ?? []);
+const showTenantSwitch = computed(() => tenantUser.value?.enableTenant === true && tenants.value.length > 1);
+const currentTenantId = computed(() => tenantUser.value?.tenantId ?? 0);
+const tenantSwitching = ref(false);
+
+/** 切换租户后整页刷新，菜单与数据随之切换 */
+async function handleSwitchTenant(tenantId: number): Promise<void> {
+  if (tenantId === currentTenantId.value) return;
+  tenantSwitching.value = true;
+  try {
+    const res = await userApi.switchTenant(tenantId);
+    if (res.code === 0) {
+      closeMenu();
+      window.location.reload();
+    }
+  } finally {
+    tenantSwitching.value = false;
+  }
+}
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value;
@@ -148,6 +177,24 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="dropdown-divider" />
+
+        <!-- 租户切换 -->
+        <div v-if="showTenantSwitch" class="tenant-switch" data-cy="tenant-switch">
+          <div class="tenant-switch-title">{{ t('tenant.switch') }}</div>
+          <button
+            v-for="item in tenants"
+            :key="item.id"
+            type="button"
+            class="tenant-option"
+            :class="{ active: item.id === currentTenantId }"
+            :disabled="tenantSwitching"
+            :data-cy="`tenant-${item.id}`"
+            @click="handleSwitchTenant(item.id)"
+          >
+            {{ item.name || item.code || `#${item.id}` }}
+          </button>
+        </div>
+        <div v-if="showTenantSwitch" class="dropdown-divider" />
 
         <!-- 个人中心 -->
         <button class="dropdown-item" @click="handleProfile">
@@ -401,6 +448,40 @@ onUnmounted(() => {
 }
 
 /* ───────── 默认下拉选项 ───────── */
+.tenant-switch {
+  padding: 6px 8px;
+}
+
+.tenant-switch-title {
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.tenant-option {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tenant-option:hover {
+  background: var(--el-fill-color-light);
+}
+
+.tenant-option.active {
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
 .dropdown-item {
   display: flex;
   align-items: center;

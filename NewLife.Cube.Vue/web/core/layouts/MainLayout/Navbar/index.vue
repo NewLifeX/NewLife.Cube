@@ -5,12 +5,36 @@ import LayoutSwitcher from '@newlifex/cube-vue/core/components/LayoutSwitcher.vu
 import LanguageSwitch from '@newlifex/cube-vue/core/components/LanguageSwitch.vue';
 import LogoBrand from '@newlifex/cube-vue/core/components/LogoBrand.vue';
 import UserProfile from '@newlifex/cube-vue/core/components/UserProfile.vue';
+
+defineProps<{
+  /** 手机端显示菜单按钮 */
+  mobile?: boolean;
+}>();
+
+defineEmits<{
+  /** 切换手机端抽屉菜单 */
+  (e: 'toggle-mobile'): void;
+}>();
 </script>
 
 <template>
   <header class="navbar">
     <!-- 左侧品牌 -->
     <div class="navbar-left">
+      <button
+        v-if="mobile"
+        type="button"
+        class="navbar-menu-btn"
+        aria-label="menu"
+        data-cy="mobile-menu"
+        @click="$emit('toggle-mobile')"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
       <LogoBrand />
     </div>
 
@@ -61,6 +85,39 @@ $brand-width: 220px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
+}
+
+.navbar-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+}
+
+.navbar-menu-btn:hover {
+  background: var(--el-fill-color-light);
+}
+
+@media (max-width: 768px) {
+  .navbar-left {
+    width: auto;
+  }
+
+  .navbar-menu-btn {
+    display: inline-flex;
+  }
+
+  .navbar-right {
+    gap: 6px;
+    padding-right: 10px;
+  }
 }
 
 .navbar-center {

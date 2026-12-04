@@ -16,7 +16,19 @@
  * 业务调用方在 catch 中处理失败即可（无需自行弹错，避免重复提示）。
  */
 import { user, site } from './request';
-import type { ApiResponse, LoginConfig, LoginResult, RegisterModel, ResetPasswordModel, SiteConfig, VerifyStatus } from '@newlifex/cube';
+import type {
+  ApiResponse,
+  BindsResult,
+  LoginConfig,
+  LoginResult,
+  MfaSetupResult,
+  MfaVerifyResult,
+  OAuthPendingInfo,
+  RegisterModel,
+  ResetPasswordModel,
+  SiteConfig,
+  VerifyStatus,
+} from '@newlifex/cube';
 
 // ── API 函数（全部委托 @newlifex/cube 的 user 认证 API） ─────────
 
@@ -178,4 +190,100 @@ export async function verifyContact(
  */
 export async function resetPassword(data: ResetPasswordModel): Promise<ApiResponse<boolean>> {
   return user.resetPassword(data);
+}
+
+/**
+ * 短信/邮箱验证码登录
+ *
+ * 验证码通过 `sendCode(channel, account, 'login')` 获取，提交时放在 password 字段，
+ * category 为 mobile/mail。
+ *
+ * @param account 手机号或邮箱
+ * @param code 验证码
+ * @param category 登录方式：mobile/mail
+ * @param remember 记住登录状态
+ */
+export async function loginByCode(
+  account: string,
+  code: string,
+  category: 'mobile' | 'mail',
+  remember?: boolean,
+): Promise<ApiResponse<LoginResult>> {
+  return user.login({ username: account, password: code, category, remember });
+}
+
+/**
+ * 完成 MFA 二步验证登录
+ *
+ * @param mfaToken 登录接口返回的挂起令牌
+ * @param code Authenticator App 动态验证码
+ */
+export async function mfaVerify(mfaToken: string, code: string): Promise<ApiResponse<MfaVerifyResult>> {
+  return user.mfaVerify({ mfaToken, code });
+}
+
+/** 查询 MFA 开启状态 */
+export async function mfaStatus(): Promise<ApiResponse<{ enabled: boolean; available: boolean }>> {
+  return user.mfaStatus();
+}
+
+/** 初始化 MFA，返回二维码 URI 与密钥 */
+export async function mfaSetup(): Promise<ApiResponse<MfaSetupResult>> {
+  return user.mfaSetup();
+}
+
+/** 激活 MFA，返回备用码 */
+export async function mfaActivate(code: string): Promise<ApiResponse<{ backupCodes: string[] }>> {
+  return user.mfaActivate(code);
+}
+
+/** 关闭 MFA */
+export async function mfaDisable(code: string): Promise<ApiResponse<void>> {
+  return user.mfaDisable(code);
+}
+
+/** 注销账号（不可恢复） */
+export async function closeAccount(): Promise<ApiResponse<void>> {
+  return user.closeAccount();
+}
+
+/** 获取第三方绑定列表 */
+export async function getBinds(): Promise<ApiResponse<BindsResult>> {
+  return user.binds();
+}
+
+/**
+ * 解绑第三方平台
+ *
+ * @param provider OAuth 提供商名称
+ */
+export async function unbind(provider: string): Promise<ApiResponse<boolean>> {
+  return user.unbind(provider);
+}
+
+/**
+ * 获取 OAuth 回跳待注册预填信息
+ *
+ * @param token 后端回跳时携带的临时令牌
+ */
+export async function getOAuthPendingInfo(token: string): Promise<ApiResponse<OAuthPendingInfo>> {
+  return user.getOAuthPendingInfo(token);
+}
+
+/**
+ * 获取图片验证码（SVG 算数题）
+ *
+ * @returns captchaId 与 SVG 图片文本
+ */
+export async function getCaptcha(): Promise<ApiResponse<{ captchaId: string; image: string }>> {
+  return user.getCaptcha();
+}
+
+/**
+ * 切换当前租户
+ *
+ * @param tenantId 0=管理后台，>0=租户编号
+ */
+export async function switchTenant(tenantId: number): Promise<ApiResponse<boolean>> {
+  return user.switchTenant(tenantId);
 }

@@ -14,6 +14,13 @@
               <el-icon><Plus /></el-icon>
               {{ t('fileManager.uploadFile') }}
             </el-button>
+            <el-button @click="handleMkdir" data-cy="file-mkdir">
+              <el-icon><FolderAdd /></el-icon>
+              {{ t('fileManager.mkdir') }}
+            </el-button>
+            <el-button v-if="clipboardCount > 0" type="warning" @click="handlePaste" data-cy="file-paste">
+              {{ moveMode ? t('fileManager.moveHere') : t('fileManager.pasteHere') }}
+            </el-button>
             <el-button @click="refreshFileList">
               <el-icon><Refresh /></el-icon>
               {{ t('grid.refresh') }}
@@ -46,13 +53,20 @@
 
       <div class="file-list" v-loading="loading.list">
         <el-table :data="fileList" style="width: 100%">
-          <el-table-column prop="name" :label="t('fileManager.fileName')" />
-          <el-table-column prop="size" :label="t('fileManager.size')" />
-          <el-table-column prop="modified" :label="t('fileManager.modified')" />
-          <el-table-column prop="type" :label="t('fileManager.type')" />
-          <el-table-column :label="t('common.actions')" width="300">
+          <el-table-column :label="t('fileManager.fileName')" min-width="220">
             <template #default="{ row }">
-              <el-button size="small" @click="handleDownload(row)">
+              <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row)">
+                📁 {{ row.name }}
+              </el-button>
+              <span v-else>📄 {{ row.name }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
+          <el-table-column prop="modified" :label="t('fileManager.modified')" width="180" />
+          <el-table-column prop="type" :label="t('fileManager.type')" width="100" />
+          <el-table-column :label="t('common.actions')" width="520">
+            <template #default="{ row }">
+              <el-button v-if="!row.directory" size="small" @click="handleDownload(row)">
                 {{ t('fileManager.download') }}
               </el-button>
               <el-button size="small" @click="handleCompress(row)">
@@ -61,8 +75,14 @@
               <el-button size="small" @click="handleDecompress(row)">
                 {{ t('fileManager.decompress') }}
               </el-button>
-              <el-button size="small" @click="handleCopy(row)">
+              <el-button size="small" @click="handleCopy(row, false)">
                 {{ t('fileManager.copy') }}
+              </el-button>
+              <el-button size="small" @click="handleCopy(row, true)">
+                {{ t('fileManager.move') }}
+              </el-button>
+              <el-button size="small" @click="handleRename(row)">
+                {{ t('fileManager.rename') }}
               </el-button>
               <el-button size="small" type="danger" @click="handleDelete(row)">
                 {{ t('button.delete') }}
@@ -133,7 +153,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessageBox } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { Plus, Refresh, FolderAdd } from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { getConfig } from '@newlifex/cube-vue/core/configure'
 
@@ -144,6 +165,8 @@ interface FileInfo {
   modified: string
   type: string
   path: string
+  FullName?: string
+  Directory?: boolean
 }
 
 // 对话框状态
@@ -164,6 +187,10 @@ const uploadForm = reactive({
 
 // 数据
 const fileList = ref<FileInfo[]>([])
+/** 剪贴板条目数（复制/移动后显示粘贴按钮） */
+const clipboardCount = ref(0)
+/** 当前剪贴板是否为移动模式 */
+const moveMode = ref(false)
 
 // 加载状态
 const loading = reactive({
@@ -193,14 +220,24 @@ const getFileList = async () => {
       }
     })
 
-    // 处理不同的响应格式
-    if (data && typeof data === 'object' && 'data' in data) {
-      fileList.value = Array.isArray(data.data) ? data.data : []
-    } else if (Array.isArray(data)) {
-      fileList.value = data
-    } else {
-      fileList.value = []
-    }
+    // 后端返回 FileItem（name/fullName/directory/size/lastWrite），统一映射为表格字段
+    const body = data as { data?: unknown }
+    const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>
+    fileList.value = items.map((item) => {
+      const name = String(item.name ?? '')
+      const fullName = String(item.fullName ?? item.raw ?? '')
+      const directory = item.directory === true
+      const ext = name.includes('.') ? name.split('.').pop()?.toUpperCase() || '' : ''
+      return {
+        name,
+        size: String(item.size ?? ''),
+        modified: String(item.lastWrite ?? ''),
+        type: directory ? t('fileManager.directory') : ext,
+        path: fullName,
+        FullName: fullName,
+        Directory: directory,
+      }
+    })
   } catch {
     fileList.value = []
   } finally {
@@ -292,11 +329,73 @@ const handleDecompress = async (row: FileInfo) => {
   }
 }
 
-// 复制文件
-const handleCopy = async (row: FileInfo) => {
+/** 进入子目录 */
+const enterDirectory = (row: FileInfo) => {
+  queryForm.r = row.FullName || row.path
+  getFileList()
+}
+
+/** 新建文件夹 */
+const handleMkdir = async () => {
   try {
-    await request.post('/Admin/File/Copy', { r: row.path, f: row.name })
-    // 复制操作成功会通过request拦截器自动提示
+    const { value } = await ElMessageBox.prompt(t('fileManager.mkdirPrompt'), t('fileManager.mkdir'), {
+      confirmButtonText: t('button.confirm'),
+      cancelButtonText: t('button.cancel'),
+      inputPattern: /^[^\\/]+$/,
+      inputErrorMessage: t('fileManager.invalidName'),
+    })
+    if (!value) return
+    await request.post('/Admin/File/Mkdir', { r: queryForm.r || undefined, name: value.trim() })
+    ElMessage.success(t('fileManager.mkdirSuccess'))
+    refreshFileList()
+  } catch (error) {
+    if (error !== 'cancel') {
+      // 请求层已提示错误
+    }
+  }
+}
+
+/** 重命名文件或目录 */
+const handleRename = async (row: FileInfo) => {
+  try {
+    const { value } = await ElMessageBox.prompt(t('fileManager.renamePrompt'), t('fileManager.rename'), {
+      confirmButtonText: t('button.confirm'),
+      cancelButtonText: t('button.cancel'),
+      inputValue: row.name,
+      inputPattern: /^[^\\/]+$/,
+      inputErrorMessage: t('fileManager.invalidName'),
+    })
+    if (!value || value.trim() === row.name) return
+    await request.post('/Admin/File/Rename', { r: row.FullName || row.path, name: value.trim() })
+    ElMessage.success(t('fileManager.renameSuccess'))
+    refreshFileList()
+  } catch (error) {
+    if (error !== 'cancel') {
+      // 请求层已提示错误
+    }
+  }
+}
+
+/** 复制/移动：先写入服务端剪贴板，再选择目标目录粘贴 */
+const handleCopy = async (row: FileInfo, move: boolean) => {
+  try {
+    await request.post('/Admin/File/Copy', { r: row.FullName || row.path, f: row.name })
+    clipboardCount.value = 1
+    moveMode.value = move
+    ElMessage.success(move ? t('fileManager.moveReady') : t('fileManager.copyReady'))
+  } catch {
+    // 错误提示已经在 request 拦截器中自动处理
+  }
+}
+
+/** 粘贴到当前目录（复制或移动） */
+const handlePaste = async () => {
+  try {
+    await request.post(moveMode.value ? '/Admin/File/Move' : '/Admin/File/Paste', { r: queryForm.r || undefined })
+    clipboardCount.value = 0
+    moveMode.value = false
+    ElMessage.success(t('fileManager.pasteSuccess'))
+    refreshFileList()
   } catch {
     // 错误提示已经在 request 拦截器中自动处理
   }
@@ -315,7 +414,7 @@ const handleDelete = async (row: FileInfo) => {
       }
     )
 
-    await request.post('/Admin/File/Delete', { r: row.path })
+    await request.post('/Admin/File/Delete', { r: row.FullName || row.path })
     refreshFileList()
   } catch (error) {
     if (error !== 'cancel') {

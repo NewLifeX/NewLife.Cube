@@ -33,6 +33,17 @@ const routes: ConfigRoute[] = [
     },
     component: () => import('../pages/PageLogin'),
   },
+  // OAuth 未绑定回跳注册：后端重定向 /register?oauthToken=xxx，复用登录页注册面板
+  {
+    path: '/register',
+    name: 'register',
+    meta: {
+      ...titleOf('route.register'),
+      auth: false,
+      layout: false,
+    },
+    component: () => import('../pages/PageLogin'),
+  },
   {
     path: '/activate',
     name: 'activate',

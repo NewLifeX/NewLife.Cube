@@ -397,13 +397,13 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             throw new Exception(L.T("The user page is read-only for non-system roles; edit your profile in the user center."));
         }
 
-        if (post && type == DataObjectMethodType.Update)
+        if (post && (type == DataObjectMethodType.Insert || type == DataObjectMethodType.Update))
         {
             var ds = (entity as IEntity).Dirtys;
             if (ds["Password"])
                 if (entity.Password.IsNullOrEmpty())
                     ds["Password"] = false;
-                else
+                else if (!entity.Password.StartsWith("$"))
                     entity.Password = ManageProvider.Provider.PasswordProvider.Hash(entity.Password);
 
             if (!entity.RoleIds.IsNullOrEmpty())
@@ -690,7 +690,16 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         var current = ManageProvider.User;
         if (current == null) return RedirectToAction("Login");
 
-        var user = ManageProvider.Provider.ChangePassword(current.Name, model.NewPassword, requireOldPass ? model.OldPassword : null);
+        try
+        {
+            ManageProvider.Provider.ChangePassword(current.Name, model.NewPassword, requireOldPass ? model.OldPassword : null);
+        }
+        catch
+        {
+            // 原密码错误时底层可能已把新密码写入实体缓存，导致后续登录一直失败；失败后强制清缓存回到数据库状态
+            XCode.Membership.User.Meta.Cache.Clear("ChangePassword failed", true);
+            throw;
+        }
 
         //ViewBag.StatusMessage = "修改成功！";
         //return Ok(ViewBag.StatusMessage);

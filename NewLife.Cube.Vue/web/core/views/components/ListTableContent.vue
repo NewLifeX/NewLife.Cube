@@ -12,6 +12,7 @@ import { ref, reactive, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getValueByKey, resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
 import { resolveListControl } from '@newlifex/cube-vue/core/utils/fieldControl';
+import { sanitizeHtml } from '../../utils/sanitize';
 import { getColumnLabel, resolveColumnLabels } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import type { FieldMeta, ListControlType } from '@newlifex/cube-vue/core/types/field';
@@ -204,6 +205,11 @@ function getCellRaw(row: Record<string, unknown>, col: InternalColumn): string {
   const raw = getValueByKey(row, col.key);
   return raw == null ? '' : String(raw);
 }
+
+/** 富文本列先清洗再交给 v-html，避免列表数据注入脚本 */
+function getCellHtml(row: Record<string, unknown>, col: InternalColumn): string {
+  return sanitizeHtml(getCellRaw(row, col));
+}
 </script>
 
 <template>
@@ -307,7 +313,7 @@ function getCellRaw(row: Record<string, unknown>, col: InternalColumn): string {
               <div
                 v-if="col.field?.itemType === 'html'"
                 class="ltc-html"
-                v-html="getCellRaw(scope.row, col)"
+                v-html="getCellHtml(scope.row, col)"
               ></div>
               <pre v-else class="ltc-pre">{{ getCellRaw(scope.row, col) }}</pre>
             </el-popover>

@@ -32,6 +32,13 @@ const routes: RouteRecordRaw[] = [
   { path: '/Admin/Index/Main', redirect: '/Admin/Index' },
 
 
+  // 通知发送（菜单默认隐藏，保留直达页用于系统管理员发送站内信/邮件/短信）
+  {
+    path: '/Admin/NotificationSend',
+    name: 'admin-notification-send',
+    component: () => import('../views/admin/notification-send/index.vue'),
+  },
+
   // 角色管理（菜单权限树）
   {
     path: '/Admin/Role',

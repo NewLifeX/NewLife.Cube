@@ -67,10 +67,17 @@ const isImage = computed(() => props.kind === 'image');
 /** 展示用地址：后端可能返回以「/」开头的相对路径，需拼接 baseUrl */
 const displayUrl = computed(() => resolveAssetUrl(props.modelValue));
 
-/** 上传前校验（图片类型） */
+/** 上传大小上限：10MB，超限直接拒绝，避免大文件拖垮请求 */
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+
+/** 上传前校验（图片类型 + 文件大小） */
 const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   if (isImage.value && !(rawFile as File).type.startsWith('image/')) {
     ElMessage.error(t('uploader.onlyImage'));
+    return false;
+  }
+  if ((rawFile as File).size > MAX_UPLOAD_SIZE) {
+    ElMessage.error(t('uploader.tooLarge', { size: '10MB' }));
     return false;
   }
   return true;

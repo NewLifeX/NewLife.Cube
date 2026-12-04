@@ -112,51 +112,181 @@
 
         <!-- 登录 -->
         <template v-else-if="activeTab === 'login'">
-          <!-- 密码登录表单（抽为独立展示组件，loginConfig 通过 prop 传入） -->
-          <LoginForm
-            v-if="showPasswordForm"
-            :login-config="loginConfig ?? undefined"
-            :submitting="submitting"
-            :remember-enabled="config.auth.tokenRefresh?.enabled === true"
-            @submit="handleLogin"
-          />
-
-          <!-- 忘记密码入口：走验证码重置，仅当站点开启短信/邮件通道时展示 -->
-          <div v-if="showPasswordForm && showForgotPassword" class="forgot-row">
-            <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
-          </div>
-
-          <!-- 未激活账号：重发激活入口 -->
-          <div v-if="notActivated" class="resend-row">
-            <span class="resend-text">{{ t('login.notActivated') }}</span>
-            <a class="resend-link" @click="openResend">{{ t('login.resendActivation') }}</a>
-          </div>
-
-          <!-- OAuth 第三方登录入口 -->
-          <div v-if="oauthProviders.length > 0" class="oauth-section">
-            <div v-if="showPasswordForm" class="oauth-divider">
-              <div class="divider-line"></div>
-              <span class="divider-text">{{ t('login.otherMethods') }}</span>
-              <div class="divider-line"></div>
+          <!-- MFA 二步验证：账密通过后要求输入 Authenticator 动态码 -->
+          <div v-if="mfaToken" class="login-form mfa-panel" data-cy="mfa-panel">
+            <div class="mfa-hint">{{ t('login.mfaRequired') }}</div>
+            <div class="input-group">
+              <label class="input-label" for="login-mfa-code">{{ t('login.mfaCode') }}</label>
+              <el-input
+                id="login-mfa-code"
+                v-model="mfaCode"
+                data-cy="mfa-code"
+                :placeholder="t('login.mfaCodePlaceholder')"
+                maxlength="6"
+                size="large"
+                @keyup.enter="handleMfaVerify"
+              />
             </div>
-            <div class="oauth-buttons">
+            <button type="button" class="login-btn" :disabled="mfaSubmitting" @click="handleMfaVerify">
+              <span class="login-btn-text">{{ mfaSubmitting ? t('login.verifying') : t('login.verify') }}</span>
+            </button>
+            <a class="forgot-link" @click="switchLoginMode(loginMode)">{{ t('login.backToLogin') }}</a>
+          </div>
+
+          <template v-else>
+            <!-- 登录方式切换：密码 / 短信 / 邮箱 -->
+            <div v-if="showModeSwitch" class="login-modes" data-cy="login-modes">
               <button
-                v-for="item in oauthProviders"
-                :key="item.name"
                 type="button"
-                class="oauth-btn"
-                @click="handleOAuth(item.name)"
+                class="login-mode-btn"
+                :class="{ active: loginMode === 'password' }"
+                data-cy="login-mode-password"
+                @click="switchLoginMode('password')"
               >
-                <img
-                  v-if="item.logo"
-                  :src="resolveLogo(item.logo)"
-                  class="oauth-logo"
-                  :alt="item.nickName || item.name"
-                />
-                <span class="oauth-name">{{ item.nickName || item.name }}</span>
+                {{ t('login.passwordLogin') }}
+              </button>
+              <button
+                v-if="loginConfig?.login?.sms"
+                type="button"
+                class="login-mode-btn"
+                :class="{ active: loginMode === 'sms' }"
+                data-cy="login-mode-sms"
+                @click="switchLoginMode('sms')"
+              >
+                {{ t('login.smsLogin') }}
+              </button>
+              <button
+                v-if="loginConfig?.login?.mail"
+                type="button"
+                class="login-mode-btn"
+                :class="{ active: loginMode === 'mail' }"
+                data-cy="login-mode-mail"
+                @click="switchLoginMode('mail')"
+              >
+                {{ t('login.mailLogin') }}
               </button>
             </div>
-          </div>
+
+            <!-- 密码登录表单（抽为独立展示组件，loginConfig 通过 prop 传入） -->
+            <LoginForm
+              v-if="loginMode === 'password' && showPasswordForm"
+              :login-config="loginConfig ?? undefined"
+              :submitting="submitting"
+              :remember-enabled="config.auth.tokenRefresh?.enabled === true"
+              @submit="handleLogin"
+            />
+
+            <!-- 短信/邮箱验证码登录 -->
+            <form
+              v-else-if="showCodeLogin && codeModeAvailable"
+              class="login-form"
+              data-cy="code-login-form"
+              @submit.prevent="handleCodeLogin"
+            >
+              <div class="input-group">
+                <label class="input-label" for="login-code-account">
+                  {{ loginMode === 'sms' ? t('security.mobile') : t('security.mail') }}
+                </label>
+                <el-input
+                  id="login-code-account"
+                  v-model="codeForm.account"
+                  data-cy="code-account"
+                  :placeholder="loginMode === 'sms' ? t('security.accountPlaceholderMobile') : t('security.accountPlaceholderMail')"
+                  size="large"
+                />
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="login-code-value">{{ t('security.code') }}</label>
+                <div class="code-row">
+                  <el-input
+                    id="login-code-value"
+                    v-model="codeForm.code"
+                    data-cy="code-value"
+                    :placeholder="t('security.codePlaceholder')"
+                    maxlength="6"
+                    size="large"
+                    @keyup.enter="handleCodeLogin"
+                  />
+                  <el-button :disabled="codeSending" size="large" @click="sendLoginCode">
+                    {{ codeSending ? t('security.sending') : t('security.sendCode') }}
+                  </el-button>
+                </div>
+              </div>
+              <div v-if="captcha" class="captcha-row">
+                <el-input
+                  v-model="captchaCode"
+                  data-cy="captcha-code"
+                  :placeholder="t('login.captchaPlaceholder')"
+                  size="large"
+                />
+                <img
+                  v-if="captchaImageSrc"
+                  :src="captchaImageSrc"
+                  class="captcha-image"
+                  :alt="t('login.captcha')"
+                  @click="loadCaptcha"
+                />
+              </div>
+              <button type="submit" class="login-btn" :disabled="submitting">
+                <span class="login-btn-text">{{ submitting ? t('login.submitting') : t('login.tabLogin') }}</span>
+              </button>
+            </form>
+
+            <!-- 密码登录需要图片验证码：登录接口返回 -6 后展示 -->
+            <div v-if="loginMode === 'password' && showPasswordForm && captcha" class="captcha-row">
+              <el-input
+                v-model="captchaCode"
+                data-cy="captcha-code"
+                :placeholder="t('login.captchaPlaceholder')"
+                size="large"
+              />
+              <img
+                v-if="captchaImageSrc"
+                :src="captchaImageSrc"
+                class="captcha-image"
+                :alt="t('login.captcha')"
+                @click="loadCaptcha"
+              />
+            </div>
+
+            <!-- 忘记密码入口：走验证码重置，仅当站点开启短信/邮件通道时展示 -->
+            <div v-if="loginMode === 'password' && showPasswordForm && showForgotPassword" class="forgot-row">
+              <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
+            </div>
+
+            <!-- 未激活账号：重发激活入口 -->
+            <div v-if="notActivated" class="resend-row">
+              <span class="resend-text">{{ t('login.notActivated') }}</span>
+              <a class="resend-link" @click="openResend">{{ t('login.resendActivation') }}</a>
+            </div>
+
+            <!-- OAuth / SSO 第三方登录入口 -->
+            <div v-if="oauthProviders.length > 0" class="oauth-section">
+              <div v-if="showPasswordForm || showCodeLogin" class="oauth-divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">{{ t('login.otherMethods') }}</span>
+                <div class="divider-line"></div>
+              </div>
+              <div class="oauth-buttons">
+                <button
+                  v-for="item in oauthProviders"
+                  :key="item.name"
+                  type="button"
+                  class="oauth-btn"
+                  :data-cy="`oauth-${item.name}`"
+                  @click="handleOAuth(item.name)"
+                >
+                  <img
+                    v-if="item.logo"
+                    :src="resolveLogo(item.logo)"
+                    class="oauth-logo"
+                    :alt="item.nickName || item.name"
+                  />
+                  <span class="oauth-name">{{ item.nickName || item.name }}</span>
+                </button>
+              </div>
+            </div>
+          </template>
         </template>
 
         <!-- 注册 -->
@@ -164,6 +294,8 @@
           v-else
           :login-config="loginConfig ?? undefined"
           :submitting="submitting"
+          :oauth-token="oauthToken || undefined"
+          :oauth="oauthPending ?? undefined"
           @submit="handleRegister"
           @send-code="handleSendCode"
         />
@@ -176,9 +308,9 @@
         <!-- 底部版权信息 -->
         <footer v-if="siteConfig?.copyright || siteConfig?.registration" class="login-footer">
           <div
-            v-if="siteConfig?.copyright"
+            v-if="sanitizedCopyright"
             class="footer-copy"
-            v-html="siteConfig.copyright"
+            v-html="sanitizedCopyright"
           ></div>
           <div v-if="siteConfig?.registration" class="footer-registration">
             {{ siteConfig.registration }}
@@ -199,16 +331,21 @@ import { setAccessToken, setRefreshToken, removeRefreshToken } from '../utils/to
 import { rememberLoginSession } from '../utils/tokenRefresh';
 import {
   fetchLoginConfig,
+  getCaptcha,
+  getOAuthPendingInfo,
+  loginByCode,
   loginByPassword,
+  mfaVerify,
   registerByForm,
   sendCode,
   sendActivateCode,
 } from '../utils/loginApi';
+import { sanitizeHtml } from '../utils/sanitize';
 import LoginForm from './LoginForm.vue';
 import RegisterForm from './RegisterForm.vue';
 import LanguageSwitch from '../components/LanguageSwitch.vue';
 import { useSiteStore } from '../stores/site';
-import type { LoginConfig, LoginResult, OAuthProvider } from '@newlifex/cube';
+import type { LoginConfig, LoginResult, OAuthPendingInfo, OAuthProvider } from '@newlifex/cube';
 
 // ── 路由与配置 ──────────────────────────────────────────────────────
 const route = useRoute();
@@ -245,10 +382,53 @@ const pendingActivation = ref<LoginResult | null>(null);
 const notActivated = ref<boolean>(false);
 /** 未激活登录时记录的用户名，用于重发激活 */
 const notActivatedAccount = ref<string>('');
+/** 登录方式：密码 / 短信验证码 / 邮箱验证码 */
+const loginMode = ref<'password' | 'sms' | 'mail'>('password');
+/** 验证码登录表单 */
+const codeForm = ref({ account: '', code: '' });
+/** 正在发送验证码 */
+const codeSending = ref(false);
+/** 图片验证码（登录或发码需要时展示） */
+const captcha = ref<{ captchaId: string; image: string } | null>(null);
+const captchaCode = ref('');
+/** MFA 挂起令牌（登录接口返回 449 时进入二步验证） */
+const mfaToken = ref('');
+const mfaCode = ref('');
+const mfaSubmitting = ref(false);
+/** OAuth 回跳注册临时令牌与预填信息 */
+const oauthToken = ref('');
+const oauthPending = ref<OAuthPendingInfo | null>(null);
 
 // ── 计算属性 ────────────────────────────────────────────────────────
 /** 是否显示密码表单 */
 const showPasswordForm = computed<boolean>(() => loginConfig.value?.login?.password === true);
+
+/** 是否允许任一验证码登录 */
+const showCodeLogin = computed<boolean>(
+  () => loginConfig.value?.login?.sms === true || loginConfig.value?.login?.mail === true,
+);
+
+/** 是否需要展示登录方式切换（密码与验证码至少各有一种可用） */
+const showModeSwitch = computed<boolean>(() => showPasswordForm.value && showCodeLogin.value);
+
+/** 当前验证码登录渠道是否可用 */
+const codeModeAvailable = computed<boolean>(() =>
+  loginMode.value === 'sms'
+    ? loginConfig.value?.login?.sms === true
+    : loginConfig.value?.login?.mail === true,
+);
+
+/** 版权 HTML 清洗后再渲染，避免站点配置被注入脚本 */
+const sanitizedCopyright = computed<string>(() => sanitizeHtml(siteConfig.value?.copyright || ''));
+
+/** 图片验证码地址：兼容 SVG 文本、data URI 与普通 URL */
+const captchaImageSrc = computed<string>(() => {
+  const image = captcha.value?.image || '';
+  if (!image) return '';
+  if (image.startsWith('data:')) return image;
+  if (image.trimStart().startsWith('<svg')) return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(image)}`;
+  return image;
+});
 
 /**
  * 是否展示「忘记密码」入口
@@ -343,6 +523,134 @@ function handleOAuth(name: string): void {
   window.location.href = buildOAuthUrl(name, redirectUri);
 }
 
+/** 切换登录方式 */
+function switchLoginMode(mode: 'password' | 'sms' | 'mail'): void {
+  loginMode.value = mode;
+  codeForm.value.code = '';
+  captchaCode.value = '';
+  captcha.value = null;
+  mfaToken.value = '';
+  mfaCode.value = '';
+}
+
+/** 加载图片验证码（登录/发码前需要时） */
+async function loadCaptcha(): Promise<void> {
+  try {
+    const res = await getCaptcha();
+    if (res.code === 0 && res.data) captcha.value = res.data;
+  } catch {
+    // 验证码加载失败不阻塞用户重试
+  }
+}
+
+/** 校验验证码登录账号格式 */
+function validateCodeAccount(): boolean {
+  const account = codeForm.value.account.trim();
+  if (!account) {
+    ElMessage.warning(loginMode.value === 'sms' ? t('security.enterMobile') : t('security.enterMail'));
+    return false;
+  }
+  const valid = loginMode.value === 'sms'
+    ? /^1[3-9]\d{9}$/.test(account)
+    : /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(account);
+  if (!valid) {
+    ElMessage.warning(loginMode.value === 'sms' ? t('security.invalidMobile') : t('security.invalidMail'));
+    return false;
+  }
+  return true;
+}
+
+/** 发送验证码登录验证码 */
+async function sendLoginCode(): Promise<void> {
+  if (!validateCodeAccount()) return;
+  if ((loginConfig.value?.login?.captcha || loginConfig.value?.login?.sendCode) && !captcha.value) {
+    await loadCaptcha();
+  }
+  if (loginConfig.value?.login?.sendCode && !captchaCode.value.trim()) {
+    ElMessage.warning(t('login.captchaRequired'));
+    return;
+  }
+
+  codeSending.value = true;
+  try {
+    const res = await sendCode(
+      loginMode.value === 'sms' ? 'Sms' : 'Mail',
+      codeForm.value.account.trim(),
+      'login',
+      captcha.value?.captchaId,
+      captchaCode.value.trim() || undefined,
+    );
+    if (res.code === 0) {
+      ElMessage.success(t('security.codeSent'));
+      captchaCode.value = '';
+      captcha.value = null;
+    } else {
+      ElMessage.error(res.message || t('security.codeSendFailed'));
+      await loadCaptcha();
+    }
+  } catch (err: unknown) {
+    ElMessage.error(err instanceof Error ? err.message : t('security.codeSendFailed'));
+  } finally {
+    codeSending.value = false;
+  }
+}
+
+/**
+ * 统一处理登录响应
+ *
+ * 覆盖成功、图片验证码（-6）、MFA（449）与账号未激活四类分支。
+ */
+async function applyLoginResult(
+  res: Awaited<ReturnType<typeof loginByPassword>>,
+  account: string,
+  remember = false,
+): Promise<void> {
+  // 图片验证码：后端返回 -6 + captchaId/image，重新提交时携带
+  if (res.code === -6) {
+    const data = res.data as unknown as { captchaId?: string; captchaImage?: string; captchaUrl?: string } | null;
+    if (data?.captchaId) {
+      captcha.value = { captchaId: data.captchaId, image: data.captchaImage || data.captchaUrl || '' };
+    } else {
+      await loadCaptcha();
+    }
+    ElMessage.warning(res.message || t('login.captchaRequired'));
+    return;
+  }
+
+  // MFA：账密通过但需要二次验证，挂起令牌放 data.mfaToken，兼容旧版 message=mfa_required:xxx
+  const mfa = (res.data as unknown as { mfaToken?: string } | null)?.mfaToken
+    || res.message?.match(/mfa_required:(\S+)/)?.[1];
+  if (res.code === 449 || mfa) {
+    mfaToken.value = mfa || '';
+    mfaCode.value = '';
+    ElMessage.info(t('login.mfaRequired'));
+    return;
+  }
+
+  if (res.code === 0 && res.data?.accessToken) {
+    setAccessToken(res.data.accessToken);
+    if (res.data.refreshToken) {
+      setRefreshToken(res.data.refreshToken);
+    } else if (config.auth.tokenRefresh?.enabled) {
+      removeRefreshToken();
+    }
+    if (config.auth.tokenRefresh?.enabled) {
+      rememberLoginSession(remember, account);
+    }
+    ElMessage.success(t('login.loginSuccess'));
+    const redirect = (route.query.redirect as string) || '/';
+    router.push(redirect);
+    return;
+  }
+
+  // 账号未激活（需邮箱/手机验证）：展示重发激活入口
+  if (res.message?.includes('未激活')) {
+    notActivated.value = true;
+    notActivatedAccount.value = account;
+  }
+  ElMessage.error(res.message || t('login.loginFailed'));
+}
+
 /**
  * 处理密码登录提交（容器层：仅负责与服务端交互）。
  * 客户端校验已前置到 LoginForm，校验通过才会 emit('submit')。
@@ -351,36 +659,77 @@ async function handleLogin(payload: { username: string; password: string; rememb
   submitting.value = true;
   try {
     const res = config.auth.tokenRefresh?.enabled
-      ? await loginByPassword(payload.username, payload.password, undefined, undefined, payload.remember === true)
-      : await loginByPassword(payload.username, payload.password);
+      ? await loginByPassword(
+          payload.username,
+          payload.password,
+          captcha.value?.captchaId,
+          captchaCode.value.trim() || undefined,
+          payload.remember === true,
+        )
+      : await loginByPassword(
+          payload.username,
+          payload.password,
+          captcha.value?.captchaId,
+          captchaCode.value.trim() || undefined,
+        );
 
-    if (res.code === 0 && res.data?.accessToken) {
-      // 登录成功：写入 token
-      setAccessToken(res.data.accessToken);
-      if (res.data.refreshToken) {
-        setRefreshToken(res.data.refreshToken);
-      } else if (config.auth.tokenRefresh?.enabled) {
-        removeRefreshToken();
-      }
-      if (config.auth.tokenRefresh?.enabled) {
-        rememberLoginSession(payload.remember === true, payload.username);
-      }
-      ElMessage.success(t('login.loginSuccess'));
-      const redirect = (route.query.redirect as string) || '/';
-      router.push(redirect);
-    } else {
-      // 账号未激活（需邮箱/手机验证）：展示重发激活入口
-      if (res.message?.includes('未激活')) {
-        notActivated.value = true;
-        notActivatedAccount.value = payload.username;
-      }
-      ElMessage.error(res.message || t('login.loginFailed'));
-    }
+    await applyLoginResult(res, payload.username, payload.remember === true);
+    captchaCode.value = '';
+    if (res.code === 0) captcha.value = null;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : t('login.networkError');
     ElMessage.error(message);
   } finally {
     submitting.value = false;
+  }
+}
+
+/** 短信/邮箱验证码登录 */
+async function handleCodeLogin(): Promise<void> {
+  if (!validateCodeAccount()) return;
+  if (!codeForm.value.code.trim()) {
+    ElMessage.warning(t('security.enterCode'));
+    return;
+  }
+
+  submitting.value = true;
+  try {
+    const res = await loginByCode(
+      codeForm.value.account.trim(),
+      codeForm.value.code.trim(),
+      loginMode.value === 'sms' ? 'mobile' : 'mail',
+      config.auth.tokenRefresh?.enabled === true,
+    );
+    await applyLoginResult(res, codeForm.value.account.trim(), config.auth.tokenRefresh?.enabled === true);
+  } catch (err: unknown) {
+    ElMessage.error(err instanceof Error ? err.message : t('login.networkError'));
+  } finally {
+    submitting.value = false;
+  }
+}
+
+/** 完成 MFA 二步验证 */
+async function handleMfaVerify(): Promise<void> {
+  if (!mfaCode.value.trim()) {
+    ElMessage.warning(t('login.mfaCodeRequired'));
+    return;
+  }
+  mfaSubmitting.value = true;
+  try {
+    const res = await mfaVerify(mfaToken.value, mfaCode.value.trim());
+    if (res.code === 0 && res.data?.accessToken) {
+      setAccessToken(res.data.accessToken);
+      if (res.data.refreshToken) setRefreshToken(res.data.refreshToken);
+      ElMessage.success(t('login.loginSuccess'));
+      const redirect = (route.query.redirect as string) || '/';
+      router.push(redirect);
+    } else {
+      ElMessage.error(res.message || t('login.mfaFailed'));
+    }
+  } catch (err: unknown) {
+    ElMessage.error(err instanceof Error ? err.message : t('login.mfaFailed'));
+  } finally {
+    mfaSubmitting.value = false;
   }
 }
 
@@ -415,13 +764,14 @@ async function handleRegister(payload: {
   password: string;
   confirmPassword: string;
   code?: string;
+  oauthToken?: string;
 }): Promise<void> {
   submitting.value = true;
   notActivated.value = false;
   try {
-    // password 注册即默认用户名密码注册（category 缺省），邮箱/手机验证码注册传 mobile/mail
+    // password 注册即默认用户名密码注册（category 缺省），邮箱/手机验证码注册传 mobile/mail，OAuth 回跳传 oauth
     const category =
-      payload.category === 'password' ? undefined : (payload.category as 'mobile' | 'mail');
+      payload.category === 'password' ? undefined : (payload.category as 'mobile' | 'mail' | 'oauth');
     const res = await registerByForm({
       category,
       username: payload.username,
@@ -430,6 +780,7 @@ async function handleRegister(payload: {
       password: payload.password,
       confirmPassword: payload.confirmPassword,
       code: payload.code,
+      oauthToken: payload.oauthToken || oauthToken.value || undefined,
     });
 
     if (res.code === 0) {
@@ -816,6 +1167,21 @@ onMounted(async () => {
   // 初始化粒子动画
   initParticleSystem();
 
+  // OAuth 回跳未绑定：后端重定向到 /register?oauthToken=xxx，进入注册页并拉取预填信息
+  const token = typeof route.query.oauthToken === 'string' ? route.query.oauthToken : '';
+  if (token) {
+    oauthToken.value = token;
+    activeTab.value = 'register';
+    try {
+      const pending = await getOAuthPendingInfo(token);
+      if (pending.code === 0 && pending.data) oauthPending.value = pending.data;
+    } catch {
+      // 预填信息过期不阻塞手动注册
+    }
+  } else if (route.path === '/register') {
+    activeTab.value = 'register';
+  }
+
   const [, loginResult] = await Promise.allSettled([siteStore.load(tenant.value, true), fetchLoginConfig(tenant.value)]);
 
   if (loginResult.status === 'fulfilled') {
@@ -823,12 +1189,20 @@ onMounted(async () => {
     if (res.code === 0 && res.data) {
       loginConfig.value = res.data;
 
+      // 未开放密码登录时，自动切到可用的验证码登录
+      if (res.data.login?.password !== true) {
+        loginMode.value = res.data.login?.sms === true ? 'sms' : res.data.login?.mail === true ? 'mail' : 'password';
+      }
+
       // 自动跳转：禁用密码 + 单第三方
       if (shouldAutoRedirect() && loginConfig.value.oauth?.[0]) {
         loading.value = false;
         handleOAuth(loginConfig.value.oauth[0].name);
         return;
       }
+
+      // 登录需要图片验证码时提前加载，避免用户提交后才看到验证码
+      if (loginConfig.value.login?.captcha) await loadCaptcha();
     } else {
       configError.value = res.message || t('login.configLoadFailed');
     }
@@ -1160,6 +1534,75 @@ onUnmounted(() => {
 
 .forgot-link:hover {
   text-decoration: underline;
+}
+
+/* ==================== 登录方式 / 验证码 / MFA ==================== */
+.login-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--el-fill-color-light);
+}
+
+.login-mode-btn {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.login-mode-btn.active {
+  background: var(--el-bg-color-overlay);
+  color: var(--el-color-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 4px var(--el-box-shadow-light);
+}
+
+.code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.code-row .el-input {
+  flex: 1;
+}
+
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.captcha-row .el-input {
+  flex: 1;
+}
+
+.captcha-image {
+  width: 132px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--el-border-color);
+  cursor: pointer;
+  background: var(--el-bg-color-overlay);
+}
+
+.mfa-panel {
+  gap: 14px;
+}
+
+.mfa-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
 }
 
 /* ==================== OAuth 区域 ==================== */

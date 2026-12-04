@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useNotificationStore, type NotificationItem } from '../stores/notification';
+import request from '../utils/request';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -19,6 +20,48 @@ const readState = ref('');
 const keyword = ref('');
 const preferences = ref<Array<{ category: string; channels: string[]; }>>([]);
 const saving = ref(false);
+/** 移动端推送设备注册 */
+const devicePlatform = ref('Android');
+const deviceToken = ref('');
+const deviceBusy = ref(false);
+
+/** 注册推送设备令牌 */
+async function registerDevice(): Promise<void> {
+  const token = deviceToken.value.trim();
+  if (!token) return;
+  deviceBusy.value = true;
+  try {
+    const res = (await request.post('/Notify/RegisterDevice', {
+      token,
+      platform: devicePlatform.value,
+    })) as { code?: number; message?: string };
+    if (res?.code === 0) {
+      ElMessage.success(t('notify.deviceRegistered'));
+    } else {
+      ElMessage.error(res?.message || t('notify.deviceRegisterFailed'));
+    }
+  } finally {
+    deviceBusy.value = false;
+  }
+}
+
+/** 注销推送设备令牌 */
+async function unregisterDevice(): Promise<void> {
+  const token = deviceToken.value.trim();
+  if (!token) return;
+  deviceBusy.value = true;
+  try {
+    const res = (await request.post('/Notify/UnregisterDevice', { token })) as { code?: number; message?: string };
+    if (res?.code === 0) {
+      ElMessage.success(t('notify.deviceUnregistered'));
+      deviceToken.value = '';
+    } else {
+      ElMessage.error(res?.message || t('notify.deviceUnregisterFailed'));
+    }
+  } finally {
+    deviceBusy.value = false;
+  }
+}
 
 const categories = ['System', 'Business', 'Security', 'Task', 'Marketing'];
 const channelOptions = [
@@ -239,6 +282,30 @@ onUnmounted(() => {
         </el-checkbox-group>
       </div>
     </el-card>
+
+    <!-- 移动端推送设备注册（F-04） -->
+    <el-card shadow="never" class="preference-card" data-cy="notify-device">
+      <template #header>
+        <div class="preference-head">
+          <strong>{{ t('notify.deviceTitle') }}</strong>
+          <span class="page-subtitle">{{ t('notify.deviceHint') }}</span>
+        </div>
+      </template>
+      <div class="device-row">
+        <el-select v-model="devicePlatform" class="device-platform">
+          <el-option label="Android" value="Android" />
+          <el-option label="iOS" value="iOS" />
+          <el-option label="Web" value="Web" />
+        </el-select>
+        <el-input v-model="deviceToken" :placeholder="t('notify.deviceTokenPlaceholder')" class="device-token" />
+        <el-button type="primary" :loading="deviceBusy" :disabled="!deviceToken.trim()" @click="registerDevice">
+          {{ t('notify.deviceRegister') }}
+        </el-button>
+        <el-button :loading="deviceBusy" :disabled="!deviceToken.trim()" @click="unregisterDevice">
+          {{ t('notify.deviceUnregister') }}
+        </el-button>
+      </div>
+    </el-card>
   </div>
 </template>
 
@@ -356,6 +423,21 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   padding-top: 16px;
+}
+
+.device-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.device-platform {
+  width: 120px;
+}
+
+.device-token {
+  flex: 1;
+  min-width: 220px;
 }
 
 .preference-head {
