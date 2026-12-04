@@ -17,9 +17,19 @@
 | Metronic8 | Metronic 8（Bootstrap 5.3） | [Metronic8-设计稿.html](Metronic8/Metronic8-设计稿.html) | [Metronic8-设计说明.md](Metronic8/Metronic8-设计说明.md) | 深色侧栏 + `#009ef7`，Metronic 8 Demo 1 风 |
 | Tabler | Tabler 1.8.1 + Bootstrap 5.3 | [Tabler-设计稿.html](Tabler/Tabler-设计稿.html) | [Tabler-设计说明.md](Tabler/Tabler-设计说明.md) | 紧凑密度、细边框、`ti` 图标；已内置 Core（侧栏 + 顶栏 combined） |
 | Blazor | .NET 10 Blazor + BootstrapBlazor 11 + Bootstrap 5.3 | [Blazor-设计稿.html](Blazor/Blazor-设计稿.html) | [Blazor-设计说明.md](Blazor/Blazor-设计说明.md) | BootstrapBlazor 组件语义、浅色侧栏 |
-| ACE（MVC 默认皮肤） | Bootstrap 3.3.7 + ACE 主题 + FontAwesome 4.7；iframe 多标签 | [ACE-补充设计稿.html](ACE/ACE-补充设计稿.html) | [ACE-补充设计说明.md](ACE/ACE-补充设计说明.md) | 深蓝顶栏 + 经典 ACE 蓝 |
+| ACE（MVC 默认皮肤） | Bootstrap 3.4.1 + ACE 主题 + FontAwesome 4.7；iframe 多标签 | [ACE-补充设计稿.html](ACE/ACE-补充设计稿.html) | [ACE-补充设计说明.md](ACE/ACE-补充设计说明.md) | 深蓝顶栏 + 经典 ACE 蓝 |
 
 > ACE 的登录、列表、表单、工作台、用户信息已有专项设计稿：[登录页-MVC版](../登录页-MVC版.html)、[列表页](../ACE-列表页.html)、[表单页](../ACE-表单页.html)、[工作台](../工作台.html)、[用户信息](../用户信息.html)、[设计说明](../ACE-设计说明.md)；本次补充稿覆盖壳层与导航、通知、个人中心与安全、系统管理、状态页 5 屏，并在壳层屏加入 iframe 多标签（`CubeSetting.EnableTabs` 默认开启）。API 版登录参考：[登录页-API版](../登录页-API版.html)、[工作台设计说明](../工作台设计说明.md)。
+
+### 1.2 MVC 内置皮肤依赖版本（2026-12-04 升级）
+
+| 皮肤 | 升级前 | 升级后 | 上游状态与依据 |
+|------|--------|--------|----------------|
+| ACE | Bootstrap 3.3.7 + ACE 主题 | **Bootstrap 3.4.1** + ACE 主题（不变） | ACE 主题上游 `bopoda/ace` 已于 2020-04 停止更新并归档（GitHub archived=true，无 releases/tags），**不存在可升级的新版本**；Bootstrap 3.4.1 是 3.x 最后一个正式版（安全修复 + bug 修复，API 与 3.3.7 一致） |
+| layui | layui 2.6.8 | **layui 2.13.9** | layui 官方最新正式版（GitHub `layui/layui` 最新 release v2.13.9）；2.8 起模块全部内置于 `layui.js`，自定义模块需 `layui.extend` 显式映射路径 |
+| Tabler | Tabler 1.8.1 | Tabler 1.8.1（无需升级） | `tabler/tabler` 最新 release `@tabler/core@1.8.1`（2026-12-03 发布），当前已是全系列最新 |
+
+**升级原则**：只升到"同代最后一个正式版"或"官方最新正式版"，不跨大版本重写皮肤；ACE 停在 Bootstrap 3.x 是因为 ACE 主题与全部共享视图（`Views/Shared`）都基于 BS3 的类名与栅格，跨到 BS4/5 等于重写皮肤，违背"99% 场景功能不变"的前提。
 
 ### 1.1 外部仓库皮肤（第三代 SPA，各自仓库维护）
 

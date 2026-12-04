@@ -1,4 +1,4 @@
-﻿# 第20章 主题皮肤系统
+# 第20章 主题皮肤系统
 
 > 本章介绍魔方的主题皮肤系统，支持多种 UI 主题切换。
 > 
@@ -10,11 +10,11 @@
 
 魔方提供多种主题皮肤。`NewLife.Cube.Core` 内置 ACE、layui、Tabler 三套，无需额外安装；其余皮肤为独立兼容包且已冻结。
 
-| 主题 | 来源 | 特点 |
-|------|------|------|
-| ACE | Core 内置（默认） | 经典 ACE 蓝、iframe 多标签、现有系统零迁移 |
-| layui | Core 内置 | 轻量、中文后台习惯、layui 自带多标签 |
-| Tabler | Core 内置 | Tabler 1.8.1、现代简洁、侧栏 + 顶栏（combined） |
+| 主题 | 来源 | 依赖版本 | 特点 |
+|------|------|----------|------|
+| ACE | Core 内置（默认） | Bootstrap 3.4.1 + ACE 主题（上游已归档） | 经典 ACE 蓝、iframe 多标签、现有系统零迁移 |
+| layui | Core 内置 | layui 2.13.9 | 轻量、中文后台习惯、layui 自带多标签 |
+| Tabler | Core 内置 | Tabler 1.8.1（当前最新正式版） | 现代简洁、侧栏 + 顶栏（combined）、整页导航 |
 | AdminLTE | NewLife.Cube.AdminLTE（冻结） | 经典管理后台主题 |
 | Metronic / Metronic8 | 独立包（冻结） | 企业级主题 |
 | LayuiAdmin / ElementUI | 独立包（冻结） | Layui / ElementUI 风格 |
@@ -60,6 +60,13 @@ public void ConfigureServices(IServiceCollection services)
 ```
 
 > `Theme` 与 `Skin` 建议同时切换；只配置 `Skin` 时，内容页主题跟随皮肤。
+
+### 依赖升级规则（2026-12-04）
+
+- **同代原则**：皮肤只在其框架的同一主版本内升级到最后一个正式版（如 Bootstrap 3.3.7 → 3.4.1、layui 2.6.8 → 2.13.9），不做跨大版本重写。
+- **上游停滞即冻结**：ACE 主题上游（`bopoda/ace`）2020 年起归档且无新版本，因此 ACE 保持视觉与结构不变，只升级其运行时依赖 Bootstrap 的同代补丁版。
+- **layui 2.8+ 模块机制**：内置模块全部打进 `layui.js`，自定义模块必须 `layui.extend({ element_cube: 'modules/element_cube' })` 显式映射；外壳视图通过 `window.CUBE_LAYUI_BASE` 注入资源基址。
+- **升级必须带 E2E**：`Category=TablerUi`、`Category=LayuiUi` 分别覆盖整页导航皮肤与 layui 外壳；两套用例通过 `DatabaseHelper.SetSkin` + `AppFixture.RestartServerAsync` 切换皮肤并在结束时恢复默认，互不污染。
 
 ### 三套内置皮肤的内容页分工
 
