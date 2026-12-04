@@ -5,6 +5,10 @@
     ViewBag.Title = L.T("Sign in");
 
     var res = Model.ResourceUrl;
+    var skin = NewLife.Cube.CubeSetting.Current.Skin;
+    var skinClass = String.IsNullOrEmpty(skin) ? "ace" : skin.ToLower();
+    var isSplit = String.Equals(skin, "layui", StringComparison.OrdinalIgnoreCase) ||
+        String.Equals(skin, "tabler", StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
@@ -25,8 +29,17 @@
     <link href="@res/cube-login.css" rel="stylesheet" />
     <!-- 图标：FontAwesome（本地） -->
     <link href="@res/bootstrap/css/font-awesome.min.css" rel="stylesheet" />
+    @* 皮肤级登录页覆盖：Layui/Tabler 采用设计稿的左右分栏品牌区 *@
+    @if (String.Equals(skin, "layui", StringComparison.OrdinalIgnoreCase))
+    {
+        <link href="@res/layui/css/layui_login.css" rel="stylesheet" />
+    }
+    else if (String.Equals(skin, "tabler", StringComparison.OrdinalIgnoreCase))
+    {
+        <link href="@res/tabler/css/tabler-login.css" rel="stylesheet" />
+    }
 </head>
-<body>
+<body class="theme-@skinClass">
     <!-- 登录提示条（对应 LoginTip，可关闭） -->
     @if (!Model.LoginTip.IsNullOrEmpty())
     {
@@ -36,43 +49,68 @@
         </div>
     }
 
-    <div class="login-wrapper">
+    <div class="login-wrapper @(isSplit ? "login-split" : "")">
+        @if (isSplit)
+        {
+            <aside class="login-brand">
+                <div class="login-brand-inner">
+                    <div class="brand-logo">
+                        @if (!Model.Logo.IsNullOrEmpty())
+                        {
+                            <img src="@Model.Logo" alt="@Model.DisplayName" />
+                        }
+                        else
+                        {
+                            <i class="fa fa-cube"></i>
+                        }
+                    </div>
+                    <h1>@Model.DisplayName</h1>
+                    <p>@SysConfig.Current.Company</p>
+                    <p class="login-brand-desc">@L.T("Sign in to access the management console")</p>
+                </div>
+            </aside>
+        }
         <div class="login-card">
-            <!-- 品牌区 -->
-            <div class="brand">
-                <div class="brand-logo">
-                    @if (!Model.Logo.IsNullOrEmpty())
+            @if (!isSplit)
+            {
+                <!-- 品牌区 -->
+                <div class="brand">
+                    <div class="brand-logo">
+                        @if (!Model.Logo.IsNullOrEmpty())
+                        {
+                            <img src="@Model.Logo" alt="@Model.DisplayName" />
+                        }
+                        else
+                        {
+                            <i class="fa fa-cloud"></i>
+                        }
+                    </div>
+                    <h1>@Model.DisplayName</h1>
+                    <p>@L.T("Sign in to access the management console")</p>
+                </div>
+            }
+
+            <div class="login-panel">
+                <!-- Tab 切换：登录 / 注册 -->
+                @{ var activeTab = ViewData["ActiveTab"] as String == "Register" ? "Register" : "Login"; }
+                <div class="login-tabs">
+                    <a class="@(activeTab == "Login" ? "active" : "")" data-tab="Login">@L.T("Sign in")</a>
+                    @if (Model.AllowRegister)
                     {
-                        <img src="@Model.Logo" alt="@Model.DisplayName" />
-                    }
-                    else
-                    {
-                        <i class="fa fa-cloud"></i>
+                        <a class="@(activeTab == "Register" ? "active" : "")" data-tab="Register">@L.T("Sign up")</a>
                     }
                 </div>
-                <h1>@Model.DisplayName</h1>
-                <p>@L.T("Sign in to access the management console")</p>
-            </div>
 
-            <!-- Tab 切换：登录 / 注册 -->
-            @{ var activeTab = ViewData["ActiveTab"] as String == "Register" ? "Register" : "Login"; }
-            <div class="login-tabs">
-                <a class="@(activeTab == "Login" ? "active" : "")" data-tab="Login">@L.T("Sign in")</a>
-                @if (Model.AllowRegister)
-                {
-                    <a class="@(activeTab == "Register" ? "active" : "")" data-tab="Register">@L.T("Sign up")</a>
-                }
-            </div>
+                <!-- 面板 -->
+                <div class="tab-content">
+                    @await Html.PartialAsync("_Login_Login", Model)@*登录页*@
+                    @await Html.PartialAsync("_Login_Register", Model)@*注册页*@
+                </div>
 
-            <!-- 面板 -->
-            <div class="tab-content">
-                @await Html.PartialAsync("_Login_Login", Model)@*登录页*@
-                @await Html.PartialAsync("_Login_Register", Model)@*注册页*@
-            </div>
-
-            <!-- 第三方登录（仅登录面板显示） -->
-            <div id="thirdParty">
-                @await Html.PartialAsync("_Login_Login3", Model)@*第三方登录*@
+                <!-- 第三方登录（仅登录面板显示） -->
+                <div id="thirdParty">
+                    @await Html.PartialAsync("_Login_Login3", Model)@*第三方登录*@
+                </div>
             </div>
         </div>
 

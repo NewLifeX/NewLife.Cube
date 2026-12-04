@@ -47,11 +47,13 @@
     @RenderSection("css", required: false)
 
     <link rel="stylesheet" href="@res/tabler/css/tabler.min.css" />
+    <link rel="stylesheet" href="@res/tabler/icons/tabler-icons.min.css" />
     <link rel="stylesheet" href="@res/tabler/css/litepicker.css" />
-    <link rel="stylesheet" href="@res/tabler/css/cube-tabler.css" />
-    @* 内容页沿用 ACE 已打磨的 Cube 组件样式（工作台、表格、表单、用户中心），外壳仍由 Tabler 提供 *@
+    @* 内容页沿用 ACE 已打磨的 Cube 组件样式（工作台、表格、表单、用户中心），外壳仍由 Tabler 提供；
+       cube-tabler.css 必须最后加载，才能用自己的 --cube-* 令牌覆盖 ace-ui.css 的同名令牌 *@
     <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css" />
     <link rel="stylesheet" href="@res/ace-ui.css" />
+    <link rel="stylesheet" href="@res/tabler/css/cube-tabler.css" />
     @* 菜单搜索框与结果面板（主题中立，跟随外壳令牌） *@
     <link rel="stylesheet" href="@res/menu-search.css" />
 

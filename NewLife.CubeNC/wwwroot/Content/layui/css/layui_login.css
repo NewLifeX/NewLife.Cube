@@ -1,0 +1,175 @@
+/* ============================================================
+   layui_login.css — LayuiAdmin 皮肤登录页（对齐设计稿 #screen-login）
+   左侧深色品牌区 + 右侧浅灰底登录卡；主色 #16baaa。
+   ============================================================ */
+body.theme-layui {
+    padding: 0;
+    background: #f4f6f8;
+    color: #1f2329;
+}
+
+body.theme-layui .login-tip {
+    background: #e6f8f6;
+    border-bottom-color: #bfeee8;
+    color: #0f8c80;
+}
+
+body.theme-layui .login-wrapper {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-height: 100vh;
+}
+
+body.theme-layui .login-split {
+    display: flex;
+    align-items: stretch;
+}
+
+body.theme-layui .login-brand {
+    flex: 0 0 46%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 56px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 82% 18%, rgba(22, 186, 170, .28), transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(22, 186, 170, .14), transparent 42%),
+        linear-gradient(160deg, #1b1e24 0%, #20262c 55%, #17282a 100%);
+}
+
+body.theme-layui .login-brand-inner {
+    width: 100%;
+    max-width: 520px;
+}
+
+body.theme-layui .login-brand .brand-logo {
+    width: 56px;
+    height: 56px;
+    margin: 0 0 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #16baaa, #0f8c80);
+    color: #fff;
+    font-size: 28px;
+    line-height: 56px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(22, 186, 170, .35);
+    overflow: hidden;
+}
+
+body.theme-layui .login-brand .brand-logo img {
+    width: 100%;
+    height: 100%;
+}
+
+body.theme-layui .login-brand h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: #fff;
+}
+
+body.theme-layui .login-brand p {
+    margin: 0;
+    color: #9aa3ad;
+    font-size: 14px;
+}
+
+body.theme-layui .login-brand .login-brand-desc {
+    margin-top: 18px;
+    max-width: 420px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #b7bcc5;
+}
+
+body.theme-layui .login-card {
+    flex: 1 1 54%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.theme-layui .login-panel {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border: 1px solid #e6e8ea;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
+    padding-bottom: 22px;
+}
+
+body.theme-layui .login-tabs {
+    margin: 26px 40px 0;
+    border-bottom-color: #eef1f5;
+}
+
+body.theme-layui .login-tabs a {
+    color: #5f6670;
+}
+
+body.theme-layui .login-tabs a:hover,
+body.theme-layui .login-tabs a.active {
+    color: #16baaa;
+}
+
+body.theme-layui .login-tabs a.active {
+    border-bottom-color: #16baaa;
+}
+
+body.theme-layui .input-icon .form-control {
+    height: 40px;
+    border-color: #d7dbdf;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+body.theme-layui .input-icon .form-control:focus {
+    border-color: #16baaa;
+    box-shadow: 0 0 0 3px rgba(22, 186, 170, .15);
+}
+
+body.theme-layui .btn-login {
+    height: 42px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #16baaa, #0f9d90);
+    box-shadow: 0 10px 22px rgba(22, 186, 170, .28);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+body.theme-layui .btn-login:hover {
+    background: linear-gradient(135deg, #12a496, #0f8c80);
+}
+
+body.theme-layui .third-party {
+    padding: 20px 40px 8px;
+}
+
+body.theme-layui .third-party .divider,
+body.theme-layui .third-party::before {
+    color: #8f959e;
+}
+
+@media (max-width: 900px) {
+    body.theme-layui .login-split {
+        display: block;
+    }
+
+    body.theme-layui .login-brand {
+        display: none;
+    }
+
+    body.theme-layui .login-card {
+        padding: 24px 16px;
+        min-height: 100vh;
+        background: #f4f6f8;
+    }
+}

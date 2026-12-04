@@ -1,18 +1,32 @@
 ﻿@using NewLife;
 @using XCode
 @using XCode.Membership
+@using NewLife.Cube.Membership
 @{
     var menu = ViewBag.Menu as IMenu;
-
-    var url = Context.Request.Headers["Referer"].FirstOrDefault() + "";
-    var us = url.TrimPrefix("http://", "https://").Split('/', StringSplitOptions.RemoveEmptyEntries);
+    var title = menu != null ? MenuHelper.GetDisplayName(menu) : ViewBag.Title + "";
+    var url = menu?.Url.IsNullOrEmpty() == false ? menu.Url : "#";
 }
 <div class="row align-items-center">
     <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/Admin">@L.T("Home")</a></li>
+                @if (menu != null)
+                {
+                    foreach (IMenu item in (menu as IEntityTree).AllParents)
+                    {
+                        if (item.Id != 0)
+                        {
+                            <li class="breadcrumb-item"><a href="@(item.Url != null ? Url.Content(item.Url) : "#")">@MenuHelper.GetDisplayName(item)</a></li>
+                        }
+                    }
+                }
+                <li class="breadcrumb-item active" aria-current="page">@title</li>
+            </ol>
+        </nav>
         <h2 class="page-title">
-            <a href="@Url.Content(menu.Url)">
-                @menu.DisplayName
-            </a>
+            <a href="@Url.Content(url)">@title</a>
         </h2>
     </div>
 </div>

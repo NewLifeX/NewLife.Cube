@@ -7,9 +7,12 @@
     --cube-primary: #206bc4;
     --cube-primary-dark: #1a5aa6;
     --cube-primary-light: #e8f1fb;
+    /* Tabler 1.8 默认主色为 #066fd1，设计稿要求覆盖为品牌蓝 #206bc4 */
+    --tblr-primary: #206bc4;
+    --tblr-primary-rgb: 32, 107, 196;
     --cube-bg: #f6f8fb;
     --cube-card: #fff;
-    --cube-border: #e6e9ef;
+    --cube-border: #e3e8ef;
     --cube-border-light: #eef1f5;
     --cube-text: #1f2937;
     --cube-text-title: #111827;
@@ -42,16 +45,17 @@ body.theme-tabler .navbar-brand {
     letter-spacing: .2px;
 }
 
-/* ========== 侧栏导航 ========== */
+/* ========== 侧栏导航（设计稿：白底浅色侧栏，选中态品牌浅蓝） ========== */
 body.theme-tabler .navbar-vertical {
-    background: #16232f;
-    border-right: 1px solid rgba(255, 255, 255, .06);
+    background: #fff;
+    border-right: 1px solid var(--cube-border);
+    color: var(--cube-text);
 }
 
 body.theme-tabler .navbar-vertical .navbar-brand {
     max-width: 100%;
     overflow: hidden;
-    color: #fff;
+    color: var(--cube-text-title);
 }
 
 body.theme-tabler .sidebar-brand-text {
@@ -67,17 +71,18 @@ body.theme-tabler .navbar-vertical .nav-link {
     margin: 2px 8px;
     padding: 9px 12px;
     border-radius: 8px;
-    color: rgba(255, 255, 255, .72);
+    color: #5a6778;
 }
 
 body.theme-tabler .navbar-vertical .nav-link:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, .08);
+    color: var(--cube-primary);
+    background: #f6f8fb;
 }
 
 body.theme-tabler .navbar-vertical .nav-item.active > .nav-link {
-    color: #fff;
-    background: rgba(255, 255, 255, .1);
+    color: var(--cube-primary);
+    background: var(--cube-primary-light);
+    font-weight: 600;
 }
 
 body.theme-tabler .navbar-vertical .nav-link-icon {
@@ -85,29 +90,37 @@ body.theme-tabler .navbar-vertical .nav-link-icon {
     text-align: center;
 }
 
+body.theme-tabler .navbar-vertical .nav-link-icon .ti {
+    font-size: 1.15rem;
+    line-height: 1;
+    vertical-align: -.15rem;
+}
+
 body.theme-tabler .navbar-vertical .dropdown-menu {
-    border: 0;
-    background: #1d2c3b;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+    border: 1px solid var(--cube-border);
+    background: #fff;
+    box-shadow: var(--cube-shadow-lg);
 }
 
 body.theme-tabler .navbar-vertical .dropdown-item {
     border-radius: 6px;
-    color: rgba(255, 255, 255, .68);
+    color: #5a6778;
 }
 
 body.theme-tabler .navbar-vertical .dropdown-item:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, .1);
+    color: var(--cube-primary);
+    background: #f6f8fb;
 }
 
 body.theme-tabler .navbar-vertical .navbar-collapse .dropdown-menu .dropdown-item.active {
-    color: #fff !important;
-    background: var(--cube-primary) !important;
+    color: var(--cube-primary) !important;
+    background: var(--cube-primary-light) !important;
+    font-weight: 600;
 }
 
 body.theme-tabler .sidebar-footer {
-    border-top: 1px solid rgba(255, 255, 255, .08);
+    border-top: 1px solid var(--cube-border);
+    color: var(--cube-text-muted);
 }
 
 body.theme-tabler .page-header {
@@ -561,35 +574,35 @@ body.theme-tabler .tableTools-container {
     body.theme-tabler .tableTools-container .btn,
     body.theme-tabler .tableTools-container .form-control,
     body.theme-tabler .tableTools-container .input-group-addon {
-        height: 30px;
-        border-radius: 6px;
+        height: 34px;
+        border-radius: 8px;
         font-size: 13px;
     }
 
     body.theme-tabler .tableTools-container .btn {
-        line-height: 18px;
-        padding: 4px 12px;
+        line-height: 20px;
+        padding: 5px 14px;
         white-space: nowrap;
     }
 
     body.theme-tabler .tableTools-container .form-control {
-        padding: 4px 10px;
+        padding: 5px 12px;
     }
 
     body.theme-tabler .tableTools-container .input-group .form-control {
-        border-radius: 6px !important;
+        border-radius: 8px !important;
     }
 
     body.theme-tabler .tableTools-container .input-group-addon {
-        padding: 4px 10px;
+        padding: 5px 12px;
         background: #f8fafc;
         color: var(--cube-text-muted);
     }
 
-    /* 添加：主操作 */
+    /* 添加：主操作（设计稿为品牌蓝实底） */
     body.theme-tabler .tableTools-container a.btn-success {
-        background-color: #2fb344 !important;
-        border-color: #2fb344 !important;
+        background-color: var(--cube-primary) !important;
+        border-color: var(--cube-primary) !important;
         color: #fff !important;
         font-weight: 500;
     }
@@ -604,8 +617,8 @@ body.theme-tabler .tableTools-container {
         }
 
         body.theme-tabler .tableTools-container a.btn-success:hover {
-            background-color: #279c3a !important;
-            border-color: #279c3a !important;
+            background-color: var(--cube-primary-dark) !important;
+            border-color: var(--cube-primary-dark) !important;
         }
 
     /* 批量：次要操作描边 */
@@ -1033,11 +1046,16 @@ body.theme-tabler .tableTools-container .toolbar-link {
 }
 
 /* 列多时收紧单元格内边距，让 17 列在 1440 视口内靠压缩而不靠横向滚动放下 */
-body.theme-tabler .table-responsive > table > thead > tr > th,
+body.theme-tabler .table-responsive > table > thead > tr > th {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    font-size: 12px;
+}
+
 body.theme-tabler .table-responsive > table > tbody > tr > td {
     padding-left: 7px !important;
     padding-right: 7px !important;
-    font-size: 12.5px;
+    font-size: 13px;
 }
 
 /* 多选框只显示一行，避免半行文字溢出到工具栏外 */
@@ -1448,4 +1466,174 @@ body.theme-tabler .cube-detail-actions {
 
 .cube-ms.is-readonly .cube-ms-label {
     color: #4a5563;
+}
+
+/* ============================================================
+   2026-12-04 对齐《设计稿/Tabler》：
+   ① 页面底 #f6f8fb、卡片 12px、控件 34px；
+   ② 表格行高约 40px（表头 12px 弱色），头像 24px；
+   ③ 主色 #206bc4 覆盖 Tabler 默认 #066fd1。
+   ============================================================ */
+body.theme-tabler {
+    background: var(--cube-bg);
+}
+
+body.theme-tabler .card,
+body.theme-tabler .cube-page {
+    border-color: var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+}
+
+body.theme-tabler .table > :not(caption) > * > * {
+    padding: .4rem .5rem;
+}
+
+body.theme-tabler .table tbody tr {
+    height: 40px;
+}
+
+body.theme-tabler .table .avatar,
+body.theme-tabler .table-data-list .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+}
+
+/* 列表头像（共享视图输出 32px 内联样式）：按设计稿压到 24px，行高才能收敛到 40px */
+body.theme-tabler .table tbody td img[src*="Avatar"],
+body.theme-tabler .datatable tbody td img[src*="Avatar"] {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50%;
+}
+
+/* 行内操作按钮：设计稿为小尺寸描边按钮，避免把行高撑到 55px */
+body.theme-tabler .table td .btn,
+body.theme-tabler .datatable td .btn,
+body.theme-tabler .table-data-list td .btn {
+    height: 26px;
+    min-height: 26px;
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+body.theme-tabler .table-data-list > thead > tr > th {
+    background: #f8fafc;
+    color: var(--cube-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 8px;
+}
+
+body.theme-tabler .table-data-list > tbody > tr > td {
+    padding: 6px 8px;
+    font-size: 13px;
+    border-bottom-color: var(--cube-border-light);
+}
+
+body.theme-tabler .table-data-list > tbody > tr {
+    height: 40px;
+}
+
+body.theme-tabler .form-control,
+body.theme-tabler .form-select {
+    height: 34px;
+    min-height: 34px;
+    padding: 5px 12px;
+}
+
+body.theme-tabler textarea.form-control {
+    height: auto;
+}
+
+body.theme-tabler .btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 5px 14px;
+}
+
+body.theme-tabler .btn-sm {
+    height: 30px;
+    min-height: 30px;
+    padding: 4px 10px;
+}
+
+/* 分页：设计稿当前页品牌蓝、其余描边 */
+body.theme-tabler .pagination > .active > a,
+body.theme-tabler .pagination > .active > span {
+    border-color: var(--cube-primary);
+    background: var(--cube-primary);
+}
+
+/* 面包屑与页面标题（设计稿：面包屑在上、20px 标题在下） */
+body.theme-tabler .page-header .breadcrumb {
+    margin-bottom: 6px;
+    font-size: 12.5px;
+}
+
+body.theme-tabler .page-header .page-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+body.theme-tabler .page-header .page-title a {
+    color: var(--cube-text-title);
+    text-decoration: none;
+}
+
+/* 表单底部主操作：设计稿使用品牌蓝 */
+body.theme-tabler .form-actions .btn-success {
+    background-color: var(--cube-primary) !important;
+    border-color: var(--cube-primary) !important;
+    color: #fff !important;
+}
+
+body.theme-tabler .form-actions .btn-success:hover {
+    background-color: var(--cube-primary-dark) !important;
+    border-color: var(--cube-primary-dark) !important;
+}
+
+/* 文件选择：与 Tabler 描边按钮一致 */
+body.theme-tabler input[type=file]::file-selector-button {
+    margin-right: 8px;
+    padding: 4px 12px;
+    border: 1px solid #d8dee8;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--cube-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+body.theme-tabler input[type=file]::file-selector-button:hover {
+    border-color: var(--cube-primary);
+    color: var(--cube-primary);
+    background: var(--cube-primary-light);
+}
+
+/* 图标按钮保持方形，避免被全局 .btn 高度/内边距拉伸 */
+body.theme-tabler .btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+}
+
+/* 用户中心：profile.css 在主样式之后加载，把活动 Tab 改回品牌蓝 */
+body.theme-tabler .profile-tabs .nav-tabs > li > a:hover,
+body.theme-tabler .profile-tabs .nav-tabs > li.active > a,
+body.theme-tabler .profile-tabs .nav-tabs > li.active > a:hover,
+body.theme-tabler .profile-tabs .nav-tabs > li.active > a:focus {
+    color: var(--cube-primary) !important;
+    border-bottom-color: var(--cube-primary) !important;
+}
+
+body.theme-tabler .profile-tabs .nav-tabs > li.active > a i {
+    color: var(--cube-primary) !important;
+}
+
+body.theme-tabler .btn-info {
+    background-color: #4299e1;
+    border-color: #4299e1;
 }

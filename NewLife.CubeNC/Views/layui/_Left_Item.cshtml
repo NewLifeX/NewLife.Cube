@@ -14,6 +14,6 @@
 
 @if (item.Visible)
 {
-    var ico = !item.Icon.IsNullOrEmpty() ? item.Icon : "fa-circle-o";
+    var ico = MenuHelper.GetMenuIcon(item.Icon, item.Url, "fa-circle-o");
     <dd><a href="javascript:;" data-url='@url' cube-leftmenu='openmenu' data-title="@item.DisplayName"><i class="fa @ico"></i>@item.DisplayName</a></dd>
 }

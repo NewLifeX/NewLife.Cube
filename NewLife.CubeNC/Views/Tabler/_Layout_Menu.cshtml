@@ -3,8 +3,6 @@
 @using NewLife.Cube.ViewModels;
 @using XCode.Membership;
 @{
-    String[] icos = new String[] { "fa-tachometer", "fa-desktop", "fa-list", "fa-pencil-square-o", "fa-list-alt", "fa-calendar", "fa-picture-o", "fa-tag", "fa-file-o" };
-    Int32 _idx = 0;
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
     var menus = ViewBag.Menus as IList<MenuTree>;
     if (menus == null) menus = user.GetMenus();
@@ -42,7 +40,7 @@
     <li class="nav-item @(currentId == 0 ? "active" : "")">
         <a class="nav-link" href="/Admin">
             <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <i class="fa fa-home"></i>
+                <i class="ti ti-home"></i>
             </span>
             <span class="nav-link-title">首页</span>
         </a>
@@ -52,8 +50,7 @@
         var childs = menu.Children ?? new List<MenuTree>();
         if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, TenantContext.CurrentId > 0);
 
-        if (_idx >= icos.Length) { _idx = 0; }
-        var ico = !menu.Icon.IsNullOrEmpty() ? menu.Icon : icos[_idx++];
+        var ico = TablerIcon.GetIcon(menu.Icon, menu.Url);
         var url = menu.Url.IsNullOrEmpty() ? "" : Url.Content(menu.Url);
         var active = (currentId > 0 && Contains(menu, currentId)) || IsPathActive(url);
         if (childs.Any())
@@ -61,7 +58,7 @@
             <li class="nav-item dropdown @(active ? "active" : "")">
                 <a class="nav-link dropdown-toggle" href="#sidebar-@menu.Id" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="@(active ? "true" : "false")">
                     <span class="nav-link-icon d-md-none d-lg-inline-block">
-                        <i class="fa @ico"></i>
+                        <i class="@ico"></i>
                     </span>
                     <span class="nav-link-title">@menu.DisplayName</span>
                 </a>
@@ -82,7 +79,7 @@
             <li class="nav-item @(active ? "active" : "")">
                 <a class="nav-link" href="@url" target="@(menu.NewWindow ? "_blank" : "_self")">
                     <span class="nav-link-icon d-md-none d-lg-inline-block">
-                        <i class="fa @ico"></i>
+                        <i class="@ico"></i>
                     </span>
                     <span class="nav-link-title">@menu.DisplayName</span>
                 </a>

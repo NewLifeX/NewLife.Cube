@@ -98,7 +98,7 @@ public sealed class TablerUiTests : IAsyncLifetime
         // 工具栏：添加按钮为主色实底，关键字框带放大镜内边距
         var addBg = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.tableTools-container a.btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
-        Assert.Equal("rgb(47, 179, 68)", addBg);
+        Assert.Equal("rgb(32, 107, 196)", addBg);
 
         var keywordPad = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.tableTools-container input[name=q]'); return el ? getComputedStyle(el).paddingLeft : ''; })()");
@@ -133,7 +133,7 @@ public sealed class TablerUiTests : IAsyncLifetime
         var submit = _page.Locator(".form-actions button[type=submit]");
         Assert.True(await submit.CountAsync() > 0, $"[{testId}] 表单缺保存按钮");
         var submitBg = await submit.First.EvaluateAsync<String>("el => getComputedStyle(el).backgroundColor");
-        Assert.Equal("rgb(47, 179, 68)", submitBg);
+        Assert.Equal("rgb(32, 107, 196)", submitBg);
         Assert.True(await _page.Locator(".form-actions button:not([type=submit])").CountAsync() > 0, $"[{testId}] 表单缺取消按钮");
 
         // 布尔字段为 Bootstrap 5 开关（Tabler 1.8 移除了 custom-switch）
@@ -239,6 +239,64 @@ public sealed class TablerUiTests : IAsyncLifetime
         await _page.Keyboard.PressAsync("Escape");
         await _page.WaitForTimeoutAsync(300);
         Assert.False(await _page.EvaluateAsync<Boolean>("document.body.classList.contains('sidebar-open')"), $"[{testId}] Esc 未关闭侧栏抽屉");
+    }
+
+    [Fact(DisplayName = "TC-TABLER-008 设计稿令牌：浅色侧栏 / 品牌蓝 / 面包屑 / 40px 行高 / ti 图标")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_008_DesignTokens()
+    {
+        const String testId = "TC-TABLER-008";
+        await _page.SetViewportSizeAsync(1440, 1000);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // body 底色与侧栏：设计稿为浅灰 #f6f8fb + 白色侧栏
+        var bodyBg = await _page.EvaluateAsync<String>("getComputedStyle(document.body).backgroundColor");
+        Assert.Equal("rgb(246, 248, 251)", bodyBg);
+        var sidebarBg = await _page.EvaluateAsync<String>("getComputedStyle(document.querySelector('aside.navbar-vertical')).backgroundColor");
+        Assert.Equal("rgb(255, 255, 255)", sidebarBg);
+
+        // 品牌蓝 #206bc4：添加按钮与表格行内主按钮
+        var addBg = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.tableTools-container a.btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
+        Assert.Equal("rgb(32, 107, 196)", addBg);
+
+        var rowBtnBg = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.table td .btn-primary'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
+        Assert.Equal("rgb(32, 107, 196)", rowBtnBg);
+
+        // 页面头部：面包屑 + 标题
+        Assert.True(await _page.Locator(".page-header .breadcrumb .breadcrumb-item").CountAsync() >= 2, $"[{testId}] 缺面包屑");
+        Assert.Contains("用户", await _page.Locator(".page-header .page-title").First.InnerTextAsync());
+
+        // 菜单图标：Tabler Icons（ti-*）而非 FontAwesome
+        Assert.True(await _page.Locator("aside.navbar-vertical .nav-link-icon i.ti").CountAsync() > 0, $"[{testId}] 菜单未使用 Tabler Icons");
+
+        // 表格行高约 40px、表头 12px
+        var rowHeight = await _page.Locator(".table tbody tr").First.EvaluateAsync<Double>("el => el.getBoundingClientRect().height");
+        var rowDiag = await _page.EvaluateAsync<String>(@"() => {
+            const tr = document.querySelector('.table tbody tr');
+            if (!tr) return 'no-row';
+            return Array.from(tr.children).map(td => {
+                const img = td.querySelector('img');
+                const btn = td.querySelector('.btn');
+                const cs = getComputedStyle(td);
+                const bs = btn ? getComputedStyle(btn) : null;
+                return [td.cellIndex, Math.round(td.getBoundingClientRect().height), cs.paddingTop,
+                    img ? Math.round(img.getBoundingClientRect().height) : 0,
+                    btn ? Math.round(btn.getBoundingClientRect().height) : 0,
+                    btn ? btn.className + '/' + bs.height + '/' + bs.paddingTop + '/' + bs.lineHeight + '/' + bs.fontSize : ''].join('|');
+            }).join('; ');
+        }");
+        Assert.True(rowHeight >= 36 && rowHeight <= 46, $"[{testId}] 行高 {rowHeight}px 不在 36~46；单元格诊断：{rowDiag}");
+        var headSize = await _page.Locator(".table thead th").First.EvaluateAsync<String>("el => getComputedStyle(el).fontSize");
+        Assert.Equal("12px", headSize);
+
+        // 卡片 12px 圆角
+        var cardRadius = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.cube-page'); return el ? getComputedStyle(el).borderRadius : ''; })()");
+        Assert.Equal("12px", cardRadius);
     }
 }
 

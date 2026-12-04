@@ -126,4 +126,48 @@ public sealed class LayuiUiTests : IAsyncLifetime
             "(() => { const el = document.querySelector('.tableTools-container input[name=q]'); return el ? getComputedStyle(el).paddingLeft : ''; })()");
         Assert.Equal("30px", keywordPad);
     }
+
+    [Fact(DisplayName = "TC-LAYUI-004 设计稿令牌：深色侧栏 / 青绿主色 / 描边多选 / 38px 行高")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_004_DesignTokens()
+    {
+        const String testId = "TC-LAYUI-004";
+        await _page.SetViewportSizeAsync(1440, 1000);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 外壳：深色顶栏/侧栏，品牌区带图标
+        var headerBg = await _page.EvaluateAsync<String>("getComputedStyle(document.querySelector('.layui-header')).backgroundColor");
+        Assert.Equal("rgb(31, 34, 41)", headerBg);
+        Assert.True(await _page.Locator(".layui-header .layui-logo .layui-icon").CountAsync() > 0, $"[{testId}] 品牌区缺图标");
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 多选下拉：Bootstrap btn-primary 的实底蓝已被皮肤覆盖为白底描边
+        var msBg = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.tableTools-container .multiselect.dropdown-toggle'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
+        Assert.Equal("rgb(255, 255, 255)", msBg);
+        var msBorder = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.tableTools-container .multiselect.dropdown-toggle'); return el ? getComputedStyle(el).borderTopColor : ''; })()");
+        Assert.Equal("rgb(213, 219, 227)", msBorder);
+
+        // 表格：表头 12px / #f7f9fa，行高约 38px
+        var headSize = await _page.Locator(".table-data-list thead th").First.EvaluateAsync<String>("el => getComputedStyle(el).fontSize");
+        Assert.Equal("12px", headSize);
+        var headBg = await _page.Locator(".table-data-list thead th").First.EvaluateAsync<String>("el => getComputedStyle(el).backgroundColor");
+        Assert.Equal("rgb(247, 249, 250)", headBg);
+        var rowHeight = await _page.Locator(".table-data-list tbody tr").First.EvaluateAsync<Double>("el => el.getBoundingClientRect().height");
+        Assert.InRange(rowHeight, 34, 42);
+
+        // 表单：Tab 使用青绿下划线、开关不再常亮
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Add");
+        var activeTabColor = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.nav-tabs li.active a'); return el ? getComputedStyle(el).color : ''; })()");
+        Assert.Equal("rgb(22, 186, 170)", activeTabColor);
+        var offSwitch = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.bootstrap-switch.bootstrap-switch-off .bootstrap-switch-handle-on'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
+        if (!String.IsNullOrEmpty(offSwitch)) Assert.Equal("rgb(233, 236, 239)", offSwitch);
+    }
 }

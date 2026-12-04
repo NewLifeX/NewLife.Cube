@@ -772,3 +772,246 @@ body.theme-layui {
     background: #e6f7f5;
     color: #16baaa;
 }
+
+/* ============================================================
+   2026-12-04 对齐《设计稿/LayuiAdmin》：
+   ① 品牌区图标；② 多选下拉/表单控件去 Bootstrap 蓝；③ 34px 控件、38px 表格行；
+   ④ 表头 12px 弱色；⑤ 表单 Tab 使用 layui 风格下划线。
+   ============================================================ */
+.layui-layout-admin .layui-header .layui-logo,
+.layui-layout-admin .layui-header .layui-logo-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .layui-layout-admin .layui-header .layui-logo .layui-icon,
+    .layui-layout-admin .layui-header .layui-logo-mobile .layui-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--lay-primary);
+        color: #fff;
+        font-size: 15px;
+        flex: none;
+    }
+
+body.theme-layui .layui-body {
+    background: var(--lay-bg);
+}
+
+/* Bootstrap multiselect：默认 btn-primary 被染成实底蓝，改为描边控件 */
+body.theme-layui .multiselect.dropdown-toggle,
+body.theme-layui .btn.btn-white.btn-primary {
+    height: 34px;
+    padding: 5px 12px;
+    border: 1px solid #d5dbe3 !important;
+    border-radius: var(--lay-radius) !important;
+    background: #fff !important;
+    color: var(--lay-text) !important;
+    box-shadow: none !important;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+    body.theme-layui .multiselect.dropdown-toggle:hover,
+    body.theme-layui .multiselect.dropdown-toggle:focus,
+    body.theme-layui .btn.btn-white.btn-primary:hover,
+    body.theme-layui .btn.btn-white.btn-primary:focus {
+        border-color: var(--lay-primary) !important;
+        color: var(--lay-primary) !important;
+        background: #fff !important;
+    }
+
+    body.theme-layui .multiselect.dropdown-toggle .caret,
+    body.theme-layui .multiselect.dropdown-toggle .fa-caret-down {
+        color: var(--lay-muted);
+        margin-left: 4px;
+    }
+
+body.theme-layui .multiselect-container {
+    border-color: var(--lay-border);
+    border-radius: var(--lay-radius);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+}
+
+/* 工具栏控件统一 34px（设计稿 --control-h） */
+body.theme-layui .tableTools-container .btn,
+body.theme-layui .tableTools-container .form-control,
+body.theme-layui .tableTools-container .input-group-addon {
+    height: 34px;
+    font-size: 13px;
+}
+
+body.theme-layui .tableTools-container .btn {
+    line-height: 20px;
+    padding: 5px 12px;
+}
+
+body.theme-layui .tableTools-container .form-control {
+    padding: 5px 10px;
+}
+
+/* 表单控件 34px、描边中性色 */
+body.theme-layui .form-horizontal .form-control,
+body.theme-layui .cube-form-page .form-control {
+    height: 34px;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+
+body.theme-layui textarea.form-control,
+body.theme-layui .form-horizontal textarea.form-control {
+    height: auto;
+}
+
+/* 表格：表头 12px 弱色、行高 38px、细边框 */
+body.theme-layui .table-data-list > thead > tr > th {
+    background: #f7f9fa;
+    color: #5f6670;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 8px;
+}
+
+body.theme-layui .table-data-list > tbody > tr > td {
+    padding: 5px 8px;
+    font-size: 13px;
+    border-bottom-color: var(--lay-border-light);
+}
+
+body.theme-layui .table-data-list > tbody > tr {
+    height: 38px;
+}
+
+/* 列表头像（共享视图输出 32px 内联样式）：按设计稿压到 24px */
+body.theme-layui .table-data-list tbody td img[src*="Avatar"] {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50%;
+}
+
+body.theme-layui .table-data-list {
+    border-color: var(--lay-border);
+    border-radius: var(--lay-radius);
+}
+
+/* 表单 Tab：白底 + 青绿下划线（贴近 layui tab 视觉） */
+body.theme-layui .nav-tabs {
+    background: #fff;
+    border-bottom: 1px solid var(--lay-border);
+    padding: 0 8px;
+}
+
+    body.theme-layui .nav-tabs > li > a {
+        margin: 0;
+        padding: 10px 16px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        color: #5f6670;
+        font-size: 13px;
+        background: transparent;
+    }
+
+        body.theme-layui .nav-tabs > li > a:hover {
+            color: var(--lay-primary);
+            background: transparent;
+            border-bottom-color: transparent;
+        }
+
+    body.theme-layui .nav-tabs > li.active > a,
+    body.theme-layui .nav-tabs > li.active > a:hover,
+    body.theme-layui .nav-tabs > li.active > a:focus {
+        color: var(--lay-primary);
+        font-weight: 600;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid var(--lay-primary);
+    }
+
+/* 主色按钮与开关 */
+body.theme-layui .btn-primary {
+    background-color: var(--lay-primary);
+    border-color: var(--lay-primary);
+}
+
+    body.theme-layui .btn-primary:hover,
+    body.theme-layui .btn-primary:focus {
+        background-color: var(--lay-primary-dark);
+        border-color: var(--lay-primary-dark);
+    }
+
+body.theme-layui .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary,
+body.theme-layui .bootstrap-switch .bootstrap-switch-label {
+    background: var(--lay-primary);
+}
+
+/* 关闭态：左侧 ON 区域保持中性，避免出现一块常亮青绿 */
+body.theme-layui .bootstrap-switch.bootstrap-switch-off .bootstrap-switch-handle-on {
+    background: #e9ecef !important;
+    color: #8f959e !important;
+}
+
+body.theme-layui .bootstrap-switch.bootstrap-switch-on .bootstrap-switch-handle-on {
+    background: var(--lay-primary) !important;
+    color: #fff !important;
+}
+
+/* 文件选择：与 layui 描边按钮一致 */
+body.theme-layui input[type=file]::file-selector-button {
+    margin-right: 8px;
+    padding: 4px 12px;
+    border: 1px solid #d5dbe3;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--lay-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+body.theme-layui input[type=file]::file-selector-button:hover {
+    border-color: var(--lay-primary);
+    color: var(--lay-primary);
+    background: var(--lay-primary-light);
+}
+
+/* 用户中心：profile.css 在主样式之后加载，需提高优先级把链接与按钮改回 layui 青绿 */
+body.theme-layui .profile-tabs .nav-tabs > li > a:hover,
+body.theme-layui .profile-tabs .nav-tabs > li.active > a,
+body.theme-layui .profile-tabs .nav-tabs > li.active > a:hover,
+body.theme-layui .profile-tabs .nav-tabs > li.active > a:focus {
+    color: var(--lay-primary) !important;
+    border-bottom-color: var(--lay-primary) !important;
+}
+
+body.theme-layui .profile-tabs .nav-tabs > li.active > a i {
+    color: var(--lay-primary) !important;
+}
+
+body.theme-layui .form-actions .btn-success {
+    background-color: var(--lay-primary) !important;
+    border-color: var(--lay-primary) !important;
+    color: #fff !important;
+}
+
+body.theme-layui .form-actions .btn-success:hover {
+    background-color: var(--lay-primary-dark) !important;
+    border-color: var(--lay-primary-dark) !important;
+}
+
+body.theme-layui .btn-info {
+    background-color: #1e9fff;
+    border-color: #1e9fff;
+}
+
+/* 分页当前页 */
+body.theme-layui .pagination > .active > a,
+body.theme-layui .pagination > .active > span {
+    background-color: var(--lay-primary);
+    border-color: var(--lay-primary);
+}
