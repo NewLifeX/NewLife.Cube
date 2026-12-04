@@ -186,7 +186,7 @@ public class CubeSetting : Config<CubeSetting>
     //public Int32 MinPasswordLength { get; set; } = 6;
 
     /// <summary>密码强度。*表示无限制，默认8位起，数字大小写字母和符号。简易版^(?=.*\\d.*)(?=.*[a-zA-Z].*).{6,32}$</summary>
-    [Description("Password strength. * means unrestricted; by default at least 8 characters with digits, upper/lower case letters and symbols. Simple form: ^(?=.*\\d.*)(?=.*[a-zA-Z].*).{6,32}$")]
+    [Description("Password strength. * means unrestricted; the simple form defaults to 5 to 32 characters of any type. The full form requires at least 8 characters with digits, upper/lower case letters and symbols: ^(?=.*\\d.*)(?=.*[a-z].*)(?=.*[A-Z].*)(?=.*[^(0-9a-zA-Z)].*).{8,32}$")]
     [Category("Sign-in")]
     public String PaswordStrength { get; set; } = @"^(?=.*\d.*)(?=.*[a-z].*)(?=.*[A-Z].*)(?=.*[^(0-9a-zA-Z)].*).{8,32}$";
 
@@ -296,7 +296,7 @@ public class CubeSetting : Config<CubeSetting>
     public Int32 TokenExpire { get; set; } = 7200;
 
     /// <summary>在Cookie中存储令牌。读取令牌时，如果请求头没有携带令牌，则从Cookie读取，默认true</summary>
-    [Description("Store token in cookie. Reads the token from the cookie when the request header does not carry one, default true")]
+    [Description("Store token in cookie. Reads the token from the cookie when the request header does not carry one, default false")]
     [Category("Sign-in")]
     public Boolean TokenCookie { get; set; } = true;
 
