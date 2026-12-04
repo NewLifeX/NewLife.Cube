@@ -306,6 +306,18 @@ public sealed class TablerUiTests : IAsyncLifetime
         var profileSave = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.profile-actions .btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(32, 107, 196)", profileSave);
+
+        // 新增表单：四列栅格、标签在上
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Add");
+        var grid = await _page.EvaluateAsync<String>(@"() => {
+            const fs = [...document.querySelectorAll('.card-body .row > .col-xs-12.col-sm-6')];
+            const tops = fs.slice(0, 4).map(el => Math.round(el.getBoundingClientRect().top));
+            const label = document.querySelector('.card-body .form-label');
+            const cs = label ? getComputedStyle(label) : null;
+            return [tops.join(','), cs ? cs.display : '', cs ? cs.textAlign : ''].join('|');
+        }");
+        Assert.Equal(1, grid.Split('|')[0].Split(',').Distinct().Count());
+        Assert.EndsWith("|block|left", grid);
     }
 }
 

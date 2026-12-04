@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using E2EMvcTest.Fixtures;
 using E2EMvcTest.Helpers;
@@ -161,8 +162,19 @@ public sealed class LayuiUiTests : IAsyncLifetime
         var rowHeight = await _page.Locator(".table-data-list tbody tr").First.EvaluateAsync<Double>("el => el.getBoundingClientRect().height");
         Assert.InRange(rowHeight, 34, 42);
 
-        // 表单：Tab 使用青绿下划线、开关不再常亮
+        // 表单：三列栅格、标签在上、Tab 使用青绿下划线、开关不再常亮
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Add");
+        var grid = await _page.EvaluateAsync<String>(@"() => {
+            const fs = [...document.querySelectorAll('.tab-pane.active .form-group')];
+            const tops = fs.slice(0, 3).map(el => Math.round(el.getBoundingClientRect().top));
+            const label = document.querySelector('.tab-pane.active .control-label');
+            const cs = label ? getComputedStyle(label) : null;
+            return [tops.join(','), cs ? cs.display : '', cs ? cs.textAlign : ''].join('|');
+        }");
+        var gridParts = grid.Split('|');
+        Assert.Equal(1, gridParts[0].Split(',').Distinct().Count());
+        Assert.Equal("block", gridParts[1]);
+        Assert.Equal("left", gridParts[2]);
         var activeTabColor = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.nav-tabs li.active a'); return el ? getComputedStyle(el).color : ''; })()");
         Assert.Equal("rgb(22, 186, 170)", activeTabColor);

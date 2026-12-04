@@ -123,6 +123,30 @@ body.theme-tabler .sidebar-footer {
     color: var(--cube-text-muted);
 }
 
+/* 侧栏菜单搜索：与浅色侧栏融合，宽度占满 */
+body.theme-tabler .navbar-vertical .sidebar-search {
+    padding: 0 12px 10px;
+}
+
+body.theme-tabler .navbar-vertical .cube-menu-search-item {
+    display: block;
+}
+
+body.theme-tabler .navbar-vertical .cube-menu-search-box {
+    width: 100%;
+    max-width: none;
+}
+
+body.theme-tabler .navbar-vertical .cube-menu-search-input {
+    height: 34px;
+    border-color: var(--cube-border);
+    background: #f6f8fb;
+}
+
+body.theme-tabler .navbar-vertical .cube-menu-search-kbd {
+    display: none;
+}
+
 body.theme-tabler .page-header {
     margin: 18px 0 14px;
 }
@@ -1630,6 +1654,97 @@ body.theme-tabler .btn-icon {
     width: 34px;
     height: 34px;
     padding: 0;
+}
+
+/* ============================================================
+   2026-12-04 对齐《设计稿/Tabler》表单结构：
+   外层字段格 4/3/2/1 列（≥1200 / ≥992 / ≥768 / 手机），标签在上；
+   大文本、富文本、Markdown 等始终整行。
+   ============================================================ */
+body.theme-tabler .page-body form .card-body > .row,
+body.theme-tabler .page-body form .tab-content .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -8px;
+    margin-right: -8px;
+}
+
+body.theme-tabler .page-body form .card-body > [class*="col-"],
+body.theme-tabler .page-body form .card-body > .row > [class*="col-"],
+body.theme-tabler .page-body form .tab-content .row > [class*="col-"] {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+@media (min-width: 1200px) {
+    body.theme-tabler .page-body form .card-body > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .card-body > .row > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .tab-content .row > .col-xs-12.col-sm-6 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    body.theme-tabler .page-body form .card-body > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .card-body > .row > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .tab-content .row > .col-xs-12.col-sm-6 {
+        flex: 0 0 33.3333%;
+        max-width: 33.3333%;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+
+    body.theme-tabler .page-body form .card-body > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .card-body > .row > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .tab-content .row > .col-xs-12.col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    body.theme-tabler .page-body form .card-body > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .card-body > .row > .col-xs-12.col-sm-6,
+    body.theme-tabler .page-body form .tab-content .row > .col-xs-12.col-sm-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+body.theme-tabler .page-body form .card-body > .col-xs-12.col-sm-12,
+body.theme-tabler .page-body form .card-body > .row > .col-xs-12.col-sm-12,
+body.theme-tabler .page-body form .card-body > .form-group.col-md-12,
+body.theme-tabler .page-body form .tab-content .row > .col-xs-12.col-sm-12 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+body.theme-tabler .page-body form .form-group.row {
+    display: block;
+    margin: 0;
+}
+
+body.theme-tabler .page-body form .form-group.row > .form-label {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    padding: 0 0 6px;
+    text-align: left !important;
+}
+
+body.theme-tabler .page-body form .form-group.row > .col {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.theme-tabler .page-body form .form-hint {
+    margin-top: 4px;
 }
 
 /* 用户中心：profile.css 在主样式之后加载，把活动 Tab 改回品牌蓝 */

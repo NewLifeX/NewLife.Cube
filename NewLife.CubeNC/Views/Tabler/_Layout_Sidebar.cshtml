@@ -17,6 +17,12 @@
             </a>
         </h1>
         <div class="collapse navbar-collapse" id="sidebar-menu">
+            @* 设计稿：侧栏顶部提供菜单搜索（与顶栏搜索共用同一组件） *@
+            <div class="sidebar-search px-3 pb-2">
+                <ul class="list-unstyled mb-0">
+                    @await Html.PartialAsync("_MenuSearch", "page")
+                </ul>
+            </div>
             @await Html.PartialAsync("_Layout_Menu")
             <div class="sidebar-footer mt-auto px-3 py-3 small text-secondary">
                 NewLife.Cube · Tabler

@@ -1026,6 +1026,61 @@ body.theme-layui .btn-info {
     border-color: #1e9fff;
 }
 
+/* ============================================================
+   2026-12-04 对齐《设计稿/LayuiAdmin》表单结构：
+   标签在上、栅格 3/2/1 列（≥1200 / ≥768 / 手机）；大文本整行。
+   ============================================================ */
+body.theme-layui .cube-form-page .form-group {
+    float: left;
+    padding-left: 8px;
+    padding-right: 8px;
+    margin-bottom: 16px;
+}
+
+@media (min-width: 1200px) {
+    body.theme-layui .cube-form-page .form-group { width: 33.3333%; }
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    body.theme-layui .cube-form-page .form-group { width: 50%; }
+}
+
+@media (max-width: 767.98px) {
+    body.theme-layui .cube-form-page .form-group { width: 100%; }
+}
+
+body.theme-layui .cube-form-page .form-group.col-sm-12,
+body.theme-layui .cube-form-page .form-group.col-xs-12.col-sm-12,
+body.theme-layui .cube-form-page .form-group.col-lg-12 {
+    width: 100%;
+}
+
+body.theme-layui .cube-form-page form::after {
+    display: table;
+    clear: both;
+    content: "";
+}
+
+body.theme-layui .cube-form-page .control-label {
+    display: block;
+    width: 100% !important;
+    padding: 0 0 6px;
+    text-align: left !important;
+}
+
+body.theme-layui .cube-form-page .form-group > .input-group,
+body.theme-layui .cube-form-page .form-group > [class*="col-"]:not(.control-label) {
+    width: 100%;
+    float: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.theme-layui .cube-form-page .form-group .help-block,
+body.theme-layui .cube-form-page .form-group .cube-field-desc {
+    margin-top: 4px;
+}
+
 /* 分页当前页 */
 body.theme-layui .pagination > .active > a,
 body.theme-layui .pagination > .active > span {
