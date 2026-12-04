@@ -946,9 +946,14 @@ body.theme-layui .btn-primary {
         border-color: var(--lay-primary-dark);
     }
 
-body.theme-layui .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary,
-body.theme-layui .bootstrap-switch .bootstrap-switch-label {
+body.theme-layui .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary {
     background: var(--lay-primary);
+}
+
+/* 滑块保持中性白，避免关闭态左侧出现一整块常亮青绿 */
+body.theme-layui .bootstrap-switch .bootstrap-switch-label {
+    background: #fff !important;
+    color: var(--lay-text) !important;
 }
 
 /* 关闭态：左侧 ON 区域保持中性，避免出现一块常亮青绿 */
@@ -1000,6 +1005,18 @@ body.theme-layui .form-actions .btn-success {
 }
 
 body.theme-layui .form-actions .btn-success:hover {
+    background-color: var(--lay-primary-dark) !important;
+    border-color: var(--lay-primary-dark) !important;
+}
+
+/* 用户中心操作栏（profile-actions）主操作 */
+body.theme-layui .profile-actions .btn-success {
+    background-color: var(--lay-primary) !important;
+    border-color: var(--lay-primary) !important;
+    color: #fff !important;
+}
+
+body.theme-layui .profile-actions .btn-success:hover {
     background-color: var(--lay-primary-dark) !important;
     border-color: var(--lay-primary-dark) !important;
 }

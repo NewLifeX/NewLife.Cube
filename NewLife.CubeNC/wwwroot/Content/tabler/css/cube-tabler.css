@@ -1595,6 +1595,18 @@ body.theme-tabler .form-actions .btn-success:hover {
     border-color: var(--cube-primary-dark) !important;
 }
 
+/* 用户中心操作栏（profile-actions）主操作 */
+body.theme-tabler .profile-actions .btn-success {
+    background-color: var(--cube-primary) !important;
+    border-color: var(--cube-primary) !important;
+    color: #fff !important;
+}
+
+body.theme-tabler .profile-actions .btn-success:hover {
+    background-color: var(--cube-primary-dark) !important;
+    border-color: var(--cube-primary-dark) !important;
+}
+
 /* 文件选择：与 Tabler 描边按钮一致 */
 body.theme-tabler input[type=file]::file-selector-button {
     margin-right: 8px;

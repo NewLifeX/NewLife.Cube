@@ -297,6 +297,15 @@ public sealed class TablerUiTests : IAsyncLifetime
         var cardRadius = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.cube-page'); return el ? getComputedStyle(el).borderRadius : ''; })()");
         Assert.Equal("12px", cardRadius);
+
+        // 用户中心：活动 Tab 与保存按钮使用品牌蓝
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info");
+        var profileTab = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.profile-tabs .nav-tabs li.active a'); return el ? getComputedStyle(el).color : ''; })()");
+        Assert.Equal("rgb(32, 107, 196)", profileTab);
+        var profileSave = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.profile-actions .btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
+        Assert.Equal("rgb(32, 107, 196)", profileSave);
     }
 }
 
