@@ -9,7 +9,14 @@
 
     var scroll = root.querySelector('.cube-tabs-scroll');
     var homeUrl = normalize(root.getAttribute('data-home-url') || '/Admin/Index/Dashboard');
-    var homeTitle = root.getAttribute('data-home-title') || '首页';
+    var homeTitle = root.getAttribute('data-home-title') || 'Dashboard';
+    // 界面文案由外壳页按请求语言下发，缺失时回退英文源文
+    var i18n = {
+        refresh: root.getAttribute('data-text-refresh') || 'Refresh',
+        close: root.getAttribute('data-text-close') || 'Close',
+        closeOthers: root.getAttribute('data-text-close-others') || 'Close others',
+        closeAll: root.getAttribute('data-text-close-all') || 'Close all'
+    };
     var maxTabs = parseInt(root.getAttribute('data-max') || '10', 10) || 10;
     var storageKey = 'cube-tabs-v1';
     var tabs = [];
@@ -115,7 +122,7 @@
             var close = document.createElement('button');
             close.type = 'button';
             close.className = 'close';
-            close.setAttribute('aria-label', '关闭 ' + (tab.title || tab.url));
+            close.setAttribute('aria-label', i18n.close + ' ' + (tab.title || tab.url));
             close.innerHTML = '<i class="fa fa-times" aria-hidden="true"></i>';
             close.addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -349,10 +356,10 @@
         menuEl.style.left = x + 'px';
         menuEl.style.top = y + 'px';
 
-        addMenuItem('刷新', function () { hideMenu(); activate(url); refreshActive(); });
-        if (normalize(url) !== homeUrl) addMenuItem('关闭', function () { hideMenu(); closeTab(url); });
-        addMenuItem('关闭其他', function () { hideMenu(); closeOthers(url); });
-        addMenuItem('关闭全部', function () { hideMenu(); closeAll(); });
+        addMenuItem(i18n.refresh, function () { hideMenu(); activate(url); refreshActive(); });
+        if (normalize(url) !== homeUrl) addMenuItem(i18n.close, function () { hideMenu(); closeTab(url); });
+        addMenuItem(i18n.closeOthers, function () { hideMenu(); closeOthers(url); });
+        addMenuItem(i18n.closeAll, function () { hideMenu(); closeAll(); });
 
         document.body.appendChild(menuEl);
     }

@@ -112,7 +112,8 @@
                 <div class="page-content @(enableTabs ? "cube-tabs-enabled" : "")" style="padding: 0px;">
                     @if (enableTabs)
                     {
-                        <div class="cube-tabs" id="cubeTabs" role="tablist" aria-label="@L.T("Open pages")" data-home-url="@mainUrl" data-home-title="@homeTitle" data-max="10">
+                        <div class="cube-tabs" id="cubeTabs" role="tablist" aria-label="@L.T("Open pages")" data-home-url="@mainUrl" data-home-title="@homeTitle" data-max="10"
+                             data-text-refresh="@L.T("Refresh")" data-text-close="@L.T("Close")" data-text-close-others="@L.T("Close others")" data-text-close-all="@L.T("Close all")">
                             <div class="cube-tabs-scroll" id="cubeTabsScroll">
                                 <div class="cube-tab home active" role="tab" aria-selected="true" tabindex="0" data-url="@mainUrl">
                                     <i class="fa fa-home" aria-hidden="true"></i><span class="cube-tab-title">@homeTitle</span>
