@@ -23,6 +23,15 @@
     var charts2 = ViewBag.Charts2 as IList<ECharts>;
 
     var dbclickEnable = pageSetting.EnableTableDoubleClick;
+
+    // 多选下拉的界面文案（键固定，值走词表）
+    var msI18n = System.Text.Json.JsonSerializer.Serialize(new System.Collections.Generic.Dictionary<String, String>
+    {
+        ["selectAll"] = L.T("Select all"),
+        ["clearAll"] = L.T("Clear"),
+        ["filter"] = L.T("Filter options"),
+        ["none"] = L.T("Not selected")
+    });
 }
 <!doctype html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" data-bs-theme="light" data-bs-navbar-position="combined">
@@ -53,7 +62,7 @@
         <script src="@res/echarts/echarts.min.js"></script>
     }
 </head>
-<body class="page theme-tabler">
+<body class="page theme-tabler" data-cube-multiselect-i18n="@msI18n">
     @await Html.PartialAsync("_Layout_Sidebar")
     <div class="sidebar-backdrop"></div>
     <div class="page-wrapper">
@@ -83,6 +92,8 @@
     <script src="@res/tabler/js/tabler.min.js"></script>
     <!-- 菜单搜索：纯前端内存过滤 + Ctrl+K -->
     <script src="@res/js/menu-search.js"></script>
+    <!-- 多选下拉：原生 select[multiple] 包装为复选面板（无 BS3 依赖） -->
+    <script src="@res/js/cube-multiselect.js"></script>
 
     @RenderSection("scripts", required: false)
 

@@ -44,7 +44,7 @@
 
     @await Html.PartialAsync("_Form_Footer", entity)
 
-    <div class="clearfix form-actions">
+    <div class="clearfix cube-detail-actions">
         @if (this.Has(PermissionFlags.Update))
         {
             <button type="button" class="btn btn-success btn-sm" onclick="location.href='@Url.Action("Edit", entity.GetRouteKey())'">

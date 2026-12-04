@@ -1,4 +1,4 @@
-﻿@using NewLife;
+@using NewLife;
 @using System.Reflection
 @using XCode
 @using XCode.Configuration
@@ -21,7 +21,7 @@
 			</fieldset>
 		</div>
 	</div>
-	<div class="clearfix form-actions">
+	<div class="clearfix cube-detail-actions">
 		@if (this.Has(PermissionFlags.Update))
 		{
 			<button type="button" class="btn btn-primary" onclick="location.href='@Url.Action("Edit", entity.GetRouteKey())'">

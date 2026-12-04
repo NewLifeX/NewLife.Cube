@@ -375,3 +375,9 @@ Tabler 覆盖：`--tblr-primary:#206bc4`、`--tblr-primary-rgb:32,107,196`（1.8
 ### 11.7 详情页（2026-12-04 六次精修）
 
 - 详情页字段区用 `fieldset disabled` 只读呈现（浅灰底、保留正文色），卡片下方补「编辑 / 返回上一页」，与设计稿的只读详情视图一致。
+
+### 11.8 用户中心与多选（2026-12-04 七次精修）
+
+- BS3 栅格表单（用户中心、改密页）在 Tabler 下补回"标签与控件同行"：`.form-horizontal .form-group` 改 flex 行、补列间距、`control-label` 右对齐，输入组不换行且 addon 拉伸。
+- 新增 `cube-multiselect.js`：把原生 `select[multiple]` 包装为"按钮 + 复选面板"（全选/清空/筛选、Esc 关闭、外部点击关闭），原生控件隐藏但仍提交；列表筛选与表单角色多选统一入口，替代原生 listbox（关闭 IMP-TABLER-02）。
+- 修正 `select.multiselect` 单值下拉误用多选样式导致的高度异常；宽表单元格长文本省略；列表头像圆形化；工具条两段式布局。

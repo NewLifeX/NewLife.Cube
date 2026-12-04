@@ -2395,3 +2395,25 @@ body.skin-3 .cube-notify-time {
 .cube-detail-page .form-actions {
     margin-top: 18px;
 }
+
+/* 详情页操作区（语义区别于表单提交区，避免与 form-actions 混用） */
+.cube-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--cube-border-light, #e4e6e9);
+    background: #fafbfc;
+    border-radius: 0 0 var(--cube-radius-lg, 10px) var(--cube-radius-lg, 10px);
+}
+
+    .cube-detail-actions .btn {
+        min-width: 92px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-weight: 500;
+    }

@@ -297,3 +297,16 @@
 
 - **详情页改为只读呈现**：`Detail`（共享与 Tabler）用 `<fieldset disabled>` 包裹字段区，控件原生禁用并以浅灰底展示，底部新增「编辑 / 返回上一页」操作区（按 `PermissionFlags.Update` 显示编辑）；此前详情页直接复用可编辑表单控件、没有底部操作，用户会误以为能直接改。
 - 详情页不再初始化 bootstrap-multiselect 插件（`fieldset[disabled]` 内跳过），枚举字段显示为灰色禁用下拉，而不是蓝色按钮块。
+
+### 11.9 用户中心与多选下拉（2026-12-04 七次精修）
+
+- **BS3 栅格表单兼容**：用户中心 `Info`/`ChangePassword` 等自绘页用 `.form-horizontal > .form-group > label.col-sm-* + .col-sm-*` 结构，Tabler 下 `.form-group` 是块级，标签与控件上下堆叠、说明文字错位。补回 flex 行 + 列间距 + `control-label` 右对齐，输入组（日期/邮箱前缀图标）改 `nowrap` 并让 addon 拉伸，控件占满剩余宽度。
+- **多选下拉自研组件**：原生 `select[multiple]` 在窄列里只能显示一行、文字被截断。新增 `cube-multiselect.js` + `.cube-ms` 样式：包装成"按钮 + 复选面板"（全选/清空/筛选，Esc 与外部点击关闭），原生 select 隐藏但仍参与表单提交，界面文案走词表（全选/清空/搜索/未选择）。列表筛选与表单角色多选共用同一实现，不引入 BS3 插件依赖。
+- **顺带修正**：`select.multiselect` 的单值下拉被多选规则带上 84px 最小高度（工具条/表单里显示成大方块）；已把规则限定为 `select[multiple]`，单值下拉恢复 30/38px。
+- **列表细节**：宽度溢出时单元格长文本省略（`max-width` + ellipsis），操作列保持完整；26 维度头像圆形化；工具条改"筛选行 + 搜索行"两段式。
+
+### 11.10 验证
+
+- `dotnet build NewLife.CubeNC -f net10.0` 与 `dotnet build 魔方.slnx`：0 警告 0 错误；
+- E2E：`Category=Crud|MenuSearch|AiAssistant|MvcView` 44/44 通过，全量 `e2e-mvc.cs --no-external` 180/180；
+- 浏览器实测（1440×900，Tabler）：用户中心标签与控件同行、性别/角色/角色组下拉整列宽、日期与邮箱前缀图标内嵌、菜单树表格与字典参数宽表正常、多选面板可勾选并回填（`select#roleIds` 值随勾选变化）。

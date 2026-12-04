@@ -843,8 +843,7 @@ body.theme-tabler .form-actions {
 }
 
 /* 多选下拉：覆盖 Tabler .form-select 的固定高度与箭头，保证角色/角色组可正常多选 */
-body.theme-tabler select[multiple],
-body.theme-tabler select.multiselect {
+body.theme-tabler select[multiple] {
     height: auto !important;
     min-height: 84px !important;
     padding: 6px 8px !important;
@@ -945,8 +944,7 @@ body.theme-tabler .cube-empty > .cube-empty-title {
 }
 
 /* ---------- 列表工具栏：多选下拉压成单行，避免撑高/压住相邻控件 ---------- */
-body.theme-tabler .tableTools-container select[multiple],
-body.theme-tabler .tableTools-container select.multiselect {
+body.theme-tabler .tableTools-container select[multiple] {
     height: 30px !important;
     min-height: 30px !important;
     padding: 2px 6px !important;
@@ -1124,4 +1122,330 @@ body.theme-tabler .cube-menu-search {
 body.theme-tabler .status-card .status-icon {
     background: #e8f0fb;
     color: #206bc4;
+}
+
+/* ============================================================
+   BS3 栅格表单兼容（用户中心/改密等自绘页面）
+   这些页面用 .form-horizontal > .form-group > label.col-sm-* +
+   .col-sm-* 的 BS3 结构；Tabler 下需补回"标签与控件同行"的语义。
+   ============================================================ */
+body.theme-tabler .form-horizontal .form-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+    body.theme-tabler .form-horizontal .form-group > .control-label {
+        margin-bottom: 0;
+        padding-top: 9px;
+        text-align: end;
+    }
+
+/* 未初始化 bootstrap-multiselect 时，原生下拉按整列宽显示 */
+body.theme-tabler .form-horizontal select.multiselect,
+body.theme-tabler .form-horizontal select.form-control {
+    width: 100%;
+}
+
+/* 输入组：BS3 用 input-group-addon 做前缀，Tabler 无该组件 */
+body.theme-tabler .form-horizontal .input-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+}
+
+    body.theme-tabler .form-horizontal .input-group > .input-group-addon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        padding: 0 10px;
+        border: 1px solid #d8dee8;
+        border-right: 0;
+        border-radius: 6px 0 0 6px;
+        background: #f6f8fb;
+        color: #8a94a6;
+        align-self: stretch;
+        height: auto;
+    }
+
+    body.theme-tabler .form-horizontal .input-group > .form-control:not(:first-child) {
+        border-radius: 0 6px 6px 0;
+    }
+
+/* BS3 栅格没有 .row 的负边距，补回列间距，避免标签贴住控件 */
+body.theme-tabler .form-horizontal .form-group > [class*="col-"] {
+    padding-right: 12px;
+    padding-left: 0;
+}
+
+    body.theme-tabler .form-horizontal .form-group > [class*="col-"]:last-child {
+        padding-right: 0;
+    }
+
+/* 原生下拉的高度与文字对齐，避免被 Tabler 的 select 规则撑高 */
+body.theme-tabler .form-horizontal select.multiselect {
+    height: 38px;
+    padding: 6px 10px;
+    line-height: 1.4;
+}
+
+/* 输入组内控件自适应剩余宽度，避免 addon 与 input 换行 */
+body.theme-tabler .form-horizontal .input-group > .form-control,
+body.theme-tabler .form-horizontal .input-group > input {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+}
+
+/* ---------- Tabler 工具栏：筛选行 + 搜索行两段式，避免"高级"掉到第三行 ---------- */
+body.theme-tabler .tableTools-container .input-group {
+    flex: 0 1 300px;
+    max-width: 300px;
+}
+
+body.theme-tabler .tableTools-container .btn-group {
+    flex: 0 0 auto;
+}
+
+/* 筛选下拉：内容自适应但不超过 150px，文字不换行 */
+body.theme-tabler .tableTools-container .form-group select.multiselect,
+body.theme-tabler .tableTools-container .form-group select.form-control {
+    max-width: 150px;
+    height: 30px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 列表头像圆形化（Tabler 的 _List_Data_Item 直接输出 img） */
+body.theme-tabler .datatable img[src*="Avatar"],
+body.theme-tabler .datatable img[src*="avatar"] {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+/* ============================================================
+   多选下拉（select[multiple] 的 Tabler 包装）
+   ============================================================ */
+.cube-ms {
+    position: relative;
+    display: inline-block;
+    min-width: 150px;
+    max-width: 240px;
+    vertical-align: middle;
+}
+
+    .cube-ms > .cube-ms-native,
+    .cube-ms select.cube-ms-native {
+        display: none !important;
+    }
+
+.cube-ms-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid #d8dee8;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2d3d;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .cube-ms-toggle:hover {
+        border-color: #b6c2d2;
+    }
+
+    .cube-ms.is-open > .cube-ms-toggle {
+        border-color: #206bc4;
+        box-shadow: 0 0 0 2px rgba(32, 107, 196, .12);
+    }
+
+.cube-ms-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cube-ms-caret {
+    flex: 0 0 auto;
+    color: #8a94a6;
+    font-size: 12px;
+}
+
+.cube-ms-panel {
+    position: absolute;
+    z-index: 1055;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    max-width: 280px;
+    padding: 6px;
+    border: 1px solid #e4e8ef;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, .28), 0 2px 8px rgba(15, 23, 42, .06);
+    color: #1f2d3d;
+    font-size: 13px;
+}
+
+.cube-ms-head {
+    display: flex;
+    gap: 12px;
+    padding: 4px 6px 6px;
+    border-bottom: 1px solid #f1f4f8;
+}
+
+.cube-ms-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #206bc4;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+    .cube-ms-action:hover {
+        text-decoration: underline;
+    }
+
+.cube-ms-search {
+    padding: 6px 4px 2px;
+}
+
+    .cube-ms-search input {
+        width: 100%;
+        height: 28px;
+        padding: 0 8px;
+        border: 1px solid #d8dee8;
+        border-radius: 5px;
+        font-size: 12.5px;
+    }
+
+.cube-ms-list {
+    max-height: 236px;
+    margin: 0;
+    padding: 4px 0 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.cube-ms-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+    .cube-ms-option:hover {
+        background: #f3f7fc;
+    }
+
+    .cube-ms-option input {
+        margin: 0;
+        accent-color: #2fb344;
+    }
+
+    .cube-ms-option label {
+        margin: 0;
+        cursor: pointer;
+        font-weight: 400;
+    }
+
+/* 工具栏里的多选：与相邻控件同高、同宽上限 */
+body.theme-tabler .tableTools-container .cube-ms {
+    min-width: 132px;
+    max-width: 168px;
+}
+
+body.theme-tabler .tableTools-container .form-group .cube-ms .cube-ms-toggle {
+    height: 30px;
+    font-size: 12.5px;
+}
+
+/* 表单里的多选：占满整列 */
+body.theme-tabler .form-horizontal .cube-ms,
+body.theme-tabler .cube-form-page .cube-ms {
+    display: block;
+    width: 100%;
+    max-width: none;
+}
+
+    body.theme-tabler .form-horizontal .cube-ms > .cube-ms-toggle,
+    body.theme-tabler .cube-form-page .cube-ms > .cube-ms-toggle {
+        height: 38px;
+    }
+
+/* 原生 select 被包装后隐藏（它作为 .cube-ms 的兄弟节点，仍参与表单提交） */
+select.cube-ms-native {
+    display: none !important;
+}
+
+/* ---------- 宽表单元格截断：说明/备注这类长文本省略，避免被右侧吸附列截断 ---------- */
+body.theme-tabler .datatable > tbody > tr > td {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 操作列不参与截断，保证按钮完整 */
+body.theme-tabler .datatable > tbody > tr > td:last-child,
+body.theme-tabler .datatable > thead > tr > th:last-child {
+    max-width: none;
+    overflow: visible;
+}
+
+/* 表单里（Tabler 自身 .form-group > .col 结构）的多选占满整列 */
+body.theme-tabler .form-group > .col > .cube-ms {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+    body.theme-tabler .form-group > .col > .cube-ms > .cube-ms-toggle {
+        height: 38px;
+    }
+
+/* 详情页操作区（Tabler） */
+body.theme-tabler .cube-detail-actions {
+    margin-top: 16px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--cube-border-light);
+    background: transparent;
+    border-radius: 0;
+}
+
+    body.theme-tabler .cube-detail-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 92px;
+        height: 36px;
+        justify-content: center;
+    }
+
+/* 只读多选（详情页）：灰色不可点，摘要仍可读 */
+.cube-ms.is-readonly > .cube-ms-toggle {
+    background: #f7f9fc;
+    border-color: #e6eaef;
+    color: #4a5563;
+    cursor: default;
+    opacity: 1;
+}
+
+.cube-ms.is-readonly .cube-ms-label {
+    color: #4a5563;
 }
