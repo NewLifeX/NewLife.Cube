@@ -520,9 +520,9 @@ public class CubeController(PageService pageService, TokenService tokenService, 
 
         // 兼容头像地址为附件接口 URL 的情况（如 /cube/image?id=xxx.png）：
         // 解析编号找到附件文件路径，作为普通头像文件路径复用下方逻辑，不经过附件接口
-        if (av.IsNullOrEmpty() && !user.Avatar.IsNullOrEmpty() && user.Avatar.StartsWith("/cube/image?"))
+        if (av.IsNullOrEmpty() && !user.Avatar.IsNullOrEmpty() && user.Avatar.StartsWithIgnoreCase("/cube/image?"))
         {
-            var p = user.Avatar.IndexOf("?id=");
+            var p = user.Avatar.IndexOf("?id=", StringComparison.OrdinalIgnoreCase);
             if (p >= 0)
             {
                 var attId = user.Avatar[(p + 4)..];
@@ -533,9 +533,20 @@ public class CubeController(PageService pageService, TokenService tokenService, 
                 var e = attId.IndexOf('.');
                 if (e > 0) attId = attId[..e];
 
-                var att = Attachment.FindById(attId.ToLong());
-                av = att?.GetFilePath();
-                if (!av.IsNullOrEmpty() && !System.IO.File.Exists(av)) av = null;
+                if (Attachment.FindById(attId.ToLong()) is { } att)
+                {
+                    // 云存储附件没有本地文件，直接跳转附件地址；地址不可用时回退文字头像
+                    if (!att.IsLocalStorage())
+                    {
+                        var url = AttachmentProvider.Provider.GetUrl(att.FilePath);
+                        if (!url.IsNullOrEmpty()) return Redirect(url);
+                    }
+                    else
+                    {
+                        av = att.GetFilePath();
+                        if (!av.IsNullOrEmpty() && !System.IO.File.Exists(av)) av = null;
+                    }
+                }
             }
         }
 
