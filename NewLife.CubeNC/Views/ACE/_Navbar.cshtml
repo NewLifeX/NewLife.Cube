@@ -17,6 +17,13 @@
     var ms = user.GetModules();
 
     var set = CubeSetting.Current;
+
+    // 语言切换：显示当前语言名，选项来自 Core 受支持语言清单
+    var langOptions = CubeLocalization.GetLanguageOptions();
+    var langName = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var langDisplay = langOptions.Contains(langName) ? langOptions[langName] + "" : System.Globalization.CultureInfo.CurrentUICulture.NativeName;
+    // 站点锁定界面语言时不再显示切换入口，避免出现“点了没反应”的困惑
+    var hasLanguage = langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
 }
 <!-- #section:basics/navbar.layout -->
 <div id="navbar" class="navbar navbar-default">
@@ -46,9 +53,8 @@
         <div class="navbar-header">
             <!-- #section:basics/navbar.layout.brand -->
             <a href="/Admin" class="navbar-brand">
-                <small>
-                    @name
-                </small>
+                <i class="ace-icon fa fa-cube" aria-hidden="true"></i>
+                <small>@name</small>
             </a>
         </div>
         @if (ms.Count > 1)
@@ -90,12 +96,44 @@
                 <!-- 菜单搜索：启用多标签时走 cubeAddTab，否则直接切换 iframe -->
                 @await Html.PartialAsync("_MenuSearch", set.EnableTabs ? "tab" : "frame")
 
+                <!-- 刷新当前页：多标签开启时刷新活动标签，否则重载主 iframe -->
+                <li class="light-blue cube-icon-item">
+                    <a href="javascript:void(0);" id="cubeRefresh" title="@L.T("Refresh")" aria-label="@L.T("Refresh")">
+                        <i class="ace-icon fa fa-refresh" aria-hidden="true"></i>
+                    </a>
+                </li>
+
                 <!-- 全屏：纯前端能力，不改变业务状态 -->
-                <li class="light-blue">
+                <li class="light-blue cube-icon-item">
                     <a href="javascript:void(0);" id="cubeFullscreen" title="@L.T("Fullscreen")" aria-label="@L.T("Fullscreen")">
                         <i class="ace-icon fa fa-arrows-alt" aria-hidden="true"></i>
                     </a>
                 </li>
+
+                <!-- 语言切换：写 Cookie 保证 iframe 内页面同步，再带 ?lang 重载外壳 -->
+                @if (hasLanguage)
+                {
+                    <li class="light-blue cube-lang-item">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="@langDisplay">
+                            <i class="ace-icon fa fa-language" aria-hidden="true"></i>
+                            <span class="cube-lang-name hidden-xs">@langDisplay</span>
+                            <i class="ace-icon fa fa-caret-down" aria-hidden="true"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-right dropdown-caret cube-lang-menu">
+                            @foreach (System.Collections.DictionaryEntry item in langOptions)
+                            {
+                                var key = item.Key + "";
+                                var on = key.EqualIgnoreCase(langName);
+                                <li class="@(on ? "cube-lang-active" : "")">
+                                    <a href="#" data-lang="@key">
+                                        <i class="ace-icon fa @(on ? "fa-check" : "")" aria-hidden="true"></i>
+                                        @item.Value
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
 
                 <!--tenant-->
                 @if (set.EnableTenant && user != null)
@@ -104,12 +142,13 @@
                     var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
                     var tenantName = tenant?.Name;
 
-                    <li class="light-blue">
-                        <a data-toggle="dropdown" href="#" class="dropdown-toggle" target="main">
+                    <li class="light-blue cube-tenant-item">
+                        <a data-toggle="dropdown" href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+                            <i class="ace-icon fa fa-building-o" aria-hidden="true"></i>
                             <span class="tenant-name hidden-xs">
                                 @(tenantName ?? L.T("System console"))
                             </span>
-                            <i class="ace-icon fa fa-caret-down"></i>
+                            <i class="ace-icon fa fa-caret-down" aria-hidden="true"></i>
                         </a>
 
                         <ul class="dropdown-menu-right dropdown-menu dropdown-caret">
@@ -141,8 +180,8 @@
                 @await Html.PartialAsync("_NotifyBell")
 
                 <!-- #section:basics/navbar.user_menu -->
-                <li class="light-blue">
-                    <a data-toggle="dropdown" href="~/Admin/User/Info" class="dropdown-toggle" target="main">
+                <li class="light-blue cube-user-item">
+                    <a data-toggle="dropdown" href="~/Admin/User/Info" class="dropdown-toggle" target="main" aria-haspopup="true" aria-expanded="false">
                         @if (user != null && !user.Avatar.IsNullOrEmpty())
                         {
                             var avatarUrl = user.GetAvatarUrl();
@@ -162,30 +201,40 @@
                         {
                             <i class="ace-icon fa fa-user-circle nav-user-photo-icon"></i>
                         }
-                        <span class="user-info hidden-xs" style="line-height: 30px;">
-                            @user<br />
-                        </span>
-                        <i class="ace-icon fa fa-caret-down"></i>
+                        <span class="user-info hidden-xs">@user</span>
+                        <i class="ace-icon fa fa-caret-down" aria-hidden="true"></i>
                     </a>
 
                     <ul class="user-menu dropdown-menu-right dropdown-menu dropdown-caret">
                         <li>
-                            <a href="~/" target="_blank">
-                                <i class="ace-icon fa fa-home"></i>
-                                @L.T("System home")
-                            </a>
-                        </li>
-                        <li class="divider"></li>
-                        <li>
                             <a href="~/Admin/User/Info/@uid" target="main">
-                                <i class="ace-icon fa fa-user"></i>
+                                <i class="ace-icon fa fa-user" aria-hidden="true"></i>
                                 @L.T("Profile")
                             </a>
                         </li>
+                        <li>
+                            <a href="~/Admin/User/ChangePassword" target="main">
+                                <i class="ace-icon fa fa-shield" aria-hidden="true"></i>
+                                @L.T("Security center")
+                            </a>
+                        </li>
+                        <li>
+                            <a href="~/Admin/NotificationRecord?channel=InApp" target="main">
+                                <i class="ace-icon fa fa-bell-o" aria-hidden="true"></i>
+                                @L.T("Notifications")
+                                <span class="cube-menu-badge" id="notifyMenuCount" hidden></span>
+                            </a>
+                        </li>
                         <li class="divider"></li>
                         <li>
+                            <a href="~/" target="_blank">
+                                <i class="ace-icon fa fa-home" aria-hidden="true"></i>
+                                @L.T("System home")
+                            </a>
+                        </li>
+                        <li>
                             <a href="~/Admin/User/Logout">
-                                <i class="ace-icon fa fa-power-off"></i>
+                                <i class="ace-icon fa fa-power-off" aria-hidden="true"></i>
                                 @L.T("Sign out")
                             </a>
                         </li>
@@ -206,6 +255,16 @@
             try { sessionStorage.removeItem('cube-tabs-v1'); } catch (err) { }
         });
 
+        $('#cubeRefresh').on('click', function (e) {
+            e.preventDefault();
+            if (typeof window.cubeRefreshTab === 'function') {
+                window.cubeRefreshTab();
+            } else {
+                var frame = document.getElementById('main');
+                if (frame) frame.src = frame.src;
+            }
+        });
+
         $('#cubeFullscreen').on('click', function (e) {
             e.preventDefault();
             try {
@@ -215,6 +274,21 @@
                     document.documentElement.requestFullscreen();
                 }
             } catch (err) { }
+        });
+
+        // 语言切换先写 Cookie，保证 iframe 内后续请求也使用新语言，再重载外壳
+        $('.cube-lang-menu a[data-lang]').on('click', function (e) {
+            e.preventDefault();
+            var lang = this.getAttribute('data-lang') || '';
+            if (lang) {
+                document.cookie = '.AspNet.Culture=c=' + lang + '|uic=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+            } else {
+                // 自动跟随系统：清掉旧语言 Cookie，否则仍会被上一次选择锁定
+                document.cookie = '.AspNet.Culture=; path=/; max-age=0; SameSite=Lax';
+            }
+            var url = new URL(window.location.href);
+            if (lang) { url.searchParams.set('lang', lang); } else { url.searchParams.delete('lang'); }
+            window.location.href = url.toString();
         });
     });
 </script>
@@ -248,27 +322,28 @@
 }
 
 <style type="text/css">
-    /* PC端模块菜单 */
+    /* PC端模块菜单：白色半透明胶囊，与顶部导航蓝底融合 */
     @@media (min-width: 768px) {
         .module-menu-horizontal {
-            margin-left: 15px;
+            margin-left: 6px;
         }
 
             .module-menu-horizontal li a {
-                padding: 8px 16px;
+                padding: 5px 10px;
                 border-radius: 4px;
-                transition: all 0.3s;
-                color: #555;
+                transition: all 0.15s ease;
+                color: rgba(255, 255, 255, .88);
             }
 
                 .module-menu-horizontal li a:hover {
-                    background-color: #f0f0f0;
-                    color: #2283c5;
+                    background-color: rgba(255, 255, 255, .14);
+                    color: #fff;
                 }
 
             .module-menu-horizontal li.active a {
-                background-color: #2283c5;
+                background-color: rgba(255, 255, 255, .2);
                 color: #fff;
+                font-weight: 600;
             }
         /* 租户和用户菜单在同一行 */
         .navbar-buttons.pull-right .ace-nav {

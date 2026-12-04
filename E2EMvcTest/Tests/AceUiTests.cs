@@ -105,19 +105,33 @@ public sealed class AceUiTests : IAsyncLifetime
         var navbarBg = await _page.EvaluateAsync<String>("getComputedStyle(document.querySelector('#navbar')).backgroundColor");
         Assert.Equal("rgb(67, 142, 185)", navbarBg);
 
-        // 用户/租户菜单项为 ACE 原生浅蓝（#62a8d1，未展开状态下）
+        // 顶栏右侧改为设计稿的平铺图标：用户区透明底，不再使用 ACE 原生浅蓝色块
         var userABg = await _page.EvaluateAsync<String>(
-            "getComputedStyle(document.querySelector('#navbar .ace-nav > li.light-blue > a')).backgroundColor");
-        Assert.Equal("rgb(98, 168, 209)", userABg);
+            "getComputedStyle(document.querySelector('#navbar .ace-nav > li.cube-user-item > a')).backgroundColor");
+        Assert.Equal("rgba(0, 0, 0, 0)", userABg);
 
         // 侧边栏为 ACE 原生浅灰（#f2f2f2）
         var sidebarBg = await _page.EvaluateAsync<String>("getComputedStyle(document.querySelector('#sidebar')).backgroundColor");
         Assert.Equal("rgb(242, 242, 242)", sidebarBg);
 
-        // 一级菜单项为 ACE 原生浅灰背景（#f8f8f8）
+        // 普通一级菜单项为 ACE 原生浅灰背景（#f8f8f8）；打开/高亮项另有底色
         var topBg = await _page.EvaluateAsync<String>(
-            "(() => { const a = document.querySelector('#sidebar .nav-list > li:not(.active) > a'); return a ? getComputedStyle(a).backgroundColor : ''; })()");
+            "(() => { const a = document.querySelector('#sidebar .nav-list > li:not(.active):not(.open) > a'); return a ? getComputedStyle(a).backgroundColor : ''; })()");
         Assert.Equal("rgb(248, 248, 248)", topBg);
+
+        // 默认展开第一个可见的一级菜单（设计稿壳层默认展开）
+        var firstGroup = _page.Locator("#sidebar .nav-list > li:has(> ul.submenu)").First;
+        Assert.True(await firstGroup.CountAsync() > 0, $"[{testId}] 侧边栏没有任何含子菜单的一级菜单");
+        Assert.True(await firstGroup.EvaluateAsync<Boolean>("el => el.classList.contains('open')"),
+            $"[{testId}] 含子菜单的一级菜单默认未展开");
+        Assert.True(await firstGroup.Locator("ul.submenu").First.IsVisibleAsync(),
+            $"[{testId}] 默认展开后子菜单不可见");
+
+        // 菜单图标必须能由 FontAwesome 渲染（菜单库可能存 Element Plus 图标名）
+        var iconGlyph = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('#sidebar .nav-list > li .menu-icon'); return el ? getComputedStyle(el, ':before').content : ''; })()");
+        Assert.True(!String.IsNullOrEmpty(iconGlyph) && iconGlyph != "none" && iconGlyph != "normal",
+            $"[{testId}] 一级菜单图标未渲染（content={iconGlyph}），检查图标名映射");
 
         // 二级菜单图标显示（功能修复：ACE 原生隐藏了 submenu 图标）
         // ACE 展开态由父级 .open + 内联 display 控制，nav-show 不是稳定标记；
@@ -137,12 +151,18 @@ public sealed class AceUiTests : IAsyncLifetime
         Assert.True(!String.IsNullOrEmpty(subIconDisplay) && subIconDisplay != "none",
             $"[{testId}] 二级菜单图标未显示（display={subIconDisplay}）");
 
+        // 语言选择、全屏与铃铛为独立平铺图标项
+        Assert.True(await _page.IsVisibleAsync("#navbar .cube-lang-item"), $"[{testId}] 导航栏缺少语言选择");
+        Assert.True(await _page.IsVisibleAsync("#navbar #cubeRefresh"), $"[{testId}] 导航栏缺少刷新按钮");
+        Assert.True(await _page.IsVisibleAsync("#navbar #cubeFullscreen"), $"[{testId}] 导航栏缺少全屏按钮");
+        Assert.True(await _page.IsVisibleAsync("#navbar #notifyBellToggle"), $"[{testId}] 导航栏缺少通知铃铛");
+
         // 用户菜单下拉可用（点击后出现菜单项）
         var userMenu = _page.Locator("#navbar .navbar-buttons .ace-nav > li:last-child > a");
         Assert.True(await userMenu.IsVisibleAsync(), $"[{testId}] 导航栏用户菜单不存在");
         await userMenu.EvaluateAsync("el => el.click()");
         await _page.WaitForTimeoutAsync(300);
-        Assert.True(await _page.IsVisibleAsync("#navbar .dropdown-menu"), $"[{testId}] 用户菜单下拉未展开");
+        Assert.True(await _page.IsVisibleAsync("#navbar .cube-user-item .dropdown-menu"), $"[{testId}] 用户菜单下拉未展开");
 
         // 侧边栏菜单展开态：ACE 展开由父级 .open 与内联 display 控制（nav-show 不是稳定标记）；
         // 无可见子菜单时点击第一个带子菜单的一级菜单，验证交互后可展开

@@ -76,6 +76,13 @@
                     var n = d && d.data ? (d.data.count || 0) : 0;
                     if (n > 0) { badge.style.display = ''; badge.textContent = n > 99 ? '99+' : n; }
                     else { badge.style.display = 'none'; }
+
+                    // 用户下拉里的“通知”也同步未读数，避免两处数字不一致
+                    var menuBadge = document.getElementById('notifyMenuCount');
+                    if (menuBadge) {
+                        if (n > 0) { menuBadge.hidden = false; menuBadge.textContent = n > 99 ? '99+' : n; }
+                        else { menuBadge.hidden = true; }
+                    }
                 }).catch(function () { });
             }
 

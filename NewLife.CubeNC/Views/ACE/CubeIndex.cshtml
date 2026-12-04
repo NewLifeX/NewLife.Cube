@@ -94,6 +94,7 @@
             <!-- #section:basics/sidebar.layout.minimize -->
             <div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
                 <i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+                <span class="sidebar-collapse-label">@L.T("Collapse")</span>
             </div>
 
             <!-- /section:basics/sidebar.layout.minimize -->
@@ -203,7 +204,8 @@
 
                 var $group = $a.closest('.submenu').parent('li');
                 if ($group.length) {
-                    $group.addClass('active open');
+                    // 父级只负责展开，当前页高亮由子项承担，避免父子同时铺底色
+                    $group.addClass('open');
                     $group.children('.submenu').show();
                 }
                 return true;
@@ -218,7 +220,8 @@
                 var $this = $(this);
                 $this.siblings("li").each(function () {
                     var $item = $(this);
-                    if ($item.attr("class") == "open") {
+                    // 活动项同时带 active/open，不能用 class 字符串全等判断
+                    if ($item.hasClass("open")) {
                         $item.removeClass("open");
                         $item.children(".submenu").hide();
                     }
@@ -231,9 +234,9 @@
                 //兄弟节点去焦
                 $this.siblings("li").removeClass("active");
                 $this.addClass('active');
-                //父节点获取焦点
+                //父节点只展开，不再铺活动底色
                 var $parent = $this.parent().parent();
-                $parent.addClass("active");
+                $parent.addClass("open");
                 $parent.siblings("li").each(function () {
                     var $item = $(this);
                     $item.removeClass("open").removeClass("active");

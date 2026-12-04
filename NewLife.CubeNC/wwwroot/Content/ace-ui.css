@@ -2429,3 +2429,321 @@ body.skin-3 .cube-notify-time {
     text-overflow: clip;
     line-height: 1.5;
 }
+
+/* ============================================================
+   2026-12-04 壳层对齐 ACE 补充设计稿
+   顶栏：平铺图标按钮，去掉 ACE 原生的深色块与竖分隔线；
+   侧栏：一级图标 16px、二级缩进图标 10px，活动项左侧主色指示条；
+   对齐 Doc/UI设计/设计稿/ACE/ACE-补充设计稿.html 的 .ace-topbar / .menu
+   ============================================================ */
+
+/* ---------- 顶栏：品牌、模块、右侧图标区 ---------- */
+body.skin-3 #navbar .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+    body.skin-3 #navbar .navbar-brand > .ace-icon {
+        font-size: 16px;
+    }
+
+    body.skin-3 #navbar .navbar-brand > small {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+body.skin-3 #navbar .ace-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+    body.skin-3 #navbar .ace-nav > li {
+        float: none;
+        height: 46px;
+        line-height: 46px;
+        border-left: 0 !important;
+        background: transparent !important;
+    }
+
+        body.skin-3 #navbar .ace-nav > li > a {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+            height: 32px;
+            margin: 7px 1px;
+            padding: 0 9px !important;
+            border-radius: 4px;
+            background: transparent !important;
+            color: #fff;
+            font-size: 12.5px;
+            line-height: 32px;
+            white-space: nowrap;
+        }
+
+            body.skin-3 #navbar .ace-nav > li > a:hover,
+            body.skin-3 #navbar .ace-nav > li > a:focus,
+            body.skin-3 #navbar .ace-nav > li.open > a {
+                background: rgba(255, 255, 255, .16) !important;
+                color: #fff;
+            }
+
+            body.skin-3 #navbar .ace-nav > li > a > .ace-icon {
+                width: auto;
+                font-size: 14px;
+                color: #fff;
+            }
+
+    /* 全屏等纯图标项：固定 32px 方形按钮 */
+    body.skin-3 #navbar .ace-nav > li.cube-icon-item > a {
+        width: 32px;
+        padding: 0 !important;
+        justify-content: center;
+    }
+
+    /* 铃铛：独立图标，不参与 ACE 的色块与分隔线 */
+    body.skin-3 #navbar .ace-nav > li.cube-notify {
+        display: flex !important;
+        align-items: center;
+        width: auto;
+    }
+
+        body.skin-3 #navbar .ace-nav > li.cube-notify > a {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            min-width: 32px;
+            padding: 0 !important;
+            border-radius: 4px;
+            background: transparent !important;
+            line-height: 1;
+        }
+
+            body.skin-3 #navbar .ace-nav > li.cube-notify > a:hover {
+                background: rgba(255, 255, 255, .16) !important;
+            }
+
+    body.skin-3 #navbar .cube-notify-badge {
+        top: 2px !important;
+        right: 0 !important;
+        min-width: 15px !important;
+        height: 15px !important;
+        padding: 0 4px !important;
+        border-radius: 8px !important;
+        font-size: 10px !important;
+        line-height: 15px !important;
+    }
+
+    /* 语言：图标 + 当前语言名，下拉里用对勾标记当前项 */
+    body.skin-3 #navbar .cube-lang-item > a {
+        gap: 6px;
+    }
+
+    body.skin-3 #navbar .cube-lang-name {
+        max-width: 86px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    body.skin-3 #navbar .cube-lang-menu {
+        min-width: 180px;
+        max-height: 380px;
+        overflow-y: auto;
+    }
+
+    body.skin-3 #navbar .cube-lang-active > a {
+        color: var(--cube-primary);
+        font-weight: 600;
+    }
+
+    /* 租户：白色描边胶囊（设计稿 .tb-tenant） */
+    body.skin-3 #navbar .ace-nav > li.cube-tenant-item > a {
+        height: 26px;
+        margin: 10px 3px;
+        padding: 0 10px !important;
+        border: 1px solid rgba(255, 255, 255, .4);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .12) !important;
+        font-size: 12px;
+        line-height: 26px;
+    }
+
+        body.skin-3 #navbar .ace-nav > li.cube-tenant-item > a:hover {
+            background: rgba(255, 255, 255, .2) !important;
+        }
+
+    body.skin-3 #navbar .cube-tenant-item .fa-building-o {
+        font-size: 11px;
+    }
+
+    /* 用户：小头像 + 名称 + 下拉箭头 */
+    body.skin-3 #navbar .ace-nav > li.cube-user-item > a {
+        padding: 0 6px 0 4px !important;
+        gap: 6px;
+    }
+
+    body.skin-3 #navbar .nav-user-photo {
+        width: 26px;
+        height: 26px;
+        margin-right: 0;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    body.skin-3 #navbar .nav-user-photo-icon {
+        margin-right: 0;
+        font-size: 26px;
+        line-height: 1;
+        color: #fff;
+    }
+
+    body.skin-3 #navbar .user-info {
+        max-width: 76px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1;
+    }
+
+    /* 顶栏下拉：图标列对齐，消息数角标靠右 */
+    body.skin-3 #navbar .dropdown-menu > li > a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        body.skin-3 #navbar .dropdown-menu > li > a > .ace-icon {
+            flex: 0 0 14px;
+            width: 14px;
+            text-align: center;
+        }
+
+    body.skin-3 #navbar .cube-menu-badge {
+        display: inline-block;
+        margin-left: auto;
+        padding: 0 5px;
+        border-radius: 8px;
+        background: #ff4d4f;
+        color: #fff;
+        font-size: 10px;
+        line-height: 16px;
+    }
+
+    body.skin-3 #navbar .cube-menu-badge[hidden] {
+        display: none;
+    }
+
+/* ---------- 侧栏：菜单图标与多级缩进 ---------- */
+body.skin-3 #sidebar .nav-list > li > a {
+    padding: 9px 13px;
+    color: var(--cube-text);
+    font-size: 13px;
+}
+
+body.skin-3 #sidebar .nav-list > li > a > .menu-icon {
+    width: 16px;
+    font-size: 13px;
+    color: #7c8794;
+    text-align: center;
+}
+
+body.skin-3 #sidebar .nav-list > li.active > a {
+    background-color: var(--cube-primary-light) !important;
+    color: var(--cube-primary) !important;
+    font-weight: 600;
+}
+
+    body.skin-3 #sidebar .nav-list > li.active > a > .menu-icon,
+    body.skin-3 #sidebar .nav-list > li:hover > a > .menu-icon {
+        color: var(--cube-primary) !important;
+    }
+
+body.skin-3 #sidebar .nav-list > li > a > .arrow {
+    float: right;
+    margin-left: 0;
+    color: #a9b2bc;
+    font-size: 11px;
+    transition: transform .15s ease;
+}
+
+body.skin-3 #sidebar .nav-list > li.open > a > .arrow {
+    transform: rotate(180deg);
+}
+
+body.skin-3 #sidebar .submenu {
+    background: #fbfcfd;
+}
+
+body.skin-3 #sidebar .submenu > li > a {
+    padding: 7px 13px 7px 34px;
+    color: #5d6570;
+    font-size: 12.5px;
+}
+
+body.skin-3 #sidebar .submenu > li.active > a {
+    background-color: var(--cube-primary-light);
+    box-shadow: inset 3px 0 0 var(--cube-primary);
+    color: var(--cube-primary) !important;
+    font-weight: 600;
+}
+
+/* 设计稿用左侧 3px 指示条，ACE 原生的右侧小箭头不再出现 */
+body.skin-3 #sidebar .nav-list > li.active::after,
+body.skin-3 #sidebar .submenu > li.active > a::after {
+    display: none !important;
+}
+
+body.skin-3 #sidebar .submenu > li > a > .menu-icon {
+    width: 14px;
+    margin-right: 4px;
+    color: #a9b2bc;
+    font-size: 10px;
+}
+
+body.skin-3 #sidebar .submenu > li.active > a > .menu-icon {
+    color: var(--cube-primary);
+}
+
+/* 侧栏底部“收起菜单”：整行文字按钮，折叠后只留箭头 */
+body.skin-3 #sidebar .sidebar-collapse-label {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    body.skin-3 #sidebar:not(.menu-min) .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding: 8px 12px;
+        border-top: 1px solid var(--cube-border-light);
+        background: #f4f6f8;
+        text-align: left;
+    }
+
+        body.skin-3 #sidebar:not(.menu-min) .sidebar-toggle::before {
+            display: none;
+        }
+
+        body.skin-3 #sidebar:not(.menu-min) .sidebar-toggle > .ace-icon {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--cube-text-muted);
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        body.skin-3 #sidebar:not(.menu-min) .sidebar-toggle .sidebar-collapse-label {
+            display: inline;
+            color: var(--cube-text-muted);
+            font-size: 12.5px;
+        }
+}

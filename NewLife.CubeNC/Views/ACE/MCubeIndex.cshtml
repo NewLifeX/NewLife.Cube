@@ -46,6 +46,9 @@
     <!-- inline styles related to this page -->
     <!-- 自定义样式 -->
     <link rel="stylesheet" href="@res/Cube.css" type="text/css" />
+    <!-- ACE 主题现代化样式与菜单搜索 -->
+    <link rel="stylesheet" href="@res/ace-ui.css" type="text/css" />
+    <link rel="stylesheet" href="@res/menu-search.css" type="text/css" />
     <!-- ace settings handler -->
     <script src="@res/ace/js/ace-extra.min.js"></script>
 
@@ -78,6 +81,7 @@
             <!-- #section:basics/sidebar.layout.minimize -->
             <div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
                 <i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+                <span class="sidebar-collapse-label">@L.T("Collapse")</span>
             </div>
 
             <!-- /section:basics/sidebar.layout.minimize -->
@@ -138,7 +142,8 @@
                 var $this = $(this);
                 $this.siblings("li").each(function () {
                     var $item = $(this);
-                    if ($item.attr("class") == "open") {
+                    // 活动项同时带 active/open，不能用 class 字符串全等判断
+                    if ($item.hasClass("open")) {
                         $item.removeClass("open");
                         $item.children(".submenu").hide();
                     }
@@ -151,9 +156,9 @@
                 //兄弟节点去焦
                 $this.siblings("li").removeClass("active");
                 $this.addClass('active');
-                //父节点获取焦点
+                //父节点只展开，不再铺活动底色
                 var $parent = $this.parent().parent();
-                $parent.addClass("active");
+                $parent.addClass("open");
                 $parent.siblings("li").each(function () {
                     var $item = $(this);
                     $item.removeClass("open").removeClass("active");
