@@ -737,8 +737,18 @@ public static class ViewHelper
     {
         if (user == null || user.Avatar.IsNullOrEmpty()) return null;
 
-        // 绝对路径
-        if (user.Avatar.StartsWithIgnoreCase("http://", "https://", "/")) return user.Avatar;
+        // 远程地址直接使用
+        if (user.Avatar.StartsWithIgnoreCase("http://", "https://")) return user.Avatar;
+
+        // 本地绝对路径。附件接口头像统一交给头像接口处理，附件或文件缺失时由头像接口回退文字头像，
+        // 避免页面渲染出 /cube/image 的 404 破图
+        if (user.Avatar.StartsWith("/"))
+        {
+            if (user.Avatar.StartsWithIgnoreCase("/cube/image?"))
+                return user.Id > 0 ? "/Cube/Avatar?id=" + user.Id : null;
+
+            return user.Avatar;
+        }
 
         var set = CubeSetting.Current;
 

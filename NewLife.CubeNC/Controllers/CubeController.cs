@@ -421,6 +421,38 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
             av = found;
         }
 
+        // 兼容头像地址为附件接口 URL 的情况（如 /cube/image?id=xxx.jpeg）：
+        // 附件仍在时直接返回文件，附件或文件缺失时继续走下方文字头像兜底
+        if (av.IsNullOrEmpty() && !user.Avatar.IsNullOrEmpty() && user.Avatar.StartsWithIgnoreCase("/cube/image?"))
+        {
+            var p = user.Avatar.IndexOf("?id=", StringComparison.OrdinalIgnoreCase);
+            if (p >= 0)
+            {
+                var attId = user.Avatar[(p + 4)..];
+                var q = attId.IndexOf('&');
+                if (q >= 0) attId = attId[..q];
+
+                // 去掉仅用于装饰的后缀名
+                var e = attId.IndexOf('.');
+                if (e > 0) attId = attId[..e];
+
+                if (Attachment.FindById(attId.ToLong()) is { } att)
+                {
+                    // 云存储附件没有本地文件，直接跳转附件地址；地址不可用时回退文字头像
+                    if (!att.IsLocalStorage())
+                    {
+                        var url = AttachmentProvider.Provider.GetUrl(att.FilePath);
+                        if (!url.IsNullOrEmpty()) return Redirect(url);
+                    }
+                    else
+                    {
+                        av = att.GetFilePath();
+                        if (!av.IsNullOrEmpty() && !System.IO.File.Exists(av)) av = null;
+                    }
+                }
+            }
+        }
+
         // 头像文件不存在时，根据昵称和性别生成 SVG 文字头像
         if (av.IsNullOrEmpty() || !System.IO.File.Exists(av))
         {
