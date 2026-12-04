@@ -10,7 +10,7 @@
 
     var easymdeJs = Url.Content("~/Content/easymde/easymde.min.js");
     var easymdeCss = Url.Content("~/Content/easymde/easymde.min.css");
-    var uploadUrl = Url.Action("UploadFile");
+    var uploadUrl = Url.Action("Attachments");
     var entityId = (ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].FirstOrDefault()) ?? "";
 }
 <textarea id="@editorId" name="@name">@value</textarea>
