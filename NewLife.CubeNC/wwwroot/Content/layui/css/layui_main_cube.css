@@ -258,3 +258,11 @@
         font-size: 13px;
         line-height: 1;
     }
+
+/* 品牌名在 200px 内显示：字号收到 14px，并允许单行省略（title 提示全名） */
+.layui-layout-admin .layui-header .layui-logo,
+.layui-layout-admin .layui-header .layui-logo-mobile {
+    padding: 0 12px 0 16px;
+    font-size: 14px;
+    letter-spacing: .2px;
+}

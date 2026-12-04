@@ -1,4 +1,8 @@
 //JS
+// layui 2.8 起内置模块全部打进 layui.js，自定义模块必须显式映射路径（默认解析到 base + 模块名）
+layui.config({ base: window.CUBE_LAYUI_BASE || '/Content/layui/' });
+layui.extend({ element_cube: 'modules/element_cube' });
+
 layui.use(['element_cube', 'layer', 'util'], function () {
     var cube = layui.element_cube,
         layer = layui.layer,

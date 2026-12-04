@@ -57,6 +57,8 @@
         <div class="layui-index-shade" layui-layer-shade-event="shadeClose"></div>
     </div>
 
+    @* layui 2.8 起自定义模块需显式映射：先注入资源基址，再由 layui_main_cube.js 调用 layui.config/extend *@
+    <script>window.CUBE_LAYUI_BASE = '@res/layui/';</script>
     <script src="@res/layui/layui.js"></script>
     <script src="@res/layui/layui_main_cube.js"></script>
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->

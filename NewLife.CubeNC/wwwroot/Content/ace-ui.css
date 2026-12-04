@@ -2417,3 +2417,15 @@ body.skin-3 .cube-notify-time {
         gap: 6px;
         font-weight: 500;
     }
+
+/* ============================================================
+   字段说明：允许换行（原来单行省略，窄列下说明被截断看不到完整含义）
+   ============================================================ */
+.cube-form-page .form-group > .text-ellipsis,
+.cube-form-page .form-group > .help-text,
+.cube-detail-page .form-group > .text-ellipsis {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.5;
+}
