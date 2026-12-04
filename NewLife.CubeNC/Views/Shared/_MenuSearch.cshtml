@@ -28,8 +28,16 @@
             </button>
         </div>
         <div class="cube-menu-search-panel" hidden>
+            <div class="cube-menu-search-head" hidden>
+                <span class="cube-menu-search-head-title" data-title="@title">@title</span>
+                <span class="cube-menu-search-head-count"></span>
+            </div>
             <ul class="cube-menu-search-list" role="listbox"></ul>
             <div class="cube-menu-search-empty" hidden>@L.T("Menu not found")</div>
+            <div class="cube-menu-search-foot">
+                <span class="cube-menu-search-key">↑↓</span><span>@L.T("Open")</span>
+                <span class="cube-menu-search-key">Esc</span><span>@L.T("Close")</span>
+            </div>
         </div>
         <script type="application/json" class="cube-menu-search-data">@Html.Raw(json)</script>
     </div>

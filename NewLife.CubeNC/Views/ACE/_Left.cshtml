@@ -9,28 +9,36 @@
     // 根据租户模式过滤菜单
     var set = CubeSetting.Current;
     if (set.EnableTenant) menus = MenuHelper.FilterByTenant(menus, TenantContext.CurrentId > 0);
+
+    var visible = menus.Where(w => w.Visible).ToList();
+    var firstId = visible.Count > 0 ? visible[0].Id : 0;
 }
 <ul class="nav nav-list">
-    @foreach (var menu in menus.Where(w => w.Visible))
+    @foreach (var menu in visible)
     {
         var childs = menu.Children ?? new List<MenuTree>();
         if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, TenantContext.CurrentId > 0);
- 
+        childs = childs.Where(w => w.Visible).ToList();
+
         if (_idx >= icos.Length) { _idx = 0; }
-        var ico = !menu.Icon.IsNullOrEmpty() ? menu.Icon : icos[_idx++];
-        <li @Html.Raw(menu == menus[0] ? "class=\"active open\"" : "")>
+        var ico = MenuHelper.GetFontAwesomeIcon(menu.Icon);
+        if (ico.IsNullOrEmpty()) ico = icos[_idx++];
+
+        // 默认展开第一个可见的一级菜单。菜单树对象每次请求都会重建，不能按引用比较 menus[0]
+        var isFirst = menu.Id == firstId;
+        <li class="@(isFirst ? "active open" : "")">
             <a href="#" class="dropdown-toggle">
                 <i class="menu-icon fa @ico"></i>
                 <span class="menu-text">@menu.DisplayName</span>
 
                 <b class="arrow fa fa-angle-down"></b>
             </a>
-            @if (childs.Any())
+            @if (childs.Count > 0)
             {
                 <b class="arrow"></b>
 
-                <ul @Html.Raw(menu == menus[0] ? "class=\"submenu nav-show\" style=\"display:block;\"" : "class=\"submenu nav-hide\" style=\"display:none;\"")>
-                    @foreach (var menu2 in childs.Where(w => w.Visible))
+                <ul class="@(isFirst ? "submenu nav-show" : "submenu nav-hide")" style="display:@(isFirst ? "block" : "none");">
+                    @foreach (var menu2 in childs)
                     {
                         @await Html.PartialAsync("_Left_Item", menu2)
                     }

@@ -101,6 +101,9 @@
         var panel = root.querySelector('.cube-menu-search-panel');
         var list = root.querySelector('.cube-menu-search-list');
         var empty = root.querySelector('.cube-menu-search-empty');
+        var head = root.querySelector('.cube-menu-search-head');
+        var headTitle = root.querySelector('.cube-menu-search-head-title');
+        var headCount = root.querySelector('.cube-menu-search-head-count');
         if (!dataEl || !input || !panel || !list) return;
 
         var items = [];
@@ -180,6 +183,15 @@
             activeIndex = results.length ? 0 : -1;
             empty.hidden = results.length > 0 || !keyword;
 
+            if (head) {
+                head.hidden = false;
+                if (headTitle) {
+                    var baseTitle = headTitle.getAttribute('data-title') || '';
+                    headTitle.textContent = keyword ? baseTitle + ' · “' + keyword + '”' : baseTitle;
+                }
+                if (headCount) headCount.textContent = results.length ? String(results.length) : '';
+            }
+
             for (var j = 0; j < results.length; j++) {
                 // 用块级作用域绑定当前项：var 会让所有 mousedown 闭包都捕获最后一项
                 let item = results[j];
@@ -187,6 +199,11 @@
                 li.className = 'cube-menu-search-result' + (j === activeIndex ? ' is-active' : '');
                 li.setAttribute('role', 'option');
                 li.setAttribute('aria-selected', j === activeIndex ? 'true' : 'false');
+                li.dataset.url = item.url || '';
+
+                var icon = document.createElement('i');
+                icon.className = 'cube-menu-search-ico fa ' + (item.icon || 'fa-circle-o');
+                icon.setAttribute('aria-hidden', 'true');
 
                 var name = document.createElement('span');
                 name.className = 'cube-menu-search-name';
@@ -196,8 +213,14 @@
                 path.className = 'cube-menu-search-path';
                 path.textContent = item.path || '';
 
+                var key = document.createElement('span');
+                key.className = 'cube-menu-search-enter';
+                key.textContent = 'Enter';
+
+                li.appendChild(icon);
                 li.appendChild(name);
                 li.appendChild(path);
+                li.appendChild(key);
                 li.addEventListener('mousedown', function (e) {
                     e.preventDefault();
                     select(item);

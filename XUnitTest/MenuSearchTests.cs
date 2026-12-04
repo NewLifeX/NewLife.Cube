@@ -40,6 +40,18 @@ public class MenuSearchTests
     #endregion
 
     [Fact]
+    [DisplayName("菜单图标名映射为 FontAwesome 类名")]
+    public void GetFontAwesomeIcon_MapsElementPlusNames()
+    {
+        Assert.Equal("fa-desktop", MenuHelper.GetFontAwesomeIcon("Monitor"));
+        Assert.Equal("fa-user", MenuHelper.GetFontAwesomeIcon("UserFilled"));
+        Assert.Equal("fa-tachometer", MenuHelper.GetFontAwesomeIcon("Odometer"));
+        Assert.Equal("fa-th-large", MenuHelper.GetFontAwesomeIcon("fa-th-large"));
+        Assert.Null(MenuHelper.GetFontAwesomeIcon(null));
+        Assert.Equal("fa-circle-o", MenuHelper.GetFontAwesomeIcon("UnknownIcon", "fa-circle-o"));
+    }
+
+    [Fact]
     [DisplayName("空菜单返回空列表")]
     public void BuildSearchMenus_Empty_ReturnsEmpty()
     {

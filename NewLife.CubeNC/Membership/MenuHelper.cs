@@ -16,6 +16,111 @@ namespace NewLife.Cube.Membership;
 /// </summary>
 public static partial class MenuHelper
 {
+    /// <summary>菜单图标映射。三代魔方使用 Element Plus 图标名，MVC 皮肤只加载 FontAwesome 4.7，渲染前需归一化</summary>
+    private static readonly Dictionary<String, String> _iconMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Monitor"] = "fa-desktop",
+        ["Odometer"] = "fa-tachometer",
+        ["Star"] = "fa-star",
+        ["User"] = "fa-user",
+        ["UserFilled"] = "fa-user",
+        ["Avatar"] = "fa-user-circle",
+        ["DataLine"] = "fa-line-chart",
+        ["DataBoard"] = "fa-database",
+        ["TrendCharts"] = "fa-line-chart",
+        ["PieChart"] = "fa-pie-chart",
+        ["Histogram"] = "fa-bar-chart",
+        ["Grid"] = "fa-th",
+        ["List"] = "fa-list",
+        ["Clock"] = "fa-clock-o",
+        ["Timer"] = "fa-clock-o",
+        ["Calendar"] = "fa-calendar",
+        ["Document"] = "fa-file-text",
+        ["Files"] = "fa-files-o",
+        ["Folder"] = "fa-folder",
+        ["Setting"] = "fa-cog",
+        ["Tools"] = "fa-wrench",
+        ["Management"] = "fa-cogs",
+        ["Home"] = "fa-home",
+        ["HomeFilled"] = "fa-home",
+        ["House"] = "fa-home",
+        ["Operation"] = "fa-sliders",
+        ["Menu"] = "fa-bars",
+        ["CirclePlus"] = "fa-plus-circle",
+        ["Plus"] = "fa-plus",
+        ["Bell"] = "fa-bell",
+        ["Notification"] = "fa-bell",
+        ["Message"] = "fa-envelope",
+        ["ChatDotRound"] = "fa-comments",
+        ["Lock"] = "fa-lock",
+        ["Key"] = "fa-key",
+        ["Search"] = "fa-search",
+        ["Edit"] = "fa-pencil",
+        ["EditPen"] = "fa-pencil",
+        ["Delete"] = "fa-trash",
+        ["Refresh"] = "fa-refresh",
+        ["Download"] = "fa-download",
+        ["Upload"] = "fa-upload",
+        ["Picture"] = "fa-picture-o",
+        ["PictureFilled"] = "fa-picture-o",
+        ["Camera"] = "fa-camera",
+        ["Location"] = "fa-map-marker",
+        ["LocationFilled"] = "fa-map-marker",
+        ["Phone"] = "fa-phone",
+        ["PhoneFilled"] = "fa-phone",
+        ["ShoppingCart"] = "fa-shopping-cart",
+        ["Goods"] = "fa-cube",
+        ["Box"] = "fa-cube",
+        ["Connection"] = "fa-link",
+        ["Link"] = "fa-link",
+        ["Promotion"] = "fa-bullhorn",
+        ["Ticket"] = "fa-ticket",
+        ["Money"] = "fa-money",
+        ["Coin"] = "fa-money",
+        ["Wallet"] = "fa-credit-card",
+        ["OfficeBuilding"] = "fa-building",
+        ["School"] = "fa-graduation-cap",
+        ["Service"] = "fa-headphones",
+        ["Cpu"] = "fa-microchip",
+        ["Platform"] = "fa-server",
+        ["Flag"] = "fa-flag",
+        ["Compass"] = "fa-compass",
+        ["Discount"] = "fa-tag",
+        ["PriceTag"] = "fa-tags",
+        ["Stamp"] = "fa-certificate",
+        ["Trophy"] = "fa-trophy",
+        ["Medal"] = "fa-trophy",
+        ["Present"] = "fa-gift",
+        ["Van"] = "fa-truck",
+        ["Ship"] = "fa-ship",
+        ["Switch"] = "fa-toggle-on",
+        ["Rank"] = "fa-signal",
+    };
+
+    /// <summary>把菜单库中的图标名归一化为 FontAwesome 类名</summary>
+    /// <param name="icon">菜单图标名。支持 fa-xxx、fa fa-xxx、Element Plus 名称或空值</param>
+    /// <param name="fallback">无法识别时使用的 FontAwesome 类名；传 null 表示不兜底</param>
+    /// <returns>FontAwesome 类名；空图标且未指定兜底时返回 null</returns>
+    public static String? GetFontAwesomeIcon(String? icon, String? fallback = null)
+    {
+        if (icon.IsNullOrEmpty()) return fallback;
+
+        var name = icon.Trim();
+        if (name.IsNullOrEmpty()) return fallback;
+
+        // 已经是 FontAwesome 类名或完整类名列表，直接使用
+        if (name.StartsWith("fa-", StringComparison.OrdinalIgnoreCase) || name.Contains(' ')) return name;
+
+        if (name.StartsWith("el-icon-", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[8..];
+            // 旧版 Element UI 的 el-icon-s-tools 这类样式前缀
+            if (name.StartsWith("s-", StringComparison.OrdinalIgnoreCase)) name = name[2..];
+        }
+
+        return _iconMap.TryGetValue(name, out var fa) ? fa : fallback;
+    }
+
     /// <summary>获取权限子项显示名。标准权限位从枚举取源文，自定义动作保留 {type} 模板</summary>
     /// <param name="menu">菜单</param>
     /// <param name="key">权限位</param>
@@ -674,7 +779,7 @@ public static partial class MenuHelper
                             Name = menu.Name,
                             DisplayName = name,
                             Url = resolved,
-                            Icon = menu.Icon,
+                            Icon = GetFontAwesomeIcon(menu.Icon, "fa-circle-o"),
                             NewWindow = menu.NewWindow,
                             Module = module,
                             Path = path,

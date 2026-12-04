@@ -15,7 +15,7 @@ public class MenuSearchItem
     /// <summary>链接</summary>
     public String Url { get; set; }
 
-    /// <summary>图标</summary>
+    /// <summary>图标。FontAwesome 类名，已从菜单库中的 Element Plus 名称映射</summary>
     public String Icon { get; set; }
 
     /// <summary>是否新窗口打开</summary>
