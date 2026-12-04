@@ -479,7 +479,9 @@ export function createPageApi(request: RequestFn, baseApiUrl?: string, metaCache
 
     /** 获取导出 URL（直接下载，不走 ajax） */
     getExportUrl: (type: string, format: string): string => {
-      const url = resolveRequestUrl(baseApiUrl ?? '', `/${type}/export`);
+      // 实体路径允许带前导斜杠（/Admin/User），规范化后再拼，避免出现 //Admin/User 这种协议相对地址
+      const path = String(type ?? '').replace(/^\/+/, '').replace(/\/+$/, '');
+      const url = resolveRequestUrl(baseApiUrl ?? '', `/${path}/export`);
       return `${url}?format=${encodeURIComponent(format)}`;
     },
 

@@ -442,6 +442,7 @@ public partial class EntityController<TEntity, TModel>
         using var stream = file.OpenReadStream();
         var name = file.FileName;
         var ext = Path.GetExtension(file.FileName).ToLower();
+        LastImportReport = null;
         Int32 rs;
         try
         {
@@ -465,7 +466,7 @@ public partial class EntityController<TEntity, TModel>
         var msg = L.T("Imported [{0}], {1} rows.", name, rs);
         WriteLog(nameof(Import), true, msg);
 
-        return Json(0, msg);
+        return Json(0, msg, LastImportReport);
     }
     #endregion
 }

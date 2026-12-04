@@ -202,6 +202,86 @@ public class FileController : ControllerBaseX
 
         return RedirectToAction("Index", new { r = p });
     }
+
+    /// <summary>新建文件夹</summary>
+    /// <param name="r">父目录相对路径，空表示根目录</param>
+    /// <param name="name">文件夹名称，不允许包含路径分隔符</param>
+    /// <returns>统一 Json 响应，data 为新目录相对路径</returns>
+    [EntityAuthorize(PermissionFlags.Insert)]
+    [HttpPost]
+    public ActionResult Mkdir(String r, String name)
+    {
+        // 兼容前端两种提交方式：查询字符串（[ApiController] 默认）与 multipart/form 表单
+        if (r == null && Request.HasFormContentType) r = Request.Form["r"];
+        if (name == null && Request.HasFormContentType) name = Request.Form["name"];
+
+        if (name.IsNullOrWhiteSpace()) throw new ArgumentNullException(nameof(name), L.T("Folder name is required."));
+        if (name.Contains('/') || name.Contains('\\') || name.Contains("..")) throw new Exception(L.T("Invalid folder name: {0}", name));
+
+        DirectoryInfo di;
+        if (r.IsNullOrEmpty())
+            di = Root.AsDirectory();
+        else
+            di = GetDirectory(r);
+        if (di == null || !di.Exists) throw new Exception(L.T("Directory not found."));
+
+        var target = di.FullName.CombinePath(name).AsDirectory();
+        var root = Root.EnsureEnd(Path.DirectorySeparatorChar + "");
+        if (!target.FullName.StartsWithIgnoreCase(root)) throw new Exception(L.T("Directory [{0}] is outside the allowed path.", target.FullName));
+        if (target.Exists) throw new Exception(L.T("Directory already exists: {0}", name));
+
+        target.Create();
+        WriteLog(L.T("Create folder"), true, target.FullName);
+
+        return Json(0, L.T("Folder [{0}] created.", name), GetFullName(target.FullName));
+    }
+
+    /// <summary>重命名文件或目录</summary>
+    /// <param name="r">待重命名文件或目录的相对路径</param>
+    /// <param name="name">新名称，不允许包含路径分隔符</param>
+    /// <returns>统一 Json 响应，data 为新相对路径</returns>
+    [EntityAuthorize(PermissionFlags.Update)]
+    [HttpPost]
+    public ActionResult Rename(String r, String name)
+    {
+        // 兼容前端两种提交方式：查询字符串与 multipart/form 表单
+        if (r == null && Request.HasFormContentType) r = Request.Form["r"];
+        if (name == null && Request.HasFormContentType) name = Request.Form["name"];
+
+        if (name.IsNullOrWhiteSpace()) throw new ArgumentNullException(nameof(name), L.T("Name is required."));
+        if (name.Contains('/') || name.Contains('\\') || name.Contains("..")) throw new Exception(L.T("Invalid name: {0}", name));
+
+        String parent;
+        String oldName;
+        var fi = GetFile(r);
+        if (fi != null)
+        {
+            parent = fi.Directory.FullName;
+            oldName = fi.Name;
+        }
+        else
+        {
+            var di = GetDirectory(r);
+            if (di == null || di.Parent == null) throw new Exception(L.T("File or directory not found."));
+
+            parent = di.Parent.FullName;
+            oldName = di.Name;
+        }
+
+        var target = parent.CombinePath(name);
+        var root = Root.EnsureEnd(Path.DirectorySeparatorChar + "");
+        if (!target.StartsWithIgnoreCase(root)) throw new Exception(L.T("Path [{0}] is outside the allowed path.", target));
+        if (System.IO.File.Exists(target) || System.IO.Directory.Exists(target)) throw new Exception(L.T("Target already exists: {0}", name));
+
+        if (fi != null)
+            fi.MoveTo(target);
+        else
+            Directory.Move(parent.CombinePath(oldName), target);
+
+        WriteLog(L.T("Rename"), true, $"{oldName} => {name}");
+
+        return Json(0, L.T("Renamed to [{0}].", name), GetFullName(target));
+    }
     #endregion
 
     #region 压缩与解压缩

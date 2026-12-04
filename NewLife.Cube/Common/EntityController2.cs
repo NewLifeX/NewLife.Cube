@@ -38,6 +38,44 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
     protected virtual Boolean EnableFieldValidation => false;
     #endregion
 
+    #region 导入报告
+    /// <summary>最近一次导入的详细报告。由导入方法填充，供 Import 动作返回给前端</summary>
+    protected ImportReport LastImportReport { get; set; }
+
+    /// <summary>获取或创建导入报告。Zip 递归导入时共用同一份报告</summary>
+    /// <returns></returns>
+    protected ImportReport GetImportReport() => LastImportReport ??= new ImportReport();
+
+    /// <summary>保存一批数据，失败时记录批次级错误而不中断整个导入</summary>
+    /// <param name="factory">实体工厂</param>
+    /// <param name="list">待保存实体集合，保存后会被清空</param>
+    /// <param name="context">导入上下文</param>
+    /// <param name="report">导入报告</param>
+    /// <returns>成功保存的行数</returns>
+    protected virtual Int32 SaveImportBatch(IEntityFactory factory, IList<IEntity> list, ImportContext context, ImportReport report)
+    {
+        if (list == null || list.Count == 0) return 0;
+
+        try
+        {
+            var rs = OnImport(factory, list, context);
+            report.Success += rs;
+            return rs;
+        }
+        catch (Exception ex)
+        {
+            var msg = ex.GetTrue().Message;
+            WriteLog(L.T("Import batch"), false, msg);
+            report.AddError(0, L.T("Batch save failed: {0}", msg), context?.Name);
+            return 0;
+        }
+        finally
+        {
+            list.Clear();
+        }
+    }
+    #endregion
+
     #region 默认Action
     private String ProcessDelete(TEntity entity)
     {
@@ -325,6 +363,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
 
         using var reader = new ExcelReader(stream, Encoding.UTF8);
 
+        var report = GetImportReport();
         var headers = new List<String>();
         var fields = new List<FieldItem>();
         var list = new List<IEntity>();
@@ -377,33 +416,42 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             }
             else
             {
-                total++;
-                // 如果该行所有列都为空，则直接跳过
+                // 如果该行所有列都为空，则直接跳过，且不计入数据总行数
                 if (row.All(e => e == null || e.ToString().IsNullOrWhiteSpace()))
                 {
                     blank++;
                     continue;
                 }
+                total++;
+                report.Total = total;
 
                 // 实例化实体对象，读取一行，逐个字段赋值
                 var entity = factory.Create() as TEntity;
-                for (var i = 0; i < row.Length && i < fields.Count; i++)
+                try
                 {
-                    var field = fields[i];
-                    if (field != null)
+                    for (var i = 0; i < row.Length && i < fields.Count; i++)
                     {
-                        // Excel导入的日期，可能是数字格式，例如 20251101
-                        var value = row[i];
-                        if (value is Int32 n && n > 19700101 && field.Type == typeof(DateTime))
+                        var field = fields[i];
+                        if (field != null)
                         {
-                            var dt = n.ToString().ToDateTime();
-                            if (dt.Year > 1970) value = dt;
-                        }
+                            // Excel导入的日期，可能是数字格式，例如 20251101
+                            var value = row[i];
+                            if (value is Int32 n && n > 19700101 && field.Type == typeof(DateTime))
+                            {
+                                var dt = n.ToString().ToDateTime();
+                                if (dt.Year > 1970) value = dt;
+                            }
 
-                        entity.SetItem(field.Name, value.ChangeType(field.Type));
+                            entity.SetItem(field.Name, value.ChangeType(field.Type));
+                        }
+                        else
+                            entity[headers[i]] = row[i];
                     }
-                    else
-                        entity[headers[i]] = row[i];
+                }
+                catch (Exception ex)
+                {
+                    report.AddError(total, ex.GetTrue().Message, name);
+                    continue;
                 }
 
                 if ((entity as IEntity).HasDirty) list.Add(entity);
@@ -411,8 +459,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
                 // 如果足够一批，先保存一批
                 if (list.Count >= batchSize)
                 {
-                    result += OnImport(factory, list, context);
-                    list.Clear();
+                    result += SaveImportBatch(factory, list, context, report);
                     span?.Value = result;
                 }
             }
@@ -421,7 +468,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         // 保存数据
         if (list.Count > 0)
         {
-            result += OnImport(factory, list, context);
+            result += SaveImportBatch(factory, list, context, report);
         }
 
         var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded, {3} invalid.", name, total, result, blank);
@@ -443,6 +490,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
 
         using var reader = new CsvFile(stream, true);
 
+        var report = GetImportReport();
         var headers = new List<String>();
         var fields = new List<FieldItem>();
         var list = new List<IEntity>();
@@ -495,23 +543,32 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             }
             else
             {
-                total++;
-                // 如果该行所有列都为空，则直接跳过
+                // 如果该行所有列都为空，则直接跳过，且不计入数据总行数
                 if (row.All(e => e.IsNullOrWhiteSpace()))
                 {
                     blank++;
                     continue;
                 }
+                total++;
+                report.Total = total;
 
                 // 实例化实体对象，读取一行，逐个字段赋值
                 var entity = factory.Create() as TEntity;
-                for (var i = 0; i < row.Length && i < fields.Count; i++)
+                try
                 {
-                    var field = fields[i];
-                    if (field != null)
-                        entity.SetItem(field.Name, row[i].ChangeType(field.Type));
-                    else
-                        entity[headers[i]] = row[i];
+                    for (var i = 0; i < row.Length && i < fields.Count; i++)
+                    {
+                        var field = fields[i];
+                        if (field != null)
+                            entity.SetItem(field.Name, row[i].ChangeType(field.Type));
+                        else
+                            entity[headers[i]] = row[i];
+                    }
+                }
+                catch (Exception ex)
+                {
+                    report.AddError(total, ex.GetTrue().Message, name);
+                    continue;
                 }
 
                 if ((entity as IEntity).HasDirty) list.Add(entity);
@@ -519,8 +576,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
                 // 如果足够一批，先保存一批
                 if (list.Count >= batchSize)
                 {
-                    result += OnImport(factory, list, context);
-                    list.Clear();
+                    result += SaveImportBatch(factory, list, context, report);
                     span?.Value = result;
                 }
             }
@@ -529,7 +585,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         // 保存数据
         if (list.Count > 0)
         {
-            result += OnImport(factory, list, context);
+            result += SaveImportBatch(factory, list, context, report);
         }
 
         var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded, {3} invalid.", name, total, result, blank);
@@ -551,6 +607,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
 
         var json = new JsonParser(stream.ToStr());
 
+        var report = GetImportReport();
         var list = new List<IEntity>();
         var total = 0;
         var blank = 0;
@@ -567,24 +624,33 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         foreach (var item in items)
         {
             var data = item as IDictionary<String, Object>;
-            total++;
 
-            // 非对象元素（如标量）无法映射字段，跳过
+            // 非对象元素（如标量）无法映射字段，跳过，且不计入数据总行数
             if (data == null)
             {
                 blank++;
                 continue;
             }
+            total++;
+            report.Total = total;
 
             // 实例化实体对象，读取一行，逐个字段赋值
             var entity = factory.Create() as TEntity;
-            foreach (var elm in data)
+            try
             {
-                var field = factory.Fields.FirstOrDefault(e => elm.Key.EqualIgnoreCase(e.Name, e.DisplayName));
-                if (field != null)
-                    entity.SetItem(field.Name, elm.Value.ChangeType(field.Type));
-                else
-                    entity[elm.Key] = elm.Value;
+                foreach (var elm in data)
+                {
+                    var field = factory.Fields.FirstOrDefault(e => elm.Key.EqualIgnoreCase(e.Name, e.DisplayName));
+                    if (field != null)
+                        entity.SetItem(field.Name, elm.Value.ChangeType(field.Type));
+                    else
+                        entity[elm.Key] = elm.Value;
+                }
+            }
+            catch (Exception ex)
+            {
+                report.AddError(total, ex.GetTrue().Message, name);
+                continue;
             }
 
             if ((entity as IEntity).HasDirty) list.Add(entity);
@@ -592,8 +658,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             // 如果足够一批，先保存一批
             if (list.Count >= batchSize)
             {
-                result += OnImport(factory, list, context);
-                list.Clear();
+                result += SaveImportBatch(factory, list, context, report);
                 span?.Value = result;
             }
         }
@@ -601,7 +666,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         // 保存数据
         if (list.Count > 0)
         {
-            result += OnImport(factory, list, context);
+            result += SaveImportBatch(factory, list, context, report);
         }
 
         var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded, {3} invalid.", name, total, result, blank);
@@ -686,6 +751,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         var total = 0;
         var result = 0;
         var context = new ImportContext { Name = name, Stream = stream, Page = page };
+        var report = GetImportReport();
         foreach (var entity in factory.Read(stream))
         {
             total++;
@@ -694,7 +760,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             if (list.Count >= batchSize)
             {
                 span?.Value += list.Count;
-                result += OnImport(factory, list, context);
+                result += SaveImportBatch(factory, list, context, report);
                 list.Clear();
                 span?.Value = result;
             }
@@ -703,7 +769,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         if (list.Count > 0)
         {
             span?.Value += list.Count;
-            result += OnImport(factory, list, context);
+            result += SaveImportBatch(factory, list, context, report);
         }
 
         var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded.", name, total, result);

@@ -21,6 +21,7 @@ public class NotificationSendController(NotificationService notifyService) : Con
     /// <summary>发送通知。一个收件人一个渠道一行，相同 BizId 共享已读状态</summary>
     /// <param name="request">通知请求</param>
     /// <returns>JSON 发布结果</returns>
+    [EntityAuthorize(PermissionFlags.Insert)]
     [HttpPost]
     public ActionResult Send([FromBody] NotificationRequest request)
     {
