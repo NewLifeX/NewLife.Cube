@@ -258,7 +258,42 @@ public static class DatabaseHelper
 
     #endregion
 
+    #region 皮肤与主题（运行时配置）
+
+    /// <summary>设置 Cube 参数字典中的皮肤/主题。值为空表示恢复默认（回退 ACE）</summary>
+    /// <remarks>
+    /// CubeSetting 由数据库参数字典提供，进程内静态缓存；改库后需要重启应用才生效，
+    /// 见 <see cref="AppFixture.RestartServerAsync"/>。
+    /// </remarks>
+    /// <param name="skin">外壳皮肤，如 Tabler、layui；空字符串表示默认</param>
+    /// <param name="theme">内容主题，空表示跟随皮肤</param>
+    /// <returns>写入的参数字典条目数</returns>
+    public static Int32 SetSkin(String skin, String theme = "")
+    {
+        var n = UpsertCubeParameter("Skin", skin);
+        n += UpsertCubeParameter("Theme", theme);
+        return n;
+    }
+
+    /// <summary>写入或更新一条 Cube 分类的参数字典</summary>
+    /// <param name="name">参数名</param>
+    /// <param name="value">参数值</param>
+    /// <returns>受影响行数</returns>
+    private static Int32 UpsertCubeParameter(String name, String value)
+    {
+        const String update = "UPDATE Parameter SET Value = @value WHERE Category = 'Cube' AND Name = @name; SELECT changes();";
+        var n = ExecuteScalarWrite<Int32>(MembershipWriteConnStr, update, ("@name", name), ("@value", value));
+        if (n > 0) return n;
+
+        const String insert = "INSERT INTO Parameter (UserId, Category, Name, Value, Kind, Enable, Ex1, Ex2, Ex3, CreateUserId, UpdateUserId) " +
+            "VALUES (0, 'Cube', @name, @value, 0, 1, 0, 0, 0, 0, 0); SELECT changes();";
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, insert, ("@name", name), ("@value", value));
+    }
+
+    #endregion
+
     #region 种子写入（跨 Area 链接测试）
+
 
     /// <summary>Membership 数据库写连接字符串（Tenant 等表）</summary>
     private static String MembershipWriteConnStr =>

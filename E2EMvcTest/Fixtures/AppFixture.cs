@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -52,6 +53,8 @@ public sealed class AppFixture : IAsyncLifetime
         Environment.GetEnvironmentVariable("E2E_OAUTH_PASS") ?? "test";
 
     private Process? _process;
+    private System.IO.StreamWriter? _outWriter;
+    private System.IO.StreamWriter? _errWriter;
     private IPlaywright? _playwright;
 
     /// <summary>Playwright 浏览器实例（Chromium）</summary>
@@ -112,7 +115,7 @@ public sealed class AppFixture : IAsyncLifetime
         System.IO.Directory.CreateDirectory(ScreenshotDir);
     }
 
-    private static Process StartCubeSSO()
+    private Process StartCubeSSO()
     {
         // 优先使用构建输出（Bin/SSO），复制到本次运行目录后启动：
         // appsettings.json 使用 ..\Data 相对路径，只有把工作目录定在 AppDir，数据库才会落到 RunDir\Data
@@ -164,10 +167,14 @@ public sealed class AppFixture : IAsyncLifetime
 
         var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
 
+        // 重启场景下复用同一日志文件名，用追加模式 + 共享读写避免文件占用
         var outLog = System.IO.Path.Combine(RunDir, "server-out.log");
         var errLog = System.IO.Path.Combine(RunDir, "server-err.log");
-        var outWriter = new System.IO.StreamWriter(outLog, false) { AutoFlush = true };
-        var errWriter = new System.IO.StreamWriter(errLog, false) { AutoFlush = true };
+        var share = System.IO.FileShare.ReadWrite;
+        var outWriter = new System.IO.StreamWriter(new System.IO.FileStream(outLog, System.IO.FileMode.Append, System.IO.FileAccess.Write, share)) { AutoFlush = true };
+        var errWriter = new System.IO.StreamWriter(new System.IO.FileStream(errLog, System.IO.FileMode.Append, System.IO.FileAccess.Write, share)) { AutoFlush = true };
+        _outWriter = outWriter;
+        _errWriter = errWriter;
 
         // 必须异步消费 stdout/stderr，否则管道缓冲区写满后应用日志线程会阻塞
         proc.OutputDataReceived += (_, e) => { if (e.Data != null) outWriter.WriteLine(e.Data); };
@@ -275,6 +282,83 @@ public sealed class AppFixture : IAsyncLifetime
         {
             return false;
         }
+    }
+
+    /// <summary>重启被测应用，使数据库中的皮肤/主题等配置生效</summary>
+    /// <remarks>
+    /// <c>CubeSetting.Current</c> 在进程内静态缓存（来源为数据库参数字典），改库后必须重启才能读到新值。
+    /// 皮肤测试类先改库再调用本方法，测试结束后恢复默认皮肤并再次重启，避免影响其它用例。
+    /// </remarks>
+    /// <returns>异步任务</returns>
+    public async Task RestartServerAsync()
+    {
+        if (_process != null && !_process.HasExited)
+        {
+            try { _process.Kill(entireProcessTree: true); } catch { }
+            try { _process.WaitForExit(5000); } catch { }
+            _process.Dispose();
+            _process = null;
+        }
+
+        // 释放日志写入器，否则再次启动时无法以写方式打开同一文件
+        try { _outWriter?.Dispose(); } catch { }
+        try { _errWriter?.Dispose(); } catch { }
+        _outWriter = null;
+        _errWriter = null;
+
+        // 进程可能由上一次运行或外部脚本启动，按端口兜底清理
+        KillProcessOnPort(new Uri(BaseUrl).Port);
+
+        _process = StartCubeSSO();
+        await WaitForServerReadyAsync(TimeSpan.FromSeconds(60));
+        await WarmUpLoginPageAsync(TimeSpan.FromSeconds(180));
+    }
+
+    /// <summary>强制结束监听指定端口的进程（用于重启前清理残留）</summary>
+    /// <param name="port">端口号</param>
+    private static void KillProcessOnPort(Int32 port)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("netstat", "-ano")
+            {
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) return;
+
+            var output = proc.StandardOutput.ReadToEnd();
+            proc.WaitForExit(5000);
+
+            var pids = new HashSet<Int32>();
+            foreach (var line in output.Split('\n'))
+            {
+                if (!line.Contains("LISTENING", StringComparison.OrdinalIgnoreCase)) continue;
+                var parts = line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 5) continue;
+                if (parts[1] != "0.0.0.0:" + port && parts[1] != "[::]:" + port && !parts[1].EndsWith(":" + port)) continue;
+
+                if (Int32.TryParse(parts[^1], out var pid) && pid > 0) pids.Add(pid);
+            }
+
+            foreach (var pid in pids)
+            {
+                if (pid == Environment.ProcessId) continue;
+                try
+                {
+                    using var target = Process.GetProcessById(pid);
+                    target.Kill(entireProcessTree: true);
+                    target.WaitForExit(5000);
+                }
+                catch { }
+            }
+        }
+        catch { }
+
+        // 等待端口释放
+        System.Threading.Thread.Sleep(1500);
     }
 
     #endregion
