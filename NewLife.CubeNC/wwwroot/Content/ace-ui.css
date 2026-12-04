@@ -2648,9 +2648,15 @@ body.skin-3 #sidebar .nav-list > li > a {
 
 body.skin-3 #sidebar .nav-list > li > a > .menu-icon {
     width: 16px;
-    font-size: 13px;
+    font-size: 14px;
     color: #7c8794;
     text-align: center;
+}
+
+/* 设计稿的二级菜单没有 ACE 原生的虚线导引，去掉后图标和文字更干净 */
+body.skin-3 #sidebar .nav-list > li > .submenu::before,
+body.skin-3 #sidebar .nav-list > li > .submenu > li::before {
+    display: none;
 }
 
 body.skin-3 #sidebar .nav-list > li.active > a {
@@ -2678,10 +2684,12 @@ body.skin-3 #sidebar .nav-list > li.open > a > .arrow {
 
 body.skin-3 #sidebar .submenu {
     background: #fbfcfd;
+    border-top: 0;
 }
 
 body.skin-3 #sidebar .submenu > li > a {
     padding: 7px 13px 7px 34px;
+    border-top: 0 !important;
     color: #5d6570;
     font-size: 12.5px;
 }
@@ -2700,10 +2708,11 @@ body.skin-3 #sidebar .submenu > li.active > a::after {
 }
 
 body.skin-3 #sidebar .submenu > li > a > .menu-icon {
-    width: 14px;
-    margin-right: 4px;
-    color: #a9b2bc;
-    font-size: 10px;
+    width: 16px;
+    margin-right: 6px;
+    color: #8a9199;
+    font-size: 12px;
+    text-align: center;
 }
 
 body.skin-3 #sidebar .submenu > li.active > a > .menu-icon {

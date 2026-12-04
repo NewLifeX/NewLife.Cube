@@ -49,6 +49,11 @@ public class MenuSearchTests
         Assert.Equal("fa-th-large", MenuHelper.GetFontAwesomeIcon("fa-th-large"));
         Assert.Null(MenuHelper.GetFontAwesomeIcon(null));
         Assert.Equal("fa-circle-o", MenuHelper.GetFontAwesomeIcon("UnknownIcon", "fa-circle-o"));
+
+        // 内置菜单按地址纠正语义：租户不能继续显示人像，角色不能继续显示加号圆圈
+        Assert.Equal("fa-building-o", MenuHelper.GetMenuIcon("Avatar", "/Admin/Tenant"));
+        Assert.Equal("fa-users", MenuHelper.GetMenuIcon("CirclePlus", "/Admin/Role"));
+        Assert.Equal("fa-sitemap", MenuHelper.GetMenuIcon("UserFilled", "~/Admin/Department?x=1"));
     }
 
     [Fact]

@@ -6,7 +6,7 @@
     var item = Model as MenuTree;
     var childs = item.Children ?? new List<MenuTree>();
     var url = item.Url.IsNullOrEmpty() ? "" : Url.Content(item.Url);
-    var ico = MenuHelper.GetFontAwesomeIcon(item.Icon, "fa-caret-right");
+    var ico = MenuHelper.GetMenuIcon(item.Icon, item.Url, "fa-caret-right");
 
     // 根据租户模式过滤菜单
     var set = CubeSetting.Current;

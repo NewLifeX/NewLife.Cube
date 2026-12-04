@@ -21,7 +21,7 @@
         childs = childs.Where(w => w.Visible).ToList();
 
         if (_idx >= icos.Length) { _idx = 0; }
-        var ico = MenuHelper.GetFontAwesomeIcon(menu.Icon);
+        var ico = MenuHelper.GetMenuIcon(menu.Icon, menu.Url);
         if (ico.IsNullOrEmpty()) ico = icos[_idx++];
 
         // 默认展开第一个可见的一级菜单。菜单树对象每次请求都会重建，不能按引用比较 menus[0]

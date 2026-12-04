@@ -97,6 +97,72 @@ public static partial class MenuHelper
         ["Rank"] = "fa-signal",
     };
 
+    /// <summary>标准魔方菜单的图标覆盖。库中部分 Element Plus 图标名语义不准（如 Avatar 用于租户），按地址纠正</summary>
+    private static readonly Dictionary<String, String> _menuIconMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["/Admin"] = "fa-desktop",
+        ["/Cube"] = "fa-tachometer",
+        ["/Admin/User"] = "fa-user",
+        ["/Admin/Department"] = "fa-sitemap",
+        ["/Admin/Role"] = "fa-users",
+        ["/Admin/Menu"] = "fa-bars",
+        ["/Admin/Tenant"] = "fa-building-o",
+        ["/Admin/TenantUser"] = "fa-user-plus",
+        ["/Admin/Log"] = "fa-history",
+        ["/Admin/Cube"] = "fa-cog",
+        ["/Admin/Db"] = "fa-database",
+        ["/Admin/Index/Dashboard"] = "fa-home",
+        ["/Admin/Index/Main"] = "fa-server",
+        ["/Admin/NotificationRecord"] = "fa-bell-o",
+        ["/Admin/NotificationSend"] = "fa-paper-plane",
+        ["/Admin/UserOnline"] = "fa-signal",
+        ["/Admin/UserStat"] = "fa-bar-chart",
+        ["/Admin/UserToken"] = "fa-key",
+        ["/Admin/UserConnect"] = "fa-link",
+        ["/Admin/OAuthLog"] = "fa-key",
+        ["/Admin/OAuthConfig"] = "fa-key",
+        ["/Admin/MailConfig"] = "fa-envelope-o",
+        ["/Admin/SmsConfig"] = "fa-mobile",
+        ["/Admin/AccessRule"] = "fa-shield",
+        ["/Admin/Lov"] = "fa-list-ol",
+        ["/Admin/Parameter"] = "fa-sliders",
+        ["/Admin/File"] = "fa-folder-open-o",
+        ["/Admin/Core"] = "fa-cog",
+        ["/Admin/Sys"] = "fa-cog",
+        ["/Admin/Star"] = "fa-star-o",
+        ["/Admin/XCode"] = "fa-database",
+        ["/Cube/Widget"] = "fa-th-large",
+        ["/Cube/Area"] = "fa-globe",
+        ["/Cube/App"] = "fa-cubes",
+        ["/Cube/AppModule"] = "fa-puzzle-piece",
+        ["/Cube/AppLog"] = "fa-file-text-o",
+        ["/Cube/Attachment"] = "fa-paperclip",
+        ["/Cube/CronJob"] = "fa-clock-o",
+        ["/Cube/PrincipalAgent"] = "fa-user-secret",
+        ["/Cube/ViewTrace"] = "fa-search",
+    };
+
+    /// <summary>获取菜单图标。优先按菜单地址纠正内置菜单的图标，其次按图标名映射</summary>
+    /// <param name="icon">菜单库中的图标名</param>
+    /// <param name="url">菜单地址，用于内置菜单的语义化图标覆盖</param>
+    /// <param name="fallback">无法识别时使用的 FontAwesome 类名；传 null 表示不兜底</param>
+    /// <returns>FontAwesome 类名</returns>
+    public static String? GetMenuIcon(String? icon, String? url, String? fallback = null)
+    {
+        if (!url.IsNullOrEmpty())
+        {
+            var path = url;
+            var index = path.IndexOfAny(['?', '#']);
+            if (index >= 0) path = path[..index];
+            if (path.StartsWith("~/", StringComparison.Ordinal)) path = path[1..];
+            path = path.TrimEnd('/');
+
+            if (_menuIconMap.TryGetValue(path, out var fa)) return fa;
+        }
+
+        return GetFontAwesomeIcon(icon, fallback);
+    }
+
     /// <summary>把菜单库中的图标名归一化为 FontAwesome 类名</summary>
     /// <param name="icon">菜单图标名。支持 fa-xxx、fa fa-xxx、Element Plus 名称或空值</param>
     /// <param name="fallback">无法识别时使用的 FontAwesome 类名；传 null 表示不兜底</param>
@@ -779,7 +845,7 @@ public static partial class MenuHelper
                             Name = menu.Name,
                             DisplayName = name,
                             Url = resolved,
-                            Icon = GetFontAwesomeIcon(menu.Icon, "fa-circle-o"),
+                            Icon = GetMenuIcon(menu.Icon, resolved, "fa-circle-o"),
                             NewWindow = menu.NewWindow,
                             Module = module,
                             Path = path,
