@@ -172,7 +172,7 @@ public sealed class LayuiUiTests : IAsyncLifetime
             return [tops.join(','), cs ? cs.display : '', cs ? cs.textAlign : ''].join('|');
         }");
         var gridParts = grid.Split('|');
-        Assert.Equal(1, gridParts[0].Split(',').Distinct().Count());
+        Assert.Single(gridParts[0].Split(',').Distinct());
         Assert.Equal("block", gridParts[1]);
         Assert.Equal("left", gridParts[2]);
         var activeTabColor = await _page.EvaluateAsync<String>(

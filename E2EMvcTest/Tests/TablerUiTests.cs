@@ -316,7 +316,7 @@ public sealed class TablerUiTests : IAsyncLifetime
             const cs = label ? getComputedStyle(label) : null;
             return [tops.join(','), cs ? cs.display : '', cs ? cs.textAlign : ''].join('|');
         }");
-        Assert.Equal(1, grid.Split('|')[0].Split(',').Distinct().Count());
+        Assert.Single(grid.Split('|')[0].Split(',').Distinct());
         Assert.EndsWith("|block|left", grid);
     }
 }
