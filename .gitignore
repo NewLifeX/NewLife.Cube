@@ -56,6 +56,11 @@ TODO.md
 .serena/
 .tmp/
 .temp/
+# 会话/工具产物：Playwright MCP 页面快照与测试报告，不入库
+.playwright-mcp/
+playwright-report/
+blob-report/
+test-results/
 
 # ===== 第三方主题静态资源 / 构建工具：移出版本库（不应入库） =====
 # 老皮肤项目的 wwwroot：均为第三方主题包、字体、vendored JS（echarts/element/bootstrap 等），
