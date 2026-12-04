@@ -2,11 +2,9 @@
 @using XCode.Membership;
 @{
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
-    var uid = 0;
     var roleNames = "";
     if (user != null)
     {
-        uid = user.Id;
         roleNames = user.Roles == null ? "" : user.Roles.Join();
     }
     var cfg = ViewBag.Config as SysConfig;
@@ -207,7 +205,7 @@
 
                     <ul class="user-menu dropdown-menu-right dropdown-menu dropdown-caret">
                         <li>
-                            <a href="~/Admin/User/Info/@uid" target="main">
+                            <a href="~/Admin/User/Info" target="main">
                                 <i class="ace-icon fa fa-user" aria-hidden="true"></i>
                                 @L.T("Profile")
                             </a>
@@ -274,6 +272,56 @@
                     document.documentElement.requestFullscreen();
                 }
             } catch (err) { }
+        });
+
+        // 桌面端悬停下拉：移入延迟展开、移出延迟收起；触摸与键盘仍保留点击切换
+        var $hoverDrops = $('#navbar .ace-nav > li').filter(function () {
+            return $(this).children('.dropdown-menu').length > 0;
+        });
+        var hoverDropTimer = null;
+        var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (canHover && $hoverDrops.length) {
+            $hoverDrops.on('mouseenter', function () {
+                clearTimeout(hoverDropTimer);
+                var $li = $(this);
+                hoverDropTimer = setTimeout(function () {
+                    $hoverDrops.not($li).removeClass('open').children('.dropdown-toggle').attr('aria-expanded', 'false');
+                    $li.addClass('open').children('.dropdown-toggle').attr('aria-expanded', 'true');
+                }, 80);
+            }).on('mouseleave', function () {
+                clearTimeout(hoverDropTimer);
+                var $li = $(this);
+                hoverDropTimer = setTimeout(function () {
+                    if ($li.find(':focus').length) return;
+                    $li.removeClass('open').children('.dropdown-toggle').attr('aria-expanded', 'false');
+                }, 180);
+            });
+        }
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape') {
+                $hoverDrops.removeClass('open').children('.dropdown-toggle').attr('aria-expanded', 'false');
+            }
+        });
+
+        // 顶栏下拉里的内容页链接：多标签下改用 cubeAddTab 打开
+        // iframe 的 name 是激活后动态写入的，Chromium 对 target="main" 的解析不可靠
+        $('#navbar .dropdown-menu a[target="main"]').on('click', function (e) {
+            var url = this.getAttribute('href');
+            if (!url || url === '#') return;
+
+            e.preventDefault();
+            var title = ($(this).text() || '').trim();
+            if (typeof window.cubeAddTab === 'function') {
+                window.cubeAddTab(url, title);
+            } else {
+                var frame = document.querySelector('.cube-tab-pane.active iframe') || document.getElementById('main');
+                if (frame) frame.src = url;
+                else window.location.href = url;
+            }
+            if (typeof window.cubeLocateMenu === 'function') window.cubeLocateMenu(url);
+
+            $(this).closest('.dropdown-menu').parent().removeClass('open');
+            $(this).closest('.dropdown-menu').prev('.dropdown-toggle').attr('aria-expanded', 'false');
         });
 
         // 语言切换先写 Cookie，保证 iframe 内后续请求也使用新语言，再重载外壳

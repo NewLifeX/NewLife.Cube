@@ -2438,12 +2438,28 @@ body.skin-3 .cube-notify-time {
    ============================================================ */
 
 /* ---------- 顶栏：品牌、模块、右侧图标区 ---------- */
+body.skin-3 #navbar .navbar-header:not(.navbar-buttons) {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    line-height: normal;
+}
+
+@media (max-width: 767px) {
+    body.skin-3 #navbar .navbar-header:not(.navbar-buttons) {
+        justify-content: center;
+    }
+}
+
 body.skin-3 #navbar .navbar-brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    height: auto;
+    padding: 0 15px;
     font-size: 15px;
     font-weight: 600;
+    line-height: 1;
     letter-spacing: .2px;
 }
 
@@ -2463,6 +2479,8 @@ body.skin-3 #navbar .ace-nav {
 }
 
     body.skin-3 #navbar .ace-nav > li {
+        display: flex;
+        align-items: center;
         float: none;
         height: 46px;
         line-height: 46px;
@@ -2476,7 +2494,7 @@ body.skin-3 #navbar .ace-nav {
             gap: 5px;
             min-width: 0;
             height: 32px;
-            margin: 7px 1px;
+            margin: 0 1px;
             padding: 0 9px !important;
             border-radius: 4px;
             background: transparent !important;
@@ -2565,7 +2583,7 @@ body.skin-3 #navbar .ace-nav {
     /* 租户：白色描边胶囊（设计稿 .tb-tenant） */
     body.skin-3 #navbar .ace-nav > li.cube-tenant-item > a {
         height: 26px;
-        margin: 10px 3px;
+        margin: 0 3px;
         padding: 0 10px !important;
         border: 1px solid rgba(255, 255, 255, .4);
         border-radius: 12px;
@@ -2591,19 +2609,21 @@ body.skin-3 #navbar .ace-nav {
     body.skin-3 #navbar .nav-user-photo {
         width: 26px;
         height: 26px;
-        margin-right: 0;
+        margin: 0;
         border-radius: 50%;
         object-fit: cover;
     }
 
     body.skin-3 #navbar .nav-user-photo-icon {
-        margin-right: 0;
+        margin: 0;
         font-size: 26px;
         line-height: 1;
         color: #fff;
     }
 
     body.skin-3 #navbar .user-info {
+        position: static;
+        top: 0;
         max-width: 76px;
         overflow: hidden;
         text-overflow: ellipsis;

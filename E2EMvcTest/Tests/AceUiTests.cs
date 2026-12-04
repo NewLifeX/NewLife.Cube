@@ -164,6 +164,15 @@ public sealed class AceUiTests : IAsyncLifetime
         await _page.WaitForTimeoutAsync(300);
         Assert.True(await _page.IsVisibleAsync("#navbar .cube-user-item .dropdown-menu"), $"[{testId}] 用户菜单下拉未展开");
 
+        // 下拉里的内容页链接必须真正打开目标页（多标签下 iframe 的 name 动态写入，不能只依赖 target=main）
+        var securityLink = _page.Locator("#navbar .cube-user-item .dropdown-menu a[href='/Admin/User/ChangePassword']");
+        Assert.True(await securityLink.CountAsync() > 0, $"[{testId}] 用户菜单缺少安全中心链接");
+        await securityLink.ClickAsync();
+        await _page.WaitForFunctionAsync(
+            "() => { const main = document.querySelector('#main'); if (main && (main.getAttribute('src') || '').includes('ChangePassword')) return true; return [...document.querySelectorAll('.cube-tab-pane iframe')].some(f => (f.getAttribute('src') || '').includes('ChangePassword')); }",
+            null,
+            new PageWaitForFunctionOptions { Timeout = 10_000 });
+
         // 侧边栏菜单展开态：ACE 展开由父级 .open 与内联 display 控制（nav-show 不是稳定标记）；
         // 无可见子菜单时点击第一个带子菜单的一级菜单，验证交互后可展开
         const String hasVisibleSub = "(() => [...document.querySelectorAll('#sidebar .submenu')].some(e => e.offsetParent !== null && getComputedStyle(e).display !== 'none'))()";
