@@ -273,7 +273,7 @@ public static class PageHelpers
     public static async Task ClickNavTabAsync(IPage page, String tabText)
     {
         // 用户中心导航条：UI 重构后为 .profile-tabs，保留 .nav-pills 兼容旧皮肤
-        await page.ClickAsync($".profile-tabs a:text-is('{tabText}'), .nav-pills a:text-is('{tabText}')");
+        await page.ClickAsync($".profile-links a:text-is('{tabText}'), .profile-tabs a:text-is('{tabText}'), .nav-pills a:text-is('{tabText}')");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 

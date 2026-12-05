@@ -155,7 +155,7 @@ public sealed class UserProfileTests : IAsyncLifetime
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
 
         // 用户名称标签指向只读查看页 /Admin/User/Detail，用 href selector 避免因 DisplayName 不同而匹配失败
-        await _page.ClickAsync(".profile-tabs a[href*='/Admin/User/Detail']");
+        await _page.ClickAsync(".profile-links a[href*='/Admin/User/Detail'], .profile-tabs a[href*='/Admin/User/Detail']");
         await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
@@ -575,7 +575,7 @@ public sealed class UserProfileTests : IAsyncLifetime
         // 进入 admin 用户只读查看页
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info");
         // 用户名称标签指向 /Admin/User/Detail，用 href selector 避免因 DisplayName 不同而匹配失败
-        await _page.ClickAsync(".profile-tabs a[href*='/Admin/User/Detail']");
+        await _page.ClickAsync(".profile-links a[href*='/Admin/User/Detail'], .profile-tabs a[href*='/Admin/User/Detail']");
         await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
 
