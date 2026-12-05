@@ -2,11 +2,9 @@
 /**
  * CubeTable 搜索区（一体式，对应 MES ListPage 的 `.search-wrap`）
  *
- * 常驻每行三列的栅格（`.cts-grid`）：第一格关键字框，第三格（第一行行尾）固定放
- * 「查询 + 重置 + 更多/收起」——展开态也钉在第一行，不随条件流到尾部；
- * 其余每格一个搜索条件，从第二格起自动铺格、满行换行（收起态只渲染第一个条件，
- * 第一行即 关键字 + 首个条件 + 动作钮）；不再单独出条件面板，
- * 只有业务页用 `#advanced` 自带面板时才渲染面板区域。
+ * 常驻三列栅格（`.cts-grid`）：条件按元数据铺格、满行换行；
+ * 关键字框固定在条件之后、紧邻「查询」按钮，作为最后一个查询项且不显示标签；
+ * 动作格（关键字 + 查询 + 重置 + 更多/收起）跨两列靠右，展开态也保持在最后。
  * 条件由 `meta` 元数据生成（业务页也可用 `#advanced` 整块替换成自己的表单）。
  * 状态与动作全部落在引擎上：`ctx.keyword` / `ctx.searchModel` / `ctx.search()` / `ctx.resetSearch()`。
  */
@@ -15,6 +13,7 @@ import { useI18n } from 'vue-i18n';
 import { ArrowDown, ArrowUp, QuestionFilled, Search } from '@element-plus/icons-vue';
 import LovSelect from '../LovSelect/index.vue';
 import AreaSelect from '../AreaSelect/index.vue';
+import UserSearchSelect from '../UserSearchSelect.vue';
 import { areaLevel } from '../../utils/fieldControl';
 import { buildSearchControls, showSearchToggle } from './cubeTable.logic';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
@@ -63,34 +62,8 @@ function fieldDescription(field: FieldMeta): string {
   <div class="cts-wrap" :class="{ expanded }">
     <!-- 整行接管：业务页把搜索条换成自己的布局时用这个 -->
     <slot name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
-      <!-- 常驻三列栅格：收起态第一行 = 关键字 + 第一个条件 + 动作格，展开铺入其余条件 -->
-      <div class="cts-grid">
-        <el-input
-          v-if="ctx.hasKeyword"
-          v-model="keyword"
-          class="cts-input cts-cell"
-          clearable
-          :placeholder="placeholder || t('search.keyword')"
-          :prefix-icon="Search"
-          @keyup.enter="ctx.search()"
-          @clear="ctx.search()"
-        />
-        <!-- 动作格 DOM 在条件之前，配合显式钉格（第一行第三列）：自动流的条件会跳过它，
-             展开后按钮始终在第一行行尾而不是条件最后面 -->
-        <div class="cts-cell cts-cell--end">
-          <!-- 顺序与形态对齐设计稿：查询(主色) → 重置 → 更多∨（有条件时） -->
-          <div class="cts-actions">
-            <el-button type="primary" @click="ctx.search()">{{ t('search.query') }}</el-button>
-            <el-button @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
-            <el-button v-if="showSearchControls" class="cts-toggle" @click="toggle">
-              <span>{{ expanded ? t('search.less') : t('search.more') }}</span>
-              <el-icon class="el-icon--right">
-                <ArrowUp v-if="expanded" />
-                <ArrowDown v-else />
-              </el-icon>
-            </el-button>
-          </div>
-        </div>
+      <!-- 常驻三列栅格：条件在前，关键字 + 动作格固定在最后，关键字紧邻查询按钮 -->
+      <div class="cts-grid" :class="{ 'cts-grid--solo': !controls.length }">
         <div v-for="c in expanded ? controls : controls.slice(0, 1)" :key="c.key" class="cts-item cts-cell">
           <span class="cts-label">
             {{ c.field.displayName || c.field.name }}
@@ -116,6 +89,12 @@ function fieldDescription(field: FieldMeta): string {
             :model="ctx.searchModel"
             :ctx="ctx"
             @update:value="(v: unknown) => onRendererValue(c, v)"
+          />
+
+          <UserSearchSelect
+            v-else-if="c.kind === 'user'"
+            v-model="ctx.searchModel[c.key] as number | undefined"
+            class="cts-ctl"
           />
 
           <AreaSelect
@@ -217,6 +196,31 @@ function fieldDescription(field: FieldMeta): string {
             <el-option v-for="o in c.options" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
         </div>
+
+        <!-- 关键字是最后一个查询项：紧邻查询按钮、无标签；没有其它条件时动作格独占整行 -->
+        <div class="cts-cell cts-cell--end">
+          <div class="cts-actions">
+            <el-input
+              v-if="ctx.hasKeyword"
+              v-model="keyword"
+              class="cts-keyword"
+              clearable
+              :placeholder="placeholder || t('search.keyword')"
+              :prefix-icon="Search"
+              @keyup.enter="ctx.search()"
+              @clear="ctx.search()"
+            />
+            <el-button type="primary" @click="ctx.search()">{{ t('search.query') }}</el-button>
+            <el-button @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
+            <el-button v-if="showSearchControls" class="cts-toggle" @click="toggle">
+              <span>{{ expanded ? t('search.less') : t('search.more') }}</span>
+              <el-icon class="el-icon--right">
+                <ArrowUp v-if="expanded" />
+                <ArrowDown v-else />
+              </el-icon>
+            </el-button>
+          </div>
+        </div>
       </div>
     </slot>
 
@@ -235,38 +239,42 @@ function fieldDescription(field: FieldMeta): string {
   border-bottom: 1px solid var(--el-border-color-lighter);
   overflow: hidden;
 }
-/* 常驻三列栅格：收起态只铺第一行（关键字+首个条件+动作格），展开逐行铺满三列换行；
-   dense 让条件自动补位时跳过动作格钉掉的格；窄屏 ≤900px 降为两列 */
+/* 常驻三列栅格：条件按元数据铺格，关键字与动作格固定最后一行，关键字紧邻查询按钮；
+   窄屏 ≤900px 降为两列 */
 .cts-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-flow: row dense;
+  grid-auto-flow: row;
   gap: 10px 24px;
   padding: 10px 12px;
   background: var(--el-bg-color-overlay);
+}
+/* 只有关键字、没有其它条件时，动作格独占整行，避免关键字被挤在半列 */
+.cts-grid--solo {
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 900px) {
   .cts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cts-cell--end {
-    grid-column: 2;
+  .cts-grid--solo {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .cts-cell {
   min-width: 0;
   min-height: 32px;
 }
-.cts-input {
-  flex: 1;
-  min-width: 0;
+.cts-keyword {
+  width: 220px;
+  min-width: 140px;
 }
-.cts-input :deep(.el-input__wrapper) {
+.cts-keyword :deep(.el-input__wrapper) {
   height: 32px;
   border-radius: 6px;
   box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
 }
-.cts-input :deep(.el-input__inner) {
+.cts-keyword :deep(.el-input__inner) {
   font-size: 13px;
 }
 /* 展开/收起：与同排重置/搜索共用 el-button 默认尺寸与圆角；类名供测试定位 */
@@ -323,20 +331,32 @@ function fieldDescription(field: FieldMeta): string {
   flex: 0 0 auto;
   color: var(--el-text-color-secondary);
 }
-/* 动作格：显式钉死第一行最右列（三列/两列通吃），查询/重置/更多整体靠右，
-   不随条件流到最后一行 */
+/* 动作格：位于条件之后，跨两列容纳关键字 + 查询/重置/更多并整体靠右 */
 .cts-cell--end {
-  grid-row: 1;
-  grid-column: -2 / -1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  grid-column: span 2;
+}
+.cts-grid--solo .cts-cell--end {
+  grid-column: 1 / -1;
 }
 .cts-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
+}
+@media (max-width: 900px) {
+  .cts-keyword {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .cts-cell--end {
+    grid-column: 1 / -1;
+  }
 }
 /* 取消 el-button 默认相邻 margin，间距统一走 flex gap */
 .cts-actions :deep(.el-button + .el-button) {

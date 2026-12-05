@@ -147,6 +147,8 @@ export default {
   'search.less': 'Menos',
   'search.query': 'Consultar',
   'search.keyword': 'Palabra clave',
+  'search.user': 'Usuario',
+  'search.userHint': 'Buscar por nombre, alias o móvil',
   'search.expand': 'Expandir',
   'search.collapse': 'Contraer',
   'search.minValue': 'Mín',

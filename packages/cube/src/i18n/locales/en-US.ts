@@ -41,6 +41,8 @@ export default {
   'search.less': 'Less',
   'search.query': 'Query',
   'search.keyword': 'Search keyword',
+  'search.user': 'User',
+  'search.userHint': 'Search by user name, nickname or mobile',
   'search.expand': 'Expand',
   'search.collapse': 'Collapse',
   'search.minValue': 'Min',

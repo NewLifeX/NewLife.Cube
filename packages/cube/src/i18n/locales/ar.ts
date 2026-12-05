@@ -145,6 +145,8 @@ export default {
   'search.less': 'أقل',
   'search.query': 'استعلام',
   'search.keyword': 'كلمة البحث',
+  'search.user': 'مستخدم',
+  'search.userHint': 'البحث بالاسم أو اللقب أو رقم الجوال',
   'search.expand': 'توسيع',
   'search.collapse': 'طي',
   'search.minValue': 'الحد الأدنى',

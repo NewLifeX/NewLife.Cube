@@ -143,6 +143,8 @@ export default {
   'search.less': 'Menos',
   'search.query': 'Consultar',
   'search.keyword': 'Palavra-chave de pesquisa',
+  'search.user': 'Usuário',
+  'search.userHint': 'Pesquisar por nome, apelido ou celular',
   'search.expand': 'Expandir',
   'search.collapse': 'Recolher',
   'search.minValue': 'Mín',

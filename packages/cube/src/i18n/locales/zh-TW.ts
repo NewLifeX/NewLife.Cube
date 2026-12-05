@@ -34,6 +34,8 @@ export default {
   'search.less': '收起',
   'search.query': '查詢',
   'search.keyword': '搜尋關鍵字',
+  'search.user': '使用者',
+  'search.userHint': '輸入使用者名稱、暱稱或手機號搜尋',
   'search.expand': '展開',
   'search.collapse': '收起',
   'search.minValue': '最小',

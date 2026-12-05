@@ -143,6 +143,8 @@ export default {
   'search.less': '折りたたむ',
   'search.query': '検索',
   'search.keyword': '検索キーワード',
+  'search.user': 'ユーザー',
+  'search.userHint': 'ユーザー名、ニックネーム、携帯番号で検索',
   'search.expand': '展開',
   'search.collapse': '折りたたむ',
   'search.minValue': '最小',

@@ -143,6 +143,8 @@ export default {
   'search.less': 'Weniger',
   'search.query': 'Abfragen',
   'search.keyword': 'Suchbegriff',
+  'search.user': 'Benutzer',
+  'search.userHint': 'Nach Benutzername, Anzeigename oder Mobilnummer suchen',
   'search.expand': 'Erweitern',
   'search.collapse': 'Einklappen',
   'search.minValue': 'Min.',

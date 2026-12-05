@@ -46,8 +46,22 @@ public class LogController : ReadOnlyEntityController<XLog>
         // 搜索字段显式配置，受后台控制（默认只显示有索引的列）
         SearchFields.RemoveField("LinkId");
         SearchFields.AddField("CreateTime");
-        // 用户编号用虚拟文本字段（标量参数 userid），真实 CreateUserId 字段会渲染成范围输入，不适合单值查询
-        SearchFields.AddDataField("UserId", null, "Success").DisplayName = "User Id";
+
+        // 类别/操作取值来自日志表实际数据，运行时生成下拉选项；操作同时补上框架内置动作，空库也有选项
+        SearchFields.AddDataField("Category").DataSource = _ => new Dictionary<String, String>(XLog.FindAllCategoryName());
+        SearchFields.AddDataField("Action").DataSource = _ =>
+        {
+            var dic = new Dictionary<String, String> { [LogActions.Add] = LogActions.Add, [LogActions.Update] = LogActions.Update, [LogActions.Delete] = LogActions.Delete, [LogActions.Login] = LogActions.Login, [LogActions.AutoLogin] = LogActions.AutoLogin, [LogActions.Register] = LogActions.Register, [LogActions.ChangePassword] = LogActions.ChangePassword };
+            foreach (var item in XLog.FindAllActionName()) dic[item.Key] = item.Value;
+            return dic;
+        };
+
+        // 用户编号用虚拟文本字段（标量参数 userid），真实 CreateUserId 字段会渲染成范围输入，不适合单值查询。
+        // ItemType=user 表示大基数关联：MVC 使用 _SelectUser 模糊选择，三代皮肤使用远程用户搜索，提交用户编号。
+        var userField = SearchFields.AddDataField("UserId", null, "Success");
+        userField.DisplayName = "User";
+        userField.Description = "Search by user name, nickname or mobile";
+        userField.ItemType = "user";
         SearchFields.AddDataField("Q", "Category", null).DisplayName = "Keyword";
 
         //{

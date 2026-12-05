@@ -41,6 +41,8 @@ export default {
   'search.less': '收起',
   'search.query': '查询',
   'search.keyword': '搜索关键字',
+  'search.user': '用户',
+  'search.userHint': '输入用户名、昵称或手机号搜索',
   'search.expand': '展开',
   'search.collapse': '收起',
   'search.minValue': '最小',

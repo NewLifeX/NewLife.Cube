@@ -60,6 +60,19 @@
     {
         @await Html.PartialAsync("_Area1", "")
     }
+    else if (field.ItemType.EqualIgnoreCase("user"))
+    {
+        // 大基数关联（用户等）：模糊输入 + 下拉建议，提交关联编号
+        @await Html.PartialAsync("_SelectUser", new SelectUserModel { Id = name, UserId = page[name].ToInt() })
+    }
+    else if (field.Type == typeof(String) && field.DataSource != null)
+    {
+        // 字符串数据源（如日志类别/操作）：数据库实际取值，渲染为下拉，避免用户手输
+        <div class="form-group">
+            <label for="@name" class="control-label">@field.DisplayName@colon</label>
+            @Html.ForDropDownList(name, field.DataSource(null), page[name], L.T("All"), true)
+        </div>
+    }
     else if (field.Type.IsInt())
     {
         // 枚举字段

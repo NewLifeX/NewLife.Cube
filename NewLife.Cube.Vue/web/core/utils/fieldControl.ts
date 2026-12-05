@@ -230,6 +230,9 @@ export function resolveSearchControl(field: FieldMeta): SearchControlType {
   if (itemType === 'lovtable') return 'lov';
   if (itemType === 'lovtablemulti') return 'lovMulti';
 
+  // 大基数关联（用户等）：远程模糊选择，提交关联编号
+  if (itemType === 'user') return 'user';
+
   const typeName = field.typeName;
 
   // Guid / 主键：上游已过滤，这里兜底不进搜索

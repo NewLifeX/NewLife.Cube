@@ -147,6 +147,8 @@ export default {
   'search.less': '접기',
   'search.query': '조회',
   'search.keyword': '검색어',
+  'search.user': '사용자',
+  'search.userHint': '사용자 이름, 닉네임 또는 휴대폰 번호로 검색',
   'search.expand': '펼치기',
   'search.collapse': '접기',
   'search.minValue': '최소값',

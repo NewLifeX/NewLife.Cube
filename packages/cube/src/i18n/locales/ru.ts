@@ -143,6 +143,8 @@ export default {
   'search.less': 'Меньше',
   'search.query': 'Запрос',
   'search.keyword': 'Ключевое слово',
+  'search.user': 'Пользователь',
+  'search.userHint': 'Поиск по имени, псевдониму или телефону',
   'search.expand': 'Развернуть',
   'search.collapse': 'Свернуть',
   'search.minValue': 'Мин',
