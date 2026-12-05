@@ -18,6 +18,9 @@ public partial class UserOnlineModel
     /// <summary>用户。当前登录人</summary>
     public Int32 UserId { get; set; }
 
+    /// <summary>租户</summary>
+    public Int32 TenantId { get; set; }
+
     /// <summary>名称。当前登录人，或根据设备标识推算出来的使用人</summary>
     public String Name { get; set; }
 
@@ -54,6 +57,15 @@ public partial class UserOnlineModel
     /// <summary>设备标识。唯一标识设备，位于浏览器Cookie，重装后改变</summary>
     public String DeviceId { get; set; }
 
+    /// <summary>客户端应用。X-App-Id，如微信小程序AppId</summary>
+    public String AppId { get; set; }
+
+    /// <summary>客户端版本。X-App-Version</summary>
+    public String AppVersion { get; set; }
+
+    /// <summary>客户端平台。mp-weixin/app/web，来自X-App-Platform</summary>
+    public String AppPlatform { get; set; }
+
     /// <summary>状态</summary>
     public String Status { get; set; }
 
@@ -89,6 +101,7 @@ public partial class UserOnlineModel
     {
         Id = model.Id;
         UserId = model.UserId;
+        TenantId = model.TenantId;
         Name = model.Name;
         SessionId = model.SessionId;
         OAuthProvider = model.OAuthProvider;
@@ -101,6 +114,9 @@ public partial class UserOnlineModel
         Brower = model.Brower;
         NetType = model.NetType;
         DeviceId = model.DeviceId;
+        AppId = model.AppId;
+        AppVersion = model.AppVersion;
+        AppPlatform = model.AppPlatform;
         Status = model.Status;
         OnlineTime = model.OnlineTime;
         LastError = model.LastError;

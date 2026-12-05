@@ -184,6 +184,7 @@
     <Compile Include="..\NewLife.Cube\Enums\AuthCategory.cs" Link="Enums\AuthCategory.cs" />
     <Compile Include="..\NewLife.Cube\Extensions\Pager.cs" Link="Extensions\Pager.cs" />
     <Compile Include="..\NewLife.Cube\Extensions\PagerHelper.cs" Link="Extensions\PagerHelper.cs" />
+    <Compile Include="..\NewLife.Cube\Extensions\AppClient.cs" Link="Extensions\AppClient.cs" />
     <Compile Include="..\NewLife.Cube\Extensions\WebHelper.cs" Link="Extensions\WebHelper.cs" />
     <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Availability.cs" Link="Membership\MenuHelper.Availability.cs" />
     <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Naming.cs" Link="Membership\MenuHelper.Naming.cs" />

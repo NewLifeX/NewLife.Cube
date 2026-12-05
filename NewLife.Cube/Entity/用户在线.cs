@@ -41,6 +41,14 @@ public partial class UserOnline : IEntity<UserOnlineModel>
     [BindColumn("UserId", "用户。当前登录人", "")]
     public Int32 UserId { get => _UserId; set { if (OnPropertyChanging("UserId", value)) { _UserId = value; OnPropertyChanged("UserId"); } } }
 
+    private Int32 _TenantId;
+    /// <summary>租户</summary>
+    [DisplayName("租户")]
+    [Description("租户")]
+    [DataObjectField(false, false, false, 0)]
+    [BindColumn("TenantId", "租户", "")]
+    public Int32 TenantId { get => _TenantId; set { if (OnPropertyChanging("TenantId", value)) { _TenantId = value; OnPropertyChanged("TenantId"); } } }
+
     private String _Name;
     /// <summary>名称。当前登录人，或根据设备标识推算出来的使用人</summary>
     [DisplayName("名称")]
@@ -137,6 +145,30 @@ public partial class UserOnline : IEntity<UserOnlineModel>
     [BindColumn("DeviceId", "设备标识。唯一标识设备，位于浏览器Cookie，重装后改变", "")]
     public String DeviceId { get => _DeviceId; set { if (OnPropertyChanging("DeviceId", value)) { _DeviceId = value; OnPropertyChanged("DeviceId"); } } }
 
+    private String _AppId;
+    /// <summary>客户端应用。X-App-Id，如微信小程序AppId</summary>
+    [DisplayName("客户端应用")]
+    [Description("客户端应用。X-App-Id，如微信小程序AppId")]
+    [DataObjectField(false, false, true, 50)]
+    [BindColumn("AppId", "客户端应用。X-App-Id，如微信小程序AppId", "")]
+    public String AppId { get => _AppId; set { if (OnPropertyChanging("AppId", value)) { _AppId = value; OnPropertyChanged("AppId"); } } }
+
+    private String _AppVersion;
+    /// <summary>客户端版本。X-App-Version</summary>
+    [DisplayName("客户端版本")]
+    [Description("客户端版本。X-App-Version")]
+    [DataObjectField(false, false, true, 50)]
+    [BindColumn("AppVersion", "客户端版本。X-App-Version", "")]
+    public String AppVersion { get => _AppVersion; set { if (OnPropertyChanging("AppVersion", value)) { _AppVersion = value; OnPropertyChanged("AppVersion"); } } }
+
+    private String _AppPlatform;
+    /// <summary>客户端平台。mp-weixin/app/web，来自X-App-Platform</summary>
+    [DisplayName("客户端平台")]
+    [Description("客户端平台。mp-weixin/app/web，来自X-App-Platform")]
+    [DataObjectField(false, false, true, 20)]
+    [BindColumn("AppPlatform", "客户端平台。mp-weixin/app/web，来自X-App-Platform", "")]
+    public String AppPlatform { get => _AppPlatform; set { if (OnPropertyChanging("AppPlatform", value)) { _AppPlatform = value; OnPropertyChanged("AppPlatform"); } } }
+
     private String _Status;
     /// <summary>状态</summary>
     [DisplayName("状态")]
@@ -222,6 +254,7 @@ public partial class UserOnline : IEntity<UserOnlineModel>
     {
         Id = model.Id;
         UserId = model.UserId;
+        TenantId = model.TenantId;
         Name = model.Name;
         SessionId = model.SessionId;
         OAuthProvider = model.OAuthProvider;
@@ -234,6 +267,9 @@ public partial class UserOnline : IEntity<UserOnlineModel>
         Brower = model.Brower;
         NetType = model.NetType;
         DeviceId = model.DeviceId;
+        AppId = model.AppId;
+        AppVersion = model.AppVersion;
+        AppPlatform = model.AppPlatform;
         Status = model.Status;
         OnlineTime = model.OnlineTime;
         LastError = model.LastError;
@@ -256,6 +292,7 @@ public partial class UserOnline : IEntity<UserOnlineModel>
         {
             "Id" => _Id,
             "UserId" => _UserId,
+            "TenantId" => _TenantId,
             "Name" => _Name,
             "SessionId" => _SessionId,
             "OAuthProvider" => _OAuthProvider,
@@ -268,6 +305,9 @@ public partial class UserOnline : IEntity<UserOnlineModel>
             "Brower" => _Brower,
             "NetType" => _NetType,
             "DeviceId" => _DeviceId,
+            "AppId" => _AppId,
+            "AppVersion" => _AppVersion,
+            "AppPlatform" => _AppPlatform,
             "Status" => _Status,
             "OnlineTime" => _OnlineTime,
             "LastError" => _LastError,
@@ -285,26 +325,30 @@ public partial class UserOnline : IEntity<UserOnlineModel>
             {
                 case "Id": _Id = value.ToInt(); break;
                 case "UserId": _UserId = value.ToInt(); break;
-                case "Name": _Name = Convert.ToString(value); break;
-                case "SessionId": _SessionId = Convert.ToString(value); break;
-                case "OAuthProvider": _OAuthProvider = Convert.ToString(value); break;
-                case "Referer": _Referer = Convert.ToString(value); break;
+                case "TenantId": _TenantId = value.ToInt(); break;
+                case "Name": _Name = value?.ToString() ?? ""; break;
+                case "SessionId": _SessionId = value?.ToString() ?? ""; break;
+                case "OAuthProvider": _OAuthProvider = value?.ToString() ?? ""; break;
+                case "Referer": _Referer = value?.ToString() ?? ""; break;
                 case "Times": _Times = value.ToInt(); break;
-                case "Page": _Page = Convert.ToString(value); break;
-                case "Platform": _Platform = Convert.ToString(value); break;
-                case "OS": _OS = Convert.ToString(value); break;
-                case "Device": _Device = Convert.ToString(value); break;
-                case "Brower": _Brower = Convert.ToString(value); break;
-                case "NetType": _NetType = Convert.ToString(value); break;
-                case "DeviceId": _DeviceId = Convert.ToString(value); break;
-                case "Status": _Status = Convert.ToString(value); break;
+                case "Page": _Page = value?.ToString() ?? ""; break;
+                case "Platform": _Platform = value?.ToString() ?? ""; break;
+                case "OS": _OS = value?.ToString() ?? ""; break;
+                case "Device": _Device = value?.ToString() ?? ""; break;
+                case "Brower": _Brower = value?.ToString() ?? ""; break;
+                case "NetType": _NetType = value?.ToString() ?? ""; break;
+                case "DeviceId": _DeviceId = value?.ToString() ?? ""; break;
+                case "AppId": _AppId = value?.ToString() ?? ""; break;
+                case "AppVersion": _AppVersion = value?.ToString() ?? ""; break;
+                case "AppPlatform": _AppPlatform = value?.ToString() ?? ""; break;
+                case "Status": _Status = value?.ToString() ?? ""; break;
                 case "OnlineTime": _OnlineTime = value.ToInt(); break;
                 case "LastError": _LastError = value.ToDateTime(); break;
-                case "Address": _Address = Convert.ToString(value); break;
-                case "TraceId": _TraceId = Convert.ToString(value); break;
-                case "CreateIP": _CreateIP = Convert.ToString(value); break;
+                case "Address": _Address = value?.ToString() ?? ""; break;
+                case "TraceId": _TraceId = value?.ToString() ?? ""; break;
+                case "CreateIP": _CreateIP = value?.ToString() ?? ""; break;
                 case "CreateTime": _CreateTime = value.ToDateTime(); break;
-                case "UpdateIP": _UpdateIP = Convert.ToString(value); break;
+                case "UpdateIP": _UpdateIP = value?.ToString() ?? ""; break;
                 case "UpdateTime": _UpdateTime = value.ToDateTime(); break;
                 default: base[name] = value; break;
             }
@@ -313,6 +357,14 @@ public partial class UserOnline : IEntity<UserOnlineModel>
     #endregion
 
     #region 关联映射
+    /// <summary>租户</summary>
+    [XmlIgnore, IgnoreDataMember, ScriptIgnore]
+    public XCode.Membership.Tenant Tenant => Extends.Get(nameof(Tenant), k => XCode.Membership.Tenant.FindById(TenantId));
+
+    /// <summary>租户</summary>
+    [Map(nameof(TenantId), typeof(XCode.Membership.Tenant), "Id")]
+    public String TenantName => Tenant?.ToString();
+
     #endregion
 
     #region 扩展查询
@@ -359,6 +411,30 @@ public partial class UserOnline : IEntity<UserOnlineModel>
     }
     #endregion
 
+    #region 高级查询
+    /// <summary>高级查询</summary>
+    /// <param name="userId">用户。当前登录人</param>
+    /// <param name="sessionId">会话。Web的SessionId或Server的会话编号</param>
+    /// <param name="tenantId">租户</param>
+    /// <param name="start">创建时间开始</param>
+    /// <param name="end">创建时间结束</param>
+    /// <param name="key">关键字</param>
+    /// <param name="page">分页参数信息。可携带统计和数据权限扩展查询等信息</param>
+    /// <returns>实体列表</returns>
+    public static IList<UserOnline> Search(Int32 userId, String sessionId, Int32 tenantId, DateTime start, DateTime end, String key, PageParameter page)
+    {
+        var exp = new WhereExpression();
+
+        if (userId >= 0) exp &= _.UserId == userId;
+        if (!sessionId.IsNullOrEmpty()) exp &= _.SessionId == sessionId;
+        if (tenantId >= 0) exp &= _.TenantId == tenantId;
+        exp &= _.CreateTime.Between(start, end);
+        if (!key.IsNullOrEmpty()) exp &= SearchWhereByKeys(key);
+
+        return FindAll(exp, page);
+    }
+    #endregion
+
     #region 字段名
     /// <summary>取得用户在线字段信息的快捷方式</summary>
     public partial class _
@@ -368,6 +444,9 @@ public partial class UserOnline : IEntity<UserOnlineModel>
 
         /// <summary>用户。当前登录人</summary>
         public static readonly Field UserId = FindByName("UserId");
+
+        /// <summary>租户</summary>
+        public static readonly Field TenantId = FindByName("TenantId");
 
         /// <summary>名称。当前登录人，或根据设备标识推算出来的使用人</summary>
         public static readonly Field Name = FindByName("Name");
@@ -404,6 +483,15 @@ public partial class UserOnline : IEntity<UserOnlineModel>
 
         /// <summary>设备标识。唯一标识设备，位于浏览器Cookie，重装后改变</summary>
         public static readonly Field DeviceId = FindByName("DeviceId");
+
+        /// <summary>客户端应用。X-App-Id，如微信小程序AppId</summary>
+        public static readonly Field AppId = FindByName("AppId");
+
+        /// <summary>客户端版本。X-App-Version</summary>
+        public static readonly Field AppVersion = FindByName("AppVersion");
+
+        /// <summary>客户端平台。mp-weixin/app/web，来自X-App-Platform</summary>
+        public static readonly Field AppPlatform = FindByName("AppPlatform");
 
         /// <summary>状态</summary>
         public static readonly Field Status = FindByName("Status");
@@ -444,6 +532,9 @@ public partial class UserOnline : IEntity<UserOnlineModel>
         /// <summary>用户。当前登录人</summary>
         public const String UserId = "UserId";
 
+        /// <summary>租户</summary>
+        public const String TenantId = "TenantId";
+
         /// <summary>名称。当前登录人，或根据设备标识推算出来的使用人</summary>
         public const String Name = "Name";
 
@@ -479,6 +570,15 @@ public partial class UserOnline : IEntity<UserOnlineModel>
 
         /// <summary>设备标识。唯一标识设备，位于浏览器Cookie，重装后改变</summary>
         public const String DeviceId = "DeviceId";
+
+        /// <summary>客户端应用。X-App-Id，如微信小程序AppId</summary>
+        public const String AppId = "AppId";
+
+        /// <summary>客户端版本。X-App-Version</summary>
+        public const String AppVersion = "AppVersion";
+
+        /// <summary>客户端平台。mp-weixin/app/web，来自X-App-Platform</summary>
+        public const String AppPlatform = "AppPlatform";
 
         /// <summary>状态</summary>
         public const String Status = "Status";

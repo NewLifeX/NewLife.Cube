@@ -38,7 +38,7 @@ public partial class UserOnline : Entity<UserOnline>
 
         // 截取长度
         //CutField(_.Status, _.Page, _.Platform, _.OS, _.Device, _.Brower, _.NetType);
-        this.TrimExtraLong(__.Status, __.Page, __.Platform, __.OS, __.Device, __.Brower, __.NetType, __.Referer);
+        this.TrimExtraLong(__.Status, __.Page, __.Platform, __.OS, __.Device, __.Brower, __.NetType, __.Referer, __.AppId, __.AppVersion, __.AppPlatform);
 
         // 建议先调用基类方法，基类方法会做一些统一处理
         base.Valid(isNew);
@@ -63,6 +63,25 @@ public partial class UserOnline : Entity<UserOnline>
     #endregion
 
     #region 扩展属性
+    /// <summary>客户端。平台可读名称与版本，用于在线列表展示</summary>
+    public String ClientName
+    {
+        get
+        {
+            var platform = AppPlatform;
+            if (platform.IsNullOrEmpty()) return null;
+
+            var name = platform.ToLowerInvariant() switch
+            {
+                "mp-weixin" => L.T("Mini program"),
+                "app" => L.T("App"),
+                "web" => L.T("Web"),
+                _ => platform,
+            };
+
+            return AppVersion.IsNullOrEmpty() ? name : $"{name} {AppVersion}";
+        }
+    }
     #endregion
 
     #region 扩展查询
@@ -97,13 +116,28 @@ public partial class UserOnline : Entity<UserOnline>
     /// <param name="page">分页参数信息。可携带统计和数据权限扩展查询等信息</param>
     /// <returns>实体列表</returns>
     public static IList<UserOnline> Search(Int32 userId, String sessionId, DateTime start, DateTime end, String key, PageParameter page)
+        => Search(userId, sessionId, -1, null, start, end, key, page);
+
+    /// <summary>高级查询</summary>
+    /// <param name="userId">用户</param>
+    /// <param name="sessionId">会话。Web的SessionId或Server的会话编号</param>
+    /// <param name="tenantId">租户。小于0表示不限</param>
+    /// <param name="appId">客户端应用。为空表示不限</param>
+    /// <param name="start">创建时间开始</param>
+    /// <param name="end">创建时间结束</param>
+    /// <param name="key">关键字</param>
+    /// <param name="page">分页参数信息。可携带统计和数据权限扩展查询等信息</param>
+    /// <returns>实体列表</returns>
+    public static IList<UserOnline> Search(Int32 userId, String sessionId, Int32 tenantId, String appId, DateTime start, DateTime end, String key, PageParameter page)
     {
         var exp = new WhereExpression();
 
         if (userId >= 0) exp &= _.UserId == userId;
         if (!sessionId.IsNullOrEmpty()) exp &= _.SessionId == sessionId;
+        if (tenantId >= 0) exp &= _.TenantId == tenantId;
+        if (!appId.IsNullOrEmpty()) exp &= _.AppId == appId;
         exp &= _.CreateTime.Between(start, end);
-        if (!key.IsNullOrEmpty()) exp &= _.Name.Contains(key) | _.SessionId.Contains(key) | _.Page.Contains(key) | _.Status.Contains(key) | _.CreateIP.Contains(key) | _.UpdateIP.Contains(key);
+        if (!key.IsNullOrEmpty()) exp &= _.Name.Contains(key) | _.SessionId.Contains(key) | _.Page.Contains(key) | _.Status.Contains(key) | _.CreateIP.Contains(key) | _.UpdateIP.Contains(key) | _.AppId.Contains(key) | _.AppVersion.Contains(key);
 
         return FindAll(exp, page);
     }

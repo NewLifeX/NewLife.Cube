@@ -1119,6 +1119,17 @@
         </tr>
 
         <tr>
+            <td>TenantId</td>
+            <td>租户</td>
+            <td>Int32</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>N</td>
+            <td></td>
+        </tr>
+
+        <tr>
             <td>Name</td>
             <td>名称</td>
             <td>String</td>
@@ -1248,6 +1259,39 @@
             <td></td>
             <td></td>
             <td>唯一标识设备，位于浏览器Cookie，重装后改变</td>
+        </tr>
+
+        <tr>
+            <td>AppId</td>
+            <td>客户端应用</td>
+            <td>String</td>
+            <td>50</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>X-App-Id，如微信小程序AppId</td>
+        </tr>
+
+        <tr>
+            <td>AppVersion</td>
+            <td>客户端版本</td>
+            <td>String</td>
+            <td>50</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>X-App-Version</td>
+        </tr>
+
+        <tr>
+            <td>AppPlatform</td>
+            <td>客户端平台</td>
+            <td>String</td>
+            <td>20</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>mp-weixin/app/web，来自X-App-Platform</td>
         </tr>
 
         <tr>

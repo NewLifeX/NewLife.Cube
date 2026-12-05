@@ -696,6 +696,22 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
     /// <summary>设置会话状态</summary>
     /// <returns></returns>
     public UserOnline SetStatus(UserOnline online, String sessionId, String deviceId, String page, String status, UserAgentParser userAgent, Int32 userid = 0, String name = null, String ip = null, String refer = null)
+        => SetStatus(online, sessionId, deviceId, page, status, userAgent, userid, name, ip, refer, default);
+
+    /// <summary>设置会话状态，并记录客户端应用信息</summary>
+    /// <param name="online">在线对象</param>
+    /// <param name="sessionId">会话标识</param>
+    /// <param name="deviceId">设备标识</param>
+    /// <param name="page">页面</param>
+    /// <param name="status">状态</param>
+    /// <param name="userAgent">客户端UA解析器</param>
+    /// <param name="userid">用户编号</param>
+    /// <param name="name">用户名称</param>
+    /// <param name="ip">IP地址</param>
+    /// <param name="refer">外部跳转来源</param>
+    /// <param name="client">客户端应用信息</param>
+    /// <returns></returns>
+    public UserOnline SetStatus(UserOnline online, String sessionId, String deviceId, String page, String status, UserAgentParser userAgent, Int32 userid, String name, String ip, String refer, AppClient client)
     {
         // 网页使用一个定时器来清理过期
         StartTimer();
@@ -741,6 +757,12 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
 
         // 记录外部跳转来源。仅在为空时写入，站内跳转不清空，保持会话首次外部来源
         if (!refer.IsNullOrEmpty() && online.Referer.IsNullOrEmpty()) online.Referer = refer;
+
+        // 客户端应用信息。请求头缺失时保留历史值，避免同一会话被不同来源覆盖
+        if (!client.AppId.IsNullOrEmpty()) online.AppId = client.AppId;
+        if (!client.Version.IsNullOrEmpty()) online.AppVersion = client.Version;
+        if (!client.Platform.IsNullOrEmpty()) online.AppPlatform = client.Platform;
+
         online.SaveAsync(5_000);
 
         if (_onlines == 0 || online.Times <= 1)
@@ -752,11 +774,26 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
     /// <summary>设置网页会话状态</summary>
     /// <returns></returns>
     public UserOnline SetWebStatus(UserOnline online, String sessionId, String deviceId, String page, String status, UserAgentParser userAgent, IUser user, String ip, String refer = null)
+        => SetWebStatus(online, sessionId, deviceId, page, status, userAgent, user, ip, refer, default);
+
+    /// <summary>设置网页会话状态，并记录客户端应用信息</summary>
+    /// <param name="online">在线对象</param>
+    /// <param name="sessionId">会话标识</param>
+    /// <param name="deviceId">设备标识</param>
+    /// <param name="page">页面</param>
+    /// <param name="status">状态</param>
+    /// <param name="userAgent">客户端UA解析器</param>
+    /// <param name="user">当前用户</param>
+    /// <param name="ip">IP地址</param>
+    /// <param name="refer">外部跳转来源</param>
+    /// <param name="client">客户端应用信息</param>
+    /// <returns></returns>
+    public UserOnline SetWebStatus(UserOnline online, String sessionId, String deviceId, String page, String status, UserAgentParser userAgent, IUser user, String ip, String refer, AppClient client)
     {
         // 网页使用一个定时器来清理过期
         StartTimer();
 
-        if (user == null) return SetStatus(online, sessionId, deviceId, page, status, userAgent, 0, null, ip, refer);
+        if (user == null) return SetStatus(online, sessionId, deviceId, page, status, userAgent, 0, null, ip, refer, client);
 
         // 根据IP修正用户城市
         if (user is User user2 && (user2.AreaId == 0 || user2.AreaId % 10000 == 0))
@@ -776,7 +813,7 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
             }
         }
 
-        return SetStatus(online, sessionId, deviceId, page, status, userAgent, user.Id, user + "", ip, refer);
+        return SetStatus(online, sessionId, deviceId, page, status, userAgent, user.Id, user + "", ip, refer, client);
     }
 
     /// <summary>删除过期，指定过期时间</summary>

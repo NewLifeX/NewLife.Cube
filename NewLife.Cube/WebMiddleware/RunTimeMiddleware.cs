@@ -141,11 +141,12 @@ public class RunTimeMiddleware
                 var sessionId = deviceId;
                 // 外部跳转来源。站内跳转或空时返回空，仅首次外部来源写入在线表
                 var refer = WebHelper2.GetExternalRefer(ctx.Request);
+                var client = ctx.GetAppClient();
                 if (user == null)
                     // 不采信未验签的令牌用户名（可被伪造），避免污染在线列表
-                    online = _userService.SetStatus(online, sessionId, deviceId, p, userAgent, ua, 0, null, ip, refer);
+                    online = _userService.SetStatus(online, sessionId, deviceId, p, userAgent, ua, 0, null, ip, refer, client);
                 else
-                    online = _userService.SetWebStatus(online, sessionId, deviceId, p, userAgent, ua, user, ip, refer);
+                    online = _userService.SetWebStatus(online, sessionId, deviceId, p, userAgent, ua, user, ip, refer, client);
                 //FillDeviceId(ctx, olt);
                 if (session == null)
                 {
@@ -161,6 +162,13 @@ public class RunTimeMiddleware
                 ctx.Items["Cube_Online"] = online;
             }
             await _next.Invoke(ctx);
+
+            // 租户上下文由下游 DataScopeMiddleware 解析，请求结束后补写在线记录的租户
+            if (online is { Times: > 0 } && ctx.Items["TenantId"] is Int32 tenantId && online.TenantId != tenantId)
+            {
+                online.TenantId = tenantId;
+                online.SaveAsync(3_000);
+            }
 
             // 响应完成后追踪HTTP状态码，检测爱虹虫或web扫描攻击
             _accessService.TrackResponse(ctx.Response.StatusCode, ctx.Request.GetDisplayUrl(), ip, user, session);
