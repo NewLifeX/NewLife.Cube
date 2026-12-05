@@ -17,6 +17,6 @@
  * ```
  */
 
-export { default as CyberLayout } from './index.vue';
-export { default as CyberSidebar } from './Sidebar/index.vue';
-export { default as CyberNavbar } from './Navbar/index.vue';
+export { default, default as CyberLayout } from './CyberLayout/index.vue';
+export { default as CyberSidebar } from './CyberLayout/Sidebar/index.vue';
+export { default as CyberNavbar } from './CyberLayout/Navbar/index.vue';

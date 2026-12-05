@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:npm": "node scripts/build-npm.mjs",
+    "pack:npm": "pnpm run build:npm && npm pack ./dist/npm",
     "preview": "vite preview",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:e2e": "playwright test",

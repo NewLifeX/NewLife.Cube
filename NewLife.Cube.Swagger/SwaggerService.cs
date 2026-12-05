@@ -88,10 +88,11 @@ public static class SwaggerService
                     Flows = new OpenApiOAuthFlows { AuthorizationCode = flow }
                 });
 
-                // 声明一个Scheme，注意下面的Id要和上面AddSecurityDefinition中的参数name一致
-                var schemeRef = new OpenApiSecuritySchemeReference("OAuth2");
-                // 注册全局认证（所有的接口都可以使用认证）
-                options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement() { [schemeRef] = [] });
+                // 全局授权要求必须绑定到当前文档，序列化时才能解析方案引用。
+                options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("OAuth2", doc)] = []
+                });
             }
             else
             {
@@ -104,10 +105,10 @@ public static class SwaggerService
                     Type = SecuritySchemeType.Http,
                     Scheme = "Bearer"
                 });
-                // 声明一个Scheme，注意下面的Id要和上面AddSecurityDefinition中的参数name一致
-                var schemeRef = new OpenApiSecuritySchemeReference("JwtBearer");
-                // 注册全局认证（所有的接口都可以使用认证）
-                options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement() { [schemeRef] = [] });
+                options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("JwtBearer", doc)] = []
+                });
             }
         });
 

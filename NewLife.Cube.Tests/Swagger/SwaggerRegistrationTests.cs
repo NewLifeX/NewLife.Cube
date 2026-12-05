@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
@@ -8,9 +9,13 @@ using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using NewLife.Cube.Entity;
 using NewLife.Cube.Swagger;
 using NewLife.Cube.Tests.Membership;
+using Swashbuckle.AspNetCore.Swagger;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using XCode.Membership;
 using Xunit;
 
 namespace NewLife.Cube.Tests.Swagger;
@@ -22,9 +27,11 @@ namespace NewLife.Cube.Tests.Swagger;
 [Collection("TenantAuth")]
 public class SwaggerRegistrationTests
 {
+    private readonly TenantAuthFixture _fixture;
+
     /// <summary>实例化</summary>
     /// <param name="fixture">多租户认证夹具。复用其 SQLite 库</param>
-    public SwaggerRegistrationTests(TenantAuthFixture fixture) { }
+    public SwaggerRegistrationTests(TenantAuthFixture fixture) => _fixture = fixture;
 
     #region 测试控制器
     /// <summary>自定义区域特性，带显示名与文档分组名（对齐 AreaBase 的 IApiDescriptionGroupNameProvider 实现）</summary>
@@ -69,21 +76,50 @@ public class SwaggerRegistrationTests
     }
     #endregion
 
-    [Fact(DisplayName = "Swagger_注册v1文档与认证方案")]
-    public async Task AddCubeSwagger_RegistersV1DocAndScheme()
+    [Theory(DisplayName = "Swagger_v1文档的授权要求引用已注册方案")]
+    [InlineData(false, "JwtBearer")]
+    [InlineData(true, "OAuth2")]
+    public async Task AddCubeSwagger_SerializesSecurityRequirement(Boolean useOAuth, String schemeId)
     {
-        var app = CreateApp();
+        var priorTenant = TenantContext.Current;
+        var tenantId = _fixture.Tenant1.Id;
+        TenantContext.Current = new TenantContext { TenantId = tenantId };
+        OAuthConfig? oauth = null;
         try
         {
-            var options = app.Services.GetRequiredService<IOptions<SwaggerGenOptions>>().Value;
+            if (useOAuth)
+            {
+                oauth = new OAuthConfig
+                {
+                    Name = "Swagger OAuth",
+                    AppId = "swagger-oauth-test",
+                    Server = "https://swagger-oauth.example.invalid",
+                    Enable = true,
+                    GrantType = GrantTypes.AuthorizationCode,
+                    TenantId = tenantId,
+                };
+                oauth.Insert();
+                OAuthConfig.Meta.Cache.Clear("Swagger OAuth test", true);
+            }
 
-            Assert.Contains("v1", options.SwaggerGeneratorOptions.SwaggerDocs.Keys);
-            // 无可用 OAuth 配置时回退 JwtBearer，有配置时登记 OAuth2，两种情况都必须有认证方案
-            Assert.NotEmpty(options.SwaggerGeneratorOptions.SecuritySchemes.Keys);
+            await using var app = CreateApp();
+            var provider = app.Services.GetRequiredService<IAsyncSwaggerProvider>();
+            var document = await provider.GetSwaggerAsync("v1");
+            using var json = JsonDocument.Parse(await document.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_0));
+
+            Assert.True(json.RootElement.GetProperty("components").GetProperty("securitySchemes").TryGetProperty(schemeId, out _));
+            var requirement = Assert.Single(json.RootElement.GetProperty("security").EnumerateArray());
+            Assert.True(requirement.TryGetProperty(schemeId, out var scopes), $"security 应引用 {schemeId}，实际为 {requirement}");
+            Assert.Empty(scopes.EnumerateArray());
         }
         finally
         {
-            await app.DisposeAsync();
+            TenantContext.Current = priorTenant!;
+            if (oauth is { Id: > 0 })
+            {
+                oauth.Delete();
+                OAuthConfig.Meta.Cache.Clear("Swagger OAuth test cleanup", true);
+            }
         }
     }
 
