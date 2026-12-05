@@ -10,6 +10,8 @@ export interface FlatMenuItem {
   name: string;
   path: string;
   title?: string;
+  /** 菜单备注（描述），用于列表页头右侧说明 */
+  remark?: string;
   icon?: string;
   sort?: number;
   parentId?: string | null;
@@ -28,6 +30,8 @@ export interface TreeMenuItem {
   name: string;
   path: string;
   title?: string;
+  /** 菜单备注（描述），用于列表页头右侧说明 */
+  remark?: string;
   icon?: string;
   sort?: number;
   parentId?: string | null;
@@ -110,6 +114,7 @@ const covertMenu = (list: Record<string, unknown>[]): TreeMenuItem[] => {
       name: item[menuConfig.nameField] as string,
       path: item[menuConfig.pathField] as string,
       title: item[menuConfig.titleField] as string,
+      remark: item['remark'] as string | undefined,
       icon: item[menuConfig.iconField] as string,
       sort: item[menuConfig.sortField] as number,
       visible: item[menuConfig.visibleField as string] as boolean | undefined,

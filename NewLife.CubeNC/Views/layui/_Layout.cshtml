@@ -69,10 +69,15 @@
     <div class="cube-content">
         @if (set2.EnableNavbar)
         {
-            <div class="cube-breadcrumbs">
+            var remark = (String)@ViewBag.HeaderContent;
+            <div class="cube-breadcrumbs" style="display:flex;align-items:center;justify-content:space-between;">
                 <ul class="breadcrumb">
                     @await Html.PartialAsync("_Layout_Nav")
                 </ul>
+                @if (!remark.IsNullOrEmpty())
+                {
+                    <div class="hidden-xs" style="margin-left:16px;max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--lay-muted);font-size:13px;" title="@remark">@remark</div>
+                }
             </div>
         }
         @RenderBody()

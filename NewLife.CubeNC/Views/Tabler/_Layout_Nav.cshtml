@@ -6,6 +6,7 @@
     var menu = ViewBag.Menu as IMenu;
     var title = menu != null ? MenuHelper.GetDisplayName(menu) : ViewBag.Title + "";
     var url = menu?.Url.IsNullOrEmpty() == false ? menu.Url : "#";
+    var remark = (String)ViewBag.HeaderContent;
 }
 <div class="row align-items-center">
     <div class="col">
@@ -29,4 +30,8 @@
             <a href="@Url.Content(url)">@title</a>
         </h2>
     </div>
+    @if (!remark.IsNullOrEmpty())
+    {
+        <div class="col-auto d-none d-md-block text-secondary" style="max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" title="@remark">@remark</div>
+    }
 </div>
