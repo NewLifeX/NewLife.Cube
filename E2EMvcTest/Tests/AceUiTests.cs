@@ -273,6 +273,17 @@ public sealed class AceUiTests : IAsyncLifetime
         var searchBg = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.input-group-btn .btn'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(149, 133, 191)", searchBg);
+
+        // 批量操作按钮保留 ACE/Bootstrap 原生 btn-purple 背景色，不被主题覆盖成中性描边
+        var batchBackgrounds = await _page.EvaluateAsync<String[]>(
+            "() => Array.from(document.querySelectorAll('.tableTools-container .toolbar-batch .btn')).map(el => getComputedStyle(el).backgroundColor)");
+        Assert.Equal(2, batchBackgrounds.Length);
+        Assert.All(batchBackgrounds, background => Assert.Equal("rgb(149, 133, 191)", background));
+
+        // 自定义批量按钮使用的 Bootstrap 颜色类不应受“添加/高级”按钮样式影响
+        var batchVariantsMatchBootstrap = await _page.EvaluateAsync<Boolean[]>(
+            "() => ['btn-success', 'btn-info', 'btn-purple'].map(name => { const inside = document.createElement('button'); const outside = document.createElement('button'); inside.className = outside.className = 'btn btn-sm ' + name; document.querySelector('.toolbar-batch').appendChild(inside); document.body.appendChild(outside); const a = getComputedStyle(inside); const b = getComputedStyle(outside); const matches = a.backgroundColor === b.backgroundColor && a.borderColor === b.borderColor && a.color === b.color; inside.remove(); outside.remove(); return matches; })");
+        Assert.All(batchVariantsMatchBootstrap, matches => Assert.True(matches));
     }
 
     [Fact(DisplayName = "TC-ACE-013 底部运行信息默认折叠，SQL 可展开与收起")]

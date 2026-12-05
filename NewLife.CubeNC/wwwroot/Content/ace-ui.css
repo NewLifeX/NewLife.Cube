@@ -1956,39 +1956,16 @@ body.skin-3 .cube-notify-panel > div:last-child {
 
 /* ---------- 工具栏：按钮语义分级（主操作 / 次要 / 警示） ---------- */
 /* 添加：主操作实底，绿改为更沉稳的品牌绿，hover 加深 */
-.theme-ace .tableTools-container a.btn-success,
-.theme-ace .tableTools-container button.btn-success {
+.theme-ace .tableTools-container form > a.btn-success {
     background-color: #4f9d69 !important;
     border-color: #4f9d69 !important;
     color: #fff !important;
     font-weight: 500;
 }
 
-    .theme-ace .tableTools-container a.btn-success:hover,
-    .theme-ace .tableTools-container button.btn-success:hover {
+    .theme-ace .tableTools-container form > a.btn-success:hover {
         background-color: #438757 !important;
         border-color: #438757 !important;
-    }
-
-/* 批量启用/禁用：次要操作改中性描边，不与“添加”争抢视觉重量 */
-.theme-ace .tableTools-container .toolbar-batch .btn-purple {
-    background-color: #fff !important;
-    border-color: #d5dbe3 !important;
-    color: #4a5563 !important;
-    font-weight: 500;
-}
-
-    .theme-ace .tableTools-container .toolbar-batch .btn-purple:hover:not([disabled]) {
-        background-color: #f4f8fc !important;
-        border-color: #a9c5de !important;
-        color: var(--cube-primary) !important;
-    }
-
-    .theme-ace .tableTools-container .toolbar-batch .btn-purple[disabled] {
-        background-color: #f7f8fa !important;
-        border-color: #e6eaef !important;
-        color: #aab2bc !important;
-        opacity: 1 !important;
     }
 
 /* 查询：保留 ACE 原生 btn-purple 实底紫（设计稿同色），只补字重 */
@@ -1997,7 +1974,7 @@ body.skin-3 .cube-notify-panel > div:last-child {
 }
 
 /* 高级：设计稿浅蓝实底降为浅蓝描边，保留蓝色语义但不与查询争主次 */
-.theme-ace .tableTools-container .btn-info {
+.theme-ace .tableTools-container .pull-right .btn-info {
     background-color: #fff !important;
     border-color: #a8d3ec !important;
     color: #4a93c4 !important;
@@ -2025,7 +2002,7 @@ body.skin-3 .cube-notify-panel > div:last-child {
     }
 
 /* 添加按钮前置加号图标（纯样式实现，不改变按钮文本与本地化） */
-.theme-ace .tableTools-container a.btn-success::before {
+.theme-ace .tableTools-container form > a.btn-success::before {
     content: "\f067";
     font-family: FontAwesome;
     font-size: 11px;
