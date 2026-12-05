@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using NewLife.Cube.Entity;
+using NewLife.Data;
 using XCode;
 using Xunit;
 
@@ -157,6 +158,20 @@ public class NotificationRecordBizTests : IDisposable
 
         // 匿名用户无分类统计
         Assert.Empty(NotificationRecord.CountUnreadByCategory(0, false));
+    }
+
+    [Fact]
+    [DisplayName("GetInAppPage_空分类归入System筛选")]
+    public void GetInAppPage_EmptyCategoryAsSystem()
+    {
+        var (r1, r2, _) = Seed();
+
+        // Seed 中的站内信没有分类，页签归入 System 后按 System 过滤必须能查到
+        var page = new PageParameter { PageIndex = 1, PageSize = 20 };
+        var list = NotificationRecord.GetInAppPage(1001, true, "System", null, null, DateTime.MinValue, DateTime.MinValue, null, page);
+
+        Assert.Contains(list, e => e.Id == r1.Id);
+        Assert.Contains(list, e => e.Id == r2.Id);
     }
 
     [Fact]
