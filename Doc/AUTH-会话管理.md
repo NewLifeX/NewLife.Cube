@@ -237,6 +237,21 @@ if (set.EnableUserOnline == 2 ||
 | UserAgent | 请求头 | 浏览器和操作系统信息 |
 | IP 地址 | 远程 IP | 用户的网络地址 |
 | 用户信息 | Session 中的用户对象 | 已登录用户的身份 |
+| 客户端应用 | `X-App-Id` 请求头 | 业务客户端标识，如微信小程序 AppId |
+| 客户端版本 | `X-App-Version` 请求头 | 客户端版本号，便于按版本排障 |
+| 客户端平台 | `X-App-Platform` 请求头 | `mp-weixin`/`app`/`web`，列表合成「小程序/APP/网页 + 版本」 |
+| 租户 | `DataScopeMiddleware` 解析结果 | 请求结束后补写，未开启多租户或未解析到租户时为空 |
+
+客户端信息按四个维度分开记录，避免混用：
+
+| 维度 | 字段 | 微信小程序示例 |
+|------|------|----------------|
+| 客户端（谁在访问） | `AppId` / `AppVersion` / `AppPlatform` | 小程序 `wx...`，2.3.0，`mp-weixin` |
+| 宿主（跑在什么壳里） | `Brower` | `MicroMessenger/8.0.80.3220` |
+| 设备（什么设备） | `Platform` / `OS` / `Device` / `NetType` | Android / Android 17 / 2410DPN6CC / WIFI |
+| 网络 | `CreateIP` / `Address` | IP 与归属地 |
+
+UA 中的 `MicroMessenger` 是宿主而非业务客户端；「浏览器」列保留微信版本，小程序身份由 `AppId + AppVersion` 表达。
 
 ## 请求处理流程
 
