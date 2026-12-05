@@ -98,6 +98,58 @@ public class AreaController : EntityController<Area, AreaModel>
         return Area.Search(parentid, level, idstart, idend, enable, p["q"], start, end, p);
     }
 
+    /// <summary>构建图表数据。按地区类型统计数量，柱状图 + 饼图演示图表能力</summary>
+    /// <param name="data">搜索得到的数据列表；为空时兜底取全量缓存</param>
+    /// <returns>ECharts 配置数组，每个元素为 option 对象。无数据时返回空数组</returns>
+    protected override Object[] OnGetCharts(IEnumerable<Area> data)
+    {
+        var list = data?.Where(e => e.Id <= 999999).ToList() ?? [];
+        if (list.Count == 0) list = Area.FindAllWithCache()?.Where(e => e.Id <= 999999).ToList() ?? [];
+        if (list.Count == 0) return [];
+
+        // 按类型分组统计数量（仅统计国家行政区划编码，排除扩展编码）
+        var groups = list
+            .GroupBy(e => e.Kind ?? "")
+            .Select(g => new { kind = g.Key, count = g.Count() })
+            .OrderByDescending(g => g.count)
+            .ToList();
+
+        var names = groups.Select(g => g.kind).ToArray();
+
+        var bar = new
+        {
+            title = new { text = L.T("Area count by kind") },
+            tooltip = new { trigger = "axis" },
+            legend = new { data = new[] { L.T("Count") } },
+            grid = new { left = "3%", right = "4%", bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = names },
+            yAxis = new { type = "value", name = L.T("Count") },
+            series = new Object[]
+            {
+                new { name = L.T("Count"), type = "bar", data = groups.Select(g => g.count).ToArray() },
+            },
+        };
+
+        var pie = new
+        {
+            title = new { text = L.T("Area ratio by kind") },
+            tooltip = new { trigger = "item" },
+            legend = new { bottom = "5%", left = "center" },
+            series = new Object[]
+            {
+                new
+                {
+                    name = L.T("Kind"),
+                    type = "pie",
+                    radius = new[] { "40%", "70%" },
+                    data = groups.Select(g => new { name = g.kind, value = g.count }).ToArray(),
+                },
+            },
+        };
+
+        return [bar, pie];
+    }
+
     ///// <summary>
     ///// 中国地图
     ///// </summary>

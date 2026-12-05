@@ -12,6 +12,9 @@ public class MenuTree
     /// <summary>显示名</summary>
     public String DisplayName { get; set; }
 
+    /// <summary>备注。菜单描述，用于列表页头右侧说明</summary>
+    public String Remark { get; set; }
+
     /// <summary>全名</summary>
     public String FullName { get; set; }
 

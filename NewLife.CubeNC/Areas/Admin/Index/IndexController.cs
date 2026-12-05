@@ -535,6 +535,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                                 Id = menu.Id,
                                 Name = menu.Name,
                                 DisplayName = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu),
+                                Remark = menu.Remark,
                                 FullName = menu.FullName,
                                 Url = menu.Url,
                                 Icon = menu.Icon,
