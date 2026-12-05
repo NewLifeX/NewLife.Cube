@@ -87,9 +87,78 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
         var end = p["dtEnd"].ToDateTime();
         var key = p["Q"];
 
+        // 消息中心状态/时间快捷筛选
+        var status = p["status"];
+        if (status.EqualIgnoreCase("unread")) read = false;
+        else if (status.EqualIgnoreCase("read")) read = true;
+        else if (status.EqualIgnoreCase("handled")) handled = true;
+
+        if (start.Year < 2000 && end.Year < 2000)
+        {
+            var range = p["range"];
+            if (range.EqualIgnoreCase("today"))
+            {
+                start = DateTime.Today;
+                end = DateTime.Today.AddDays(1);
+            }
+            else if (range.EqualIgnoreCase("7d"))
+            {
+                start = DateTime.Today.AddDays(-6);
+                end = DateTime.Today.AddDays(1);
+            }
+            else if (range.EqualIgnoreCase("30d"))
+            {
+                start = DateTime.Today.AddDays(-29);
+                end = DateTime.Today.AddDays(1);
+            }
+        }
+
         if (p.Sort.IsNullOrEmpty()) p.Sort = NotificationRecord._.Id.Desc();
 
+        // 消息中心（channel=InApp 且未指定用户）按当前用户可见范围查询，与铃铛未读数保持一致；
+        // 指定 userId 时保持管理端按用户审计的原有语义
+        if (channel.EqualIgnoreCase(NotificationChannels.InApp) && userId < 0)
+        {
+            var (curUserId, admin, _) = GetCurrentUser();
+
+            return NotificationRecord.GetInAppPage(curUserId, admin, category, read, handled, start, end, key, p);
+        }
+
         return NotificationRecord.SearchBy(tenantId, bizId, channel, userId, category, level, read, handled, success, start, end, key, p);
+    }
+
+    /// <summary>列表页视图。站内信入口使用消息中心布局</summary>
+    /// <param name="p"></param>
+    /// <returns></returns>
+    protected override ActionResult IndexView(Pager p)
+    {
+        var result = base.IndexView(p);
+
+        if (p["channel"].EqualIgnoreCase(NotificationChannels.InApp) && result is ViewResult view)
+        {
+            var (userId, admin, _) = GetCurrentUser();
+            var counts = NotificationRecord.CountUnreadByCategory(userId, admin);
+
+            // 页签分类取字段缓存与未读分类的并集，保证只有历史已读的分类也能筛选
+            var categories = new List<String>();
+            foreach (var item in NotificationRecord.GetCategoryList().Keys)
+            {
+                if (!item.IsNullOrEmpty() && !categories.Contains(item, StringComparer.OrdinalIgnoreCase)) categories.Add(item);
+            }
+            foreach (var item in counts.Keys)
+            {
+                if (!item.IsNullOrEmpty() && !categories.Contains(item, StringComparer.OrdinalIgnoreCase)) categories.Add(item);
+            }
+
+            ViewBag.NotifyCategoryCounts = counts;
+            ViewBag.NotifyCategories = categories;
+            ViewBag.NotifyUnreadTotal = counts.Values.Sum();
+            ViewBag.Title = L.T("Message center");
+
+            view.ViewName = "Inbox";
+        }
+
+        return result;
     }
 
     #region 站内信未读
@@ -155,6 +224,69 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
         var count = NotificationRecord.MarkAllRead(userId, name, admin);
 
         return Json(0, $"已读{count}条");
+    }
+
+    /// <summary>批量标记站内信已读</summary>
+    /// <param name="ids">通知编号，逗号分隔</param>
+    /// <returns>JSON 结果</returns>
+    [HttpPost]
+    public ActionResult NotifyMarkReadBatch(String ids)
+    {
+        var (userId, admin, name) = GetCurrentUser();
+        var count = 0;
+        foreach (var id in ParseIds(ids))
+        {
+            if (NotificationRecord.MarkRead(id, userId, name, admin) != null) count++;
+        }
+
+        return Json(0, null, new { count });
+    }
+
+    /// <summary>批量处理站内信</summary>
+    /// <param name="ids">通知编号，逗号分隔</param>
+    /// <param name="result">处理结果摘要</param>
+    /// <returns>JSON 结果</returns>
+    [HttpPost]
+    public ActionResult NotifyHandleBatch(String ids, String result = null)
+    {
+        var (userId, admin, name) = GetCurrentUser();
+        var count = 0;
+        foreach (var id in ParseIds(ids))
+        {
+            if (NotificationRecord.Handle(id, userId, name, admin, result) != null) count++;
+        }
+
+        return Json(0, null, new { count });
+    }
+
+    /// <summary>批量删除站内信</summary>
+    /// <param name="ids">通知编号，逗号分隔</param>
+    /// <returns>JSON 结果</returns>
+    [HttpPost]
+    public ActionResult NotifyDeleteBatch(String ids)
+    {
+        var (userId, admin, _) = GetCurrentUser();
+        var count = 0;
+        foreach (var id in ParseIds(ids))
+        {
+            count += NotificationRecord.SoftDelete(id, userId, admin);
+        }
+
+        return Json(0, null, new { count });
+    }
+
+    /// <summary>解析逗号分隔的通知编号</summary>
+    /// <param name="ids">通知编号</param>
+    /// <returns>编号数组</returns>
+    private static Int64[] ParseIds(String ids)
+    {
+        if (ids.IsNullOrEmpty()) return [];
+
+        return ids.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(e => e.Trim().ToLong())
+            .Where(e => e > 0)
+            .Distinct()
+            .ToArray();
     }
 
     /// <summary>获取当前登录用户编号、是否系统管理员与名称</summary>

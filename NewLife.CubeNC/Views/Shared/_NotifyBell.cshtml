@@ -1,3 +1,4 @@
+@using System.Text.Json;
 @using XCode.Membership;
 @{
     // 导航栏铃铛（主题无关，自包含样式与脚本）：轮询未读站内信数，展示最近未读。
@@ -10,35 +11,89 @@
     var markReadUrl = Url.Action("NotifyMarkRead", "NotificationRecord", new { area = "Admin" });
     var markAllUrl = Url.Action("NotifyMarkAllRead", "NotificationRecord", new { area = "Admin" });
     var listUrl = Url.Action("Index", "NotificationRecord", new { area = "Admin", channel = "InApp" });
+
+    // 通知分类使用英文标识存储，展示时走词表；未知分类原样展示
+    var categoryLabels = new Dictionary<String, String>
+    {
+        ["system"] = L.T("System"),
+        ["business"] = L.T("Business"),
+        ["security"] = L.T("Security"),
+        ["approval"] = L.T("Approval"),
+        ["task"] = L.T("Task"),
+        ["todo"] = L.T("Todo"),
+        ["team"] = L.T("Team"),
+        ["marketing"] = L.T("Marketing"),
+    };
+    var labels = new
+    {
+        empty = L.T("No unread notifications"),
+        read = L.T("Read"),
+        shared = L.T("Team shared"),
+        system = L.T("System"),
+        unreadPattern = L.T("Unread notifications ({0})"),
+        categories = categoryLabels,
+    };
 }
 @if (user != null)
 {
     <style>
-        /* 未读条目：收起态单行省略；展开态显示全文（保留换行、限高滚动）；已读后置灰并显示标记 */
-        .cube-notify-item { padding: 8px 12px; border-bottom: 1px dashed #f2f2f2; cursor: pointer; }
-        .cube-notify-title { color: #333; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cube-notify-text { color: #999; font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cube-notify-time { color: #bbb; font-size: 11px; margin-top: 2px; }
-        .cube-notify-item.expanded .cube-notify-title { white-space: normal; word-break: break-word; }
-        .cube-notify-item.expanded .cube-notify-text { color: #555; white-space: pre-wrap; word-break: break-word; line-height: 1.6; max-height: 240px; overflow: auto; }
-        .cube-notify-readtag { display: none; margin-right: 4px; padding: 0 4px; border-radius: 2px; background: #f5f5f5; color: #999; font-size: 10px; }
-        .cube-notify-item.read .cube-notify-readtag { display: inline; }
-        .cube-notify-item.read .cube-notify-title { color: #999; }
+        /* 参考 ACE-补充设计稿 #screen-notify：未读角标 + 最近 5 条 + 查看全部 */
+        .cube-notify { position: relative; display: inline-block; vertical-align: middle; list-style: none; }
+        .cube-notify-toggle { position: relative; display: block; padding: 14px 10px; line-height: 20px; text-decoration: none; }
+        .cube-notify-icon { display: block; font-size: 18px; line-height: 1; }
+        .cube-notify-badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ff4d4f; color: #fff; font-size: 11px; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px rgba(255, 255, 255, .65); }
+        .cube-notify-panel { position: absolute; top: 100%; right: 0; width: 360px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid #e4e6e9; border-radius: 10px; box-shadow: 0 6px 20px rgba(43, 125, 188, .10), 0 2px 6px rgba(0, 0, 0, .06); z-index: 9999; color: #3a3f44; font-size: 13px; overflow: hidden; text-align: left; }
+        .cube-notify-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #eef1f4; }
+        .cube-notify-hd b { color: #262a2e; font-size: 13px; }
+        .cube-notify-hd a { color: #2b7dbc; text-decoration: none; font-size: 12px; }
+        .cube-notify-hd a:hover { color: #1f5f8e; }
+        .cube-notify-hd a.is-disabled { color: #c3c9d1; cursor: default; }
+        .cube-notify-list { list-style: none; margin: 0; padding: 0; max-height: 400px; overflow: auto; }
+        .cube-notify-item { padding: 10px 14px; border-bottom: 1px dashed #eef1f4; cursor: pointer; transition: background-color .15s; }
+        .cube-notify-item:last-child { border-bottom: 0; }
+        .cube-notify-item:hover { background: #f7fafd; }
+        .cube-notify-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .cube-notify-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; }
+        .cube-notify-dot.cd-info { background: #2b7dbc; }
+        .cube-notify-dot.cd-success { background: #52c41a; }
+        .cube-notify-dot.cd-warning { background: #faad14; }
+        .cube-notify-dot.cd-danger { background: #ff4d4f; }
+        .cube-notify-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: #262a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cube-notify-tag { flex: 0 0 auto; padding: 0 6px; border-radius: 8px; font-size: 10.5px; line-height: 16px; white-space: nowrap; }
+        .cube-notify-tag.ct-blue { background: #e8f1f9; color: #1f5f8e; }
+        .cube-notify-tag.ct-green { background: #edf6ec; color: #5b9a55; }
+        .cube-notify-tag.ct-orange { background: #fff4e6; color: #d9822b; }
+        .cube-notify-tag.ct-red { background: #fdecec; color: #d9534f; }
+        .cube-notify-tag.ct-purple { background: #f2eef8; color: #9583bf; }
+        .cube-notify-tag.ct-grey { background: #f5f6f8; color: #8a9199; }
+        .cube-notify-readtag { display: none; flex: 0 0 auto; padding: 0 4px; border-radius: 3px; background: #f5f6f8; color: #8a9199; font-size: 10px; line-height: 15px; }
+        .cube-notify-text { margin-top: 3px; color: #8a9199; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cube-notify-time { margin-top: 3px; color: #b0b7c0; font-size: 11px; }
+        .cube-notify-item.read .cube-notify-name { color: #8a9199; font-weight: 400; }
+        .cube-notify-item.read .cube-notify-readtag { display: inline-block; }
+        .cube-notify-item.expanded { background: #f7fafd; }
+        .cube-notify-item.expanded .cube-notify-name { white-space: normal; word-break: break-word; }
+        .cube-notify-item.expanded .cube-notify-text { color: #555; white-space: pre-wrap; word-break: break-word; line-height: 1.6; max-height: 220px; overflow: auto; }
+        .cube-notify-empty { padding: 28px 14px; text-align: center; color: #8a9199; font-size: 12px; }
+        .cube-notify-empty i { display: block; margin-bottom: 6px; font-size: 22px; color: #c3c9d1; }
+        .cube-notify-ft { padding: 8px 14px; border-top: 1px solid #eef1f4; background: #fcfdfe; text-align: center; font-size: 12px; }
+        .cube-notify-ft a { color: #2b7dbc; text-decoration: none; }
+        .cube-notify-ft a:hover { color: #1f5f8e; }
     </style>
-    <li class="cube-notify" id="notifyBell" style="position:relative;display:inline-block;vertical-align:middle;list-style:none;">
-        <a href="javascript:void(0);" id="notifyBellToggle" title="@L.T("Notifications")" style="position:relative;display:block;padding:14px 10px;line-height:20px;text-decoration:none;">
-            <i class="fa fa-bell-o cube-notify-icon" aria-hidden="true" style="display:block;font-size:18px;line-height:1;"></i>
-            <span class="cube-notify-badge" id="notifyBadge" style="display:none;position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ff4d4f;color:#fff;font-size:11px;line-height:16px;text-align:center;">0</span>
+    <li class="cube-notify" id="notifyBell">
+        <a href="javascript:void(0);" id="notifyBellToggle" class="cube-notify-toggle" title="@L.T("Notifications")" aria-label="@L.T("Notifications")" aria-haspopup="true" aria-expanded="false" aria-controls="notifyPanel">
+            <i class="fa fa-bell-o cube-notify-icon" aria-hidden="true"></i>
+            <span class="cube-notify-badge" id="notifyBadge" style="display:none;">0</span>
         </a>
 
-        <div class="cube-notify-panel" id="notifyPanel" style="display:none;position:absolute;top:100%;right:0;width:320px;max-width:88vw;background:#fff;border:1px solid #e6e6e6;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:9999;color:#333;font-size:13px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f2f2f2;">
-                <b>@L.T("Unread notifications")</b>
-                <a href="javascript:void(0);" id="notifyMarkAll" style="color:#1E9FFF;text-decoration:none;font-size:12px;">@L.T("Mark all as read")</a>
+        <div class="cube-notify-panel" id="notifyPanel" style="display:none;" role="dialog" aria-label="@L.T("Unread notifications")">
+            <div class="cube-notify-hd">
+                <b id="notifyHeader">@L.T("Unread notifications")</b>
+                <a href="javascript:void(0);" id="notifyMarkAll" class="is-disabled">@L.T("Mark all as read")</a>
             </div>
-            <ul id="notifyList" style="list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;"></ul>
-            <div style="text-align:center;padding:6px 0;border-top:1px solid #f2f2f2;">
-                <a href="@listUrl" style="color:#666;text-decoration:none;font-size:12px;">@L.T("View all notifications")</a>
+            <ul id="notifyList" class="cube-notify-list"></ul>
+            <div class="cube-notify-ft">
+                <a href="@listUrl">@L.T("View all notifications") <i class="fa fa-angle-right" aria-hidden="true"></i></a>
             </div>
         </div>
     </li>
@@ -49,15 +104,20 @@
             var recentUrl = '@recentUrl';
             var markReadUrl = '@markReadUrl';
             var markAllUrl = '@markAllUrl';
+            var labels = @Html.Raw(JsonSerializer.Serialize(labels));
 
             // 条目展开后停留时长（毫秒），到点自动标记已读
             var READ_DELAY = 3000;
+            // 与设计稿一致，下拉只展示最近 5 条未读
+            var RECENT_SIZE = 5;
 
             var bell = document.getElementById('notifyBell');
             var toggle = document.getElementById('notifyBellToggle');
             var panel = document.getElementById('notifyPanel');
             var badge = document.getElementById('notifyBadge');
             var list = document.getElementById('notifyList');
+            var header = document.getElementById('notifyHeader');
+            var markAll = document.getElementById('notifyMarkAll');
 
             // 已启动延时已读的条目编号，保证每条只提交一次
             var readStarted = {};
@@ -69,41 +129,109 @@
                     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
 
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+            // 今天/昨天走浏览器本地化，其它日期用数字格式，避免新增共享词条
+            function formatTime(value) {
+                if (!value) return '';
+                var d = new Date(value);
+                if (isNaN(d.getTime())) return value;
+
+                var now = new Date();
+                var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                var diff = Math.round((today - day) / 86400000);
+                var hhmm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+                if (diff === 0 || diff === 1) {
+                    var word = '';
+                    try {
+                        word = new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', { numeric: 'auto' }).format(-diff, 'day');
+                    } catch (e) {
+                        word = diff === 0 ? 'Today' : 'Yesterday';
+                    }
+                    if (word) word = word.charAt(0).toUpperCase() + word.slice(1);
+                    return word + ' ' + hhmm;
+                }
+
+                var date = d.getFullYear() === now.getFullYear()
+                    ? pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+                    : d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                return date + ' ' + hhmm;
+            }
+
+            function categoryClass(category) {
+                switch ((category || '').toLowerCase()) {
+                    case 'system': return 'ct-blue';
+                    case 'business': return 'ct-green';
+                    case 'security': return 'ct-red';
+                    case 'approval':
+                    case 'task':
+                    case 'todo': return 'ct-orange';
+                    case 'team': return 'ct-purple';
+                    case 'marketing': return 'ct-purple';
+                    default: return 'ct-grey';
+                }
+            }
+
+            function categoryName(category) {
+                if (!category) return '';
+                var key = (category + '').toLowerCase();
+                return labels.categories[key] || category;
+            }
+
+            function levelClass(level) {
+                switch ((level || '').toLowerCase()) {
+                    case 'warning': return 'cd-warning';
+                    case 'error':
+                    case 'urgent': return 'cd-danger';
+                    case 'success': return 'cd-success';
+                    default: return 'cd-info';
+                }
+            }
+
+            function setUnread(n) {
+                n = n > 0 ? n : 0;
+                badge.textContent = n > 99 ? '99+' : n;
+                badge.style.display = n > 0 ? '' : 'none';
+                header.textContent = (labels.unreadPattern || 'Unread notifications ({0})').replace('{0}', n);
+                markAll.classList.toggle('is-disabled', n <= 0);
+
+                // 用户下拉里的“通知”也同步未读数，避免两处数字不一致
+                var menuBadge = document.getElementById('notifyMenuCount');
+                if (menuBadge) {
+                    if (n > 0) { menuBadge.hidden = false; menuBadge.textContent = n > 99 ? '99+' : n; }
+                    else { menuBadge.hidden = true; }
+                }
+            }
+
             function refreshCount() {
                 fetch(countUrl).then(function (r) { return r.json(); }).then(function (d) {
                     var n = d && d.data ? (d.data.count || 0) : 0;
-                    if (n > 0) { badge.style.display = ''; badge.textContent = n > 99 ? '99+' : n; }
-                    else { badge.style.display = 'none'; }
-
-                    // 用户下拉里的“通知”也同步未读数，避免两处数字不一致
-                    var menuBadge = document.getElementById('notifyMenuCount');
-                    if (menuBadge) {
-                        if (n > 0) { menuBadge.hidden = false; menuBadge.textContent = n > 99 ? '99+' : n; }
-                        else { menuBadge.hidden = true; }
-                    }
+                    setUnread(n);
                 }).catch(function () { });
             }
 
             function loadList() {
-                fetch(recentUrl + '?size=8').then(function (r) { return r.json(); }).then(function (d) {
+                fetch(recentUrl + '?size=' + RECENT_SIZE).then(function (r) { return r.json(); }).then(function (d) {
                     var items = d && d.data ? d.data : [];
                     if (!items.length) {
-                        list.innerHTML = '<li style="padding:24px 12px;text-align:center;color:#999;font-size:12px;">@L.T("No unread notifications")</li>';
+                        list.innerHTML = '<li class="cube-notify-empty"><i class="fa fa-bell-o" aria-hidden="true"></i>' + esc(labels.empty) + '</li>';
                         return;
                     }
+
                     var html = '';
                     for (var i = 0; i < items.length; i++) {
                         var it = items[i];
-                        var time = (it.createTime || '').toString().substring(5, 16);
-                        var level = (it.level || 'Info').toLowerCase();
-                        var color = level === 'warning' ? '#faad14' : (level === 'error' || level === 'urgent') ? '#ff4d4f' : (level === 'success' ? '#52c41a' : '#1E9FFF');
-                        // 完整正文直接入DOM（转义后），收起态由CSS单行省略，点击展开显示全文
-                        html += '<li class="cube-notify-item" data-id="' + it.id + '" data-bizid="' + esc(it.bizId) + '">'
-                            + '<div class="cube-notify-title"><span class="cube-notify-readtag">@L.T("Read")</span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right:5px;"></span>' + esc(it.title)
-                            + (it.shared ? ' <span style="color:#999;font-size:10px;border:1px solid #e6e6e6;border-radius:2px;padding:0 3px;">@L.T("Team shared")</span>' : '')
+                        var source = it.broadcast ? labels.system : (it.shared ? labels.shared : '');
+                        html += '<li class="cube-notify-item" data-id="' + esc(it.id) + '" data-bizid="' + esc(it.bizId) + '">'
+                            + '<div class="cube-notify-title">'
+                            + '<span class="cube-notify-dot ' + levelClass(it.level) + '"></span>'
+                            + '<span class="cube-notify-name">' + esc(it.title) + '</span>'
+                            + (it.category ? '<span class="cube-notify-tag ' + categoryClass(it.category) + '">' + esc(categoryName(it.category)) + '</span>' : '')
+                            + '<span class="cube-notify-readtag">' + esc(labels.read) + '</span>'
                             + '</div>'
                             + '<div class="cube-notify-text">' + esc(it.content) + '</div>'
-                            + '<div class="cube-notify-time">' + esc(time) + (it.broadcast ? ' · @L.T("System")' : '') + '</div>'
+                            + '<div class="cube-notify-time">' + esc(formatTime(it.createTime)) + (source ? ' · ' + esc(source) : '') + '</div>'
                             + '</li>';
                     }
                     list.innerHTML = html;
@@ -129,13 +257,20 @@
                 }).catch(function () { });
             }
 
+            function setOpen(open) {
+                panel.style.display = open ? 'block' : 'none';
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) {
+                    refreshCount();
+                    loadList();
+                }
+            }
+
             // 展开/收起
             if (toggle) toggle.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                var show = panel.style.display === 'none';
-                panel.style.display = show ? '' : 'none';
-                if (show) loadList();
+                setOpen(panel.style.display === 'none');
             });
 
             // 点击条目：就地展开全文（同时只展开一条），首次展开启动延时已读
@@ -159,18 +294,23 @@
             });
 
             // 全部已读
-            var markAll = document.getElementById('notifyMarkAll');
             if (markAll) markAll.addEventListener('click', function () {
-                fetch(markAllUrl, { method: 'POST' }).then(function (r) { return r.json(); }).then(function () {
-                    refreshCount(); loadList();
+                if (markAll.classList.contains('is-disabled')) return;
+                fetch(markAllUrl, { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (!d || d.code !== 0) return;
+                    refreshCount();
+                    loadList();
                 }).catch(function () { });
             });
 
             // 点击其它区域关闭下拉
             document.addEventListener('click', function (e) {
-                if (panel.style.display !== 'none' && bell && !bell.contains(e.target)) {
-                    panel.style.display = 'none';
-                }
+                if (panel.style.display !== 'none' && bell && !bell.contains(e.target)) setOpen(false);
+            });
+
+            // Esc 关闭下拉
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && panel.style.display !== 'none') setOpen(false);
             });
 
             // 首屏加载 + 每60秒轮询未读数

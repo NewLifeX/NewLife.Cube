@@ -2233,6 +2233,32 @@
 # 多選下拉預留文字
 "Not selected": "未選擇"
 
+# 通知中心（ACE 補充設計稿 #screen-notify）
+"Message center": "訊息中心"
+"Unread": "未讀"
+"Handled": "已處理"
+"Handle": "處理"
+"Reset": "重設"
+"Channel": "管道"
+"Level": "等級"
+"In-App": "站內信"
+"Warning": "警告"
+"Urgent": "緊急"
+"Success": "成功"
+"Business": "業務"
+"Marketing": "行銷"
+"Task": "任務"
+"Approval": "審批"
+"Team": "團隊"
+"Todo": "待辦"
+"Today": "今天"
+"Last 7 days": "近 7 天"
+"Last 30 days": "近 30 天"
+"Custom": "自訂"
+"Unread notifications ({0})": "未讀通知（{0}）"
+"Confirm handle selected notifications?": "確認處理選取的通知？"
+"Mark all unread notifications as read?": "將所有未讀通知標記為已讀？"
+
 # 多標籤頁
 "Open pages": "開啟的頁面"
 "Close others": "關閉其他"

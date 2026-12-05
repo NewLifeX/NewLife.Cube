@@ -136,4 +136,55 @@ public class NotificationRecordBizTests : IDisposable
         Assert.Equal(0, NotificationRecord.CountUnread(1002, true));
         Assert.Equal(0, NotificationRecord.CountUnread(1001, true));
     }
+
+    [Fact]
+    [DisplayName("CountUnreadByCategory_按分类统计未读_空分类归入System")]
+    public void CountUnreadByCategory_Grouping()
+    {
+        var (_, _, _) = Seed();
+
+        // 追加一条业务分类，验证分类聚合
+        var r6 = new NotificationRecord { Channel = "InApp", UserId = 1001, Title = "业务1001", Content = "订单提醒", Category = "Business", Remark = "单测" };
+        r6.Insert();
+
+        var counts = NotificationRecord.CountUnreadByCategory(1001, false);
+        Assert.Equal(1, counts["System"]);      // r2，广播对普通用户不可见
+        Assert.Equal(1, counts["Business"]);
+
+        var adminCounts = NotificationRecord.CountUnreadByCategory(1001, true);
+        Assert.Equal(2, adminCounts["System"]); // 广播 + r2
+        Assert.Equal(1, adminCounts["Business"]);
+
+        // 匿名用户无分类统计
+        Assert.Empty(NotificationRecord.CountUnreadByCategory(0, false));
+    }
+
+    [Fact]
+    [DisplayName("Handle_按编号处理通知_权限校验与已读联动")]
+    public void Handle_PermissionAndRead()
+    {
+        var (r1, r2, _) = Seed();
+
+        // 非本人不能处理他人个人消息，普通用户不能处理广播
+        Assert.Null(NotificationRecord.Handle(r2.Id, 1002, "李四", false, null));
+        Assert.Null(NotificationRecord.Handle(r1.Id, 1001, "小明", false, null));
+
+        // 本人可以处理自己的个人消息，同时标记已读
+        var handled = NotificationRecord.Handle(r2.Id, 1001, "小明", false, "done");
+        Assert.NotNull(handled);
+        Assert.True(handled!.Handled);
+        Assert.True(handled.Read);
+        Assert.Equal(1001, handled.HandledBy);
+        Assert.Equal("done", handled.HandleResult);
+
+        // 系统管理员可以处理广播
+        var broadcast = NotificationRecord.Handle(r1.Id, 1002, "管理员A", true, "ok");
+        Assert.NotNull(broadcast);
+        Assert.True(broadcast!.Handled);
+
+        // 非站内信不可处理
+        var mail = NotificationRecord.Find(NotificationRecord._.Channel == "Mail");
+        Assert.NotNull(mail);
+        Assert.Null(NotificationRecord.Handle(mail!.Id, 1001, "小明", false, null));
+    }
 }

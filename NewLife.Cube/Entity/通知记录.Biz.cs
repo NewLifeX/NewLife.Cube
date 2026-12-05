@@ -122,6 +122,12 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <summary>获取渠道列表，字段缓存10分钟，分组统计数据最多的前20种，用于魔方前台下拉选择</summary>
     /// <returns></returns>
     public static IDictionary<String, String> GetChannelList() => _ChannelCache.FindAllName();
+
+    static readonly FieldCache<NotificationRecord> _CategoryCache = new(nameof(Category));
+
+    /// <summary>获取分类列表，字段缓存10分钟，用于消息中心分类页签</summary>
+    /// <returns></returns>
+    public static IDictionary<String, String> GetCategoryList() => _CategoryCache.FindAllName();
     #endregion
 
     #region 业务操作
@@ -260,6 +266,28 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         var exp = GetInAppExp(userId, admin) & _.Read == false;
 
         return (Int32)FindCount(exp);
+    }
+
+    /// <summary>统计当前用户各分类的未读站内信数，用于消息中心分类页签</summary>
+    /// <param name="userId">当前用户编号</param>
+    /// <param name="admin">是否系统管理员（IsSystem 角色）</param>
+    /// <returns>分类到未读数的映射。空分类归入 System</returns>
+    public static IDictionary<String, Int32> CountUnreadByCategory(Int32 userId, Boolean admin)
+    {
+        var rs = new Dictionary<String, Int32>(StringComparer.OrdinalIgnoreCase);
+        if (userId <= 0 && !admin) return rs;
+
+        var exp = GetInAppExp(userId, admin) & _.Read == false;
+        var list = FindAll(exp, null, null, 0, 0);
+        foreach (var item in list)
+        {
+            var key = item.Category;
+            if (key.IsNullOrEmpty()) key = "System";
+
+            rs[key] = rs.TryGetValue(key, out var count) ? count + 1 : 1;
+        }
+
+        return rs;
     }
 
     /// <summary>获取当前用户最近的未读站内信，用于导航栏铃铛下拉</summary>
@@ -432,6 +460,47 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         return own;
     }
 
+    /// <summary>按编号处理通知。存在业务消息编号时同步处理同组消息</summary>
+    /// <param name="id">通知编号</param>
+    /// <param name="userId">当前用户编号</param>
+    /// <param name="userName">当前用户名称，写入处理人便于审计</param>
+    /// <param name="admin">是否系统管理员（IsSystem 角色）</param>
+    /// <param name="result">处理结果摘要</param>
+    /// <returns>处理后的记录；记录不存在、非站内信或无权时返回null</returns>
+    public static NotificationRecord Handle(Int64 id, Int32 userId, String userName, Boolean admin, String result)
+    {
+        var entity = FindById(id);
+        if (entity == null || !entity.Channel.EqualIgnoreCase(NotificationChannels.InApp)) return null;
+
+        // 广播消息仅系统管理员可处理，个人消息仅本人可处理
+        if (entity.UserId == 0 && !admin) return null;
+        if (entity.UserId != 0 && entity.UserId != userId) return null;
+
+        // 有业务编号时按业务消息处理，保证团队共享消息整组闭环
+        if (!entity.BizId.IsNullOrEmpty()) return HandleByBizId(entity.BizId, userId, userName, entity.TenantId, result);
+
+        var now = DateTime.Now;
+        if (!entity.Handled)
+        {
+            entity.Handled = true;
+            entity.HandledBy = userId;
+            entity.HandledTime = now;
+            entity.HandleResult = result;
+        }
+        if (!entity.Read)
+        {
+            entity.Read = true;
+            entity.ReadTime = now;
+            entity.ReadBy = userId;
+            entity.ReadChannel = NotificationChannels.InApp;
+        }
+        entity.Update();
+
+        WriteLog("Handle", entity.BizId, entity.Id, userId, userName, entity.TenantId, NotificationChannels.InApp, result, 1);
+
+        return entity;
+    }
+
     /// <summary>批量标记当前用户可见的全部未读站内信为已读。只处理个人消息，不关闭团队共享消息</summary>
     /// <param name="userId">当前用户编号</param>
     /// <param name="userName">当前用户名称，写入已读人便于审计</param>
@@ -559,12 +628,27 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <param name="page">分页</param>
     /// <returns>站内信列表</returns>
     public static IList<NotificationRecord> GetInAppPage(Int32 userId, Boolean admin, String category, Boolean? read, DateTime start, DateTime end, String key, PageParameter page)
+        => GetInAppPage(userId, admin, category, read, null, start, end, key, page);
+
+    /// <summary>分页获取当前用户可见的站内信，支持处理状态筛选</summary>
+    /// <param name="userId">当前用户编号</param>
+    /// <param name="admin">是否系统管理员</param>
+    /// <param name="category">分类</param>
+    /// <param name="read">已读状态</param>
+    /// <param name="handled">已处理状态</param>
+    /// <param name="start">开始时间</param>
+    /// <param name="end">结束时间</param>
+    /// <param name="key">关键字</param>
+    /// <param name="page">分页</param>
+    /// <returns>站内信列表</returns>
+    public static IList<NotificationRecord> GetInAppPage(Int32 userId, Boolean admin, String category, Boolean? read, Boolean? handled, DateTime start, DateTime end, String key, PageParameter page)
     {
         if (userId <= 0 && !admin) return [];
 
         var exp = GetInAppExp(userId, admin);
         if (!category.IsNullOrEmpty()) exp &= _.Category == category;
         if (read != null) exp &= _.Read == read;
+        if (handled != null) exp &= _.Handled == handled;
         exp &= _.Id.Between(start, end, Meta.Factory.Snow);
         if (!key.IsNullOrEmpty()) exp &= SearchWhereByKeys(key);
 

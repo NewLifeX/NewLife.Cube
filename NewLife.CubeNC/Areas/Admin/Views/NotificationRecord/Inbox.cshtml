@@ -1,0 +1,422 @@
+@model IList<NotificationRecord>
+@using System.Text.Json
+@using NewLife;
+@using NewLife.Cube.Entity;
+@using NewLife.Web;
+@using XCode.Membership;
+@{
+    var page = ViewBag.Page as Pager;
+    var list = Model ?? new List<NotificationRecord>();
+    var user = ManageProvider.User;
+    var admin = user != null && user.Roles.Any(e => e.IsSystem);
+    var counts = ViewBag.NotifyCategoryCounts as IDictionary<String, Int32> ?? new Dictionary<String, Int32>();
+    var categories = ViewBag.NotifyCategories as IList<String> ?? new List<String>();
+    var unreadTotal = ViewBag.NotifyUnreadTotal as Int32? ?? 0;
+
+    var category = page["category"] + "";
+    var status = page["status"] + "";
+    var key = page["q"] + "";
+    var range = page["range"] + "";
+    var startDate = page["dtStart"].ToDateTime();
+    var endDate = page["dtEnd"].ToDateTime();
+    var dtStart = startDate.Year > 2000 ? startDate.ToString("yyyy-MM-dd") : "";
+    var dtEnd = endDate.Year > 2000 ? endDate.ToString("yyyy-MM-dd") : "";
+
+    var baseUrl = Url.Action("Index", "NotificationRecord", new { area = "Admin" });
+    var readUrl = Url.Action("NotifyMarkReadBatch", "NotificationRecord", new { area = "Admin" });
+    var readAllUrl = Url.Action("NotifyMarkAllRead", "NotificationRecord", new { area = "Admin" });
+    var handleUrl = Url.Action("NotifyHandleBatch", "NotificationRecord", new { area = "Admin" });
+    var deleteUrl = Url.Action("NotifyDeleteBatch", "NotificationRecord", new { area = "Admin" });
+
+    var jsLabels = new
+    {
+        selectFirst = L.T("Please select"),
+        confirmHandle = L.T("Confirm handle selected notifications?"),
+        confirmDelete = L.T("Confirm delete?"),
+        confirmAll = L.T("Mark all unread notifications as read?"),
+        success = L.T("Operation succeeded"),
+        failed = L.T("Operation failed"),
+    };
+
+    // 页签跳转保留当前筛选条件
+    String BuildUrl(String cat)
+    {
+        var query = new List<String> { "channel=InApp" };
+        if (!cat.IsNullOrEmpty()) query.Add("category=" + Uri.EscapeDataString(cat));
+        if (!status.IsNullOrEmpty()) query.Add("status=" + Uri.EscapeDataString(status));
+        if (!key.IsNullOrEmpty()) query.Add("q=" + Uri.EscapeDataString(key));
+        if (!range.IsNullOrEmpty()) query.Add("range=" + Uri.EscapeDataString(range));
+        if (!dtStart.IsNullOrEmpty()) query.Add("dtStart=" + dtStart);
+        if (!dtEnd.IsNullOrEmpty()) query.Add("dtEnd=" + dtEnd);
+
+        return baseUrl + "?" + String.Join("&", query);
+    }
+
+    String CatClass(String cat) => (cat + "").ToLowerInvariant() switch
+    {
+        "system" => "cm-tag-blue",
+        "business" => "cm-tag-green",
+        "security" => "cm-tag-red",
+        "approval" or "task" or "todo" => "cm-tag-orange",
+        "team" or "marketing" => "cm-tag-purple",
+        _ => "cm-tag-grey",
+    };
+
+    String LevelClass(String level) => (level + "").ToLowerInvariant() switch
+    {
+        "warning" => "cm-tag-orange",
+        "error" or "urgent" => "cm-tag-red",
+        "success" => "cm-tag-green",
+        _ => "cm-tag-grey",
+    };
+
+    String LevelName(String level) => level.IsNullOrEmpty() ? L.T("Normal") : L.T(level);
+
+    String ChannelName(String channel) => channel.EqualIgnoreCase("InApp") ? L.T("In-App") : L.T(channel);
+
+    String FormatTime(DateTime time) => time.Year < 2000
+        ? ""
+        : time.Year == DateTime.Today.Year ? time.ToString("MM-dd HH:mm") : time.ToString("yyyy-MM-dd HH:mm");
+
+    Boolean CanOperate(NotificationRecord item) => admin || item.UserId == user?.Id;
+
+    String StatusClass(NotificationRecord item) => item.Handled ? "cm-tag-green" : item.Read ? "cm-tag-grey" : "cm-tag-blue";
+
+    String StatusName(NotificationRecord item) => item.Handled ? L.T("Handled") : item.Read ? L.T("Read") : L.T("Unread");
+}
+<div class="cube-msg-center" id="cubeMsgCenter">
+    <style>
+        /* 参考 ACE-补充设计稿 #screen-notify 消息中心：分类页签 + 筛选 + 批量操作 + 表格 */
+        .cube-msg-center { color: #3a3f44; font-size: 13px; }
+        .cube-msg-center .cm-card { background: #fff; border: 1px solid #e4e6e9; border-radius: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden; }
+        .cube-msg-center .cm-hd { display: flex; align-items: baseline; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #eef1f4; }
+        .cube-msg-center .cm-hd h3 { margin: 0; color: #262a2e; font-size: 15px; font-weight: 700; }
+        .cube-msg-center .cm-sub { color: #8a9199; font-size: 12px; }
+        .cube-msg-center .cm-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 12px; border-bottom: 1px solid #eef1f4; }
+        .cube-msg-center .cm-tab { position: relative; padding: 9px 12px; color: #8a9199; text-decoration: none; font-size: 13px; }
+        .cube-msg-center .cm-tab:hover { color: #2b7dbc; }
+        .cube-msg-center .cm-tab.on { color: #1f5f8e; font-weight: 600; }
+        .cube-msg-center .cm-tab.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: #2b7dbc; }
+        .cube-msg-center .cm-tab .n { margin-left: 4px; padding: 0 5px; border-radius: 8px; background: #f1f3f6; color: #8a9199; font-size: 10.5px; }
+        .cube-msg-center .cm-tab.on .n { background: #e8f1f9; color: #1f5f8e; }
+        .cube-msg-center .cm-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #eef1f4; }
+        .cube-msg-center .cm-f { display: inline-flex; align-items: center; gap: 6px; }
+        .cube-msg-center .cm-f label { margin: 0; color: #8a9199; font-size: 12px; font-weight: 400; white-space: nowrap; }
+        .cube-msg-center .cm-f input,
+        .cube-msg-center .cm-f select { height: 30px; padding: 0 8px; border: 1px solid #d8dee6; border-radius: 6px; background: #fff; color: #3a3f44; font-size: 12px; }
+        .cube-msg-center .cm-f input[type="search"] { width: 200px; }
+        .cube-msg-center .cm-f input[type="date"] { width: 140px; }
+        .cube-msg-center .cm-spacer { flex: 1; }
+        .cube-msg-center .cm-hint { color: #8a9199; font-size: 12px; }
+        .cube-msg-center .cm-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid #d8dee6; border-radius: 6px; background: #fff; color: #3a3f44; font-size: 12px; line-height: 20px; text-decoration: none; cursor: pointer; }
+        .cube-msg-center .cm-btn:hover { border-color: #2b7dbc; color: #2b7dbc; text-decoration: none; }
+        .cube-msg-center .cm-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .cube-msg-center .cm-btn-primary { border-color: #2b7dbc; background: #2b7dbc; color: #fff; }
+        .cube-msg-center .cm-btn-primary:hover { border-color: #1f5f8e; background: #1f5f8e; color: #fff; }
+        .cube-msg-center .cm-btn-danger { border-color: #f0c9c8; color: #d9534f; }
+        .cube-msg-center .cm-btn-danger:hover { border-color: #d9534f; color: #d9534f; }
+        .cube-msg-center .cm-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #eef1f4; background: #fcfdfe; }
+        .cube-msg-center .cm-table-wrap { overflow-x: auto; }
+        .cube-msg-center .cm-table { width: 100%; min-width: 880px; margin: 0; border-collapse: collapse; font-size: 12.5px; }
+        .cube-msg-center .cm-table th { padding: 9px 10px; border-bottom: 1px solid #e5e9ee; background: #f5f8fc; color: #8a9199; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+        .cube-msg-center .cm-table td { padding: 10px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
+        .cube-msg-center .cm-table tbody tr:hover { background: #f0f6fb; }
+        .cube-msg-center .cm-table tbody tr.is-unread { background: #f8fbfe; }
+        .cube-msg-center .cm-table tbody tr.is-unread:hover { background: #eef6fc; }
+        .cube-msg-center .cm-check { width: 30px; text-align: center; }
+        .cube-msg-center .cm-title-cell { max-width: 460px; }
+        .cube-msg-center .cm-title { display: inline-flex; align-items: center; gap: 6px; color: #262a2e; font-size: 13px; font-weight: 600; }
+        .cube-msg-center .cm-title.unread::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2b7dbc; }
+        .cube-msg-center .cm-desc { display: block; max-width: 520px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a9199; font-size: 11.5px; }
+        .cube-msg-center .cm-muted { color: #8a9199; }
+        .cube-msg-center .cm-nowrap { white-space: nowrap; }
+        .cube-msg-center .cm-tag { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10.5px; line-height: 16px; white-space: nowrap; }
+        .cube-msg-center .cm-tag-blue { background: #e8f1f9; color: #1f5f8e; }
+        .cube-msg-center .cm-tag-green { background: #edf6ec; color: #5b9a55; }
+        .cube-msg-center .cm-tag-orange { background: #fff4e6; color: #d9822b; }
+        .cube-msg-center .cm-tag-red { background: #fdecec; color: #d9534f; }
+        .cube-msg-center .cm-tag-purple { background: #f2eef8; color: #9583bf; }
+        .cube-msg-center .cm-tag-grey { background: #f5f6f8; color: #8a9199; }
+        .cube-msg-center .cm-actions { white-space: nowrap; }
+        .cube-msg-center .cm-link { padding: 0; border: 0; background: transparent; color: #2b7dbc; font-size: 12px; text-decoration: none; cursor: pointer; }
+        .cube-msg-center .cm-link + .cm-link { margin-left: 8px; }
+        .cube-msg-center .cm-link:hover { color: #1f5f8e; text-decoration: underline; }
+        .cube-msg-center .cm-link.danger { color: #d9534f; }
+        .cube-msg-center .cm-empty { padding: 40px 16px; text-align: center; color: #8a9199; }
+        .cube-msg-center .cm-empty i { font-size: 32px; color: #c3c9d1; }
+        .cube-msg-center .cm-empty p { margin: 8px 0 0; }
+        .cube-msg-center .cm-foot { padding: 12px 16px; }
+        .cube-msg-center .cm-toast { position: fixed; top: 18px; right: 18px; z-index: 11000; max-width: 320px; padding: 8px 14px; border-radius: 6px; background: #edf6ec; color: #5b9a55; box-shadow: 0 6px 20px rgba(0, 0, 0, .10); font-size: 12px; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .2s, transform .2s; }
+        .cube-msg-center .cm-toast.show { opacity: 1; transform: translateY(0); }
+        .cube-msg-center .cm-toast.error { background: #fdecec; color: #d9534f; }
+        .cube-msg-center.is-busy .cm-link[data-cm-row] { pointer-events: none; opacity: .5; }
+        @@media (max-width: 767px) {
+            .cube-msg-center .cm-f input[type="search"] { width: 140px; }
+            .cube-msg-center .cm-hint { display: none; }
+        }
+    </style>
+
+    <div class="cm-card">
+        <div class="cm-hd">
+            <h3>@L.T("Message center")</h3>
+            <span class="cm-sub">@L.T("In-App") · @L.T("Category") / @L.T("Status") / @L.T("Time")</span>
+        </div>
+
+        <div class="cm-tabs" role="tablist" aria-label="@L.T("Category")">
+            <a href="@BuildUrl(null)" class="cm-tab @(category.IsNullOrEmpty() ? "on" : "")" role="tab" aria-selected="@(category.IsNullOrEmpty() ? "true" : "false")">@L.T("All") <span class="n">@unreadTotal</span></a>
+            @foreach (var item in categories)
+            {
+                var count = counts.TryGetValue(item, out var n) ? n : 0;
+                <a href="@BuildUrl(item)" class="cm-tab @(category.EqualIgnoreCase(item) ? "on" : "")" role="tab" aria-selected="@(category.EqualIgnoreCase(item) ? "true" : "false")">@L.T(item) <span class="n">@count</span></a>
+            }
+        </div>
+
+        <form class="cm-filters" method="get" action="@baseUrl" role="form">
+            <input type="hidden" name="channel" value="InApp" />
+            @if (!category.IsNullOrEmpty())
+            {
+                <input type="hidden" name="category" value="@category" />
+            }
+            <div class="cm-f">
+                <label for="cmKey">@L.T("Keyword")</label>
+                <input id="cmKey" name="q" type="search" value="@key" autocomplete="off" />
+            </div>
+            <div class="cm-f">
+                <label for="cmStatus">@L.T("Status")</label>
+                <select id="cmStatus" name="status">
+                    <option value="">@L.T("All")</option>
+                    <option value="unread" selected="@(status.EqualIgnoreCase("unread") ? "selected" : null)">@L.T("Unread")</option>
+                    <option value="read" selected="@(status.EqualIgnoreCase("read") ? "selected" : null)">@L.T("Read")</option>
+                    <option value="handled" selected="@(status.EqualIgnoreCase("handled") ? "selected" : null)">@L.T("Handled")</option>
+                </select>
+            </div>
+            <div class="cm-f">
+                <label for="cmRange">@L.T("Time")</label>
+                <select id="cmRange" name="range">
+                    <option value="">@L.T("All")</option>
+                    <option value="today" selected="@(range.EqualIgnoreCase("today") ? "selected" : null)">@L.T("Today")</option>
+                    <option value="7d" selected="@(range.EqualIgnoreCase("7d") ? "selected" : null)">@L.T("Last 7 days")</option>
+                    <option value="30d" selected="@(range.EqualIgnoreCase("30d") ? "selected" : null)">@L.T("Last 30 days")</option>
+                </select>
+            </div>
+            <div class="cm-f">
+                <label for="cmStart">@L.T("Custom")</label>
+                <input id="cmStart" name="dtStart" type="date" value="@dtStart" />
+                <span class="cm-muted">~</span>
+                <input id="cmEnd" name="dtEnd" type="date" value="@dtEnd" />
+            </div>
+            <button type="submit" class="cm-btn cm-btn-primary"><i class="fa fa-search" aria-hidden="true"></i>@L.T("Search")</button>
+            <a href="@baseUrl?channel=InApp" class="cm-btn"><i class="fa fa-undo" aria-hidden="true"></i>@L.T("Reset")</a>
+        </form>
+
+        <div class="cm-ops">
+            <button type="button" class="cm-btn" data-cm-batch="read" disabled><i class="fa fa-check-square-o" aria-hidden="true"></i>@L.T("Mark as read")</button>
+            <button type="button" class="cm-btn" data-cm-all="1"><i class="fa fa-check-circle-o" aria-hidden="true"></i>@L.T("Mark all as read")</button>
+            <button type="button" class="cm-btn" data-cm-batch="handle" disabled><i class="fa fa-share-square-o" aria-hidden="true"></i>@L.T("Handle")</button>
+            <button type="button" class="cm-btn cm-btn-danger" data-cm-batch="delete" disabled><i class="fa fa-trash-o" aria-hidden="true"></i>@L.T("Delete")</button>
+            <span class="cm-spacer"></span>
+            <span class="cm-hint">@L.T("Total {0} items", page.TotalCount.ToString("n0")) · @L.T("Unread") @unreadTotal</span>
+        </div>
+
+        <div class="cm-table-wrap">
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th class="cm-check"><input type="checkbox" id="cmCheckAll" title="@L.T("Select all")" /></th>
+                        <th>@L.T("Title")</th>
+                        <th>@L.T("Category")</th>
+                        <th>@L.T("Channel")</th>
+                        <th>@L.T("Level")</th>
+                        <th>@L.T("Time")</th>
+                        <th>@L.T("Status")</th>
+                        <th>@L.T("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (list.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="cm-empty">
+                                    <i class="fa fa-inbox" aria-hidden="true"></i>
+                                    <p>@L.T("No data")</p>
+                                    <p class="cm-muted">@L.T("Try adjusting the search conditions")</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var item in list)
+                    {
+                        var canRead = !item.Read && CanOperate(item);
+                        var canHandle = !item.Handled && CanOperate(item);
+                        var canDelete = admin || (!item.Shared && item.UserId == user?.Id);
+                        <tr class="@(item.Read ? "" : "is-unread")">
+                            <td class="cm-check"><input type="checkbox" class="cm-row-check" value="@item.Id" aria-label="@item.Title" /></td>
+                            <td class="cm-title-cell">
+                                <span class="cm-title @(item.Read ? "" : "unread")">@item.Title</span>
+                                <span class="cm-desc" title="@item.Content">@item.Content</span>
+                            </td>
+                            <td>
+                                @if (!item.Category.IsNullOrEmpty())
+                                {
+                                    <span class="cm-tag @CatClass(item.Category)">@L.T(item.Category)</span>
+                                }
+                            </td>
+                            <td class="cm-nowrap">@ChannelName(item.Channel)</td>
+                            <td><span class="cm-tag @LevelClass(item.Level)">@LevelName(item.Level)</span></td>
+                            <td class="cm-nowrap cm-muted">@FormatTime(item.CreateTime)</td>
+                            <td><span class="cm-tag @StatusClass(item)">@StatusName(item)</span></td>
+                            <td class="cm-actions">
+                                <a href="@Url.Action("Detail", new { id = item.Id })" class="cm-link">@L.T("Details")</a>
+                                @if (canRead)
+                                {
+                                    <button type="button" class="cm-link" data-cm-row="read" data-id="@item.Id">@L.T("Mark as read")</button>
+                                }
+                                @if (canHandle)
+                                {
+                                    <button type="button" class="cm-link" data-cm-row="handle" data-id="@item.Id">@L.T("Handle")</button>
+                                }
+                                @if (canDelete)
+                                {
+                                    <button type="button" class="cm-link danger" data-cm-row="delete" data-id="@item.Id">@L.T("Delete")</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cm-foot">
+            @await Html.PartialAsync("_List_Pager")
+        </div>
+    </div>
+
+    <div class="cm-toast" id="cmToast" role="status" aria-live="polite"></div>
+
+    <script type="text/javascript">
+        (function () {
+            var root = document.getElementById('cubeMsgCenter');
+            if (!root) return;
+
+            var labels = @Html.Raw(JsonSerializer.Serialize(jsLabels));
+            var readUrl = '@readUrl';
+            var readAllUrl = '@readAllUrl';
+            var handleUrl = '@handleUrl';
+            var deleteUrl = '@deleteUrl';
+
+            var checkAll = root.querySelector('#cmCheckAll');
+            var toastEl = root.querySelector('#cmToast');
+            var batchButtons = Array.prototype.slice.call(root.querySelectorAll('[data-cm-batch]'));
+
+            function rowChecks() {
+                return Array.prototype.slice.call(root.querySelectorAll('.cm-row-check'));
+            }
+
+            function selectedIds() {
+                return rowChecks().filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+            }
+
+            function updateSelection() {
+                var selected = selectedIds().length;
+                batchButtons.forEach(function (button) { button.disabled = selected === 0; });
+                if (checkAll) checkAll.checked = selected > 0 && selected === rowChecks().length;
+            }
+
+            function toast(message, ok) {
+                if (!toastEl) return;
+                toastEl.textContent = message;
+                toastEl.classList.toggle('error', !ok);
+                toastEl.classList.add('show');
+                setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+            }
+
+            function setBusy(busy) {
+                root.classList.toggle('is-busy', !!busy);
+                batchButtons.forEach(function (button) { button.disabled = busy || selectedIds().length === 0; });
+            }
+
+            function post(url, data) {
+                var body = new URLSearchParams();
+                Object.keys(data || {}).forEach(function (key) { body.append(key, data[key]); });
+
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                }).then(function (r) { return r.json(); });
+            }
+
+            function reloadSoon() {
+                setTimeout(function () { location.reload(); }, 600);
+            }
+
+            function run(action, ids) {
+                if (!ids || !ids.length) {
+                    toast(labels.selectFirst, false);
+                    return;
+                }
+                if (action === 'delete' && !confirm(labels.confirmDelete)) return;
+                if (action === 'handle' && !confirm(labels.confirmHandle)) return;
+
+                var url = action === 'read' ? readUrl : action === 'handle' ? handleUrl : deleteUrl;
+                setBusy(true);
+                post(url, { ids: ids.join(',') }).then(function (d) {
+                    if (d && d.code === 0) {
+                        toast(labels.success, true);
+                        reloadSoon();
+                    } else {
+                        toast(labels.failed, false);
+                        setBusy(false);
+                    }
+                }).catch(function () {
+                    toast(labels.failed, false);
+                    setBusy(false);
+                });
+            }
+
+            batchButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    run(button.getAttribute('data-cm-batch'), selectedIds());
+                });
+            });
+
+            var allButton = root.querySelector('[data-cm-all]');
+            if (allButton) allButton.addEventListener('click', function () {
+                if (!confirm(labels.confirmAll)) return;
+
+                setBusy(true);
+                fetch(readAllUrl, { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (d && d.code === 0) {
+                        toast(labels.success, true);
+                        reloadSoon();
+                    } else {
+                        toast(labels.failed, false);
+                        setBusy(false);
+                    }
+                }).catch(function () {
+                    toast(labels.failed, false);
+                    setBusy(false);
+                });
+            });
+
+            root.addEventListener('click', function (e) {
+                var button = e.target && e.target.closest ? e.target.closest('[data-cm-row]') : null;
+                if (!button) return;
+
+                run(button.getAttribute('data-cm-row'), [button.getAttribute('data-id')]);
+            });
+
+            if (checkAll) checkAll.addEventListener('change', function () {
+                rowChecks().forEach(function (c) { c.checked = checkAll.checked; });
+                updateSelection();
+            });
+
+            root.addEventListener('change', function (e) {
+                if (e.target && e.target.classList.contains('cm-row-check')) updateSelection();
+            });
+
+            updateSelection();
+        })();
+    </script>
+</div>
