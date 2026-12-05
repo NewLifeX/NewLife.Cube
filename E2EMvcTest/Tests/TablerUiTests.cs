@@ -129,6 +129,13 @@ public sealed class TablerUiTests : IAsyncLifetime
         // 实体导航标签页（基本信息/修改密码…）
         Assert.True(await _page.Locator(".nav-tabs .nav-link, .nav-tabs a, header.navbar .nav-link").CountAsync() > 0, $"[{testId}] 表单页缺实体导航标签");
 
+        // 用户实体字段含多个 Category：按分类分标签页，未分类的「默认」组排第一
+        var groupTabs = _page.Locator(".card-header-tabs a[data-bs-toggle=tab]");
+        Assert.True(await groupTabs.CountAsync() > 1, $"[{testId}] 表单未按 Category 分标签页");
+        Assert.Equal("#cube-form-group-0", await groupTabs.First.GetAttributeAsync("href"));
+        Assert.Contains("active", await groupTabs.First.GetAttributeAsync("class") ?? "");
+        Assert.Equal("默认", (await groupTabs.First.InnerTextAsync()).Trim());
+
         // 保存/取消按钮：此前 Tabler 表单完全没有提交按钮
         var submit = _page.Locator(".form-actions button[type=submit]");
         Assert.True(await submit.CountAsync() > 0, $"[{testId}] 表单缺保存按钮");
@@ -142,6 +149,13 @@ public sealed class TablerUiTests : IAsyncLifetime
         // 多选下拉包装为复选面板，原生控件仍可提交
         var ms = _page.Locator(".cube-ms").First;
         Assert.True(await ms.CountAsync() > 0, $"[{testId}] 未找到多选下拉组件");
+        // 表单按 Category 分标签页，多选控件可能位于非激活标签，先切过去
+        var paneId = await ms.EvaluateAsync<String>("el => { const p = el.closest('.tab-pane'); return p && !p.classList.contains('active') ? p.id : ''; }");
+        if (!String.IsNullOrEmpty(paneId))
+        {
+            await _page.Locator($".card-header-tabs a[href='#{paneId}']").ClickAsync();
+            await ms.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+        }
         await ms.Locator(".cube-ms-toggle").ClickAsync();
         Assert.True(await ms.Locator(".cube-ms-panel").IsVisibleAsync(), $"[{testId}] 多选面板未展开");
         await ms.Locator(".cube-ms-option input").First.CheckAsync();
