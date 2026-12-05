@@ -132,11 +132,13 @@ public class RunTimeMiddleware
         {
             var set = CubeSetting.Current;
             var p = ctx.Request.Path + "";
-            if (!p.EndsWithIgnoreCase(ExcludeSuffixes) &&
+            var trackOnline = set.EnableUserOnline > 0 && !p.EndsWithIgnoreCase(ExcludeSuffixes);
+            // 登录请求可能在下游才获得用户，设备 Cookie 必须在响应开始前准备
+            var deviceId = trackOnline ? WebHelper.FillDeviceId(ctx) : null;
+            if (trackOnline &&
                 (set.EnableUserOnline == 2 || set.EnableUserOnline == 1 && user != null))
             {
                 // 浏览器设备标识作为会话标识
-                var deviceId = WebHelper.FillDeviceId(ctx);
                 //var sessionId = token?.MD5_16() ?? ip;
                 var sessionId = deviceId;
                 // 外部跳转来源。站内跳转或空时返回空，仅首次外部来源写入在线表
@@ -162,6 +164,23 @@ public class RunTimeMiddleware
                 ctx.Items["Cube_Online"] = online;
             }
             await _next.Invoke(ctx);
+
+            // 回填下游认证得到的用户，登录首请求也能生成在线记录
+            if (trackOnline && ManageProvider.User is { } currentUser)
+            {
+                if (online == null || online.Times == 0)
+                {
+                    online = _userService.SetWebStatus(null, deviceId, deviceId, p, userAgent, ua, currentUser, ip, WebHelper2.GetExternalRefer(ctx.Request), ctx.GetAppClient());
+                    session["Online"] = online;
+                    ctx.Items["Cube_Online"] = online;
+                }
+                else if (online.UserId != currentUser.Id)
+                {
+                    online.UserId = currentUser.Id;
+                    online.Name = currentUser + "";
+                    online.SaveAsync(3_000);
+                }
+            }
 
             // 租户上下文由下游 DataScopeMiddleware 解析，请求结束后补写在线记录的租户
             if (online is { Times: > 0 } && ctx.Items["TenantId"] is Int32 tenantId && online.TenantId != tenantId)

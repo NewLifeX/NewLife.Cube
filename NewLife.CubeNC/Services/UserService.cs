@@ -716,7 +716,8 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         // 网页使用一个定时器来清理过期
         StartTimer();
 
-        if (online != null && online.SessionId != sessionId) online = null;
+        // 清理过期或注销可能已删除记录，但会话中仍持有旧对象；不能继续更新已不存在的主键
+        if (online != null && (online.SessionId != sessionId || UserOnline.FindBySessionId(sessionId)?.Id != online.Id)) online = null;
 
         // LastError 设计缺陷，非空设计导致无法在插入中忽略
         online ??= UserOnline.GetOrAdd(sessionId, UserOnline.FindBySessionId, k => new UserOnline
@@ -982,5 +983,4 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
     }
     #endregion
 }
-
 

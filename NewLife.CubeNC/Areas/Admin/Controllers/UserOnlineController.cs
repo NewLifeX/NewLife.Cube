@@ -17,7 +17,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
 {
     static UserOnlineController()
     {
-        ListFields.RemoveField("Id", "UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime", "AppVersion", "AppPlatform", "TenantId");
+        ListFields.RemoveField("Id", "UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime", "AppVersion", "AppPlatform", "TenantId", "TenantName");
 
         ListFields.TraceUrl("TraceId");
 
@@ -32,7 +32,8 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         var cf = ListFields.AddListField("ClientName", null, "Platform");
         if (cf != null)
         {
-            cf.DisplayName = L.T("Client");
+            cf.DisplayName = "Client";
+            cf.Header = "Client";
             cf.GetValue = e => (e as UserOnline)?.ClientName;
         }
 
@@ -40,7 +41,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         var tf = ListFields.AddListField("TenantName", null, "Name");
         if (tf != null)
         {
-            tf.DisplayName = L.T("Tenant");
+            tf.Header = "Tenant";
             tf.GetValue = e => (e as UserOnline)?.TenantName;
             tf.MapField = "TenantId";
             tf.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
@@ -61,6 +62,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         var end = p["dtEnd"].ToDateTime();
         var tenantId = p["TenantId"].ToInt(-1);
         var appId = p["AppId"] + "";
+        if (p.Sort.EqualIgnoreCase("ClientName")) p.Sort = UserOnline.__.AppPlatform;
 
         PageSetting.EnableAdd = false;
 
