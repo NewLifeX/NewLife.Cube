@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Entity;
 using NewLife.Cube.ViewModels;
 using NewLife.Web;
+using XCode;
 using XCode.Membership;
 
 namespace NewLife.Cube.Areas.Admin.Controllers;
@@ -13,14 +14,9 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [Menu(0, false)]
 public class UserOnlineController : EntityController<UserOnline, UserOnlineModel>
 {
-    /// <summary>
-    /// 实例化
-    /// </summary>
-    public UserOnlineController()
+    static UserOnlineController()
     {
-        PageSetting.EnableAdd = false;
-
-        ListFields.RemoveField("UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime");
+        ListFields.RemoveField("UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime", "AppVersion", "AppPlatform", "TenantId");
 
         //ListFields.TraceUrl("TraceId");
 
@@ -30,7 +26,34 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
             df.Url = "/Admin/User?id={UserId}";
             df.DataVisible = e => (e as UserOnline).UserId > 0;
         }
+
+        // 客户端：平台与版本合成一列，AppId 单独展示，避免与操作系统的「平台」混淆
+        var cf = ListFields.AddListField("ClientName", null, "Platform");
+        if (cf != null)
+        {
+            cf.DisplayName = L.T("Client");
+            cf.GetValue = e => (e as UserOnline)?.ClientName;
+        }
+
+        // 租户：按 Map 外键展示租户名
+        var tf = ListFields.AddListField("TenantName", null, "Name");
+        if (tf != null)
+        {
+            tf.DisplayName = L.T("Tenant");
+            tf.GetValue = e => (e as UserOnline)?.TenantName;
+            tf.MapField = "TenantId";
+            tf.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+        }
+
+        // 默认搜索项只含索引列与整型映射列，AppId 需显式补充；已存在时不重复添加
+        if (SearchFields.GetField("AppId") == null) SearchFields.AddField("AppId");
+        if (SearchFields.GetField("TenantId") == null) SearchFields.AddField("TenantId");
     }
+
+    /// <summary>
+    /// 实例化
+    /// </summary>
+    public UserOnlineController() => PageSetting.EnableAdd = false;
 
     /// <summary>搜索数据集</summary>
     /// <param name="p"></param>
@@ -40,6 +63,8 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         var userid = p["UserId"].ToInt(-1);
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
+        var tenantId = p["TenantId"].ToInt(-1);
+        var appId = p["AppId"] + "";
 
         // 强制当前用户
         if (userid < 0)
@@ -48,7 +73,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
             if (!user.Roles.Any(e => e.IsSystem)) userid = user.Id;
         }
 
-        return UserOnline.Search(userid, null, start, end, p["Q"], p);
+        return UserOnline.Search(userid, null, tenantId, appId, start, end, p["Q"], p);
     }
 
     /// <summary>验证数据</summary>
