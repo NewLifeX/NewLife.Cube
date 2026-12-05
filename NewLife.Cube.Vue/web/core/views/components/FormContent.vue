@@ -109,7 +109,9 @@ const groups = computed(() => {
     list.push(field);
     map.set(key, list);
   }
-  return [...map.entries()].map(([key, fields]) => ({
+  // 未分类字段归入默认组并置首，其余分组保持首次出现顺序
+  const entries = [...map.entries()].sort(([a], [b]) => (a ? 1 : 0) - (b ? 1 : 0));
+  return entries.map(([key, fields]) => ({
     key,
     // 分区模式沿用「其他」，Tab 模式在 groupTabTitle 里换成「默认选项」
     title: key || defaultGroup.value,

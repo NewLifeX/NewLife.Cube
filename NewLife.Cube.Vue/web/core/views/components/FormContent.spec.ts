@@ -116,13 +116,13 @@ describe('FormContent 分组', () => {
   const titles = (wrapper: ReturnType<typeof mount>) =>
     wrapper.findAll('.fmc-group-title').map((node) => node.text());
 
-  it('应该按 Category 保序分组并把无分类字段归入其他 当 groupBy=auto 且 groupDisplay=sections 时', () => {
+  it('应该按 Category 保序分组并把无分类字段归入其他且置首 当 groupBy=auto 且 groupDisplay=sections 时', () => {
     const wrapper = mount(FormContent, {
       props: { fields: GROUPED_FIELDS, modelValue: {}, groupDisplay: 'sections' },
       global: { plugins: [ElementPlus, testI18n] },
     });
 
-    expect(titles(wrapper)).toEqual(['基本信息', '扩展信息', '其他']);
+    expect(titles(wrapper)).toEqual(['其他', '基本信息', '扩展信息']);
   });
 
   it('应该平铺字段 当 groupBy=none 时', () => {
@@ -166,18 +166,18 @@ describe('FormContent 分组', () => {
     expect(titles(wrapper)).toEqual(['其他', '自定义']);
   });
 
-  it('默认按 Category 渲染 Tab，空分类显示「默认选项」', () => {
+  it('默认按 Category 渲染 Tab，空分类显示「默认选项」并排第一', () => {
     const wrapper = mount(FormContent, {
       props: { fields: GROUPED_FIELDS, modelValue: {} },
       global: { plugins: [ElementPlus, testI18n] },
     });
 
     const tabs = wrapper.findAll('.fmc-group-tabs .el-tabs__item');
-    expect(tabs.map((node) => node.text())).toEqual(['基本信息', '扩展信息', '默认选项']);
-    // 默认只渲染第一个分类的字段
-    expect(wrapper.findAll('.fmc-field')).toHaveLength(2);
-    expect(wrapper.text()).toContain('方案名称');
-    expect(wrapper.text()).not.toContain('备注');
+    expect(tabs.map((node) => node.text())).toEqual(['默认选项', '基本信息', '扩展信息']);
+    // 默认只渲染第一个分组（默认组）的字段
+    expect(wrapper.findAll('.fmc-field')).toHaveLength(1);
+    expect(wrapper.text()).toContain('无分类');
+    expect(wrapper.text()).not.toContain('方案名称');
   });
 
   it('切换分类 Tab 后渲染对应分类字段', async () => {
@@ -186,7 +186,7 @@ describe('FormContent 分组', () => {
       global: { plugins: [ElementPlus, testI18n] },
     });
 
-    await wrapper.findAll('.fmc-group-tabs .el-tabs__item')[1].trigger('click');
+    await wrapper.findAll('.fmc-group-tabs .el-tabs__item')[2].trigger('click');
     expect(wrapper.findAll('.fmc-field')).toHaveLength(1);
     expect(wrapper.text()).toContain('备注');
   });
