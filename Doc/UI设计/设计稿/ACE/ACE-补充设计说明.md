@@ -206,8 +206,8 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 | 菜单搜索 | 搜索框 + 结果弹层 + 父级路径 | `Views/Shared/_MenuSearch.cshtml`、`wwwroot/Content/js/menu-search.js`、`menu-search.css` | 已有 |
 | 面包屑 | 首页 / 一级 / 当前页 + 右侧说明 | `Views/ACE/_Layout_Nav.cshtml` | 已有 |
 | 内容页布局 | 卡片、表格、分页、工具栏 | `Views/ACE/_Layout.cshtml`、`wwwroot/Content/ace-ui.css` | 已有（令牌与三档表格） |
-| 铃铛 | 未读数、最近 5 条、全部已读 | `Views/Shared/_NotifyBell.cshtml`；`/Admin/NotificationRecord/NotifyCount`、`NotifyRecent`、`NotifyMarkRead`、`NotifyMarkAllRead` | 已有 |
-| 消息中心 | 分类/状态/时间筛选、批量、分页 | `/Admin/NotificationRecord`（`NotificationRecordController`，通用只读列表 `Views/Shared/List.cshtml`） | 已有；分类 Tabs 为设计增强，待补 |
+| 铃铛 | 未读数、最近 5 条、全部已读 | `Views/Shared/_NotifyBell.cshtml`；`/Admin/NotificationRecord/NotifyCount`、`NotifyRecent`、`NotifyMarkRead`、`NotifyMarkAllRead` | 已有；面板按 #screen-notify 重做（级别圆点 + 分类标签 + 时间来源） |
+| 消息中心 | 分类/状态/时间筛选、批量、分页 | `/Admin/NotificationRecord?channel=InApp` → `Areas/Admin/Views/NotificationRecord/Inbox.cshtml`；`NotificationRecordController` 的 `NotifyMarkReadBatch` / `NotifyHandleBatch` / `NotifyDeleteBatch` | 已有；分类 Tabs、批量处理已补齐 |
 | 通知偏好 | 类别 × 渠道开关 | 无现成视图 | **待补**：按 ACE 目录结构新增 `Areas/Admin/Views/NotificationRecord/_Prefs.cshtml` 与对应控制器动作 |
 | 资料卡 | 头像、角色、在线、登录统计 | `Areas/Admin/Views/User/Info.cshtml`、`Views/Shared/_User_AccountNav.cshtml` | 已有（见[用户信息.html](../../用户信息.html)）；个人中心已按本稿改为左侧资料卡 + 右侧卡片栈 |
 | 修改密码 | 当前/新/确认 + 强度 | `Areas/Admin/Views/User/ChangePassword.cshtml`（移动端 `MChangePassword.cshtml`） | 已有；已补强度条、规则提示与显示/隐藏密码 |
@@ -266,7 +266,8 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 
 - [ ] 壳层：顶栏元素齐全；菜单多级/高亮/折叠/抽屉；面包屑；租户切换；菜单搜索可用
 - [ ] 多标签：打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复/上限 10/懒加载；关闭配置后恢复单 iframe
-- [ ] 通知：铃铛未读/最近 5 条/查看全部；分类/关键字/时间/状态筛选；已读/全部已读/处理/删除；分页；偏好保存
+- [x] 通知：铃铛未读/最近 5 条/查看全部；分类/关键字/时间/状态筛选；已读/全部已读/处理/删除；分页
+- [ ] 通知偏好保存
 - [ ] 个人中心：资料字段正确；改密校验与令牌失效；邮箱/手机换绑；第三方绑定/解绑；MFA 按配置显示；关闭账号二次确认
 - [ ] 系统管理：6 个权限位与父子级联；角色保存；主角色 + 角色组；5+4 配置页路由；文件上传/下载/删除/压缩
 - [ ] 状态页：403/404/500 正确渲染；加载/空态不白屏；401 跳登录；429 提示
@@ -283,16 +284,18 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 - **壳层**：顶栏下拉/用户区/全屏按钮/通知面板视觉收口；外壳色 `#438eb9`、侧栏 `#f2f2f2`、菜单 `#f8f8f8` 保持不变。
 - **多标签（B-05）**：`CubeSetting.EnableTabs` 默认 `true`；`Views/ACE/CubeIndex.cshtml` + `wwwroot/Content/cube-tabs.css` + `wwwroot/Content/js/cube-tabs.js`；菜单与菜单搜索统一走 `cubeAddTab`；支持打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复/上限 10/懒加载。
 - **内容页**：状态页改为 `status-card`；文件管理、权限页、用户中心沿用 `ace-ui.css` 令牌收口；`body.theme-ace` 隔离作用域。
+- **通知中心**：`_NotifyBell` 按 #screen-notify 重做（级别圆点、分类标签、最近 5 条、时间来源、居中查看全部，Esc 关闭）；消息中心新增 `Areas/Admin/Views/NotificationRecord/Inbox.cshtml`，提供分类页签（未读数）、关键字/时间/状态筛选、批量标记已读/全部已读/处理/删除，后端补 `CountUnreadByCategory` 与批量接口。
 - **配置**：`CubeSetting.EnableTabs`，关闭后完全回到单 iframe 行为。
 
 ### 8.2 未实施（仍为待补，不在本轮视觉升级范围）
 
-- 通知偏好、MFA 管理、文件目录树/拖拽上传、无视图降级页、消息中心分类 Tabs。
+- 通知偏好、MFA 管理、文件目录树/拖拽上传、无视图降级页。
 - 暗色主题、主题切换按钮、图表/表格视图切换。
 
 ### 8.3 验证
 
 - 构建：`NewLife.CubeNC` net10.0 0 警告 0 错误；Tabler shim 编译通过。
+- 通知：`NotificationRecordBizTests` 7 项通过；浏览器实测铃铛面板、消息中心分类页签/筛选/批量已读/处理，未见控制台报错；E2E `NotificationBellTests`、`NotificationCenterTests` 通过。
 - 单测：`CubeSettingTabsTests` 2/2 通过。
 - E2E：`AceUiTests` 24/24 通过（含新增 `TC-ACE-050` 多标签打开/切换、`TC-ACE-051` 关闭与会话恢复）。
 - 浏览器实测：ACE 多标签打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复；关闭 `EnableTabs` 后单 iframe 正常。
