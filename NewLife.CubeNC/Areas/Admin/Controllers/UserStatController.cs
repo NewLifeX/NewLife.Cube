@@ -1,4 +1,5 @@
-﻿using NewLife.Cube.Charts;
+﻿using System.ComponentModel;
+using NewLife.Cube.Charts;
 using NewLife.Cube.Charts.Models;
 using NewLife.Cube.Entity;
 using NewLife.Web;
@@ -9,7 +10,8 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 
 /// <summary>访问统计控制器</summary>
 [AdminArea]
-[Menu(0, false)]
+[Description("用户访问统计，展示登录、注册、活跃等指标趋势。")]
+[Menu(97, true, Icon = "fa-bar-chart", LastUpdate = "20261205")]
 public class UserStatController : ReadOnlyEntityController<UserStat>
 {
     static UserStatController()

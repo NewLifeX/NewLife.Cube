@@ -10,8 +10,9 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 
 /// <summary>用户在线控制器</summary>
 [DataPermission(null, "UserId={#userId}")]
+[Description("查看当前在线用户，支持强制下线。")]
 [AdminArea]
-[Menu(0, false)]
+[Menu(98, true, Icon = "Connection", LastUpdate = "20261205")]
 public class UserOnlineController : EntityController<UserOnline, UserOnlineModel>
 {
     static UserOnlineController()
