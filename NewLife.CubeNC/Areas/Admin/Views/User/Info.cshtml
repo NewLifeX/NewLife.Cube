@@ -9,14 +9,12 @@
     var user = Model as IUser;
     var user2 = user as User;
 
-    // 角色徽章配色
-    var roleColors = new[] { "label-primary", "label-success", "label-info", "label-warning", "label-danger" };
     var roles = user?.Roles;
-    var idx = 0;
 }
-<div class="profile-wrap">
-    @await Html.PartialAsync("_User_Nav")
+<div class="profile-wrap acct-layout">
+    @await Html.PartialAsync("_User_AccountNav")
 
+    <div class="acct-main">
     @if (ViewBag.StatusMessage != null)
 {
     <div class="alert alert-success alert-dismissible text-center" role="alert">
@@ -24,56 +22,6 @@
         <strong>@ViewBag.StatusMessage</strong>
     </div>
 }
-
-<!-- 个人信息头卡 -->
-<div class="profile-card">
-    <div class="profile-head">
-        <div class="profile-avatar">
-            @if (!user.Avatar.IsNullOrEmpty())
-            {
-                <img src="@user.GetAvatarUrl()" alt="@L.T("Avatar")" />
-            }
-            else
-            {
-                <span class="avatar-fallback"><i class="fa fa-user"></i></span>
-            }
-        </div>
-        <div class="profile-info">
-            <div class="profile-name">
-                @user.DisplayName
-                <span class="profile-username"><i class="fa fa-user-o"></i> @user.Name</span>
-            </div>
-            <div class="profile-badges">
-                @if (roles != null)
-                {
-                    foreach (var r in roles)
-                    {
-                        var cls = roleColors[idx++ % roleColors.Length];
-                        <span class="label @cls">@r</span>
-                    }
-                }
-            </div>
-        </div>
-    </div>
-    <div class="profile-stats">
-        <div class="stat-item">
-            <div class="stat-num">@user.Logins</div>
-            <div class="stat-label">@L.T("Sign-in count")</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-num">@user.LastLogin.ToFullString("")</div>
-            <div class="stat-label">@L.T("Last sign-in")</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-num">@(user2?.DepartmentName)</div>
-            <div class="stat-label">@L.T("Department")</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-num">@user.LastLoginIP</div>
-            <div class="stat-label">@L.T("Last sign-in IP")</div>
-        </div>
-    </div>
-</div>
 
 @using (Html.BeginForm("Info", null, new { id = Model[fact.Unique.Name] }, FormMethod.Post, null, new { enctype = "multipart/form-data", @class = "form-horizontal" }))
 {
@@ -135,7 +83,17 @@
             <div class="row">
                 <div class="col-sm-6">
                     <div class="form-group">
-                        <label class="control-label col-sm-4">@L.T("Email")</label>
+                        <label class="control-label col-sm-4" for="Mail">
+                            @L.T("Email")
+                            @if (user2?.MailVerified == true)
+                            {
+                                <span class="label label-success">@L.T("Bound")</span>
+                            }
+                            else if (user2 == null || user2.Mail.IsNullOrEmpty())
+                            {
+                                <span class="label label-default">@L.T("Not bound")</span>
+                            }
+                        </label>
                         <div class="col-sm-8">
                             @Html.ForEditor("Mail")
                         </div>
@@ -143,7 +101,17 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="form-group">
-                        <label class="control-label col-sm-4">@L.T("Mobile")</label>
+                        <label class="control-label col-sm-4" for="Mobile">
+                            @L.T("Mobile")
+                            @if (user2?.MobileVerified == true)
+                            {
+                                <span class="label label-success">@L.T("Bound")</span>
+                            }
+                            else if (user2 == null || user2.Mobile.IsNullOrEmpty())
+                            {
+                                <span class="label label-default">@L.T("Not bound")</span>
+                            }
+                        </label>
                         <div class="col-sm-8">
                             @Html.ForEditor("Mobile")
                         </div>
@@ -288,32 +256,35 @@
     </div>
 }
 
-<!-- 安全中心：更换绑定 / 导出数据 / 注销账号（依据《个人信息保护法》） -->
-<div class="form-section">
-    <div class="form-section-title"><i class="fa fa-lock"></i>@L.T("Security center")</div>
+<!-- 安全中心：导出数据 / 注销账号（依据《个人信息保护法》） -->
+<div class="form-section danger-zone" id="account-security">
+    <div class="form-section-title">
+        <i class="fa fa-shield"></i>@L.T("Security center")
+    </div>
     <div class="form-section-body">
-        <!-- 导出个人数据 -->
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="form-group">
-                    <label class="control-label col-sm-4">@L.T("Personal data")</label>
-                    <div class="col-sm-8">
-                        <a href="@Url.Action("ExportData")" class="btn btn-sm btn-info"><i class="fa fa-download"></i> @L.T("Export personal data")</a>
-                        <span class="help-text">@L.T("The right to data portability under the Personal Information Protection Law of the PRC; exports a JSON file")</span>
-                    </div>
-                </div>
+        <div class="bind-row">
+            <span class="bind-ico"><i class="fa fa-download" aria-hidden="true"></i></span>
+            <div class="bind-main">
+                <div class="bind-title">@L.T("Personal data")</div>
+                <div class="bind-val">@L.T("The right to data portability under the Personal Information Protection Law of the PRC; exports a JSON file")</div>
+            </div>
+            <div class="bind-actions">
+                <a href="@Url.Action("ExportData")" class="btn btn-sm btn-info"><i class="fa fa-download"></i> @L.T("Export personal data")</a>
             </div>
         </div>
-        <!-- 注销账号 -->
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="form-group">
-                    <label class="control-label col-sm-4">@L.T("Close account")</label>
-                    <div class="col-sm-8">
-                        <button type="button" class="btn btn-sm btn-danger" id="sec_close_btn"><i class="fa fa-times-circle"></i> @L.T("Close account")</button>
-                        <span class="help-text">@L.T("Account closure (right to erasure) is provided in accordance with the Personal Information Protection Law of the PRC, the EU General Data Protection Regulation (GDPR) and other regulations. After closure the account is disabled and personal data is deleted or anonymized; this cannot be undone.")</span>
-                    </div>
-                </div>
+        <div class="bind-row">
+            <span class="bind-ico danger"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span>
+            <div class="bind-main">
+                <div class="bind-title">@L.T("Close account")</div>
+                <div class="bind-val">@L.T("Account closure (right to erasure) is provided in accordance with the Personal Information Protection Law of the PRC, the EU General Data Protection Regulation (GDPR) and other regulations. After closure the account is disabled and personal data is deleted or anonymized; this cannot be undone.")</div>
+            </div>
+        </div>
+        <div class="confirm-box">
+            <label for="sec_close_confirm">@L.T("Please enter the user name")：<b>@user.Name</b></label>
+            <div class="confirm-row">
+                <input type="text" class="form-control" id="sec_close_confirm" autocomplete="off" placeholder="@user.Name" />
+                <button type="button" class="btn btn-danger" id="sec_close_btn" disabled="disabled"><i class="fa fa-times-circle"></i> @L.T("Close account")</button>
+                <button type="button" class="btn btn-default" id="sec_close_reset">@L.T("Cancel")</button>
             </div>
         </div>
     </div>
@@ -325,8 +296,17 @@
         function init() {
             if (typeof jQuery === 'undefined') { setTimeout(init, 100); return; }
             jQuery(function () {
-                // ========== 注销账号 ==========
-                $('#sec_close_btn').on('click', function () {
+                // ========== 注销账号：输入登录名完全匹配后才可提交 ==========
+                var confirmName = @Json.Serialize(user.Name);
+                var $confirm = $('#sec_close_confirm');
+                var $close = $('#sec_close_btn');
+                $confirm.on('input', function () {
+                    $close.prop('disabled', this.value !== confirmName);
+                });
+                $('#sec_close_reset').on('click', function () {
+                    $confirm.val('').trigger('input').focus();
+                });
+                $close.on('click', function () {
                     if (!confirm('@L.T("Close this account? The account will be disabled and personal data will be deleted or anonymized. This cannot be undone.")')) return;
                     $.ajax({
                         url: '@Url.Action("CloseAccount", "User", new { area = "Admin" })',
@@ -342,4 +322,5 @@
         init();
     })();
 </script>
+    </div>
 </div>

@@ -1,0 +1,95 @@
+@using System.Linq
+@using NewLife.Cube.Entity;
+@{
+    var path = Context.Request.Path + "";
+
+    var current = ManageProvider.User;
+    var userId = current?.Id ?? 0;
+    var user = userId > 0 ? XCode.Membership.User.FindById(userId) : null;
+
+    var display = user?.DisplayName;
+    if (display.IsNullOrEmpty()) display = user?.Name;
+    var avatar = user?.GetAvatarUrl();
+    if (avatar.IsNullOrEmpty() && userId > 0) avatar = $"/Cube/Avatar?id={userId}";
+    var initial = display?[..1];
+
+    var lastLogin = user != null && user.LastLogin.Year > 1 ? user.LastLogin.ToString("yyyy-MM-dd HH:mm") : "-";
+    var registerTime = user != null && user.RegisterTime.Year > 1 ? user.RegisterTime.ToString("yyyy-MM-dd") : "-";
+
+    var links = new (String Key, String Url, String Icon)[]
+    {
+        ("Basic info", "/Admin/User/Info", "fa-user"),
+        ("Profile", $"/Admin/User/Detail?Id={userId}", "fa-eye"),
+        ("Change password", "/Admin/User/ChangePassword", "fa-key"),
+        ("Third-party authorization", "/Admin/User/Binds", "fa-plug"),
+        ("Tenant information", "/Admin/User/TenantSetting", "fa-building-o"),
+        ("Security center", "/Admin/User/Info#account-security", "fa-shield"),
+        ("Notification records", $"/Admin/NotificationRecord?userId={userId}&channel=InApp", "fa-bell-o"),
+        ("Linked accounts", $"/Admin/UserConnect?userId={userId}", "fa-link"),
+        ("Tokens", $"/Admin/UserToken?userId={userId}", "fa-ticket"),
+        ("OAuth log", $"/Admin/OAuthLog?userId={userId}", "fa-history"),
+        ("Logs", $"/Admin/Log?userId={userId}", "fa-list-alt"),
+    };
+}
+@* 个人中心左侧资料卡：仅资料/安全相关页面使用，管理页仍走 _User_Nav 横向页签 *@
+<link rel="stylesheet" href="~/Content/profile.css?v=20261204" />
+<aside class="acct-side">
+    <div class="acct-card">
+        <div class="profile-hero">
+            <span class="acct-avatar">
+                @if (!avatar.IsNullOrEmpty())
+                {
+                    <img src="@avatar" alt="@display" />
+                }
+                else
+                {
+                    <span class="acct-avatar-text">@initial</span>
+                }
+            </span>
+            <div class="profile-name">@display</div>
+            <div class="profile-account">@user?.Name</div>
+            @if (user != null && user.Roles != null)
+            {
+                <div class="profile-roles">
+                    @foreach (var role in user.Roles)
+                    {
+                        <span class="label label-primary">@role</span>
+                    }
+                </div>
+            }
+            <div class="online">@L.T("Online")</div>
+        </div>
+        <div class="profile-stats">
+            <div class="st">
+                <div class="st-lbl">@L.T("Sign-in count")</div>
+                <div class="st-val">@(user?.Logins ?? 0)</div>
+            </div>
+            <div class="st">
+                <div class="st-lbl">@L.T("Last sign-in")</div>
+                <div class="st-val">@lastLogin</div>
+            </div>
+            <div class="st">
+                <div class="st-lbl">@L.T("Last sign-in IP")</div>
+                <div class="st-val">@(user?.LastLoginIP ?? "-")</div>
+            </div>
+            <div class="st">
+                <div class="st-lbl">@L.T("Registration time")</div>
+                <div class="st-val">@registerTime</div>
+            </div>
+        </div>
+        <nav class="profile-links" aria-label="@L.T("Profile")">
+            @foreach (var item in links)
+            {
+                if (item.Key == "Notification records")
+                {
+                    <div class="profile-links-sep">@L.T("Account")</div>
+                }
+                var urlPath = item.Url.Split('?', '#')[0];
+                var active = item.Key != "Security center" && path.EqualIgnoreCase(urlPath);
+                <a href="@item.Url" class="@(active ? "active" : "")">
+                    <i class="fa @item.Icon" aria-hidden="true"></i>@L.T(item.Key)
+                </a>
+            }
+        </nav>
+    </div>
+</aside>

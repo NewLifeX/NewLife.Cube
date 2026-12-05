@@ -12,9 +12,10 @@
 
     var tenantId = ViewData["TenantId"]?.ToInt();
 }
-<div class="profile-wrap">
-    @await Html.PartialAsync("_User_Nav")
+<div class="profile-wrap acct-layout">
+    @await Html.PartialAsync("_User_AccountNav")
 
+    <div class="acct-main">
     @using (Html.BeginForm("TenantSetting", "User", null, FormMethod.Post, null, new { @class = "form-horizontal" }))
 {
     <div class="form-section">
@@ -49,4 +50,5 @@
         <button type="button" class="btn btn-default" onclick="history.go(-1);"><i class="fa fa-times"></i> @L.T("Cancel")</button>
     </div>
 }
+    </div>
 </div>
