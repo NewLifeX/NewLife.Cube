@@ -209,12 +209,12 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 | 铃铛 | 未读数、最近 5 条、全部已读 | `Views/Shared/_NotifyBell.cshtml`；`/Admin/NotificationRecord/NotifyCount`、`NotifyRecent`、`NotifyMarkRead`、`NotifyMarkAllRead` | 已有 |
 | 消息中心 | 分类/状态/时间筛选、批量、分页 | `/Admin/NotificationRecord`（`NotificationRecordController`，通用只读列表 `Views/Shared/List.cshtml`） | 已有；分类 Tabs 为设计增强，待补 |
 | 通知偏好 | 类别 × 渠道开关 | 无现成视图 | **待补**：按 ACE 目录结构新增 `Areas/Admin/Views/NotificationRecord/_Prefs.cshtml` 与对应控制器动作 |
-| 资料卡 | 头像、角色、在线、登录统计 | `Areas/Admin/Views/User/Info.cshtml`、`Views/Shared/_User_Nav.cshtml` | 已有（见[用户信息.html](../../用户信息.html)） |
-| 修改密码 | 当前/新/确认 + 强度 | `Areas/Admin/Views/User/ChangePassword.cshtml`（移动端 `MChangePassword.cshtml`） | 已有 |
+| 资料卡 | 头像、角色、在线、登录统计 | `Areas/Admin/Views/User/Info.cshtml`、`Views/Shared/_User_AccountNav.cshtml` | 已有（见[用户信息.html](../../用户信息.html)）；个人中心已按本稿改为左侧资料卡 + 右侧卡片栈 |
+| 修改密码 | 当前/新/确认 + 强度 | `Areas/Admin/Views/User/ChangePassword.cshtml`（移动端 `MChangePassword.cshtml`） | 已有；已补强度条、规则提示与显示/隐藏密码 |
 | 邮箱/手机绑定 | 掩码、更换、验证码 | `User/Info` 表单 `Mail`/`Mobile` 字段；短信/邮件通道 `SmsConfig`/`MailConfig` | 部分已有；验证码换绑待补 |
-| 第三方绑定 | 已绑定/未绑定、解绑 | `Areas/Admin/Views/User/Binds.cshtml`；`/Sso/Bind/{name}`、`/Sso/UnBind/{name}` | 已有 |
+| 第三方绑定 | 已绑定/未绑定、解绑 | `Areas/Admin/Views/User/Binds.cshtml`；`/Sso/Bind/{name}`、`/Sso/UnBind/{name}` | 已有；已改为绑定行卡片 |
 | MFA 管理 | 状态、开通步骤、关闭 | `CubeSetting.EnableMfa` 已存在，无管理视图 | **待补**：新增 `Areas/Admin/Views/User/_Mfa.cshtml` 与 TOTP 管理动作（命名与 API 版 G-03 对齐） |
-| 关闭账号/导出/令牌 | 二次确认、危险区 | `UserController.CloseAccount`、`ExportData`、`RevokeTokens` | 已有 |
+| 关闭账号/导出/令牌 | 二次确认、危险区 | `UserController.CloseAccount`、`ExportData`、`RevokeTokens` | 已有；注销已改为危险区 + 输入登录名二次确认 |
 | 角色权限树 | 菜单树 × 6 权限位 | `Areas/Admin/Views/Role/SetPermission.cshtml`、`Role/_Form_Group.cshtml`、`RoleController.Valid`（`p{id}` / `pf{id}_{flag}`） | 已有；保存走 `POST /Admin/Role/Edit/{id}` |
 | 用户角色分配 | 主角色 + 角色组 + 数据范围 | `Areas/Admin/Controllers/UserController.Edit`、`Areas/Admin/Models/UserModel.cs`（`RoleId`/`RoleIds`/`DepartmentId`） | 已有 |
 | 设置中心 | 5 单对象 + 4 列表型 | `Common/ConfigController.cs`、`Areas/Admin/Views/Shared/_Object_Nav.cshtml`、`Views/Shared/ObjectForm.cshtml`；`/Admin/Core|Sys|Star|XCode|Cube`、`/Admin/MailConfig|SmsConfig|OAuthConfig|AccessRule` | 已有导航；聚合 Tabs 为设计建议，落地按独立路由 |
@@ -230,6 +230,7 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 3. **权限按钮显隐**：通知删除、角色保存、文件删除等按钮按 `PermissionFlags` 渲染，无权限不显示。
 4. **通知中心不是新模块**：MVC 复用 `NotificationRecord` 通用列表，只在 `_NotifyBell.cshtml` 与列表筛选参数上扩展，不要新建重复实体。
 5. **MFA 与偏好为"待补"**：实现前先登记《功能清单》待修复项，避免设计稿被误认为已实现。
+6. **个人中心双栏布局**：资料/安全页使用 `Areas/Admin/Views/Shared/_User_AccountNav.cshtml` 提供左侧资料卡与快捷入口；用户管理下的列表/详情/编辑/审计页仍走 `_User_Nav.cshtml` 横向页签，两者不要混用。
 
 ---
 
