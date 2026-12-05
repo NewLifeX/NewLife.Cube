@@ -152,37 +152,36 @@ test('高级菜单-导出在前、导入在后，删除全部无查询条件时�
   await expect(menu.getByRole('menuitem', { name: /批量删除/ })).toHaveCount(0);
 });
 
-test('搜索-收起态第一行三格，展开后每行三列栅格', async ({ page }) => {
+test('搜索-收起态出首个条件与末尾动作格，展开后每行三列栅格', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
   const search = page.locator('.cts-wrap');
-  // 收起态：第一行三格 = 关键字 + 第一个条件 + 动作钮（查询/重置/更多），其余条件不渲染
+  // 收起态：只渲染第一个条件 + 末尾动作格（关键字 + 查询/重置/更多）
   await expect(search.locator('.cts-item')).toHaveCount(1);
   await expect(search.locator('.cts-toggle')).toContainText('更多');
   await expect(search.locator('.cts-actions')).toHaveCount(1);
+  await expect(search.locator('.cts-actions .cts-keyword')).toHaveCount(1);
   await expect(search).toHaveScreenshot();
 
   await search.locator('.cts-toggle').click();
   await expect(search.locator('.cts-item')).toHaveCount(6);
   await expect(search.locator('.cts-toggle')).toContainText('收起');
-  // 三列栅格：DOM 格序 = 关键字 → 动作格 → 条件×N（动作格靠 CSS 钉回第一行最右列）
+  // 三列栅格：DOM 格序 = 条件×N → 动作格（关键字紧邻查询按钮）
   const grid = search.locator('.cts-grid');
   // 中文 locale 下 getComputedStyle 用全角逗号分隔列表值，正则分隔符无关
   await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px$/);
-  await expect(grid.locator('> *').first()).toHaveClass(/cts-input/);
-  await expect(grid.locator('> *').nth(1)).toHaveClass(/cts-cell--end/);
-  await expect(grid.locator('> *').nth(2)).toHaveClass(/cts-item/);
+  await expect(grid.locator('> *').first()).toHaveClass(/cts-item/);
+  await expect(grid.locator('> *').last()).toHaveClass(/cts-cell--end/);
+  await expect(grid.locator('> .cts-cell--end .cts-keyword')).toBeVisible();
   await expect(grid.locator('> .cts-cell--end').getByRole('button', { name: '查询' })).toBeVisible();
-  // 展开后动作格仍钉在第一行行尾（与关键字同 y、在最右列），不随条件流到尾行
-  const box = (sel: string) => grid.locator(sel).boundingBox().then((b) => ({ x: b!.x, y: Math.round(b!.y) }));
-  const inputBox = await box('> .cts-input');
+  // 动作格在条件之后：x 大于首个条件、y 不小于首个条件
+  const box = (sel: string) => grid.locator(sel).boundingBox().then((b) => ({ x: b!.x, y: Math.round(b!.y), width: b!.width }));
+  const keywordBox = await box('> .cts-cell--end .cts-keyword');
   const endBox = await box('> .cts-cell--end');
   const firstItemBox = await box('> .cts-item >> nth=0');
-  expect(endBox.y).toBe(inputBox.y);
-  expect(endBox.x).toBeGreaterThan(firstItemBox.x);
-  // 每行三列：第二格（条件1）自动流从第二行开始（第一行被动作格钉掉一列）
-  const secondItemBox = await box('> .cts-item >> nth=1');
-  expect(secondItemBox.y).toBeGreaterThan(inputBox.y);
+  expect(endBox.y).toBeGreaterThanOrEqual(firstItemBox.y);
+  expect(keywordBox.x).toBeGreaterThan(firstItemBox.x);
+  expect(endBox.x + endBox.width).toBeGreaterThan(firstItemBox.x + firstItemBox.width);
   await expect(search).toHaveScreenshot();
 });
 
@@ -234,8 +233,8 @@ test('行为-勾选后批量条出现且删除可用', async ({ page }) => {
 test('行为-关键字回车即查并收窄结果', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
-  await page.locator('.cts-input input').fill('注塑机 B');
-  await page.locator('.cts-input input').press('Enter');
+  await page.locator('.cts-keyword input').fill('注塑机 B');
+  await page.locator('.cts-keyword input').press('Enter');
   await expect(table(page).locator('.el-table__row')).toHaveCount(1);
   await expect(table(page)).toContainText('注塑机 B');
 

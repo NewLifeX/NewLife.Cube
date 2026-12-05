@@ -31,6 +31,7 @@ public class LogControllerSearchTests
         var user = Assert.IsType<SearchField>(fields.GetField("UserId"));
         Assert.Equal("user", user.ItemType);
         Assert.Equal("User", user.DisplayName);
+        Assert.Equal("user", user.ToDictionary()["itemType"]);
 
         var keyword = Assert.IsType<SearchField>(fields.GetField("Q"));
         Assert.Equal("Q", keyword.Name);

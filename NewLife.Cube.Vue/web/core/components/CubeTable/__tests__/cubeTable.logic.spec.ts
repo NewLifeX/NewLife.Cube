@@ -70,6 +70,12 @@ describe('CubeTable/logic 搜索控件显示态', () => {
     expect(control.span).toBe(1);
   });
 
+  it('应该识别大基数用户字段 当 itemType=user 时', () => {
+    const control = buildSearchControl({ name: 'UserId', displayName: '用户', typeName: 'Int32', itemType: 'user' });
+    expect(control.kind).toBe('user');
+    expect(control.key).toBe('UserId');
+  });
+
   it('应该拆成 min/max 两个键 当数值与时间范围条件时', () => {
     expect(buildSearchControl(FIELDS.count)).toMatchObject({
       kind: 'numberRange',
