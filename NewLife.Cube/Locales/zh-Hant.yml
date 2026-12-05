@@ -2262,6 +2262,9 @@
 "Unread notifications ({0})": "未讀通知（{0}）"
 "Confirm handle selected notifications?": "確認處理選取的通知？"
 "Mark all unread notifications as read?": "將所有未讀通知標記為已讀？"
+"Custom range": "自訂區間"
+"Start date": "開始日期"
+"End date": "結束日期"
 
 # 多標籤頁
 "Open pages": "開啟的頁面"

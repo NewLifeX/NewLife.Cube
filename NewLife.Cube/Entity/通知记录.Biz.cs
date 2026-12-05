@@ -646,7 +646,14 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         if (userId <= 0 && !admin) return [];
 
         var exp = GetInAppExp(userId, admin);
-        if (!category.IsNullOrEmpty()) exp &= _.Category == category;
+        if (!category.IsNullOrEmpty())
+        {
+            // 空分类在页签中归入 System，过滤时一并包含历史空值
+            if (category.EqualIgnoreCase("System"))
+                exp &= _.Category == category | _.Category.IsNull() | _.Category == "";
+            else
+                exp &= _.Category == category;
+        }
         if (read != null) exp &= _.Read == read;
         if (handled != null) exp &= _.Handled == handled;
         exp &= _.Id.Between(start, end, Meta.Factory.Snow);

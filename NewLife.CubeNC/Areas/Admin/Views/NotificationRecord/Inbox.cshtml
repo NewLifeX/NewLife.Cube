@@ -14,6 +14,7 @@
     var unreadTotal = ViewBag.NotifyUnreadTotal as Int32? ?? 0;
 
     var category = page["category"] + "";
+    var viewUnread = category.IsNullOrEmpty() ? unreadTotal : (counts.TryGetValue(category, out var categoryUnread) ? categoryUnread : 0);
     var status = page["status"] + "";
     var key = page["q"] + "";
     var range = page["range"] + "";
@@ -21,6 +22,7 @@
     var endDate = page["dtEnd"].ToDateTime();
     var dtStart = startDate.Year > 2000 ? startDate.ToString("yyyy-MM-dd") : "";
     var dtEnd = endDate.Year > 2000 ? endDate.ToString("yyyy-MM-dd") : "";
+    var showCustomRange = range.EqualIgnoreCase("custom") || !dtStart.IsNullOrEmpty() || !dtEnd.IsNullOrEmpty();
 
     var baseUrl = Url.Action("Index", "NotificationRecord", new { area = "Admin" });
     var readUrl = Url.Action("NotifyMarkReadBatch", "NotificationRecord", new { area = "Admin" });
@@ -117,17 +119,24 @@
         .cube-msg-center .cm-btn-danger:hover { border-color: #d9534f; color: #d9534f; }
         .cube-msg-center .cm-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #eef1f4; background: #fcfdfe; }
         .cube-msg-center .cm-table-wrap { overflow-x: auto; }
-        .cube-msg-center .cm-table { width: 100%; min-width: 880px; margin: 0; border-collapse: collapse; font-size: 12.5px; }
+        .cube-msg-center .cm-table { width: 100%; min-width: 760px; margin: 0; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
         .cube-msg-center .cm-table th { padding: 9px 10px; border-bottom: 1px solid #e5e9ee; background: #f5f8fc; color: #8a9199; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
         .cube-msg-center .cm-table td { padding: 10px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
+        .cube-msg-center .cm-table th:nth-child(1) { width: 34px; }
+        .cube-msg-center .cm-table th:nth-child(3) { width: 80px; }
+        .cube-msg-center .cm-table th:nth-child(4) { width: 76px; }
+        .cube-msg-center .cm-table th:nth-child(5) { width: 70px; }
+        .cube-msg-center .cm-table th:nth-child(6) { width: 100px; }
+        .cube-msg-center .cm-table th:nth-child(7) { width: 70px; }
+        .cube-msg-center .cm-table th:nth-child(8) { width: 196px; }
         .cube-msg-center .cm-table tbody tr:hover { background: #f0f6fb; }
         .cube-msg-center .cm-table tbody tr.is-unread { background: #f8fbfe; }
         .cube-msg-center .cm-table tbody tr.is-unread:hover { background: #eef6fc; }
-        .cube-msg-center .cm-check { width: 30px; text-align: center; }
-        .cube-msg-center .cm-title-cell { max-width: 460px; }
-        .cube-msg-center .cm-title { display: inline-flex; align-items: center; gap: 6px; color: #262a2e; font-size: 13px; font-weight: 600; }
-        .cube-msg-center .cm-title.unread::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2b7dbc; }
-        .cube-msg-center .cm-desc { display: block; max-width: 520px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a9199; font-size: 11.5px; }
+        .cube-msg-center .cm-check { width: 34px; text-align: center; }
+        .cube-msg-center .cm-title-cell { max-width: 100%; overflow: hidden; }
+        .cube-msg-center .cm-title { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: #262a2e; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cube-msg-center .cm-title.unread::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #2b7dbc; }
+        .cube-msg-center .cm-desc { display: block; max-width: 100%; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a9199; font-size: 11.5px; }
         .cube-msg-center .cm-muted { color: #8a9199; }
         .cube-msg-center .cm-nowrap { white-space: nowrap; }
         .cube-msg-center .cm-tag { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 10.5px; line-height: 16px; white-space: nowrap; }
@@ -197,13 +206,13 @@
                     <option value="today" selected="@(range.EqualIgnoreCase("today") ? "selected" : null)">@L.T("Today")</option>
                     <option value="7d" selected="@(range.EqualIgnoreCase("7d") ? "selected" : null)">@L.T("Last 7 days")</option>
                     <option value="30d" selected="@(range.EqualIgnoreCase("30d") ? "selected" : null)">@L.T("Last 30 days")</option>
+                    <option value="custom" selected="@(range.EqualIgnoreCase("custom") ? "selected" : null)">@L.T("Custom range")</option>
                 </select>
             </div>
-            <div class="cm-f">
-                <label for="cmStart">@L.T("Custom")</label>
-                <input id="cmStart" name="dtStart" type="date" value="@dtStart" />
+            <div class="cm-f cm-custom" style="@(showCustomRange ? "" : "display:none;")">
+                <input id="cmStart" name="dtStart" type="date" value="@dtStart" aria-label="@L.T("Start date")" />
                 <span class="cm-muted">~</span>
-                <input id="cmEnd" name="dtEnd" type="date" value="@dtEnd" />
+                <input id="cmEnd" name="dtEnd" type="date" value="@dtEnd" aria-label="@L.T("End date")" />
             </div>
             <button type="submit" class="cm-btn cm-btn-primary"><i class="fa fa-search" aria-hidden="true"></i>@L.T("Search")</button>
             <a href="@baseUrl?channel=InApp" class="cm-btn"><i class="fa fa-undo" aria-hidden="true"></i>@L.T("Reset")</a>
@@ -215,7 +224,7 @@
             <button type="button" class="cm-btn" data-cm-batch="handle" disabled><i class="fa fa-share-square-o" aria-hidden="true"></i>@L.T("Handle")</button>
             <button type="button" class="cm-btn cm-btn-danger" data-cm-batch="delete" disabled><i class="fa fa-trash-o" aria-hidden="true"></i>@L.T("Delete")</button>
             <span class="cm-spacer"></span>
-            <span class="cm-hint">@L.T("Total {0} items", page.TotalCount.ToString("n0")) · @L.T("Unread") @unreadTotal</span>
+            <span class="cm-hint">@L.T("Total {0} items", page.TotalCount.ToString("n0")) · @L.T("Unread") @viewUnread</span>
         </div>
 
         <div class="cm-table-wrap">
@@ -308,6 +317,22 @@
             var checkAll = root.querySelector('#cmCheckAll');
             var toastEl = root.querySelector('#cmToast');
             var batchButtons = Array.prototype.slice.call(root.querySelectorAll('[data-cm-batch]'));
+            var rangeSelect = root.querySelector('#cmRange');
+            var customRange = root.querySelector('.cm-custom');
+
+            // 选择“自定义区间”时才显示起止日期，保持筛选行紧凑；切回快捷区间时清空日期
+            if (rangeSelect && customRange) {
+                rangeSelect.addEventListener('change', function () {
+                    var custom = rangeSelect.value === 'custom';
+                    customRange.style.display = custom ? '' : 'none';
+                    if (!custom) {
+                        var start = root.querySelector('#cmStart');
+                        var end = root.querySelector('#cmEnd');
+                        if (start) start.value = '';
+                        if (end) end.value = '';
+                    }
+                });
+            }
 
             function rowChecks() {
                 return Array.prototype.slice.call(root.querySelectorAll('.cm-row-check'));

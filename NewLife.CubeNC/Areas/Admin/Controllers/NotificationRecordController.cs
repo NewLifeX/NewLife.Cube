@@ -150,6 +150,18 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
                 if (!item.IsNullOrEmpty() && !categories.Contains(item, StringComparer.OrdinalIgnoreCase)) categories.Add(item);
             }
 
+            // 页签按设计稿顺序排列，其余分类按名称追加
+            var order = new Dictionary<String, Int32>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["System"] = 1,
+                ["Business"] = 2,
+                ["Approval"] = 3,
+                ["Security"] = 4,
+                ["Team"] = 5,
+                ["Marketing"] = 6,
+            };
+            categories = categories.OrderBy(e => order.TryGetValue(e, out var n) ? n : 99).ThenBy(e => e).ToList();
+
             ViewBag.NotifyCategoryCounts = counts;
             ViewBag.NotifyCategories = categories;
             ViewBag.NotifyUnreadTotal = counts.Values.Sum();
