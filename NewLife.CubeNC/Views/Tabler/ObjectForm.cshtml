@@ -9,6 +9,7 @@
 	var list = ViewBag.Fields as IList<DataField>;
 	var dic = list
 		.GroupBy(e => e.Category + "")
+		.OrderBy(e => e.Key.IsNullOrEmpty() ? 0 : 1)
 		.ToDictionary(e => e.Key, e => e.ToList());
 }
 <div class="row">
@@ -26,7 +27,7 @@
 					@if (dic.Count > 1)
 					{
 						<div class="card-header">
-							<h2 class="card-title">@item.Key</h2>
+							<h2 class="card-title">@(item.Key.IsNullOrEmpty() ? L.T("Default") : item.Key)</h2>
 						</div>
 					}
 					<div class="card-body">

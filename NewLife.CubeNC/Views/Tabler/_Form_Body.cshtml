@@ -4,15 +4,55 @@
 @{
     var entity = Model as IEntity;
     var fields = ViewBag.Fields as FieldCollection;
+    // 按 Category 分组，未分类字段归入「默认」组并置首；只有一组时平铺
+    var groupFields = fields.GroupByCategory(entity);
 }
-<div class="card-body">
-    <div class="row">
-        @foreach (var item in fields)
-        {
-            if (!item.PrimaryKey)
+@if (groupFields.Count > 1)
+{
+    var i = 0;
+    var j = 0;
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            @foreach (var group in groupFields)
             {
-                @await Html.PartialAsync("_Form_Group", new EntityField(entity, item))
+                <li class="nav-item" role="presentation">
+                    <a href="@("#cube-form-group-" + i)" class="nav-link @(i == 0 ? "active" : "")" data-bs-toggle="tab" role="tab" aria-selected="@(i == 0 ? "true" : "false")">@L.T(group.Key)</a>
+                </li>
+                i++;
             }
-        }
+        </ul>
     </div>
-</div>
+    <div class="card-body">
+        <div class="tab-content">
+            @foreach (var group in groupFields)
+            {
+                <div class="tab-pane fade @(j == 0 ? "active show" : "")" id="@("cube-form-group-" + j)" role="tabpanel">
+                    <div class="row">
+                        @foreach (var item in group.Value)
+                        {
+                            if (!item.PrimaryKey)
+                            {
+                                @await Html.PartialAsync("_Form_Group", new EntityField(entity, item))
+                            }
+                        }
+                    </div>
+                </div>
+                j++;
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="card-body">
+        <div class="row">
+            @foreach (var item in fields)
+            {
+                if (!item.PrimaryKey)
+                {
+                    @await Html.PartialAsync("_Form_Group", new EntityField(entity, item))
+                }
+            }
+        </div>
+    </div>
+}

@@ -458,7 +458,8 @@ public class FieldCollection : List<DataField>
     public IDictionary<String, IList<DataField>> GroupByCategory(IEntity entity)
     {
         var dic = new Dictionary<String, IList<DataField>>();
-        var groupFields = this.GroupBy(e => e.Category + "").ToList();
+        // 未分类字段归入「默认」组并置首，其余分组保持首次出现顺序（OrderBy 稳定排序）
+        var groupFields = this.GroupBy(e => e.Category + "").OrderBy(e => e.Key.IsNullOrEmpty() ? 0 : 1).ToList();
         foreach (var item in groupFields)
         {
             var key = item.Key.IsNullOrEmpty() ? "默认" : item.Key;

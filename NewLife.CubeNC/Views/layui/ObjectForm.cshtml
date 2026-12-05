@@ -10,6 +10,7 @@
 	var list = ViewBag.Fields as IList<DataField>;
 	var dic = list
 		.GroupBy(e => e.Category + "")
+		.OrderBy(e => e.Key.IsNullOrEmpty() ? 0 : 1)
 		.ToDictionary(e => e.Key, e => e.ToList());
 }
 
