@@ -89,4 +89,16 @@ public class AreaPageCoverageTests
         Assert.NotNull(att);
         Assert.False(att!.Visible);
     }
+
+    [Theory(DisplayName = "在线用户与用户统计为可见菜单")]
+    [InlineData(typeof(UserOnlineController))]
+    [InlineData(typeof(UserStatController))]
+    public void UserStats_AreVisibleMenus(Type controllerType)
+    {
+        var att = controllerType.GetCustomAttribute<MenuAttribute>();
+
+        Assert.NotNull(att);
+        Assert.True(att!.Visible, $"{controllerType.Name} 应默认显示在系统管理中");
+        Assert.True(att.Order > 0, $"{controllerType.Name} 应指定排序号");
+    }
 }
