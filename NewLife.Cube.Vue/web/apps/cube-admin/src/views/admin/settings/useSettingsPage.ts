@@ -20,7 +20,7 @@ export interface SettingsEntry {
 
 /**
  * 设置中心条目。顺序与 MVC 设置页导航一致：
- * 五个单对象配置页在前，四个列表型配置实体在后。
+ * 五个单对象配置页在前，三个列表型配置实体在后。
  */
 export const settingsEntries: SettingsEntry[] = [
   { controller: 'Core', path: '/Admin/Core', kind: 'form' },
@@ -31,7 +31,6 @@ export const settingsEntries: SettingsEntry[] = [
   { controller: 'SmsConfig', path: '/Admin/SmsConfig', kind: 'list' },
   { controller: 'MailConfig', path: '/Admin/MailConfig', kind: 'list' },
   { controller: 'OAuthConfig', path: '/Admin/OAuthConfig', kind: 'list' },
-  { controller: 'AccessRule', path: '/Admin/AccessRule', kind: 'list' },
 ];
 
 /** 路由命名风格：设置页的入口地址需与菜单动态路由保持同一风格 */

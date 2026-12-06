@@ -2,8 +2,8 @@
 /**
  * 设置页外壳：页头 + 设置导航 Tab + 内容。
  *
- * 五个单对象配置页（Core/Sys/Star/XCode/Cube）与四个列表型配置页
- * （SmsConfig/MailConfig/OAuthConfig/AccessRule）共用同一套导航，
+ * 五个单对象配置页（Core/Sys/Star/XCode/Cube）与三个列表型配置页
+ * （SmsConfig/MailConfig/OAuthConfig）共用同一套导航，
  * 每个页面都通过自己的路由地址进入，可直接刷新与收藏。
  * 页面形态由 `settingsEntries` 声明，视图文件只负责占住路由目录。
  */
