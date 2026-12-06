@@ -15,7 +15,9 @@
 |------|------|------|
 | `/Auth/Login` | POST | 用户名密码 / 验证码登录（`category` 为空表示密码登录） |
 | `/Auth/Refresh` | POST | 刷新访问令牌 |
-| `/Auth/Info` | GET | 当前登录用户信息 |
+| `/Auth/Info` | GET | 当前登录用户信息（含可切换租户列表） |
+| `/Auth/Tenants` | GET | 当前用户的全部租户成员关系（个人中心「我的租户」） |
+| `/Auth/SwitchTenant` | POST | 切换当前租户 |
 | `/Auth/Logout` | POST | 登出 |
 | `/Auth/Register` | POST | 注册（多租户需带 `X-App-Id` 或 `X-Tenant`） |
 | `/Auth/SendCode` | POST | 发送手机/邮箱验证码 |

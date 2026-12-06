@@ -309,8 +309,10 @@ JWT 令牌**不包含** TenantId，这是有意为之：
 
 ### 5.4 租户切换与安全加固
 
-- **租户切换入口**（`IndexController ?TenantId=`）：管理后台（租户0）**仅系统管理员**可切换；普通用户仅能切换到其所属的有效租户（`TenantUser.Enable`）。
-- **租户设置接口**（`UserController.TenantSetting`）：写入租户 Cookie 前校验 `TenantUser` 归属，无权限租户直接拒绝。
+- **租户关系页入口**：`TenantUser` 菜单默认隐藏（`[Menu(..., false, Searchable = false)]`），不参与 MVC/SPA 菜单搜索；常规入口只在租户列表行「成员」——MVC 进友好成员管理页，SPA 进带 `tenantId` 预筛选的通用实体页。管理后台无 `tenantId` 直链回到租户列表（API 返回明确错误）；租户上下文不受影响。`FixTenantMenu` 只让租户管理菜单跟随 `EnableTenant`，不再把租户关系等菜单强制显示。
+- **我的租户**：个人中心「我的租户」页 + 基本信息页摘要，展示当前用户加入的全部租户（角色/状态/加入时间/当前标记），支持切换；系统管理员可返回管理后台（租户 0）。成员关系读取统一使用 `EntityFilterScope.SuppressAll()`，避免租户过滤器把其他租户的绑定裁掉；`/Auth/Tenants` 供 SPA 使用。
+- **租户切换入口**（`IndexController ?TenantId=`、`UserController.TenantSetting`、`Auth/SwitchTenant`）：管理后台（租户0）**仅系统管理员**可切换；普通用户仅能切换到其所属的有效租户（`TenantUser.Enable`）。
+- **租户设置接口**（`UserController.TenantSetting`）：写入租户 Cookie 前用 `TenantAccessPolicy.IsMember` 校验归属，无权限租户直接拒绝。
 - **租户 Cookie 加固**：`SaveTenant` 写入的 `TenantId-{SysName}` Cookie 已设置 `HttpOnly`，禁止脚本读取，防止 XSS 改写租户。
 - **租户上下文生命周期**：`DataScopeMiddleware` 在请求进入时保存旧租户上下文，`finally` **无条件恢复**，防止 AsyncLocal 值跨请求/后台任务泄漏。
 - **注册入口统一**：`/Auth/Register`（UserService）与 `/Admin/User/Register`（表单）解析租户后均自动创建 `TenantUser` 绑定；未开启多租户时不解析也不设置租户上下文。

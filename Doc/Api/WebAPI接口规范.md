@@ -322,7 +322,8 @@ HTTP 403  { "code": 403, "message": "用户 admin 访问资源 [Student/Delete] 
 | 认证 | POST | `/Auth/ResetPassword` | 匿名 | 验证码重置密码 |
 | 认证 | GET/POST | `/Auth/Activate`、`/Auth/SendActivateCode` | 匿名 | 账号激活 |
 | 认证 | GET | `/Auth/OAuthPendingInfo` | 匿名 | OAuth 回跳预填信息 |
-| 认证 | GET | `/Auth/Info` | 登录 | 当前用户、角色、权限、租户 |
+| 认证 | GET | `/Auth/Info` | 登录 | 当前用户、角色、权限、租户（可切换列表） |
+| 认证 | GET | `/Auth/Tenants` | 登录 | 当前用户的全部租户成员关系（含停用状态与角色） |
 | 认证 | POST | `/Auth/SwitchTenant` | 登录 | 切换租户，成功后前端刷新 |
 | 认证 | POST | `/Auth/Logout` | 匿名/令牌 | 注销当前令牌 |
 | MFA | POST | `/Mfa/Verify` | 匿名（凭 `mfaToken`） | 完成登录二步验证 |

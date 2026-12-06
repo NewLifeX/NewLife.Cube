@@ -242,6 +242,7 @@ public ActionResult SwitchTenant(Int32 tenantId)
 > - 租户设置接口（`UserController.TenantSetting`）写入 Cookie 前校验 `TenantUser` 归属。
 > - 租户 Cookie（`TenantId-{SysName}`）已设置 `HttpOnly`，防止 XSS 改写。
 > - 已认证用户在 token 校验层统一执行 `ValidateTenant`（fail-closed）：普通用户必须处于有效租户上下文，无有效租户拒绝访问（401/403）。
+> - 租户关系页菜单默认隐藏且不参与菜单搜索，只能从租户列表行「成员」进入；个人中心提供「我的租户」页，展示当前用户加入的全部租户并支持切换，系统管理员可返回管理后台。
 
 ### 登录时选择租户
 
