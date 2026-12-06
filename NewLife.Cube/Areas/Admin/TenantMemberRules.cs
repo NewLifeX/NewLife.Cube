@@ -44,8 +44,13 @@ public static class TenantMemberRules
     {
         if (!TryReadRoleIds(submitted, out var ids)) return "The role is not allowed for this tenant";
 
-        var allow = ReadRoleIdSet(allowed);
-        if (allow.Count == 0) return null;
+        // 允许列表为空才是不限制。解析失败不能当成空：坏 token 在开头时收集到的编号是空的。
+        if (allowed.IsNullOrWhiteSpace()) return null;
+        if (!TryReadRoleIds(allowed, out var allowList))
+            return ids.Count == 0 ? null : "The role is not allowed for this tenant";
+        if (allowList.Count == 0) return null;
+
+        var allow = new HashSet<Int32>(allowList);
         foreach (var id in ids)
         {
             if (!allow.Contains(id)) return "The role is not allowed for this tenant";
@@ -60,12 +65,6 @@ public static class TenantMemberRules
     {
         if (!TryReadRoleIds(submitted, out var ids) || ids.Count == 0) return null;
         return String.Join(",", ids);
-    }
-
-    static HashSet<Int32> ReadRoleIdSet(String? raw)
-    {
-        TryReadRoleIds(raw, out var ids);
-        return new HashSet<Int32>(ids);
     }
 
     static Boolean TryReadRoleIds(String? raw, out List<Int32> ids)

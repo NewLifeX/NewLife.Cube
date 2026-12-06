@@ -37,6 +37,10 @@ public class TenantMemberRulesTests
         Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("2,abc", "2"));
         Assert.Null(TenantMemberRules.RoleScopeReason("2", "2，4"));
         Assert.Null(TenantMemberRules.RoleScopeReason("9", ""));
+        Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("9", "abc"));
+        Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("2", "0,2"));
+        Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("2", "abc,2"));
+        Assert.Null(TenantMemberRules.RoleScopeReason("", "abc"));
         Assert.Equal("2,4", TenantMemberRules.NormalizeRoleIds("2, 4,2"));
         Assert.Null(TenantMemberRules.NormalizeRoleIds(""));
     }
