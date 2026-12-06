@@ -1105,13 +1105,13 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
 
         if (position.IsNullOrEmpty() || position == "top")
         {
-            var charts = ViewBag.Charts as IList<ECharts> ?? [];
+            var charts = EChartsCollection.AsList((Object)ViewBag.Charts);
             charts.Add(chart);
             ViewBag.Charts = charts;
         }
         else
         {
-            var charts = ViewBag.Charts2 as IList<ECharts> ?? [];
+            var charts = EChartsCollection.AsList((Object)ViewBag.Charts2);
             charts.Add(chart);
             ViewBag.Charts2 = charts;
         }

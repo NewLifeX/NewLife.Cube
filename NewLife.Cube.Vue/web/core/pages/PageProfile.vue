@@ -34,6 +34,9 @@
           </div>
         </div>
         <div class="header-actions">
+          <el-button data-role="export-personal" :loading="exporting" @click="exportPersonal">
+            {{ t('profile.exportData') }}
+          </el-button>
           <el-button type="primary" plain @click="goSecurity">
             {{ t('profile.securityManage') }}
           </el-button>
@@ -136,6 +139,7 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import request from '../utils/request';
 import { resolveAssetUrl } from '../utils/url';
+import { downloadPersonalData } from './profileExport.logic';
 
 /** 个人中心展示所需的用户信息子集（对齐 /Auth/Info 返回的 UserInfo） */
 interface ProfileInfo {
@@ -175,6 +179,7 @@ const info = ref<ProfileInfo | null>(null);
 const loading = ref(false);
 /** 头像加载失败标志（回退首字母） */
 const avatarError = ref(false);
+const exporting = ref(false);
 /** 后端未填写的日期返回 0001-01-01，统一显示为占位符 */
 const dateText = (value?: string) => (!value || value.startsWith('0001-01-01') ? '-' : value);
 
@@ -186,6 +191,19 @@ const initial = computed(() => Array.from(displayName.value)[0]?.toUpperCase() |
 const avatarUrl = computed(() =>
   info.value?.id ? resolveAssetUrl(`/Cube/Avatar/${info.value.id}`) : '',
 );
+
+/** 下载当前用户自己的个人数据 */
+async function exportPersonal(): Promise<void> {
+  exporting.value = true;
+  try {
+    await downloadPersonalData((url, config) => request.get(url, config));
+    ElMessage.success(t('profile.exportSuccess'));
+  } catch {
+    ElMessage.error(t('profile.exportFailed'));
+  } finally {
+    exporting.value = false;
+  }
+}
 
 /** 跳转安全中心（改密码 / 验证更换邮箱手机） */
 function goSecurity(): void {
@@ -302,6 +320,8 @@ onMounted(() => {
 
 .header-actions {
   flex-shrink: 0;
+  display: flex;
+  gap: 8px;
 }
 
 /* ───────── 分段标题 ───────── */

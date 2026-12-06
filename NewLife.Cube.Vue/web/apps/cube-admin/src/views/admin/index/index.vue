@@ -33,6 +33,9 @@
                 <el-icon><Refresh /></el-icon>
                 {{ t('grid.refresh') }}
               </el-button>
+              <router-link class="el-button" to="/Admin/Index/Main">
+                {{ t('serverInfo.open') }}
+              </router-link>
             </div>
           </template>
 
@@ -155,14 +158,6 @@
                   style="width: 200px; margin-right: 10px"
                   @change="getAssemblyList"
                 />
-                <el-button type="warning" @click="handleMemoryFree">
-                  <el-icon><Delete /></el-icon>
-                  {{ t('adminHome.memoryFree') }}
-                </el-button>
-                <el-button type="danger" @click="handleRestart">
-                  <el-icon><Switch /></el-icon>
-                  {{ t('adminHome.restart') }}
-                </el-button>
               </div>
             </div>
           </template>
@@ -245,8 +240,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Delete, Switch, MagicStick } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { Refresh, MagicStick } from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { unwrapApiData } from '@newlifex/cube-vue/core/utils/response'
 import { getConfig } from '@newlifex/cube-vue/core/configure'
@@ -639,38 +634,6 @@ const getMenuTree = async () => {
     menuTree.value = []
   } finally {
     loading.menu = false
-  }
-}
-
-// 内存回收
-const handleMemoryFree = async () => {
-  try {
-    await request.get('/Admin/Index/MemoryFree')
-    // 刷新系统信息
-    getMainInfo()
-  } catch {
-    // 错误提示已在 request 拦截器中处理
-  }
-}
-
-// 重启系统
-const handleRestart = async () => {
-  try {
-    await ElMessageBox.confirm(
-      t('adminHome.restartConfirm'),
-      t('adminHome.restartTitle'),
-      {
-        confirmButtonText: t('button.confirm'),
-        cancelButtonText: t('button.cancel'),
-        type: 'warning',
-      }
-    )
-
-    await request.post('/Admin/Index/Restart')
-  } catch (error) {
-    if (error !== 'cancel') {
-      // 其他错误已在 request 拦截器中处理
-    }
   }
 }
 

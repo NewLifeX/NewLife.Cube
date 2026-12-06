@@ -8,11 +8,12 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ElMessageBox } from 'element-plus';
-import { ArrowDown, Delete, Download, FolderOpened, RefreshLeft, Upload } from '@element-plus/icons-vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { ArrowDown, Delete, DocumentCopy, Download, FolderOpened, RefreshLeft, Share, Upload } from '@element-plus/icons-vue';
 import { hasActiveSearch } from '../../engine/logic';
+import { buildPagePresetSnippet } from '../../engine/pagePreset';
 import { usePagePermissions } from '../../composables/usePagePermissions';
-import type { CubeEngineContext, DevelopAction } from '../../engine/types';
+import type { CubeEngineContext, DevelopAction, ListShareResult } from '../../engine/types';
 import type { CubeTableActions } from './types';
 import type { ToolbarFlags } from './cubeTable.logic';
 
@@ -49,6 +50,12 @@ const canDeleteAll = computed(
 const showDevelop = computed(
   () => props.ctx.pageSetting.value.develop === true && props.ctx.pageSetting.value.isSystem === true,
 );
+/** 分享当前查询。已经打开的分享页不再生成新链接 */
+const canShare = computed(() => !props.ctx.sharing.value);
+const shareVisible = ref(false);
+const shareLoading = ref(false);
+const shareError = ref('');
+const shareResult = ref<ListShareResult | null>(null);
 const canClearTable = computed(
   () => showDevelop.value && !hasQuery.value && props.ctx.total.value > 0,
 );
@@ -61,6 +68,7 @@ const visible = computed(
         canImport.value ||
         canDeleteSelected.value ||
         canDeleteAll.value ||
+        canShare.value ||
         showDevelop.value,
     ),
 );
@@ -146,6 +154,64 @@ async function onCommand(command: string): Promise<void> {
   }
   if (command === 'clear') {
     await develop('Clear');
+    return;
+  }
+  if (command === 'share') {
+    await openShare();
+    return;
+  }
+  if (command === 'preset') {
+    await copyPreset();
+  }
+}
+
+async function openShare(): Promise<void> {
+  shareVisible.value = true;
+  shareLoading.value = true;
+  shareError.value = '';
+  shareResult.value = null;
+  const result = await props.ctx.shareList();
+  shareLoading.value = false;
+  if (!result) {
+    shareError.value = t('grid.shareFailed');
+    return;
+  }
+  shareResult.value = result;
+}
+
+async function copyShare(): Promise<void> {
+  const url = shareResult.value?.url;
+  if (!url) {
+    ElMessage.warning(t('grid.shareEmpty'));
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    ElMessage.success(t('grid.shareCopied'));
+  } catch {
+    shareError.value = t('grid.shareFailed');
+  }
+}
+
+async function revokeShare(): Promise<void> {
+  const token = shareResult.value?.token;
+  if (!token) return;
+  const ok = await props.ctx.revokeShare(token);
+  if (ok) {
+    shareResult.value = null;
+    shareVisible.value = false;
+  }
+}
+
+async function copyPreset(): Promise<void> {
+  const prefix = props.ctx.apiPrefix.value || '';
+  const routePath = prefix.replace(/^\/api/i, '') || '/';
+  const snippet = buildPagePresetSnippet(routePath);
+  try {
+    await navigator.clipboard.writeText(snippet);
+    ElMessage.success(t('grid.presetCopied'));
+  } catch {
+    ElMessage.error(t('grid.shareFailed'));
   }
 }
 </script>
@@ -211,6 +277,16 @@ async function onCommand(command: string): Promise<void> {
           {{ t('grid.deleteAll') }}
         </el-dropdown-item>
 
+        <el-dropdown-item
+          v-if="canShare"
+          command="share"
+          :icon="Share"
+          :divided="flags.exportFile || canImport || canDeleteSelected || canDeleteAll"
+          :disabled="ctx.submitting.value"
+        >
+          {{ t('grid.share') }}
+        </el-dropdown-item>
+
         <!-- 第四组：开发工具 -->
         <el-dropdown-item
           v-if="showDevelop"
@@ -236,9 +312,30 @@ async function onCommand(command: string): Promise<void> {
         >
           {{ t('grid.clearTable') }}
         </el-dropdown-item>
+        <el-dropdown-item v-if="showDevelop" command="preset" :icon="DocumentCopy" :disabled="ctx.submitting.value">
+          {{ t('grid.presetCopy') }}
+        </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
+
+  <el-dialog v-model="shareVisible" :title="t('grid.shareTitle')" width="520px" append-to-body>
+    <div v-loading="shareLoading">
+      <el-alert v-if="shareError" :title="shareError" type="error" show-icon :closable="false" />
+      <template v-else-if="shareResult">
+        <p class="ctam-share-expire">{{ t('grid.shareExpire', { time: shareResult.expire || '-' }) }}</p>
+        <input class="ctam-share-url" data-role="share-url" :value="shareResult.url" readonly />
+      </template>
+      <el-empty v-else-if="!shareLoading" :description="t('grid.shareEmpty')" />
+    </div>
+    <template #footer>
+      <el-button @click="shareVisible = false">{{ t('button.cancel') }}</el-button>
+      <el-button v-if="shareResult" type="danger" plain @click="revokeShare">{{ t('grid.shareRevoke') }}</el-button>
+      <el-button v-if="shareResult" type="primary" data-role="share-copy" @click="copyShare">
+        {{ t('grid.shareCopy') }}
+      </el-button>
+    </template>
+  </el-dialog>
 
   <input
     ref="fileInputRef"
@@ -253,6 +350,14 @@ async function onCommand(command: string): Promise<void> {
 <style scoped>
 .ctam-file {
   display: none;
+}
+.ctam-share-url {
+  width: 100%;
+  margin-top: 8px;
+  color: var(--el-text-color-primary);
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
 }
 .ctam-menu :deep(.ctam-danger) {
   color: var(--el-color-danger);

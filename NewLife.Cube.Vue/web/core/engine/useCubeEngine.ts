@@ -138,6 +138,12 @@ export function createDefaultCubeEngineDeps(): CubeEngineDeps {
   };
 }
 
+/** 路由上的分享凭据。数组取第一项，其它类型视为没有 */
+function readShareToken(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === 'string' ? raw : '';
+}
+
 /** 安全取当前路由：脱离 router 上下文（组件单测、独立挂载）时返回 null 而不是抛错 */
 function safeRoute(): RouteLocationNormalizedLoaded | null {
   try {
@@ -157,6 +163,7 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   const resolved: CubeEngineOptions = {
     ...options,
     routePath: options.routePath ?? (options.apiPrefix ? undefined : route?.path ?? ''),
+    shareToken: options.shareToken ?? readShareToken(route?.query?.share),
   };
 
   const ctx = createCubeEngine(resolved, createDefaultCubeEngineDeps());
@@ -168,9 +175,9 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   // 显式给了 apiPrefix 或前端字段覆盖的引擎不跟随路由，否则会把调用方的配置冲掉。
   if (route && !resolved.apiPrefix && !resolved.fields) {
     watch(
-      () => route.path,
-      (path) => {
-        if (path) void ctx.reload({ routePath: path });
+      () => route.fullPath,
+      () => {
+        if (route.path) void ctx.reload({ routePath: route.path, shareToken: readShareToken(route.query.share) });
       },
     );
   }

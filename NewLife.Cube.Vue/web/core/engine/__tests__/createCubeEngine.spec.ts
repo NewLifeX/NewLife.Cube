@@ -47,6 +47,7 @@ interface RecordedCall {
   method?: string;
   params?: Record<string, unknown>;
   data?: unknown;
+  headers?: Record<string, string>;
 }
 
 function makeHttp(overrides: { blob?: Blob; detail?: unknown } = {}) {
@@ -583,5 +584,23 @@ describe('createCubeEngine 导入导出', () => {
     await ctx.searchByKeyword('阀');
     await ctx.exportFile('csv');
     expect(exportFile).toHaveBeenLastCalledWith(TYPE, { format: 'csv', q: '阀', Name: '泵' });
+  });
+
+  it('分享列表把凭据放在请求头里', async () => {
+    const { deps, http } = makeDeps();
+    const ctx = createCubeEngine({ routePath: ROUTE, shareToken: 'tok' }, deps);
+    await ctx.init();
+
+    const listCall = [...http.calls].reverse().find((call) => call.url.endsWith('/shared'));
+    expect(listCall?.headers).toEqual({ 'X-Share': 'tok' });
+    expect(listCall?.params).not.toHaveProperty('share');
+    expect(listCall?.params).not.toHaveProperty('token');
+    expect(ctx.sharing.value).toBe(true);
+    expect(ctx.pageSetting.value.isReadOnly).toBe(true);
+
+    await ctx.shareList();
+    const shareCall = [...http.calls].reverse().find((call) => call.url.endsWith('/share'));
+    expect(shareCall?.params).not.toHaveProperty('token');
+    expect(shareCall?.params).not.toHaveProperty('share');
   });
 });
