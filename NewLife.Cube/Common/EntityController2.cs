@@ -237,6 +237,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         {
             var name = df.Name;
             if (name.EqualIgnoreCase(keyName)) continue;
+            if (df.ReadOnly) continue;
 
             var fi = Factory.Fields.FirstOrDefault(e => e.Name.EqualIgnoreCase(name));
             if (fi == null) continue;
