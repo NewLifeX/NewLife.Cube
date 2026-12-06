@@ -89,4 +89,21 @@ describe('LoginPage Logo 兜底', () => {
     const wrapper = await mountPage();
     expect(wrapper.find('img.brand-logo').attributes('src')).toBe('https://cdn.example.com/logo.png');
   });
+
+  it('版权 HTML 清洗后再渲染：保留安全链接与文字，移除脚本和 SVG', async () => {
+    h.siteConfig = {
+      name: '测试站点',
+      logo: '/tenant-logo.png',
+      copyright:
+        '<p>© 2026 <a href="https://example.com">Example</a></p><script>window.__xss=1</script><svg><animate attributeName="href" values="javascript:alert(1)"/></svg>',
+    };
+    const wrapper = await mountPage();
+    const copy = wrapper.find('.footer-copy');
+    expect(copy.exists()).toBe(true);
+    expect(copy.text()).toContain('© 2026');
+    expect(copy.html()).toContain('<a href="https://example.com">Example</a>');
+    expect(copy.html()).not.toContain('<script');
+    expect(copy.html()).not.toContain('svg');
+    expect(copy.html()).not.toContain('javascript');
+  });
 });

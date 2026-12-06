@@ -36,6 +36,7 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { ArrowDown, Delete, Edit, View } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import { resolveAssetUrl } from '../../utils/url';
+import { sanitizeHtml } from '../../utils/sanitize';
 import { isBlankCell } from '../../engine/logic';
 import {
   buildColumnViews,
@@ -155,6 +156,9 @@ const blank = (row: Record<string, unknown>, column: CubeColumnView) => isBlankC
 const boolOf = (row: Record<string, unknown>, column: CubeColumnView) => cellBoolean(raw(row, column));
 const hrefOf = (row: Record<string, unknown>, column: CubeColumnView) =>
   resolveAssetUrl(String(raw(row, column) ?? ''));
+/** 富文本单元格先清洗再交给 v-html，避免列表数据注入脚本 */
+const htmlOf = (row: Record<string, unknown>, column: CubeColumnView) =>
+  sanitizeHtml(String(raw(row, column) ?? ''));
 const linkOf = (row: Record<string, unknown>, column: CubeColumnView) =>
   cellLinkUrl(column, row, pageParams.value);
 const titleOf = (row: Record<string, unknown>, column: CubeColumnView) =>
@@ -461,7 +465,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             <div class="ctg-full">
               <span
                 v-if="column.control === 'html' && column.field.itemType === 'html'"
-                v-html="String(raw(scope.row, column))"
+                v-html="htmlOf(scope.row, column)"
               />
               <pre v-else>{{ raw(scope.row, column) }}</pre>
             </div>

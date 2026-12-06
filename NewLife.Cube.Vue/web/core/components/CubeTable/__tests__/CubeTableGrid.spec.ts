@@ -45,12 +45,13 @@ async function mountGrid(
     slots?: Record<string, string>;
     props?: Record<string, unknown>;
     actions?: ReturnType<typeof makeFakeActions>;
+    global?: Record<string, unknown>;
   } = {},
 ) {
   const wrapper = mount(CubeTableGrid, {
     props: { ctx, actions: options.actions ?? makeFakeActions(), ...options.props },
     slots: options.slots ?? {},
-    global: { plugins: [ElementPlus, testI18n] },
+    global: { plugins: [ElementPlus, testI18n], ...options.global },
   });
   await nextTick();
   await nextTick();
@@ -150,6 +151,33 @@ describe('CubeTableGrid 列渲染', () => {
     });
     // 7 个字符 < 40 不触发截断；全文由 popover 承担
     expect(await textOf(ctx)).toContain('{"a":1}');
+  });
+
+  it('应该清洗富文本列后再交给 v-html 渲染 当单元格含脚本时', async () => {
+    // 后端下发的富文本是存储型 XSS 的入口：正常排版必须保留，脚本/事件属性/脚本协议必须清掉
+    const rich = { ...FIELDS.loose, name: 'Content', displayName: '正文', itemType: 'html' };
+    const payload =
+      '<p>正文 <strong>加粗</strong></p><img src="x" onerror="alert(1)">' +
+      '<a href="java&#x09;script:alert(2)">链接</a><a href="https://example.com/a">安全链接</a>' +
+      '<svg><animate attributeName="href" values="javascript:alert(3)" dur="1s"/></svg><script>alert(4)</script>';
+    const ctx = makeFakeCtx({ listFields: [rich], list: [{ Content: payload }] });
+    // ElPopover 桩直接摊开参照元素与正文，断言 v-html 拿到的就是清洗后的 HTML（jsdom 下弹层是惰性渲染的）
+    const wrapper = await mountGrid(ctx, {
+      global: {
+        stubs: {
+          ElPopover: { template: '<div><slot name="reference" /><slot /></div>' },
+        },
+      },
+    });
+    const html = wrapper.find('.ctg-full').html();
+    expect(html).toContain('<p>正文 <strong>加粗</strong></p>');
+    expect(html).toContain('<img src="x">');
+    expect(html).toContain('<a href="https://example.com/a">安全链接</a>');
+    expect(html).not.toContain('<script');
+    expect(html).not.toContain('onerror');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('<svg');
+    expect(html).not.toContain('animate');
   });
 
   it('应该按列显隐结果过滤列 当用户关掉了某一列时', async () => {
