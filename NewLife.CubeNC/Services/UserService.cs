@@ -829,12 +829,12 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
 
         var set = CubeSetting.Current;
 
-        // 减少Sql日志。DAL.Session 每次访问都会新建会话，必须切换数据库级开关，才能覆盖 FindAll 内部新建的会话
-        var db = UserOnline.Meta.Session.Dal.Db;
-        var oldSql = db.ShowSQL;
-        db.ShowSQL = false;
+        // 减少Sql日志。DbSession 按线程缓存，Db.ShowSQL 只影响之后新建的会话，必须直接关闭当前线程会话
+        var dal = UserOnline.Meta.Session.Dal;
         try
         {
+            using var showSql = dal.Session.SetShowSql(false);
+
             // 10分钟不活跃将会被删除
             var exp = UserOnline._.UpdateTime < DateTime.Now.AddSeconds(-secTimeout);
             var list = UserOnline.FindAll(exp, null, null, 0, 0);
@@ -891,10 +891,6 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
             span?.SetError(ex, null);
             throw;
         }
-        finally
-        {
-            db.ShowSQL = oldSql;
-        }
     }
 
     /// <summary>
@@ -948,12 +944,12 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         var selects = UserStat._.Id.Count();
         selects &= User.BuildStatSelects(t1, t7, t30);
 
-        // 减少Sql日志。DAL.Session 每次访问都会新建会话，必须切换数据库级开关，才能覆盖 FindAll 内部新建的会话
-        var db = User.Meta.Session.Dal.Db;
-        var oldSql = db.ShowSQL;
-        db.ShowSQL = false;
+        // 减少Sql日志。DbSession 按线程缓存，Db.ShowSQL 只影响之后新建的会话，必须直接关闭当前线程会话
+        var dal = User.Meta.Session.Dal;
         try
         {
+            using var showSql = dal.Session.SetShowSql(false);
+
             var list = User.FindAll(null, null, selects, 0, 1);
             if (list.Count > 0)
             {
@@ -975,10 +971,6 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         {
             span?.SetError(ex, null);
             throw;
-        }
-        finally
-        {
-            db.ShowSQL = oldSql;
         }
     }
     #endregion
