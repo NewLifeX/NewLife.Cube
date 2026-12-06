@@ -26,6 +26,7 @@ import {
   parseColumnVisibility,
   parseImportResult,
   primaryKeyFromFields,
+  shouldResetPageForQuery,
   resolveRowId,
   withPagination,
   buildDownloadName,
@@ -67,6 +68,13 @@ describe('engine/logic 空值过滤', () => {
       q: 'k',
       Kind: 2,
     });
+  });
+
+  it('应该在同一列表更换查询时回到第 1 页', () => {
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?status=1')).toBe(true);
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/Role?q=a')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?share=old', '/Admin/User?share=new')).toBe(false);
+    expect(shouldResetPageForQuery(undefined, '/Admin/User?q=a')).toBe(false);
   });
 
   it('应该由数据层注入分页 当调用 withPagination 时', () => {

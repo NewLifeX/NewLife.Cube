@@ -109,8 +109,14 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
 
         var cs = GetControllerAction();
         var scope = ListShare.BuildScopeUrl(cs[0], cs[1], WebHelper.Params);
-        if (CubeSetting.Current.EnableTenant && TenantContext.CurrentId >= 0)
-            scope = ListShare.AppendTenant(scope, TenantContext.CurrentId);
+        if (CubeSetting.Current.EnableTenant)
+        {
+            // 没有租户上下文也要写下范围。漏写时接收方的租户头或 cookie 会决定看到哪份数据。
+            var isSystem = user.Roles?.Any(e => e.IsSystem) == true;
+            if (!ListShare.TryFreezeTenant(TenantContext.CurrentId, isSystem, out var tenantId))
+                throw new XException(L.T("Please select a tenant"));
+            scope = ListShare.AppendTenant(scope, tenantId);
+        }
         var ut = ListShare.Upsert(user.Id, scope, CubeSetting.Current.ShareExpire);
         return Json(0, null, new
         {
@@ -205,13 +211,9 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
     {
         if (!CubeSetting.Current.EnableTenant || owner == null) return;
 
+        // 范围里没有租户就不能猜：成员关系的第一条和接收方当前租户都可能不是被分享的那一份。
         if (!ListShare.TryReadTenant(scopeUrl, out var tenantId))
-        {
-            var memberships = TenantUser.FindAllByUserId(owner.Id).Where(e => e.Enable).ToList();
-            if (memberships.Count > 0) tenantId = memberships[0].TenantId;
-            else if (owner.Roles.Any(e => e.IsSystem)) tenantId = 0;
-            else return;
-        }
+            throw new XException(L.T("This share link has no tenant scope."));
 
         if (owner is not IManageUser manageUser || !TenantAccessPolicy.IsMember(tenantId, manageUser))
             throw new XException(L.T("User [{0}] has no access to [{1}].", owner, tenantId));

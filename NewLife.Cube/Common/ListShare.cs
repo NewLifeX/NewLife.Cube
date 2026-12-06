@@ -88,6 +88,29 @@ public static class ListShare
         return nv;
     }
 
+    /// <summary>确定写入分享范围的租户。没有租户上下文时，系统管理员锁定管理后台；普通用户必须先选租户</summary>
+    /// <param name="currentTenantId">分享者当前租户。小于 0 表示上下文还没定</param>
+    /// <param name="ownerIsSystem">分享者是否系统管理员</param>
+    /// <param name="tenantId">要写入的租户编号</param>
+    /// <returns>可以写入时为 true</returns>
+    public static Boolean TryFreezeTenant(Int32 currentTenantId, Boolean ownerIsSystem, out Int32 tenantId)
+    {
+        if (currentTenantId >= 0)
+        {
+            tenantId = currentTenantId;
+            return true;
+        }
+
+        if (ownerIsSystem)
+        {
+            tenantId = 0;
+            return true;
+        }
+
+        tenantId = -1;
+        return false;
+    }
+
     /// <summary>把分享时的租户记进范围。0 是管理后台，大于 0 是具体租户</summary>
     /// <param name="scopeUrl">锁定范围</param>
     /// <param name="tenantId">分享者当时的租户编号</param>

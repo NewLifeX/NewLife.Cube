@@ -379,6 +379,18 @@ export function formatCellDateTime(value: unknown, mode: 'date' | 'datetime' | '
   return raw.replace('T', ' ');
 }
 
+/**
+ * 同一列表只改了查询时，要回到第 1 页再取数。
+ * 换路径或换分享凭据由另一条监听整页重载，这里返回 false，避免清掉正在输入的关键字。
+ */
+export function shouldResetPageForQuery(prevFullPath: string | undefined, nextFullPath: string): boolean {
+  if (!prevFullPath) return false;
+  if (nextFullPath.split('?')[0] !== prevFullPath.split('?')[0]) return false;
+  const share = (path: string) => new URLSearchParams((path.split('?')[1] ?? '').split('#')[0]).get('share') ?? '';
+  if (share(nextFullPath) !== share(prevFullPath)) return false;
+  return true;
+}
+
 /** 是否「空值」（列表单元格显示 `—` 的判定，0 与 false 不算空） */
 export function isBlankCell(value: unknown): boolean {
   if (value === undefined || value === null) return true;
