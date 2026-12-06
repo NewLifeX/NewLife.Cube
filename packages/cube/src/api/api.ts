@@ -189,9 +189,14 @@ export function createUserApi(request: RequestFn) {
     tenants: () =>
       request<TenantMembershipResult>({ url: '/Auth/Tenants', method: 'get' }),
 
-    /** 切换当前租户（多租户开启时）。0=管理后台（仅系统管理员），>0=租户编号；成功后前端应刷新页面（菜单/数据随租户变化） */
+    /**
+     * 切换当前租户（多租户开启时）。0=管理后台（仅系统管理员），>0=租户编号；成功后前端应刷新页面（菜单/数据随租户变化）
+     *
+     * 后端 [ApiController] 的 SwitchTenant(Int32 tenantId) 是简单参数，以查询字符串绑定；
+     * tenantId=0 是合法值（管理后台），必须原样下发，不能按真值过滤。
+     */
     switchTenant: (tenantId: number) =>
-      request<boolean>({ url: '/Auth/SwitchTenant', method: 'post', data: { tenantId } }),
+      request<boolean>({ url: '/Auth/SwitchTenant', method: 'post', params: { tenantId } }),
 
     /** 获取登录页配置（OAuth 提供商列表等），可传入租户标识（id/code/name/domain） */
     getLoginConfig: (tenant?: string) =>
