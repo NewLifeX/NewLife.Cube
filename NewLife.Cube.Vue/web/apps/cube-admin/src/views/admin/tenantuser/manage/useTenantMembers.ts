@@ -69,6 +69,8 @@ export function useTenantMembers() {
       tenantName.value = '';
       managerId.value = 0;
       roles.value = [];
+      // 这次调用已经换成新令牌。不把 loading 放下的话，上一笔请求的 finally 也不会再碰它。
+      loading.value = false;
       return;
     }
     loading.value = true;

@@ -29,4 +29,15 @@ public class TenantMemberRulesTests
         Assert.Null(TenantMemberRules.CrossTenantReason(3, 3));
         Assert.Null(TenantMemberRules.CrossTenantReason(0, 8));
     }
+
+    [Fact]
+    public void Role_scope_rejects_roles_outside_the_tenant_allow_list()
+    {
+        Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("2,9", "2"));
+        Assert.Equal("The role is not allowed for this tenant", TenantMemberRules.RoleScopeReason("2,abc", "2"));
+        Assert.Null(TenantMemberRules.RoleScopeReason("2", "2，4"));
+        Assert.Null(TenantMemberRules.RoleScopeReason("9", ""));
+        Assert.Equal("2,4", TenantMemberRules.NormalizeRoleIds("2, 4,2"));
+        Assert.Null(TenantMemberRules.NormalizeRoleIds(""));
+    }
 }
