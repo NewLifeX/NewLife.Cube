@@ -63,6 +63,26 @@ public class SiteConfigTests
     }
 
     [Fact]
+    [DisplayName("站点配置的语言切换开关跟随魔方设置")]
+    public void SiteConfig_Should_Expose_LanguageSwitch_Switch()
+    {
+        var set = CubeSetting.Current;
+        var old = set.EnableLanguageSwitch;
+        try
+        {
+            set.EnableLanguageSwitch = true;
+            Assert.True(new SiteConfigModel(null!).Language.AllowSwitch);
+
+            set.EnableLanguageSwitch = false;
+            Assert.False(new SiteConfigModel(null!).Language.AllowSwitch);
+        }
+        finally
+        {
+            set.EnableLanguageSwitch = old;
+        }
+    }
+
+    [Fact]
     [DisplayName("站点配置应合并租户品牌字段")]
     public void SiteConfig_Should_Merge_Tenant_Brand()
     {
@@ -195,6 +215,7 @@ public class SiteConfigTests
         Assert.Contains("\"options\":[{\"name\":", result.Content);
         Assert.Contains("\"nativeName\":", result.Content);
         Assert.Contains("\"englishName\":", result.Content);
+        Assert.Contains("\"allowSwitch\":", result.Content);
         Assert.DoesNotContain("\"rtl\":", result.Content);
     }
 }

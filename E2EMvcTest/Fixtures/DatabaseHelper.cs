@@ -275,6 +275,15 @@ public static class DatabaseHelper
         return n;
     }
 
+    /// <summary>设置 Cube 参数字典中的语言切换入口开关</summary>
+    /// <remarks>
+    /// CubeSetting 由数据库参数字典提供，进程内静态缓存；改库后需要重启应用才生效，
+    /// 见 <see cref="AppFixture.RestartServerAsync"/>。
+    /// </remarks>
+    /// <param name="enabled">是否在界面显示语言切换入口</param>
+    /// <returns>写入的参数字典条目数</returns>
+    public static Int32 SetLanguageSwitch(Boolean enabled) => UpsertCubeParameter("EnableLanguageSwitch", enabled ? "true" : "false");
+
     /// <summary>写入或更新一条 Cube 分类的参数字典</summary>
     /// <param name="name">参数名</param>
     /// <param name="value">参数值</param>
