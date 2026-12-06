@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Primitives;
 using NewLife.Cube;
 using XCode;
 using Xunit;
@@ -56,6 +57,12 @@ public class WriteOperationMergeTests
         [DataObjectField(false, false, true, 0)]
         public Int32 RoleId { get => _RoleId; set { if (OnPropertyChanging("RoleId", value)) { _RoleId = value; OnPropertyChanged("RoleId"); } } }
 
+        private Boolean _Enable;
+        /// <summary>启用</summary>
+        [DisplayName("启用")]
+        [DataObjectField(false, false, true, 0)]
+        public Boolean Enable { get => _Enable; set { if (OnPropertyChanging("Enable", value)) { _Enable = value; OnPropertyChanged("Enable"); } } }
+
         /// <summary>兼容旧版字段名</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public Int32 RoleID { get => RoleId; set => RoleId = value; }
@@ -65,9 +72,11 @@ public class WriteOperationMergeTests
     {
         public Int32 Id { get; set; }
         public String? Name { get; set; }
+        public Int32 Age { get; set; }
         public String? Remark { get; set; }
         public String? Password { get; set; }
         public Int32 RoleId { get; set; }
+        public Boolean Enable { get; set; }
     }
 
     private class EntityMergeController : EntityController<MergeTestEntity>
@@ -84,6 +93,8 @@ public class WriteOperationMergeTests
         protected override void WriteLog(String action, Boolean success, String remark) { }
 
         public void Copy(MergeTestEntity target, MergeTestModel model, ISet<String> fields) => CopySubmitted(target, model, fields, "Id");
+
+        public void CopyForm(MergeTestEntity target, MergeTestModel model) => CopyFormFields(target, model, EditFormFields, "Id");
     }
     #endregion
 
@@ -142,6 +153,26 @@ public class WriteOperationMergeTests
 
         Assert.Equal("A", target.Name);
         Assert.Equal("keep", target.Remark);
+    }
+
+    [Fact(DisplayName = "表单合并：未渲染字段保持原值，布尔缺席按 false")]
+    public void CopyForm_OnlyPostedFields()
+    {
+        var controller = Create(() => new ModelMergeController());
+        var http = new DefaultHttpContext();
+        http.Request.ContentType = "application/x-www-form-urlencoded";
+        http.Request.Form = new FormCollection(new Dictionary<String, StringValues> { ["Name"] = "B" });
+        controller.ControllerContext = new ControllerContext { HttpContext = http };
+
+        var target = new MergeTestEntity { Id = 1, Name = "A", Age = 10, Remark = "keep", Enable = true };
+        var model = new MergeTestModel { Id = 1, Name = "B", Age = 99, Remark = "model", Enable = true };
+
+        controller.CopyForm(target, model);
+
+        Assert.Equal("B", target.Name);
+        Assert.Equal(10, target.Age);
+        Assert.Equal("keep", target.Remark);
+        Assert.False(target.Enable);
     }
 
     [Fact(DisplayName = "敏感字段提交空值表示不修改，保留库中原密码")]
