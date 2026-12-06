@@ -12,7 +12,7 @@ describe('sanitizeHtml 浏览器环境初始化失败', () => {
     vi.doMock('dompurify', () => ({ default: {} }));
     const { sanitizeHtml } = await import('../sanitize');
 
-    expect(() => sanitizeHtml('<p>正文</p>')).toThrow(/DOMPurify 初始化失败/);
+    expect(() => sanitizeHtml('<p>正文</p>')).toThrow(/DOMPurify init failed/);
 
     vi.doUnmock('dompurify');
     vi.resetModules();
