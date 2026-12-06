@@ -103,6 +103,9 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             }
         }
 
+        if (post && type is DataObjectMethodType.Insert or DataObjectMethodType.Update)
+            EnsureRoleScope(entity);
+
         return base.Valid(entity, type, post);
     }
 
@@ -147,7 +150,25 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         return TenantUser.Search(tenantId, userId, roleId, enable, start, end, p["q"], p);
     }
 
-    /// <summary>批量启用或停用。停用在写入 Enable 之前就校验，不能等 Valid 看到已经是 false</summary>
+    /// <summary>批量启用或停用。先检查整批，再写入。碰到受保护成员时不能留下已经停用的前几行</summary>
+    /// <param name="isEnable">启用或停用</param>
+    /// <param name="reason">操作原因</param>
+    /// <returns>成功更新的行数</returns>
+    protected override Int32 EnableOrDisableSelect(Boolean isEnable, String reason)
+    {
+        if (!isEnable)
+        {
+            foreach (var id in GetRequest("keys").SplitAsInt())
+            {
+                var entity = TenantUser.FindById(id);
+                if (entity != null && entity.Enable) GuardMember(entity, remove: false);
+            }
+        }
+
+        return base.EnableOrDisableSelect(isEnable, reason);
+    }
+
+    /// <summary>单行停用在写入 Enable 之前校验。批量停用已在整批写入前拦截</summary>
     /// <param name="entity">成员关系</param>
     /// <param name="fieldName">字段名</param>
     /// <param name="value">新值</param>
@@ -239,6 +260,20 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         var tu = id > 0 ? TenantUser.FindById(id) : null;
         if (tu == null) throw new ApiException(ApiCode.NotFound.ToInt(), L.T("Member not found"));
         return tu;
+    }
+
+    /// <summary>插入和更新都按租户允许的角色校验，不能只拦添加成员接口</summary>
+    /// <param name="entity">成员关系</param>
+    void EnsureRoleScope(TenantUser entity)
+    {
+        if (entity == null) return;
+        var tid = GetEffectiveTenantId(entity.TenantId);
+        if (tid <= 0) return;
+
+        var tenant = Tenant.FindById(tid);
+        if (tenant == null) return;
+        var reason = TenantMemberRules.RoleScopeReason(entity.RoleIds, tenant.RoleIds);
+        if (reason != null) throw new XException(L.T(reason));
     }
 
     /// <summary>拒绝移除或停用受保护成员</summary>
