@@ -18,7 +18,8 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import { resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
-import { user as userApi } from '../utils/request';
+import { switchTenant, isRequestLayerError } from '../utils/loginApi';
+import { ElMessage } from 'element-plus';
 
 interface Props {
   /** 显示变体 */
@@ -86,11 +87,17 @@ async function handleSwitchTenant(tenantId: number): Promise<void> {
   if (tenantId === currentTenantId.value) return;
   tenantSwitching.value = true;
   try {
-    const res = await userApi.switchTenant(tenantId);
-    if (res.code === 0) {
+    const res = await switchTenant(tenantId);
+    if (res?.code === 0) {
       closeMenu();
       window.location.reload();
+    } else {
+      ElMessage.error(res?.message || t('tenant.switchFailed'));
     }
+  } catch (err: unknown) {
+    console.error('Failed to switch tenant:', err);
+    // 业务错误与网络错误已由统一请求层按服务端消息提示，这里只兜底请求层无法提示的异常
+    if (!isRequestLayerError(err)) ElMessage.error(t('tenant.switchFailed'));
   } finally {
     tenantSwitching.value = false;
   }

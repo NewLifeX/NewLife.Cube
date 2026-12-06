@@ -71,6 +71,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import request from '../utils/request';
+import { switchTenant as switchTenantApi, isRequestLayerError } from '../utils/loginApi';
 
 /** 租户成员关系（对齐 /Auth/Tenants 的 items） */
 interface TenantMembership {
@@ -130,10 +131,7 @@ async function switchTenant(tenantId: number): Promise<void> {
   if (switching.value || tenantId === data.value?.currentTenantId) return;
   switching.value = true;
   try {
-    const res = (await request.post('/Auth/SwitchTenant', { tenantId })) as unknown as {
-      code?: number;
-      message?: string;
-    };
+    const res = await switchTenantApi(tenantId);
     if (res?.code === 0) {
       window.location.reload();
     } else {
@@ -141,7 +139,8 @@ async function switchTenant(tenantId: number): Promise<void> {
     }
   } catch (err: unknown) {
     console.error('Failed to switch tenant:', err);
-    ElMessage.error(t('tenant.switchFailed'));
+    // 业务错误与网络错误已由统一请求层按服务端消息提示，这里只兜底请求层无法提示的异常
+    if (!isRequestLayerError(err)) ElMessage.error(t('tenant.switchFailed'));
   } finally {
     switching.value = false;
   }

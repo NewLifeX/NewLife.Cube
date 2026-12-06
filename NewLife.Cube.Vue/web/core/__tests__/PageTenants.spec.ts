@@ -9,9 +9,9 @@
  * 运行：pnpm test:unit core/__tests__/PageTenants.spec.ts
  */
 import '../components/CubeTable/__tests__/domShims';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import ElementPlus from 'element-plus';
+import ElementPlus, { ElMessage } from 'element-plus';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import PageTenants from '../pages/PageTenants.vue';
 import { testI18n } from './helpers/i18n';
@@ -68,12 +68,26 @@ function mountPage() {
   });
 }
 
+const reload = vi.fn();
+let originalLocation: Location;
+
 describe('PageTenants', () => {
   beforeEach(() => {
+    originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, reload },
+    });
+    reload.mockReset();
     h.get.mockReset();
     h.post.mockReset();
     h.get.mockResolvedValue({ code: 0, data: payload });
-    h.post.mockResolvedValue({ code: 0 });
+    h.post.mockResolvedValue({ code: 0, data: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
   });
 
   it('渲染全部成员关系与当前标记', async () => {
@@ -109,14 +123,66 @@ describe('PageTenants', () => {
     await switchButton!.trigger('click');
     await flushPromises();
 
-    expect(h.post).toHaveBeenCalledWith('/Auth/SwitchTenant', { tenantId: 2 });
+    expect(h.post).toHaveBeenCalledWith('/Auth/SwitchTenant', undefined, {
+      params: { tenantId: 2 },
+      headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('系统管理员显示返回系统后台入口', async () => {
+  it('系统管理员返回系统后台时 tenantId=0 原样下发', async () => {
     const wrapper = mountPage();
     await flushPromises();
 
     const consoleButton = wrapper.findAll('button').find((btn) => btn.text().includes('系统后台'));
     expect(consoleButton).toBeTruthy();
+    await consoleButton!.trigger('click');
+    await flushPromises();
+
+    expect(h.post).toHaveBeenCalledWith('/Auth/SwitchTenant', undefined, {
+      params: { tenantId: 0 },
+      headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('请求层未提示的异常显示兜底错误文案', async () => {
+    const errorSpy = vi.spyOn(ElMessage, 'error');
+    h.get.mockResolvedValue({
+      code: 0,
+      data: {
+        ...payload,
+        items: [payload.items[0], { ...payload.items[1], enable: true, canSwitch: true }],
+      },
+    });
+    h.post.mockRejectedValueOnce(new Error('unexpected'));
+
+    const wrapper = mountPage();
+    await flushPromises();
+    await wrapper.findAll('button').find((btn) => btn.text().includes('切换租户'))!.trigger('click');
+    await flushPromises();
+
+    expect(errorSpy).toHaveBeenCalledWith('切换租户失败');
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('服务端业务错误已由请求层提示时不重复弹窗', async () => {
+    const errorSpy = vi.spyOn(ElMessage, 'error');
+    h.get.mockResolvedValue({
+      code: 0,
+      data: {
+        ...payload,
+        items: [payload.items[0], { ...payload.items[1], enable: true, canSwitch: true }],
+      },
+    });
+    h.post.mockRejectedValueOnce({ response: { message: '只能进入系统管理员所属租户' } });
+
+    const wrapper = mountPage();
+    await flushPromises();
+    await wrapper.findAll('button').find((btn) => btn.text().includes('切换租户'))!.trigger('click');
+    await flushPromises();
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
   });
 });

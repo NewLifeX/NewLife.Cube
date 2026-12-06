@@ -2,8 +2,10 @@
  * 登录页 API 封装（兼容层）
  *
  * 本文件仅作为皮肤兼容壳：保留原有导出函数名与签名，供 LoginPage / ActivatePage /
- * ProfileSecurity 等业务页零改动调用；实际请求全部委托 @newlifex/cube 的
+ * ProfileSecurity 等业务页零改动调用；绝大多数请求委托 @newlifex/cube 的
  * user 认证 API（注册 / 发码 / 验证码 / 激活 / 验证联系方式等），不重复实现基础库已有功能。
+ * 例外：工作区已安装的 @newlifex/cube 构建产物仍按 JSON 请求体发送 switchTenant，
+ * 这里按后端 [ApiController] 的查询参数契约直连 request，避免依赖尚未重建的 dist。
  *
  * 基础库已下沉的能力（不再在此处实现）：
  * - 请求层（host 拼接、/api 前缀、Token 头、204 处理、错误归一化、401 跳转）见 core/utils/request；
@@ -15,7 +17,7 @@
  * 注意：基础库的响应拦截器会在 code !== 0/200 时自动弹出错误提示并抛异常，
  * 业务调用方在 catch 中处理失败即可（无需自行弹错，避免重复提示）。
  */
-import { user, site } from './request';
+import request, { user, site } from './request';
 import type {
   ApiResponse,
   BindsResult,
@@ -282,8 +284,28 @@ export async function getCaptcha(): Promise<ApiResponse<{ captchaId: string; ima
 /**
  * 切换当前租户
  *
+ * 后端 [ApiController] 的 SwitchTenant(Int32 tenantId) 是简单参数，按查询字符串绑定；
+ * tenantId=0（管理后台）是合法值，必须原样下发，不能改放 JSON 请求体或按真值过滤。
+ * 同时清空可能由站点配置注入的租户头，避免旧租户的 X-Tenant 在服务端优先于 tenantId 查询参数。
+ *
  * @param tenantId 0=管理后台，>0=租户编号
+ * @returns 切换结果
  */
 export async function switchTenant(tenantId: number): Promise<ApiResponse<boolean>> {
-  return user.switchTenant(tenantId);
+  return (await request.post('/Auth/SwitchTenant', undefined, {
+    params: { tenantId },
+    headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
+  })) as unknown as ApiResponse<boolean>;
+}
+
+/**
+ * 判断错误是否已由统一请求层提示过（业务错误走 onBusinessError，网络/HTTP 错误走 onResponseError）。
+ * 页面 catch 中据此避免重复弹窗，仅在请求层没有消息可提示时才显示兜底文案。
+ *
+ * @param error 捕获到的异常
+ * @returns 请求层已处理并展示错误时为 true
+ */
+export function isRequestLayerError(error: unknown): boolean {
+  const e = error as { isAxiosError?: boolean; response?: { message?: string; }; } | null;
+  return e?.isAxiosError === true || !!e?.response?.message;
 }

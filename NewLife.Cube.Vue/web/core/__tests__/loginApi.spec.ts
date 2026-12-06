@@ -3,18 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getSite: vi.fn(),
   getLoginConfig: vi.fn(),
+  post: vi.fn(),
 }));
 
 vi.mock('../utils/request', () => ({
+  default: { post: mocks.post },
   user: { getLoginConfig: mocks.getLoginConfig },
   site: { getSite: mocks.getSite },
 }));
 
-import { fetchLoginConfig, fetchSiteConfig } from '../utils/loginApi';
+import { fetchLoginConfig, fetchSiteConfig, isRequestLayerError, switchTenant } from '../utils/loginApi';
 
 beforeEach(() => {
   mocks.getSite.mockReset();
   mocks.getLoginConfig.mockReset();
+  mocks.post.mockReset();
 });
 
 describe('fetchSiteConfig', () => {
@@ -71,5 +74,52 @@ describe('fetchLoginConfig', () => {
     mocks.getLoginConfig.mockRejectedValueOnce(new Error('network error'));
 
     await expect(fetchLoginConfig()).rejects.toThrow('network error');
+  });
+});
+
+describe('switchTenant', () => {
+  it('非零租户编号走查询参数且不发送 JSON 请求体', async () => {
+    mocks.post.mockResolvedValueOnce({ code: 0, data: true });
+
+    const res = await switchTenant(42);
+
+    expect(mocks.post).toHaveBeenCalledWith('/Auth/SwitchTenant', undefined, {
+      params: { tenantId: 42 },
+      headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
+    });
+    expect(res).toEqual({ code: 0, data: true });
+  });
+
+  it('tenantId=0（管理后台）原样下发，不被真值过滤', async () => {
+    mocks.post.mockResolvedValueOnce({ code: 0, data: true });
+
+    await switchTenant(0);
+
+    expect(mocks.post).toHaveBeenCalledWith('/Auth/SwitchTenant', undefined, {
+      params: { tenantId: 0 },
+      headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
+    });
+  });
+
+  it('切换失败原样抛出，交给调用方处理', async () => {
+    const boom = new Error('switch failed');
+    mocks.post.mockRejectedValueOnce(boom);
+
+    await expect(switchTenant(3)).rejects.toBe(boom);
+  });
+});
+
+describe('isRequestLayerError', () => {
+  it('业务错误（含服务端 message）已由请求层提示', () => {
+    expect(isRequestLayerError({ response: { message: '仅系统管理员可进入管理后台' } })).toBe(true);
+  });
+
+  it('Axios 网络/HTTP 错误已由请求层提示', () => {
+    expect(isRequestLayerError({ isAxiosError: true })).toBe(true);
+  });
+
+  it('普通异常需要页面兜底提示', () => {
+    expect(isRequestLayerError(new Error('unexpected'))).toBe(false);
+    expect(isRequestLayerError(null)).toBe(false);
   });
 });
