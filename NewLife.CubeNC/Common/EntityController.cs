@@ -103,8 +103,8 @@ public partial class EntityController<TEntity, TModel>
 
             if (entity is IEntity<TModel> entity2)
                 entity2.Copy(model);
-            else if (model is IModel src)
-                entity.CopyFrom(src, true, true);
+            else if (model is IModel)
+                CopyFormFields(entity, model, AddFormFields, Factory.Unique?.Name);
             else
                 entity.Copy(model);
         }
@@ -206,13 +206,13 @@ public partial class EntityController<TEntity, TModel>
             var uk = Factory.Unique;
             var key = model is IModel ext ? ext[uk.Name] : model.GetValue(uk.Name);
 
-            // 先查出来，再拷贝。这里没有考虑脏数据的问题，有可能拷贝后并没有脏数据
+            // 先查出来，再只覆盖表单实际提交的字段
             entity = FindData(key);
 
             if (entity is IEntity<TModel> entity2)
                 entity2.Copy(model);
-            else if (model is IModel src)
-                entity.CopyFrom(src, true, true);
+            else if (model is IModel)
+                CopyFormFields(entity, model, EditFormFields, uk.Name);
             else
                 entity.Copy(model, false, uk.Name);
         }

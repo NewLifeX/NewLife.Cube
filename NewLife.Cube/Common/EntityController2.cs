@@ -217,6 +217,50 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
     #endregion
 
     #region 实体操作重载
+    /// <summary>只把表单中实际出现的字段从模型复制到实体</summary>
+    /// <remarks>
+    /// 编辑表单只渲染部分字段时，未渲染字段不能被模型默认值覆盖；
+    /// 复选框未提交表示未选中，按 false 处理；其它未提交字段保持原值。
+    /// </remarks>
+    /// <param name="target">目标实体</param>
+    /// <param name="model">提交的模型</param>
+    /// <param name="fields">当前表单的字段集合</param>
+    /// <param name="keyName">主键名，跳过不覆盖</param>
+    protected virtual void CopyFormFields(TEntity target, TModel model, FieldCollection fields, String keyName)
+    {
+        if (target == null || model == null || fields == null) return;
+
+        var form = Request.HasFormContentType ? Request.Form : null;
+        var targetType = typeof(TEntity);
+        var modelType = model.GetType();
+        foreach (var df in fields)
+        {
+            var name = df.Name;
+            if (name.EqualIgnoreCase(keyName)) continue;
+
+            var fi = Factory.Fields.FirstOrDefault(e => e.Name.EqualIgnoreCase(name));
+            if (fi == null) continue;
+
+            // 表单没有该字段时：布尔字段按未选中处理，其它字段保持原值
+            var posted = form == null || form.ContainsKey(name);
+            if (!posted && fi.Type != typeof(Boolean)) continue;
+
+            var tpi = targetType.GetPropertyEx(name, true);
+            var spi = modelType.GetPropertyEx(name, true);
+            if (tpi == null || !tpi.CanWrite || spi == null || !spi.CanRead) continue;
+
+            var value = spi.GetValue(model);
+
+            // 只写字段留空表示不修改：编辑表单不回填密码，原样提交会把库中密码清空
+            var writeOnly = df.ItemType.EqualIgnoreCase("password") || fi.Field?.ItemType.EqualIgnoreCase("password") == true;
+            if (writeOnly && (value == null || value is String str && str.Length == 0)) continue;
+
+            if (!posted) value = false;
+
+            tpi.SetValue(target, value);
+        }
+    }
+
     /// <summary>添加实体对象</summary>
     /// <param name="entity">待插入的实体</param>
     /// <returns>受影响行数</returns>
@@ -859,8 +903,8 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
 
     /// <summary>创建空白实体并清空自增主键</summary>
     /// <remarks>
-    /// XCode 的 DataScopeFilter 会把 IUserScope.UserId 映射到 User.Id，
-    /// 使新建 User 实体带出当前登录用户的主键，进而被误判为编辑并可能覆盖现有数据。
+    /// 新版 XCode 的 DataScopeFilter 已跳过主键预填，这里保留清零以兼容仍使用旧版 XCode 的运行时。
+    /// 旧版会把 IUserScope.UserId 映射到 User.Id，使新建 User 实体带出当前登录用户的主键。
     /// </remarks>
     /// <returns>新的实体实例</returns>
     private TEntity CreateNewEntity()

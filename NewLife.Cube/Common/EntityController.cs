@@ -122,11 +122,16 @@ public partial class EntityController<TEntity, TModel>
         // 实例化实体对象，然后拷贝
         if (model is TEntity entity) return await ProcessInsert(entity);
 
+        // 纯实例化，不执行创建过滤器；缺失的归属字段由 Insert 校验阶段按上下文补齐
         entity = Factory.Create(false) as TEntity;
 
         try
         {
-            if (model is IModel src)
+            // 只覆盖请求 JSON 中实际出现的字段，未提交字段保持实体默认值，避免模型默认值冲掉服务端默认值
+            var fields = await GetSubmittedFieldsAsync();
+            if (fields != null)
+                CopySubmitted(entity, model, fields, Factory.Unique?.Name);
+            else if (model is IModel src)
                 entity.CopyFrom(src, true, true);
             else
                 entity.Copy(model);
