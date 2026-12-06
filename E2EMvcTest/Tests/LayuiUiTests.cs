@@ -182,11 +182,11 @@ public sealed class LayuiUiTests : IAsyncLifetime
             "(() => { const el = document.querySelector('.bootstrap-switch.bootstrap-switch-off .bootstrap-switch-handle-on'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         if (!String.IsNullOrEmpty(offSwitch)) Assert.Equal("rgb(233, 236, 239)", offSwitch);
 
-        // 用户中心：主 Tab 与保存按钮使用青绿主色
+        // 用户中心：左侧账号导航选中项与保存按钮使用青绿主色
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info");
-        var profileTab = await _page.EvaluateAsync<String>(
-            "(() => { const el = document.querySelector('.profile-tabs .nav-tabs li.active a'); return el ? getComputedStyle(el).color : ''; })()");
-        Assert.Equal("rgb(22, 186, 170)", profileTab);
+        var profileNav = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.profile-links a.active'); return el ? getComputedStyle(el).color : ''; })()");
+        Assert.Equal("rgb(22, 186, 170)", profileNav);
         var profileSave = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.profile-actions .btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(22, 186, 170)", profileSave);

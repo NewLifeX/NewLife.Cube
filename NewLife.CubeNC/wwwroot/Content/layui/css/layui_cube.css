@@ -1021,6 +1021,16 @@ body.theme-layui .profile-actions .btn-success:hover {
     border-color: var(--lay-primary-dark) !important;
 }
 
+/* 用户中心左侧账号导航（profile-links）选中项：主色文字与左侧标志条 */
+body.theme-layui .profile-links a.active {
+    color: var(--lay-primary) !important;
+    border-left-color: var(--lay-primary) !important;
+}
+
+body.theme-layui .profile-links a.active > i {
+    color: var(--lay-primary) !important;
+}
+
 body.theme-layui .btn-info {
     background-color: #1e9fff;
     border-color: #1e9fff;

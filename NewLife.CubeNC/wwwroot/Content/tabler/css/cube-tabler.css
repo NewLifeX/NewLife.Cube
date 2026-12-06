@@ -1631,6 +1631,16 @@ body.theme-tabler .profile-actions .btn-success:hover {
     border-color: var(--cube-primary-dark) !important;
 }
 
+/* 用户中心左侧账号导航（profile-links）选中项：主色文字与左侧标志条 */
+body.theme-tabler .profile-links a.active {
+    color: var(--cube-primary) !important;
+    border-left-color: var(--cube-primary) !important;
+}
+
+body.theme-tabler .profile-links a.active > i {
+    color: var(--cube-primary) !important;
+}
+
 /* 文件选择：与 Tabler 描边按钮一致 */
 body.theme-tabler input[type=file]::file-selector-button {
     margin-right: 8px;
