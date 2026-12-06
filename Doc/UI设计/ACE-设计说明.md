@@ -124,7 +124,7 @@
 
 **实施中发现并修复的既有缺陷**（非本设计稿引入）：
 - NC 版登录模型 `CaptchaId/CaptchaCode/ChallengeId` 为非空声明，在 `Nullable` 标注下被 MVC 隐式推断为必填，导致密码登录 100% 被误拦（报 `The CaptchaId field is required.`）；已改为可空（与 API 版同名模型对齐，含注释说明原因）。
-- User 表单"清空密码"按钮在 Add 页同样显示，且因 `Factory.Create(true)` 预分配主键（`IsNullKey=false`）而指向已存在实体 ID——**建议后续修复**（本稿仅修正了按钮视觉语义，未动该判定逻辑）。
+- User 表单"清空密码"按钮在 Add 页同样显示；旧版因 `Factory.Create(true)` 预分配主键（`IsNullKey=false`）而指向已存在实体 ID。已在 XCode 侧修复：表单创建预填跳过主键/自增字段，Add 页新实体 `Id=0`，`IsNullKey=true`，按钮不再指向已有实体。
 
 **验证环境说明**：本地 E2E 须通过编排脚本 `dotnet run scripts/e2e-mvc.cs` 运行（脚本负责发布应用并隔离数据目录）；直接 `dotnet test` 会因应用接入星尘配置中心（生产下发的相对路径连接串）而连到非隔离数据库。
 

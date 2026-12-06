@@ -182,6 +182,8 @@ protected override IEnumerable<Product> Search(Pager p)
 - **Add**：显示添加表单
 - **Insert**：处理表单提交
 
+> 表单合并语义：Add 使用 `Create(true)` 预填上下文默认值；提交时只覆盖当前表单实际渲染的字段，未渲染字段保持预填值；复选框未提交按 `false` 处理。
+
 ```csharp
 // 自定义添加逻辑
 protected override Int32 OnInsert(Product entity)
@@ -200,6 +202,8 @@ protected override Int32 OnInsert(Product entity)
 
 - **Edit**：显示编辑表单（预填充数据）
 - **Update**：处理表单提交
+
+> 表单合并语义：Edit 按主键查库得到干净实体；提交时只覆盖当前表单实际渲染的字段，未渲染字段保持库中原值；复选框未提交按 `false` 处理。
 
 ```csharp
 // 自定义更新逻辑
