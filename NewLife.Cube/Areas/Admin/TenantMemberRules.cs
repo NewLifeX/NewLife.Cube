@@ -35,4 +35,51 @@ public static class TenantMemberRules
             return "No permission to operate members of other tenants";
         return null;
     }
+
+    /// <summary>角色超出租户允许范围时的原因。租户没有限制角色时允许任意正整数角色</summary>
+    /// <param name="submitted">提交的角色编号，逗号分隔</param>
+    /// <param name="allowed">租户 RoleIds。空表示不限制</param>
+    /// <returns>拒绝原因；允许时为 null</returns>
+    public static String? RoleScopeReason(String? submitted, String? allowed)
+    {
+        if (!TryReadRoleIds(submitted, out var ids)) return "The role is not allowed for this tenant";
+
+        var allow = ReadRoleIdSet(allowed);
+        if (allow.Count == 0) return null;
+        foreach (var id in ids)
+        {
+            if (!allow.Contains(id)) return "The role is not allowed for this tenant";
+        }
+        return null;
+    }
+
+    /// <summary>把提交的角色编号收成逗号分隔的正整数。非法内容返回 null</summary>
+    /// <param name="submitted">提交的角色编号</param>
+    /// <returns>规范化后的角色组；没有角色时为 null</returns>
+    public static String? NormalizeRoleIds(String? submitted)
+    {
+        if (!TryReadRoleIds(submitted, out var ids) || ids.Count == 0) return null;
+        return String.Join(",", ids);
+    }
+
+    static HashSet<Int32> ReadRoleIdSet(String? raw)
+    {
+        TryReadRoleIds(raw, out var ids);
+        return new HashSet<Int32>(ids);
+    }
+
+    static Boolean TryReadRoleIds(String? raw, out List<Int32> ids)
+    {
+        ids = [];
+        if (raw.IsNullOrWhiteSpace()) return true;
+
+        foreach (var part in raw.Split([',', '，', ';', '；'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var text = part.Trim();
+            if (text.Length == 0) continue;
+            if (!Int32.TryParse(text, out var id) || id <= 0) return false;
+            if (!ids.Contains(id)) ids.Add(id);
+        }
+        return true;
+    }
 }

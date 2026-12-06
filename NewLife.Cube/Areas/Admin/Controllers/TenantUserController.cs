@@ -83,6 +83,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <returns>验证结果</returns>
     protected override Boolean Valid(TenantUser entity, DataObjectMethodType type, Boolean post)
     {
+        // 表单和 JSON 更新在进 Valid 之前已经把 Enable 抄到实体上。批量停用还没写字段，由 OnSetField 拦截。
         if (type == DataObjectMethodType.Update && post && entity.Id > 0 && !entity.Enable)
         {
             var old = TenantUser.FindById(entity.Id);
@@ -146,6 +147,18 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         return TenantUser.Search(tenantId, userId, roleId, enable, start, end, p["q"], p);
     }
 
+    /// <summary>批量启用或停用。停用在写入 Enable 之前就校验，不能等 Valid 看到已经是 false</summary>
+    /// <param name="entity">成员关系</param>
+    /// <param name="fieldName">字段名</param>
+    /// <param name="value">新值</param>
+    /// <returns>字段值已变更时为 true</returns>
+    protected override Boolean OnSetField(TenantUser entity, String fieldName, Boolean value)
+    {
+        if (entity != null && fieldName.EqualIgnoreCase("Enable") && entity.Enable && !value)
+            GuardMember(entity, remove: false);
+        return base.OnSetField(entity, fieldName, value);
+    }
+
     /// <summary>删除前保护租户管理员和当前用户本人</summary>
     /// <param name="entity">成员关系</param>
     /// <returns>受影响行数</returns>
@@ -171,11 +184,16 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         var exists = TenantUser.FindByTenantIdAndUserId(tid, userId);
         if (exists != null) throw new XException(L.T("The user already exists in current tenant!"));
 
+        var tenant = Tenant.FindById(tid);
+        if (tenant == null) throw new XException(L.T("Please select a tenant"));
+        var roleReason = TenantMemberRules.RoleScopeReason(roleIds, tenant.RoleIds);
+        if (roleReason != null) throw new XException(L.T(roleReason));
+
         var tu = new TenantUser
         {
             TenantId = tid,
             UserId = userId,
-            RoleIds = roleIds.IsNullOrEmpty() ? null : roleIds,
+            RoleIds = TenantMemberRules.NormalizeRoleIds(roleIds),
             Enable = true,
         };
         tu.Insert();
