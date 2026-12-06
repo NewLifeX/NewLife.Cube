@@ -1521,6 +1521,10 @@
 "The request could not be completed. Try again later or contact the administrator with the request id below.": "请求未能完成。请稍后重试，或把下方请求编号提供给管理员。"
 "Search menu": "搜索菜单"
 
+# 语言切换
+"Language switch": "语言切换"
+"Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true": "语言切换。是否在导航栏显示语言切换入口，默认true；关闭后用户不能在界面上切换语言，但系统设置中的界面语言与默认语言仍然生效"
+
 # 日志等级
 "Info": "信息"
 "Warn": "警告"

@@ -2132,6 +2132,10 @@
 "Menu search. Shows a search box in the navigation bar for fuzzy menu search, default true": "Recherche de menu. Affiche un champ de recherche dans la barre de navigation pour la recherche floue de menus, par défaut true"
 "Search menu": "Rechercher un menu"
 
+# 语言切换
+"Language switch": "Changement de langue"
+"Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true": "Changement de langue. Affiche le sélecteur de langue dans la barre de navigation ; désactivé, les utilisateurs ne peuvent pas changer de langue dans l'interface, tandis que les paramètres de langue de l'interface et par défaut restent applicables. Valeur par défaut : true"
+
 # 日志等级
 "Info": "Informations"
 "Warn": "Avertissement"

@@ -2118,6 +2118,10 @@
 "Menu search. Shows a search box in the navigation bar for fuzzy menu search, default true": "選單搜尋。在導覽列顯示選單搜尋框，支援按顯示名稱/選單名稱/網址模糊搜尋，預設true"
 "Search menu": "搜尋選單"
 
+# 语言切换
+"Language switch": "語言切換"
+"Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true": "語言切換。是否在導覽列顯示語言切換入口，預設true；關閉後使用者無法在介面切換語言，但系統設定中的介面語言與預設語言仍然生效"
+
 # 日志等级
 "Info": "資訊"
 "Warn": "警告"

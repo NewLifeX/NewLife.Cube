@@ -590,6 +590,8 @@
     "IP黑名单。符合条件的来源IP禁止访问，支持*通配符，多个逗号隔开",
     "Job [{0}/{1}] failed",
     "Json接口",
+    "Language switch",
+    "Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true",
     "Lax",
     "LongDays 内下载次数少于该值的附件将被清理",
     "Machine user",

@@ -2121,6 +2121,10 @@
 "Menu search. Shows a search box in the navigation bar for fuzzy menu search, default true": "Menüsuche. Zeigt ein Suchfeld in der Navigationsleiste für die unscharfe Menüsuche an, Standard true"
 "Search menu": "Menü suchen"
 
+# 语言切换
+"Language switch": "Sprachumschaltung"
+"Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true": "Sprachumschaltung. Zeigt die Sprachauswahl in der Navigationsleiste; wenn deaktiviert, können Benutzer die Sprache nicht in der Oberfläche wechseln, während die Einstellungen für Oberflächen- und Standardsprache weiterhin gelten. Standard true"
+
 # 日志等级
 "Info": "Informationen"
 "Warn": "Warnung"

@@ -968,6 +968,8 @@
   "JWT secret",
   "JWT secret. Algorithm and key used to sign JWTs, such as HS256:ABCD1234",
   "Keyword",
+  "Language switch",
+  "Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true",
   "Last address",
   "Last sign-in",
   "Last sign-in IP",
