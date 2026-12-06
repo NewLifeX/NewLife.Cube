@@ -215,10 +215,10 @@ function getPurifier(): Purifier | null {
     instance = DOMPurify(window);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`DOMPurify 初始化失败：${detail}`);
+    throw new Error(`DOMPurify init failed: ${detail}`);
   }
   if (!instance || typeof instance.sanitize !== 'function' || typeof instance.addHook !== 'function') {
-    throw new Error('DOMPurify 初始化失败：净化实例缺少必要方法');
+    throw new Error('DOMPurify init failed: sanitizer instance is missing required methods');
   }
 
   instance.addHook('afterSanitizeAttributes', sanitizeAttributes);
