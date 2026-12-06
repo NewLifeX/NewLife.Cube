@@ -60,6 +60,9 @@ public static partial class MenuHelper
         {
             if (!item.IsMenuAvailable()) continue;
 
+            // 功能开关门禁：开关关闭的菜单隐藏入口（接口访问由各自的 Authorize 过滤器兜底）
+            if (!IsFeatureMenuVisible(item)) continue;
+
             // 区域根节点下没有任何可用子菜单时一并隐藏，避免出现空分组
             if (item.FullName != null && item.FullName.EndsWith(".Controllers"))
             {
@@ -71,6 +74,25 @@ public static partial class MenuHelper
         }
 
         return list;
+    }
+
+    /// <summary>判断功能开关控制的菜单是否应显示。返回 false 表示隐藏入口</summary>
+    /// <param name="menu">菜单</param>
+    /// <returns>应显示返回 true</returns>
+    static Boolean IsFeatureMenuVisible(IMenu menu)
+    {
+        if (menu == null) return true;
+
+        var url = menu.Url;
+        if (!url.IsNullOrEmpty())
+        {
+            var p = url.IndexOfAny(['?', '#']);
+            if (p >= 0) url = url[..p];
+            if (url.StartsWith("~/", StringComparison.Ordinal)) url = url[1..];
+            if (url.EqualIgnoreCase("/Admin/File")) return CubeSetting.Current.EnableFileManager;
+        }
+
+        return true;
     }
 
     /// <summary>按 FullName 解析菜单对应类型（含跨程序集回退与方法级菜单）</summary>

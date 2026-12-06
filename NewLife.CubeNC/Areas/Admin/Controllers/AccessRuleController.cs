@@ -13,7 +13,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 /// <summary>访问规则</summary>
 [DisplayName("访问规则")]
 [AdminArea]
-[Menu(0, false, Icon = "fa-star")]
+[Menu(25, true, Icon = "fa-shield", LastUpdate = "20261206")]
 public class AccessRuleController : EntityController<AccessRule, AccessRuleModel>
 {
     private readonly BlockService _blockService;

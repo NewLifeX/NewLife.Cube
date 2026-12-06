@@ -7,7 +7,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [DataPermission(null, "UserId={#userId}")]
 [DisplayName("字典参数")]
 [AdminArea]
-[Menu(30, false, Icon = "Tools")]
+[Menu(29, true, Icon = "Operation", LastUpdate = "20261206")]
 public class ParameterController : EntityController<Parameter, ParameterModel>
 {
     static ParameterController()

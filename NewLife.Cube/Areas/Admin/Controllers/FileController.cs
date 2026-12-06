@@ -11,7 +11,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [EntityAuthorize(PermissionFlags.Detail)]
 [FileManagerAuthorize]
 [AdminArea]
-[Menu(28, false, Icon = "Files")]
+[Menu(28, true, Icon = "Files", LastUpdate = "20261206")]
 public class FileController : ControllerBaseX
 {
     #region 构造
