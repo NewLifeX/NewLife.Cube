@@ -57,6 +57,27 @@ public class MenuSearchTests
     }
 
     [Fact]
+    [DisplayName("声明不参与搜索的菜单（Searchable=false）不出现在搜索中")]
+    public void BuildSearchMenus_SkipsNonSearchableMenus()
+    {
+        var admin = Menu(1, "Admin", "系统管理");
+        var tenantUser = Menu(2, "TenantUser", "租户关系", "~/Admin/TenantUser", visible: false);
+        tenantUser.FullName = typeof(NewLife.Cube.Areas.Admin.Controllers.TenantUserController).FullName;
+        var user = Menu(3, "User", "用户管理", "~/Admin/User");
+        user.FullName = typeof(NewLife.Cube.Areas.Admin.Controllers.UserController).FullName;
+
+        var children = new Dictionary<Int32, IList<IMenu>>
+        {
+            [1] = [tenantUser, user],
+        };
+
+        var list = Build([admin], children, null);
+
+        Assert.DoesNotContain(list, e => e.Id == 2);
+        Assert.Contains(list, e => e.Id == 3);
+    }
+
+    [Fact]
     [DisplayName("空菜单返回空列表")]
     public void BuildSearchMenus_Empty_ReturnsEmpty()
     {

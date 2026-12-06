@@ -16,6 +16,27 @@ public static partial class MenuHelper
     #region 可用性
     static readonly ConcurrentDictionary<String, Type> _types = [];
     static readonly ConcurrentDictionary<String, Boolean> _available = [];
+    static readonly ConcurrentDictionary<String, Boolean> _searchable = [];
+
+    /// <summary>判断菜单是否参与菜单搜索。控制器声明 <see cref="MenuAttribute.Searchable"/> = false 时不参与</summary>
+    /// <param name="menu">菜单</param>
+    /// <returns>参与搜索返回 true</returns>
+    public static Boolean IsSearchable(this IMenu menu) => menu != null && IsSearchable(menu.FullName);
+
+    /// <summary>判断菜单全名对应的控制器是否参与菜单搜索</summary>
+    /// <param name="fullName">菜单全名。控制器类型全名，或控制器全名加方法名</param>
+    /// <returns>参与搜索返回 true</returns>
+    public static Boolean IsSearchable(String fullName)
+    {
+        if (fullName.IsNullOrEmpty()) return true;
+        if (_searchable.TryGetValue(fullName, out var searchable)) return searchable;
+
+        var type = ResolveMenuType(fullName);
+        if (type == null) return true;
+
+        var att = type.GetCustomAttribute<MenuAttribute>();
+        return _searchable[fullName] = att?.Searchable ?? true;
+    }
 
     /// <summary>判断菜单在当前站点是否可用。菜单指向的控制器类型未部署时不可用</summary>
     /// <param name="menu">菜单</param>

@@ -11,7 +11,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 
 /// <summary>租户关系</summary>
 [AdminArea]
-[Menu(10, false, Icon = "fa-users", Mode = MenuModes.Admin | MenuModes.Tenant)]
+[Menu(10, false, Icon = "fa-users", Mode = MenuModes.Admin | MenuModes.Tenant, LastUpdate = "20261206", Searchable = false)]
 public class TenantUserController : EntityController<TenantUser, TenantUserModel>
 {
     private readonly ITenantContext _tenantContext;
@@ -127,6 +127,17 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         }
 
         return rs;
+    }
+
+    /// <summary>列表。租户关系页只能从租户页进入，管理后台无 tenantId 时回到租户列表</summary>
+    /// <param name="p">分页参数</param>
+    /// <returns>列表页或租户列表</returns>
+    public override ActionResult Index(Pager p = null)
+    {
+        if (_tenantContext.TenantId == 0 && Request.Query["tenantId"].ToInt(0) <= 0)
+            return Redirect("/Admin/Tenant");
+
+        return base.Index(p);
     }
 
     /// <summary>搜索数据集</summary>

@@ -829,7 +829,7 @@ public static partial class MenuHelper
                 var sourcePath = parentSourcePath.IsNullOrEmpty() ? source : $"{parentSourcePath} {source}";
 
                 var url = menu.Url;
-                if (!url.IsNullOrEmpty() && !url.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+                if (menu.IsSearchable() && !url.IsNullOrEmpty() && !url.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
                 {
                     var resolved = resolveUrl != null ? resolveUrl(url) : url;
                     if (!resolved.IsNullOrEmpty() && resolved != "#")

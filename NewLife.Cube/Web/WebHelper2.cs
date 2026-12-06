@@ -466,7 +466,12 @@ public static class WebHelper2
     }
     #endregion
 
-    /// <summary>修正多租户菜单</summary>
+    /// <summary>修正租户相关菜单的可见性。租户管理菜单跟随多租户开关；租户关系菜单始终隐藏；关闭多租户时隐藏其余租户菜单</summary>
+    /// <remarks>
+    /// 历史实现把所有名称含 Tenant 的菜单都设为 Visible=EnableTenant，导致开启多租户后
+    /// 「租户关系」等本应只从租户页进入的菜单被强制显示。现改为：租户管理跟随开关，
+    /// 租户关系固定隐藏（只保留租户列表行「成员」入口），其余租户菜单只在关闭多租户时隐藏。
+    /// </remarks>
     public static void FixTenantMenu()
     {
         var root = Menu.FindByName("Admin");
@@ -475,11 +480,18 @@ public static class WebHelper2
             var set = CubeSetting.Current;
             foreach (var item in root.Childs)
             {
-                if (item.Name.Contains("Tenant"))
-                {
+                if (item.Name.IsNullOrEmpty() || !item.Name.Contains("Tenant")) continue;
+
+                if (item.Name.EqualIgnoreCase("Tenant"))
                     item.Visible = set.EnableTenant;
-                    item.Update();
-                }
+                else if (item.Name.EqualIgnoreCase("TenantUser"))
+                    item.Visible = false;
+                else if (!set.EnableTenant)
+                    item.Visible = false;
+                else
+                    continue;
+
+                item.Update();
             }
         }
     }

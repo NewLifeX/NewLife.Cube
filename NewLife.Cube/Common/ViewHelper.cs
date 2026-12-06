@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using NewLife.Cube.Entity;
+using NewLife.Cube.Membership;
 using NewLife.Cube.ViewModels;
 using NewLife.Reflection;
 using NewLife.Security;
@@ -876,6 +877,7 @@ public static class ViewHelper
                                 Url = menu.Url,
                                 Icon = menu.Icon,
                                 Visible = menu.Visible,
+                                Searchable = menu.IsSearchable(),
                                 NewWindow = menu.NewWindow,
                                 ParentId = menu.ParentId,
                                 Permissions = NewLife.Cube.Membership.MenuHelper.GetPermissions(menu)

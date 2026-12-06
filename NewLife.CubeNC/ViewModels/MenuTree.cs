@@ -30,6 +30,9 @@ public class MenuTree
     /// <summary>是否可见</summary>
     public Boolean Visible { get; set; }
 
+    /// <summary>是否参与菜单搜索。false 表示页面只能从业务入口进入</summary>
+    public Boolean Searchable { get; set; } = true;
+
     /// <summary>是否新窗口打开</summary>
     public Boolean NewWindow { get; set; }
 

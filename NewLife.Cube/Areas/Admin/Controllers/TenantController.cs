@@ -13,6 +13,12 @@ public class TenantController : EntityController<Tenant, TenantModel>
         LogOnChange = true;
 
         //ListFields.RemoveField("Secret", "Logo", "AuthUrl", "AccessUrl", "UserUrl", "Remark");
+
+        // 成员管理入口：租户关系菜单默认隐藏，只能从租户页进入
+        var df = ListFields.AddListField("Members", null, "ManagerName");
+        df.DisplayName = "Member";
+        df.Url = "/Admin/TenantUser?tenantId={Id}";
+        df.Target = "_self";
     }
 
     /// <summary>删除前校验：仍有成员的租户不允许直接删除</summary>

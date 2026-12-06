@@ -64,9 +64,6 @@ public class IndexController : ControllerBaseX, IPageDataContext
         var tenantId = Request.Query["TenantId"].ToInt(-1);
         if (tenantId >= 0 && set.EnableTenant)
         {
-            // 判断租户关系
-            var list = TenantUser.FindAllByUserId(user.Id);
-
             // 管理后台（AdminBackend）仅系统管理员可切换；普通用户仅能切换到其所属的有效租户
             if (tenantId.GetTenantMode() == TenantMode.AdminBackend)
             {
@@ -76,7 +73,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                     return Redirect("/Admin");
                 }
             }
-            else if (list.Any(e => e.TenantId == tenantId && e.Enable))
+            else if (TenantAccessPolicy.IsMember(tenantId, user))
             {
                 var tenant = Tenant.FindById(tenantId);
 
@@ -540,6 +537,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                                 Url = menu.Url,
                                 Icon = menu.Icon,
                                 Visible = menu.Visible,
+                                Searchable = menu.IsSearchable(),
                                 NewWindow = menu.NewWindow,
                                 ParentId = menu.ParentId,
                                 Permissions = NewLife.Cube.Membership.MenuHelper.GetPermissions(menu)

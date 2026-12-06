@@ -590,6 +590,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                                 Url = menu.Url,
                                 Icon = menu.Icon,
                                 Visible = menu.Visible,
+                                Searchable = NewLife.Cube.Membership.MenuHelper.IsSearchable(menu),
                                 NewWindow = menu.NewWindow,
                                 ParentId = menu.ParentId,
                                 Permissions = NewLife.Cube.Membership.MenuHelper.GetPermissions(menu)
