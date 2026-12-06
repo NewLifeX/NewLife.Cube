@@ -101,6 +101,25 @@ export function filterTenantRoles(
     .filter((role) => role.id > 0 && (allow.size === 0 || allow.has(role.id)));
 }
 
+/** 停用和移除必须带关系编号。0 表示列表没下发 Id，不能当成成功提交 */
+export function hasMemberId(row: { id: number } | null | undefined): boolean {
+  return !!row && row.id > 0;
+}
+
+/** 加载序号。后一次开始后，先发出的响应必须丢掉 */
+export function createRequestSerial(): { next(): number; isCurrent(token: number): boolean } {
+  let current = 0;
+  return {
+    next(): number {
+      current += 1;
+      return current;
+    },
+    isCurrent(token: number): boolean {
+      return token > 0 && token === current;
+    },
+  };
+}
+
 /** 成员是否受保护。管理员不可停用/移除，本人不可移除 */
 export function memberGuard(memberUserId: number, managerId: number, selfId: number): 'admin' | 'self' | null {
   if (managerId > 0 && memberUserId === managerId) return 'admin';
