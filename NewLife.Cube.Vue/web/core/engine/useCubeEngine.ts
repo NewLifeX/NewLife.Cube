@@ -13,6 +13,7 @@ import { useRoute } from 'vue-router';
 import type { RouteLocationNormalizedLoaded } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { createCubeEngine } from './createCubeEngine';
+import { shouldResetPageForQuery } from './logic';
 import type {
   CubeEngineContext,
   CubeEngineDeps,
@@ -36,12 +37,6 @@ export const CubeEngineKey: InjectionKey<CubeEngineContext> = Symbol('CubeEngine
  * 所以这里只在真正要发请求时才 `import()`，同一次加载内复用同一份模块实例。
  */
 let requestLayer: Promise<{ request: CubeHttpLike; cubeApi: CubeApiSurface }> | null = null;
-/** 从完整地址里取出 share 参数，用来判断这次变化是不是换了分享凭据 */
-function shareOf(fullPath: string): string {
-  const query = fullPath.split('?')[1] ?? '';
-  const share = new URLSearchParams(query).get('share');
-  return share ?? '';
-}
 
 function loadRequestLayer() {
   if (!requestLayer) {
@@ -191,9 +186,9 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
     watch(
       () => route.fullPath,
       (path, prev) => {
-        if (!prev || path.split('?')[0] !== prev.split('?')[0]) return;
-        if (String(route.query.share ?? '') !== shareOf(prev)) return;
-        void ctx.refresh();
+        // refresh 会留着原来的页码。筛选一变就可能去要一个已经不存在的页，表格是空的。
+        if (!shouldResetPageForQuery(prev, path)) return;
+        void ctx.search();
       },
     );
   }
