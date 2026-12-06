@@ -136,6 +136,12 @@ describe('pickQueryParams（URL query → 列表附加筛选）', () => {
     expect(pickQueryParams({ tenantId: ['5', '6'], empty: [] })).toEqual({ tenantId: '5' });
   });
 
+  it('丢掉分享凭据和登录令牌', () => {
+    expect(pickQueryParams({ q: 'abc', share: 'tok', token: 'jwt', access_token: 'a' })).toEqual({
+      q: 'abc',
+    });
+  });
+
   it('空 query 返回空对象', () => {
     expect(pickQueryParams(null)).toEqual({});
     expect(pickQueryParams(undefined)).toEqual({});

@@ -8,6 +8,7 @@ using NewLife.Cube.Areas.Admin.Models;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Extensions;
 using NewLife.Cube.Models;
+using System.Text;
 using NewLife.Cube.Services;
 using NewLife.Cube.ViewModels;
 using NewLife.Reflection;
@@ -576,6 +577,23 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         // 兼容旧客户端：保留新字段 roleId 的同时补齐旧字段名 roleID/departmentID/updateUserID
         return Json(0, "ok", userInfo.ToCompatDictionary());
 
+    }
+
+    /// <summary>导出当前登录用户的个人数据。只含本人资料，令牌截断，不含密码</summary>
+    /// <returns>JSON 文件</returns>
+    [HttpGet]
+    [EntityAuthorize]
+    public ActionResult ExportData()
+    {
+        if (ManageProvider.User is not User cur) throw new XException(L.T("The current user is invalid."));
+
+        var user = XCode.Membership.User.FindByKeyForEdit(cur.Id);
+        if (user == null) throw new XException(L.T("Invalid user id."));
+
+        var json = NewLife.Serialization.JsonHelper.ToJson(PersonalDataExport.Build(user), true);
+        var bytes = Encoding.UTF8.GetBytes(json);
+        var fileName = $"{user.Name}-personal-data-{DateTime.Now:yyyyMMdd}.json";
+        return File(bytes, "application/json; charset=utf-8", fileName);
     }
 
     /// <summary>更新用户资料</summary>

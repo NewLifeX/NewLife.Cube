@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using NewLife.Collections;
 using NewLife.Common;
 using NewLife.Cube.AI;
+using NewLife.Cube.Entity;
 using NewLife.Cube.ViewModels;
 using NewLife.Data;
 using NewLife.Log;
@@ -68,6 +69,14 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             RetrieveTotalCount = PageSetting.EnableTotalCount
         };
 
+        return BuildList(p);
+    }
+
+    /// <summary>按分页条件查询并投影列表。登录列表和分享列表共用</summary>
+    /// <param name="p">分页与查询条件</param>
+    /// <returns>列表响应</returns>
+    ApiListResponse<ApiRow> BuildList(Pager p)
+    {
         var list = SearchData(p).ToList();
 
         // 输出 = 字段集合 × 行值：集合之外的字段不下发，只写字段不参与投影
@@ -78,7 +87,6 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             rows.Add(OnProject(entity, fields));
         }
 
-        //return list.ToOkApiResponse().WithList(p); 
         return new ApiListResponse<ApiRow>
         {
             Data = rows,
@@ -86,6 +94,82 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             Stat = p.State is TEntity state ? OnProject(state, fields) : null,
             TraceId = DefaultSpan.Current?.TraceId,
         };
+    }
+
+    /// <summary>按当前查询生成限时分享。需要列表查看权限，不要求开发模式</summary>
+    /// <returns>页面链接、过期时间和分享凭据。登录令牌不会出现在链接里</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [DisplayName("Share {type}")]
+    [HttpGet("/api/[area]/[controller]/share")]
+    public virtual ActionResult Share()
+    {
+        var user = CurrentUser as IUser ?? ManageProvider.User;
+        if (user == null || user.Id <= 0) throw new XException(L.T("Not signed in, please sign in first."));
+
+        var cs = GetControllerAction();
+        var scope = ListShare.BuildScopeUrl(cs[0], cs[1], WebHelper.Params);
+        var ut = ListShare.Upsert(user.Id, scope, CubeSetting.Current.ShareExpire);
+        return Json(0, null, new
+        {
+            url = ListShare.BuildPageLink(scope, ut.Token),
+            expire = ut.Expire,
+            token = ut.Token,
+        });
+    }
+
+    /// <summary>撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌</summary>
+    /// <param name="model">分享凭据</param>
+    /// <returns>撤销结果</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [DisplayName("Revoke share")]
+    [HttpPost("/api/[area]/[controller]/share/revoke")]
+    public virtual ActionResult RevokeShare([FromBody] ShareRevokeRequest model)
+    {
+        var user = CurrentUser as IUser ?? ManageProvider.User;
+        if (user == null || user.Id <= 0) throw new XException(L.T("Not signed in, please sign in first."));
+        if (model == null || model.Token.IsNullOrEmpty()) throw new XException(L.T("Share token is required."));
+        if (!ListShare.Revoke(user.Id, model.Token)) throw new XException(L.T("The share link does not belong to the current user."));
+
+        return Json(0, L.T("Share revoked."));
+    }
+
+    /// <summary>用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝</summary>
+    /// <returns>只读列表</returns>
+    [AllowAnonymous]
+    [DisplayName("Shared {type}")]
+    [HttpGet("/api/[area]/[controller]/shared")]
+    public virtual ApiListResponse<ApiRow> Shared()
+    {
+        if (Request.Query.Keys.Any(e => e.EqualIgnoreCase("share", "token", "access_token", "authorization")))
+            throw new XException(L.T("Do not put the share token in the URL."));
+
+        var token = Request.Headers["X-Share"].ToString();
+        if (token.IsNullOrEmpty()) throw new XException(L.T("Share token is required."));
+
+        var ut = UserToken.Valid(token, UserHost);
+        var cs = GetControllerAction();
+        if (!ListShare.Matches(ut.Url, cs[0], cs[1]))
+            throw new XException(L.T("This share link is limited to another page."));
+
+        var owner = ut.User;
+        var menu = ManageProvider.Menu?.FindByFullName(GetType().FullName);
+        if (menu != null && (owner == null || !owner.Has(menu, PermissionFlags.Detail)))
+            throw new XException(L.T("User [{0}] has no access to [{1}].", owner, menu));
+
+        HttpContext.Items["userId"] = owner?.Id ?? 0;
+        HttpContext.Items["CurrentUser"] = owner;
+
+        var nv = ListShare.ParseQuery(ut.Url);
+        var pageIndex = GetRequest("pageIndex");
+        var pageSize = GetRequest("pageSize");
+        if (!pageIndex.IsNullOrEmpty()) nv["pageIndex"] = pageIndex;
+        if (!pageSize.IsNullOrEmpty()) nv["pageSize"] = pageSize;
+
+        var p = new Pager(nv)
+        {
+            RetrieveTotalCount = PageSetting.EnableTotalCount
+        };
+        return BuildList(p);
     }
 
     /// <summary>查看单行数据。主键在路径中</summary>

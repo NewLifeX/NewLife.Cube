@@ -244,6 +244,11 @@ export interface CubeEngineOptions {
    * 用于页面级过滤（如看板选中的产线、路由 query 带的状态），不必写进 `searchModel`。
    */
   extraQuery?: () => Record<string, unknown>;
+  /**
+   * 分享凭据。有值时列表改走 `/shared`，请求头携带 `X-Share`，页面变为只读。
+   * 凭据不放进列表请求的查询字符串。
+   */
+  shareToken?: string;
   /** 删除是否需要 `ElMessageBox` 之外的二次确认由视图层决定；此处仅声明后端口径 */
   doubleDelete?: boolean;
   /** 批量删除降级：置 true 时引擎改为逐条 `DELETE {type}/{id}`，不再走 `ids=` 批量端点 */
@@ -301,6 +306,7 @@ export type CubeHttpLike = ((config: {
    * 传 `() => true` 时 4xx 不抛异常、也不触发全局错误提示。
    */
   validateStatus?: (status: number) => boolean;
+  headers?: Record<string, string>;
 }) => Promise<unknown>) & {
   get: (url: string, config?: Record<string, unknown>) => Promise<unknown>;
   post: (url: string, data?: unknown, config?: Record<string, unknown>) => Promise<unknown>;
@@ -337,6 +343,13 @@ export type CubeFormMode = 'add' | 'edit' | 'view';
  * `Ref` / `ComputedRef` 不会自动解包（上下文是普通对象而非 reactive），
  * 内置子组件建议 `toRefs(ctx)` 后在模板使用，避免 `ctx.list.value` 噪声（草案 §8.7）。
  */
+/** 列表分享结果。url 是页面路径，token 是分享凭据而不是登录令牌 */
+export interface ListShareResult {
+  url: string;
+  expire: string;
+  token: string;
+}
+
 export interface CubeEngineContext {
   // ── 状态 ──
   /** 元数据是否已就绪（配置驱动模式下 `init()` 后即 true） */
@@ -421,7 +434,7 @@ export interface CubeEngineContext {
   /** 初始化：拉元数据（或应用字段覆盖）→ 建模 → 可选首查 */
   init: () => Promise<void>;
   /** 切换实体后重初始化（同组件实例复用） */
-  reload: (options?: { routePath?: string; apiPrefix?: string }) => Promise<void>;
+  reload: (options?: { routePath?: string; apiPrefix?: string; shareToken?: string }) => Promise<void>;
   /** 失败重试 */
   retry: () => Promise<void>;
   /** 按当前条件查询（回第 1 页由调用方决定，搜索区调用时内部已处理） */
@@ -454,6 +467,12 @@ export interface CubeEngineContext {
   removeSelected: () => Promise<boolean>;
   /** 删除当前查询条件下的全部数据（无查询条件时拒绝） */
   removeAll: () => Promise<boolean>;
+  /** 当前是否处于分享只读会话 */
+  sharing: ComputedRef<boolean>;
+  /** 按当前查询生成限时分享。失败返回 null，并已提示 */
+  shareList: () => Promise<ListShareResult | null>;
+  /** 撤销自己的分享凭据 */
+  revokeShare: (token: string) => Promise<boolean>;
   /** 开发工具动作：备份/备份并下载/恢复/清空表 */
   developAction: (act: DevelopAction) => Promise<boolean>;
   /** 导出（返回文件名，失败返回 null） */

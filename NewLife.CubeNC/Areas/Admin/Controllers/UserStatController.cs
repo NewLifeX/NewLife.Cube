@@ -73,7 +73,7 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
             chart3.AddCandlestick(L.T("User candlestick (demo only)"),
                 list2.Select(e => new CandlestickItem(e.Actives, e.NewsT7, e.News, e.ActivesT7)));
 
-            ViewBag.Charts2 = new[] { chart2, chart3 };
+            ViewBag.Charts2 = new List<ECharts> { chart2, chart3 };
         }
 
         return list;

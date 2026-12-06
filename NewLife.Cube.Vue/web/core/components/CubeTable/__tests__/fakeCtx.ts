@@ -46,6 +46,8 @@ export interface FakeCtxOptions {
   loading?: boolean;
   formMode?: CubeFormMode;
   pendingBlob?: { blob: Blob; name: string } | null;
+  /** 是否处于分享只读会话 */
+  sharing?: boolean;
   toolbar?: BackendToolbarItem[];
   ui?: Record<string, unknown>;
   preset?: PagePreset | null;
@@ -111,6 +113,9 @@ export function makeFakeCtx(options: FakeCtxOptions = {}): CubeEngineContext {
     remove: () => Promise.resolve(true),
     removeSelected: () => Promise.resolve(true),
     removeAll: () => Promise.resolve(true),
+    sharing: computed(() => options.sharing ?? false),
+    shareList: () => Promise.resolve({ url: 'https://example.test/Admin/User?q=a&share=tok', expire: '2099-01-01', token: 'tok' }),
+    revokeShare: () => Promise.resolve(true),
     developAction: () => Promise.resolve(true),
     exportFile: () => Promise.resolve('file.xlsx'),
     importFile: () => Promise.resolve({ ok: true, message: '导入 1 行', rows: 1 }),

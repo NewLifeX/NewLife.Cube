@@ -125,6 +125,8 @@ export function pickQueryParams(query: Record<string, unknown> | null | undefine
 
   for (const [key, value] of Object.entries(query)) {
     if (key.startsWith('_')) continue;
+    // 分享凭据和登录令牌只走请求头，不能当成列表筛选条件
+    if (/^(share|token|access_token|refresh_token|authorization)$/i.test(key)) continue;
     if (Array.isArray(value)) {
       if (value.length > 0) params[key] = value[0];
     } else if (value !== null && value !== undefined) {

@@ -5,7 +5,9 @@ using System.Runtime;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using NewLife.Cube.AI;
 using NewLife.Cube.Entity;
 using NewLife.Cube.ViewModels;
@@ -112,7 +114,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
             version = ver,
             os = mi.OSName,
             osVersion = mi.OSVersion,
-            machineId = mi.UUID,
+            machineId = SensitiveText.Mask("machineId", mi.UUID),
             machineProduct = mi.Product,
             cpu = mi.Processor + " " + Environment.ProcessorCount + L.T(" cores, usage ") + mi.CpuRate.ToString("p0") + mi.Temperature + " ℃",
             openTime = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"dd\.hh\:mm\:ss"),
@@ -392,9 +394,8 @@ public class IndexController : ControllerBaseX, IPageDataContext
         var list = new List<dynamic>();
         foreach (var kv in req.Headers)
         {
-            var v = kv.Value.ToString();
             var key = kv.Key;
-            list.Add(new { name = key, value = v });
+            list.Add(new { name = key, value = SensitiveText.Mask(key, kv.Value.ToString()) });
         }
         var rqlist = new List<dynamic>();
         foreach (var pi in req.GetType().GetProperties())
@@ -409,7 +410,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
             {
                 continue;
             }
-            rqlist.Add(new { name = pi.Name, value = req.GetValue(pi) });
+            rqlist.Add(new { name = pi.Name, value = SensitiveText.Mask(pi.Name, req.GetValue(pi) + "") });
         }
         return Json(0, null, new { server = list, requestName = req.GetType().FullName, request = rqlist });
     }
@@ -445,6 +446,50 @@ public class IndexController : ControllerBaseX, IPageDataContext
             catch { }
         }
         return Json(0, null, result);
+    }
+
+    /// <summary>当前请求的会话项。值按名称脱敏，没有会话时返回空列表</summary>
+    /// <returns>会话项 JSON</returns>
+    [DisplayName("会话列表")]
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet]
+    public ActionResult SessionList()
+    {
+        var items = new List<Object>();
+        var session = HttpContext.Features.Get<ISessionFeature>()?.Session;
+        if (session != null)
+        {
+            try
+            {
+                // 未启用会话或尚未 Load 时，读 Keys 会抛 InvalidOperationException，按空列表处理
+                foreach (var key in session.Keys)
+                    items.Add(new { name = key, value = SensitiveText.Mask(key, session.GetString(key)) });
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        var extraItems = new List<Object>();
+        if (HttpContext.Items["Session"] is IDictionary<String, Object> extra)
+        {
+            foreach (var kv in extra)
+                extraItems.Add(new { name = kv.Key, value = SensitiveText.Mask(kv.Key, kv.Value + "") });
+        }
+
+        return Json(0, null, new { count = items.Count + extraItems.Count, items, extra = extraItems });
+    }
+
+    /// <summary>内存缓存概览。只返回数量，不列出缓存值</summary>
+    /// <returns>缓存数量 JSON</returns>
+    [DisplayName("缓存概览")]
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet]
+    public ActionResult CacheList()
+    {
+        var count = 0;
+        if (HttpContext.RequestServices?.GetService<IMemoryCache>() is MemoryCache cache) count = cache.Count;
+        return Json(0, null, new { count });
     }
 
     /// <summary>程序集列表</summary>
