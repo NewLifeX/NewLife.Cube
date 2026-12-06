@@ -1224,6 +1224,7 @@ onUnmounted(() => {
 .login-page {
   position: relative;
   min-height: 100vh;
+  overflow-x: hidden;
   overflow-y: auto;
   background: var(--el-bg-color);
 }
@@ -1289,6 +1290,7 @@ onUnmounted(() => {
 .login-card {
   width: 420px;
   max-width: 100%;
+  min-width: 0;
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-light);
   border-radius: 24px;
@@ -1696,12 +1698,25 @@ onUnmounted(() => {
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--el-border-color-lighter);
+  max-width: 100%;
 }
 
 .footer-copy {
+  max-width: 100%;
   font-size: 12px;
   color: var(--el-text-color-secondary);
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 版权 HTML 来自后端配置：图片与表格不得撑破登录卡片 */
+.footer-copy :deep(img) {
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+.footer-copy :deep(table) {
+  max-width: 100%;
 }
 
 .footer-copy :deep(a) {

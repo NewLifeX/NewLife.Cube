@@ -106,4 +106,22 @@ describe('LoginPage Logo 兜底', () => {
     expect(copy.html()).not.toContain('svg');
     expect(copy.html()).not.toContain('javascript');
   });
+
+  it('版权中的超大图片应被收缩且正常图片尺寸保留', async () => {
+    h.siteConfig = {
+      name: '测试站点',
+      logo: '/tenant-logo.png',
+      copyright:
+        '<p>© 2026</p><img src="https://example.com/big.png" width="1800" height="1400" alt="大图"><img src="/cube/image/ok.png" width="320" height="240" alt="正常"><img src="/cube/image/thumb.png" width="160" height="120" alt="缩略图">',
+    };
+    const wrapper = await mountPage();
+    const imgs = wrapper.findAll('.footer-copy img');
+    expect(imgs.length).toBe(3);
+    expect(imgs[0].attributes('width')).toBe('1024');
+    expect(imgs[0].attributes('height')).toBe('796');
+    expect(imgs[1].attributes('width')).toBe('320');
+    expect(imgs[1].attributes('height')).toBe('240');
+    expect(imgs[2].attributes('width')).toBe('160');
+    expect(imgs[2].attributes('height')).toBe('120');
+  });
 });

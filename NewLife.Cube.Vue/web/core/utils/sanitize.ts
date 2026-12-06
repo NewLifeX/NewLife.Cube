@@ -95,7 +95,8 @@ const URL_EDGE_CONTROLS = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g;
 const SAFE_LINK = /^(?:https?:|mailto:|tel:)/i;
 /** 图片 data URL 仅放行常见位图；SVG 等可执行内容不放行 */
 const SAFE_IMAGE_DATA = /^data:image\/(?:png|jpe?g|gif|webp|bmp|avif);base64,[a-z0-9+/=\s]*$/i;
-
+/** 图片固定尺寸上限：超过后按比例收缩，避免窄容器（如登录版权）被撑破 */
+const MAX_IMAGE_DIMENSION = 1024;
 /** 按浏览器口径归一 URL：先去内部制表/换行，再剥首尾控制字符与空格 */
 function normalizeUrl(value: string): string {
   return value.replace(URL_TAB_OR_NEWLINE, '').replace(URL_EDGE_CONTROLS, '');
@@ -118,6 +119,38 @@ function isSafeImage(value: string): boolean {
   return !hasScheme(url) || /^https?:/i.test(url) || SAFE_IMAGE_DATA.test(url);
 }
 
+/** 解析 HTML 宽高属性：仅接受有限正整数（可带 px），溢出值直接判为无效 */
+function readDimension(value: string | null): number | null {
+  if (value === null || !/^\d+(?:px)?$/i.test(value.trim())) return null;
+
+  const amount = Number.parseInt(value, 10);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
+
+/** 限制图片声明宽高：无效尺寸移除，超限时按同一比例收缩以保持宽高比 */
+function clampImageDimensions(element: Element): void {
+  const widthAttr = element.getAttribute('width');
+  const heightAttr = element.getAttribute('height');
+  const width = readDimension(widthAttr);
+  const height = readDimension(heightAttr);
+  if (widthAttr !== null && width === null) element.removeAttribute('width');
+  if (heightAttr !== null && height === null) element.removeAttribute('height');
+
+  let finalWidth = element.hasAttribute('width') ? width : null;
+  let finalHeight = element.hasAttribute('height') ? height : null;
+  const max = Math.max(finalWidth ?? 0, finalHeight ?? 0);
+  if (max <= MAX_IMAGE_DIMENSION) return;
+
+  const scale = MAX_IMAGE_DIMENSION / max;
+  if (finalWidth !== null) {
+    finalWidth = Math.max(1, Math.round(finalWidth * scale));
+    element.setAttribute('width', String(finalWidth));
+  }
+  if (finalHeight !== null) {
+    finalHeight = Math.max(1, Math.round(finalHeight * scale));
+    element.setAttribute('height', String(finalHeight));
+  }
+}
 /** 重写内联样式：只保留白名单属性与合理取值，其余（定位/资源/超大数值）丢弃 */
 function sanitizeStyle(element: Element): void {
   const style = element.getAttribute('style');
@@ -156,6 +189,8 @@ function sanitizeAttributes(node: Node): void {
 
   // srcset 的候选地址难以逐个校验，富文本场景直接移除
   if (element.hasAttribute('srcset')) element.removeAttribute('srcset');
+
+  if (element.tagName.toLowerCase() === 'img') clampImageDimensions(element);
 
   sanitizeStyle(element);
 }

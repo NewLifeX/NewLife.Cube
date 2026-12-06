@@ -142,6 +142,53 @@ describe('sanitizeHtml 内联样式', () => {
   });
 });
 
+describe('sanitizeHtml 图片尺寸', () => {
+  it('应该按比例收缩超大图片尺寸', () => {
+    const clean = sanitizeHtml('<img src="/ok.png" width="1800" height="1400" alt="图">');
+    expect(clean).toContain('src="/ok.png"');
+    expect(clean).toContain('width="1024"');
+    expect(clean).toContain('height="796"');
+    expect(clean).toContain('alt="图"');
+  });
+
+  it('应该只收缩超过上限的一边', () => {
+    const clean = sanitizeHtml('<img src="/ok.png" width="1800"><img src="/ok.png" height="1400">');
+    expect(clean).toContain('width="1024"');
+    expect(clean).toContain('height="1024"');
+    expect(clean).not.toContain('1800');
+    expect(clean).not.toContain('1400');
+    expect(clean).not.toContain('NaN');
+  });
+
+  it('应该保留合理图片尺寸与宽高比', () => {
+    const clean = sanitizeHtml('<img src="/ok.png" width="320" height="240">');
+    expect(clean).toBe('<img src="/ok.png" width="320" height="240">');
+  });
+
+  it('应该移除无效尺寸属性', () => {
+    const clean = sanitizeHtml('<img src="/ok.png" width="100%" height="abc">');
+    expect(clean).toContain('src="/ok.png"');
+    expect(clean).not.toContain('width=');
+    expect(clean).not.toContain('height=');
+  });
+
+  it('应该保留正常显式宽高 当声明比例与常见图片一致时', () => {
+    const clean = sanitizeHtml('<img src="/ok.png" width="160" height="120">');
+    expect(clean).toBe('<img src="/ok.png" width="160" height="120">');
+  });
+
+  it('应该拒绝溢出数值尺寸 当宽高为超长数字时', () => {
+    const huge = '9'.repeat(400);
+    const clean = sanitizeHtml(`<img src="/ok.png" width="${huge}" height="1400">`);
+    expect(clean).not.toContain('NaN');
+    expect(clean).not.toContain('width=');
+    expect(clean).toContain('height="1024"');
+  });
+
+  it('应该保留无声明尺寸的图片并交由 CSS 限制', () => {
+    expect(sanitizeHtml('<img src="/ok.png">')).toBe('<img src="/ok.png">');
+  });
+});
 describe('sanitizeHtml 主动内容', () => {
   it('应该整段移除 SVG 与其动画 当富文本内嵌 SVG 时', () => {
     const clean = sanitizeHtml(
