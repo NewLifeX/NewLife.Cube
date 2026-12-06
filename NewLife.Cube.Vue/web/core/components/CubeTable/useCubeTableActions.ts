@@ -72,16 +72,23 @@ export function useCubeTableActions(ctx: CubeEngineContext, options: CubeTableAc
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    const result = await ctx.importFile(file);
-    if (shouldShowImportDetail(result?.failures)) {
-      const detail = result!.failures!
-        .map((item) => (item.row ? `#${item.row} ${item.message}` : item.message))
-        .join('\n');
-      await ElMessageBox.alert(detail, i18n.global.t('grid.importDetailTitle'), {
-        type: result!.ok ? 'warning' : 'error',
-      });
+    try {
+      const result = await ctx.importFile(file);
+      if (shouldShowImportDetail(result?.failures)) {
+        const detail = result!.failures!
+          .map((item) => (item.row ? `#${item.row} ${item.message}` : item.message))
+          .join('\n');
+        try {
+          await ElMessageBox.alert(detail, i18n.global.t('grid.importDetailTitle'), {
+            type: result!.ok ? 'warning' : 'error',
+          });
+        } catch {
+          // 关闭按钮和 Esc 也会拒绝这个 Promise，不能因此留下旧文件
+        }
+      }
+    } finally {
+      input.value = '';
     }
-    input.value = '';
   }
 
   /**

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   filterTenantRoles,
   memberGuard,
+  readPageTotal,
   readRecordList,
   readTenantId,
+  shouldLoadNextMemberPage,
   toMemberRow,
 } from '../tenantMember';
 
@@ -20,6 +22,13 @@ describe('tenantMember', () => {
     expect(memberGuard(9, 9, 3)).toBe('admin');
     expect(memberGuard(3, 9, 3)).toBe('self');
     expect(memberGuard(4, 9, 3)).toBeNull();
+  });
+
+  it('应该在本页拿满且总数未到时继续翻页', () => {
+    expect(readPageTotal({ page: { totalCount: 450 } })).toBe(450);
+    expect(shouldLoadNextMemberPage(200, 200, 200, 450)).toBe(true);
+    expect(shouldLoadNextMemberPage(400, 200, 200, 450)).toBe(true);
+    expect(shouldLoadNextMemberPage(450, 50, 200, 450)).toBe(false);
   });
 
   it('应该按租户角色范围过滤', () => {

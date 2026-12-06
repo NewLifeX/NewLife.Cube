@@ -132,7 +132,9 @@ function cellClassName(data: { row: Record<string, unknown>; column: { property?
   const map = data.row.__classes;
   const key = data.column.property;
   if (!map || typeof map !== 'object' || !key) return '';
-  const value = (map as Record<string, unknown>)[key];
+  const classes = map as Record<string, unknown>;
+  const camel = key === 'Id' ? 'id' : key.charAt(0).toLowerCase() + key.slice(1);
+  const value = classes[key] ?? classes[camel];
   return typeof value === 'string' ? value : '';
 }
 const rows = computed(() => props.ctx.list.value);

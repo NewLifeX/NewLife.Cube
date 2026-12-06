@@ -271,7 +271,7 @@ export function buildColumnViews(
   } = {},
 ): CubeColumnView[] {
   const { showKeyColumn = true } = options;
-  return sortByOrder(fields, options.order, (field) => field.name)
+  const columns = sortByOrder(fields, options.order, (field) => field.name)
     .filter((field) => (field.primaryKey ? showKeyColumn : true))
     .filter((field) => field.hidden !== true)
     .filter((field) => {
@@ -292,6 +292,12 @@ export function buildColumnViews(
         isKey: Boolean(field.primaryKey),
       };
     });
+  // Element Plus 只把开头的 left 和末尾的 right 真正固定，中间的 fixed 会叠在单元格上
+  return [
+    ...columns.filter((column) => column.fixed === 'left'),
+    ...columns.filter((column) => column.fixed !== 'left' && column.fixed !== 'right'),
+    ...columns.filter((column) => column.fixed === 'right'),
+  ];
 }
 
 /** 用户固定优先于元数据。空字符串表示取消固定 */
