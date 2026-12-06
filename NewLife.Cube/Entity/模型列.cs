@@ -76,7 +76,7 @@ public partial class ModelColumn : IEntity<ModelColumnModel>
     [DisplayName("元素类型")]
     [Description("元素类型。image,file,html,singleSelect,multipleSelect")]
     [DataObjectField(false, false, true, 50)]
-    [BindColumn("ItemType", "元素类型。image,file,html,singleSelect,multipleSelect", "")]
+    [BindColumn("ItemType", "元素类型。image,file,html,markdown,json,singleSelect,multipleSelect", "")]
     public String ItemType { get => _ItemType; set { if (OnPropertyChanging("ItemType", value)) { _ItemType = value; OnPropertyChanged("ItemType"); } } }
 
     private Boolean _PrimaryKey;

@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "파일 [{0}]이(가) 허용된 경로 밖에 있습니다."
 "Directory [{0}] is outside the allowed path.": "디렉터리 [{0}]이(가) 허용된 경로 밖에 있습니다."
 "Compress": "압축"
+"Format": "서식"
+"Invalid JSON": "잘못된 JSON"
 "Extract": "압축 풀기"
 "Upload": "업로드"
 "Upload failed": "업로드 실패"

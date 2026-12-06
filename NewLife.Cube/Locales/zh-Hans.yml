@@ -280,6 +280,8 @@
 "File [{0}] is outside the allowed path.": "文件[{0}]非法越界！"
 "Directory [{0}] is outside the allowed path.": "目录[{0}]非法越界！"
 "Compress": "压缩"
+"Format": "格式化"
+"Invalid JSON": "JSON 格式不正确"
 "Extract": "解压缩"
 "Upload": "上传"
 "Upload failed": "上传失败"

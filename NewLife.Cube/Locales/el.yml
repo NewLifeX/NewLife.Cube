@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Το αρχείο [{0}] βρίσκεται εκτός της επιτρεπόμενης διαδρομής."
 "Directory [{0}] is outside the allowed path.": "Ο κατάλογος [{0}] βρίσκεται εκτός της επιτρεπόμενης διαδρομής."
 "Compress": "Συμπίεση"
+"Format": "Μορφοποίηση"
+"Invalid JSON": "Μη έγκυρο JSON"
 "Extract": "Εξαγωγή"
 "Upload": "Μεταφόρτωση"
 "Upload failed": "Η μεταφόρτωση απέτυχε"

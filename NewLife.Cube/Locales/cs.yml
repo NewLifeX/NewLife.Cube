@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Soubor [{0}] je mimo povolenou cestu."
 "Directory [{0}] is outside the allowed path.": "Adresář [{0}] je mimo povolenou cestu."
 "Compress": "Komprimovat"
+"Format": "Formátovat"
+"Invalid JSON": "Neplatný JSON"
 "Extract": "Rozbalit"
 "Upload": "Nahrát"
 "Upload failed": "Nahrání se nezdařilo"

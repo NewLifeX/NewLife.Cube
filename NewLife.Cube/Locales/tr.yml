@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "[{0}] dosyası izin verilen yolun dışında."
 "Directory [{0}] is outside the allowed path.": "[{0}] dizini izin verilen yolun dışında."
 "Compress": "Sıkıştır"
+"Format": "Biçimlendir"
+"Invalid JSON": "Geçersiz JSON"
 "Extract": "Çıkar"
 "Upload": "Yükle"
 "Upload failed": "Yükleme başarısız oldu"

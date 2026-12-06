@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Plik [{0}] znajduje się poza dozwoloną ścieżką."
 "Directory [{0}] is outside the allowed path.": "Katalog [{0}] znajduje się poza dozwoloną ścieżką."
 "Compress": "Kompresuj"
+"Format": "Formatuj"
+"Invalid JSON": "Nieprawidłowy JSON"
 "Extract": "Rozpakuj"
 "Upload": "Prześlij"
 "Upload failed": "Przesyłanie nie powiodło się"

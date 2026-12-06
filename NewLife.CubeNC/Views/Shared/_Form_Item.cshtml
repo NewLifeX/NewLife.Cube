@@ -148,6 +148,10 @@
             {
                 @await Html.PartialAsync(itemView ?? "_Form_Markdown", Model)
             }
+            else if (item.ItemType.EqualIgnoreCase("json"))
+            {
+                @await Html.PartialAsync(itemView ?? "_JsonEditor", itemModel)
+            }
             else
             {
                 @await Html.PartialAsync(itemView ?? "_Form_String", itemModel)

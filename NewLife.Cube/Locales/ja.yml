@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "ファイル[{0}]は許可されたパス外にあります。"
 "Directory [{0}] is outside the allowed path.": "ディレクトリ[{0}]は許可されたパス外にあります。"
 "Compress": "圧縮"
+"Format": "フォーマット"
+"Invalid JSON": "無効な JSON"
 "Extract": "展開"
 "Upload": "アップロード"
 "Upload failed": "アップロードに失敗しました"

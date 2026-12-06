@@ -214,6 +214,18 @@ else
                 {
                     <td class="@(tdClass ?? "text-center")" title="@((value + "").IPToAddress())">@value</td>
                 }
+                else if (item.ItemType.EqualIgnoreCase("json"))
+                {
+                    var preview = JsonTextHelper.Preview(value + "", 80);
+                    if (!tdClass.IsNullOrEmpty())
+                    {
+                        <td style="@tdClass" title="@value">@preview</td>
+                    }
+                    else
+                    {
+                        <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@value">@preview</td>
+                    }
+                }
                 else if (item.IsBigText())
                 {
                     // 防止内容过长

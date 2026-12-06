@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Le fichier [{0}] se trouve en dehors du chemin autorisé."
 "Directory [{0}] is outside the allowed path.": "Le répertoire [{0}] se trouve en dehors du chemin autorisé."
 "Compress": "Compresser"
+"Format": "Formater"
+"Invalid JSON": "JSON invalide"
 "Extract": "Extraire"
 "Upload": "Téléverser"
 "Upload failed": "Échec du téléversement"

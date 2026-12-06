@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "ফাইল [{0}] অনুমোদিত পাথের বাইরে।"
 "Directory [{0}] is outside the allowed path.": "ডিরেক্টরি [{0}] অনুমোদিত পাথের বাইরে।"
 "Compress": "কম্প্রেস"
+"Format": "ফর্ম্যাট"
+"Invalid JSON": "অবৈধ JSON"
 "Extract": "এক্সট্র্যাক্ট"
 "Upload": "আপলোড"
 "Upload failed": "আপলোড ব্যর্থ"

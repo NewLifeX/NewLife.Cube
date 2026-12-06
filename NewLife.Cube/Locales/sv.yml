@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Filen [{0}] ligger utanför den tillåtna sökvägen."
 "Directory [{0}] is outside the allowed path.": "Katalogen [{0}] ligger utanför den tillåtna sökvägen."
 "Compress": "Komprimera"
+"Format": "Formatera"
+"Invalid JSON": "Ogiltig JSON"
 "Extract": "Extrahera"
 "Upload": "Ladda upp"
 "Upload failed": "Uppladdningen misslyckades"

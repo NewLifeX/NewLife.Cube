@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "ไฟล์ [{0}] อยู่นอกพาธที่อนุญาต"
 "Directory [{0}] is outside the allowed path.": "ไดเรกทอรี [{0}] อยู่นอกพาธที่อนุญาต"
 "Compress": "บีบอัด"
+"Format": "จัดรูปแบบ"
+"Invalid JSON": "JSON ไม่ถูกต้อง"
 "Extract": "แตกไฟล์"
 "Upload": "อัปโหลด"
 "Upload failed": "การอัปโหลดล้มเหลว"

@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "A(z) [{0}] fájl az engedélyezett útvonalon kívül esik."
 "Directory [{0}] is outside the allowed path.": "A(z) [{0}] könyvtár az engedélyezett útvonalon kívül esik."
 "Compress": "Tömörítés"
+"Format": "Formázás"
+"Invalid JSON": "Érvénytelen JSON"
 "Extract": "Kibontás"
 "Upload": "Feltöltés"
 "Upload failed": "A feltöltés meghiúsult"

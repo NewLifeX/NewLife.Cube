@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Tiedosto [{0}] on sallitun polun ulkopuolella."
 "Directory [{0}] is outside the allowed path.": "Hakemisto [{0}] on sallitun polun ulkopuolella."
 "Compress": "Pakkaa"
+"Format": "Muotoile"
+"Invalid JSON": "Virheellinen JSON"
 "Extract": "Pura"
 "Upload": "Lataa palvelimelle"
 "Upload failed": "Lataus epäonnistui"

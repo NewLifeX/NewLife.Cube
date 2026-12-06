@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Datei [{0}] liegt außerhalb des zulässigen Pfads."
 "Directory [{0}] is outside the allowed path.": "Verzeichnis [{0}] liegt außerhalb des zulässigen Pfads."
 "Compress": "Komprimieren"
+"Format": "Formatieren"
+"Invalid JSON": "Ungültiges JSON"
 "Extract": "Entpacken"
 "Upload": "Hochladen"
 "Upload failed": "Hochladen fehlgeschlagen"

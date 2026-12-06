@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "الملف [{0}] خارج المسار المسموح به."
 "Directory [{0}] is outside the allowed path.": "الدليل [{0}] خارج المسار المسموح به."
 "Compress": "ضغط"
+"Format": "تنسيق"
+"Invalid JSON": "JSON غير صالح"
 "Extract": "استخراج"
 "Upload": "رفع"
 "Upload failed": "فشل الرفع"

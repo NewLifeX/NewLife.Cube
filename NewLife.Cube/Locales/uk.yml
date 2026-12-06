@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Файл [{0}] поза дозволеним шляхом."
 "Directory [{0}] is outside the allowed path.": "Каталог [{0}] поза дозволеним шляхом."
 "Compress": "Стиснути"
+"Format": "Форматувати"
+"Invalid JSON": "Неприпустимий JSON"
 "Extract": "Розпакувати"
 "Upload": "Вивантажити"
 "Upload failed": "Не вдалося вивантажити"

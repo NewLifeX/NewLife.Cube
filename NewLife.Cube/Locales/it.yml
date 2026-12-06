@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Il file [{0}] è fuori dal percorso consentito."
 "Directory [{0}] is outside the allowed path.": "La directory [{0}] è fuori dal percorso consentito."
 "Compress": "Comprimi"
+"Format": "Formatta"
+"Invalid JSON": "JSON non valido"
 "Extract": "Estrai"
 "Upload": "Carica"
 "Upload failed": "Caricamento non riuscito"

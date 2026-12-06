@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Tệp [{0}] nằm ngoài đường dẫn được phép."
 "Directory [{0}] is outside the allowed path.": "Thư mục [{0}] nằm ngoài đường dẫn được phép."
 "Compress": "Nén"
+"Format": "Định dạng"
+"Invalid JSON": "JSON không hợp lệ"
 "Extract": "Trích xuất"
 "Upload": "Tải lên"
 "Upload failed": "Tải lên thất bại"

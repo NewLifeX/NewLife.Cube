@@ -70,6 +70,10 @@ else if (Model.ItemType.EqualIgnoreCase("color"))
         $('#@name').on('change', function () { $('#@(name)_text').val(this.value); });
     </script>
 }
+else if (Model.ItemType.EqualIgnoreCase("json"))
+{
+    @await Html.PartialAsync("_JsonEditor", Model)
+}
 else if (length < 0 || length >= 300 || (length >= 200 && name.EqualIgnoreCase("Remark", "Description", "Comment")))
 {
     var row = (Int32)Math.Round(length / 100d);

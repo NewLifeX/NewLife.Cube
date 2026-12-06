@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Fișierul [{0}] este în afara căii permise."
 "Directory [{0}] is outside the allowed path.": "Directorul [{0}] este în afara căii permise."
 "Compress": "Comprimare"
+"Format": "Formatează"
+"Invalid JSON": "JSON invalid"
 "Extract": "Dezarhivare"
 "Upload": "Încărcare"
 "Upload failed": "Încărcarea a eșuat"

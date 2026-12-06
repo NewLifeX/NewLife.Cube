@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Filen [{0}] ligger utenfor den tillatte banen."
 "Directory [{0}] is outside the allowed path.": "Katalogen [{0}] ligger utenfor den tillatte banen."
 "Compress": "Komprimer"
+"Format": "Formater"
+"Invalid JSON": "Ugyldig JSON"
 "Extract": "Pakk ut"
 "Upload": "Last opp"
 "Upload failed": "Opplasting mislyktes"

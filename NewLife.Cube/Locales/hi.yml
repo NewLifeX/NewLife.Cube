@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "फ़ाइल [{0}] अनुमत पथ के बाहर है।"
 "Directory [{0}] is outside the allowed path.": "निर्देशिका [{0}] अनुमत पथ के बाहर है।"
 "Compress": "संपीड़ित करें"
+"Format": "फ़ॉर्मेट करें"
+"Invalid JSON": "अमान्य JSON"
 "Extract": "एक्सट्रैक्ट करें"
 "Upload": "अपलोड"
 "Upload failed": "अपलोड विफल रहा"

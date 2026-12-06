@@ -1,0 +1,47 @@
+@model ItemModel
+@using NewLife
+@using NewLife.Cube
+@using NewLife.Cube.ViewModels
+@{
+    var name = Model.Name;
+    var value = Model.Value + "";
+    var rows = 8;
+    if (Model.Length > 0)
+    {
+        var r = (Int32)Math.Round(Model.Length / 100d);
+        if (r > rows) rows = r;
+    }
+    if (rows > 20) rows = 20;
+
+    var js = Url.Content("~/Content/js/cube-json.js");
+}
+<div class="cube-json-editor" data-cube-json data-cube-json-error-label="@L.T("Invalid JSON")">
+    <div class="cube-json-toolbar">
+        <button type="button" class="cube-json-btn" data-cube-json-action="format">@L.T("Format")</button>
+        <button type="button" class="cube-json-btn" data-cube-json-action="compact">@L.T("Compress")</button>
+        <span class="cube-json-error" data-cube-json-error></span>
+    </div>
+    <textarea class="form-control cube-json-text" id="@name" name="@name" rows="@rows" spellcheck="false" autocomplete="off">@value</textarea>
+</div>
+<script>
+    (function () {
+        function init() { if (window.CubeJson) window.CubeJson.init(); }
+
+        if (window.CubeJson) { init(); return; }
+        if (!document.querySelector('script[data-cube-json]')) {
+            var js = document.createElement('script');
+            js.src = '@js';
+            js.setAttribute('data-cube-json', '1');
+            js.onload = init;
+            document.head.appendChild(js);
+        } else {
+            // 脚本正在加载中，轮询等待
+            var timer = setInterval(function () {
+                if (window.CubeJson) {
+                    clearInterval(timer);
+                    init();
+                }
+            }, 100);
+        }
+    })();
+</script>

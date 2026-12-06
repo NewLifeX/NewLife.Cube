@@ -105,6 +105,7 @@
     <Compile Include="..\NewLife.Cube\Common\ApiFilterAttribute.cs" Link="Common\ApiFilterAttribute.cs" />
     <Compile Include="..\NewLife.Cube\Common\ApiRouteLinkConvention.cs" Link="Common\ApiRouteLinkConvention.cs" />
     <Compile Include="..\NewLife.Cube\Common\ApiResponse.cs" Link="Common\ApiResponse.cs" />
+    <Compile Include="..\NewLife.Cube\Common\JsonTextHelper.cs" Link="Common\JsonTextHelper.cs" />
     <Compile Include="..\NewLife.Cube\Common\DataPermissionAttribute.cs" Link="Common\DataPermissionAttribute.cs" />
     <Compile Include="..\NewLife.Cube\Common\EntityController2.cs" Link="Common\EntityController2.cs" />
     <Compile Include="..\NewLife.Cube\Common\EntityController.Response.cs" Link="Common\EntityController.Response.cs" />

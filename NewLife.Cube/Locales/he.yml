@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "הקובץ [{0}] נמצא מחוץ לנתיב המותר."
 "Directory [{0}] is outside the allowed path.": "התיקייה [{0}] נמצאת מחוץ לנתיב המותר."
 "Compress": "דחיסה"
+"Format": "עיצוב"
+"Invalid JSON": "JSON לא תקין"
 "Extract": "חילוץ"
 "Upload": "העלאה"
 "Upload failed": "ההעלאה נכשלה"

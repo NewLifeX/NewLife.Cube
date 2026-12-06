@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "فایل [{0}] خارج از مسیر مجاز است."
 "Directory [{0}] is outside the allowed path.": "دایرکتوری [{0}] خارج از مسیر مجاز است."
 "Compress": "فشرده‌سازی"
+"Format": "قالب‌بندی"
+"Invalid JSON": "JSON نامعتبر"
 "Extract": "استخراج"
 "Upload": "بارگذاری"
 "Upload failed": "بارگذاری ناموفق بود"

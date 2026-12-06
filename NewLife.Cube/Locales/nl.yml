@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Bestand [{0}] valt buiten het toegestane pad."
 "Directory [{0}] is outside the allowed path.": "Map [{0}] valt buiten het toegestane pad."
 "Compress": "Comprimeren"
+"Format": "Opmaak"
+"Invalid JSON": "Ongeldige JSON"
 "Extract": "Uitpakken"
 "Upload": "Uploaden"
 "Upload failed": "Uploaden mislukt"

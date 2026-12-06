@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Fail [{0}] berada di luar laluan yang dibenarkan."
 "Directory [{0}] is outside the allowed path.": "Direktori [{0}] berada di luar laluan yang dibenarkan."
 "Compress": "Mampatkan"
+"Format": "Formatkan"
+"Invalid JSON": "JSON tidak sah"
 "Extract": "Ekstrak"
 "Upload": "Muat naik"
 "Upload failed": "Muat naik gagal"

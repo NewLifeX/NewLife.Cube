@@ -280,6 +280,8 @@
 "File [{0}] is outside the allowed path.": "檔案[{0}]超出允許的路徑範圍。"
 "Directory [{0}] is outside the allowed path.": "目錄[{0}]超出允許的路徑範圍。"
 "Compress": "壓縮"
+"Format": "格式化"
+"Invalid JSON": "JSON 格式不正確"
 "Extract": "解壓縮"
 "Upload": "上傳"
 "Upload failed": "上傳失敗"

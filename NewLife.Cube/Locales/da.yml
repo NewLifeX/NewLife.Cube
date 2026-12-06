@@ -276,6 +276,8 @@
 "File [{0}] is outside the allowed path.": "Filen [{0}] ligger uden for den tilladte sti."
 "Directory [{0}] is outside the allowed path.": "Mappen [{0}] ligger uden for den tilladte sti."
 "Compress": "Komprimer"
+"Format": "Formater"
+"Invalid JSON": "Ugyldig JSON"
 "Extract": "Udpak"
 "Upload": "Overfør"
 "Upload failed": "Overførslen mislykkedes"

@@ -1,0 +1,45 @@
+﻿@model EntityField
+@using NewLife;
+@using NewLife.Cube
+@using XCode;
+@using XCode.Configuration;
+@{
+    var entity = Model.Entity;
+    var field = Model.Field;
+
+    var err = 0;
+    if (ViewData.ModelState.TryGetValue(field.Name, out var st) && st != null) { err = st.Errors.Count; }
+
+    var des = field.Description.TrimPrefix(field.DisplayName).TrimPrefix(",", ".", "，", "。");
+
+    var value = entity[field.Name] + "";
+    var action = ViewContext.RouteData.Values["action"] + "";
+    var readonlyView = field.ReadOnly || action.EqualIgnoreCase("Detail");
+    var pretty = JsonTextHelper.Format(value);
+    var itemModel = new ItemModel(field.Name, value, field.Type) { ItemType = field.ItemType, Length = field.Length };
+}
+<label class="form-label col-sm-3 col-md-2 col-lg-1">@field.DisplayName</label>
+@if (err > 0)
+{
+    <span class="col-sm-9 alert alert-danger">
+        @Html.ValidationMessage(field.Name)
+    </span>
+}
+else if (!des.IsNullOrEmpty())
+{
+    <span class="col-sm-9"><span class="middle">@des</span></span>
+}
+<div class="col-sm-11 col-md-offset-1">
+    @if (readonlyView)
+    {
+        <pre class="form-control cube-json-view">@pretty</pre>
+        @if (!action.EqualIgnoreCase("Detail"))
+        {
+            <input type="hidden" name="@field.Name" value="@value" />
+        }
+    }
+    else
+    {
+        @await Html.PartialAsync("_JsonEditor", itemModel)
+    }
+</div>
