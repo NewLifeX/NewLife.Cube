@@ -85,7 +85,9 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         var rows = new List<ApiRow>(list.Count);
         foreach (var entity in list)
         {
-            rows.Add(OnProject(entity, fields));
+            var row = OnProject(entity, fields);
+            AttachListPresentation(row, entity);
+            rows.Add(row);
         }
 
         return new ApiListResponse<ApiRow>
@@ -95,6 +97,28 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             Stat = p.State is TEntity state ? OnProject(state, fields) : null,
             TraceId = DefaultSpan.Current?.TraceId,
         };
+    }
+
+    /// <summary>把列表行样式附到数据行。控制器用 GetRowClass / GetClass 计算的样式只存在于服务端委托，不下发时前端无法着色</summary>
+    /// <param name="row">已投影的数据行</param>
+    /// <param name="entity">当前实体</param>
+    void AttachListPresentation(ApiRow row, TEntity entity)
+    {
+        if (row == null || entity == null) return;
+
+        var rowClass = ListFields.GetRowClass?.Invoke(entity);
+        if (!rowClass.IsNullOrEmpty()) row["__rowClass"] = rowClass;
+
+        Dictionary<String, String>? classes = null;
+        foreach (var field in ListFields)
+        {
+            if (field is not ListField listField || listField.GetClass == null) continue;
+            var text = listField.GetClass(entity);
+            if (text.IsNullOrEmpty()) continue;
+            classes ??= new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+            classes[ToCamelCase(listField.Name)] = text;
+        }
+        if (classes != null) row["__classes"] = classes;
     }
 
     /// <summary>按当前查询生成限时分享。需要列表查看权限，不要求开发模式</summary>

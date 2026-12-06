@@ -330,8 +330,18 @@ export interface ImportResult {
   message?: string;
   /** 实际落库行数（由 `message` 解析，无法解析时为 null） */
   rows: number | null;
+  /** 失败行。后端给出行号或逐行原因时用于结果明细 */
+  failures?: ImportFailureRow[];
   /** 原始响应 */
   raw?: unknown;
+}
+
+/** 导入失败行 */
+export interface ImportFailureRow {
+  /** 行号（从 1 计）。没有行号时只展示原因 */
+  row?: number;
+  /** 失败原因 */
+  message: string;
 }
 
 /** 表单弹窗模式 */

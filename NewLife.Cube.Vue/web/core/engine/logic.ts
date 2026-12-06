@@ -8,7 +8,7 @@
 import { getValueByKey, resolveKey } from '../utils/url';
 import { formFieldValue, isFormFieldVisible, isRequiredField } from '../utils/fieldControl';
 import type { FieldMeta } from '../types/field';
-import type { ImportResult } from './types';
+import type { ImportFailureRow, ImportResult } from './types';
 
 /** 关键字查询参数名（后端 EntityController 的模糊查询入参） */
 export const KEYWORD_PARAM = 'q';
@@ -53,6 +53,27 @@ export function buildQueryParams(options: {
     if (kw) params[KEYWORD_PARAM] = kw;
   }
   return joinMultiParams({ ...params, ...dropEmptyParams(options.filters ?? {}) }, options.multiKeys);
+}
+
+/**
+ * 合并两层查询条件。
+ *
+ * 页面搜索覆盖 URL 下钻条件；同一参数只保留一种大小写，避免 `tenantId` 与 `TenantId` 同时提交。
+ * 空值不覆盖，下钻范围（如租户）在搜索区留空时仍然生效。
+ */
+export function mergeQueryFilters(
+  base?: Record<string, unknown> | null,
+  overlay?: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...(base ?? {}) };
+  for (const [key, value] of Object.entries(overlay ?? {})) {
+    if (value === undefined || value === null || value === '') continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    const dup = Object.keys(out).find((name) => name !== key && name.toLowerCase() === key.toLowerCase());
+    if (dup) delete out[dup];
+    out[key] = value;
+  }
+  return out;
 }
 
 /** 把多选字段的数组值转成后端约定的一致性逗号字符串 */
@@ -180,8 +201,48 @@ export function parseImportResult(res: unknown): ImportResult {
     ok: body.code === undefined || body.code === 0,
     message,
     rows,
+    failures: readImportFailures(res),
     raw: res,
   };
+}
+
+/** 从导入响应里取出失败行。结构化列表优先，多行文案退化为逐行原因 */
+export function readImportFailures(res: unknown): ImportFailureRow[] {
+  const body = (res ?? {}) as { data?: unknown; message?: string };
+  const data = body.data;
+  const bags: unknown[] = [];
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>;
+    for (const key of ['errors', 'failures', 'failedRows']) {
+      if (Array.isArray(record[key])) bags.push(...record[key]);
+    }
+  }
+  const structured = bags
+    .map((item) => toImportFailure(item))
+    .filter((item): item is ImportFailureRow => item != null);
+  if (structured.length) return structured;
+
+  const message = typeof body.message === 'string' ? body.message : '';
+  const lines = message.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (lines.length < 2) return [];
+  if (!/无效|失败|error|fail/i.test(message)) return [];
+  return lines.map((line) => ({ message: line }));
+}
+
+function toImportFailure(item: unknown): ImportFailureRow | null {
+  if (typeof item === 'string' && item.trim()) return { message: item.trim() };
+  if (!item || typeof item !== 'object') return null;
+  const record = item as Record<string, unknown>;
+  const message = String(record.message ?? record.error ?? record.reason ?? '').trim();
+  if (!message) return null;
+  const row = Number(record.row ?? record.line ?? record.index);
+  return Number.isFinite(row) && row > 0 ? { row, message } : { message };
+}
+
+/** 失败明细值得单独弹出：有行号，或不止一行原因 */
+export function shouldShowImportDetail(failures?: ImportFailureRow[] | null): boolean {
+  if (!failures?.length) return false;
+  return failures.length > 1 || failures.some((item) => item.row != null);
 }
 
 /** 解析文案里的落库行数：优先「成功[N]行」，其次「共N行」；解析不出返回 null */
@@ -227,6 +288,25 @@ export function mergeColumnVisibility(
     if (typeof value === 'boolean') out[c.key] = value;
   }
   return out;
+}
+
+/** 列固定：left / right；空字符串表示用户取消了元数据上的固定 */
+export type ColumnPin = 'left' | 'right' | '';
+
+/** 解析已存列固定 JSON。非法值丢弃 */
+export function parseColumnFixed(raw: string | null): Record<string, ColumnPin> | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const out: Record<string, ColumnPin> = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (value === 'left' || value === 'right' || value === '') out[key] = value;
+    }
+    return out;
+  } catch {
+    return null;
+  }
 }
 
 /** 解析已存列显隐 JSON（坏数据一律退回默认，不抛错） */

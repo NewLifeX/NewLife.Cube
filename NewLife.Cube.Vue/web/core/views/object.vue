@@ -6,7 +6,7 @@
  * - PUT  apiPrefix            -> 保存
  * 与列表页（index.vue）共用 FormContent 渲染，由 AutoPage 根据响应形态自动分流。
  */
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
@@ -14,6 +14,9 @@ import request from '@newlifex/cube-vue/core/utils/request';
 import { routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
 import { serializeSubmitModel, normalizeEmptyTextValues, isRequiredField } from '@newlifex/cube-vue/core/utils/fieldControl';
 import { cleanRowForUpdate } from '@newlifex/cube-vue/core/engine/logic';
+import { formSnapshot, isFormDirty, useUnsavedLeave } from '@newlifex/cube-vue/core/utils/formLeave';
+import { registerAiFillTarget } from '@newlifex/cube-vue/core/components/ai/aiFormBridge';
+import { resolveKey } from '@newlifex/cube-vue/core/utils/url';
 import type { FieldMeta } from '@newlifex/cube-vue/core/types/field';
 import FormContent from './components/FormContent.vue';
 import FormActions from './components/FormActions.vue';
@@ -50,6 +53,7 @@ async function load() {
     const raw = Array.isArray(meta?.form) ? meta.form : Array.isArray(meta?.editForm) ? meta.editForm : [];
     // 过滤主键与只读字段（与列表编辑表单一致）
     fields.value = backendFieldsToFormFields(raw);
+    captureForm();
   } catch (e) {
     console.error('[ObjectPage] load failed', e);
   } finally {
@@ -69,6 +73,7 @@ async function handleSubmit() {
       fields.value,
     ));
     await request({ url: apiPrefix.value, method: 'put', data: payload });
+    captureForm();
     ElMessage.success(t('common.saveSuccess'));
   } catch (e) {
     /* 错误已由 request 拦截器提示 */
@@ -76,6 +81,22 @@ async function handleSubmit() {
     saving.value = false;
   }
 }
+
+const savedSnap = ref('');
+const leaveReady = ref(false);
+function captureForm(): void {
+  savedSnap.value = formSnapshot(model.value);
+  leaveReady.value = true;
+}
+useUnsavedLeave(() => leaveReady.value && isFormDirty(model.value, savedSnap.value));
+
+let unregisterFill: (() => void) | null = null;
+onMounted(() => {
+  unregisterFill = registerAiFillTarget((values) => {
+    for (const [key, value] of Object.entries(values)) model.value[resolveKey(model.value, key)] = value;
+  });
+});
+onBeforeUnmount(() => unregisterFill?.());
 
 onMounted(load);
 </script>

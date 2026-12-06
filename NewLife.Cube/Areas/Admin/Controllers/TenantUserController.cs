@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.ViewModels;
 using NewLife.Web;
 using XCode.Membership;
@@ -75,6 +76,12 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <returns>验证结果</returns>
     protected override Boolean Valid(TenantUser entity, DataObjectMethodType type, Boolean post)
     {
+        if (type == DataObjectMethodType.Update && post && entity.Id > 0 && !entity.Enable)
+        {
+            var old = TenantUser.FindById(entity.Id);
+            if (old != null && old.Enable) GuardMember(old, remove: false);
+        }
+
         if (type == DataObjectMethodType.Insert)
         {
             if (entity.TenantId == 0) entity.TenantId = TenantContext.CurrentId;
@@ -130,5 +137,104 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         var end = p["dtEnd"].ToDateTime();
 
         return TenantUser.Search(tenantId, userId, roleId, enable, start, end, p["q"], p);
+    }
+
+    /// <summary>删除前保护租户管理员和当前用户本人</summary>
+    /// <param name="entity">成员关系</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnDelete(TenantUser entity)
+    {
+        GuardMember(entity, remove: true);
+        return base.OnDelete(entity);
+    }
+
+    /// <summary>添加成员。一次写入用户与租户角色，避免先建空关系再改角色</summary>
+    /// <param name="tenantId">租户编号</param>
+    /// <param name="userId">用户编号</param>
+    /// <param name="roleIds">角色组，逗号分隔</param>
+    /// <returns>新建关系</returns>
+    [HttpPost("/api/[area]/[controller]/AddMember")]
+    [EntityAuthorize(PermissionFlags.Insert)]
+    public ActionResult AddMember(Int32 tenantId, Int32 userId, String roleIds)
+    {
+        var tid = GetEffectiveTenantId(tenantId);
+        if (tid <= 0) throw new XException(L.T("Please select a tenant"));
+        if (userId <= 0) throw new XException(L.T("Please select a user"));
+
+        var exists = TenantUser.FindByTenantIdAndUserId(tid, userId);
+        if (exists != null) throw new XException(L.T("The user already exists in current tenant!"));
+
+        var tu = new TenantUser
+        {
+            TenantId = tid,
+            UserId = userId,
+            RoleIds = roleIds.IsNullOrEmpty() ? null : roleIds,
+            Enable = true,
+        };
+        tu.Insert();
+
+        return Json(0, L.T("Added"), new { tu.Id });
+    }
+
+    /// <summary>移除成员</summary>
+    /// <param name="id">成员编号</param>
+    /// <returns>操作结果</returns>
+    [HttpPost("/api/[area]/[controller]/RemoveMember")]
+    [EntityAuthorize(PermissionFlags.Delete)]
+    public ActionResult RemoveMember(Int32 id)
+    {
+        var tu = TenantUser.FindById(id);
+        if (tu == null) return Json(0, L.T("Member not found"));
+
+        GuardMember(tu, remove: true);
+        tu.Delete();
+        return Json(0, L.T("Removed"));
+    }
+
+    /// <summary>启用或停用成员</summary>
+    /// <param name="id">成员编号</param>
+    /// <param name="enable">是否启用</param>
+    /// <returns>操作结果</returns>
+    [HttpPost("/api/[area]/[controller]/ToggleMember")]
+    [EntityAuthorize(PermissionFlags.Update)]
+    public ActionResult ToggleMember(Int32 id, Boolean enable)
+    {
+        var tu = TenantUser.FindById(id);
+        if (tu == null) return Json(0, L.T("Member not found"));
+
+        if (!enable) GuardMember(tu, remove: false);
+        tu.Enable = enable;
+        tu.Update();
+        return Json(0, enable ? L.T("Enabled") : L.T("Disabled"));
+    }
+
+    /// <summary>拒绝移除或停用受保护成员</summary>
+    /// <param name="entity">成员关系</param>
+    /// <param name="remove">true 为移除，false 为停用</param>
+    private void GuardMember(TenantUser entity, Boolean remove)
+    {
+        if (entity == null) return;
+        var tid = GetEffectiveTenantId(entity.TenantId);
+        var managerId = Tenant.FindById(tid)?.ManagerId ?? 0;
+        var currentId = ManageProvider.User?.Id ?? 0;
+        var reason = remove
+            ? TenantMemberRules.RemoveBlockReason(managerId, entity.UserId, currentId)
+            : TenantMemberRules.DisableBlockReason(managerId, entity.UserId);
+        if (reason != null) throw new XException(L.T(reason));
+    }
+
+    /// <summary>解析生效租户。租户上下文忽略越权参数，平台管理员使用请求参数</summary>
+    /// <param name="tenantId">请求租户编号</param>
+    /// <returns>生效租户编号</returns>
+    private Int32 GetEffectiveTenantId(Int32 tenantId)
+    {
+        var ctx = TenantContext.CurrentId;
+        if (ctx > 0)
+        {
+            if (tenantId > 0 && tenantId != ctx) throw new XException(L.T("No permission to operate members of other tenants"));
+            return ctx;
+        }
+
+        return tenantId;
     }
 }

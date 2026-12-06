@@ -48,6 +48,7 @@ import {
   hasActiveSearch,
   inferBlobExtension,
   isZeroRowImport,
+  mergeQueryFilters,
   parseImportResult,
   resolveRowId,
 } from './logic';
@@ -233,7 +234,7 @@ export function createCubeEngine(
   function currentQuery(): Record<string, unknown> {
     return buildQueryParams({
       keyword: keyword.value,
-      filters: { ...options.extraQuery?.(), ...searchModel },
+      filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
       keywordEnabled: keywordEnabled.value,
       multiKeys: multiKeys.value,
     });
@@ -601,7 +602,7 @@ export function createCubeEngine(
     try {
       const params = buildQueryParams({
         keyword: kw,
-        filters: searchModel,
+        filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
         keywordEnabled: keywordEnabled.value,
         multiKeys: multiKeys.value,
       });

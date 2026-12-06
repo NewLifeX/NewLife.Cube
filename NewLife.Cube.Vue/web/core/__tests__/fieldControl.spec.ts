@@ -103,6 +103,10 @@ describe('resolveControl（表单编辑控件）', () => {
     expect(resolveControl(f({ name: 'JsonVal', typeName: 'String', itemType: 'json' }))).toBe('json');
   });
 
+  it('ItemType=user → 远程用户选择', () => {
+    expect(resolveControl(f({ name: 'UserId', typeName: 'Int32', itemType: 'user' }))).toBe('user');
+  });
+
   it('ItemType=html → richHtml', () => {
     expect(resolveControl(f({ name: 'HtmlVal', typeName: 'String', itemType: 'html' }))).toBe('richHtml');
   });

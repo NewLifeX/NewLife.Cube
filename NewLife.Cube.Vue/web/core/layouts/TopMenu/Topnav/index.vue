@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { ElIcon } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { useMenuStore, type TreeMenuItem } from '@newlifex/cube-vue/core/stores/menu';
@@ -14,6 +15,8 @@ import NotificationBell from '@newlifex/cube-vue/core/components/NotificationBel
 import SearchBar from '@newlifex/cube-vue/core/components/SearchBar.vue';
 import UserProfile from '@newlifex/cube-vue/core/components/UserProfile.vue';
 import { filterVisibleMenuTree } from '@newlifex/cube-vue/core/utils/menuHelpers';
+import { resolveMenuIcon } from '@newlifex/cube-vue/core/utils/menuIcon';
+import { useNarrowScreen } from '@newlifex/cube-vue/core/composables/useNarrowScreen';
 
 const menuStore = useMenuStore();
 const { treeMenus, topLevelActiveMenu } = storeToRefs(menuStore);
@@ -29,6 +32,28 @@ void siteStore.load();
 const title = computed(() => siteStore.name || t('topBar.brandFallback'));
 const logo = computed(() => siteStore.logo || config.base.logo);
 const openMenuId = ref<string | null>(null);
+const narrow = useNarrowScreen();
+const drawerOpen = ref(false);
+
+function iconOf(menu: TreeMenuItem) {
+  return resolveMenuIcon(menu.icon);
+}
+
+function flattenMenus(menus: TreeMenuItem[], depth = 0): Array<{ menu: TreeMenuItem; depth: number }> {
+  const rows: Array<{ menu: TreeMenuItem; depth: number }> = [];
+  for (const menu of menus) {
+    rows.push({ menu, depth });
+    if (menu.children?.length) rows.push(...flattenMenus(menu.children, depth + 1));
+  }
+  return rows;
+}
+
+const drawerMenus = computed(() => flattenMenus(visibleMenus.value));
+
+function openFromDrawer(menu: TreeMenuItem): void {
+  if (menu.path) handleSubItemClick(menu);
+  drawerOpen.value = false;
+}
 
 const isMenuActive = (menu: TreeMenuItem) => topLevelActiveMenu.value?.id === menu.id;
 const hasChildren = (menu: TreeMenuItem) =>
@@ -88,6 +113,12 @@ const handleMegaMouseLeave = () => {
       <div class="tn-name">{{ title }}</div>
     </div>
 
+    <button v-if="narrow" type="button" class="tn-btn tn-menu-btn" @click="drawerOpen = true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+
     <!-- 导航菜单 -->
     <nav class="tn-nav">
       <div
@@ -105,6 +136,7 @@ const handleMegaMouseLeave = () => {
             :class="{ active: isMenuActive(menu) && openMenuId !== menu.id }"
             @click="handleNavItemClick(menu)"
           >
+            <el-icon v-if="iconOf(menu)" class="tn-ico"><component :is="iconOf(menu)" /></el-icon>
             {{ menu.title || menu.name }}
             <svg
               v-if="hasChildren(menu)"
@@ -147,10 +179,12 @@ const handleMegaMouseLeave = () => {
                       class="mc-item"
                       @click="handleSubItemClick(item)"
                     >
+                      <el-icon v-if="iconOf(item)" class="tn-ico"><component :is="iconOf(item)" /></el-icon>
                       {{ item.title || item.name }}
                     </div>
                   </template>
                   <div v-else class="mc-item" @click="handleSubItemClick(col)">
+                    <el-icon v-if="iconOf(col)" class="tn-ico"><component :is="iconOf(col)" /></el-icon>
                     {{ col.title || col.name }}
                   </div>
                 </div>
@@ -160,6 +194,20 @@ const handleMegaMouseLeave = () => {
         </div>
       </div>
     </nav>
+
+    <el-drawer v-model="drawerOpen" direction="ltr" size="min(86vw, 320px)" :title="title">
+      <button
+        v-for="row in drawerMenus"
+        :key="row.menu.id"
+        type="button"
+        class="tn-drawer-item"
+        :style="{ paddingLeft: `${12 + row.depth * 16}px` }"
+        @click="openFromDrawer(row.menu)"
+      >
+        <el-icon v-if="iconOf(row.menu)"><component :is="iconOf(row.menu)" /></el-icon>
+        {{ row.menu.title || row.menu.name }}
+      </button>
+    </el-drawer>
 
     <!-- 右侧操作区 -->
     <div class="tn-acts">
@@ -466,6 +514,22 @@ $tn-h: 60px;
   flex-shrink: 0;
 }
 
+.tn-ico {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+.tn-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--el-text-color-primary);
+  text-align: left;
+  cursor: pointer;
+}
 .tn-btn {
   width: 34px;
   height: 34px;
@@ -484,6 +548,19 @@ $tn-h: 60px;
   &:hover {
     background: var(--navbar-surface-strong);
     color: var(--navbar-text-hover);
+  }
+}
+@media (max-width: 768px) {
+  .topnav {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .tn-nav {
+    display: none;
+  }
+  .tn-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 

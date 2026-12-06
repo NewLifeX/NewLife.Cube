@@ -120,6 +120,16 @@ function handleProfile() {
   router.push('/profile').catch(() => {});
 }
 
+function handleSecurity() {
+  closeMenu();
+  router.push('/profile/security').catch(() => {});
+}
+
+function handleWorkbench() {
+  closeMenu();
+  router.push('/').catch(() => {});
+}
+
 /** 打开「我的租户」列表页 */
 function goTenants() {
   closeMenu();
@@ -243,6 +253,13 @@ onUnmounted(() => {
           <span>{{ t('tenant.myTenants') }}</span>
         </button>
 
+        <button class="dropdown-item" @click="handleWorkbench">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 13h8V3H3v10zm10 8h8v-6h-8v6zM3 21h8v-6H3v6zm10-8h8V3h-8v10z" />
+          </svg>
+          <span>{{ t('userMenu.workbench') }}</span>
+        </button>
+
         <!-- 个人中心 -->
         <button class="dropdown-item" @click="handleProfile">
           <svg
@@ -257,6 +274,14 @@ onUnmounted(() => {
             <circle cx="12" cy="7" r="4" />
           </svg>
           <span>{{ t('userMenu.profile') }}</span>
+        </button>
+
+        <button class="dropdown-item" @click="handleSecurity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="11" width="16" height="9" rx="2" />
+            <path d="M8 11V7a4 4 0 018 0v4" />
+          </svg>
+          <span>{{ t('userMenu.security') }}</span>
         </button>
 
         <!-- 退出登录 -->
