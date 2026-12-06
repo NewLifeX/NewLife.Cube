@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createRequestSerial,
   filterTenantRoles,
+  hasMemberId,
   memberGuard,
   readPageTotal,
   readRecordList,
@@ -29,6 +31,17 @@ describe('tenantMember', () => {
     expect(shouldLoadNextMemberPage(200, 200, 200, 450)).toBe(true);
     expect(shouldLoadNextMemberPage(400, 200, 200, 450)).toBe(true);
     expect(shouldLoadNextMemberPage(450, 50, 200, 450)).toBe(false);
+  });
+
+  it('应该保留关系编号并丢掉过期加载', () => {
+    expect(toMemberRow({ Id: 12, UserId: 9, UserName: 'Ada' }).id).toBe(12);
+    expect(hasMemberId({ id: 12 })).toBe(true);
+    expect(hasMemberId({ id: 0 })).toBe(false);
+    const serial = createRequestSerial();
+    const first = serial.next();
+    const second = serial.next();
+    expect(serial.isCurrent(first)).toBe(false);
+    expect(serial.isCurrent(second)).toBe(true);
   });
 
   it('应该按租户角色范围过滤', () => {

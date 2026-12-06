@@ -21,4 +21,12 @@ public class TenantMemberRulesTests
         Assert.Null(TenantMemberRules.DisableBlockReason(7, 9));
         Assert.Null(TenantMemberRules.DisableBlockReason(0, 7));
     }
+
+    [Fact]
+    public void Cross_tenant_blocks_only_a_different_tenant_context()
+    {
+        Assert.Equal("No permission to operate members of other tenants", TenantMemberRules.CrossTenantReason(3, 8));
+        Assert.Null(TenantMemberRules.CrossTenantReason(3, 3));
+        Assert.Null(TenantMemberRules.CrossTenantReason(0, 8));
+    }
 }

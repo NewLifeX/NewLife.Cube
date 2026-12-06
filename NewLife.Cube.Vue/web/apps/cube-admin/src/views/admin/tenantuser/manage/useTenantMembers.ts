@@ -5,7 +5,9 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { request } from '@newlifex/cube-vue/core/utils/request';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import {
+  createRequestSerial,
   filterTenantRoles,
+  hasMemberId,
   memberGuard,
   readPageTotal,
   readRecord,
@@ -34,19 +36,22 @@ export function useTenantMembers() {
   const roleIds = ref<number[]>([]);
 
   const selfId = computed(() => Number(userStore.userInfo?.id) || 0);
+  const loads = createRequestSerial();
 
   function guardOf(row: TenantMemberRow): 'admin' | 'self' | null {
     return memberGuard(row.userId, managerId.value, selfId.value);
   }
 
   /** 按页拉完当前租户的成员。接口仍分页，不能只拿第一页就当成全部 */
-  async function loadAllMembers(id: number): Promise<Record<string, unknown>[]> {
+  async function loadAllMembers(id: number, token: number): Promise<Record<string, unknown>[]> {
     const pageSize = 200;
     const rows: Record<string, unknown>[] = [];
     let pageIndex = 1;
     let total: number | null = null;
     while (pageIndex <= 50) {
+      if (!loads.isCurrent(token)) return [];
       const res = await request.get('/Admin/TenantUser', { params: { tenantId: id, pageIndex, pageSize } });
+      if (!loads.isCurrent(token)) return [];
       const chunk = readRecordList(res);
       total = readPageTotal(res) ?? total;
       rows.push(...chunk);
@@ -57,27 +62,34 @@ export function useTenantMembers() {
   }
 
   async function load(): Promise<void> {
-    if (tenantId.value <= 0) {
+    const token = loads.next();
+    const id = tenantId.value;
+    if (id <= 0) {
       members.value = [];
+      tenantName.value = '';
+      managerId.value = 0;
+      roles.value = [];
       return;
     }
     loading.value = true;
     try {
-      const id = tenantId.value;
       const [tenantRes, roleRes] = await Promise.all([
         request.get(`/Admin/Tenant/${id}`),
         request.get('/Admin/Role', { params: { pageSize: 200 } }),
       ]);
+      const memberRows = await loadAllMembers(id, token);
+      if (!loads.isCurrent(token) || tenantId.value !== id) return;
       const tenant = readRecord(tenantRes);
       tenantName.value = String(tenant.name ?? tenant.Name ?? '');
       managerId.value = Number(tenant.managerId ?? tenant.ManagerId ?? 0) || 0;
-      members.value = (await loadAllMembers(id)).map(toMemberRow);
+      members.value = memberRows.map(toMemberRow);
       roles.value = filterTenantRoles(readRecordList(roleRes), tenant.roleIds ?? tenant.RoleIds);
     } catch {
+      if (!loads.isCurrent(token)) return;
       members.value = [];
       ElMessage.error(t('common.loadFailed'));
     } finally {
-      loading.value = false;
+      if (loads.isCurrent(token)) loading.value = false;
     }
   }
 
@@ -103,6 +115,10 @@ export function useTenantMembers() {
   }
 
   async function toggleMember(row: TenantMemberRow): Promise<void> {
+    if (!hasMemberId(row)) {
+      ElMessage.error(t('common.operationFailed'));
+      return;
+    }
     if (guardOf(row) === 'admin' && row.enable) return;
     acting.value = true;
     try {
@@ -118,6 +134,10 @@ export function useTenantMembers() {
   }
 
   async function removeMember(row: TenantMemberRow): Promise<void> {
+    if (!hasMemberId(row)) {
+      ElMessage.error(t('common.operationFailed'));
+      return;
+    }
     if (guardOf(row)) return;
     try {
       await ElMessageBox.confirm(t('tenantMember.removeConfirm'), t('tenantMember.remove'), { type: 'warning' });
@@ -139,6 +159,10 @@ export function useTenantMembers() {
     if (id === prev) return;
     userId.value = undefined;
     roleIds.value = [];
+    members.value = [];
+    tenantName.value = '';
+    managerId.value = 0;
+    roles.value = [];
     void load();
   });
 

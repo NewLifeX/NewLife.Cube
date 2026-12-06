@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.ViewModels;
+using NewLife.Remoting;
 using NewLife.Web;
 using XCode.Membership;
 
@@ -15,12 +16,15 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     {
         LogOnChange = true;
 
-        // 列表精简：主键、外键与审计字段不上列表，改为展示名称型虚拟列。
-        // UserId 仍要下发：成员页靠它识别租户管理员和当前用户，只是不作为可见列。
-        ListFields.RemoveField("Id", "Remark", "TenantId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
+        // 列表精简：外键与审计字段不上列表，改为展示名称型虚拟列。
+        // Id、UserId 仍要下发：停用和移除靠关系编号，保护规则靠用户编号。两者都不作为可见列。
+        ListFields.RemoveField("Remark", "TenantId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
             .RemoveField("CreateUserId", "CreateIP", "UpdateUserId", "UpdateTime", "UpdateIP");
-        var userIdField = ListFields.GetField("UserId");
-        if (userIdField != null) userIdField.Visible = false;
+        foreach (var name in new[] { "Id", "UserId" })
+        {
+            var field = ListFields.GetField(name);
+            if (field != null) field.Visible = false;
+        }
 
         {
             var df = ListFields.AddListField("TenantName", "Enable");
@@ -186,9 +190,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     [EntityAuthorize(PermissionFlags.Delete)]
     public ActionResult RemoveMember(Int32 id)
     {
-        var tu = TenantUser.FindById(id);
-        if (tu == null) return Json(0, L.T("Member not found"));
-
+        var tu = RequireMember(id);
         GuardMember(tu, remove: true);
         tu.Delete();
         return Json(0, L.T("Removed"));
@@ -202,13 +204,23 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     [EntityAuthorize(PermissionFlags.Update)]
     public ActionResult ToggleMember(Int32 id, Boolean enable)
     {
-        var tu = TenantUser.FindById(id);
-        if (tu == null) return Json(0, L.T("Member not found"));
-
+        var tu = RequireMember(id);
+        // 启用也要核对租户。只在停用时走管理员保护，不能因此放过别的租户的成员。
+        GetEffectiveTenantId(tu.TenantId);
         if (!enable) GuardMember(tu, remove: false);
         tu.Enable = enable;
         tu.Update();
         return Json(0, enable ? L.T("Enabled") : L.T("Disabled"));
+    }
+
+    /// <summary>按关系编号取成员。缺少记录时返回 404，避免前端把 code 0 当成已经停用或移除</summary>
+    /// <param name="id">成员关系编号</param>
+    /// <returns>成员关系</returns>
+    private TenantUser RequireMember(Int32 id)
+    {
+        var tu = id > 0 ? TenantUser.FindById(id) : null;
+        if (tu == null) throw new ApiException(ApiCode.NotFound.ToInt(), L.T("Member not found"));
+        return tu;
     }
 
     /// <summary>拒绝移除或停用受保护成员</summary>
@@ -232,12 +244,8 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     private Int32 GetEffectiveTenantId(Int32 tenantId)
     {
         var ctx = TenantContext.CurrentId;
-        if (ctx > 0)
-        {
-            if (tenantId > 0 && tenantId != ctx) throw new XException(L.T("No permission to operate members of other tenants"));
-            return ctx;
-        }
-
-        return tenantId;
+        var reason = TenantMemberRules.CrossTenantReason(ctx, tenantId);
+        if (reason != null) throw new XException(L.T(reason));
+        return ctx > 0 ? ctx : tenantId;
     }
 }

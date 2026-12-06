@@ -24,4 +24,15 @@ public static class TenantMemberRules
         if (managerId > 0 && managerId == memberUserId) return "Cannot disable the tenant administrator";
         return null;
     }
+
+    /// <summary>跨租户操作被拒绝时的原因。平台上下文允许操作任意租户</summary>
+    /// <param name="contextTenantId">当前租户上下文。小于等于 0 表示平台管理员</param>
+    /// <param name="memberTenantId">成员所属租户</param>
+    /// <returns>拒绝原因；允许操作时为 null</returns>
+    public static String? CrossTenantReason(Int32 contextTenantId, Int32 memberTenantId)
+    {
+        if (contextTenantId > 0 && memberTenantId > 0 && memberTenantId != contextTenantId)
+            return "No permission to operate members of other tenants";
+        return null;
+    }
 }
