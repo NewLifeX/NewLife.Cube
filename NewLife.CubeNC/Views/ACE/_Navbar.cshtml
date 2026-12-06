@@ -20,7 +20,7 @@
     var langOptions = CubeLocalization.GetLanguageOptions();
     var langName = System.Globalization.CultureInfo.CurrentUICulture.Name;
     var langDisplay = langOptions.Contains(langName) ? langOptions[langName] + "" : System.Globalization.CultureInfo.CurrentUICulture.NativeName;
-    // 站点锁定界面语言时不再显示切换入口，避免出现“点了没反应”的困惑
+    // 站点锁定界面语言或关闭语言切换时不再显示切换入口，避免出现“点了没反应”的困惑
     var hasLanguage = set.EnableLanguageSwitch && langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
 }
 <!-- #section:basics/navbar.layout -->
