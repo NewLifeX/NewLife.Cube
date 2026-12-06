@@ -36,7 +36,8 @@ export type ControlType =
   | 'mapSelect' // 映射下拉（RoleName→RoleId 等，按关联表数据源选择并提交关联键）
   | 'mapInput' // 映射键值输入（关联表过大、无数据源时退回）
   | 'timeSpan' // 时长（时:分:秒 分栏输入，ItemType=TimeSpan）
-  | 'area'; // 地区级联（ItemType=area1~4）
+  | 'area' // 地区级联（ItemType=area1~4）
+  | 'user'; // 大基数用户（ItemType=user）：远程模糊选择，提交用户编号
 
 /** 动态搜索控件类型（搜索区子集） */
 export type SearchControlType =

@@ -17,7 +17,7 @@ public class TenantController : EntityController<Tenant, TenantModel>
         // 成员管理入口：租户关系菜单默认隐藏，只能从租户页进入
         var df = ListFields.AddListField("Members", null, "ManagerName");
         df.DisplayName = "Member";
-        df.Url = "/Admin/TenantUser?tenantId={Id}";
+        df.Url = "/Admin/TenantUser/Manage?tenantId={Id}";
         df.Target = "_self";
     }
 

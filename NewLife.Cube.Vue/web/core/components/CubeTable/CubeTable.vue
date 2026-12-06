@@ -174,8 +174,10 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
           <CubeTableColumnSetting
             :items="columns.items.value"
             :visibility="columns.visibility.value"
+            :fixed="columns.fixed.value"
             @set="(key: string, visible: boolean) => columns.setVisible(key, visible)"
             @order="columns.setOrder"
+            @pin="(key: string, pin: 'left' | 'right' | '') => columns.setFixed(key, pin)"
             @reset="columns.reset()"
           />
         </template>
@@ -188,6 +190,7 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
             :actions="actions"
             :visibility="visibleColumns"
             :column-order="columns.order.value"
+            :column-fixed="columns.fixed.value"
             :reset-visibility="columns.reset"
             :extra-row-actions="mergedRowActions"
             v-bind="grid"

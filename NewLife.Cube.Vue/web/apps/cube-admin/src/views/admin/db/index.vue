@@ -51,6 +51,7 @@ onMounted(() => loadDatabases());
 
       <el-table v-loading="loading" :data="databases" size="small" border>
         <el-table-column prop="name" :label="t('common.name')" min-width="120" />
+        <el-table-column prop="connStr" :label="t('db.connection')" min-width="220" show-overflow-tooltip />
         <el-table-column prop="type" :label="t('db.type')" width="110" />
         <el-table-column prop="version" :label="t('db.version')" min-width="150" show-overflow-tooltip />
         <el-table-column prop="driver" :label="t('db.driver')" min-width="150" show-overflow-tooltip />

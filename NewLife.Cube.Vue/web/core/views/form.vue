@@ -6,7 +6,7 @@
  * 交给 `FormContent` 统一渲染（控件解析由 fieldControl.ts 的 resolveControl 完成，
  * 本文件不再维护本地 TYPE_TO_FORM_TYPE 映射，彻底消除与列表页的不一致）。
  */
-import { inject, provide, defineAsyncComponent, ref, computed, onMounted } from 'vue';
+import { inject, provide, defineAsyncComponent, ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
@@ -26,6 +26,9 @@ import DefaultFormActions from '@newlifex/cube-vue/core/views/components/FormAct
 import { routeToApiPrefix } from '../utils/url';
 import { serializeSubmitModel } from '../utils/fieldControl';
 import { cleanRowForUpdate } from '../engine/logic';
+import { formSnapshot, isFormDirty, useUnsavedLeave } from '../utils/formLeave';
+import { registerAiFillTarget } from '../components/ai/aiFormBridge';
+import { resolveKey } from '../utils/url';
 import { backendFieldsToFormFields } from '../utils/fieldMeta';
 import type { FieldMeta } from '../types/field';
 import type { BackendField } from '../engine/types';
@@ -153,6 +156,7 @@ async function handleSubmit() {
         await request({ url: apiPrefix.value, method: 'post', data: model });
         ElMessage.success(t('common.addSuccess'));
       }
+      captureForm();
       router.back();
     } catch (err: any) {
       // 全局响应拦截器已统一弹出错误提示，业务层无需重复 toast
@@ -197,10 +201,29 @@ const renderModelValue = computed(() =>
   auto.value ? internalModelValue.value : (props.modelValue ?? {}),
 );
 
+const savedSnap = ref('');
+const leaveReady = ref(false);
+function captureForm(): void {
+  savedSnap.value = formSnapshot(renderModelValue.value);
+  leaveReady.value = true;
+}
+useUnsavedLeave(() => leaveReady.value && isFormDirty(renderModelValue.value, savedSnap.value));
+
+let unregisterFill: (() => void) | null = null;
+onMounted(() => {
+  unregisterFill = registerAiFillTarget((values) => {
+    const model = auto.value ? internalModelValue.value : { ...(props.modelValue ?? {}) };
+    for (const [key, value] of Object.entries(values)) model[resolveKey(model, key)] = value;
+    if (auto.value) internalModelValue.value = { ...model };
+  });
+});
+onBeforeUnmount(() => unregisterFill?.());
+
 onMounted(async () => {
   if (auto.value) {
     await fetchPageMeta();
     await fetchDetail();
+    captureForm();
   }
 });
 </script>

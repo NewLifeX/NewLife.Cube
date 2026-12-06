@@ -63,6 +63,7 @@ const ITEM_TYPE_TO_CONTROL: Record<string, ControlType> = {
   multipleselect: 'lovMulti',
   lovtable: 'lov',
   lovtablemulti: 'lovMulti',
+  user: 'user',
 };
 
 /** 解析 decimal(p,s) 形式的 ItemType */

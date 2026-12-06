@@ -15,6 +15,8 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
 import type { IDomEditor, IEditorConfig, IToolbarConfig } from '@wangeditor/editor';
 import { MdEditor } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
+import { sanitizeHtml } from '../utils/sanitize';
+import { sanitizeMermaidCode } from './ai/mermaidRenderer';
 
 const { t } = useI18n();
 
@@ -31,6 +33,7 @@ const props = withDefaults(
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>();
 
 const isHtml = computed(() => props.mode === 'html');
+const safeHtml = computed(() => sanitizeHtml(props.modelValue));
 
 // ── wangEditor ──
 const editorRef = shallowRef<IDomEditor | null>(null);
@@ -51,6 +54,10 @@ function handleChange(editor: IDomEditor) {
 // ── markdown ──
 function handleMdChange(val: string) {
   emit('update:modelValue', val);
+}
+
+function sanitizeMermaid(code: string): Promise<string> {
+  return Promise.resolve(sanitizeMermaidCode(code));
 }
 
 watch(
@@ -75,7 +82,10 @@ onBeforeUnmount(() => {
 <template>
   <div class="rich-editor">
     <!-- HTML 富文本 -->
-    <template v-if="isHtml">
+    <template v-if="isHtml && disabled">
+      <div class="rich-editor__preview" v-html="safeHtml" />
+    </template>
+    <template v-else-if="isHtml">
       <div class="rich-editor__wangeditor">
         <Toolbar
           :editor="editorRef"
@@ -99,6 +109,9 @@ onBeforeUnmount(() => {
       <MdEditor
         :model-value="modelValue"
         :disabled="disabled"
+        :preview-only="disabled"
+        :sanitize="sanitizeHtml"
+        :sanitize-mermaid="sanitizeMermaid"
         :placeholder="placeholder"
         @update:model-value="handleMdChange"
         class="rich-editor__md"
@@ -131,5 +144,11 @@ onBeforeUnmount(() => {
 
 .rich-editor__md {
   height: 360px;
+}
+.rich-editor__preview {
+  min-height: 120px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
 }
 </style>

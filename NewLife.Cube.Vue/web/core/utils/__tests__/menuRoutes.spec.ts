@@ -44,6 +44,15 @@ describe('menuRoutes 自定义视图解析', () => {
     expect(resolvePageComponent('/Admin/File')).toBe(resolvePageComponent('/Admin/File'));
   });
 
+  it('应该匹配去掉连字符后的目录 当路由是 OAuthConfig 的 kebab 形式时', async () => {
+    expect(hasMatchingCustomView('/admin/o-auth-config')).toBe(true);
+    expect(await loadDefault(resolvePageComponent('/admin/o-auth-config'))).not.toBe(AutoPage);
+  });
+
+  it('应该匹配租户成员管理页 当入口是 Manage 时', () => {
+    expect(hasMatchingCustomView('/Admin/TenantUser/Manage')).toBe(true);
+  });
+
   it('应该准确判断自定义视图是否存在 供隐藏页入口使用', () => {
     expect(hasMatchingCustomView('/Admin/File')).toBe(true);
     expect(hasMatchingCustomView('/Admin/NotExists')).toBe(false);

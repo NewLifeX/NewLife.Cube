@@ -41,6 +41,7 @@ const JsonEditor = defineAsyncComponent(() => import('../../components/JsonEdito
 const RichEditor = defineAsyncComponent(() => import('../../components/RichEditor.vue'));
 import ColorPicker from '../../components/ColorPicker.vue';
 import IconSelector from '../../components/IconSelector.vue';
+import UserSearchSelect from '../../components/UserSearchSelect.vue';
 
 interface Props {
   title?: string;
@@ -508,6 +509,12 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
             :placeholder="hintOf(field, 'form.placeholderNumber')"
             :model-value="toNumber(getValue(mapKeyOf(field)))"
             @update:model-value="(v: number | undefined) => updateNumber(mapKeyOf(field), v)"
+          />
+          <UserSearchSelect
+            v-else-if="controlOf(field) === 'user'"
+            :model-value="toNumber(getValue(mapKeyOf(field)))"
+            :disabled="props.disabled"
+            @update:model-value="(v: number | undefined) => updateField(mapKeyOf(field), v)"
           />
           <el-input
             v-else-if="controlOf(field) === 'mapInput'"

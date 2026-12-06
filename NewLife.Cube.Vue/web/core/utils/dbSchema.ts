@@ -15,6 +15,8 @@ export interface DbItemView {
   entities: number;
   tables: number;
   backups: number;
+  /** 已脱敏的连接串 */
+  connStr: string;
 }
 
 /** 列结构 */
@@ -84,6 +86,7 @@ export function normalizeDbList(payload: unknown): DbItemView[] {
     entities: num(e.entities),
     tables: num(e.tables),
     backups: num(e.backups),
+    connStr: str(e.connStr ?? e.ConnStr),
   }));
 }
 

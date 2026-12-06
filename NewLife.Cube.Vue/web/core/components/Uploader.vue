@@ -149,6 +149,7 @@ function clearFile() {
         {{ uploading ? t('uploader.uploading') : isImage ? t('uploader.uploadImage') : t('uploader.uploadFile') }}
       </el-button>
     </el-upload>
+    <p class="uploader__hint">{{ t('uploader.hint') }}</p>
   </div>
 </template>
 
@@ -158,6 +159,12 @@ function clearFile() {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+.uploader__hint {
+  margin: 0;
+  width: 100%;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .uploader__preview {

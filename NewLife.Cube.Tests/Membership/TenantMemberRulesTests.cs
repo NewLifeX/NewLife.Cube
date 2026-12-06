@@ -1,0 +1,24 @@
+using NewLife.Cube.Areas.Admin;
+using Xunit;
+
+namespace NewLife.Cube.Tests.Membership;
+
+/// <summary>租户成员保护规则：管理员与本人不能被移除，管理员不能被停用</summary>
+public class TenantMemberRulesTests
+{
+    [Fact]
+    public void Remove_blocks_administrator_and_self()
+    {
+        Assert.Equal("Cannot remove the tenant administrator", TenantMemberRules.RemoveBlockReason(7, 7, 3));
+        Assert.Equal("Cannot remove yourself", TenantMemberRules.RemoveBlockReason(7, 3, 3));
+        Assert.Null(TenantMemberRules.RemoveBlockReason(7, 9, 3));
+    }
+
+    [Fact]
+    public void Disable_blocks_only_administrator()
+    {
+        Assert.Equal("Cannot disable the tenant administrator", TenantMemberRules.DisableBlockReason(7, 7));
+        Assert.Null(TenantMemberRules.DisableBlockReason(7, 9));
+        Assert.Null(TenantMemberRules.DisableBlockReason(0, 7));
+    }
+}
