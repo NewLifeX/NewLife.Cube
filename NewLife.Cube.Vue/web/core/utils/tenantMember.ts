@@ -35,6 +35,21 @@ export function readRecordList(payload: unknown): Record<string, unknown>[] {
   return [];
 }
 
+/** 列表信封里的总条数。没有分页信息时返回 null */
+export function readPageTotal(payload: unknown): number | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const page = (payload as { page?: { totalCount?: number; total?: number } }).page;
+  const total = page?.totalCount ?? page?.total;
+  return typeof total === 'number' && Number.isFinite(total) && total >= 0 ? total : null;
+}
+
+/** 本页已满且还没拿完总数时继续翻页 */
+export function shouldLoadNextMemberPage(loaded: number, pageCount: number, pageSize: number, total: number | null): boolean {
+  if (pageCount < pageSize) return false;
+  if (total == null) return false;
+  return loaded < total;
+}
+
 /** 解包单对象响应 */
 export function readRecord(payload: unknown): Record<string, unknown> {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};

@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -7,9 +7,11 @@ import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import {
   filterTenantRoles,
   memberGuard,
+  readPageTotal,
   readRecord,
   readRecordList,
   readTenantId,
+  shouldLoadNextMemberPage,
   toMemberRow,
   type TenantMemberRow,
   type TenantRoleOption,
@@ -37,6 +39,23 @@ export function useTenantMembers() {
     return memberGuard(row.userId, managerId.value, selfId.value);
   }
 
+  /** 按页拉完当前租户的成员。接口仍分页，不能只拿第一页就当成全部 */
+  async function loadAllMembers(id: number): Promise<Record<string, unknown>[]> {
+    const pageSize = 200;
+    const rows: Record<string, unknown>[] = [];
+    let pageIndex = 1;
+    let total: number | null = null;
+    while (pageIndex <= 50) {
+      const res = await request.get('/Admin/TenantUser', { params: { tenantId: id, pageIndex, pageSize } });
+      const chunk = readRecordList(res);
+      total = readPageTotal(res) ?? total;
+      rows.push(...chunk);
+      if (!shouldLoadNextMemberPage(rows.length, chunk.length, pageSize, total)) break;
+      pageIndex += 1;
+    }
+    return rows;
+  }
+
   async function load(): Promise<void> {
     if (tenantId.value <= 0) {
       members.value = [];
@@ -44,15 +63,15 @@ export function useTenantMembers() {
     }
     loading.value = true;
     try {
-      const [tenantRes, memberRes, roleRes] = await Promise.all([
-        request.get(`/Admin/Tenant/${tenantId.value}`),
-        request.get('/Admin/TenantUser', { params: { tenantId: tenantId.value, pageSize: 200 } }),
+      const id = tenantId.value;
+      const [tenantRes, roleRes] = await Promise.all([
+        request.get(`/Admin/Tenant/${id}`),
         request.get('/Admin/Role', { params: { pageSize: 200 } }),
       ]);
       const tenant = readRecord(tenantRes);
       tenantName.value = String(tenant.name ?? tenant.Name ?? '');
       managerId.value = Number(tenant.managerId ?? tenant.ManagerId ?? 0) || 0;
-      members.value = readRecordList(memberRes).map(toMemberRow);
+      members.value = (await loadAllMembers(id)).map(toMemberRow);
       roles.value = filterTenantRoles(readRecordList(roleRes), tenant.roleIds ?? tenant.RoleIds);
     } catch {
       members.value = [];
@@ -115,6 +134,13 @@ export function useTenantMembers() {
       acting.value = false;
     }
   }
+
+  watch(tenantId, (id, prev) => {
+    if (id === prev) return;
+    userId.value = undefined;
+    roleIds.value = [];
+    void load();
+  });
 
   return {
     tenantId,

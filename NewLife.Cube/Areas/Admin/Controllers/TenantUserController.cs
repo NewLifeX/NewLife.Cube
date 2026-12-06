@@ -15,9 +15,12 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     {
         LogOnChange = true;
 
-        // 列表精简：主键、外键与审计字段不上列表，改为展示名称型虚拟列
-        ListFields.RemoveField("Id", "Remark", "TenantId", "UserId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
+        // 列表精简：主键、外键与审计字段不上列表，改为展示名称型虚拟列。
+        // UserId 仍要下发：成员页靠它识别租户管理员和当前用户，只是不作为可见列。
+        ListFields.RemoveField("Id", "Remark", "TenantId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
             .RemoveField("CreateUserId", "CreateIP", "UpdateUserId", "UpdateTime", "UpdateIP");
+        var userIdField = ListFields.GetField("UserId");
+        if (userIdField != null) userIdField.Visible = false;
 
         {
             var df = ListFields.AddListField("TenantName", "Enable");

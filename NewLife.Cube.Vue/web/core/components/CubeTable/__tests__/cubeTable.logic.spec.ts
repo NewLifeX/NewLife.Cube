@@ -225,12 +225,13 @@ describe('CubeTable/logic 列视图', () => {
 
   it('应该让用户固定覆盖元数据 当传入 fixed 时', () => {
     const columns = buildColumnViews(
-      [{ ...FIELDS.name, fixed: 'left' }, FIELDS.count],
+      [FIELDS.id, { ...FIELDS.name, fixed: 'left' }, FIELDS.count],
       null,
-      { fixed: { Name: '', Count: 'right' } },
+      { fixed: { Name: '', Count: 'right', Id: 'left' } },
     );
     expect(columns.find((column) => column.key === 'Name')?.fixed).toBeUndefined();
     expect(columns.find((column) => column.key === 'Count')?.fixed).toBe('right');
+    expect(columns.map((column) => column.key)).toEqual(['Id', 'Name', 'Count']);
   });
 
   it('应该按用户列序生成列视图 当传入 order 时', () => {
