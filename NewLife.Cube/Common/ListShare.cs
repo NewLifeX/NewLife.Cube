@@ -7,10 +7,13 @@ namespace NewLife.Cube;
 /// <summary>当前列表的限时分享。范围只含查询条件，登录令牌不进入链接</summary>
 public static class ListShare
 {
+    /// <summary>分享创建时的租户。只用于还原分享者的数据范围，不作为列表筛选字段</summary>
+    public const String TenantKey = "shareTenant";
+
     /// <summary>这些参数是凭据或动作名，不能写进分享范围</summary>
     static readonly HashSet<String> CredentialKeys = new(StringComparer.OrdinalIgnoreCase)
     {
-        "token", "access_token", "refresh_token", "authorization", "bearer", "share", "act",
+        "token", "access_token", "refresh_token", "authorization", "bearer", "share", "act", TenantKey,
     };
 
     /// <summary>用区域、控制器和当前查询拼出锁定范围。空值、下划线内部参数和凭据参数会被丢掉</summary>
@@ -85,6 +88,56 @@ public static class ListShare
         return nv;
     }
 
+    /// <summary>把分享时的租户记进范围。0 是管理后台，大于 0 是具体租户</summary>
+    /// <param name="scopeUrl">锁定范围</param>
+    /// <param name="tenantId">分享者当时的租户编号</param>
+    /// <returns>带 shareTenant 的范围</returns>
+    public static String AppendTenant(String scopeUrl, Int32 tenantId)
+    {
+        if (scopeUrl.IsNullOrEmpty()) throw new ArgumentNullException(nameof(scopeUrl));
+        if (tenantId < 0) return scopeUrl;
+
+        var sep = scopeUrl.Contains('?') ? "&" : "?";
+        return scopeUrl + sep + TenantKey + "=" + tenantId;
+    }
+
+    /// <summary>读取分享范围里记录的租户。没有记录时返回 false</summary>
+    /// <param name="scopeUrl">令牌上保存的地址</param>
+    /// <param name="tenantId">租户编号</param>
+    /// <returns>范围里有合法 shareTenant 时为 true</returns>
+    public static Boolean TryReadTenant(String scopeUrl, out Int32 tenantId)
+    {
+        tenantId = -1;
+        if (scopeUrl.IsNullOrEmpty()) return false;
+
+        var q = scopeUrl.IndexOf('?');
+        if (q < 0 || q >= scopeUrl.Length - 1) return false;
+
+        foreach (var part in scopeUrl.Substring(q + 1).Split('&'))
+        {
+            var eq = part.IndexOf('=');
+            var key = Uri.UnescapeDataString(eq < 0 ? part : part.Substring(0, eq));
+            if (!key.EqualIgnoreCase(TenantKey)) continue;
+            var value = eq < 0 ? "" : Uri.UnescapeDataString(part.Substring(eq + 1));
+            if (!Int32.TryParse(value, out tenantId) || tenantId < 0) return false;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>是否列表分享令牌。登录令牌不写 Url，不能被分享撤销停掉</summary>
+    /// <param name="token">用户令牌</param>
+    /// <returns>Url 是站内页面路径时为 true</returns>
+    public static Boolean IsShareToken(UserToken token)
+    {
+        if (token == null || token.Url.IsNullOrEmpty() || !token.Url.StartsWith('/')) return false;
+        var path = token.Url;
+        var q = path.IndexOf('?');
+        if (q >= 0) path = path.Substring(0, q);
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length is 1 or 2;
+    }
+
     /// <summary>为当前用户创建或延长一条分享令牌。同一范围复用原令牌</summary>
     /// <param name="userId">分享者编号</param>
     /// <param name="scopeUrl">锁定范围</param>
@@ -114,7 +167,7 @@ public static class ListShare
         if (userId <= 0 || token.IsNullOrEmpty()) return false;
 
         var ut = UserToken.FindByToken(token);
-        if (ut == null || ut.UserId != userId) return false;
+        if (ut == null || ut.UserId != userId || !IsShareToken(ut)) return false;
 
         ut.Enable = false;
         ut.Update();

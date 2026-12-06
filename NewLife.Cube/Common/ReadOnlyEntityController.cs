@@ -14,6 +14,7 @@ using NewLife.Cube.Entity;
 using NewLife.Cube.ViewModels;
 using NewLife.Data;
 using NewLife.Log;
+using NewLife.Model;
 using NewLife.Office.Excel;
 using NewLife.Serialization;
 using NewLife.Web;
@@ -108,6 +109,8 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
 
         var cs = GetControllerAction();
         var scope = ListShare.BuildScopeUrl(cs[0], cs[1], WebHelper.Params);
+        if (CubeSetting.Current.EnableTenant && TenantContext.CurrentId >= 0)
+            scope = ListShare.AppendTenant(scope, TenantContext.CurrentId);
         var ut = ListShare.Upsert(user.Id, scope, CubeSetting.Current.ShareExpire);
         return Json(0, null, new
         {
@@ -140,24 +143,7 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
     [HttpGet("/api/[area]/[controller]/shared")]
     public virtual ApiListResponse<ApiRow> Shared()
     {
-        if (Request.Query.Keys.Any(e => e.EqualIgnoreCase("share", "token", "access_token", "authorization")))
-            throw new XException(L.T("Do not put the share token in the URL."));
-
-        var token = Request.Headers["X-Share"].ToString();
-        if (token.IsNullOrEmpty()) throw new XException(L.T("Share token is required."));
-
-        var ut = UserToken.Valid(token, UserHost);
-        var cs = GetControllerAction();
-        if (!ListShare.Matches(ut.Url, cs[0], cs[1]))
-            throw new XException(L.T("This share link is limited to another page."));
-
-        var owner = ut.User;
-        var menu = ManageProvider.Menu?.FindByFullName(GetType().FullName);
-        if (menu != null && (owner == null || !owner.Has(menu, PermissionFlags.Detail)))
-            throw new XException(L.T("User [{0}] has no access to [{1}].", owner, menu));
-
-        HttpContext.Items["userId"] = owner?.Id ?? 0;
-        HttpContext.Items["CurrentUser"] = owner;
+        var ut = AuthorizeShare();
 
         var nv = ListShare.ParseQuery(ut.Url);
         var pageIndex = GetRequest("pageIndex");
@@ -170,6 +156,67 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             RetrieveTotalCount = PageSetting.EnableTotalCount
         };
         return BuildList(p);
+    }
+
+    /// <summary>分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者</summary>
+    /// <returns>只读页面元数据</returns>
+    [AllowAnonymous]
+    [DisplayName("Shared {type} meta")]
+    [HttpGet("/api/[area]/[controller]/shared/meta")]
+    public virtual ApiResponse<Object> SharedMeta()
+    {
+        AuthorizeShare();
+        return Meta();
+    }
+
+    /// <summary>校验分享凭据、分享者权限和租户范围。菜单缺失时拒绝，避免匿名读到列表</summary>
+    /// <returns>仍有效的分享令牌</returns>
+    UserToken AuthorizeShare()
+    {
+        if (Request.Query.Keys.Any(e => e.EqualIgnoreCase("share", "token", "access_token", "authorization")))
+            throw new XException(L.T("Do not put the share token in the URL."));
+
+        var token = Request.Headers["X-Share"].ToString();
+        if (token.IsNullOrEmpty()) throw new XException(L.T("Share token is required."));
+
+        var ut = UserToken.Valid(token, UserHost);
+        if (!ListShare.IsShareToken(ut))
+            throw new XException(L.T("Share token is required."));
+
+        var cs = GetControllerAction();
+        if (!ListShare.Matches(ut.Url, cs[0], cs[1]))
+            throw new XException(L.T("This share link is limited to another page."));
+
+        var owner = ut.User;
+        var menu = ManageProvider.Menu?.FindByFullName(GetType().FullName);
+        if (menu == null || owner == null || !owner.Has(menu, PermissionFlags.Detail))
+            throw new XException(L.T("User [{0}] has no access to [{1}].", owner, menu));
+
+        HttpContext.Items["userId"] = owner.Id;
+        HttpContext.Items["CurrentUser"] = owner;
+        ApplyShareTenant(owner, ut.Url);
+        return ut;
+    }
+
+    /// <summary>按分享范围还原分享者的租户。接收者自己的租户不能代替分享范围</summary>
+    /// <param name="owner">分享者</param>
+    /// <param name="scopeUrl">令牌上的范围</param>
+    void ApplyShareTenant(IUser owner, String scopeUrl)
+    {
+        if (!CubeSetting.Current.EnableTenant || owner == null) return;
+
+        if (!ListShare.TryReadTenant(scopeUrl, out var tenantId))
+        {
+            var memberships = TenantUser.FindAllByUserId(owner.Id).Where(e => e.Enable).ToList();
+            if (memberships.Count > 0) tenantId = memberships[0].TenantId;
+            else if (owner.Roles.Any(e => e.IsSystem)) tenantId = 0;
+            else return;
+        }
+
+        if (owner is not IManageUser manageUser || !TenantAccessPolicy.IsMember(tenantId, manageUser))
+            throw new XException(L.T("User [{0}] has no access to [{1}].", owner, tenantId));
+
+        HttpContext.SetTenant(tenantId);
     }
 
     /// <summary>查看单行数据。主键在路径中</summary>
