@@ -133,7 +133,7 @@ public sealed class UserProfileTests : IAsyncLifetime
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
     }
 
-    [Fact(DisplayName = "TC-USER-013 租户信息标签：加载正常")]
+    [Fact(DisplayName = "TC-USER-013 我的租户标签：页头加载正常")]
     [Trait("Category", "UserProfile")]
     [Trait("Priority", "P0")]
     public async Task TC_USER_013_TenantInfoTab()
@@ -142,6 +142,7 @@ public sealed class UserProfileTests : IAsyncLifetime
 
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/TenantSetting");
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        await PageHelpers.AssertTextVisibleAsync(_page, "我的租户", testId);
     }
 
     [Fact(DisplayName = "TC-USER-014 用户名称标签（只读查看）回填名称且无保存按钮")]

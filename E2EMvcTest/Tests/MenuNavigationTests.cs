@@ -247,13 +247,16 @@ public sealed class MenuNavigationTests : IAsyncLifetime
         await AssertMenuPageAsync("/Admin/Tenant", testId);
     }
 
-    [Fact(DisplayName = "TC-MENU-022 租户用户页加载正常")]
+    [Fact(DisplayName = "TC-MENU-022 租户用户页无 tenantId 时回到租户列表")]
     [Trait("Category", "Menu")]
     [Trait("Priority", "P2")]
     public async Task TC_MENU_022_TenantUserPage()
     {
         const String testId = "TC-MENU-022";
-        await AssertMenuPageAsync("/Admin/TenantUser", testId);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/TenantUser");
+        await PageHelpers.WaitForContentAreaAsync(_page);
+        await PageHelpers.AssertUrlContainsAsync(_page, "/Admin/Tenant", testId);
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
     }
 
     #endregion

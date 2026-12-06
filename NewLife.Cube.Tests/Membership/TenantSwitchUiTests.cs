@@ -55,6 +55,16 @@ public class TenantSwitchUiTests
 
     #region 菜单门控（MenuHelper.IsTenantMenu）
 
+    [Fact(DisplayName = "IsSearchable：租户关系菜单不参与搜索，普通用户菜单参与")]
+    public void IsSearchable_Detects_TenantUser()
+    {
+        Assert.False(NewLife.Cube.Membership.MenuHelper.IsSearchable(typeof(TenantUserController).FullName!));
+        Assert.True(NewLife.Cube.Membership.MenuHelper.IsSearchable(typeof(UserController).FullName!));
+        Assert.True(NewLife.Cube.Membership.MenuHelper.IsSearchable(""));
+        Assert.True(NewLife.Cube.Membership.MenuHelper.IsSearchable((String)null!));
+    }
+
+
     [Fact(DisplayName = "IsTenantMenu：租户管理菜单为 true，通用 Admin|Tenant 菜单为 false")]
     public void IsTenantMenu_Detects_TenantControllers()
     {
@@ -364,6 +374,76 @@ public class TenantSwitchUiTests
         // 未开启多租户时租户列表为 null（前端以空列表/缺失处理）
         var tenants = data.GetProperty("tenants");
         Assert.True(tenants.ValueKind == JsonValueKind.Null || tenants.GetArrayLength() == 0);
+    }
+
+    [Fact(DisplayName = "Info：租户上下文中返回用户全部可切换租户（不被租户过滤器裁剪）")]
+    public void Info_Returns_All_Switchable_Tenants_In_TenantMode()
+    {
+        EnableTenant();
+        var extra = new TenantUser { TenantId = _fx.Tenant2.Id, UserId = _fx.BoundUser.Id, Enable = true };
+        try
+        {
+            extra.Insert();
+
+            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            var ctx = _fx.CreateContext();
+            _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
+            var controller = CreateController(_fx, ctx);
+
+            var result = controller.Info() as ContentResult;
+            Assert.NotNull(result);
+
+            using var doc = JsonDocument.Parse(result!.Content!);
+            var tenants = doc.RootElement.GetProperty("data").GetProperty("tenants");
+            Assert.Equal(2, tenants.GetArrayLength());
+            Assert.Contains(tenants.EnumerateArray(), e => e.GetProperty("id").GetInt32() == _fx.Tenant2.Id);
+        }
+        finally
+        {
+            Restore();
+            extra.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "Tenants：返回当前用户全部成员关系，含停用关系与当前标记")]
+    public void Tenants_Returns_All_Memberships()
+    {
+        EnableTenant();
+        var extra = new TenantUser { TenantId = _fx.Tenant2.Id, UserId = _fx.BoundUser.Id, Enable = false };
+        try
+        {
+            extra.Insert();
+
+            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            var ctx = _fx.CreateContext();
+            _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
+            var controller = CreateController(_fx, ctx);
+
+            var result = controller.Tenants() as ContentResult;
+            Assert.NotNull(result);
+
+            using var doc = JsonDocument.Parse(result!.Content!);
+            var data = doc.RootElement.GetProperty("data");
+            Assert.True(data.GetProperty("enableTenant").GetBoolean());
+            Assert.Equal(_fx.Tenant1.Id, data.GetProperty("currentTenantId").GetInt32());
+
+            var items = data.GetProperty("items");
+            Assert.Equal(2, items.GetArrayLength());
+
+            var current = items.EnumerateArray().First(e => e.GetProperty("tenantId").GetInt32() == _fx.Tenant1.Id);
+            Assert.True(current.GetProperty("isCurrent").GetBoolean());
+            Assert.Equal("测试租户", current.GetProperty("name").GetString());
+
+            var disabled = items.EnumerateArray().First(e => e.GetProperty("tenantId").GetInt32() == _fx.Tenant2.Id);
+            Assert.False(disabled.GetProperty("enable").GetBoolean());
+            Assert.False(disabled.GetProperty("canSwitch").GetBoolean());
+            Assert.Equal("别家租户", disabled.GetProperty("name").GetString());
+        }
+        finally
+        {
+            Restore();
+            extra.Delete();
+        }
     }
 
     #endregion

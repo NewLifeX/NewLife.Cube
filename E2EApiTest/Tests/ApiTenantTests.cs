@@ -62,4 +62,17 @@ public sealed class ApiTenantTests : ApiTestBase
             ApiDatabaseHelper.DeleteUserByName(userName);
         }
     }
+
+    [Fact(DisplayName = "TC-API-TENANT-002 租户关系列表无 tenantId 被守卫拒绝，我的租户接口返回本人数据")]
+    [Trait("Category", "Tenant")]
+    public async Task TC_API_TENANT_002_MemberEntryGuard()
+    {
+        var guard = await Admin.GetAsync("/api/Admin/TenantUser");
+        Assert.NotEqual(0, guard.Code);
+        Assert.False(String.IsNullOrWhiteSpace(guard.Message), "守卫应返回明确提示");
+
+        var tenants = await Admin.GetAsync("/Auth/Tenants");
+        ApiAssert.Ok(tenants, "TC-API-TENANT-002 tenants");
+        Assert.NotNull(tenants.Data?["items"]);
+    }
 }

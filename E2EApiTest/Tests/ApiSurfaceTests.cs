@@ -29,6 +29,14 @@ public class ApiSurfaceTests : ApiTestBase
         var failures = new List<String>();
         foreach (var name in _entities)
         {
+            // 租户关系页只能从租户页进入：管理后台无 tenantId 时必须返回明确错误
+            if (name == "TenantUser")
+            {
+                var guarded = await Admin.GetAsync("/api/Admin/TenantUser?pageIndex=1&pageSize=1");
+                if (guarded.Code == 0) failures.Add("TenantUser 列表 未按租户页入口守卫");
+                continue;
+            }
+
             var rs = await Admin.GetAsync($"/api/Admin/{name}?pageIndex=1&pageSize=1");
             Record(failures, $"{name} 列表", rs);
 

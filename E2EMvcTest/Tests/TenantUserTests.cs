@@ -296,5 +296,30 @@ public sealed class TenantUserTests : IAsyncLifetime
         await WaitTenantUserAsync(tid, uid, false, testId);
     }
 
+    [Fact(DisplayName = "TC-TU-060 租户关系页只能从租户页进入：成员链接存在，直链回到租户列表")]
+    [Trait("Category", "TenantUser")]
+    [Trait("Priority", "P0")]
+    public async Task TC_TU_060_TenantMembersEntryOnly()
+    {
+        const String testId = "TC-TU-060";
+        var tid = await EnsureTenantAsync();
+
+        // 租户列表行提供成员入口
+        await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/Tenant?q={Uri.EscapeDataString(_tenantName)}");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        var link = _page.Locator($"a[href*='/Admin/TenantUser/Manage?tenantId={tid}']").First;
+        Assert.True(await link.CountAsync() > 0, $"[{testId}] 租户列表未提供成员管理入口");
+
+        // 无 tenantId 直链回到租户列表
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/TenantUser");
+        await PageHelpers.WaitForContentAreaAsync(_page);
+        await PageHelpers.AssertUrlContainsAsync(_page, "/Admin/Tenant", testId + "-guard");
+
+        // 菜单搜索数据不包含租户关系页
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        var html = await _page.ContentAsync();
+        Assert.DoesNotContain("/Admin/TenantUser", html, StringComparison.OrdinalIgnoreCase);
+    }
+
     #endregion
 }
