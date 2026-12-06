@@ -454,6 +454,101 @@ public static class DatabaseHelper
 
     #endregion
 
+    #region 图表测试种子（UserStat / Area）
+
+    /// <summary>写入最近若干天的用户统计种子数据（UserStat 表），用于验证图表渲染</summary>
+    /// <remarks>
+    /// 仅操作 E2E 临时目录内的 SQLite 隔离库。不删除任何既有行（尤其避开当天的登录统计写入），
+    /// 只在固定历史日期缺失时插入，重复执行结果稳定。
+    /// </remarks>
+    /// <param name="days">写入天数，至少 1 天</param>
+    /// <returns>新插入行数</returns>
+    public static Int32 SeedUserStat(Int32 days)
+    {
+        if (days <= 0) days = 1;
+
+        const String sql = """
+            INSERT INTO UserStat (Date, Total, Logins, OAuths, MaxOnline, Actives, ActivesT7, ActivesT30, News, NewsT7, NewsT30, OnlineTime, CreateTime, UpdateTime)
+            SELECT @date, @total, @logins, @oauths, @maxOnline, @actives, @activesT7, @activesT30, @news, @newsT7, @newsT30, @onlineTime, @date, @date
+            WHERE NOT EXISTS (SELECT 1 FROM UserStat WHERE Date = @date);
+            SELECT changes();
+            """;
+
+        var n = 0;
+        for (var i = 0; i < days; i++)
+        {
+            // 从 2 天前开始，避开当天由登录流程写入的统计行
+            var date = DateTime.Today.AddDays(-(i + 2)).ToString("yyyy-MM-dd HH:mm:ss");
+            n += ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql,
+                ("@date", date),
+                ("@total", 100 + i * 10),
+                ("@logins", 10 + i),
+                ("@oauths", 2 + i),
+                ("@maxOnline", 20 + i),
+                ("@actives", 30 + i),
+                ("@activesT7", 40 + i),
+                ("@activesT30", 50 + i),
+                ("@news", 3 + i),
+                ("@newsT7", 4 + i),
+                ("@newsT30", 5 + i),
+                ("@onlineTime", 3600 + i * 60));
+        }
+
+        return n;
+    }
+
+    /// <summary>写入地区种子数据（Area 表），用于验证柱状图与饼图渲染</summary>
+    /// <remarks>
+    /// 必须在首次访问地区页之前调用：先按实体结构建表并写入种子，使 Area.Meta.Count &gt; 0，
+    /// 从而跳过控制器 InitAreaData 的后台联网导入。仅操作 E2E 临时目录内的 SQLite 隔离库。
+    /// </remarks>
+    /// <param name="rows">种子行（编号、名称、类型）</param>
+    /// <returns>写入行数</returns>
+    public static Int32 SeedArea(params (Int32 Id, String Name, String Kind)[] rows)
+    {
+        const String ddl = """
+            CREATE TABLE IF NOT EXISTS Area (
+                Id INT NOT NULL PRIMARY KEY,
+                Name NVARCHAR(50) NOT NULL DEFAULT '',
+                FullName NVARCHAR(50),
+                ParentId INT NOT NULL DEFAULT 0,
+                Level INT NOT NULL DEFAULT 0,
+                Kind NVARCHAR(50),
+                English NVARCHAR(50),
+                PinYin NVARCHAR(50),
+                JianPin NVARCHAR(50),
+                TelCode NVARCHAR(50),
+                ZipCode NVARCHAR(50),
+                Longitude REAL NOT NULL DEFAULT 0,
+                Latitude REAL NOT NULL DEFAULT 0,
+                GeoHash NVARCHAR(50),
+                Enable BIT NOT NULL DEFAULT 0,
+                CreateTime DATETIME,
+                UpdateTime DATETIME,
+                Remark NVARCHAR(500)
+            );
+            """;
+        ExecuteScalarWrite<Int32>(MembershipWriteConnStr, ddl);
+
+        const String sql = """
+            INSERT OR REPLACE INTO Area (Id, Name, FullName, ParentId, Level, Kind, Enable, CreateTime, UpdateTime)
+            VALUES (@id, @name, @name, 0, 1, @kind, 1, @now, @now);
+            SELECT changes();
+            """;
+
+        var now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        var n = 0;
+        foreach (var (id, name, kind) in rows)
+        {
+            n += ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql,
+                ("@id", id), ("@name", name), ("@kind", kind), ("@now", now));
+        }
+
+        return n;
+    }
+
+    #endregion
+
     #region 私有执行辅助
 
     /// <summary>执行写 SQL 并返回首行首列。设置 busy_timeout 避免与应用进程并发写锁冲突</summary>

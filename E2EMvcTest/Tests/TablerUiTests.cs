@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using E2EMvcTest.Fixtures;
 using E2EMvcTest.Helpers;
@@ -20,6 +22,53 @@ public sealed class TablerUiTests : IAsyncLifetime
     private readonly AppFixture _fixture;
     private IBrowserContext _context = null!;
     private IPage _page = null!;
+
+    /// <summary>采集每个 ECharts 容器的实例、系列类型与数据规模（返回 JSON 字符串）</summary>
+    private const String ChartStateScript = """
+        () => {
+            const scripts = Array.from(document.scripts).filter(s => s.textContent.includes('echarts.init('));
+            const ids = [];
+            for (const s of scripts) {
+                const m = s.textContent.match(/echarts\.init\(document\.getElementById\('([^']+)'\)/);
+                if (m) ids.push(m[1]);
+            }
+            return JSON.stringify(ids.map(id => {
+                const el = document.getElementById(id);
+                const inst = window.echarts && window.echarts.getInstanceByDom(el);
+                const types = [], dataLengths = [], categories = [], names = [], values = [];
+                if (inst) {
+                    const opt = inst.getOption();
+                    const series = opt.series || [];
+                    for (const s of series) {
+                        types.push(s.type);
+                        dataLengths.push(Array.isArray(s.data) ? s.data.length : 0);
+                    }
+                    const xa = (opt.xAxis || [])[0];
+                    if (xa && Array.isArray(xa.data)) {
+                        for (const v of xa.data) categories.push(String(v && v.value !== undefined ? v.value : v));
+                    }
+                    const first = series[0];
+                    if (first && Array.isArray(first.data)) {
+                        for (const d of first.data) {
+                            names.push(d && d.name !== undefined ? String(d.name) : '');
+                            if (d && d.value !== undefined) values.push(Number(d.value));
+                        }
+                    }
+                }
+                return { id, hasInstance: !!inst, height: Math.round(el.getBoundingClientRect().height), types, dataLengths, categories, names, values };
+            }));
+        }
+        """;
+
+    /// <summary>ECharts 容器状态（由页面内 ECharts 实例的 getOption 采集）</summary>
+    private sealed record ChartState(String Id, Boolean HasInstance, Int32 Height, String[] Types, Int32[] DataLengths, String[] Categories, String[] Names, Double[] Values);
+
+    /// <summary>读取当前页面所有 ECharts 容器的实例与数据状态</summary>
+    private async Task<List<ChartState>> ReadChartStatesAsync()
+    {
+        var json = await _page.EvaluateAsync<String>(ChartStateScript);
+        return JsonSerializer.Deserialize<List<ChartState>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+    }
 
     /// <summary>实例化测试类</summary>
     /// <param name="fixture">全局 E2E 夹具</param>
@@ -333,5 +382,159 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.Single(grid.Split('|')[0].Split(',').Distinct());
         Assert.EndsWith("|block|left", grid);
     }
-}
 
+    [Fact(DisplayName = "TC-TABLER-009 图表集合：UserStat 折线与箱线/K线逐图校验实例与数据")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_009_UserStatCharts()
+    {
+        const String testId = "TC-TABLER-009";
+
+        // 写入 E2E 临时目录内隔离库的固定历史日期统计（不删除既有行，避开当天登录统计）
+        DatabaseHelper.SeedUserStat(5);
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/UserStat");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 旧版把 IList<ECharts> 强转 ECharts[] 失败，主折线（ViewBag.Charts）不渲染，只剩箱线图与 K 线图
+        await _page.WaitForFunctionAsync("() => Array.from(document.scripts).filter(s => s.textContent.includes('echarts.init(')).length >= 3", null,
+            new PageWaitForFunctionOptions { Timeout = 20_000 });
+
+        var charts = await ReadChartStatesAsync();
+        Assert.Equal(3, charts.Count);
+        Assert.All(charts, c => Assert.True(c.HasInstance, $"[{testId}] 容器 {c.Id} 未创建 ECharts 实例"));
+        Assert.All(charts, c => Assert.True(c.Height > 0, $"[{testId}] 容器 {c.Id} 高度为 0"));
+
+        // 主折线：11 个系列（9 个统计字段 + 总数 + 在线时间），每个系列都有数据点
+        var line = charts[0];
+        Assert.Equal(11, line.Types.Length);
+        Assert.All(line.Types, t => Assert.Equal("line", t));
+        Assert.All(line.DataLengths, n => Assert.True(n >= 5, $"[{testId}] 折线系列数据点只有 {n} 个"));
+
+        // 箱线图与 K 线图
+        Assert.Equal("boxplot", Assert.Single(charts[1].Types));
+        Assert.True(charts[1].DataLengths[0] >= 5, $"[{testId}] 箱线图数据点只有 {charts[1].DataLengths[0]} 个");
+        Assert.Equal("candlestick", Assert.Single(charts[2].Types));
+        Assert.True(charts[2].DataLengths[0] >= 5, $"[{testId}] K 线图数据点只有 {charts[2].DataLengths[0]} 个");
+    }
+
+    [Fact(DisplayName = "TC-TABLER-010 图表集合：Area 柱状图与饼图逐图校验实例、系列与分类数据")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_010_AreaCharts()
+    {
+        const String testId = "TC-TABLER-010";
+
+        // 必须在首次访问地区页之前建表并写入种子，使 Area.Meta.Count > 0，跳过 InitAreaData 的后台联网导入
+        DatabaseHelper.SeedArea((990001, "TestProvinceA", "Province"), (990002, "TestProvinceB", "Province"), (990003, "TestCity", "City"));
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Cube/Area");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 柱状图与饼图分别来自 ViewBag.Charts / ViewBag.Charts2（均为 IList）；旧版两个都强转数组失败，均不渲染
+        await _page.WaitForFunctionAsync("() => Array.from(document.scripts).filter(s => s.textContent.includes('echarts.init(')).length >= 2", null,
+            new PageWaitForFunctionOptions { Timeout = 20_000 });
+
+        var charts = await ReadChartStatesAsync();
+        Assert.Equal(2, charts.Count);
+        Assert.All(charts, c => Assert.True(c.HasInstance, $"[{testId}] 容器 {c.Id} 未创建 ECharts 实例"));
+        Assert.All(charts, c => Assert.True(c.Height > 0, $"[{testId}] 容器 {c.Id} 高度为 0"));
+
+        // 柱状图：分类包含种子类型，数据点数与分类一致
+        var bar = charts[0];
+        Assert.Equal("bar", Assert.Single(bar.Types));
+        Assert.Contains("Province", bar.Categories);
+        Assert.Contains("City", bar.Categories);
+        Assert.Equal(bar.Categories.Length, bar.DataLengths[0]);
+
+        // 饼图：扇区名称与数值来自同一批分类
+        var pie = charts[1];
+        Assert.Equal("pie", Assert.Single(pie.Types));
+        Assert.Contains("Province", pie.Names);
+        Assert.Contains("City", pie.Names);
+        Assert.Equal(pie.Names.Length, pie.Values.Length);
+        Assert.True(pie.Values.Sum() >= 3, $"[{testId}] 饼图数值合计只有 {pie.Values.Sum()}");
+    }
+
+    [Fact(DisplayName = "TC-TABLER-011 JSON 字段：短内容自然展开 + 长内容限高滚动 + 编辑器样式")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_011_JsonFieldStyles()
+    {
+        const String testId = "TC-TABLER-011";
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 仓库内暂无 ItemType=json 的实体字段，这里在真实 Tabler 页面注入共享 _Form_Json / _JsonEditor 的相同标记，
+        // 验证 cube-tabler.css 已提供 height:auto + 320px 上限（短内容自然展开、长内容到上限后滚动）
+        var json = await _page.EvaluateAsync<String>("""
+            () => {
+                function measure(count) {
+                    const host = document.createElement('div');
+                    const lines = [];
+                    for (let i = 0; i < count; i++) lines.push('  "key' + i + '": ' + i);
+                    host.innerHTML = '<pre class="form-control cube-json-view"></pre>';
+                    host.querySelector('.cube-json-view').textContent = lines.join('\n');
+                    document.body.appendChild(host);
+                    const el = host.querySelector('.cube-json-view');
+                    const cs = getComputedStyle(el);
+                    const item = {
+                        maxHeight: cs.maxHeight,
+                        overflowY: cs.overflowY,
+                        whiteSpace: cs.whiteSpace,
+                        height: Math.round(el.getBoundingClientRect().height),
+                        scrollable: el.scrollHeight > el.clientHeight + 1
+                    };
+                    host.remove();
+                    return item;
+                }
+                return JSON.stringify({ short: measure(3), long: measure(200) });
+            }
+            """);
+
+        using var doc = JsonDocument.Parse(json);
+        var shortView = doc.RootElement.GetProperty("short");
+        var longView = doc.RootElement.GetProperty("long");
+
+        Assert.Equal("320px", shortView.GetProperty("maxHeight").GetString());
+        Assert.Equal("auto", shortView.GetProperty("overflowY").GetString());
+        Assert.Equal("pre-wrap", shortView.GetProperty("whiteSpace").GetString());
+        Assert.False(shortView.GetProperty("scrollable").GetBoolean(), $"[{testId}] 短内容不应出现滚动");
+
+        // 短内容自然展开：高于单行 form-control（34px）但未触及上限
+        var shortHeight = shortView.GetProperty("height").GetInt32();
+        Assert.True(shortHeight > 34 && shortHeight < 320, $"[{testId}] 短内容高度 {shortHeight}px 未自然展开");
+
+        // 长内容到达 320px 上限后内部滚动
+        Assert.Equal("320px", longView.GetProperty("maxHeight").GetString());
+        Assert.Equal("auto", longView.GetProperty("overflowY").GetString());
+        Assert.Equal(320, longView.GetProperty("height").GetInt32());
+        Assert.True(longView.GetProperty("scrollable").GetBoolean(), $"[{testId}] 长内容未出现内部滚动");
+
+        var editor = await _page.EvaluateAsync<String>("""
+            () => {
+            const host = document.createElement('div');
+            host.innerHTML = '<div class="cube-json-editor"><div class="cube-json-toolbar"><button type="button" class="cube-json-btn">Format</button></div><textarea class="form-control cube-json-text"></textarea></div>';
+            document.body.appendChild(host);
+            const toolbar = host.querySelector('.cube-json-toolbar');
+            const btn = host.querySelector('.cube-json-btn');
+            const text = host.querySelector('.cube-json-text');
+            const ts = getComputedStyle(toolbar);
+            const bs = getComputedStyle(btn);
+            const cs = getComputedStyle(text);
+            const result = [ts.display, bs.cursor, bs.borderStyle, cs.minHeight, cs.fontSize, cs.resize].join('|');
+            host.remove();
+            return result;
+            }
+            """);
+
+        var editorParts = editor.Split('|');
+        Assert.Equal("flex", editorParts[0]);
+        Assert.Equal("pointer", editorParts[1]);
+        Assert.Equal("solid", editorParts[2]);
+        Assert.Equal("160px", editorParts[3]);
+        Assert.Equal("12px", editorParts[4]);
+        Assert.Equal("vertical", editorParts[5]);
+    }
+}

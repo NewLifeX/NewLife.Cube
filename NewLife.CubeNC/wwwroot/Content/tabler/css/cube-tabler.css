@@ -1774,3 +1774,71 @@ body.theme-tabler .btn-info {
     background-color: #4299e1;
     border-color: #4299e1;
 }
+
+/* ---------- JSON 字段：只读视图与编辑器 ---------- */
+/* 共享 _JsonEditor / _Form_Json 的原有样式只在 Cube.css 提供，而 Tabler 外壳不加载 Cube.css；
+   这里用皮肤令牌补齐同等规则：只读 JSON 限高并内部滚动，编辑器的按钮与文本域保持可用 */
+body.theme-tabler .cube-json-editor {
+    width: 100%;
+}
+
+body.theme-tabler .cube-json-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+body.theme-tabler .cube-json-btn {
+    padding: 2px 10px;
+    border: 1px solid var(--cube-border);
+    border-radius: 6px;
+    background: var(--cube-card);
+    color: var(--cube-text);
+    font-size: 12px;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+body.theme-tabler .cube-json-btn:hover {
+    background: var(--cube-bg);
+}
+
+body.theme-tabler .cube-json-text {
+    width: 100%;
+    min-height: 160px;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre;
+    overflow: auto;
+    resize: vertical;
+}
+
+body.theme-tabler .cube-json-text.is-invalid {
+    border-color: var(--tblr-danger);
+    box-shadow: 0 0 0 .25rem rgba(var(--tblr-danger-rgb), .15);
+}
+
+body.theme-tabler .cube-json-error {
+    color: var(--tblr-danger);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+body.theme-tabler .cube-json-view {
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    margin: 0;
+    overflow: auto;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: var(--cube-bg);
+    border: 1px solid var(--cube-border);
+    border-radius: 6px;
+    padding: 8px;
+}
