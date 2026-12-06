@@ -9,6 +9,7 @@ using NewLife.Log;
 using NewLife.Model;
 using NewLife.Remoting;
 using NewLife.Web;
+using XCode;
 using XCode.Membership;
 using HttpContext = Microsoft.AspNetCore.Http.HttpContext;
 using IServiceCollection = Microsoft.Extensions.DependencyInjection.IServiceCollection;
@@ -1216,6 +1217,8 @@ public static class TenantAccessPolicy
         // 普通用户不能进管理后台（tenantId<=0）
         if (tenantId <= 0) return false;
 
+        // 目标租户可能与当前上下文不同（如切换租户），显式放开租户过滤，保证能读到用户在所有租户下的绑定
+        using var scope = EntityFilterScope.SuppressAll();
         var tu = TenantUser.FindByTenantIdAndUserId(tenantId, user.Id);
         return tu != null && tu.Enable;
     }

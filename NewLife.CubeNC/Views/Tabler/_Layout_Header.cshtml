@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Http.Extensions
 @using NewLife.Common;
+@using NewLife.Cube.Membership;
 @{
     var retUrl = Context.Request.GetEncodedPathAndQuery();
 
@@ -31,6 +32,30 @@
                 @await Html.PartialAsync("_MenuSearch", "page")
             </ul>
             @await Html.PartialAsync("_NotifyBell")
+            @if (CubeSetting.Current.EnableTenant && user != null)
+            {
+                var tList = TenantMembershipHelper.GetSwitchable(uid);
+                var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
+                var tenantName = tenant?.Name ?? L.T("System console");
+                <div class="nav-item dropdown ms-2">
+                    <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="@L.T("Tenant")">
+                        <span class="d-none d-xl-block px-2">
+                            <i class="ti ti-building" aria-hidden="true"></i> @tenantName
+                        </span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                        @if (user.Roles.Any(e => e.IsSystem))
+                        {
+                            <a href="~/Admin/Index?tenantid=0" class="dropdown-item">@L.T("System admin console")</a>
+                            <div class="dropdown-divider"></div>
+                        }
+                        @foreach (var item in tList)
+                        {
+                            <a href="~/Admin/Index?tenantid=@item.TenantId" class="dropdown-item">@item.Name</a>
+                        }
+                    </div>
+                </div>
+            }
             <div class="nav-item dropdown ms-2">
                 <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="@L.T("Open user menu")">
                     <span class="avatar avatar-sm" style="background-image: url(@user.GetAvatarUrl())"></span>
@@ -42,6 +67,7 @@
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
                     <a href="/Admin" class="dropdown-item">@L.T("System home")</a>
                     <a href="~/Admin/User/Info/@uid" class="dropdown-item">@L.T("Profile")</a>
+                    <a href="~/Admin/User/TenantSetting" class="dropdown-item">@L.T("My tenants")</a>
                     <div class="dropdown-divider"></div>
                     <a href="~/Admin/Cube" class="dropdown-item">@L.T("System settings")</a>
                     <a href="~/Admin/User/Logout" class="dropdown-item">@L.T("Sign out")</a>

@@ -10,6 +10,7 @@ using NewLife.Common;
 using NewLife.Cube.Areas.Admin.Models;
 using NewLife.Cube.Common;
 using NewLife.Cube.Entity;
+using NewLife.Cube.Membership;
 using NewLife.Cube.Models;
 using NewLife.Cube.Services;
 using NewLife.Cube.Services.Sso;
@@ -688,6 +689,9 @@ public class UserController : EntityController<User, UserModel>
         if (ViewBag.Fields == null) ViewBag.Fields = OnGetFields(ViewKinds.EditForm, null);
         ViewBag.Factory = Factory;
 
+        // 「我的租户」摘要：个人中心基本信息页展示当前用户加入了哪些租户
+        if (CubeSetting.Current.EnableTenant) ViewBag.Tenants = TenantMembershipHelper.GetMemberships(user.Id);
+
         // 必须指定视图名，因为其它action会调用
         //return View("Info", user);
         return _isMobile ? View("MInfo", user) : View("Info", user);
@@ -917,7 +921,7 @@ public class UserController : EntityController<User, UserModel>
         return RedirectToAction("Edit", new { id });
     }
 
-    /// <summary>设置租户</summary>
+    /// <summary>我的租户。展示当前用户加入的全部租户，并允许切换</summary>
     /// <returns></returns>
     [EntityAuthorize]
     public ActionResult TenantSetting()
@@ -925,16 +929,14 @@ public class UserController : EntityController<User, UserModel>
         var user = ManageProvider.User as User;
         if (user == null) return RedirectToAction("Login");
 
-        var tlist = TenantUser.FindAllByUserId(user.Id);
         var model = new TenantSettingModel(user.Name)
         {
-            Tenants = tlist.ToDictionary(e => e.TenantId, v => v.TenantName)
+            CurrentTenantId = _tenantContext.TenantId,
+            IsSystemAdmin = user.Roles?.Any(e => e.IsSystem) == true,
+            Tenants = CubeSetting.Current.EnableTenant ? TenantMembershipHelper.GetMemberships(user.Id) : [],
         };
 
         if (IsJsonRequest) return Ok(data: model);
-
-        //var tid = HttpContext.GetTenantId();
-        //var t = Tenant.FindById(tid);
 
         ViewData["TenantId"] = _tenantContext.TenantId;
 
@@ -1000,7 +1002,7 @@ public class UserController : EntityController<User, UserModel>
         }
     }
 
-    /// <summary>租户设置</summary>
+    /// <summary>切换租户。0=管理后台（仅系统管理员），&gt;0=当前用户所属的有效租户</summary>
     /// <param name="model"></param>
     /// <returns></returns>
     [HttpPost]
@@ -1009,12 +1011,24 @@ public class UserController : EntityController<User, UserModel>
     {
         var tagTenantId = Request.Form["TagTenantId"].ToInt(-1);
 
+        var user = ManageProvider.User;
+        if (user == null) return RedirectToAction("Login");
+
+        if (tagTenantId == 0)
+        {
+            // 管理后台仅系统管理员可进入
+            if (user.Roles?.Any(e => e.IsSystem) != true)
+                throw new InvalidOperationException("Only system administrators can access the system administration console.");
+
+            HttpContext.SaveTenant(0);
+
+            return Redirect("/Admin");
+        }
+
         // 仅允许切换到当前用户所属的有效租户，防止越权写入任意租户Cookie
         if (tagTenantId > 0)
         {
-            var user = ManageProvider.User;
-            var tu = TenantUser.FindByTenantIdAndUserId(tagTenantId, user.Id);
-            if (tu == null || !tu.Enable)
+            if (user is not NewLife.Model.IManageUser mu || !TenantAccessPolicy.IsMember(tagTenantId, mu))
                 throw new InvalidOperationException("No permission to switch to this tenant!");
 
             HttpContext.SaveTenant(tagTenantId);

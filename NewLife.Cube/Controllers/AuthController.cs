@@ -8,6 +8,7 @@ using NewLife.Cube.Attributes;
 using NewLife.Cube.Common;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Extensions;
+using NewLife.Cube.Membership;
 using NewLife.Cube.Models;
 using NewLife.Cube.Services;
 using NewLife.Cube.ViewModels;
@@ -215,6 +216,10 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
             userInfo.TenantId = TenantContext.CurrentId;
             userInfo.TenantMode = (Int32)tc.GetTenantMode();
 
+            // 当前租户名称与可切换租户都要跨租户读取：租户上下文下 Tenant/TenantUser 实现 ITenantScope，
+            // 不放开过滤会被裁剪成当前租户，导致切换器只剩一个选项。
+            using var scope = EntityFilterScope.SuppressAll();
+
             if (userInfo.TenantId > 0)
             {
                 var tenant = XCode.Membership.Tenant.FindById(userInfo.TenantId);
@@ -225,18 +230,48 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
                 }
             }
 
-            userInfo.Tenants = TenantUser.FindAllByUserId(user.Id)
-                .Where(e => e.Enable && e.Tenant != null && e.Tenant.Enable)
+            userInfo.Tenants = TenantMembershipHelper.GetSwitchable(user.Id)
                 .Select(e => new TenantItem
                 {
                     Id = e.TenantId,
-                    Code = e.Tenant?.Code,
-                    Name = e.Tenant?.Name,
+                    Code = e.Code,
+                    Name = e.Name,
                 })
                 .ToArray();
         }
 
         return Json(0, "ok", userInfo);
+    }
+
+    /// <summary>获取当前登录用户的租户成员关系。用于个人中心「我的租户」展示，只返回本人数据</summary>
+    /// <returns>租户开关、当前租户、是否系统管理员与全部成员关系（含停用关系与停用租户）</returns>
+    [HttpGet]
+    [EntityAuthorize]
+    [Menu(0, false, Mode = MenuModes.Admin | MenuModes.Tenant)]
+    public ActionResult Tenants()
+    {
+        if (ManageProvider.User is not User user) throw new Exception(L.T("The current user is invalid."));
+
+        var set = CubeSetting.Current;
+        var isSystem = user.Roles?.Any(e => e.IsSystem) == true;
+        if (!set.EnableTenant)
+            return Json(0, "ok", new
+            {
+                enableTenant = false,
+                currentTenantId = 0,
+                tenantMode = (Int32)TenantMode.None,
+                isSystemAdmin = isSystem,
+                items = Array.Empty<TenantMembership>(),
+            });
+
+        return Json(0, "ok", new
+        {
+            enableTenant = true,
+            currentTenantId = TenantContext.CurrentId,
+            tenantMode = (Int32)TenantContext.Current.GetTenantMode(),
+            isSystemAdmin = isSystem,
+            items = TenantMembershipHelper.GetMemberships(user.Id),
+        });
     }
 
     /// <summary>切换当前租户。多租户开启时，将所选租户写入 Cookie（HttpOnly），下次登录沿用；前端切换成功后刷新页面</summary>

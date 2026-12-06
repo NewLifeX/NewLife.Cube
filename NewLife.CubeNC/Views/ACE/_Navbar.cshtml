@@ -1,4 +1,5 @@
 @using NewLife.Common;
+@using NewLife.Cube.Membership;
 @using XCode.Membership;
 @{
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
@@ -136,7 +137,7 @@
                 <!--tenant-->
                 @if (set.EnableTenant && user != null)
                 {
-                    var tList = TenantUser.FindAllByUserId(user.Id);
+                    var tList = TenantMembershipHelper.GetSwitchable(user.Id);
                     var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
                     var tenantName = tenant?.Name;
 
@@ -166,7 +167,7 @@
                                 <li>
                                     <a href="~/Admin/Index?tenantid=@item.TenantId">
                                         <i class="ace-icon fa fa-cog"></i>
-                                        @item.TenantName
+                                        @item.Name
                                     </a>
                                 </li>
                             }

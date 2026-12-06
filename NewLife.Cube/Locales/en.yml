@@ -655,3 +655,9 @@
 
 # 兼容历史菜单数据
 "应用插件": "App plugins"
+"My tenants": "My tenants"
+"Switch": "Switch"
+"View all": "View all"
+"You have not joined any tenant.": "You have not joined any tenant."
+"Open tenant members from the tenant page.": "Open tenant members from the tenant page."
+"The user already exists in current tenant!": "The user already exists in current tenant!"

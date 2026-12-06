@@ -24,7 +24,7 @@
         dic["Basic info"] = "/Admin/User/Info";
         dic["Change password"] = "/Admin/User/ChangePassword";
         dic["Third-party authorization"] = "/Admin/User/Binds";
-        dic["Tenant info"] = "/Admin/User/TenantSetting";
+        dic["My tenants"] = "/Admin/User/TenantSetting";
     }
     // 用户页对非系统角色只读（资料编辑走用户中心），此处统一指向只读查看页
     dic[user + ""] = $"/Admin/User/Detail?Id={userId}";
@@ -40,7 +40,7 @@
         ["Basic info"] = "fa-user",
         ["Change password"] = "fa-key",
         ["Third-party authorization"] = "fa-plug",
-        ["Tenant info"] = "fa-building-o",
+        ["My tenants"] = "fa-building-o",
         ["Linked accounts"] = "fa-link",
         ["Tokens"] = "fa-ticket",
         ["OAuth log"] = "fa-history",

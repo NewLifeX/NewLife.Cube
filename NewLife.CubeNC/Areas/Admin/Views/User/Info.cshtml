@@ -4,12 +4,17 @@
 @using XCode
 @using XCode.Configuration
 @using NewLife.Cube.Entity;
+@using NewLife.Cube.Membership;
 @{
     var fact = EntityFactory.CreateFactory(ViewData.ModelMetadata.ModelType);
     var user = Model as IUser;
     var user2 = user as User;
 
     var roles = user?.Roles;
+    var tenants = ViewBag.Tenants as IList<TenantMembership>;
+    var currentTenant = tenants?.FirstOrDefault(e => e.IsCurrent);
+    var isSystem = user?.Roles?.Any(e => e.IsSystem) == true;
+    var currentName = currentTenant?.Name ?? (isSystem ? L.T("System admin console") : "-");
 }
 <div class="profile-wrap acct-layout">
     @await Html.PartialAsync("_User_AccountNav")
@@ -190,6 +195,60 @@
             </div>
         </div>
     </div>
+
+    <!-- 我的租户：当前用户加入了哪些租户（多租户开启时显示） -->
+    @if (tenants != null)
+    {
+        <div class="form-section">
+            <div class="form-section-title"><i class="fa fa-building-o"></i>@L.T("My tenants")</div>
+            <div class="form-section-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <label class="control-label col-sm-2">@L.T("Current tenant")</label>
+                            <div class="col-sm-10">
+                                <p class="form-value">
+                                    <i class="fa fa-building-o"></i>
+                                    @currentName
+                                    @if (currentTenant?.Code != null)
+                                    {
+                                        <span class="label label-default">@currentTenant.Code</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (tenants.Count > 0)
+                {
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label class="control-label col-sm-2">@L.T("Tenant")</label>
+                                <div class="col-sm-10">
+                                    <p class="form-value">
+                                        @foreach (var item in tenants)
+                                        {
+                                            <span class="label @(item.IsCurrent ? "label-success" : item.CanSwitch ? "label-primary" : "label-default")" title="@(item.RoleNames ?? "")">
+                                                @item.Name
+                                            </span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="row">
+                    <div class="col-sm-12 text-right">
+                        <a href="@Url.Action("TenantSetting", "User", new { area = "Admin" })" class="btn btn-sm btn-info">
+                            <i class="fa fa-list"></i> @L.T("View all")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     <!-- 登录信息 -->
     <div class="form-section">

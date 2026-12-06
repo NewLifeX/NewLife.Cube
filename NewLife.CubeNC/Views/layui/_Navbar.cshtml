@@ -1,4 +1,5 @@
 @using NewLife.Common;
+@using NewLife.Cube.Membership;
 @using XCode.Membership;
 @{
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
@@ -83,7 +84,7 @@
         <!-- 租户菜单 -->
         @if (set.EnableTenant && user != null)
         {
-            var tList = TenantUser.FindAllByUserId(user.Id).Where(e => e.Tenant != null && e.Tenant.Enable);
+            var tList = TenantMembershipHelper.GetSwitchable(user.Id);
             var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
             var tenantName = tenant == null ? null : tenant.Enable ? tenant.Name : null;
 
@@ -105,7 +106,7 @@
 
                     @foreach (var item in tList)
                     {
-                        <dd><a href="~/Admin/Index?tenantid=@item.TenantId">@item.TenantName</a></dd>
+                        <dd><a href="~/Admin/Index?tenantid=@item.TenantId">@item.Name</a></dd>
                     }
                 </dl>
             </li>

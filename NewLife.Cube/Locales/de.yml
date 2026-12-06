@@ -1582,7 +1582,6 @@
 "Account closure failed": "Kontolöschung fehlgeschlagen"
 "Account closure failed, please try again later": "Kontolöschung fehlgeschlagen, bitte später erneut versuchen"
 "租户信息": "Mandanteninformationen"
-"Tenant information": "Mandanteninformationen"
 "Last sign-in": "Letzte Anmeldung"
 "Last sign-in IP": "Letzte Anmelde-IP"
 
@@ -1905,7 +1904,6 @@
 "I have read and agree to {0} and {1}": "Ich habe gelesen und stimme zu {0} und {1}"
 
 "Internal error: {0}": "Interner Fehler: {0}"
-"Tenant info": "Mandanteninformationen"
 "Linked accounts": "Drittanbieter-Verknüpfungen"
 "Tokens": "Token"
 "OAuth log": "OAuth-Protokoll"
@@ -2240,3 +2238,9 @@
 "Open pages": "Geöffnete Seiten"
 "Close others": "Andere schließen"
 "Close all": "Alle schließen"
+"My tenants": "My tenants"
+"Switch": "Switch"
+"View all": "View all"
+"You have not joined any tenant.": "You have not joined any tenant."
+"Open tenant members from the tenant page.": "Open tenant members from the tenant page."
+"The user already exists in current tenant!": "The user already exists in current tenant!"

@@ -1,54 +1,128 @@
 @model TenantSettingModel
 @using System.Linq
-@using System.Reflection
-@using XCode
-@using XCode.Configuration
-@using NewLife.Cube.Entity;
-@using NewLife.Cube.Areas.Admin.Models;
+@using NewLife.Cube.Areas.Admin.Models
 @{
-    var atts = HtmlHelper.AnonymousObjectToHtmlAttributes(null);
-    atts.Add("class", "multiselect form-control");
-    atts.Add("id", "Tenants");
-
-    var tenantId = ViewData["TenantId"]?.ToInt();
+    var current = Model.CurrentTenantId;
+    var hasTenants = Model.Tenants != null && Model.Tenants.Any();
+    var enableTenant = CubeSetting.Current.EnableTenant;
 }
 <div class="profile-wrap acct-layout">
     @await Html.PartialAsync("_User_AccountNav")
 
     <div class="acct-main">
-    @using (Html.BeginForm("TenantSetting", "User", null, FormMethod.Post, null, new { @class = "form-horizontal" }))
-{
-    <div class="form-section">
-        <div class="form-section-title"><i class="fa fa-building-o"></i>@L.T("Tenant information")</div>
-        <div class="form-section-body">
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label class="control-label col-sm-4">@L.T("User name")</label>
-                        <div class="col-sm-8">
-                            <input value="@Model.UserName" class="form-control" disabled="disabled" />
-                        </div>
-                    </div>
-                </div>
+        @if (ViewBag.StatusMessage != null)
+        {
+            <div class="alert alert-success alert-dismissible text-center" role="alert">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <strong>@ViewBag.StatusMessage</strong>
             </div>
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label class="control-label col-sm-4">@L.T("Current tenant")</label>
-                        <div class="col-sm-8">
-                            @Html.DropDownList("TagTenantId", new SelectList(Model.Tenants, "Key", "Value", tenantId), L.T("Please select"), atts)
-                            <span class="help-text">@L.T("Only data of this tenant is shown after switching")</span>
-                        </div>
-                    </div>
-                </div>
+        }
+
+        <div class="form-section">
+            <div class="form-section-title"><i class="fa fa-building-o"></i>@L.T("My tenants")</div>
+            <div class="form-section-body">
+                @if (!enableTenant)
+                {
+                    <p class="help-text">@L.T("Multi-tenancy is not enabled; cannot switch tenant.")</p>
+                }
+                else
+                {
+                <p class="help-text">@L.T("Only data of this tenant is shown after switching")</p>
+
+                @using (Html.BeginForm("TenantSetting", "User", null, FormMethod.Post, null, new { @class = "form-horizontal" }))
+                {
+                    <table class="table table-bordered table-hover table-striped table-condensed">
+                        <thead>
+                            <tr>
+                                <th>@L.T("Tenant")</th>
+                                <th>@L.T("Code")</th>
+                                <th>@L.T("Role")</th>
+                                <th>@L.T("Status")</th>
+                                <th>@L.T("Join time")</th>
+                                <th>@L.T("Operation")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.IsSystemAdmin)
+                            {
+                                <tr class="@(current == 0 ? "info" : "")">
+                                    <td><i class="fa fa-desktop"></i> @L.T("System admin console")</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>
+                                        @if (current == 0)
+                                        {
+                                            <span class="label label-success">@L.T("Current tenant")</span>
+                                        }
+                                    </td>
+                                    <td>-</td>
+                                    <td>
+                                        @if (current != 0)
+                                        {
+                                            <button type="submit" name="TagTenantId" value="0" class="btn btn-xs btn-primary">
+                                                <i class="fa fa-exchange"></i> @L.T("Switch")
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (hasTenants)
+                            {
+                                foreach (var item in Model.Tenants)
+                                {
+                                    var enabled = item.Enable && item.TenantEnable;
+                                    <tr class="@(item.IsCurrent ? "info" : "")">
+                                        <td>
+                                            <i class="fa fa-building-o"></i> @item.Name
+                                            @if (item.IsCurrent)
+                                            {
+                                                <span class="label label-success">@L.T("Current tenant")</span>
+                                            }
+                                        </td>
+                                        <td>@item.Code</td>
+                                        <td>@(item.RoleNames ?? "-")</td>
+                                        <td>
+                                            @if (enabled)
+                                            {
+                                                <span class="label label-success">@L.T("Enabled")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">@L.T("Disabled")</span>
+                                            }
+                                        </td>
+                                        <td>@item.JoinTime.ToFullString()</td>
+                                        <td>
+                                            @if (item.IsCurrent)
+                                            {
+                                                <span class="text-muted">@L.T("Current tenant")</span>
+                                            }
+                                            else if (item.CanSwitch)
+                                            {
+                                                <button type="submit" name="TagTenantId" value="@item.TenantId" class="btn btn-xs btn-primary">
+                                                    <i class="fa fa-exchange"></i> @L.T("Switch")
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">@L.T("Disabled")</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else if (!Model.IsSystemAdmin)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">@L.T("You have not joined any tenant.")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                }
             </div>
         </div>
-    </div>
-
-    <div class="profile-actions">
-        <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> @L.T("Save")</button>
-        <button type="button" class="btn btn-default" onclick="history.go(-1);"><i class="fa fa-times"></i> @L.T("Cancel")</button>
-    </div>
-}
     </div>
 </div>
