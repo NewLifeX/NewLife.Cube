@@ -186,7 +186,7 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
     watch(
       () => route.fullPath,
       (path, prev) => {
-        // refresh 会留着原来的页码。筛选一变就可能去要一个已经不存在的页，表格是空的。
+        // 只改查询才回第 1 页。只改 hash 时函数返回 false，避免页内锚点丢掉当前页。
         if (!shouldResetPageForQuery(prev, path)) return;
         void ctx.search();
       },

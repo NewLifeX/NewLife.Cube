@@ -111,9 +111,10 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         var scope = ListShare.BuildScopeUrl(cs[0], cs[1], WebHelper.Params);
         if (CubeSetting.Current.EnableTenant)
         {
-            // 没有租户上下文也要写下范围。漏写时接收方的租户头或 cookie 会决定看到哪份数据。
-            var isSystem = user.Roles?.Any(e => e.IsSystem) == true;
-            if (!ListShare.TryFreezeTenant(TenantContext.CurrentId, isSystem, out var tenantId))
+            // 没有上下文时 CurrentId 也是 0。写成 shareTenant=0 会变成不过滤的管理范围。
+            var current = TenantContext.Current;
+            var hasContext = current.GetTenantMode() != TenantMode.None;
+            if (!ListShare.TryFreezeTenant(hasContext, current?.TenantId ?? -1, out var tenantId))
                 throw new XException(L.T("Please select a tenant"));
             scope = ListShare.AppendTenant(scope, tenantId);
         }

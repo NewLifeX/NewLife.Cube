@@ -74,6 +74,8 @@ describe('engine/logic 空值过滤', () => {
     expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?status=1')).toBe(true);
     expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/Role?q=a')).toBe(false);
     expect(shouldResetPageForQuery('/Admin/User?share=old', '/Admin/User?share=new')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?q=a#row')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?q=a#old', '/Admin/User?status=1#new')).toBe(true);
     expect(shouldResetPageForQuery(undefined, '/Admin/User?q=a')).toBe(false);
   });
 
