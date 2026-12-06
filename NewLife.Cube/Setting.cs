@@ -405,6 +405,11 @@ public class CubeSetting : Config<CubeSetting>
     [Category("UI")]
     public Boolean EnableMenuSearch { get; set; } = true;
 
+    /// <summary>语言切换。是否在导航栏显示语言切换入口，默认true。关闭后用户不能在界面上切换语言，系统设置中的界面语言与默认语言仍然生效</summary>
+    [Description("Language switch. Shows the language selector in the navigation bar; when off, users cannot change language in the UI, while interface and default language settings still apply. Default true")]
+    [Category("UI")]
+    public Boolean EnableLanguageSwitch { get; set; } = true;
+
     /// <summary>ECharts主题。图表样式主题</summary>
     [Description("ECharts theme. Chart theme")]
     [Category("UI")]

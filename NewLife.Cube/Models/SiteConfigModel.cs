@@ -18,6 +18,9 @@ public class SiteLanguageModel
     /// <summary>是否锁定语言。true 时前端隐藏语言切换入口</summary>
     public Boolean Locked { get; set; }
 
+    /// <summary>是否允许切换语言。false 时前端隐藏语言切换入口；语言解析与系统语言设置不受影响</summary>
+    public Boolean AllowSwitch { get; set; }
+
     /// <summary>支持的语言列表。复用 NewLife.Core 的语言清单，含运行时注册语言</summary>
     public IList<LanguageInfo> Options { get; set; } = [];
 }
@@ -173,6 +176,7 @@ public class SiteConfigModel
             Current = current,
             Default = siteDefault,
             Locked = locked,
+            AllowSwitch = _set.EnableLanguageSwitch,
             Options = options,
         };
     }

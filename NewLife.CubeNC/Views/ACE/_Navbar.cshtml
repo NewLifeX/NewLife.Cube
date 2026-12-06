@@ -21,7 +21,7 @@
     var langName = System.Globalization.CultureInfo.CurrentUICulture.Name;
     var langDisplay = langOptions.Contains(langName) ? langOptions[langName] + "" : System.Globalization.CultureInfo.CurrentUICulture.NativeName;
     // 站点锁定界面语言时不再显示切换入口，避免出现“点了没反应”的困惑
-    var hasLanguage = langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
+    var hasLanguage = set.EnableLanguageSwitch && langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
 }
 <!-- #section:basics/navbar.layout -->
 <div id="navbar" class="navbar navbar-default">
