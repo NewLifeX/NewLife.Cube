@@ -83,11 +83,16 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <returns>验证结果</returns>
     protected override Boolean Valid(TenantUser entity, DataObjectMethodType type, Boolean post)
     {
-        // 表单和 JSON 更新在进 Valid 之前已经把 Enable 抄到实体上。批量停用还没写字段，由 OnSetField 拦截。
-        if (type == DataObjectMethodType.Update && post && entity.Id > 0 && !entity.Enable)
+        // 表单和 JSON 更新在进 Valid 之前已经把字段抄到实体上。
+        // 改 UserId 等于把原来的人摘出租户，要按移除来拦，不能只看 Enable。
+        if (type == DataObjectMethodType.Update && post && entity.Id > 0)
         {
             var old = TenantUser.FindById(entity.Id);
-            if (old != null && old.Enable) GuardMember(old, remove: false);
+            if (old != null)
+            {
+                if (!entity.Enable && old.Enable) GuardMember(old, remove: false);
+                if (entity.UserId != old.UserId) GuardMember(old, remove: true);
+            }
         }
 
         if (type == DataObjectMethodType.Insert)
@@ -178,6 +183,36 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         if (entity != null && fieldName.EqualIgnoreCase("Enable") && entity.Enable && !value)
             GuardMember(entity, remove: false);
         return base.OnSetField(entity, fieldName, value);
+    }
+
+    /// <summary>批量或按条件删除。先检查整批，再删除。受保护成员不能留在已经删掉的前几行后面才报错</summary>
+    /// <param name="ids">主键集合</param>
+    /// <returns>删除结果</returns>
+    public override ApiResponse<String> DeleteAll(String[] ids = null)
+    {
+        if (Request.Query.ContainsKey("ids"))
+        {
+            var keys = (ids ?? []).SelectMany(e => e.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToArray();
+            if (keys.Length > 0 && keys.Length <= MaxBatchDelete)
+            {
+                foreach (var item in keys)
+                {
+                    if (FindData(item) is TenantUser row) GuardMember(row, remove: true);
+                }
+            }
+        }
+        else
+        {
+            var p = new Pager(WebHelper.Params) { PageSize = 0 };
+            var sys = new[] { "pageIndex", "pageSize", "sort", "desc", "ids" };
+            if (p.Params.Keys.Any(e => !e.EqualIgnoreCase(sys)))
+            {
+                foreach (var row in SearchData(p).ToList())
+                    GuardMember(row, remove: true);
+            }
+        }
+
+        return base.DeleteAll(ids);
     }
 
     /// <summary>删除前保护租户管理员和当前用户本人</summary>
