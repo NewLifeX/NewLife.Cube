@@ -1507,4 +1507,13 @@ export default {
   "notificationSend.success": "Уведомление отправлено",
   "notificationSend.failed": "Не удалось отправить",
   "notificationSend.required": "Введите тему и содержание и выберите хотя бы один канал",
+  "tenant.myTenants": "Мои арендаторы",
+  "tenant.viewAll": "Показать все",
+  "tenant.noTenants": "Вы еще не присоединились ни к одному арендатору.",
+  "tenant.systemConsole": "Системная консоль",
+  "tenant.currentTenant": "Текущий арендатор",
+  "tenant.joinedAt": "Дата вступления",
+  "tenant.code": "Код",
+  "route.myTenants": "Мои арендаторы",
+  "tenant.switchFailed": "Не удалось переключить арендатора",
 };

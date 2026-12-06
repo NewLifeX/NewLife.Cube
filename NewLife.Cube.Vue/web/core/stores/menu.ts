@@ -16,6 +16,8 @@ export interface FlatMenuItem {
   sort?: number;
   parentId?: string | null;
   visible?: boolean;
+  /** 是否参与菜单搜索。false 表示页面只能从业务入口进入（如租户成员） */
+  searchable?: boolean;
   /** 新窗口打开（Menu.NewWindow）。为真时 SPA 不做前端路由，直接打开服务端页面 */
   newWindow?: boolean;
   active?: boolean;
@@ -38,6 +40,8 @@ export interface TreeMenuItem {
   parentMenu?: TreeMenuItem;
   children?: TreeMenuItem[];
   visible?: boolean;
+  /** 是否参与菜单搜索。false 表示页面只能从业务入口进入（如租户成员） */
+  searchable?: boolean;
   /** 新窗口打开（Menu.NewWindow）。为真时 SPA 不做前端路由，直接打开服务端页面 */
   newWindow?: boolean;
   active?: boolean;
@@ -118,6 +122,8 @@ const covertMenu = (list: Record<string, unknown>[]): TreeMenuItem[] => {
       icon: item[menuConfig.iconField] as string,
       sort: item[menuConfig.sortField] as number,
       visible: item[menuConfig.visibleField as string] as boolean | undefined,
+      // 是否参与菜单搜索由 /Cube/MenuTree 固定下发（MenuAttribute.Searchable），不参与可配置字段映射
+      searchable: item['searchable'] === false ? false : undefined,
       // 新窗口由 /Cube/MenuTree 固定下发（MenuItem.NewWindow），不参与可配置字段映射
       newWindow: item['newWindow'] === true,
       // 拼音字段由 Cube 菜单树固定下发（/Cube/MenuTree），不参与可配置字段映射

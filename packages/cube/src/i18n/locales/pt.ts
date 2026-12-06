@@ -1507,4 +1507,13 @@ export default {
   "notificationSend.success": "Notificação enviada",
   "notificationSend.failed": "Falha ao enviar",
   "notificationSend.required": "Introduza assunto e conteúdo e selecione pelo menos um canal",
+  "tenant.myTenants": "Meus inquilinos",
+  "tenant.viewAll": "Ver tudo",
+  "tenant.noTenants": "Você ainda não entrou em nenhum inquilino.",
+  "tenant.systemConsole": "Console do sistema",
+  "tenant.currentTenant": "Inquilino atual",
+  "tenant.joinedAt": "Entrou em",
+  "tenant.code": "Código",
+  "route.myTenants": "Meus inquilinos",
+  "tenant.switchFailed": "Falha ao trocar de inquilino",
 };

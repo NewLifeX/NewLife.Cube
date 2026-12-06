@@ -361,6 +361,42 @@ export interface TenantItem {
   name?: string;
 }
 
+/** 当前用户的租户成员关系（/Auth/Tenants） */
+export interface TenantMembership {
+  /** 租户编号 */
+  tenantId: number;
+  /** 租户编码 */
+  code?: string;
+  /** 租户名称 */
+  name?: string;
+  /** 成员关系是否启用 */
+  enable?: boolean;
+  /** 租户是否启用 */
+  tenantEnable?: boolean;
+  /** 租户内角色名称 */
+  roleNames?: string;
+  /** 加入时间 */
+  joinTime?: string;
+  /** 是否当前租户 */
+  isCurrent?: boolean;
+  /** 是否可切换 */
+  canSwitch?: boolean;
+}
+
+/** 当前用户的租户成员关系集合（/Auth/Tenants） */
+export interface TenantMembershipResult {
+  /** 是否启用多租户 */
+  enableTenant: boolean;
+  /** 当前租户编号。0=管理后台 */
+  currentTenantId?: number;
+  /** 租户模式。0=未设置，1=管理后台，2=租户 */
+  tenantMode?: number;
+  /** 是否系统管理员 */
+  isSystemAdmin?: boolean;
+  /** 成员关系列表 */
+  items: TenantMembership[];
+}
+
 /** 登录返回 */
 export interface LoginResult {
   /** 访问令牌 */

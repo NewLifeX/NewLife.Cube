@@ -1662,4 +1662,13 @@ export default {
   "notificationSend.success": "Notification envoyée",
   "notificationSend.failed": "Échec de l'envoi",
   "notificationSend.required": "Saisissez un objet et un contenu, et sélectionnez au moins un canal",
+  "tenant.myTenants": "Mes locataires",
+  "tenant.viewAll": "Tout afficher",
+  "tenant.noTenants": "Vous n'avez rejoint aucun locataire.",
+  "tenant.systemConsole": "Console système",
+  "tenant.currentTenant": "Locataire actuel",
+  "tenant.joinedAt": "Rejoint",
+  "tenant.code": "Code",
+  "route.myTenants": "Mes locataires",
+  "tenant.switchFailed": "Échec du changement de locataire",
 };

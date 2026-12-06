@@ -22,6 +22,14 @@ test('profile: GET /Admin/User/Info', () => {
   assert.equal(calls[0].method, 'get');
 });
 
+test('tenants: GET /Auth/Tenants（个人中心我的租户）', () => {
+  const { api, calls } = createMock();
+  api.tenants();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, '/Auth/Tenants');
+  assert.equal(calls[0].method, 'get');
+});
+
 test('updateProfile: POST /Admin/User/Info 透传资料字段', () => {
   const { api, calls } = createMock();
   api.updateProfile({ id: 4, name: 'Stone', displayName: '大石头', sex: 1, updateUser: '大石头' });

@@ -1507,4 +1507,13 @@ export default {
   "notificationSend.success": "通知を送信しました",
   "notificationSend.failed": "送信に失敗しました",
   "notificationSend.required": "件名と本文を入力し、少なくとも1つのチャネルを選択してください",
+  "tenant.myTenants": "マイテナント",
+  "tenant.viewAll": "すべて表示",
+  "tenant.noTenants": "まだテナントに参加していません。",
+  "tenant.systemConsole": "システムコンソール",
+  "tenant.currentTenant": "現在のテナント",
+  "tenant.joinedAt": "参加日",
+  "tenant.code": "コード",
+  "route.myTenants": "マイテナント",
+  "tenant.switchFailed": "テナントの切り替えに失敗しました",
 };

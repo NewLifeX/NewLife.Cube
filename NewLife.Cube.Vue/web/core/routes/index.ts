@@ -92,6 +92,15 @@ const routes: ConfigRoute[] = [
     component: () => import('../pages/ProfileSecurity.vue'),
   },
   {
+    path: '/profile/tenants',
+    name: 'profile-tenants',
+    meta: {
+      ...titleOf('route.myTenants'),
+      auth: true,
+    },
+    component: () => import('../pages/PageTenants.vue'),
+  },
+  {
     path: '/unauthorized',
     name: 'unauthorized',
     meta: {

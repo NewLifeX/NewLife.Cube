@@ -13,6 +13,7 @@ import type {
   PageMeta,
   PageMetaData,
   UserInfo,
+  TenantMembershipResult,
   LoginResult,
   LoginConfig,
   ChallengeResult,
@@ -183,6 +184,10 @@ export function createUserApi(request: RequestFn) {
     /** 获取当前用户信息 */
     info: () =>
       request<UserInfo>({ url: '/Auth/Info', method: 'get' }),
+
+    /** 获取当前用户的租户成员关系（个人中心「我的租户」），包含停用关系与停用租户 */
+    tenants: () =>
+      request<TenantMembershipResult>({ url: '/Auth/Tenants', method: 'get' }),
 
     /** 切换当前租户（多租户开启时）。0=管理后台（仅系统管理员），>0=租户编号；成功后前端应刷新页面（菜单/数据随租户变化） */
     switchTenant: (tenantId: number) =>

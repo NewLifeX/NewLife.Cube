@@ -1652,4 +1652,13 @@ export default {
   "notificationSend.success": "Notification sent",
   "notificationSend.failed": "Failed to send",
   "notificationSend.required": "Enter a subject and content, and select at least one channel",
+  "tenant.myTenants": "My tenants",
+  "tenant.viewAll": "View all",
+  "tenant.noTenants": "You have not joined any tenant.",
+  "tenant.systemConsole": "System console",
+  "tenant.currentTenant": "Current tenant",
+  "tenant.joinedAt": "Joined",
+  "tenant.code": "Code",
+  "route.myTenants": "My tenants",
+  "tenant.switchFailed": "Failed to switch tenant",
 };

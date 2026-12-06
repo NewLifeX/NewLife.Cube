@@ -111,6 +111,30 @@ export function routeToApiPrefix(path: string): string {
 }
 
 /**
+ * 把 URL query 转成列表附加筛选参数。
+ *
+ * 下钻场景（如从租户页进入成员页 `/Admin/TenantUser?tenantId=5`）需要把 query 带给列表 API；
+ * 内部参数（`_` 前缀，如 `_query`）与数组形式只取第一个值，避免污染搜索条件。
+ *
+ * @param query 路由 query 对象
+ * @returns 标量筛选参数
+ */
+export function pickQueryParams(query: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  const params: Record<string, unknown> = {};
+  if (!query) return params;
+
+  for (const [key, value] of Object.entries(query)) {
+    if (key.startsWith('_')) continue;
+    if (Array.isArray(value)) {
+      if (value.length > 0) params[key] = value[0];
+    } else if (value !== null && value !== undefined) {
+      params[key] = value;
+    }
+  }
+  return params;
+}
+
+/**
  * 解析 key 在数据对象中「实际存在」的名字。
  *
  * 后端 JSON 序列化为 camelCase，而元数据里的字段名是实体属性名（PascalCase），

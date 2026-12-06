@@ -1507,4 +1507,13 @@ export default {
   "notificationSend.success": "Benachrichtigung gesendet",
   "notificationSend.failed": "Senden fehlgeschlagen",
   "notificationSend.required": "Betreff und Inhalt eingeben und mindestens einen Kanal auswählen",
+  "tenant.myTenants": "Meine Mandanten",
+  "tenant.viewAll": "Alle anzeigen",
+  "tenant.noTenants": "Sie sind noch keinem Mandanten beigetreten.",
+  "tenant.systemConsole": "Systemkonsole",
+  "tenant.currentTenant": "Aktueller Mandant",
+  "tenant.joinedAt": "Beigetreten",
+  "tenant.code": "Code",
+  "route.myTenants": "Meine Mandanten",
+  "tenant.switchFailed": "Mandantenwechsel fehlgeschlagen",
 };

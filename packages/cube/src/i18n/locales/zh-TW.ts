@@ -1631,4 +1631,13 @@ export default {
   "notificationSend.success": "通知已發送",
   "notificationSend.failed": "發送失敗",
   "notificationSend.required": "請填寫標題、內容並選擇至少一個渠道",
+  "tenant.myTenants": "我的租戶",
+  "tenant.viewAll": "查看全部",
+  "tenant.noTenants": "你還沒有加入任何租戶。",
+  "tenant.systemConsole": "系統後台",
+  "tenant.currentTenant": "當前租戶",
+  "tenant.joinedAt": "加入時間",
+  "tenant.code": "編碼",
+  "route.myTenants": "我的租戶",
+  "tenant.switchFailed": "切換租戶失敗",
 };

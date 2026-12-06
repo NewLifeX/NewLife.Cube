@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { getValueByKey, isExternalUrl, normalizeMenuUrl, resolveAssetUrl, resolveKey } from '@newlifex/cube-vue/core/utils/url';
+import {
+  getValueByKey,
+  isExternalUrl,
+  normalizeMenuUrl,
+  pickQueryParams,
+  resolveAssetUrl,
+  resolveKey,
+} from '@newlifex/cube-vue/core/utils/url';
 
 // 用可变变量驱动 mock，便于覆盖不同 baseUrl 形态
 const state = vi.hoisted(() => ({ baseUrl: 'http://localhost:5000' }));
@@ -114,5 +121,23 @@ describe('resolveKey（字段名大小写容错）', () => {
   it('getValueByKey 能读取缩写字段值', () => {
     expect(getValueByKey({ aiSwitch: true, aiModel: 'm' }, 'AISwitch')).toBe(true);
     expect(getValueByKey({ aiSwitch: true, aiModel: 'm' }, 'AIModel')).toBe('m');
+  });
+});
+
+describe('pickQueryParams（URL query → 列表附加筛选）', () => {
+  it('保留标量参数并忽略内部参数', () => {
+    expect(pickQueryParams({ tenantId: '5', lang: 'zh-CN', _query: 'x' })).toEqual({
+      tenantId: '5',
+      lang: 'zh-CN',
+    });
+  });
+
+  it('数组只取第一个值，空数组忽略', () => {
+    expect(pickQueryParams({ tenantId: ['5', '6'], empty: [] })).toEqual({ tenantId: '5' });
+  });
+
+  it('空 query 返回空对象', () => {
+    expect(pickQueryParams(null)).toEqual({});
+    expect(pickQueryParams(undefined)).toEqual({});
   });
 });

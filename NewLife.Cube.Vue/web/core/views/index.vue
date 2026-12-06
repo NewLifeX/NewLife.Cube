@@ -19,7 +19,7 @@ import DefaultListPageHeader from '@newlifex/cube-vue/core/views/components/List
 import ListChartButton from '@newlifex/cube-vue/core/views/components/ListChartButton.vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
 import { getPagePreset } from '@newlifex/cube-vue/core/engine/pagePreset';
-import { routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
+import { routeToApiPrefix, pickQueryParams } from '@newlifex/cube-vue/core/utils/url';
 import type { Component } from 'vue';
 
 type SectionRegistry = Record<string, Record<string, () => Promise<{ default: unknown }>>>;
@@ -40,6 +40,15 @@ const apiPrefix = routeToApiPrefix(route.path);
 const pageGrid = getPagePreset(route.path)?.grid;
 
 /**
+ * 下钻查询参数：把 URL query 作为附加筛选传给列表 API。
+ * 从租户页进入成员页时携带 ?tenantId=5，后端 Search 直接按租户过滤；
+ * 页面内搜索条件优先级更高，不会被 URL 参数覆盖。
+ */
+function queryParams(): Record<string, unknown> {
+  return pickQueryParams(route.query as Record<string, unknown>);
+}
+
+/**
  * 页头组件：本路由的 ListPageHeader 覆盖 > 全局注入 > 框架默认。
  * 只在 setup 取一次：`inject` 不能在 computed 里延迟调用，
  * 而 `defineAsyncComponent` 放进 computed 会每次求值都造新构造器 → 页面反复重挂载。
@@ -53,7 +62,7 @@ const PageHeaderComp: Component = headerLoader
 
 <template>
   <!-- :key 让换页时重建引擎，避免上一个实体的搜索模型/勾选/分页残留 -->
-  <CubeTable :key="route.path" :grid="pageGrid">
+  <CubeTable :key="route.path" :grid="pageGrid" :query-params="queryParams">
     <template #header>
       <component :is="PageHeaderComp" :title="props.title" :subtitle="props.subtitle" />
     </template>

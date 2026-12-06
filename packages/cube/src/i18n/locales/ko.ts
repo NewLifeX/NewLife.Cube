@@ -1630,4 +1630,13 @@ export default {
   "notificationSend.success": "알림을 보냈습니다",
   "notificationSend.failed": "발송에 실패했습니다",
   "notificationSend.required": "제목과 내용을 입력하고 하나 이상의 채널을 선택하세요",
+  "tenant.myTenants": "내 테넌트",
+  "tenant.viewAll": "모두 보기",
+  "tenant.noTenants": "아직 어떤 테넌트에도 가입하지 않았습니다.",
+  "tenant.systemConsole": "시스템 콘솔",
+  "tenant.currentTenant": "현재 테넌트",
+  "tenant.joinedAt": "가입일",
+  "tenant.code": "코드",
+  "route.myTenants": "내 테넌트",
+  "tenant.switchFailed": "테넌트 전환에 실패했습니다",
 };

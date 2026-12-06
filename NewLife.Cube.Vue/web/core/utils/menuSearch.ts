@@ -15,9 +15,9 @@ export function getSearchTokens(keyword?: string): string[] {
     .filter((token) => token.length > 0);
 }
 
-/** 是否参与搜索：隐藏菜单同样参与（隐藏页可被链接打开，也应可被搜到），无路径的分类节点不参与 */
+/** 是否参与搜索：隐藏菜单同样参与（隐藏页可被链接打开，也应可被搜到），但后端声明 searchable=false 的页面只能从业务入口进入；无路径的分类节点不参与 */
 export function isSearchableMenu(menu: FlatMenuItem): boolean {
-  return Boolean(menu.path);
+  return Boolean(menu.path) && menu.searchable !== false;
 }
 
 /**

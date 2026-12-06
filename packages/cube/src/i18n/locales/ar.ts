@@ -1583,4 +1583,13 @@ export default {
   "notificationSend.success": "تم إرسال الإشعار",
   "notificationSend.failed": "فشل الإرسال",
   "notificationSend.required": "أدخل الموضوع والمحتوى واختر قناة واحدة على الأقل",
+  "tenant.myTenants": "مستأجروّ",
+  "tenant.viewAll": "عرض الكل",
+  "tenant.noTenants": "لم تنضم إلى أي مستأجر بعد.",
+  "tenant.systemConsole": "وحدة تحكم النظام",
+  "tenant.currentTenant": "المستأجر الحالي",
+  "tenant.joinedAt": "تاريخ الانضمام",
+  "tenant.code": "الرمز",
+  "route.myTenants": "مستأجروّ",
+  "tenant.switchFailed": "فشل تبديل المستأجر",
 };

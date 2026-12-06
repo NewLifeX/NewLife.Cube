@@ -55,13 +55,30 @@ const avatarUrl = computed(() =>
 const tenantUser = computed(() => currentUser.value as unknown as {
   enableTenant?: boolean;
   tenantId?: number;
+  isSystemAdmin?: boolean;
   tenants?: Array<{ id: number; name?: string; code?: string }>;
 });
 
 /** 多租户切换：仅系统启用且用户有可切换租户时展示 */
 const tenants = computed(() => tenantUser.value?.tenants ?? []);
-const showTenantSwitch = computed(() => tenantUser.value?.enableTenant === true && tenants.value.length > 1);
 const currentTenantId = computed(() => tenantUser.value?.tenantId ?? 0);
+const isSystemAdmin = computed(() => tenantUser.value?.isSystemAdmin === true);
+
+/** 切换目标：普通用户为所属租户；系统管理员额外提供「系统后台（0）」返回入口 */
+const switchTargets = computed<Array<{ id: number; name?: string; code?: string }>>(() => {
+  const list = tenants.value.map((item) => ({ id: item.id, name: item.name, code: item.code }));
+  if (isSystemAdmin.value && currentTenantId.value !== 0) {
+    list.unshift({ id: 0, name: t('tenant.systemConsole'), code: '' });
+  }
+  return list;
+});
+
+const showTenantSwitch = computed(
+  () =>
+    tenantUser.value?.enableTenant === true &&
+    (switchTargets.value.length > 1 ||
+      (isSystemAdmin.value && currentTenantId.value !== 0)),
+);
 const tenantSwitching = ref(false);
 
 /** 切换租户后整页刷新，菜单与数据随之切换 */
@@ -94,6 +111,12 @@ function handleAvatarError() {
 function handleProfile() {
   closeMenu();
   router.push('/profile').catch(() => {});
+}
+
+/** 打开「我的租户」列表页 */
+function goTenants() {
+  closeMenu();
+  router.push('/profile/tenants').catch(() => {});
 }
 
 function handleLogout() {
@@ -182,7 +205,7 @@ onUnmounted(() => {
         <div v-if="showTenantSwitch" class="tenant-switch" data-cy="tenant-switch">
           <div class="tenant-switch-title">{{ t('tenant.switch') }}</div>
           <button
-            v-for="item in tenants"
+            v-for="item in switchTargets"
             :key="item.id"
             type="button"
             class="tenant-option"
@@ -195,6 +218,23 @@ onUnmounted(() => {
           </button>
         </div>
         <div v-if="showTenantSwitch" class="dropdown-divider" />
+
+        <!-- 我的租户 -->
+        <button v-if="tenantUser?.enableTenant !== false" class="dropdown-item" @click="goTenants">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 21h18" />
+            <path d="M5 21V7l7-4 7 4v14" />
+            <path d="M9 21v-6h6v6" />
+          </svg>
+          <span>{{ t('tenant.myTenants') }}</span>
+        </button>
 
         <!-- 个人中心 -->
         <button class="dropdown-item" @click="handleProfile">

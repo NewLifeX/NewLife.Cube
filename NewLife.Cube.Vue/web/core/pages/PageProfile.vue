@@ -58,6 +58,33 @@
         </el-descriptions-item>
       </el-descriptions>
 
+      <!-- 我的租户 -->
+      <template v-if="info?.enableTenant">
+        <h3 class="section-title">{{ t('tenant.myTenants') }}</h3>
+        <div class="tenant-summary">
+          <div class="tenant-current">
+            <span class="tenant-label">{{ t('tenant.currentTenant') }}</span>
+            <el-tag type="success">
+              {{ info?.tenantName || t('tenant.systemConsole') }}
+            </el-tag>
+          </div>
+          <div v-if="info?.tenants?.length" class="tenant-tags">
+            <el-tag
+              v-for="item in info.tenants"
+              :key="item.id"
+              :type="item.id === info.tenantId ? 'success' : 'info'"
+              size="small"
+            >
+              {{ item.name || item.code || `#${item.id}` }}
+            </el-tag>
+          </div>
+          <div v-else class="tenant-empty">{{ t('tenant.noTenants') }}</div>
+          <el-button link type="primary" @click="goTenants">
+            {{ t('tenant.viewAll') }}
+          </el-button>
+        </div>
+      </template>
+
       <!-- 联系方式（只读，管理跳转安全中心） -->
       <h3 class="section-title">{{ t('profile.contact') }}</h3>
       <el-descriptions :column="1" :label-width="'90px'">
@@ -127,6 +154,16 @@ interface ProfileInfo {
   lastLoginIP?: string;
   registerTime?: string;
   registerIP?: string;
+  /** 是否启用多租户 */
+  enableTenant?: boolean;
+  /** 当前租户编号。0=管理后台 */
+  tenantId?: number;
+  /** 当前租户名称 */
+  tenantName?: string;
+  /** 是否系统管理员 */
+  isSystemAdmin?: boolean;
+  /** 当前用户所属有效租户列表 */
+  tenants?: Array<{ id: number; name?: string; code?: string }>;
 }
 
 const { t } = useI18n();
@@ -153,6 +190,11 @@ const avatarUrl = computed(() =>
 /** 跳转安全中心（改密码 / 验证更换邮箱手机） */
 function goSecurity(): void {
   router.push('/profile/security').catch(() => {});
+}
+
+/** 跳转「我的租户」列表页 */
+function goTenants(): void {
+  router.push('/profile/tenants').catch(() => {});
 }
 
 /** 拉取当前用户信息（只读展示；挂载即取，独立于导航守卫） */
@@ -280,5 +322,35 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+/* ───────── 我的租户 ───────── */
+.tenant-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tenant-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tenant-label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.tenant-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tenant-empty {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
 }
 </style>
