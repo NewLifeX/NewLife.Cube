@@ -277,6 +277,20 @@ describe('FormContent 字段类型 → 控件渲染矩阵（§3.2 全矩阵）',
     });
   });
 
+  it('ItemType=json 非法内容阻止提交', async () => {
+    const w = mountField(fm({ name: 'JsonVal', typeName: 'String', itemType: 'json' }), '{"a":}');
+    await flushPromises();
+
+    expect((w.vm as unknown as { validate: () => boolean }).validate()).toBe(false);
+  });
+
+  it('ItemType=json 合法内容通过校验', async () => {
+    const w = mountField(fm({ name: 'JsonVal', typeName: 'String', itemType: 'json' }), '{"a":1}');
+    await flushPromises();
+
+    expect((w.vm as unknown as { validate: () => boolean }).validate()).toBe(true);
+  });
+
   it('ItemType=html → RichEditor（mode=html）', async () => {
     const w = mountField(fm({ name: 'HtmlVal', typeName: 'String', itemType: 'html' }), '<p>hi</p>');
     await flushPromises();

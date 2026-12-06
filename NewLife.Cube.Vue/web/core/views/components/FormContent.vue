@@ -30,6 +30,7 @@ import {
 } from '../../utils/fieldControl';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
 import { resolveKey } from '../../utils/url';
+import { parseJsonText } from '@newlifex/cube';
 import LovSelect from '../../components/LovSelect/index.vue';
 import AreaSelect from '../../components/AreaSelect/index.vue';
 import TimeSpanInput from '../../components/TimeSpanInput/index.vue';
@@ -207,6 +208,17 @@ function getValue(key: string): unknown {
 /** 字段级校验错误：字段名 → 提示文案 */
 const errors = ref<Record<string, string>>({});
 
+/** JSON 控件实时上报的语法错误：字段名 → 错误消息 */
+const jsonErrors = ref<Record<string, string>>({});
+
+/** JSON 编辑器校验状态变化 */
+function onJsonInvalid(name: string, message: string | null) {
+  const next = { ...jsonErrors.value };
+  if (message) next[name] = message;
+  else delete next[name];
+  jsonErrors.value = next;
+}
+
 /** 判断值是否为空（null/undefined/空白字符串/空数组） */
 function isEmptyValue(value: unknown): boolean {
   if (value === null || value === undefined) return true;
@@ -230,6 +242,18 @@ function validate(): boolean {
   const next: Record<string, string> = {};
   if (!props.disabled) {
     for (const field of visibleFields.value) {
+      // JSON 字段：非空时必须可解析，非法内容阻止提交
+      if (controlOf(field) === 'json') {
+        const value = formFieldValue(field, getValue);
+        if (!isEmptyValue(value)) {
+          const result = parseJsonText(value);
+          if (!result.ok) next[field.name] = `${t('setPageConfig.invalidJsonShort')}: ${result.message}`;
+        }
+      }
+      if (!next[field.name] && jsonErrors.value[field.name]) {
+        next[field.name] = `${t('setPageConfig.invalidJsonShort')}: ${jsonErrors.value[field.name]}`;
+      }
+
       if (!isRequired(field)) continue;
       if (isEmptyValue(formFieldValue(field, getValue))) {
         next[field.name] = t('form.fieldRequired', { field: field.displayName || field.name });
@@ -589,6 +613,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
             :disabled="props.disabled"
             :model-value="String(getValue(field.name) ?? '')"
             @update:model-value="(v: string) => updateField(field.name, v)"
+            @invalid="(message: string | null) => onJsonInvalid(field.name, message)"
           />
 
           <!-- 富文本 HTML -->

@@ -217,3 +217,5 @@ export function decomposePowerOfTwo(value: number): number[] {
   }
   return result;
 }
+
+export * from './json';

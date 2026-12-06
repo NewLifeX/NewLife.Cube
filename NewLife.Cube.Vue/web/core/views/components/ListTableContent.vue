@@ -12,6 +12,7 @@ import { ref, reactive, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getValueByKey, resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
 import { resolveListControl } from '@newlifex/cube-vue/core/utils/fieldControl';
+import { formatJsonText } from '@newlifex/cube';
 import { sanitizeHtml } from '../../utils/sanitize';
 import { getColumnLabel, resolveColumnLabels } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
@@ -300,7 +301,7 @@ function getCellHtml(row: Record<string, unknown>, col: InternalColumn): string 
               <template #reference>
                 <span class="ltc-cell-text ltc-json">{{ truncate(getCellRaw(scope.row, col)) }}</span>
               </template>
-              <pre class="ltc-pre">{{ getCellRaw(scope.row, col) }}</pre>
+              <pre class="ltc-pre">{{ formatJsonText(getCellRaw(scope.row, col)) }}</pre>
             </el-popover>
           </template>
 
