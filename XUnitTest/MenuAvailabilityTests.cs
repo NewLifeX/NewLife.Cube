@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NewLife.Cube;
 using NewLife.Cube.Membership;
 using XCode.Membership;
 using Xunit;
@@ -79,5 +80,34 @@ public class MenuAvailabilityTests
         Assert.Equal(2, rs.Count);
         Assert.Contains(rs, e => e.Name == "User");
         Assert.Contains(rs, e => e.Name == "Custom");
+    }
+
+    [Fact(DisplayName = "文件管理菜单：EnableFileManager 关闭时隐藏入口，开启时显示")]
+    public void FileMenu_GatedByEnableFileManager()
+    {
+        var prev = CubeSetting.Current.EnableFileManager;
+        try
+        {
+            var file = new Menu
+            {
+                Name = "File",
+                FullName = typeof(NewLife.Cube.Areas.Admin.Controllers.FileController).FullName,
+                Url = "/Admin/File",
+            };
+
+            // 开关关闭：过滤后隐藏
+            CubeSetting.Current.EnableFileManager = false;
+            Assert.Empty(MenuHelper.FilterAvailable(new List<IMenu> { file }));
+
+            // 开关开启：过滤后保留
+            CubeSetting.Current.EnableFileManager = true;
+            var rs = MenuHelper.FilterAvailable(new List<IMenu> { file });
+            Assert.Single(rs);
+            Assert.Equal("File", rs[0].Name);
+        }
+        finally
+        {
+            CubeSetting.Current.EnableFileManager = prev;
+        }
     }
 }

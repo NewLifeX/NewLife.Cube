@@ -101,4 +101,17 @@ public class AreaPageCoverageTests
         Assert.True(att!.Visible, $"{controllerType.Name} 应默认显示在系统管理中");
         Assert.True(att.Order > 0, $"{controllerType.Name} 应指定排序号");
     }
+
+    [Theory(DisplayName = "访问规则、文件管理、字典参数为可见菜单")]
+    [InlineData(typeof(AccessRuleController))]
+    [InlineData(typeof(FileController))]
+    [InlineData(typeof(ParameterController))]
+    public void SystemTools_AreVisibleMenus(Type controllerType)
+    {
+        var att = controllerType.GetCustomAttribute<MenuAttribute>();
+
+        Assert.NotNull(att);
+        Assert.True(att!.Visible, $"{controllerType.Name} 应默认显示在系统管理中");
+        Assert.True(att.Order > 0, $"{controllerType.Name} 应指定排序号");
+    }
 }
