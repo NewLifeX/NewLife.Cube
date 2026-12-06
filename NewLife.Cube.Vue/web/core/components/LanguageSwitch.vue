@@ -1,5 +1,5 @@
 ﻿<template>
-  <div v-if="!locked" class="language-switch">
+  <div v-if="!hidden" class="language-switch">
     <el-dropdown @command="handleCommand">
       <span class="el-dropdown-link">
         {{ currentLanguageLabel }}
@@ -45,8 +45,10 @@ const emit = defineEmits<{
 
 const siteStore = useSiteStore();
 
-/** 站点锁定语言时隐藏切换入口（与 /Cube/Site 的 language.locked 保持一致） */
-const locked = computed(() => siteStore.config?.language?.locked === true);
+/** 站点锁定语言或关闭语言切换时隐藏入口（与 /Cube/Site 的 language.locked / allowSwitch 保持一致） */
+const hidden = computed(
+  () => siteStore.config?.language?.locked === true || siteStore.config?.language?.allowSwitch === false,
+);
 
 /** 可选语言 = 前端 11 语 ∩ 站点/租户白名单 */
 const languages = computed(() => resolveSelectableLanguages(siteStore.config?.language));

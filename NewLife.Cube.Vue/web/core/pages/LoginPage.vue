@@ -29,9 +29,9 @@
     <!-- 粒子画布 -->
     <canvas ref="particleCanvas" class="particle-canvas"></canvas>
 
-    <!-- 语言切换：登录前也允许选择，偏好仅保存在浏览器 -->
+    <!-- 语言切换：登录前也允许选择，偏好仅保存在浏览器；站点锁定或关闭入口时不显示 -->
     <LanguageSwitch
-      v-if="!siteConfig?.language?.locked"
+      v-if="!siteConfig?.language?.locked && siteConfig?.language?.allowSwitch !== false"
       class="login-language"
       @change="reloadSiteConfig"
     />

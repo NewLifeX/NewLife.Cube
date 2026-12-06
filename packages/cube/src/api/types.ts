@@ -477,6 +477,8 @@ export interface SiteLanguage {
   default?: string;
   /** 是否锁定语言。true 时前端隐藏语言切换入口 */
   locked?: boolean;
+  /** 是否允许切换语言。false 时前端隐藏语言切换入口；服务端语言解析不受影响 */
+  allowSwitch?: boolean;
   /** 支持的语言列表 */
   options?: SiteLanguageInfo[];
 }

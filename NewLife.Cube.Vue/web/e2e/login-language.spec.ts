@@ -55,6 +55,50 @@ test.describe('登录页语言切换', () => {
     await expect(page).toHaveTitle('E2E 站点');
   });
 
+  test('站点关闭语言切换时不显示入口', async ({ page }) => {
+    await page.route('**/Cube/Site*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          code: 0,
+          data: {
+            name: 'E2E 站点',
+            language: {
+              current: 'zh-CN',
+              default: 'zh-CN',
+              allowSwitch: false,
+              options: [{ name: 'zh-CN' }, { name: 'en-US' }],
+            },
+          },
+        }),
+      });
+    });
+
+    // 登录能力独立于站点语言；显式 mock 掉，避免本地 API 代理状态影响显隐断言
+    await page.route('**/Auth/LoginConfig*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          code: 0,
+          data: {
+            enableTenant: false,
+            login: { password: true, sms: false, mail: false, captcha: false, sendCode: false },
+            register: { enabled: false, password: false, sms: false, mail: false, captcha: false },
+            oauth: [],
+            security: { challengeRequired: false, mfaAvailable: false, passwordComplexity: false },
+          },
+        }),
+      });
+    });
+
+    await page.goto('/login');
+    await expect(page.locator('[data-cy="username"]')).toBeVisible({ timeout: 15000 });
+
+    await expect(page.locator('.login-language')).toHaveCount(0);
+  });
+
   test('英文界面下系统名、菜单与快捷入口均为英文', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('cube-language', 'en-US');
