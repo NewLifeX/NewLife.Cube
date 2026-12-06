@@ -280,6 +280,19 @@ export function createCubeEngine(
       statRow.value = next.stat;
     });
 
+  /** 分享页的元数据走匿名接口，请求头带 X-Share，避免 /meta 因未登录失败 */
+  async function readSharedMeta(): Promise<CubePageMeta | null> {
+    const res = await deps.http({
+      url: `${type.value}/shared/meta`,
+      method: 'get',
+      headers: { 'X-Share': shareToken.value },
+    });
+    if (!res || typeof res !== 'object') return null;
+    const body = res as { data?: CubePageMeta; list?: unknown; setting?: unknown };
+    if (body.list || body.setting) return body as CubePageMeta;
+    return body.data ?? null;
+  }
+
   /** 解析当前页面生效的 preset：显式 options.preset 优先，其次按路由路径注册表 */
   function resolvePreset(): PagePreset | null {
     return options.preset ?? getPagePreset(options.routePath) ?? null;
@@ -313,7 +326,9 @@ export function createCubeEngine(
       return;
     }
     if (!type.value) return;
-    const meta = (await deps.getPage(type.value)) as CubePageMeta | null | undefined;
+    const meta = shareToken.value
+      ? await readSharedMeta()
+      : ((await deps.getPage(type.value)) as CubePageMeta | null | undefined);
 
     // 接口型控制器没有元数据：标记出来，由列表页渲染说明，不走后面的取数
     if (!meta) {

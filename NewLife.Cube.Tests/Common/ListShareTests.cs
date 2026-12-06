@@ -43,6 +43,28 @@ public class ListShareUrlTests
         Assert.Equal("abc", query["q"]);
         Assert.False(query.ContainsKey("share"));
     }
+
+    [Fact(DisplayName = "分享范围记录租户，但租户不进入列表筛选")]
+    public void AppendTenant_IsNotAListFilter()
+    {
+        var scope = ListShare.AppendTenant("/Admin/User?q=abc", 5);
+        Assert.Contains("shareTenant=5", scope);
+        Assert.True(ListShare.TryReadTenant(scope, out var tenantId));
+        Assert.Equal(5, tenantId);
+
+        var query = ListShare.ParseQuery(scope);
+        Assert.Equal("abc", query["q"]);
+        Assert.False(query.ContainsKey("shareTenant"));
+        Assert.False(ListShare.TryReadTenant("/Admin/User?q=abc", out _));
+    }
+
+    [Fact(DisplayName = "空地址的登录令牌不是分享令牌")]
+    public void IsShareToken_RejectsLoginToken()
+    {
+        Assert.False(ListShare.IsShareToken(null!));
+        Assert.False(ListShare.IsShareToken(new UserToken { Url = "" }));
+        Assert.True(ListShare.IsShareToken(new UserToken { Url = "/Admin/User?q=abc" }));
+    }
 }
 
 /// <summary>分享令牌的创建与撤销。依赖会员库里的 UserToken 表</summary>
@@ -69,5 +91,22 @@ public class ListShareTokenTests
         Assert.NotNull(saved);
         Assert.False(saved.Enable);
         Assert.False(ListShare.Revoke(_fx.LegacyUser.Id, second.Token));
+    }
+
+    [Fact(DisplayName = "撤销分享不会停用没有页面地址的登录令牌")]
+    public void Revoke_LeavesLoginTokenEnabled()
+    {
+        var owner = _fx.AdminUser;
+        var login = new UserToken
+        {
+            UserId = owner.Id,
+            Token = "login-" + Guid.NewGuid().ToString("N"),
+            Enable = true,
+            Expire = DateTime.Now.AddDays(1),
+        };
+        login.Insert();
+
+        Assert.False(ListShare.Revoke(owner.Id, login.Token));
+        Assert.True(UserToken.FindByToken(login.Token)!.Enable);
     }
 }

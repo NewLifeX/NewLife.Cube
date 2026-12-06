@@ -36,6 +36,13 @@ export const CubeEngineKey: InjectionKey<CubeEngineContext> = Symbol('CubeEngine
  * 所以这里只在真正要发请求时才 `import()`，同一次加载内复用同一份模块实例。
  */
 let requestLayer: Promise<{ request: CubeHttpLike; cubeApi: CubeApiSurface }> | null = null;
+/** 从完整地址里取出 share 参数，用来判断这次变化是不是换了分享凭据 */
+function shareOf(fullPath: string): string {
+  const query = fullPath.split('?')[1] ?? '';
+  const share = new URLSearchParams(query).get('share');
+  return share ?? '';
+}
+
 function loadRequestLayer() {
   if (!requestLayer) {
     requestLayer = Promise.all([
@@ -174,10 +181,19 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   // 同组件实例复用（菜单切到另一实体 / 详情返回换主键）时重初始化。
   // 显式给了 apiPrefix 或前端字段覆盖的引擎不跟随路由，否则会把调用方的配置冲掉。
   if (route && !resolved.apiPrefix && !resolved.fields) {
+    // 换实体或换分享凭据才整页重初始化。其它查询变化只重新取数，避免把用户正在输入的关键字清掉
     watch(
-      () => route.fullPath,
+      () => `${route.path}|${String(route.query.share ?? '')}`,
       () => {
         if (route.path) void ctx.reload({ routePath: route.path, shareToken: readShareToken(route.query.share) });
+      },
+    );
+    watch(
+      () => route.fullPath,
+      (path, prev) => {
+        if (!prev || path.split('?')[0] !== prev.split('?')[0]) return;
+        if (String(route.query.share ?? '') !== shareOf(prev)) return;
+        void ctx.refresh();
       },
     );
   }

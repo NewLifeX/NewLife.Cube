@@ -453,7 +453,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     [DisplayName("会话列表")]
     [EntityAuthorize(PermissionFlags.Detail)]
     [HttpGet]
-    public ActionResult SessionList()
+    public async Task<ActionResult> SessionList()
     {
         var items = new List<Object>();
         var session = HttpContext.Features.Get<ISessionFeature>()?.Session;
@@ -461,7 +461,8 @@ public class IndexController : ControllerBaseX, IPageDataContext
         {
             try
             {
-                // 未启用会话或尚未 Load 时，读 Keys 会抛 InvalidOperationException，按空列表处理
+                // 先加载再读 Keys。未启用会话时 Load 抛 InvalidOperationException，按空列表处理
+                await session.LoadAsync();
                 foreach (var key in session.Keys)
                     items.Add(new { name = key, value = SensitiveText.Mask(key, session.GetString(key)) });
             }
