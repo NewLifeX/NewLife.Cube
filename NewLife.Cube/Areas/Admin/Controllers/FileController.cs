@@ -16,13 +16,17 @@ public class FileController : ControllerBaseX
 {
     #region 构造
     private IWebHostEnvironment _env;
+    private readonly String _root;
 
     /// <summary>构造函数</summary>
     public FileController(IWebHostEnvironment env) => _env = env;
+
+    /// <summary>构造函数。指定根目录，仅供测试隔离临时目录</summary>
+    internal FileController(IWebHostEnvironment env, String root) : this(env) => _root = root;
     #endregion
 
     #region 基础
-    private String Root => "../".GetCurrentPath();
+    private String Root => _root ?? "../".GetCurrentPath();
 
     private FileInfo GetFile(String r)
     {
@@ -60,6 +64,19 @@ public class FileController : ControllerBaseX
         }
 
         if (!di.Exists) return null;
+
+        return di;
+    }
+
+    /// <summary>获取目标目录。空表示根目录；非空必须是已存在且位于根目录内的相对路径，不回退根目录</summary>
+    /// <param name="r">目标目录相对路径</param>
+    /// <returns></returns>
+    private DirectoryInfo GetTargetDirectory(String r)
+    {
+        if (r.IsNullOrEmpty()) return Root.AsDirectory();
+
+        var di = GetDirectory(r);
+        if (di == null) throw new Exception(L.T("Directory not found."));
 
         return di;
     }
@@ -347,8 +364,7 @@ public class FileController : ControllerBaseX
     {
         if (file != null)
         {
-            var di = GetDirectory(r) ?? Root.AsDirectory();
-            if (di == null) throw new Exception(L.T("Directory not found."));
+            var di = GetTargetDirectory(r);
 
             // 防目录穿越：仅取文件名，丢弃客户端可控的路径部分
             var name = Path.GetFileName(file.FileName);
@@ -357,7 +373,8 @@ public class FileController : ControllerBaseX
 
             dest.EnsureDirectory(true);
             //System.IO.File.WriteAllBytes(dest, file.OpenReadStream().ReadBytes(-1));
-            using var fs = new FileStream(dest, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+            // 覆盖写入并截断旧内容，避免较短的新文件残留旧文件尾部
+            using var fs = new FileStream(dest, FileMode.Create, FileAccess.ReadWrite);
             await file.CopyToAsync(fs);
         }
 
@@ -376,8 +393,7 @@ public class FileController : ControllerBaseX
         {
             if (file != null)
             {
-                var di = GetDirectory(r) ?? Root.AsDirectory();
-                if (di == null) throw new Exception(L.T("Directory not found."));
+                var di = GetTargetDirectory(r);
 
                 // 防目录穿越：仅取文件名，丢弃客户端可控的路径部分
                 var name = Path.GetFileName(file.FileName);
@@ -386,7 +402,8 @@ public class FileController : ControllerBaseX
 
                 dest.EnsureDirectory(true);
                 //System.IO.File.WriteAllBytes(dest, file.OpenReadStream().ReadBytes(-1));
-                using var fs = new FileStream(dest, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+                // 覆盖写入并截断旧内容，避免较短的新文件残留旧文件尾部
+                using var fs = new FileStream(dest, FileMode.Create, FileAccess.ReadWrite);
                 await file.CopyToAsync(fs);
             }
             return Json(0, L.T("Upload succeeded."), r.EnsureStart("/").EnsureEnd("/")  + file.FileName);
@@ -513,8 +530,7 @@ public class FileController : ControllerBaseX
     [HttpPost]
     public ActionResult Paste(String r)
     {
-        var di = GetDirectory(r) ?? Root.AsDirectory();
-        if (di == null) throw new Exception(L.T("Directory not found."));
+        var di = GetTargetDirectory(r);
 
         var list = GetClip();
         foreach (var item in list)
@@ -538,8 +554,7 @@ public class FileController : ControllerBaseX
     [HttpPost]
     public ActionResult Move(String r)
     {
-        var di = GetDirectory(r) ?? Root.AsDirectory();
-        if (di == null) throw new Exception(L.T("Directory not found."));
+        var di = GetTargetDirectory(r);
 
         var list = GetClip();
         foreach (var item in list)
@@ -554,6 +569,70 @@ public class FileController : ControllerBaseX
         list.Clear();
 
         return Index(r, null);
+    }
+
+    /// <summary>复制指定文件或目录到目标目录</summary>
+    /// <param name="r">目标目录相对路径，空表示根目录</param>
+    /// <param name="f">源文件或目录相对路径，不能为空</param>
+    /// <returns></returns>
+    [EntityAuthorize(PermissionFlags.Insert)]
+    [HttpPost]
+    public ActionResult CopyItem(String r, String f)
+    {
+        var di = GetTargetDirectory(r);
+
+        var item = GetItem(f);
+        if (item == null) throw new Exception(L.T("File or directory not found."));
+
+        var dst = di.FullName.CombinePath(item.Name);
+        ValidDestination(item, dst);
+
+        WriteLog(L.T("Copy"), true, $"{item.Raw} => {dst}");
+        if (item.Directory)
+            item.Raw.AsDirectory().CopyTo(dst);
+        else
+            System.IO.File.Copy(item.Raw, dst, true);
+
+        return Index(r, null);
+    }
+
+    /// <summary>移动指定文件或目录到目标目录</summary>
+    /// <param name="r">目标目录相对路径，空表示根目录</param>
+    /// <param name="f">源文件或目录相对路径，不能为空</param>
+    /// <returns></returns>
+    [EntityAuthorize(PermissionFlags.Insert)]
+    [HttpPost]
+    public ActionResult MoveItem(String r, String f)
+    {
+        var di = GetTargetDirectory(r);
+
+        var item = GetItem(f);
+        if (item == null) throw new Exception(L.T("File or directory not found."));
+
+        var dst = di.FullName.CombinePath(item.Name);
+        ValidDestination(item, dst);
+
+        WriteLog(L.T("Move"), true, $"{item.Raw} => {dst}");
+        if (item.Directory)
+            Directory.Move(item.Raw, dst);
+        else
+            System.IO.File.Move(item.Raw, dst);
+
+        return Index(r, null);
+    }
+
+    /// <summary>校验复制或移动的目标位置，禁止覆盖自身以及把目录复制或移动到自身子目录</summary>
+    /// <param name="item">源文件或目录</param>
+    /// <param name="dst">目标完整路径</param>
+    private static void ValidDestination(FileItem item, String dst)
+    {
+        if (dst.EqualIgnoreCase(item.Raw)) throw new Exception(L.T("Source and target are the same."));
+
+        if (item.Directory)
+        {
+            var src = item.Raw.EnsureEnd(Path.DirectorySeparatorChar + "");
+            if (dst.StartsWithIgnoreCase(src)) throw new Exception(L.T("Cannot copy or move a directory into itself."));
+        }
     }
 
     /// <summary>清空剪切板</summary>

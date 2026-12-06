@@ -57,6 +57,19 @@ public class FileController : ControllerBaseX
         return di;
     }
 
+    /// <summary>获取目标目录。空表示根目录；非空必须是已存在且位于根目录内的相对路径，不回退根目录</summary>
+    /// <param name="r">目标目录相对路径</param>
+    /// <returns></returns>
+    private DirectoryInfo GetTargetDirectory(String r)
+    {
+        if (r.IsNullOrEmpty()) return Root.AsDirectory();
+
+        var di = GetDirectory(r);
+        if (di == null) throw new Exception("Directory not found!");
+
+        return di;
+    }
+
     private FileItem GetItem(String r)
     {
         var inf = GetFile(r) as FileSystemInfo ?? GetDirectory(r);
@@ -260,8 +273,7 @@ public class FileController : ControllerBaseX
         {
             if (file == null) throw new Exception("No file selected!");
 
-            var di = GetDirectory(r) ?? Root.AsDirectory();
-            if (di == null) throw new Exception("Directory not found!");
+            var di = GetTargetDirectory(r);
 
             // 防目录穿越：仅取文件名，丢弃客户端可控的路径部分
             var name = Path.GetFileName(file.FileName);
@@ -270,7 +282,8 @@ public class FileController : ControllerBaseX
 
             dest.EnsureDirectory(true);
             //System.IO.File.WriteAllBytes(dest, file.OpenReadStream().ReadBytes(-1));
-            using var fs = new FileStream(dest, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+            // 覆盖写入并截断旧内容，避免较短的新文件残留旧文件尾部
+            using var fs = new FileStream(dest, FileMode.Create, FileAccess.ReadWrite);
             await file.CopyToAsync(fs);
 
             var msg = $"上传[{file.FileName}]，共[{file.Length}]字节！";
@@ -300,8 +313,7 @@ public class FileController : ControllerBaseX
         {
             if (file != null)
             {
-                var di = GetDirectory(r) ?? Root.AsDirectory();
-                if (di == null) throw new Exception("Directory not found!");
+                var di = GetTargetDirectory(r);
 
                 // 防目录穿越：仅取文件名，丢弃客户端可控的路径部分
                 var name = Path.GetFileName(file.FileName);
@@ -310,7 +322,8 @@ public class FileController : ControllerBaseX
 
                 dest.EnsureDirectory(true);
                 //System.IO.File.WriteAllBytes(dest, file.OpenReadStream().ReadBytes(-1));
-                using var fs = new FileStream(dest, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+                // 覆盖写入并截断旧内容，避免较短的新文件残留旧文件尾部
+                using var fs = new FileStream(dest, FileMode.Create, FileAccess.ReadWrite);
                 await file.CopyToAsync(fs);
             }
             return Json(new { code = 0, message = "Uploaded" });
@@ -387,8 +400,7 @@ public class FileController : ControllerBaseX
     [EntityAuthorize(PermissionFlags.Insert)]
     public ActionResult Paste(String r)
     {
-        var di = GetDirectory(r) ?? Root.AsDirectory();
-        if (di == null) throw new Exception("Directory not found!");
+        var di = GetTargetDirectory(r);
 
         var list = GetClip();
         foreach (var item in list)
@@ -411,8 +423,7 @@ public class FileController : ControllerBaseX
     [EntityAuthorize(PermissionFlags.Insert)]
     public ActionResult Move(String r)
     {
-        var di = GetDirectory(r) ?? Root.AsDirectory();
-        if (di == null) throw new Exception("Directory not found!");
+        var di = GetTargetDirectory(r);
 
         var list = GetClip();
         foreach (var item in list)
