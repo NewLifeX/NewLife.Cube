@@ -379,15 +379,24 @@ export function formatCellDateTime(value: unknown, mode: 'date' | 'datetime' | '
   return raw.replace('T', ' ');
 }
 
+/** 丢掉 hash。页内锚点不改变查询，不能因此把页码打回第 1 页 */
+function withoutHash(path: string): string {
+  const hash = path.indexOf('#');
+  return hash < 0 ? path : path.slice(0, hash);
+}
+
 /**
  * 同一列表只改了查询时，要回到第 1 页再取数。
- * 换路径或换分享凭据由另一条监听整页重载，这里返回 false，避免清掉正在输入的关键字。
+ * 换路径、换分享凭据或只改 hash 都返回 false：前两种由另一条监听整页重载，hash 保持当前页。
  */
 export function shouldResetPageForQuery(prevFullPath: string | undefined, nextFullPath: string): boolean {
   if (!prevFullPath) return false;
-  if (nextFullPath.split('?')[0] !== prevFullPath.split('?')[0]) return false;
-  const share = (path: string) => new URLSearchParams((path.split('?')[1] ?? '').split('#')[0]).get('share') ?? '';
-  if (share(nextFullPath) !== share(prevFullPath)) return false;
+  const prev = withoutHash(prevFullPath);
+  const next = withoutHash(nextFullPath);
+  if (prev === next) return false;
+  if (next.split('?')[0] !== prev.split('?')[0]) return false;
+  const share = (path: string) => new URLSearchParams(path.split('?')[1] ?? '').get('share') ?? '';
+  if (share(next) !== share(prev)) return false;
   return true;
 }
 

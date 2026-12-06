@@ -58,16 +58,16 @@ public class ListShareUrlTests
         Assert.False(ListShare.TryReadTenant("/Admin/User?q=abc", out _));
     }
 
-    [Fact(DisplayName = "没有租户上下文时只允许系统管理员锁定管理后台")]
+    [Fact(DisplayName = "没有租户上下文时不能把 0 当成管理后台锁进去")]
     public void TryFreezeTenant_RequiresKnownTenant()
     {
-        Assert.True(ListShare.TryFreezeTenant(5, false, out var tenantId));
+        Assert.True(ListShare.TryFreezeTenant(true, 5, out var tenantId));
         Assert.Equal(5, tenantId);
-        Assert.True(ListShare.TryFreezeTenant(0, false, out tenantId));
+        Assert.True(ListShare.TryFreezeTenant(true, 0, out tenantId));
         Assert.Equal(0, tenantId);
-        Assert.True(ListShare.TryFreezeTenant(-1, true, out tenantId));
-        Assert.Equal(0, tenantId);
-        Assert.False(ListShare.TryFreezeTenant(-1, false, out _));
+        Assert.False(ListShare.TryFreezeTenant(false, 0, out _));
+        Assert.False(ListShare.TryFreezeTenant(false, -1, out _));
+        Assert.False(ListShare.TryFreezeTenant(true, -1, out _));
     }
 
     [Fact(DisplayName = "空地址的登录令牌不是分享令牌")]
