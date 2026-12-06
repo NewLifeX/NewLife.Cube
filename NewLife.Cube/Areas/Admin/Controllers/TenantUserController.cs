@@ -188,7 +188,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <summary>批量或按条件删除。先检查整批，再删除。受保护成员不能留在已经删掉的前几行后面才报错</summary>
     /// <param name="ids">主键集合</param>
     /// <returns>删除结果</returns>
-    public override ApiResponse<String> DeleteAll(String[] ids = null)
+    public override ApiResponse<String> DeleteAll([FromQuery] String[] ids = null)
     {
         if (Request.Query.ContainsKey("ids"))
         {
