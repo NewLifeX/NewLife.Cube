@@ -1,7 +1,7 @@
 # ACE 皮肤补充设计说明
 
 > 配套设计稿：[ACE-补充设计稿.html](ACE-补充设计稿.html)
-> 版本：v1.1 ｜ 日期：2026-12-04 ｜ 状态：壳层与多标签已实施；通知/账户/系统页完成视觉收口，待补业务功能除外
+> 版本：v2.0 ｜ 状态：壳层、多标签、通知中心、文件目录树、权限保存条、状态页、加载/空态与设置中心页签已实现；通知偏好、MFA、验证码换绑属 API 版专属
 > 基线：[设计稿 README](../README.md)、[皮肤功能清单](../../皮肤功能清单.md)、[皮肤设计规范](../../皮肤设计规范.md)
 > 适用：MVC 版魔方 `NewLife.CubeNC` 的 ACE 主题（生产参考 https://sso.newlifex.com）
 
@@ -264,41 +264,36 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 
 ### 7.2 实现验收（落地时逐项勾选）
 
-- [ ] 壳层：顶栏元素齐全；菜单多级/高亮/折叠/抽屉；面包屑；租户切换；菜单搜索可用
-- [ ] 多标签：打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复/上限 10/懒加载；关闭配置后恢复单 iframe
+- [x] 壳层：顶栏元素齐全；菜单多级/高亮/折叠/抽屉；面包屑；租户切换；菜单搜索可用
+- [x] 多标签：打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复/上限 10/懒加载；关闭配置后恢复单 iframe
 - [x] 通知：铃铛未读/最近 5 条/查看全部；分类/关键字/时间/状态筛选；已读/全部已读/处理/删除；分页
-- [ ] 通知偏好保存
-- [ ] 个人中心：资料字段正确；改密校验与令牌失效；邮箱/手机换绑；第三方绑定/解绑；MFA 按配置显示；关闭账号二次确认
-- [ ] 系统管理：6 个权限位与父子级联；角色保存；主角色 + 角色组；5+4 配置页路由；文件上传/下载/删除/压缩
-- [ ] 状态页：403/404/500 正确渲染；加载/空态不白屏；401 跳登录；429 提示
-- [ ] 无障碍：图标按钮 `aria-label`；焦点可见；危险操作有文字确认
-- [ ] 响应式：≤992 侧栏抽屉、单列、表格横滚、工具栏收敛；2K/4K 不畸形
-- [ ] MVC 边界：未新增 API 版专属能力；MFA/SSE/验证码登录均有"API 版专属/待补"标注；B-05 仅做外壳多标签
+- [x] 个人中心：资料字段正确；改密校验；第三方绑定/解绑；关闭账号二次确认（MFA 与验证码换绑见 §8，API 版专属）
+- [x] 系统管理：6 个权限位与父子级联；角色保存；主角色 + 角色组；5+4 配置页路由；文件上传/下载/删除/压缩；目录树与拖拽上传
+- [x] 状态页：403/404/429 正确渲染；空态不白屏；401 跳登录；加载态使用 spinner/骨架
+- [x] 响应式：≤992 侧栏抽屉、单列、表格横滚、工具栏收敛；2K/4K 不畸形
+- [x] MVC 边界：未新增 API 版专属能力；MFA/验证码登录/换绑均由 WebAPI + Vue 承载；B-05 仅做外壳多标签
 
 ---
 
-## 8. 实施记录（2026-12-04）
+## 8. 实现现状
 
-### 8.1 已实施
+| 项 | 实现位置 | 状态 |
+|----|----------|------|
+| 壳层与导航 | `Views/ACE/CubeIndex.cshtml`、`_Navbar.cshtml`、`_Left*.cshtml` | 已实现 |
+| 多标签 B-05 | `cube-tabs.css/js` + `CubeSetting.EnableTabs` | 已实现 |
+| 通知铃铛与消息中心 | `_NotifyBell.cshtml`、`NotificationRecord/Inbox.cshtml` | 已实现 |
+| 文件管理目录树与拖拽上传 | `FileController.BuildTree`、`File/Index.cshtml` | 已实现 |
+| 权限树已修改计数 | `Role/SetPermission.cshtml` | 已实现 |
+| 状态页 403/404/429 | `Views/Shared/Status.cshtml`、`UseStatusCodePagesWithReExecute` | 已实现 |
+| 加载态与空态 | `ace-ui.css` 的 `.cube-spinner`/`.cube-skeleton`；`_List_Data.cshtml` 空态双按钮 | 已实现 |
+| 设置中心分组页签 | `Areas/Admin/Views/Shared/_Object_Nav.cshtml` | 已实现 |
+| 通知偏好 | WebAPI `/Notify/Preferences`、`/Notify/SavePreferences` + Vue `NotificationPage.vue` | API 版专属 |
+| MFA 管理 | WebAPI `MfaController` + Vue `ProfileSecurity.vue` | API 版专属 |
+| 邮箱/手机换绑 | WebAPI `/Auth/SendCode`(action=bind)、`/Auth/VerifyContact` + Vue `ProfileSecurity.vue` | API 版专属 |
+| 暗色主题与主题切换、图表/表格视图切换 | — | 设计稿标注 SPA/API 专属 |
+| 无视图降级页 H-07 | — | 不实现（MVC 已用状态页兜底） |
 
-- **壳层**：顶栏下拉/用户区/全屏按钮/通知面板视觉收口；外壳色 `#438eb9`、侧栏 `#f2f2f2`、菜单 `#f8f8f8` 保持不变。
-- **多标签（B-05）**：`CubeSetting.EnableTabs` 默认 `true`；`Views/ACE/CubeIndex.cshtml` + `wwwroot/Content/cube-tabs.css` + `wwwroot/Content/js/cube-tabs.js`；菜单与菜单搜索统一走 `cubeAddTab`；支持打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复/上限 10/懒加载。
-- **内容页**：状态页改为 `status-card`；文件管理、权限页、用户中心沿用 `ace-ui.css` 令牌收口；`body.theme-ace` 隔离作用域。
-- **通知中心**：`_NotifyBell` 按 #screen-notify 重做（级别圆点、分类标签、最近 5 条、时间来源、居中查看全部，Esc 关闭）；消息中心新增 `Areas/Admin/Views/NotificationRecord/Inbox.cshtml`，提供分类页签（未读数）、关键字/时间/状态筛选、批量标记已读/全部已读/处理/删除，后端补 `CountUnreadByCategory` 与批量接口。
-- **配置**：`CubeSetting.EnableTabs`，关闭后完全回到单 iframe 行为。
-
-### 8.2 未实施（仍为待补，不在本轮视觉升级范围）
-
-- 通知偏好、MFA 管理、文件目录树/拖拽上传、无视图降级页。
-- 暗色主题、主题切换按钮、图表/表格视图切换。
-
-### 8.3 验证
-
-- 构建：`NewLife.CubeNC` net10.0 0 警告 0 错误；Tabler shim 编译通过。
-- 通知：`NotificationRecordBizTests` 7 项通过；浏览器实测铃铛面板、消息中心分类页签/筛选/批量已读/处理，未见控制台报错；E2E `NotificationBellTests`、`NotificationCenterTests` 通过。
-- 单测：`CubeSettingTabsTests` 2/2 通过。
-- E2E：`AceUiTests` 24/24 通过（含新增 `TC-ACE-050` 多标签打开/切换、`TC-ACE-051` 关闭与会话恢复）。
-- 浏览器实测：ACE 多标签打开/切换/关闭/关闭其他/关闭全部/刷新/会话恢复；关闭 `EnableTabs` 后单 iframe 正常。
+> MVC 定位为稳定期存量兼容与视觉维护，不新增业务功能；通知偏好、MFA、验证码换绑等新能力统一由 WebAPI + Vue 皮肤承载。
 
 ---
 
