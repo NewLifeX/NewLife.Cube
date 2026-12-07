@@ -49,17 +49,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.Stardust.Extensions" Version="3.11.2026.1201" />
+    <PackageReference Include="NewLife.Stardust.Extensions" Version="3.11.2026.1204-beta1131" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
-    <PackageReference Include="Scalar.AspNetCore" Version="2.18.3" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
   <!-- .NET 内建 OpenAPI（AddOpenApi）：仅 net9.0+ 提供，且版本须与 .NET 及 Swashbuckle 的 Microsoft.OpenApi(2.x) 对齐；compile 资产随 ProjectReference 传递 -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
     <!-- net9.0 必须用 9.0.x：10.x 源生成器依赖 Microsoft.OpenApi 2.x 的 IOpenApiOperationTransformer 等类型，net9.0 目标下编译失败 -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.21" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.23" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
