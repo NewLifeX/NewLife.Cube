@@ -2280,3 +2280,8 @@
 "You have not joined any tenant.": "你還沒有加入任何租戶。"
 "Open tenant members from the tenant page.": "請從租戶頁面進入成員管理。"
 "The user already exists in current tenant!": "該使用者已在目前租戶中！"
+"Cannot remove the tenant administrator": "不能移除租戶管理員"
+"Cannot disable the tenant administrator": "不能停用租戶管理員"
+"Cannot change the user or tenant of the tenant administrator": "不能更改租戶管理員的使用者或所屬租戶"
+"Cannot change, disable or overwrite the tenant administrator by import": "不能透過匯入更改、停用或覆蓋租戶管理員"
+"The tenantId in the request does not match the tenant of the member.": "請求中的 tenantId 與成員所屬租戶不一致。"

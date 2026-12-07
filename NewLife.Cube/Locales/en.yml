@@ -661,3 +661,8 @@
 "You have not joined any tenant.": "You have not joined any tenant."
 "Open tenant members from the tenant page.": "Open tenant members from the tenant page."
 "The user already exists in current tenant!": "The user already exists in current tenant!"
+"Cannot remove the tenant administrator": "Cannot remove the tenant administrator"
+"Cannot disable the tenant administrator": "Cannot disable the tenant administrator"
+"Cannot change the user or tenant of the tenant administrator": "Cannot change the user or tenant of the tenant administrator"
+"Cannot change, disable or overwrite the tenant administrator by import": "Cannot change, disable or overwrite the tenant administrator by import"
+"The tenantId in the request does not match the tenant of the member.": "The tenantId in the request does not match the tenant of the member."

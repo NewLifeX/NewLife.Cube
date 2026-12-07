@@ -1624,3 +1624,8 @@
 "You have not joined any tenant.": "你还没有加入任何租户。"
 "Open tenant members from the tenant page.": "请从租户页面进入成员管理。"
 "The user already exists in current tenant!": "该用户已在当前租户中！"
+"Cannot remove the tenant administrator": "不能移除租户管理员"
+"Cannot disable the tenant administrator": "不能停用租户管理员"
+"Cannot change the user or tenant of the tenant administrator": "不能更改租户管理员的用户或所属租户"
+"Cannot change, disable or overwrite the tenant administrator by import": "不能通过导入更改、停用或覆盖租户管理员"
+"The tenantId in the request does not match the tenant of the member.": "请求中的 tenantId 与成员所属租户不一致。"
