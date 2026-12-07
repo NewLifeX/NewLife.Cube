@@ -1842,3 +1842,93 @@ body.theme-tabler .cube-json-view {
     border-radius: 6px;
     padding: 8px;
 }
+
+/* ============================================================
+   表格分隔样式 × 行高密度（与 CubeSetting.TableStyle / TableDensity 对齐）
+   body class 由 Views/Tabler/_Layout.cshtml 注入，默认档不在此重复声明。
+   ============================================================ */
+
+/* 轻量档：极简浅线 */
+body.theme-tabler.cube-table-light .table-data-list > tbody > tr > td,
+body.theme-tabler.cube-table-light .datatable > tbody > tr > td {
+    border-bottom-color: #f1f4f7;
+}
+
+body.theme-tabler.cube-table-light .table-data-list > thead > tr > th,
+body.theme-tabler.cube-table-light .datatable > thead > tr > th {
+    background: #fbfcfd;
+}
+
+body.theme-tabler.cube-table-light .table-data-list > tbody > tr:nth-child(odd) > td {
+    background: #fcfdfe;
+}
+
+/* 网格档：横竖网格线，关闭斑马纹 */
+body.theme-tabler.cube-table-grid .table-data-list > thead > tr > th,
+body.theme-tabler.cube-table-grid .table-data-list > tbody > tr > td,
+body.theme-tabler.cube-table-grid .datatable > thead > tr > th,
+body.theme-tabler.cube-table-grid .datatable > tbody > tr > td {
+    border-right: 1px solid #e9eef3;
+}
+
+    body.theme-tabler.cube-table-grid .table-data-list > thead > tr > th:last-child,
+    body.theme-tabler.cube-table-grid .table-data-list > tbody > tr > td:last-child,
+    body.theme-tabler.cube-table-grid .datatable > thead > tr > th:last-child,
+    body.theme-tabler.cube-table-grid .datatable > tbody > tr > td:last-child {
+        border-right: 0;
+    }
+
+body.theme-tabler.cube-table-grid .table-data-list > tbody > tr:nth-child(odd) > td {
+    background: transparent;
+}
+
+body.theme-tabler.cube-table-grid .datatable > tbody > tr:hover > td {
+    background: var(--cube-primary-light);
+}
+
+/* 行高密度：适中档放大单元格内边距（默认紧凑，见上方规则） */
+body.theme-tabler.cube-density-normal .table-data-list > thead > tr > th,
+body.theme-tabler.cube-density-normal .datatable > thead > tr > th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+body.theme-tabler.cube-density-normal .table-data-list > tbody > tr > td,
+body.theme-tabler.cube-density-normal .datatable > tbody > tr > td {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+body.theme-tabler.cube-density-normal .table-data-list > tbody > tr,
+body.theme-tabler.cube-density-normal .datatable > tbody > tr {
+    height: auto;
+}
+
+/* ============================================================
+   设置中心页签兜底（Areas/Admin/Views/Tabler/_Object_Nav.cshtml）
+   该视图直接使用 Tabler 的 .navbar/.nav-link 结构，这里只补容器与图标间距。
+   ============================================================ */
+body.theme-tabler .page-body > .container-xl > .row > .navbar {
+    background: #fff;
+    border: 1px solid var(--cube-border);
+    border-radius: var(--cube-radius-lg);
+    box-shadow: var(--cube-shadow);
+    padding: 4px 8px;
+}
+
+    body.theme-tabler .page-body > .container-xl > .row > .navbar .nav-link {
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    body.theme-tabler .page-body > .container-xl > .row > .navbar .nav-link.active {
+        background: var(--cube-primary-light);
+        color: var(--cube-primary-dark);
+        font-weight: 600;
+    }
+
+    body.theme-tabler .page-body > .container-xl > .row > .navbar .nav-link .fa {
+        margin-right: 6px;
+        color: var(--cube-primary);
+    }

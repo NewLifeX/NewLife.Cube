@@ -18,6 +18,13 @@
     var ms = user.GetModules();
 
     var set = CubeSetting.Current;
+
+    // 语言切换：显示当前语言名，选项来自 Core 受支持语言清单（与 ACE 顶栏同一规则）
+    var langOptions = CubeLocalization.GetLanguageOptions();
+    var langName = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var langDisplay = langOptions.Contains(langName) ? langOptions[langName] + "" : System.Globalization.CultureInfo.CurrentUICulture.NativeName;
+    // 站点锁定界面语言或关闭语言切换时不再显示切换入口，避免出现“点了没反应”的困惑
+    var hasLanguage = set.EnableLanguageSwitch && langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
 }
 
 <div class="layui-header">
@@ -80,6 +87,43 @@
     <ul class="layui-nav layui-layout-right">
         <!-- 菜单搜索 -->
         @await Html.PartialAsync("_MenuSearch", "tab")
+        <!-- 刷新当前页：多标签下刷新活动标签，否则重载主 iframe -->
+        <li class="layui-nav-item cube-icon-item">
+            <a href="javascript:void(0);" id="cubeRefresh" title="@L.T("Refresh")" aria-label="@L.T("Refresh")">
+                <i class="layui-icon layui-icon-refresh" aria-hidden="true"></i>
+            </a>
+        </li>
+
+        <!-- 全屏：纯前端能力，不改变业务状态 -->
+        <li class="layui-nav-item cube-icon-item">
+            <a href="javascript:void(0);" id="cubeFullscreen" title="@L.T("Fullscreen")" aria-label="@L.T("Fullscreen")">
+                <i class="layui-icon layui-icon-screen-full" aria-hidden="true"></i>
+            </a>
+        </li>
+
+        <!-- 语言切换：写 Cookie 保证 iframe 内页面同步，再带 ?lang 重载外壳 -->
+        @if (hasLanguage)
+        {
+            <li class="layui-nav-item cube-lang-item">
+                <a href="javascript:void(0);" title="@langDisplay" aria-haspopup="true" aria-expanded="false">
+                    <i class="layui-icon layui-icon-website" aria-hidden="true"></i>
+                    <span class="cube-lang-name layui-hide-xs">@langDisplay</span>
+                </a>
+                <dl class="layui-nav-child">
+                    @foreach (System.Collections.DictionaryEntry item in langOptions)
+                    {
+                        var key = item.Key + "";
+                        var on = key.EqualIgnoreCase(langName);
+                        <dd class="@(on ? "cube-lang-active" : "")">
+                            <a href="javascript:void(0);" data-lang="@key">
+                                <i class="layui-icon @(on ? "layui-icon-ok" : "")" aria-hidden="true"></i>
+                                @item.Value
+                            </a>
+                        </dd>
+                    }
+                </dl>
+            </li>
+        }
 
         <!-- 租户菜单 -->
         @if (set.EnableTenant && user != null)
@@ -145,7 +189,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             var toggler = document.getElementById('module-toggler');
             var dropdown = document.getElementById('module-menu-dropdown');
-            
             if (toggler && dropdown) {
                 // 模块菜单下拉切换
                 toggler.addEventListener('click', function(e) {
@@ -174,6 +217,55 @@
         });
     </script>
 }
+
+<script type="text/javascript">
+    // 顶栏图标：刷新当前标签、全屏、语言切换（与 ACE 顶栏同一行为）
+    document.addEventListener('DOMContentLoaded', function () {
+        var refresh = document.getElementById('cubeRefresh');
+        if (refresh) {
+            refresh.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (typeof window.cubeRefreshTab === 'function') {
+                    window.cubeRefreshTab();
+                    return;
+                }
+                var frame = document.querySelector('.cube-tab-item.layui-show iframe') || document.querySelector('.cube-tab-content iframe');
+                if (frame) frame.src = frame.src;
+            });
+        }
+
+        var fullscreen = document.getElementById('cubeFullscreen');
+        if (fullscreen) {
+            fullscreen.addEventListener('click', function (e) {
+                e.preventDefault();
+                try {
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    } else if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen();
+                    }
+                } catch (err) { }
+            });
+        }
+
+        // 语言切换先写 Cookie（iframe 内后续请求同步），再带 ?lang 重载外壳
+        var langLinks = document.querySelectorAll('.cube-lang-item a[data-lang]');
+        for (var i = 0; i < langLinks.length; i++) {
+            langLinks[i].addEventListener('click', function (e) {
+                e.preventDefault();
+                var lang = this.getAttribute('data-lang') || '';
+                if (lang) {
+                    document.cookie = '.AspNet.Culture=c=' + lang + '|uic=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+                } else {
+                    document.cookie = '.AspNet.Culture=; path=/; max-age=0; SameSite=Lax';
+                }
+                var url = new URL(window.location.href);
+                if (lang) { url.searchParams.set('lang', lang); } else { url.searchParams.delete('lang'); }
+                window.location.href = url.toString();
+            });
+        }
+    });
+</script>
 
 <style type="text/css">
     /* PC端布局 */
@@ -372,5 +464,46 @@
 
             .module-toggler-item a i {
                 font-size: 20px;
+            }
+
+    /* 顶栏图标项：刷新 / 全屏 / 语言切换，与菜单搜索、租户、铃铛同一行高与间距 */
+    .layui-header .layui-layout-right > .cube-icon-item > a,
+    .layui-header .cube-lang-item > a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 0 12px;
+        height: 60px;
+        line-height: 60px;
+    }
+
+    .layui-header .layui-layout-right .cube-icon-item .layui-icon,
+    .layui-header .layui-layout-right .cube-lang-item .layui-icon {
+        font-size: 18px;
+    }
+
+    .layui-header .cube-lang-name {
+        font-size: 13px;
+    }
+
+    .layui-header .cube-lang-active a {
+        color: var(--lay-primary, #16baaa) !important;
+        font-weight: 600;
+    }
+
+    .layui-header .cube-lang-item .layui-nav-child {
+        text-align: left;
+    }
+
+        .layui-header .cube-lang-item .layui-nav-child dd a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .layui-header .cube-lang-item .layui-nav-child dd a .layui-icon {
+                width: 14px;
+                font-size: 12px;
             }
 </style>

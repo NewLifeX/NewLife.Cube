@@ -1,0 +1,115 @@
+/* ============================================================
+   layui_workbench.css — layui 皮肤工作台令牌覆盖
+   定位：工作台（Dashboard/Widget）由共享视图渲染、基础样式在 ace-ui.css，
+        本文件只把蓝色令牌换成 layui 青绿（#16baaa），不改 DOM 与脚本行为。
+   仅由 Views/layui/_Layout.cshtml 引入，ACE / Tabler 不受影响。
+   ============================================================ */
+
+/* ---------- 卡片与栅格 ---------- */
+body.theme-layui .cube-workbench {
+    padding: 2px 0;
+}
+
+body.theme-layui .widget-card,
+body.theme-layui .widget-kpi {
+    border-color: var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+}
+
+body.theme-layui .widget-header {
+    background: #fafbfc;
+    border-bottom-color: var(--lay-border-light);
+}
+
+    body.theme-layui .widget-header i,
+    body.theme-layui .widget-title i {
+        color: var(--lay-primary);
+    }
+
+body.theme-layui .widget-drag:hover,
+body.theme-layui .widget-menu:hover,
+body.theme-layui .widget-kpi .widget-drag:hover {
+    color: var(--lay-primary);
+}
+
+body.theme-layui .widget-menu-drop a:hover,
+body.theme-layui .wb-hidden-list li:hover {
+    background: var(--lay-primary-light);
+    color: var(--lay-primary-dark);
+}
+
+body.theme-layui .widget-grid .widget-col.ui-sortable-placeholder {
+    background: var(--lay-primary-light);
+    border-color: var(--lay-primary);
+}
+
+/* ---------- 欢迎横幅 ---------- */
+body.theme-layui .wb-banner {
+    background: linear-gradient(120deg, var(--lay-primary) 0%, #2fc7b8 60%, #6fd9cd 100%);
+    box-shadow: 0 6px 20px rgba(22, 186, 170, .18);
+}
+
+    body.theme-layui .wb-banner-right .btn:hover {
+        background: rgba(255, 255, 255, .28) !important;
+    }
+
+    body.theme-layui .wb-banner-right .btn-solid {
+        background: #fff !important;
+        border-color: #fff !important;
+        color: var(--lay-primary-dark) !important;
+    }
+
+/* ---------- KPI 小卡 ---------- */
+body.theme-layui .widget-kpi:hover {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .10);
+}
+
+/* 图标底色跟随语义，主色位用 layui 青绿 */
+body.theme-layui .widget-kpi-icon.k-primary,
+body.theme-layui .widget-kpi-icon.k-blue {
+    background: var(--lay-primary);
+}
+
+body.theme-layui .widget-kpi-icon.k-cyan {
+    background: #1e9fff;
+}
+
+body.theme-layui .widget-kpi-icon.k-green {
+    background: #16b777;
+}
+
+/* ---------- 已隐藏卡片恢复面板 ---------- */
+body.theme-layui .wb-hidden-pop {
+    border-color: var(--lay-border);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+}
+
+body.theme-layui .wb-hidden-title {
+    border-bottom-color: var(--lay-border-light);
+}
+
+body.theme-layui .wb-hidden-foot a:hover {
+    color: var(--lay-primary);
+}
+
+/* ---------- 内容卡内的表格/链接主色 ---------- */
+body.theme-layui .widget-content a,
+body.theme-layui .widget-body a {
+    color: var(--lay-primary);
+}
+
+    body.theme-layui .widget-content a:hover,
+    body.theme-layui .widget-body a:hover {
+        color: var(--lay-primary-dark);
+    }
+
+/* 工作台内的统计数字与进度条沿用青绿 */
+body.theme-layui .widget-kpi-value {
+    color: var(--lay-text-title);
+}
+
+body.theme-layui .widget-progress-bar,
+body.theme-layui .wb-progress-bar {
+    background: var(--lay-primary);
+}

@@ -381,3 +381,15 @@ Tabler 覆盖：`--tblr-primary:#206bc4`、`--tblr-primary-rgb:32,107,196`（1.8
 - BS3 栅格表单（用户中心、改密页）在 Tabler 下补回"标签与控件同行"：`.form-horizontal .form-group` 改 flex 行、补列间距、`control-label` 右对齐，输入组不换行且 addon 拉伸。
 - 新增 `cube-multiselect.js`：把原生 `select[multiple]` 包装为"按钮 + 复选面板"（全选/清空/筛选、Esc 关闭、外部点击关闭），原生控件隐藏但仍提交；列表筛选与表单角色多选统一入口，替代原生 listbox（关闭 IMP-TABLER-02）。
 - 修正 `select.multiselect` 单值下拉误用多选样式导致的高度异常；宽表单元格长文本省略；列表头像圆形化；工具条两段式布局。
+
+### 11.9 壳层、页脚与表格档位（2026-12-07 补齐）
+
+| 缺口 | 现象 | 修复 |
+| --- | --- | --- |
+| 用户菜单能力缺项 | 只有个人信息 / 我的租户 / 系统设置 / 注销，找不到改密与消息 | `_Layout_Header.cshtml` 补「安全中心（改密）/ 通知 / 系统首页」，全部走 `L.T` + Tabler Icons |
+| 页脚模板残留 | 仍输出 Tabler 官方模板的 Documentation / License / Source code 三个 `href="#"` 假链接 | `_Layout_Footer.cshtml` 去掉假链接，改为「帮助文档」（newlifex.com/cube）+「源代码」（GitHub 仓库）+ 版权 + 备案号 |
+| 表格档位不跟随 | `CubeSetting.TableStyle/TableDensity` 只有 ACE 消费，Tabler 不响应 | `_Layout.cshtml` 按同一规范化规则注入 `cube-table-light\|standard\|grid`、`cube-density-compact\|normal`；`cube-tabler.css` 补轻量/网格两档与适中行高 |
+| 设置中心页签 | 页签容器无卡片样式，选中态不明显 | `cube-tabler.css` 为 `_Object_Nav` 的 `.navbar` 补卡片、圆角与主色选中态 |
+
+- 验证：`dotnet build CubeSSO -c Debug` 0 警告 0 错误；E2E `Category=TablerUi` 17 例通过（含新增 TC-TABLER-012 用户菜单、TC-TABLER-013 页脚、TC-TABLER-014 表格档位）。
+

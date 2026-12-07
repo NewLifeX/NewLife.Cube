@@ -24,6 +24,12 @@
 
     var dbclickEnable = pageSetting.EnableTableDoubleClick;
 
+    // 表格分隔样式与行高密度：与 ACE 同一规范化规则，输出 body class 供 cube-tabler.css 消费
+    var tableStyle = set.TableStyle;
+    if (!tableStyle.EqualIgnoreCase("Light", "Standard", "Grid")) tableStyle = "Standard";
+    var tableDensity = set.TableDensity;
+    if (!tableDensity.EqualIgnoreCase("Compact", "Normal")) tableDensity = "Compact";
+
     // 多选下拉的界面文案（键固定，值走词表）
     var msI18n = System.Text.Json.JsonSerializer.Serialize(new System.Collections.Generic.Dictionary<String, String>
     {
@@ -64,7 +70,7 @@
         <script src="@res/echarts/echarts.min.js"></script>
     }
 </head>
-<body class="page theme-tabler" data-cube-multiselect-i18n="@msI18n">
+<body class="page theme-tabler cube-table-@tableStyle.ToLower() cube-density-@tableDensity.ToLower()" data-cube-multiselect-i18n="@msI18n">
     @await Html.PartialAsync("_Layout_Sidebar")
     <div class="sidebar-backdrop"></div>
     <div class="page-wrapper">

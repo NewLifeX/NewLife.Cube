@@ -1,14 +1,91 @@
 @{
-    var Obj = Model as Object;
+    var obj = Model as Object;
+    var path = Context.Request.Path + "";
 
-    // 设置页之间切换时保留当前语言参数
+    // 设置页之间切换时保留当前语言参数，避免丢失 lang=xx 后回落到默认语言
     var lang = Context.Request.Query["lang"].ToString();
-    var route = lang.IsNullOrEmpty() ? null : new { lang };
+    String WithLang(String url) => lang.IsNullOrEmpty() ? url : url + (url.Contains('?') ? "&" : "?") + "lang=" + Uri.EscapeDataString(lang);
+
+    var dic = new Dictionary<String, Object>();
+    dic[L.T("Basic settings")] = WithLang("/Admin/Core");
+    dic[L.T("System settings")] = WithLang("/Admin/Sys");
+    dic[L.T("Stardust settings")] = WithLang("/Admin/Star");
+    dic[L.T("Data middleware")] = WithLang("/Admin/XCode");
+    dic[L.T("Cube settings")] = WithLang("/Admin/Cube");
+
+    {
+        var dic2 = new Dictionary<String, Object>();
+        dic[L.T("More settings")] = dic2;
+
+        dic2[L.T("SMS settings")] = WithLang("/Admin/SmsConfig?nav=1");
+        dic2[L.T("Email settings")] = WithLang("/Admin/MailConfig?nav=1");
+        dic2[L.T("OAuth settings")] = WithLang("/Admin/OAuthConfig?nav=1");
+    }
+
+    // 页签与下拉项统一：去掉查询串后按路径比较当前页
+    String TabPath(String url)
+    {
+        var p = url.IndexOf('?');
+        return p > 0 ? url.Substring(0, p) : url;
+    }
 }
-<div class="text-center col-md-12">
-    @Html.ActionLink(L.T("Basic settings"), "Index", "Core", route, new { @class = "layui-btn layui-btn-sm" })
-    @Html.ActionLink(L.T("System settings"), "Index", "Sys", route, new { @class = "layui-btn layui-btn-sm" })
-    @Html.ActionLink(L.T("Data middleware"), "Index", "XCode", route, new { @class = "layui-btn layui-btn-sm" })
-    @Html.ActionLink(L.T("Cube settings"), "Index", "Cube", route, new { @class = "layui-btn layui-btn-sm" })
-    @Html.ActionLink(L.T("OAuth settings"), "Index", "OAuthConfig", route, new { @class = "layui-btn layui-btn-sm" })
+<div class="cube-settings-nav layui-settings-nav">
+    <nav class="cs-inner" role="tablist" aria-label="@L.T("Settings")">
+        @{
+            var singles = new List<KeyValuePair<String, Object>>();
+            var lists = new List<KeyValuePair<String, Object>>();
+            foreach (var item in dic)
+            {
+                if (item.Value is IDictionary<String, Object> childs) lists.AddRange(childs);
+                else singles.Add(item);
+            }
+
+            // 「更多设置」子项命中时主按钮也保持高亮，避免看不出当前所在分组
+            var moreActive = lists.Any(e => path.EqualIgnoreCase(TabPath(e.Value + "")));
+        }
+        @foreach (var item in singles)
+        {
+            var url = item.Value + "";
+            var on = path.EqualIgnoreCase(TabPath(url));
+            <a href="@url" class="cs-tab @(on ? "on" : "")" role="tab" aria-selected="@(on ? "true" : "false")">@item.Key</a>
+        }
+        @if (lists.Count > 0)
+        {
+            <div class="cs-more" id="csMore">
+                <a href="javascript:void(0);" class="cs-tab @(moreActive ? "on" : "")" data-cs-more="1" aria-haspopup="true" aria-expanded="false">@L.T("More settings") <span class="layui-icon layui-icon-down" aria-hidden="true"></span></a>
+                <div class="cs-menu">
+                    @foreach (var elm in lists)
+                    {
+                        var url = elm.Value + "";
+                        var on = path.EqualIgnoreCase(TabPath(url));
+                        <a href="@url" class="@(on ? "on" : "")" aria-selected="@(on ? "true" : "false")">@elm.Key</a>
+                    }
+                </div>
+            </div>
+        }
+    </nav>
+    <script type="text/javascript">
+        (function () {
+            var more = document.getElementById('csMore');
+            if (!more) return;
+            var toggle = more.querySelector('[data-cs-more]');
+            toggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                var open = more.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            document.addEventListener('click', function (e) {
+                if (!more.contains(e.target)) {
+                    more.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    more.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
+    </script>
 </div>

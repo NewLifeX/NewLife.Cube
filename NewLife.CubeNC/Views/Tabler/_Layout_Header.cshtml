@@ -65,12 +65,29 @@
                     </div>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                    <a href="/Admin" class="dropdown-item">@L.T("System home")</a>
-                    <a href="~/Admin/User/Info/@uid" class="dropdown-item">@L.T("Profile")</a>
-                    <a href="~/Admin/User/TenantSetting" class="dropdown-item">@L.T("My tenants")</a>
+                    <a href="~/Admin/User/Info/@uid" class="dropdown-item">
+                        <i class="ti ti-user me-2" aria-hidden="true"></i>@L.T("Profile")
+                    </a>
+                    <a href="~/Admin/User/ChangePassword" class="dropdown-item">
+                        <i class="ti ti-shield-lock me-2" aria-hidden="true"></i>@L.T("Security center")
+                    </a>
+                    <a href="~/Admin/NotificationRecord?channel=InApp" class="dropdown-item">
+                        <i class="ti ti-bell me-2" aria-hidden="true"></i>@L.T("Notifications")
+                    </a>
+                    <a href="~/Admin/User/TenantSetting" class="dropdown-item">
+                        <i class="ti ti-building-community me-2" aria-hidden="true"></i>@L.T("My tenants")
+                    </a>
                     <div class="dropdown-divider"></div>
-                    <a href="~/Admin/Cube" class="dropdown-item">@L.T("System settings")</a>
-                    <a href="~/Admin/User/Logout" class="dropdown-item">@L.T("Sign out")</a>
+                    <a href="~/" target="_blank" class="dropdown-item">
+                        <i class="ti ti-home me-2" aria-hidden="true"></i>@L.T("System home")
+                    </a>
+                    <a href="~/Admin/Cube" class="dropdown-item">
+                        <i class="ti ti-settings me-2" aria-hidden="true"></i>@L.T("System settings")
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="~/Admin/User/Logout" class="dropdown-item">
+                        <i class="ti ti-logout me-2" aria-hidden="true"></i>@L.T("Sign out")
+                    </a>
                 </div>
             </div>
         </div>

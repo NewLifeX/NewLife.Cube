@@ -19,6 +19,12 @@
 
     var charts = ViewBag.Charts as IList<ECharts>;
     var charts2 = ViewBag.Charts2 as IList<ECharts>;
+
+    // 表格分隔样式与行高密度：与 ACE 同一规范化规则，输出 body class 供 layui_cube.css 消费
+    var tableStyle = set.TableStyle;
+    if (!tableStyle.EqualIgnoreCase("Light", "Standard", "Grid")) tableStyle = "Standard";
+    var tableDensity = set.TableDensity;
+    if (!tableDensity.EqualIgnoreCase("Compact", "Normal")) tableDensity = "Compact";
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
@@ -47,6 +53,8 @@
     <link rel="stylesheet" href="@res/Cube.css?v=@ver">
     <link rel="stylesheet" href="@res/ace-ui.css?v=@ver">
     <link rel="stylesheet" href="@res/layui/css/layui_cube.css?v=@ver">
+    @* 工作台（Dashboard/Widget）令牌覆盖：把 ace-ui.css 的蓝色换成 layui 青绿 *@
+    <link rel="stylesheet" href="@res/layui/css/layui_workbench.css?v=@ver">
     @RenderSection("css", required: false)
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
@@ -64,7 +72,7 @@
         }
     }
 </head>
-<body class="theme-layui">
+<body class="theme-layui cube-table-@tableStyle.ToLower() cube-density-@tableDensity.ToLower()">
 
     <div class="cube-content">
         @if (set2.EnableNavbar)

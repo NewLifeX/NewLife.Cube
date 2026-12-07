@@ -1097,3 +1097,197 @@ body.theme-layui .pagination > .active > span {
     background-color: var(--lay-primary);
     border-color: var(--lay-primary);
 }
+
+/* ============================================================
+   设置中心页签（对齐 ACE / Tabler 的分组页签）
+   Areas/Admin/Views/layui/_Object_Nav.cshtml 输出 .cube-settings-nav
+   ============================================================ */
+.layui-settings-nav {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: var(--lay-card);
+    border: 1px solid var(--lay-border);
+    border-radius: var(--lay-radius-lg);
+    box-shadow: var(--lay-shadow);
+}
+
+    .layui-settings-nav .cs-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .layui-settings-nav .cs-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border: 1px solid transparent;
+        border-radius: var(--lay-radius);
+        color: var(--lay-text);
+        text-decoration: none;
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+        .layui-settings-nav .cs-tab:hover,
+        .layui-settings-nav .cs-tab:focus {
+            background: #f2f6f5;
+            color: var(--lay-primary-dark);
+            text-decoration: none;
+        }
+
+        .layui-settings-nav .cs-tab.on {
+            border-color: var(--lay-border);
+            background: #fff;
+            color: var(--lay-primary-dark);
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(22, 186, 170, .14);
+        }
+
+            .layui-settings-nav .cs-tab.on::before {
+                content: "";
+                width: 3px;
+                height: 12px;
+                border-radius: 2px;
+                background: var(--lay-primary);
+            }
+
+            .layui-settings-nav .cs-tab.on[data-cs-more]::before {
+                display: none;
+            }
+
+    .layui-settings-nav .cs-more {
+        position: relative;
+    }
+
+        .layui-settings-nav .cs-more > .cs-tab {
+            cursor: pointer;
+        }
+
+        .layui-settings-nav .cs-more .layui-icon-down {
+            font-size: 12px;
+            color: var(--lay-muted);
+        }
+
+        .layui-settings-nav .cs-more .cs-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 20;
+            min-width: 150px;
+            margin-top: 4px;
+            padding: 4px;
+            background: #fff;
+            border: 1px solid var(--lay-border);
+            border-radius: var(--lay-radius);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+        }
+
+        .layui-settings-nav .cs-more.open .cs-menu {
+            display: block;
+        }
+
+        .layui-settings-nav .cs-more .cs-menu a {
+            display: block;
+            padding: 6px 10px;
+            border-radius: 4px;
+            color: var(--lay-text);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+            .layui-settings-nav .cs-more .cs-menu a:hover,
+            .layui-settings-nav .cs-more .cs-menu a.on {
+                background: var(--lay-primary-light);
+                color: var(--lay-primary-dark);
+            }
+
+@media (max-width: 768px) {
+    .layui-settings-nav {
+        padding: 6px 8px;
+    }
+
+        .layui-settings-nav .cs-tab {
+            padding: 5px 9px;
+            font-size: 12.5px;
+        }
+}
+
+/* ============================================================
+   表格分隔样式 × 行高密度（与 CubeSetting.TableStyle / TableDensity 对齐）
+   body class 由 Views/layui/_Layout.cshtml 注入：
+   cube-table-light / cube-table-standard / cube-table-grid
+   cube-density-compact / cube-density-normal
+   默认档（standard + compact）即上方基础规则，不在此重复声明。
+   ============================================================ */
+
+/* 轻量档：极简浅线，弱化斑马纹与悬停底色 */
+body.theme-layui.cube-table-light .table-data-list > tbody > tr > td {
+    border-bottom-color: #f1f4f7;
+}
+
+body.theme-layui.cube-table-light .table-data-list > tbody > tr:nth-child(odd) > td {
+    background: #fcfdfe;
+}
+
+body.theme-layui.cube-table-light .table-data-list > thead > tr > th {
+    background: #fbfcfd;
+}
+
+/* 网格档：完整单元格网格（横 + 竖），关闭斑马纹 */
+body.theme-layui.cube-table-grid .table-data-list {
+    border-color: #e2e7ec;
+}
+
+    body.theme-layui.cube-table-grid .table-data-list > thead > tr > th,
+    body.theme-layui.cube-table-grid .table-data-list > tbody > tr > td {
+        border-right: 1px solid #e9eef3;
+    }
+
+        body.theme-layui.cube-table-grid .table-data-list > thead > tr > th:last-child,
+        body.theme-layui.cube-table-grid .table-data-list > tbody > tr > td:last-child {
+            border-right: 0;
+        }
+
+    body.theme-layui.cube-table-grid .table-data-list > tbody > tr:nth-child(odd) > td {
+        background: transparent;
+    }
+
+    body.theme-layui.cube-table-grid .table-data-list > tbody > tr:hover > td {
+        background: var(--lay-primary-light);
+    }
+
+/* 行高密度：适中档加大上下内边距，行高约 46px */
+body.theme-layui.cube-density-normal .table-data-list > thead > tr > th {
+    padding: 10px 10px;
+}
+
+body.theme-layui.cube-density-normal .table-data-list > tbody > tr > td {
+    padding: 9px 10px;
+}
+
+body.theme-layui.cube-density-normal .table-data-list > tbody > tr {
+    height: auto;
+}
+
+/* 设置中心：页签容器与卡片保持同一圆角与内边距，选中态在分组卡片内呈白底青字 */
+body.theme-layui .cube-breadcrumbs + .layui-settings-nav,
+body.theme-layui .layui-settings-nav + .cube-page {
+    margin-top: 0;
+}
+
+/* 详情页操作区（与 Tabler 的 cube-detail-actions 同构） */
+body.theme-layui .cube-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+    body.theme-layui .cube-detail-actions .spacer {
+        flex: 1 1 auto;
+    }
