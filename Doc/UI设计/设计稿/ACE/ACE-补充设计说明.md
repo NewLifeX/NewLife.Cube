@@ -218,7 +218,7 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 | 角色权限树 | 菜单树 × 6 权限位 | `Areas/Admin/Views/Role/SetPermission.cshtml`、`Role/_Form_Group.cshtml`、`RoleController.Valid`（`p{id}` / `pf{id}_{flag}`） | 已有；保存走 `POST /Admin/Role/Edit/{id}` |
 | 用户角色分配 | 主角色 + 角色组 + 数据范围 | `Areas/Admin/Controllers/UserController.Edit`、`Areas/Admin/Models/UserModel.cs`（`RoleId`/`RoleIds`/`DepartmentId`） | 已有 |
 | 设置中心 | 5 单对象 + 4 列表型 | `Common/ConfigController.cs`、`Areas/Admin/Views/Shared/_Object_Nav.cshtml`、`Views/Shared/ObjectForm.cshtml`；`/Admin/Core|Sys|Star|XCode|Cube`、`/Admin/MailConfig|SmsConfig|OAuthConfig|AccessRule` | 已有导航；聚合 Tabs 为设计建议，落地按独立路由 |
-| 文件管理 | 树 + 列表 + 上传 | `Areas/Admin/Views/File/Index.cshtml`、`FileController`（`Index/Upload/Download/Delete/Compress/Decompress/Copy/Paste/Move`） | 已有；目录树与拖拽上传待改造 |
+| 文件管理 | 树 + 列表 + 上传 | `Areas/Admin/Views/File/Index.cshtml`、`FileController`（`Index/Upload/Download/Delete/Compress/Decompress/Copy/Paste/Move`） | 已有；双卡片布局、目录搜索与折叠、拖拽上传、类型列均已对齐设计稿 |
 | 特殊页降级 | 说明页 + 替代入口 | 无统一降级视图 | **待补**：视图查找失败时渲染 `Views/Shared/_NoView.cshtml`，禁止 404/白屏 |
 | 状态页 | 403/404/500/加载/空态 | `Views/Shared/NoPermission.cshtml`、`Views/Shared/Error.cshtml`；加载/空态为通用列表状态 | 已有；加载/空态样式待统一 |
 | E2E | 壳层色值、抽屉、表格 | `E2EMvcTest/Tests/AceUiTests.cs` | 已有基线，新增项需补用例 |
@@ -282,11 +282,11 @@ Bootstrap 3.3.7 发布于 2016 年，3.x 最终版为 3.4.1（2019 年），官�
 | 壳层与导航 | `Views/ACE/CubeIndex.cshtml`、`_Navbar.cshtml`、`_Left*.cshtml` | 已实现 |
 | 多标签 B-05 | `cube-tabs.css/js` + `CubeSetting.EnableTabs` | 已实现 |
 | 通知铃铛与消息中心 | `_NotifyBell.cshtml`、`NotificationRecord/Inbox.cshtml` | 已实现 |
-| 文件管理目录树与拖拽上传 | `FileController.BuildTree`、`File/Index.cshtml` | 已实现 |
+| 文件管理目录树、搜索与拖拽上传 | `FileController.BuildTree`、`File/Index.cshtml` | 已实现：双卡片、目录搜索与窄屏折叠、拖拽上传、类型列与图标配色 |
 | 权限树已修改计数 | `Role/SetPermission.cshtml` | 已实现 |
 | 状态页 403/404/429 | `Views/Shared/Status.cshtml`、`UseStatusCodePagesWithReExecute` | 已实现 |
 | 加载态与空态 | `ace-ui.css` 的 `.cube-spinner`/`.cube-skeleton`；`_List_Data.cshtml` 空态双按钮 | 已实现 |
-| 设置中心分组页签 | `Areas/Admin/Views/Shared/_Object_Nav.cshtml` | 已实现 |
+| 设置中心页签 | `Areas/Admin/Views/Shared/_Object_Nav.cshtml` | 已实现：单行页签，列表型配置收进“更多设置”下拉 |
 | 通知偏好 | WebAPI `/Notify/Preferences`、`/Notify/SavePreferences` + Vue `NotificationPage.vue` | API 版专属 |
 | MFA 管理 | WebAPI `MfaController` + Vue `ProfileSecurity.vue` | API 版专属 |
 | 邮箱/手机换绑 | WebAPI `/Auth/SendCode`(action=bind)、`/Auth/VerifyContact` + Vue `ProfileSecurity.vue` | API 版专属 |
