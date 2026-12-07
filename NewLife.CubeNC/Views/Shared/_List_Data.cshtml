@@ -56,6 +56,10 @@
                         <i class="fa fa-inbox" aria-hidden="true"></i>
                         <p class="cube-empty-title">@L.T("No data")</p>
                         <p class="cube-empty-desc">@L.T("Try adjusting the search conditions")</p>
+                        <div class="cube-empty-actions">
+                            <a href="@Context.Request.Path" class="btn btn-sm btn-primary"><i class="ace-icon fa fa-filter" aria-hidden="true"></i> @L.T("Clear filters")</a>
+                            <a href="javascript: location.reload();" class="btn btn-sm btn-default"><i class="ace-icon fa fa-refresh" aria-hidden="true"></i> @L.T("Refresh")</a>
+                        </div>
                     </div>
                 </td>
             </tr>

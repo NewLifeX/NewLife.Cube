@@ -2249,6 +2249,52 @@ body.skin-3 .cube-notify-panel > div:last-child {
         line-height: 1.6;
     }
 
+    .cube-empty > .cube-empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+/* 加载态：与设计稿 #screen-status 一致（spinner + 骨架） */
+.cube-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid #d8e8f5;
+    border-top-color: var(--cube-primary, #2b7dbc);
+    border-radius: 50%;
+    animation: cube-spin 1s linear infinite;
+}
+
+@keyframes cube-spin {
+    to { transform: rotate(360deg); }
+}
+
+.cube-skeleton {
+    width: 100%;
+    text-align: left;
+}
+
+    .cube-skeleton .sk {
+        height: 10px;
+        margin: 7px 0;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #eef1f4 25%, #f7f9fb 37%, #eef1f4 63%);
+        background-size: 400% 100%;
+        animation: cube-shimmer 1.4s infinite;
+    }
+
+    .cube-skeleton .w40 { width: 40%; }
+    .cube-skeleton .w60 { width: 60%; }
+    .cube-skeleton .w80 { width: 80%; }
+    .cube-skeleton .w100 { width: 100%; }
+
+@keyframes cube-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
 /* 空状态行不参与悬停高亮，也不额外画分割线 */
 .table-data-list > tbody > tr.cube-empty-row > td {
     padding: 0 !important;
