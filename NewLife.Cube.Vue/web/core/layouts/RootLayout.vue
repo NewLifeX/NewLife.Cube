@@ -14,6 +14,7 @@ import TabsView from '../components/TabsView.vue';
 import AiAssistant from '../components/ai/AiAssistant.vue';
 import TopMenuLayout from './TopMenu/index.vue'; // 兜底默认布局
 import { getConfig } from '../configure';
+import { classifyAiPage } from '../utils/aiPage';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -54,6 +55,7 @@ const aiTarget = computed(() => {
   return segs.slice(0, 2).join('/');
 });
 /** 当前记录编号与列表查询条件，路由携带时透传给 AI 工具 */
+const aiPage = computed(() => classifyAiPage(route.path, Number(route.query.id) > 0 || /\/edit$/i.test(route.path)));
 const aiId = computed(() => Number(route.query.id) || 0);
 const aiQuery = computed(() => (route.query._query as string) || '');
 
@@ -174,5 +176,5 @@ onMounted(async () => {
   </template>
 
   <!-- AI 助手悬浮球：全局单实例，路由切换时由组件内部按页面隔离会话 -->
-  <AiAssistant v-if="showAi" page="list" :id="aiId" :query="aiQuery" :url="aiTarget" />
+  <AiAssistant v-if="showAi" :page="aiPage.page" :mode="aiPage.mode" :id="aiId" :query="aiQuery" :url="aiTarget" />
 </template>

@@ -118,6 +118,15 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
     <!-- ⓪ 页头：框架默认页传标题，业务自绘页面一般不用 -->
     <slot name="header" :ctx="ctx" />
 
+    <el-alert
+      v-if="ctx.sharing.value"
+      class="ct-share-banner"
+      :title="t('grid.shareReadonly')"
+      type="info"
+      show-icon
+      :closable="false"
+    />
+
     <!-- ①②③④ 主面板：搜索 + 工具栏 + 表格 + 分页合为一张卡
          （筛选与操作栏不再各套一层卡片边框） -->
     <div class="ct-panel">
@@ -165,8 +174,10 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
           <CubeTableColumnSetting
             :items="columns.items.value"
             :visibility="columns.visibility.value"
+            :fixed="columns.fixed.value"
             @set="(key: string, visible: boolean) => columns.setVisible(key, visible)"
             @order="columns.setOrder"
+            @pin="(key: string, pin: 'left' | 'right' | '') => columns.setFixed(key, pin)"
             @reset="columns.reset()"
           />
         </template>
@@ -179,6 +190,7 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
             :actions="actions"
             :visibility="visibleColumns"
             :column-order="columns.order.value"
+            :column-fixed="columns.fixed.value"
             :reset-visibility="columns.reset"
             :extra-row-actions="mergedRowActions"
             v-bind="grid"
@@ -230,6 +242,10 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
   display: flex;
   flex-direction: column;
   padding: 12px;
+}
+
+.ct-share-banner {
+  margin-bottom: 12px;
 }
 
 .ct-panel {

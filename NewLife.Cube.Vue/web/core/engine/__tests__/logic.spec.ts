@@ -24,8 +24,12 @@ import {
   isZeroRowImport,
   mergeColumnVisibility,
   parseColumnVisibility,
+  mergeQueryFilters,
   parseImportResult,
+  readImportFailures,
+  shouldShowImportDetail,
   primaryKeyFromFields,
+  shouldResetPageForQuery,
   resolveRowId,
   withPagination,
   buildDownloadName,
@@ -67,6 +71,15 @@ describe('engine/logic 空值过滤', () => {
       q: 'k',
       Kind: 2,
     });
+  });
+
+  it('应该在同一列表更换查询时回到第 1 页', () => {
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?status=1')).toBe(true);
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/Role?q=a')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?share=old', '/Admin/User?share=new')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?q=a#row')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?q=a#old', '/Admin/User?status=1#new')).toBe(true);
+    expect(shouldResetPageForQuery(undefined, '/Admin/User?q=a')).toBe(false);
   });
 
   it('应该由数据层注入分页 当调用 withPagination 时', () => {
@@ -135,6 +148,22 @@ describe('engine/logic 导入结果', () => {
     expect(extractImportRows('共[10]行，成功[3]行')).toBe(3);
     expect(extractImportRows('导入[x.xlsx] 共7行')).toBe(7);
     expect(extractImportRows('导入完成')).toBe(null);
+  });
+
+  it('应该合并下钻条件并去掉大小写重复键 当搜索条件覆盖 URL 时', () => {
+    expect(mergeQueryFilters({ tenantId: 5, q: 'a' }, { TenantId: 8, Name: '' })).toEqual({
+      TenantId: 8,
+      q: 'a',
+    });
+    expect(mergeQueryFilters({ tenantId: 5 }, { Name: 'x' })).toEqual({ tenantId: 5, Name: 'x' });
+  });
+
+  it('应该抽出失败行 当导入响应带 errors 或分行原因时', () => {
+    expect(readImportFailures({ data: { errors: [{ row: 2, message: '空名称' }] } })).toEqual([
+      { row: 2, message: '空名称' },
+    ]);
+    expect(shouldShowImportDetail([{ row: 2, message: '空名称' }])).toBe(true);
+    expect(readImportFailures({ message: '表头不匹配' })).toEqual([]);
   });
 
   it('应该按 code===0 判定成功并保留原始文案 当解析导入响应时', () => {

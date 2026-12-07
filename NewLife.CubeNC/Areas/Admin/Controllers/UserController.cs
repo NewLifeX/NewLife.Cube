@@ -603,50 +603,7 @@ public class UserController : EntityController<User, UserModel>
         var user = XCode.Membership.User.FindByKeyForEdit(cur.Id);
         if (user == null) throw new Exception("Invalid user id!");
 
-        var data = new Dictionary<String, Object>
-        {
-            ["说明"] = "本文件为您的个人数据导出，依据《中华人民共和国个人信息保护法》第四十五条提供数据可携带权。",
-            ["导出时间"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-            ["个人资料"] = new
-            {
-                user.Id,
-                user.Name,
-                user.DisplayName,
-                user.Sex,
-                user.Mail,
-                user.MailVerified,
-                user.Mobile,
-                user.MobileVerified,
-                user.Code,
-                user.Avatar,
-                user.RoleId,
-                user.DepartmentId,
-                user.Enable,
-                user.Birthday,
-                user.Logins,
-                user.LastLogin,
-                user.LastLoginIP,
-                user.RegisterTime,
-                user.RegisterIP,
-            },
-            ["第三方绑定"] = UserConnect.FindAllByUserId(user.Id).Select(e => new
-            {
-                e.Provider,
-                e.OpenId,
-                e.NickName,
-                e.Enable,
-                e.CreateTime,
-                e.UpdateTime,
-            }),
-            ["令牌记录"] = UserToken.FindAllByUserId(user.Id).Select(e => new
-            {
-                Token = e.Token?.Length > 8 ? e.Token[..8] + "..." : e.Token,
-                e.Expire,
-                e.CreateTime,
-                e.CreateIP,
-            }),
-        };
-
+        var data = PersonalDataExport.Build(user);
         var json = NewLife.Serialization.JsonHelper.ToJson(data, true);
         var bytes = Encoding.UTF8.GetBytes(json);
         var fileName = $"{user.Name}-个人数据-{DateTime.Now:yyyyMMdd}.json";

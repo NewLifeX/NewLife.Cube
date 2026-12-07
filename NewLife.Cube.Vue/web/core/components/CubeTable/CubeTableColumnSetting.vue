@@ -16,8 +16,10 @@ const props = withDefaults(
     items?: Array<{ key: string; label: string }>;
     /** 当前显隐：undefined 视为显示（新增列默认可见） */
     visibility?: Record<string, boolean>;
+    /** 用户固定列。空字符串表示取消固定 */
+    fixed?: Record<string, 'left' | 'right' | ''>;
   }>(),
-  { items: () => [], visibility: () => ({}) },
+  { items: () => [], visibility: () => ({}), fixed: () => ({}) },
 );
 
 const emit = defineEmits<{
@@ -25,6 +27,8 @@ const emit = defineEmits<{
   set: [key: string, visible: boolean];
   /** 列序变化，参数为完整列键顺序 */
   order: [keys: string[]];
+  /** 固定到左侧、右侧，或空字符串取消固定 */
+  pin: [key: string, pin: 'left' | 'right' | ''];
   /** 恢复默认 */
   reset: [];
 }>();
@@ -40,7 +44,7 @@ function move(index: number, delta: number): void {
 </script>
 
 <template>
-  <el-popover placement="bottom-end" :width="220" trigger="click">
+  <el-popover placement="bottom-end" :width="280" trigger="click">
     <!-- 不套 el-tooltip：它的触发指令落在 fragment 根上会告警并失效，按钮自身的 title 已够用 -->
     <template #reference>
       <!-- 矩形图标钮（非 circle），与工具栏「高级」「刷新」同尺寸同圆角 -->
@@ -73,6 +77,24 @@ function move(index: number, delta: number): void {
             :title="t('grid.moveDown')"
             @click="move(index, 1)"
           />
+          <button
+            type="button"
+            class="ctcs-pin"
+            :class="{ on: fixed[item.key] === 'left' }"
+            :title="t('grid.pinLeft')"
+            @click="emit('pin', item.key, fixed[item.key] === 'left' ? '' : 'left')"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            class="ctcs-pin"
+            :class="{ on: fixed[item.key] === 'right' }"
+            :title="t('grid.pinRight')"
+            @click="emit('pin', item.key, fixed[item.key] === 'right' ? '' : 'right')"
+          >
+            →
+          </button>
         </span>
       </div>
     </div>
@@ -116,6 +138,19 @@ function move(index: number, delta: number): void {
 }
 .ctcs-actions:hover {
   opacity: 1;
+}
+.ctcs-pin {
+  min-width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: var(--el-border-radius-small);
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+}
+.ctcs-pin.on {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
 }
 .ctcs-footer {
   border-top: 1px solid var(--el-border-color-lighter);

@@ -13,6 +13,7 @@ import { useRoute } from 'vue-router';
 import type { RouteLocationNormalizedLoaded } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { createCubeEngine } from './createCubeEngine';
+import { shouldResetPageForQuery } from './logic';
 import type {
   CubeEngineContext,
   CubeEngineDeps,
@@ -36,6 +37,7 @@ export const CubeEngineKey: InjectionKey<CubeEngineContext> = Symbol('CubeEngine
  * 所以这里只在真正要发请求时才 `import()`，同一次加载内复用同一份模块实例。
  */
 let requestLayer: Promise<{ request: CubeHttpLike; cubeApi: CubeApiSurface }> | null = null;
+
 function loadRequestLayer() {
   if (!requestLayer) {
     requestLayer = Promise.all([
@@ -138,6 +140,12 @@ export function createDefaultCubeEngineDeps(): CubeEngineDeps {
   };
 }
 
+/** 路由上的分享凭据。数组取第一项，其它类型视为没有 */
+function readShareToken(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === 'string' ? raw : '';
+}
+
 /** 安全取当前路由：脱离 router 上下文（组件单测、独立挂载）时返回 null 而不是抛错 */
 function safeRoute(): RouteLocationNormalizedLoaded | null {
   try {
@@ -157,6 +165,7 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   const resolved: CubeEngineOptions = {
     ...options,
     routePath: options.routePath ?? (options.apiPrefix ? undefined : route?.path ?? ''),
+    shareToken: options.shareToken ?? readShareToken(route?.query?.share),
   };
 
   const ctx = createCubeEngine(resolved, createDefaultCubeEngineDeps());
@@ -167,10 +176,19 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   // 同组件实例复用（菜单切到另一实体 / 详情返回换主键）时重初始化。
   // 显式给了 apiPrefix 或前端字段覆盖的引擎不跟随路由，否则会把调用方的配置冲掉。
   if (route && !resolved.apiPrefix && !resolved.fields) {
+    // 换实体或换分享凭据才整页重初始化。其它查询变化只重新取数，避免把用户正在输入的关键字清掉
     watch(
-      () => route.path,
-      (path) => {
-        if (path) void ctx.reload({ routePath: path });
+      () => `${route.path}|${String(route.query.share ?? '')}`,
+      () => {
+        if (route.path) void ctx.reload({ routePath: route.path, shareToken: readShareToken(route.query.share) });
+      },
+    );
+    watch(
+      () => route.fullPath,
+      (path, prev) => {
+        // 只改查询才回第 1 页。只改 hash 时函数返回 false，避免页内锚点丢掉当前页。
+        if (!shouldResetPageForQuery(prev, path)) return;
+        void ctx.search();
       },
     );
   }

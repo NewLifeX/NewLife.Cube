@@ -2,6 +2,7 @@ import { ref, shallowRef, computed, markRaw, type Component } from 'vue';
 import i18n from '../i18n';
 import TopMenuLayout from '../layouts/TopMenu/index.vue';
 import CyberLayout from '../layouts/CyberLayout/index.vue';
+import MainLayout from '../layouts/MainLayout/index.vue';
 
 /**
  * 布局选项描述
@@ -41,6 +42,17 @@ export const BUILT_IN_LAYOUTS: LayoutOption[] = [
       return i18n.global.t('layout.cyberDesc');
     },
     component: markRaw(CyberLayout),
+  },
+  {
+    id: 'mix',
+    get label() {
+      return i18n.global.t('layout.mix');
+    },
+    icon: '▦',
+    get description() {
+      return i18n.global.t('layout.mixDesc');
+    },
+    component: markRaw(MainLayout),
   },
 ];
 

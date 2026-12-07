@@ -82,6 +82,7 @@ const props = withDefaults(
     visibility?: Record<string, boolean> | null;
     /** 用户列序（宿主「设置列」的结果；空表示元数据顺序） */
     columnOrder?: string[] | null;
+    columnFixed?: Record<string, 'left' | 'right' | ''> | null;
     /** 恢复默认列显隐（放进 #default 作用域供业务列 `v-if` 配套使用） */
     resetVisibility?: (() => void) | null;
     /** 表格高度：默认撑满 .table-wrap，交给 el-table 内部滚动 */
@@ -101,6 +102,7 @@ const props = withDefaults(
   {
     visibility: null,
     columnOrder: null,
+    columnFixed: null,
     resetVisibility: null,
     height: '100%',
     treeExpandAll: undefined,
@@ -120,8 +122,26 @@ const permissions = usePagePermissions(props.ctx);
 const customColumns = computed(() => Boolean(slots.default));
 
 const columns = computed(() =>
-  buildColumnViews(props.ctx.listFields.value, props.visibility, { order: props.columnOrder }),
+  buildColumnViews(props.ctx.listFields.value, props.visibility, {
+    order: props.columnOrder,
+    fixed: props.columnFixed,
+  }),
 );
+
+function rowClassName(data: { row: Record<string, unknown> }): string {
+  const value = data.row.__rowClass;
+  return typeof value === 'string' ? value : '';
+}
+
+function cellClassName(data: { row: Record<string, unknown>; column: { property?: string } }): string {
+  const map = data.row.__classes;
+  const key = data.column.property;
+  if (!map || typeof map !== 'object' || !key) return '';
+  const classes = map as Record<string, unknown>;
+  const camel = key === 'Id' ? 'id' : key.charAt(0).toLowerCase() + key.slice(1);
+  const value = classes[key] ?? classes[camel];
+  return typeof value === 'string' ? value : '';
+}
 const rows = computed(() => props.ctx.list.value);
 /** 树形列表：按父字段把扁平结果组装成父子层级（setting.tree 由后端元数据下发） */
 const treeMode = computed(() => props.ctx.pageSetting.value?.tree === true);
@@ -402,6 +422,8 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :row-key="tableRowKey"
     :tree-props="treeMode ? { children: 'children' } : undefined"
     :default-expand-all="treeMode ? (treeExpandAll ?? true) : false"
+    :row-class-name="rowClassName"
+    :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
     border
@@ -684,5 +706,30 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 }
 .ctg-probe-item {
   display: inline-flex;
+}
+.ctg :deep(.text-danger),
+.ctg :deep(.danger) {
+  color: var(--el-color-danger);
+}
+.ctg :deep(.text-success),
+.ctg :deep(.success) {
+  color: var(--el-color-success);
+}
+.ctg :deep(.text-warning),
+.ctg :deep(.warning) {
+  color: var(--el-color-warning);
+}
+.ctg :deep(.text-info),
+.ctg :deep(.info) {
+  color: var(--el-color-info);
+}
+.ctg :deep(tr.danger > td.el-table__cell) {
+  background: var(--el-color-danger-light-9);
+}
+.ctg :deep(tr.warning > td.el-table__cell) {
+  background: var(--el-color-warning-light-9);
+}
+.ctg :deep(tr.success > td.el-table__cell) {
+  background: var(--el-color-success-light-9);
 }
 </style>

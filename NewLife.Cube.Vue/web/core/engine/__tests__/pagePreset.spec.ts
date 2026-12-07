@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   applyFieldPreset,
   applyPagePreset,
+  buildPagePresetSnippet,
   clearPagePresets,
   filterToolbarItems,
   getPagePreset,
@@ -133,6 +134,15 @@ describe('preset 注册表', () => {
     expect(normalizePresetPath('')).toBe('');
     expect(normalizePresetPath('/')).toBe('/');
     expect(normalizePresetPath('Admin/User///')).toBe('/admin/user');
+  });
+
+  it('页面扩展骨架覆盖列表、表单、搜索和工具栏', () => {
+    const snippet = buildPagePresetSnippet('/Admin/User');
+    expect(snippet).toContain("registerPagePreset('/Admin/User'");
+    expect(snippet).toContain('list:');
+    expect(snippet).toContain('form:');
+    expect(snippet).toContain('search:');
+    expect(snippet).toContain('toolbar:');
   });
 
   it('清空后不再命中', () => {

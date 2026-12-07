@@ -27,7 +27,7 @@
           </el-select>
         </el-form-item>
         <el-form-item :label="t('notificationSend.userId')">
-          <el-input v-model.number="form.userId" type="number" min="0" />
+          <UserSearchSelect v-model="form.userId" />
         </el-form-item>
         <el-form-item :label="t('notificationSend.channels')">
           <el-checkbox-group v-model="form.channels">
@@ -54,6 +54,7 @@ import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { request } from '@newlifex/cube-vue/core/utils/request';
+import UserSearchSelect from '@newlifex/cube-vue/core/components/UserSearchSelect.vue';
 
 const { t } = useI18n();
 const categories = ['System', 'Business', 'Security', 'Task', 'Marketing'];

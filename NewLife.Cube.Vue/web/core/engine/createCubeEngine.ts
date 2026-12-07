@@ -34,6 +34,7 @@ import { computed, reactive, ref } from 'vue';
 import { routeToApiPrefix, resolveKey } from '../utils/url';
 import { normalizeOverrideFields, normalizePageMeta } from '../utils/fieldMeta';
 import { applyPagePreset, filterToolbarItems, getPagePreset, type PagePreset } from './pagePreset';
+import { readSharePayload, stripCredentialParams } from './shareList.logic';
 import { serializeSubmitModel } from '../utils/fieldControl';
 import i18n from '../i18n';
 import {
@@ -47,6 +48,7 @@ import {
   hasActiveSearch,
   inferBlobExtension,
   isZeroRowImport,
+  mergeQueryFilters,
   parseImportResult,
   resolveRowId,
 } from './logic';
@@ -59,6 +61,7 @@ import type {
   CubePageMeta,
   DevelopAction,
   ImportResult,
+  ListShareResult,
   NormalizedPageFields,
   PageSetting,
 } from './types';
@@ -204,6 +207,9 @@ export function createCubeEngine(
   const metaMissing = ref(false);
   const pageIndex = ref(1);
   const sizePerPage = ref(options.pageSize ?? 20);
+  /** 分享凭据只放请求头。空字符串表示普通列表 */
+  const shareToken = ref(options.shareToken ?? '');
+  const sharing = computed(() => shareToken.value.length > 0);
 
   const list = computed(() => listRows.value);
   const total = computed(() => totalRef.value);
@@ -228,7 +234,7 @@ export function createCubeEngine(
   function currentQuery(): Record<string, unknown> {
     return buildQueryParams({
       keyword: keyword.value,
-      filters: { ...options.extraQuery?.(), ...searchModel },
+      filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
       keywordEnabled: keywordEnabled.value,
       multiKeys: multiKeys.value,
     });
@@ -256,20 +262,37 @@ export function createCubeEngine(
 
   const load = () =>
     runLoad(async () => {
+      const shared = shareToken.value.length > 0;
       const res = await deps.http({
-        url: type.value,
+        url: shared ? `${type.value}/shared` : type.value,
         method: 'get',
-        params: {
-          ...currentQuery(),
-          pageIndex: pageIndex.value,
-          pageSize: sizePerPage.value,
-        },
+        headers: shared ? { 'X-Share': shareToken.value } : undefined,
+        params: shared
+          ? { pageIndex: pageIndex.value, pageSize: sizePerPage.value }
+          : {
+              ...currentQuery(),
+              pageIndex: pageIndex.value,
+              pageSize: sizePerPage.value,
+            },
       });
       const next = readListResponse(res);
       listRows.value = next.rows;
       totalRef.value = next.total;
       statRow.value = next.stat;
     });
+
+  /** 分享页的元数据走匿名接口，请求头带 X-Share，避免 /meta 因未登录失败 */
+  async function readSharedMeta(): Promise<CubePageMeta | null> {
+    const res = await deps.http({
+      url: `${type.value}/shared/meta`,
+      method: 'get',
+      headers: { 'X-Share': shareToken.value },
+    });
+    if (!res || typeof res !== 'object') return null;
+    const body = res as { data?: CubePageMeta; list?: unknown; setting?: unknown };
+    if (body.list || body.setting) return body as CubePageMeta;
+    return body.data ?? null;
+  }
 
   /** 解析当前页面生效的 preset：显式 options.preset 优先，其次按路由路径注册表 */
   function resolvePreset(): PagePreset | null {
@@ -300,10 +323,13 @@ export function createCubeEngine(
       fields.value = normalized;
       pageSetting.value = normalized.setting;
       ui.value = normalized.ui;
+      lockSharedPage();
       return;
     }
     if (!type.value) return;
-    const meta = (await deps.getPage(type.value)) as CubePageMeta | null | undefined;
+    const meta = shareToken.value
+      ? await readSharedMeta()
+      : ((await deps.getPage(type.value)) as CubePageMeta | null | undefined);
 
     // 接口型控制器没有元数据：标记出来，由列表页渲染说明，不走后面的取数
     if (!meta) {
@@ -315,6 +341,7 @@ export function createCubeEngine(
     fields.value = normalized;
     pageSetting.value = normalized.setting;
     ui.value = normalized.ui;
+    lockSharedPage();
     toolbarItems.value = filterToolbarItems(meta?.toolbar ?? [], preset?.toolbar);
 
     // 树形列表：分页会把父节点裁掉导致树不完整，改为一次取足够多的行
@@ -357,7 +384,13 @@ export function createCubeEngine(
     }
   }
 
-  async function reload(next?: { routePath?: string; apiPrefix?: string }): Promise<void> {
+  function lockSharedPage(): void {
+    if (!shareToken.value) return;
+    pageSetting.value = { ...pageSetting.value, isReadOnly: true };
+  }
+
+  async function reload(next?: { routePath?: string; apiPrefix?: string; shareToken?: string }): Promise<void> {
+    if (next && 'shareToken' in next) shareToken.value = next.shareToken ?? '';
     if (next?.apiPrefix) options.apiPrefix = next.apiPrefix;
     else if (next?.routePath) options.routePath = next.routePath;
     type.value = resolveType(options);
@@ -569,7 +602,7 @@ export function createCubeEngine(
     try {
       const params = buildQueryParams({
         keyword: kw,
-        filters: searchModel,
+        filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
         keywordEnabled: keywordEnabled.value,
         multiKeys: multiKeys.value,
       });
@@ -588,6 +621,44 @@ export function createCubeEngine(
       return false;
     } finally {
       submitting.value = false;
+    }
+  }
+
+  async function shareList(): Promise<ListShareResult | null> {
+    try {
+      const res = await deps.http({
+        url: `${type.value}/share`,
+        method: 'get',
+        params: stripCredentialParams(currentQuery()),
+      });
+      const origin = typeof window === 'undefined' ? '' : window.location.origin;
+      const result = readSharePayload(res, origin);
+      if (!result) {
+        deps.notify?.error?.(t('grid.shareFailed'));
+        return null;
+      }
+      return result;
+    } catch (err) {
+      error.value = extractMessage(err) ?? t('grid.shareFailed');
+      deps.notify?.error?.(error.value);
+      return null;
+    }
+  }
+
+  async function revokeShare(token: string): Promise<boolean> {
+    if (!token) return false;
+    try {
+      await deps.http({
+        url: `${type.value}/share/revoke`,
+        method: 'post',
+        data: { token },
+      });
+      deps.notify?.success?.(t('grid.shareRevoked'));
+      return true;
+    } catch (err) {
+      error.value = extractMessage(err) ?? t('grid.shareFailed');
+      deps.notify?.error?.(error.value);
+      return false;
     }
   }
 
@@ -742,6 +813,9 @@ export function createCubeEngine(
     remove,
     removeSelected,
     removeAll,
+    sharing,
+    shareList,
+    revokeShare,
     developAction,
     exportFile,
     importFile,

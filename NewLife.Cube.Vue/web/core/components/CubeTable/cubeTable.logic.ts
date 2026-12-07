@@ -263,10 +263,15 @@ export function mergeColumnOrder(keys: string[], saved: string[] | null | undefi
 export function buildColumnViews(
   fields: FieldMeta[],
   visibility: Record<string, boolean> | null = null,
-  options: { showKeyColumn?: boolean; order?: string[] | null } = {},
+  options: {
+    showKeyColumn?: boolean;
+    order?: string[] | null;
+    /** 用户固定列。空字符串取消元数据 fixed */
+    fixed?: Record<string, 'left' | 'right' | ''> | null;
+  } = {},
 ): CubeColumnView[] {
   const { showKeyColumn = true } = options;
-  return sortByOrder(fields, options.order, (field) => field.name)
+  const columns = sortByOrder(fields, options.order, (field) => field.name)
     .filter((field) => (field.primaryKey ? showKeyColumn : true))
     .filter((field) => field.hidden !== true)
     .filter((field) => {
@@ -283,10 +288,27 @@ export function buildColumnViews(
         field,
         width: field.width ?? widthForControl(control, field),
         align: alignItemsForControl(control, field),
-        fixed: field.fixed,
+        fixed: pinnedColumn(field, options.fixed),
         isKey: Boolean(field.primaryKey),
       };
     });
+  // Element Plus 只把开头的 left 和末尾的 right 真正固定，中间的 fixed 会叠在单元格上
+  return [
+    ...columns.filter((column) => column.fixed === 'left'),
+    ...columns.filter((column) => column.fixed !== 'left' && column.fixed !== 'right'),
+    ...columns.filter((column) => column.fixed === 'right'),
+  ];
+}
+
+/** 用户固定优先于元数据。空字符串表示取消固定 */
+function pinnedColumn(
+  field: FieldMeta,
+  fixed?: Record<string, 'left' | 'right' | ''> | null,
+): 'left' | 'right' | undefined {
+  const pin = fixed?.[field.name];
+  if (pin === '') return undefined;
+  if (pin === 'left' || pin === 'right') return pin;
+  return field.fixed;
 }
 
 /** 「设置列」候选项（key/label） */

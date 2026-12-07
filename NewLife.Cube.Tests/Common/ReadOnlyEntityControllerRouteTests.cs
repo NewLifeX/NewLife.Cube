@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
+using NewLife.Cube.Areas.Admin.Controllers;
 using Xunit;
 
 namespace NewLife.Cube.Tests.Common;
@@ -51,6 +52,11 @@ public class ReadOnlyEntityControllerRouteTests
         Assert.NotNull(param.GetCustomAttribute<FromQueryAttribute>());
         Assert.True(param.HasDefaultValue);
         Assert.Null(param.DefaultValue);
+
+        // 重写不会继承参数特性。租户成员的 DeleteAll 也必须从查询串取 ids，否则选中删除拿不到键。
+        var memberDelete = typeof(TenantUserController).GetMethod(nameof(TenantUserController.DeleteAll));
+        var memberIds = memberDelete!.GetParameters().Single(e => e.Name == "ids");
+        Assert.NotNull(memberIds.GetCustomAttribute<FromQueryAttribute>());
     }
 
     [Fact(DisplayName = "旧的删除专用端点已移除")]

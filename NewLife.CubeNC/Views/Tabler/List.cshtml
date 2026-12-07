@@ -8,8 +8,8 @@
     var page = ViewBag.Page as Pager;
     var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
 
-    var charts = ViewBag.Charts as IList<ECharts>;
-    var charts2 = ViewBag.Charts2 as IList<ECharts>;
+    var charts = EChartsCollection.AsList((Object)ViewBag.Charts);
+    var charts2 = EChartsCollection.AsList((object)ViewBag.Charts2);
 }
 
 <div class="cube-page cube-list-page">

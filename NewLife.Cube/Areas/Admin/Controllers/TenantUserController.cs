@@ -18,9 +18,15 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     {
         LogOnChange = true;
 
-        // 列表精简：主键、外键与审计字段不上列表，改为展示名称型虚拟列
-        ListFields.RemoveField("Id", "Remark", "TenantId", "UserId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
+        // 列表精简：外键与审计字段不上列表，改为展示名称型虚拟列。
+        // Id、UserId 仍要下发：停用和移除靠关系编号，保护规则靠用户编号。两者都不作为可见列。
+        ListFields.RemoveField("Remark", "TenantId", "DepartmentId", "RoleId", "RoleIds", "RoleNames")
             .RemoveField("CreateUserId", "CreateIP", "UpdateUserId", "UpdateTime", "UpdateIP");
+        foreach (var name in new[] { "Id", "UserId" })
+        {
+            var field = ListFields.GetField(name);
+            if (field != null) field.Visible = false;
+        }
 
         {
             var df = ListFields.AddListField("TenantName", "Enable");
@@ -79,20 +85,27 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <returns>验证结果</returns>
     protected override Boolean Valid(TenantUser entity, DataObjectMethodType type, Boolean post)
     {
-        // 基类已把请求字段写入实体后才调用本方法，管理员判断必须以库中原值为准，不能看已被改写的实体
+        // 基类已把请求字段写入实体后才调用本方法，判断必须以库中原值为准，不能看已被改写的实体
         if (type == DataObjectMethodType.Delete && IsTenantManager(Original(entity) ?? entity))
             throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot remove the tenant administrator"));
 
-        if (type == DataObjectMethodType.Update)
+        if (type == DataObjectMethodType.Update && post && entity.Id > 0)
         {
-            var original = Original(entity);
-            if (IsTenantManager(original))
+            var old = Original(entity);
+            if (old != null)
             {
-                if (entity.UserId != original.UserId || entity.TenantId != original.TenantId)
-                    throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot change the user or tenant of the tenant administrator"));
+                if (IsTenantManager(old))
+                {
+                    if (entity.UserId != old.UserId || entity.TenantId != old.TenantId)
+                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot change the user or tenant of the tenant administrator"));
 
-                if (original.Enable && !entity.Enable)
-                    throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot disable the tenant administrator"));
+                    if (old.Enable && !entity.Enable)
+                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot disable the tenant administrator"));
+                }
+
+                // 改 UserId 等于把原来的人摘出租户，要按移除来拦，不能只看 Enable
+                if (!entity.Enable && old.Enable) GuardMember(old, remove: false);
+                if (entity.UserId != old.UserId) GuardMember(old, remove: true);
             }
         }
 
@@ -125,6 +138,9 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             }
         }
 
+        if (post && type is DataObjectMethodType.Insert or DataObjectMethodType.Update)
+            EnsureRoleScope(entity);
+
         return base.Valid(entity, type, post);
     }
 
@@ -144,42 +160,6 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         }
 
         return base.EnableOrDisableSelect(isEnable, reason);
-    }
-
-    /// <summary>批量或按条件删除。先预检全部候选行，包含租户管理员时整体拒绝且不删除任何行</summary>
-    /// <remarks>基类逐条删除，遇到管理员时之前的普通成员已被删除；预检按 ids 或搜索条件取与基类相同的候选集。</remarks>
-    /// <param name="ids">主键集合</param>
-    /// <returns>删除结果响应</returns>
-    public override ApiResponse<String> DeleteAll([FromQuery] String[] ids = null)
-    {
-        if (Request.Query.ContainsKey("ids"))
-        {
-            var keys = (ids ?? []).SelectMany(e => e.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToArray();
-            // 空值与超限交给基类按原有错误返回
-            if (keys.Length > 0 && keys.Length <= MaxBatchDelete)
-            {
-                foreach (var key in keys)
-                {
-                    if (IsTenantManager(FindData(key)))
-                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot remove the tenant administrator"));
-                }
-            }
-        }
-        else
-        {
-            var p = new Pager(WebHelper.Params) { PageSize = 0 };
-            // 没有业务条件时基类会拒绝，这里不必扫描
-            if (p.Params.Keys.Any(e => !e.EqualIgnoreCase("pageIndex", "pageSize", "sort", "desc", "ids")))
-            {
-                foreach (var entity in SearchData(p))
-                {
-                    if (IsTenantManager(entity))
-                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot remove the tenant administrator"));
-                }
-            }
-        }
-
-        return base.DeleteAll(ids);
     }
 
     /// <summary>保存一批导入数据。通用导入的合并/覆盖会改写已有行，预检不得更改、停用租户管理员</summary>
@@ -266,6 +246,96 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         return base.Index();
     }
 
+    /// <summary>单行停用在写入 Enable 之前校验。批量停用已在整批写入前拦截</summary>
+    /// <param name="entity">成员关系</param>
+    /// <param name="fieldName">字段名</param>
+    /// <param name="value">新值</param>
+    /// <returns>字段值已变更时为 true</returns>
+    protected override Boolean OnSetField(TenantUser entity, String fieldName, Boolean value)
+    {
+        if (entity != null && fieldName.EqualIgnoreCase("Enable") && entity.Enable && !value)
+            GuardMember(entity, remove: false);
+        return base.OnSetField(entity, fieldName, value);
+    }
+
+    /// <summary>批量或按条件删除。先预检全部候选行，包含租户管理员时整体拒绝且不删除任何行</summary>
+    /// <remarks>基类逐条删除，遇到管理员时之前的普通成员已被删除；预检按 ids 或搜索条件取与基类相同的候选集。</remarks>
+    /// <param name="ids">主键集合</param>
+    /// <returns>删除结果响应</returns>
+    public override ApiResponse<String> DeleteAll([FromQuery] String[] ids = null)
+    {
+        if (Request.Query.ContainsKey("ids"))
+        {
+            var keys = (ids ?? []).SelectMany(e => e.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToArray();
+            // 空值与超限交给基类按原有错误返回
+            if (keys.Length > 0 && keys.Length <= MaxBatchDelete)
+            {
+                foreach (var key in keys)
+                {
+                    if (IsTenantManager(FindData(key)))
+                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot remove the tenant administrator"));
+                }
+            }
+        }
+        else
+        {
+            var p = new Pager(WebHelper.Params) { PageSize = 0 };
+            // 没有业务条件时基类会拒绝，这里不必扫描
+            if (p.Params.Keys.Any(e => !e.EqualIgnoreCase("pageIndex", "pageSize", "sort", "desc", "ids")))
+            {
+                foreach (var entity in SearchData(p))
+                {
+                    if (IsTenantManager(entity))
+                        throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Cannot remove the tenant administrator"));
+                }
+            }
+        }
+
+        return base.DeleteAll(ids);
+    }
+
+    /// <summary>删除前保护租户管理员和当前用户本人</summary>
+    /// <param name="entity">成员关系</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnDelete(TenantUser entity)
+    {
+        GuardMember(entity, remove: true);
+        return base.OnDelete(entity);
+    }
+
+    /// <summary>添加成员。一次写入用户与租户角色，避免先建空关系再改角色</summary>
+    /// <param name="tenantId">租户编号</param>
+    /// <param name="userId">用户编号</param>
+    /// <param name="roleIds">角色组，逗号分隔</param>
+    /// <returns>新建关系</returns>
+    [HttpPost("/api/[area]/[controller]/AddMember")]
+    [EntityAuthorize(PermissionFlags.Insert)]
+    public ActionResult AddMember(Int32 tenantId, Int32 userId, String roleIds)
+    {
+        var tid = GetEffectiveTenantId(tenantId);
+        if (tid <= 0) throw new XException(L.T("Please select a tenant"));
+        if (userId <= 0) throw new XException(L.T("Please select a user"));
+
+        var exists = TenantUser.FindByTenantIdAndUserId(tid, userId);
+        if (exists != null) throw new XException(L.T("The user already exists in current tenant!"));
+
+        var tenant = Tenant.FindById(tid);
+        if (tenant == null) throw new XException(L.T("Please select a tenant"));
+        var roleReason = TenantMemberRules.RoleScopeReason(roleIds, tenant.RoleIds);
+        if (roleReason != null) throw new XException(L.T(roleReason));
+
+        var tu = new TenantUser
+        {
+            TenantId = tid,
+            UserId = userId,
+            RoleIds = TenantMemberRules.NormalizeRoleIds(roleIds),
+            Enable = true,
+        };
+        tu.Insert();
+
+        return Json(0, L.T("Added"), new { tu.Id });
+    }
+
     /// <summary>搜索数据集。管理后台模式必须明确租户，任何经此方法的列表、导出、按条件删除都只落在一个租户内</summary>
     /// <remarks>
     /// 关键字 q 改走 XCode 的 9 参 Search（唯一能带 departmentId 的重载，不改 XCode）：旧 8 参按整段 q 匹配
@@ -309,5 +379,85 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             throw new ApiException(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter: {0}.", name));
 
         return id;
+    }
+
+    /// <summary>移除成员</summary>
+    /// <param name="id">成员编号</param>
+    /// <returns>操作结果</returns>
+    [HttpPost("/api/[area]/[controller]/RemoveMember")]
+    [EntityAuthorize(PermissionFlags.Delete)]
+    public ActionResult RemoveMember(Int32 id)
+    {
+        var tu = RequireMember(id);
+        GuardMember(tu, remove: true);
+        tu.Delete();
+        return Json(0, L.T("Removed"));
+    }
+
+    /// <summary>启用或停用成员</summary>
+    /// <param name="id">成员编号</param>
+    /// <param name="enable">是否启用</param>
+    /// <returns>操作结果</returns>
+    [HttpPost("/api/[area]/[controller]/ToggleMember")]
+    [EntityAuthorize(PermissionFlags.Update)]
+    public ActionResult ToggleMember(Int32 id, Boolean enable)
+    {
+        var tu = RequireMember(id);
+        // 启用也要核对租户。只在停用时走管理员保护，不能因此放过别的租户的成员。
+        GetEffectiveTenantId(tu.TenantId);
+        if (!enable) GuardMember(tu, remove: false);
+        tu.Enable = enable;
+        tu.Update();
+        return Json(0, enable ? L.T("Enabled") : L.T("Disabled"));
+    }
+
+    /// <summary>按关系编号取成员。缺少记录时返回 404，避免前端把 code 0 当成已经停用或移除</summary>
+    /// <param name="id">成员关系编号</param>
+    /// <returns>成员关系</returns>
+    private TenantUser RequireMember(Int32 id)
+    {
+        var tu = id > 0 ? TenantUser.FindById(id) : null;
+        if (tu == null) throw new ApiException(ApiCode.NotFound.ToInt(), L.T("Member not found"));
+        return tu;
+    }
+
+    /// <summary>插入和更新都按租户允许的角色校验，不能只拦添加成员接口</summary>
+    /// <param name="entity">成员关系</param>
+    void EnsureRoleScope(TenantUser entity)
+    {
+        if (entity == null) return;
+        var tid = GetEffectiveTenantId(entity.TenantId);
+        if (tid <= 0) return;
+
+        var tenant = Tenant.FindById(tid);
+        if (tenant == null) return;
+        var reason = TenantMemberRules.RoleScopeReason(entity.RoleIds, tenant.RoleIds);
+        if (reason != null) throw new XException(L.T(reason));
+    }
+
+    /// <summary>拒绝移除或停用受保护成员</summary>
+    /// <param name="entity">成员关系</param>
+    /// <param name="remove">true 为移除，false 为停用</param>
+    private void GuardMember(TenantUser entity, Boolean remove)
+    {
+        if (entity == null) return;
+        var tid = GetEffectiveTenantId(entity.TenantId);
+        var managerId = Tenant.FindById(tid)?.ManagerId ?? 0;
+        var currentId = ManageProvider.User?.Id ?? 0;
+        var reason = remove
+            ? TenantMemberRules.RemoveBlockReason(managerId, entity.UserId, currentId)
+            : TenantMemberRules.DisableBlockReason(managerId, entity.UserId);
+        if (reason != null) throw new XException(L.T(reason));
+    }
+
+    /// <summary>解析生效租户。租户上下文忽略越权参数，平台管理员使用请求参数</summary>
+    /// <param name="tenantId">请求租户编号</param>
+    /// <returns>生效租户编号</returns>
+    private Int32 GetEffectiveTenantId(Int32 tenantId)
+    {
+        var ctx = TenantContext.CurrentId;
+        var reason = TenantMemberRules.CrossTenantReason(ctx, tenantId);
+        if (reason != null) throw new XException(L.T(reason));
+        return ctx > 0 ? ctx : tenantId;
     }
 }

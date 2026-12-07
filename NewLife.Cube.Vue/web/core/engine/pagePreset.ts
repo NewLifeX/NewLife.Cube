@@ -115,6 +115,23 @@ export interface PagePreset {
   toolbar?: ToolbarPreset;
 }
 
+/**
+ * 开发模式下复制到剪贴板的页面扩展骨架。
+ * 覆盖列表、表单、搜索和工具栏，开发者改完后用 registerPagePreset 接入。
+ */
+export function buildPagePresetSnippet(routePath: string): string {
+  const path = (routePath || '/').replace(/'/g, '');
+  return [
+    `registerPagePreset('${path}', {`,
+    '  list: { order: [] },',
+    '  form: { columns: 2 },',
+    '  search: { remove: [] },',
+    '  toolbar: { remove: [] },',
+    '});',
+    '',
+  ].join('\n');
+}
+
 /** 字段补丁规格（列表与表单共用） */
 interface FieldPatchSpec {
   remove?: string[];

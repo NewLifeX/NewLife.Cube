@@ -12,6 +12,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FormContent from '../../views/components/FormContent.vue';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
+import { confirmDiscardUnsaved, formSnapshot, isFormDirty } from '../../utils/formLeave';
 import { resolveKey } from '../../utils/url';
 import { dialogShapeFor } from './cubeTable.logic';
 import type { CubeEngineContext } from '../../engine/types';
@@ -75,6 +76,23 @@ const shape = computed(() => {
 /** 骨架行数：字段多时不必等量渲染，8 行足够表示「在加载」 */
 const skeletonRows = computed(() => Math.min(props.ctx.formFields.value.length || 4, 8));
 
+const savedSnap = ref('');
+watch([dialogVisible, formLoading], () => {
+  if (dialogVisible.value && !formLoading.value) savedSnap.value = formSnapshot(props.ctx.formModel);
+});
+
+async function beforeClose(done: () => void): Promise<void> {
+  if (submitting.value || readonly.value || !isFormDirty(props.ctx.formModel, savedSnap.value)) {
+    done();
+    return;
+  }
+  if (await confirmDiscardUnsaved()) done();
+}
+
+async function requestClose(): Promise<void> {
+  await beforeClose(() => props.ctx.closeDialog());
+}
+
 function onModelInput(value: Record<string, unknown>): void {
   // FormContent 聚合 emit 整个对象，回写同一个响应式模型（口径同 openListFormDialog）
   Object.assign(props.ctx.formModel, value);
@@ -87,6 +105,7 @@ function onModelInput(value: Record<string, unknown>): void {
     :title="dialogTitle"
     :width="shape.width"
     :close-on-click-modal="false"
+    :before-close="beforeClose"
     append-to-body
     class="ctfd"
   >
@@ -105,7 +124,7 @@ function onModelInput(value: Record<string, unknown>): void {
     />
 
     <template #footer>
-      <el-button @click="ctx.closeDialog()">{{ t('button.cancel') }}</el-button>
+      <el-button @click="requestClose">{{ t('button.cancel') }}</el-button>
       <el-button v-if="readonly" type="primary" @click="ctx.closeDialog()">{{ t('button.close') }}</el-button>
       <el-button
         v-else

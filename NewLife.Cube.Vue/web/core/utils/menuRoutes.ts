@@ -123,6 +123,8 @@ function buildViewDirCandidates(
     candidates.add(segments.join('/'));                            // 原始风格
     candidates.add(segments.map((s) => toKebabCase(s)).join('/')); // 短横线风格
     candidates.add(segments.map((s) => s.toLowerCase()).join('/'));// 全小写风格
+    // OAuthConfig 的 kebab 是 o-auth-config，视图目录是 oauthconfig
+    candidates.add(segments.map((s) => s.replace(/-/g, '').toLowerCase()).join('/'));
   }
   return candidates;
 }

@@ -117,6 +117,7 @@ describe('CubeTableAdvancedMenu 显隐', () => {
 
     const texts = menuItemTexts();
     expect(texts).toContain('导出 Excel');
+    expect(texts).toContain('分享当前列表');
     expect(texts).not.toContain('导入');
     expect(texts).not.toContain('删除全部（当前查询结果）');
     expect(texts.some((text) => text.startsWith('批量删除'))).toBe(false);
@@ -152,8 +153,9 @@ describe('CubeTableAdvancedMenu 显隐', () => {
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
   });
 
-  it('应该整个按钮不渲染 当没有任何可用菜单项时', () => {
+  it('应该整个按钮不渲染 当分享页且没有其它菜单项时', () => {
     const { wrapper } = mountMenu({
+      sharing: true,
       setting: { isReadOnly: true },
       flags: { readOnly: true, importFile: false, exportFile: false, batchDelete: false },
     });
@@ -166,6 +168,22 @@ describe('CubeTableAdvancedMenu 命令', () => {
     wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', command);
     await flushPromises();
   }
+
+  it('应该打开分享弹层并展示链接 当选择分享时', async () => {
+    const { wrapper, ctx } = mountMenu();
+    const shareList = vi.fn(async () => ({
+      url: 'https://example.test/Admin/User?q=a&share=tok',
+      expire: '2099-01-01 00:00:00',
+      token: 'tok',
+    }));
+    ctx.shareList = shareList;
+
+    await emitCommand(wrapper, 'share');
+    expect(shareList).toHaveBeenCalledOnce();
+    const input = document.querySelector('[data-role="share-url"]') as HTMLInputElement | null;
+    expect(input?.value).toContain('https://example.test/Admin/User?q=a&share=tok');
+    expect(document.body.textContent).toContain('2099-01-01 00:00:00');
+  });
 
   it('应该把导出格式传给引擎 当选择导出 Csv 时', async () => {
     const { wrapper, ctx } = mountMenu();
