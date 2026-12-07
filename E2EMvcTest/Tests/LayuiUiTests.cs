@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using E2EMvcTest.Fixtures;
@@ -46,6 +47,9 @@ public sealed class LayuiUiTests : IAsyncLifetime
         }
         if (_context != null) await _context.DisposeAsync();
 
+        // 表格档位与语言开关同样写参数字典，恢复默认值避免污染其它皮肤用例
+        DatabaseHelper.ResetTableStyle();
+        DatabaseHelper.SetLanguageSwitch(true);
         DatabaseHelper.SetSkin("");
         await _fixture.RestartServerAsync();
     }
@@ -190,5 +194,128 @@ public sealed class LayuiUiTests : IAsyncLifetime
         var profileSave = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.profile-actions .btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(22, 186, 170)", profileSave);
+    }
+
+    [Fact(DisplayName = "TC-LAYUI-005 设置中心：分组页签 + 选中态 + 更多设置下拉")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_005_SettingsNav()
+    {
+        const String testId = "TC-LAYUI-005";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Cube");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var nav = _page.Locator(".layui-settings-nav");
+        Assert.True(await nav.CountAsync() > 0, $"[{testId}] 设置中心缺分组页签容器");
+
+        // 当前页「魔方设置」为选中态，其余为普通页签
+        var active = nav.Locator(".cs-tab.on").First;
+        Assert.True(await active.CountAsync() > 0, $"[{testId}] 设置中心无选中页签");
+        Assert.Contains("魔方设置", await active.InnerTextAsync());
+        Assert.True(await nav.Locator(".cs-tab.on").CountAsync() == 1, $"[{testId}] 选中页签不唯一");
+
+        var activeColor = await active.EvaluateAsync<String>("el => getComputedStyle(el).color");
+        Assert.Equal("rgb(15, 157, 144)", activeColor);
+
+        // 更多设置下拉：默认收起，点击展开后显示短信/邮件/OAuth 三项
+        var more = nav.Locator(".cs-more");
+        Assert.True(await more.CountAsync() > 0, $"[{testId}] 缺更多设置下拉");
+        Assert.False(await more.Locator(".cs-menu").IsVisibleAsync(), $"[{testId}] 更多设置菜单不应默认展开");
+        await more.Locator("[data-cs-more]").ClickAsync();
+        Assert.True(await more.Locator(".cs-menu").IsVisibleAsync(), $"[{testId}] 点击后更多设置菜单未展开");
+        Assert.Equal(3, await more.Locator(".cs-menu a").CountAsync());
+
+        // 语言参数透传：带 lang 打开时页签链接保留 lang
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Cube?lang=en-US");
+        var href = await _page.Locator(".layui-settings-nav .cs-tab").First.GetAttributeAsync("href");
+        Assert.Contains("lang=en-US", href);
+    }
+
+    [Fact(DisplayName = "TC-LAYUI-006 顶栏：刷新 / 全屏 / 语言切换入口")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_006_NavbarIcons()
+    {
+        const String testId = "TC-LAYUI-006";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 外壳页（/Admin）才有顶栏；内容页通过浏览器直接访问时为独立页面
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        Assert.True(await _page.Locator("#cubeRefresh").IsVisibleAsync(), $"[{testId}] 顶栏缺刷新入口");
+        Assert.True(await _page.Locator("#cubeFullscreen").IsVisibleAsync(), $"[{testId}] 顶栏缺全屏入口");
+        Assert.True(await _page.Locator(".cube-lang-item").IsVisibleAsync(), $"[{testId}] 顶栏缺语言切换入口");
+
+        // 语言菜单展开后列出受支持语言，当前语言带选中标记
+        await _page.Locator(".cube-lang-item > a").First.ClickAsync();
+        await _page.WaitForTimeoutAsync(300);
+        Assert.True(await _page.Locator(".cube-lang-item .layui-nav-child").IsVisibleAsync(), $"[{testId}] 语言下拉未展开");
+        Assert.True(await _page.Locator(".cube-lang-active").CountAsync() >= 1, $"[{testId}] 语言下拉缺当前语言选中态");
+    }
+
+    [Fact(DisplayName = "TC-LAYUI-007 表格档位：TableStyle / TableDensity 注入 body class 并在网格档显现竖线")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P2")]
+    public async Task TC_LAYUI_007_TableStyleDensity()
+    {
+        const String testId = "TC-LAYUI-007";
+
+        // 默认档位：标准 + 紧凑
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        var bodyClass = await _page.EvaluateAsync<String>("document.body.className");
+        Assert.Contains("cube-table-standard", bodyClass);
+        Assert.Contains("cube-density-compact", bodyClass);
+
+        // 切换到网格档 + 适中行高，重启后生效
+        DatabaseHelper.SetTableStyle("Grid", "Normal");
+        await _fixture.RestartServerAsync();
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        bodyClass = await _page.EvaluateAsync<String>("document.body.className");
+        Assert.Contains("cube-table-grid", bodyClass);
+        Assert.Contains("cube-density-normal", bodyClass);
+
+        var borderRight = await _page.Locator(".table-data-list tbody td").First.EvaluateAsync<String>("el => getComputedStyle(el).borderRightWidth");
+        Assert.Equal("1px", borderRight);
+        var padding = await _page.Locator(".table-data-list tbody td").First.EvaluateAsync<String>("el => getComputedStyle(el).paddingTop");
+        Assert.Equal("9px", padding);
+    }
+
+    [Fact(DisplayName = "TC-LAYUI-011 layui 列表启用/停用列可直接点击切换")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P0")]
+    public async Task TC_LAYUI_011_InlineEnableToggle()
+    {
+        const String testId = "TC-LAYUI-011";
+
+        // 用唯一名称的字典参数做样本，不动库里既有数据
+        var name = $"E2E-TOGGLE-{DateTime.Now:HHmmssfff}";
+        DatabaseHelper.SeedParameter(name);
+
+        try
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/Parameter?q={name}");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            var row = _page.Locator($"table.table-data-list tbody tr:has-text('{name}')").First;
+            Assert.True(await row.CountAsync() > 0, $"[{testId}] 新增的参数未出现在列表，name={name}");
+
+            // 启用列值是可点击的动作链接，点击后刷新回列表
+            var toggle = row.Locator("a[data-action='action']").First;
+            Assert.True(await toggle.CountAsync() > 0, $"[{testId}] 启用列没有可点击的启用/停用入口");
+
+            await toggle.ClickAsync();
+            await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+            // 落库校验：列表刷新后该行启用列不再显示为已启用
+            var enabled = await _page.Locator($"table.table-data-list tbody tr:has-text('{name}')").First
+                .Locator("td").Nth(4).InnerTextAsync();
+            Assert.DoesNotContain("fa-check", enabled);
+        }
+        finally
+        {
+            DatabaseHelper.DeleteParameterByName(name);
+        }
     }
 }

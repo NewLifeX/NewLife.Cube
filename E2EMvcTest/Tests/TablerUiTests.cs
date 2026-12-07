@@ -94,6 +94,8 @@ public sealed class TablerUiTests : IAsyncLifetime
         }
         if (_context != null) await _context.DisposeAsync();
 
+        // 表格档位同样写参数字典，恢复默认值避免污染其它皮肤用例
+        DatabaseHelper.ResetTableStyle();
         DatabaseHelper.SetSkin("");
         await _fixture.RestartServerAsync();
     }
@@ -536,5 +538,115 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.Equal("160px", editorParts[3]);
         Assert.Equal("12px", editorParts[4]);
         Assert.Equal("vertical", editorParts[5]);
+    }
+
+    [Fact(DisplayName = "TC-TABLER-012 用户菜单：含安全中心 / 通知 / 系统首页")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_012_UserMenu()
+    {
+        const String testId = "TC-TABLER-012";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 展开顶栏用户菜单
+        await _page.Locator("header.navbar .avatar").First.ClickAsync();
+        await _page.WaitForTimeoutAsync(300);
+
+        // Menu = 菜单搜索行（上）；另有通知铃铛、租户、用户菜单等下拉；只取用户菜单那个
+        var menu = _page.Locator("header.navbar .dropdown-menu").Last;
+        Assert.True(await menu.IsVisibleAsync(), $"[{testId}] 用户菜单未展开");
+
+        var hrefs = await menu.Locator("a.dropdown-item").EvaluateAllAsync<String[]>("els => els.map(e => e.getAttribute('href'))");
+        Assert.Contains(hrefs, h => h != null && h.Contains("ChangePassword"));
+        Assert.Contains(hrefs, h => h != null && h.Contains("NotificationRecord"));
+        Assert.Contains(hrefs, h => h != null && h == "/");
+        Assert.Contains(hrefs, h => h != null && h.Contains("Logout"));
+
+        // 菜单项图标使用 Tabler Icons，不再依赖 FontAwesome
+        Assert.True(await menu.Locator("i.ti").CountAsync() >= 4, $"[{testId}] 用户菜单缺 Tabler 图标");
+    }
+
+    [Fact(DisplayName = "TC-TABLER-013 页脚：无模板假链接，显示真实版权")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P2")]
+    public async Task TC_TABLER_013_Footer()
+    {
+        const String testId = "TC-TABLER-013";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var footer = _page.Locator("footer.footer");
+        Assert.True(await footer.CountAsync() > 0, $"[{testId}] 缺页脚");
+
+        // Tabler 官方模板的 Documentation / License / Source code 占位链接已移除
+        Assert.Equal(0, await footer.Locator("a[href='#']").CountAsync());
+        Assert.Equal(0, await footer.Locator("a:has-text('License')").CountAsync());
+        Assert.Equal(0, await footer.Locator("a:has-text('Documentation')").CountAsync());
+
+        var text = await footer.InnerTextAsync();
+        Assert.Contains("NewLife", text);
+    }
+
+    [Fact(DisplayName = "TC-TABLER-014 表格档位：TableStyle / TableDensity 注入 body class")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P2")]
+    public async Task TC_TABLER_014_TableStyleDensity()
+    {
+        const String testId = "TC-TABLER-014";
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        var bodyClass = await _page.EvaluateAsync<String>("document.body.className");
+        Assert.Contains("cube-table-standard", bodyClass);
+        Assert.Contains("cube-density-compact", bodyClass);
+
+        DatabaseHelper.SetTableStyle("Light", "Normal");
+        await _fixture.RestartServerAsync();
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        bodyClass = await _page.EvaluateAsync<String>("document.body.className");
+        Assert.Contains("cube-table-light", bodyClass);
+        Assert.Contains("cube-density-normal", bodyClass);
+
+        var padding = await _page.Locator(".datatable tbody tr td").First.EvaluateAsync<String>("el => getComputedStyle(el).paddingTop");
+        Assert.Equal("9px", padding);
+    }
+
+    [Fact(DisplayName = "TC-TABLER-021 Tabler 列表启用/停用列可直接点击切换")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P0")]
+    public async Task TC_TABLER_021_InlineEnableToggle()
+    {
+        const String testId = "TC-TABLER-021";
+
+        // 用唯一名称的字典参数做样本，不动库里既有数据
+        var name = $"E2E-TOGGLE-{DateTime.Now:HHmmssfff}";
+        DatabaseHelper.SeedParameter(name);
+
+        try
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/Parameter?q={name}");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            var row = _page.Locator($"table.datatable tbody tr:has-text('{name}')").First;
+            Assert.True(await row.CountAsync() > 0, $"[{testId}] 新增的参数未出现在列表，name={name}");
+
+            // 启用列值是可点击的动作链接，点击后刷新回列表
+            var toggle = row.Locator("a[data-action='action']").First;
+            Assert.True(await toggle.CountAsync() > 0, $"[{testId}] 启用列没有可点击的启用/停用入口");
+
+            await toggle.ClickAsync();
+            await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+            // 落库校验：列表刷新后该行启用列不再显示为已启用
+            var enabled = await _page.Locator($"table.datatable tbody tr:has-text('{name}')").First
+                .Locator("td").Nth(4).InnerTextAsync();
+            Assert.DoesNotContain("fa-check", enabled);
+        }
+        finally
+        {
+            DatabaseHelper.DeleteParameterByName(name);
+        }
     }
 }

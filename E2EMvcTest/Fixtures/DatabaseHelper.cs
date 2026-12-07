@@ -219,6 +219,25 @@ public static class DatabaseHelper
         ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql, ("@id", id));
     }
 
+    /// <summary>插入一条唯一名称的启用状态字典参数（测试数据）</summary>
+    /// <param name="name">参数名称</param>
+    /// <returns>受影响行数</returns>
+    public static Int32 SeedParameter(String name)
+    {
+        const String sql = "INSERT INTO Parameter (Name, Value, Kind, Category, UserId, Enable, CreateTime, UpdateTime) " +
+                           "VALUES (@name, '1', 0, 'E2E', 0, 1, datetime('now','localtime'), datetime('now','localtime')); SELECT changes();";
+        return ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
+    }
+
+    /// <summary>按名称删除字典参数（测试清理）</summary>
+    /// <param name="name">参数名称</param>
+    /// <returns>受影响行数</returns>
+    public static Int32 DeleteParameterByName(String name)
+    {
+        const String sql = "DELETE FROM Parameter WHERE Name = @name; SELECT changes();";
+        return ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
+    }
+
     /// <summary>查询角色权限字符串</summary>
     /// <param name="roleId">角色 Id</param>
     /// <returns>Permission 字段值，不存在返回 null</returns>
@@ -283,6 +302,39 @@ public static class DatabaseHelper
     /// <param name="enabled">是否在界面显示语言切换入口</param>
     /// <returns>写入的参数字典条目数</returns>
     public static Int32 SetLanguageSwitch(Boolean enabled) => UpsertCubeParameter("EnableLanguageSwitch", enabled ? "true" : "false");
+
+    /// <summary>设置 Cube 参数字典中的表格分隔样式与行高密度</summary>
+    /// <remarks>
+    /// 值为空或非法时由各皮肤 _Layout 规范化为标准档 + 紧凑密度。
+    /// 改库后需要重启应用才生效，见 <see cref="AppFixture.RestartServerAsync"/>。
+    /// </remarks>
+    /// <param name="tableStyle">表格分隔样式：Light / Standard / Grid</param>
+    /// <param name="tableDensity">行高密度：Compact / Normal</param>
+    /// <returns>写入的参数字典条目数</returns>
+    public static Int32 SetTableStyle(String tableStyle, String tableDensity)
+    {
+        var n = UpsertCubeParameter("TableStyle", tableStyle);
+        n += UpsertCubeParameter("TableDensity", tableDensity);
+        return n;
+    }
+
+    /// <summary>恢复 Cube 参数字典中的表格分隔样式与行高密度为默认值（标准档 + 紧凑密度）</summary>
+    /// <remarks>值为空时各皮肤 _Layout 规范化为默认档；改库后需要重启应用才生效</remarks>
+    /// <returns>清空的参数字典条目数（不存在时为 0）</returns>
+    public static Int32 ResetTableStyle()
+    {
+        const String sql = "DELETE FROM Parameter WHERE Category = 'Cube' AND Name IN ('TableStyle', 'TableDensity'); SELECT changes();";
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql);
+    }
+
+    /// <summary>读取 Cube 参数字典中的某个参数值</summary>
+    /// <param name="name">参数名</param>
+    /// <returns>参数值，不存在返回 null</returns>
+    public static String? GetCubeParameter(String name)
+    {
+        const String sql = "SELECT Value FROM Parameter WHERE Category = 'Cube' AND Name = @name LIMIT 1";
+        return ExecuteScalar<String>(MembershipConnStr, sql, ("@name", name));
+    }
 
     /// <summary>写入或更新一条 Cube 分类的参数字典</summary>
     /// <param name="name">参数名</param>
