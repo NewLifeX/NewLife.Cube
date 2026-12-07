@@ -125,6 +125,23 @@
                 }
             }
         });
+
+        // 已修改项计数：参考设计稿 #screen-admin 权限树底部保存条
+        function countDirty() {
+            var n = 0;
+            $('input.authorize, td.childpf input').each(function () {
+                if (this.defaultChecked !== this.checked) n++;
+            });
+            var $bar = $('#permissionSaveBar');
+            $bar.find('[data-dirty-count]').text(n);
+            $bar.toggleClass('is-dirty', n > 0);
+        }
+        // 级联脚本会改写 checked，用事件委托在冒泡结束后统一计数
+        $(document).on('change', 'input.authorize, td.childpf input', function () {
+            setTimeout(countDirty, 0);
+        });
+        $(document).on('click', '#permissionSave', countDirty);
+        countDirty();
     });
 </script>
 <div class="form-group col-md-12">
@@ -177,3 +194,15 @@
         </table>
     </div>
 </div>
+@if (!restricted)
+{
+    <div class="well well-sm permission-save-bar" id="permissionSaveBar" style="display:flex;align-items:center;gap:12px;margin:0 15px 15px;">
+        <span class="text-muted"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> @L.T("Modified") <b data-dirty-count>0</b> @L.T("item(s)")</span>
+        <button type="submit" class="btn btn-sm btn-primary" id="permissionSave"><i class="ace-icon fa fa-check"></i> @L.T("Save")</button>
+    </div>
+    <style>
+        /* 保存条只展示“已修改”计数，未修改时弱化左边框，避免误点 */
+        .permission-save-bar { border-left: 3px solid #e4e6e9; }
+        .permission-save-bar.is-dirty { border-left-color: #2b7dbc; background: #f5f8fc; }
+    </style>
+}
