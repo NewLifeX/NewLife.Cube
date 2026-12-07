@@ -308,9 +308,70 @@ public class FileController : ControllerBaseX
         ViewBag.Clip = GetClip();
         // 提示信息
         ViewBag.Message = message;
+        // 左侧目录树，供快速跳转
+        ViewBag.Tree = BuildTree(fd);
 
         return View("Index", list);
     }
+
+    /// <summary>构建目录树。从根目录递归展开，当前目录及其祖先默认展开</summary>
+    /// <param name="current">当前相对路径</param>
+    /// <returns>扁平化的目录节点，按层级缩进</returns>
+    private IList<FileTreeNode> BuildTree(String current)
+    {
+        var list = new List<FileTreeNode>();
+        var root = Root.AsDirectory();
+        if (root == null || !root.Exists) return list;
+
+        var norm = NormalizePath(current);
+        list.Add(new FileTreeNode { Name = "/", Path = "", Level = 0, Active = norm.Length == 0, Open = true });
+
+        CollectDirs(root, "", 1, norm, list, 0);
+
+        return list;
+    }
+
+    /// <summary>递归收集子目录</summary>
+    /// <param name="dir">当前目录</param>
+    /// <param name="relative">相对根目录路径</param>
+    /// <param name="level">层级</param>
+    /// <param name="current">当前目录相对路径</param>
+    /// <param name="list">结果列表</param>
+    /// <param name="depth">当前递归深度</param>
+    private void CollectDirs(DirectoryInfo dir, String relative, Int32 level, String current, IList<FileTreeNode> list, Int32 depth)
+    {
+        // 目录树只展开有限层级，避免超深目录拖慢页面
+        if (depth >= 4) return;
+
+        DirectoryInfo[] subs;
+        try
+        {
+            subs = dir.GetDirectories();
+        }
+        catch
+        {
+            return;
+        }
+
+        foreach (var sub in subs.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            // 跳过隐藏与符号链接，避免越界浏览
+            if (sub.Attributes.Has(FileAttributes.Hidden) || sub.Attributes.Has(FileAttributes.ReparsePoint)) continue;
+
+            var path = relative.IsNullOrEmpty() ? sub.Name : relative + "/" + sub.Name;
+            var active = path.EqualIgnoreCase(current);
+            var isAncestor = current.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase);
+
+            list.Add(new FileTreeNode { Name = sub.Name, Path = path, Level = level, Active = active, Open = isAncestor });
+
+            if (isAncestor) CollectDirs(sub, path, level + 1, current, list, depth + 1);
+        }
+    }
+
+    /// <summary>统一路径分隔符并去掉首尾分隔符</summary>
+    /// <param name="path">路径</param>
+    /// <returns>规范化路径</returns>
+    private static String NormalizePath(String path) => (path + "").Replace('\\', '/').Trim('/');
 
     /// <summary>删除</summary>
     /// <param name="r"></param>

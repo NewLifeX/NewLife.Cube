@@ -1,12 +1,31 @@
 @using System.Diagnostics;
 @using NewLife.Common;
 @using NewLife.Cube.Areas.Admin;
+@using NewLife.Cube.Areas.Admin.Models;
 @{
     var fs = Model as List<FileItem>;
     var r = ViewBag.Current as String;
     var clips = ViewBag.Clip as ICollection<FileItem>;
+    var tree = ViewBag.Tree as IList<FileTreeNode> ?? new List<FileTreeNode>();
+    var canUpload = this.Has(PermissionFlags.Insert);
 }
-<div class="form-inline">
+<div class="cube-files">
+    <aside class="cf-tree" aria-label="@L.T("Directory")">
+        <h4><i class="fa fa-folder-o" aria-hidden="true"></i> @L.T("Directory")</h4>
+        @foreach (var node in tree)
+        {
+            <a href="~/Admin/File?r=@System.Uri.EscapeDataString(node.Path)" class="@(node.Active ? "active" : "") @(node.Level >= 2 ? "deep" : "")" style="padding-left:@(8 + node.Level * 14)px;" title="@node.Path">
+                <i class="fa @(node.Level == 0 ? "fa-home" : node.Active ? "fa-folder-open-o" : "fa-folder-o")" aria-hidden="true"></i>
+                @node.Name
+            </a>
+        }
+    </aside>
+    <div class="cf-main">
+        @if (canUpload)
+        {
+            <div class="cf-drop" id="cfDrop">@L.T("Drag files here to upload to the current directory")</div>
+        }
+        <div class="form-inline">
     <form action="~/Admin/File" id="tool" method="post">
         <div class="input-group">
             <span class="input-group-addon">
@@ -121,3 +140,70 @@
         }
     </tbody>
 </table>
+    </div>
+</div>
+@if (canUpload)
+{
+    <script type="text/javascript">
+        (function () {
+            var drop = document.getElementById('cfDrop');
+            if (!drop) return;
+
+            var current = '@r';
+            var busy = false;
+
+            function upload(files) {
+                if (busy || !files || !files.length) return;
+                busy = true;
+                drop.className = 'cf-drop over';
+                drop.textContent = '@L.T("Uploading {0} file(s)...")'.replace('{0}', files.length);
+
+                var tasks = [];
+                for (var i = 0; i < files.length; i++) {
+                    (function (file) {
+                        var body = new FormData();
+                        body.append('r', current);
+                        body.append('file', file);
+                        // 与 FileController.Upload 的 IFormFile 参数保持一致，纯 fetch 提交，不引入新依赖
+                        tasks.push(fetch('/Admin/File/Upload', { method: 'POST', body: body, credentials: 'same-origin' })
+                            .then(function (r) { return r.json(); })
+                            .catch(function () { return { code: 500 }; }));
+                    })(files[i]);
+                }
+
+                Promise.all(tasks).then(function (rs) {
+                    var ok = rs.filter(function (x) { return x && x.code === 0; }).length;
+                    busy = false;
+                    drop.className = 'cf-drop';
+                    drop.textContent = ok === rs.length
+                        ? '@L.T("Upload complete")'
+                        : '@L.T("Uploaded {0} of {1} file(s); refresh to see the result")'.replace('{0}', ok).replace('{1}', rs.length);
+
+                    if (ok > 0) setTimeout(function () { location.reload(); }, 600);
+                });
+            }
+
+            ['dragenter', 'dragover'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    drop.className = 'cf-drop over';
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (evt) {
+                drop.addEventListener(evt, function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    drop.className = 'cf-drop';
+                });
+            });
+            drop.addEventListener('drop', function (e) {
+                if (e.dataTransfer && e.dataTransfer.files) upload(e.dataTransfer.files);
+            });
+            // 阻止浏览器把文件拖到页面其它区域时直接打开
+            ['dragover', 'drop'].forEach(function (evt) {
+                document.addEventListener(evt, function (e) { e.preventDefault(); });
+            });
+        })();
+    </script>
+}
