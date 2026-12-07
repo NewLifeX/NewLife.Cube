@@ -409,6 +409,10 @@ public static class CubeService
                 app.UseExceptionHandler("/CubeHome/Error");
         }
 
+        // 状态码页面：404/429 等无异常响应统一渲染状态卡片，避免白屏。
+        // 必须放在鉴权与路由之前，才能接管未命中路由和鉴权拒绝的响应
+        app.UseStatusCodePagesWithReExecute("/CubeHome/Status/{0}");
+
         // 设置X-Frame-Options
         app.Use(async (context, next) =>
         {

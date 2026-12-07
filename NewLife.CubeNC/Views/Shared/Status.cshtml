@@ -1,0 +1,65 @@
+@using NewLife;
+@{
+    Layout = "_Layout.cshtml";
+
+    var code = ViewBag.StatusCode as Int32? ?? 404;
+    var retry = ViewData["StatusRetryAfter"] + "";
+
+    var (icon, status, title, desc) = code switch
+    {
+        403 => ("fa-lock", "status-danger", "Access denied", "You do not have permission for this page. Ask an administrator to grant it, or go back to the dashboard."),
+        429 => ("fa-hourglass-half", "status-warning", "Too many requests", "Requests are coming in too fast. Please wait a moment and try again."),
+        _ => ("fa-file-o", "status-muted", "Page not found", "The page you requested does not exist or has moved. Check the address or go back to the dashboard."),
+    };
+
+    ViewBag.Title = L.T(title);
+}
+<div class="status-card @status">
+    <div class="status-icon"><i class="ace-icon @icon" aria-hidden="true"></i></div>
+    <h2>@L.T(title)</h2>
+    <p class="status-desc">@L.T(desc)</p>
+    <div class="status-meta">
+        <div>HTTP @code</div>
+        @if (!retry.IsNullOrEmpty() && code == 429)
+        {
+            <div>@L.T("Retry after") @retry @L.T("second(s)")</div>
+        }
+    </div>
+    <div class="status-actions">
+        <a href="javascript: history.go(-1);" class="btn btn-default"><i class="ace-icon fa fa-arrow-left" aria-hidden="true"></i> @L.T("Back")</a>
+        <a href="~/Admin" class="btn btn-primary"><i class="ace-icon fa fa-home" aria-hidden="true"></i> @L.T("Home")</a>
+        @if (code == 429)
+        {
+            <a href="javascript: location.reload();" class="btn btn-default" id="statusRetry" disabled="disabled"><i class="ace-icon fa fa-refresh" aria-hidden="true"></i> <span>@L.T("Retry")</span></a>
+        }
+    </div>
+</div>
+@if (code == 429)
+{
+    var delay = retry.ToInt();
+    if (delay <= 0) delay = 5;
+    <script type="text/javascript">
+        // 429 按 Retry-After 倒计时，期间禁用重试按钮，避免连续触发限流
+        (function () {
+            var btn = document.getElementById('statusRetry');
+            if (!btn) return;
+
+            var span = btn.querySelector('span');
+            var left = @delay;
+            var label = span.textContent;
+
+            function tick() {
+                if (left > 0) {
+                    span.textContent = label + ' (' + left + ')';
+                    left--;
+                    setTimeout(tick, 1000);
+                } else {
+                    span.textContent = label;
+                    btn.removeAttribute('disabled');
+                }
+            }
+
+            tick();
+        })();
+    </script>
+}

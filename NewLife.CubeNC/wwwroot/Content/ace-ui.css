@@ -1855,6 +1855,16 @@ body.skin-3 .cube-notify-panel > div:last-child {
     color: #d9534f;
 }
 
+.theme-ace .status-card.status-warning .status-icon {
+    background: #fff6e5;
+    color: #e0993c;
+}
+
+.theme-ace .status-card.status-muted .status-icon {
+    background: #f1f3f5;
+    color: #8a9199;
+}
+
 .theme-ace .status-card h2 {
     margin: 0 0 8px;
     color: var(--cube-text-title);
@@ -2331,6 +2341,16 @@ body.skin-3 .cube-notify-panel > div:last-child {
     .status-card.status-danger .status-icon {
         background: #fdeeee;
         color: #d9534f;
+    }
+
+    .status-card.status-warning .status-icon {
+        background: #fff6e5;
+        color: #e0993c;
+    }
+
+    .status-card.status-muted .status-icon {
+        background: #f1f3f5;
+        color: #8a9199;
     }
 
     .status-card h2 {
