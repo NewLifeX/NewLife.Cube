@@ -24,11 +24,8 @@
 }
 <div class="cube-settings-nav">
     <style>
-        /* 设计稿 #screen-admin 设置中心：单对象 / 列表型分组页签，每个页签对应独立路由 */
         .cube-settings-nav { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--cube-border, #e4e6e9); border-radius: var(--cube-radius-lg, 10px); background: var(--cube-card, #fff); box-shadow: var(--cube-shadow, 0 1px 3px rgba(0,0,0,.06)); }
         .cube-settings-nav .cs-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-        .cube-settings-nav .cs-grp { margin: 0 4px; color: var(--cube-text-faint, #c3c9d1); font-size: 11px; }
-        .cube-settings-nav .cs-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--cube-border, #e4e6e9); }
         .cube-settings-nav .cs-tab { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid transparent; border-radius: 6px; color: var(--cube-text, #3a3f44); text-decoration: none; font-size: 13px; }
         .cube-settings-nav .cs-tab:hover { background: #f2f6fa; color: var(--cube-primary-dark, #1f5f8e); text-decoration: none; }
         .cube-settings-nav .cs-tab.on { border-color: var(--cube-border, #e4e6e9); background: #fff; color: var(--cube-primary-dark, #1f5f8e); font-weight: 600; box-shadow: 0 1px 2px rgba(43,125,188,.12); }
@@ -49,7 +46,6 @@
                 else singles.Add(item);
             }
         }
-        <span class="cs-grp">@L.T("Single object")</span>
         @foreach (var item in singles)
         {
             var url = item.Value + "";
@@ -59,8 +55,6 @@
         }
         @if (lists.Count > 0)
         {
-            <span class="cs-sep" aria-hidden="true"></span>
-            <span class="cs-grp">@L.T("List type")</span>
             <div class="cs-more" id="csMore">
                 <a href="javascript:void(0);" class="cs-tab" data-cs-more="1" aria-haspopup="true" aria-expanded="false">@L.T("More settings") <span class="caret"></span></a>
                 <div class="cs-menu">
