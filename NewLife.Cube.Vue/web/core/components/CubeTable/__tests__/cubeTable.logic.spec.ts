@@ -15,6 +15,7 @@ import {
   buildSearchControl,
   buildToolbarPayload,
   canBatchEnable,
+  canToggleEnable,
   cellBoolean,
   cellLinkUrl,
   cellParts,
@@ -43,6 +44,7 @@ import {
   isExpandableCell,
   isOverflowTooltipCell,
   shouldShowOverflowTooltip,
+  shouldRenderInlineSwitch,
   layoutMeasuredActions,
   layoutRowActions,
   normalizeMulti,
@@ -441,6 +443,23 @@ describe('CubeTable/logic 单元格渲染', () => {
     expect(cellText(view(FIELDS.enable), 1)).toBe('Yes');
     expect(cellBoolean('0')).toBe(false);
     expect(cellBoolean(2)).toBe(true);
+  });
+
+  it('应该只在 Enable 列可编辑时给出可点击开关 当页面可写时', () => {
+    // 行内开关只改 Enable，其它布尔列保持只读，避免误以为整行可随意改
+    expect(shouldRenderInlineSwitch({ fieldName: 'Enable' })).toBe(true);
+    expect(shouldRenderInlineSwitch({ fieldName: 'Recommended' })).toBe(false);
+    expect(canToggleEnable({ control: 'boolean', fieldName: 'Enable', key: 12 })).toBe(true);
+    expect(canToggleEnable({ control: 'text', fieldName: 'Enable', key: 12 })).toBe(false);
+    expect(canToggleEnable({ control: 'boolean', fieldName: 'Enabled', key: 12 })).toBe(false);
+  });
+
+  it('应该让只读、无修改权限或缺主键的行不给点击 当不满足条件时', () => {
+    expect(shouldRenderInlineSwitch({ fieldName: 'Enable', readOnly: true })).toBe(false);
+    expect(shouldRenderInlineSwitch({ fieldName: 'Enable', canUpdate: false })).toBe(false);
+    expect(canToggleEnable({ control: 'boolean', fieldName: 'Enable', key: undefined })).toBe(false);
+    expect(canToggleEnable({ control: 'boolean', fieldName: 'Enable', key: 12, readOnly: true })).toBe(false);
+    expect(canToggleEnable({ control: 'boolean', fieldName: 'Enable', key: 12, canUpdate: false })).toBe(false);
   });
 
   it('应该截断长文本并保留全文判定 当列是 Json 或富文本时', () => {

@@ -150,6 +150,73 @@ test.describe('动态页（/meta 驱动）', () => {
     }
   });
 
+
+  test('列表行内开关可直接启用/停用该行数据（只改 Enable）', async ({ page }) => {
+    const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
+    // 名称必须全局唯一：用例可被 --repeat-each 并行执行
+    const name = `E2E-ROWTOGGLE-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    const readEnable = async () => {
+      const res = await page.request.get(`${apiBase}/api/Admin/Parameter?q=${encodeURIComponent(name)}`, {
+        ignoreHTTPSErrors: true,
+      });
+      const rows = (await res.json())?.data ?? [];
+      return rows[0]?.enable as boolean | undefined;
+    };
+    const waitForEnable = async (expected: boolean) => {
+      for (let i = 0; i < 24; i++) {
+        if ((await readEnable()) === expected) return;
+        await page.waitForTimeout(300);
+      }
+      throw new Error(`参数[${name}]的 Enable 未在预期时间内变为 ${expected}`);
+    };
+
+    const created = await page.request.post(`${apiBase}/api/Admin/Parameter`, {
+      data: { Name: name, Value: '1', Category: 'E2E', Kind: 0, Enable: true },
+      ignoreHTTPSErrors: true,
+    });
+    const createdBody = await created.json();
+    const paramId = createdBody?.data?.id ?? createdBody?.data?.ID;
+    expect(createdBody?.code, JSON.stringify(createdBody).slice(0, 300)).toBe(0);
+
+    try {
+      await page.goto('/Admin/Parameter');
+      const keyword = page.locator('.cube-table input:not([type="hidden"]):visible').first();
+      await keyword.fill(name);
+      await keyword.press('Enter');
+
+      const row = page.locator('.el-table__body tr', { hasText: name }).first();
+      await expect(row).toBeVisible({ timeout: 20000 });
+
+      // 行内开关直接点：只提交该行主键 + Enable，不弹窗、不走批量接口
+      await expect(row.locator('.el-switch').first()).not.toHaveClass(/is-disabled/);
+      const [disableResp] = await Promise.all([
+        page.waitForResponse(
+          (r) => r.url().includes(`/api/Admin/Parameter/${paramId}`) && r.request().method() === 'PUT',
+        ),
+        row.locator('.el-switch').first().click(),
+      ]);
+      expect(disableResp.ok()).toBeTruthy();
+      // 只带主键与 Enable（字段名按元数据大小写），不整行回写
+      expect(disableResp.request().postDataJSON()).toEqual({ Id: paramId, Enable: false });
+      await waitForEnable(false);
+
+      // 点第二下恢复启用
+      const [enableResp] = await Promise.all([
+        page.waitForResponse(
+          (r) => r.url().includes(`/api/Admin/Parameter/${paramId}`) && r.request().method() === 'PUT',
+        ),
+        page.locator('.el-table__body tr', { hasText: name }).first().locator('.el-switch').first().click(),
+      ]);
+      expect(enableResp.ok()).toBeTruthy();
+      await waitForEnable(true);
+    } finally {
+      if (paramId) {
+        await page.request.delete(`${apiBase}/api/Admin/Parameter?ids=${paramId}`, { ignoreHTTPSErrors: true });
+      }
+    }
+  });
+
   test('接口型控制器显示说明而不是空表格', async ({ page }) => {
     // vTest1 下是框架的纯 API 控制器（无实体元数据），不应渲染出点了就报错的工具栏。
     // 登记进菜单的路由走列表页给说明（.ct-unsupported）；未登记的由 catch-all 落到 404 页。

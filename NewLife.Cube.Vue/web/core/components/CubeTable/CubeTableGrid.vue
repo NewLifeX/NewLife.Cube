@@ -12,6 +12,9 @@
  * 色块、图标、Json/富文本折叠），但「怎么算」全部在 `cubeTable.logic.ts` 与 `useCubeTableLov`，
  * 本组件只做绑定与分支渲染。
  *
+ * 布尔列中 `Enable` 一列渲染可点击开关，点击只提交主键 + Enable（后端 Update 为部分更新）；
+ * 页面只读、无修改权限、字段不叫 `Enable` 或行缺主键时退化为只读开关，与 MVC 的 `SetEnable` 口径一致。
+ *
  * 高度默认 `100%`：外层 `.table-wrap` 给出确定高度后，表头固定、只有数据区滚动，
  * 页面本身不出现滚动条（MES 列表页的滚动模型）。
  *
@@ -41,6 +44,7 @@ import { isBlankCell } from '../../engine/logic';
 import {
   buildColumnViews,
   buildTreeRows,
+  canToggleEnable,
   cellBoolean,
   cellLinkUrl,
   cellParts,
@@ -50,6 +54,7 @@ import {
   isExpandableCell,
   linkTemplateHasValue,
   shouldShowOverflowTooltip,
+  shouldRenderInlineSwitch,
   layoutMeasuredActions,
   layoutRowActions,
   MAX_DIRECT_ACTIONS,
@@ -192,7 +197,60 @@ async function onCellClick(
     console.error('[CubeTable] cell action failed:', err);
   }
 }
-/** 值集多值才铺标签，单值走文本（一个孤立标签的观感比重复文本更差） */
+/** `Enable` 列是否渲染可点击的启用/停用开关 */
+const inlineSwitch = (column: CubeColumnView) =>
+  shouldRenderInlineSwitch({
+    fieldName: column.field.name,
+    readOnly: props.ctx.pageSetting.value?.isReadOnly,
+    canUpdate: permissions.canUpdate.value,
+  });
+const pkName = computed(() => props.ctx.listFields.value.find((field) => field.primaryKey)?.name ?? 'Id');
+/** 行主键原值（大小写不敏感取值，保留原始类型供请求体回传） */
+function rawKey(row: Record<string, unknown>): unknown {
+  const name = pkName.value;
+  if (row[name] !== undefined) return row[name];
+  const lower = name.toLowerCase();
+  const hit = Object.keys(row).find((key) => key.toLowerCase() === lower);
+  return hit === undefined ? undefined : row[hit];
+}
+/** 正在提交的行键集合：只置灰被点的那一行，避免整表开关跟着禁用 */
+const togglingKeys = ref(new Set<string>());
+const rowKeyOf = (row: Record<string, unknown>) => String(rawKey(row) ?? '');
+
+/**
+ * 行内启用/停用：只提交主键 + Enable（后端 Update 为部分更新，未提交字段保持原值）。
+ *
+ * 其它字段（名称、修改时间等）一律不改，避免把列表里的旧快照整行写回。
+ */
+async function onToggleEnable(
+  value: string | number | boolean,
+  row: Record<string, unknown>,
+  column: CubeColumnView,
+): Promise<void> {
+  const current = boolOf(row, column);
+  const next = typeof value === 'boolean' ? value : cellBoolean(value);
+  if (next === current) return;
+
+  const key = rawKey(row);
+  const keyText = String(key ?? '');
+  if (keyText === '' || togglingKeys.value.has(keyText)) return;
+
+  togglingKeys.value = new Set(togglingKeys.value).add(keyText);
+  try {
+    await request({
+      url: `${props.ctx.apiPrefix.value}/${encodeURIComponent(keyText)}`,
+      method: 'put',
+      data: { [pkName.value]: key, [column.field.name]: next },
+    });
+    await props.ctx.refresh();
+  } catch {
+    // 请求层已统一提示失败，这里吞掉异常避免未捕获；开关回落到未切换状态
+  } finally {
+    const rest = new Set(togglingKeys.value);
+    rest.delete(keyText);
+    togglingKeys.value = rest;
+  }
+}
 const tagsOf = (row: Record<string, unknown>, column: CubeColumnView) =>
   column.control === 'lov' && parts(row, column).length > 1 ? parts(row, column) : [];
 const iconOf = (name: string) => (ElementPlusIconsVue as Record<string, unknown>)[name] ?? null;
@@ -437,6 +495,21 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
           >
             {{ t('grid.viewFile') }}
           </el-link>
+
+          <!-- 启用/停用：Enable 列可点（只改本行 Enable），写入中只置灰该行，其它布尔列保持只读 -->
+          <el-switch
+            v-else-if="column.control === 'boolean' && inlineSwitch(column)"
+            :model-value="boolOf(scope.row, column)"
+            :loading="togglingKeys.has(rowKeyOf(scope.row))"
+            :disabled="!canToggleEnable({
+              control: column.control,
+              fieldName: column.field.name,
+              key: rawKey(scope.row),
+              readOnly: ctx.pageSetting.value?.isReadOnly,
+              canUpdate: permissions.canUpdate.value,
+            })"
+            @change="(value: string | number | boolean) => onToggleEnable(value, scope.row, column)"
+          />
 
           <el-switch
             v-else-if="column.control === 'boolean'"

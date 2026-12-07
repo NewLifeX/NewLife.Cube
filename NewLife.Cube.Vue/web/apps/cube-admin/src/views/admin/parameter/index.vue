@@ -144,6 +144,37 @@ function extractListPayload(res: unknown): { rows: Record<string, unknown>[]; to
 
 const engineHttp = createDefaultCubeEngineDeps().http;
 
+/** 行内启用/停用提交中的主键，只置灰被点的那一行 */
+const togglingId = ref<unknown>(null);
+/** 页面是否可改（只读页或无修改权限时开关置灰，不发请求） */
+const canToggle = computed(() => ctx.pageSetting.value?.isReadOnly !== true);
+
+/**
+ * 行内启用/停用：只提交主键 + Enable，后端 Update 为部分更新，其余字段保持原值。
+ *
+ * 与表格默认「启用/停用」开关同一语义，本页自写了 Enable 列所以需要单独接线。
+ */
+async function toggleEnable(row: Record<string, unknown>, value: string | number | boolean): Promise<void> {
+  const keyName = ctx.listFields.value.find((f) => f.primaryKey)?.name ?? 'Id';
+  const key = getValueByKey(row, keyName) ?? getValueByKey(row, 'Id');
+  const next = typeof value === 'boolean' ? value : String(value).toLowerCase() === 'true' || String(value) === '1';
+  if (key === null || key === undefined || String(key) === '') return;
+
+  togglingId.value = key;
+  try {
+    await engineHttp({
+      url: `${ctx.apiPrefix.value}/${encodeURIComponent(String(key))}`,
+      method: 'put',
+      data: { [keyName]: key, Enable: next },
+    });
+    await ctx.refresh();
+  } catch {
+    // 请求层已统一提示失败，这里吞掉异常避免未捕获；开关回落到未切换状态
+  } finally {
+    togglingId.value = null;
+  }
+}
+
 async function loadCategoryIndex(): Promise<void> {
   const api = ctx.apiPrefix.value;
   if (!api) return;
@@ -411,10 +442,13 @@ watch(
             </span>
           </template>
 
-          <template #col-Enable="{ value }">
-            <el-tag size="small" :type="value ? 'success' : 'info'" effect="light">
-              {{ value ? t('common.yes') : t('common.no') }}
-            </el-tag>
+          <template #col-Enable="{ row, value }">
+            <el-switch
+              :model-value="value === true || value === 1 || value === '1' || value === 'true'"
+              :loading="togglingId !== null && String(togglingId) === String(getValueByKey(row as Record<string, unknown>, 'Id'))"
+              :disabled="!canToggle"
+              @change="(v: string | number | boolean) => toggleEnable(row as Record<string, unknown>, v)"
+            />
           </template>
 
           <template #col-Value="{ row, value }">

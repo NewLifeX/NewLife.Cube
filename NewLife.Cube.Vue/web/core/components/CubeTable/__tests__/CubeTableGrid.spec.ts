@@ -100,6 +100,44 @@ describe('CubeTableGrid 列渲染', () => {
     expect((await mountGrid(ctx)).find('.el-switch').exists()).toBe(true);
   });
 
+  it('应该点击开关只提交主键与 Enable 并刷新 当启用列可编辑时', async () => {
+    requestStub.mockClear();
+    requestStub.mockResolvedValueOnce({ code: 0 });
+    const ctx = makeFakeCtx({ listFields: [FIELDS.id, FIELDS.enable], list: [{ Id: 9, Enable: true }] });
+    const refresh = vi.fn(async () => undefined);
+    ctx.refresh = refresh as never;
+    const wrapper = await mountGrid(ctx);
+
+    const toggle = wrapper.findAllComponents({ name: 'ElSwitch' }).at(-1)!;
+    expect(toggle.classes()).not.toContain('is-disabled');
+    toggle.vm.$emit('change', false);
+
+    await vi.waitFor(() => expect(requestStub).toHaveBeenCalled());
+    expect(requestStub.mock.calls[0][0]).toMatchObject({
+      url: '/api/Equipments/Equipment/9',
+      method: 'put',
+      data: { Id: 9, Enable: false },
+    });
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('应该保持只读开关 当页面只读或字段不是 Enable 时', async () => {
+    const readOnly = makeFakeCtx({
+      listFields: [FIELDS.enable],
+      list: [{ Enable: true }],
+      setting: { isReadOnly: true },
+    });
+    expect((await mountGrid(readOnly)).find('.el-switch').classes()).toContain('is-disabled');
+
+    const other = makeFakeCtx({
+      listFields: [{ ...FIELDS.enable, name: 'Recommended' }],
+      list: [{ Recommended: true }],
+    });
+    const otherToggle = (await mountGrid(other)).findComponent({ name: 'ElSwitch' });
+    expect(otherToggle.exists()).toBe(true);
+    expect(otherToggle.props('disabled')).toBe(true);
+  });
+
   it('应该把值集码值翻译成标签 当列带 lovCode 时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.kind], list: [{ Kind: '1' }] });
     const wrapper = await mountGrid(ctx);

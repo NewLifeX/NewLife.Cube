@@ -965,6 +965,50 @@ export function cellBoolean(raw: unknown): boolean {
   return raw === true;
 }
 
+/**
+ * 列表「启用/停用」只允许改 `Enable` 字段。
+ *
+ * 与 MVC `_List_Data_Item` 的 `SetEnable` 行内开关、`EntityController.Update` 只改 Enable 的语义一致：
+ * 其它布尔字段（是否推荐、是否显示等）不出现行内开关，避免误以为整行可随意改。
+ */
+const INLINE_TOGGLE_FIELD = 'Enable';
+
+/**
+ * 行内启用/停用开关是否可用。
+ *
+ * 条件：列为布尔、字段名为 `Enable`、该行有非空主键、页面可写（非只读且有修改权限）。
+ */
+export function canToggleEnable(input: {
+  control?: ListControlType | null;
+  fieldName: string;
+  key: unknown;
+  readOnly?: boolean;
+  canUpdate?: boolean;
+}): boolean {
+  return (
+    input.control === 'boolean' &&
+    input.fieldName === INLINE_TOGGLE_FIELD &&
+    input.key !== undefined &&
+    input.key !== null &&
+    input.key !== '' &&
+    input.readOnly !== true &&
+    input.canUpdate !== false
+  );
+}
+
+/**
+ * 布尔列是否渲染为可点击的启用/停用开关（否则用只读开关）。
+ *
+ * 只有 `Enable` 列可点；页面只读或无修改权限时退化为只读开关，仍如实显示状态。
+ */
+export function shouldRenderInlineSwitch(input: {
+  fieldName: string;
+  readOnly?: boolean;
+  canUpdate?: boolean;
+}): boolean {
+  return input.fieldName === INLINE_TOGGLE_FIELD && input.readOnly !== true && input.canUpdate !== false;
+}
+
 /** 纯文本类单元格才需要溢出省略提示（图片/开关/色块加了会遮挡内容） */
 const OVERFLOW_TOOLTIP_CONTROLS: ReadonlySet<ListControlType> = new Set<ListControlType>([
   'text',
