@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'يحتاج تعبير Cron إلى 6 حقول: الثانية الدقيقة الساعة اليوم الشهر الأسبوع',
   'cron.everyUnit': 'كل {unit}',
   'cron.anyUnit': '{unit} غير محدد',
+  'cron.anyWeek': 'أي يوم',
   'cron.everyStep': 'كل {step} {unit}',
   'cron.rangeUnit': '{unit} من {from} إلى {to}',
   'cron.listUnit': '{unit} في {list}',

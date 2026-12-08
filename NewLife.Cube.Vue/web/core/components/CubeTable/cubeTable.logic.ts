@@ -193,6 +193,21 @@ export function resolveColumnRange(column: {
   return {};
 }
 
+/**
+ * 列宽布局方式。
+ *
+ * 声明了 min/max 区间的列交给表格 auto 布局：内容短时按最小值，长时撑到最大值再省略；
+ * 其余列（主键、日期、布尔等）已有确定宽度，仍按固定宽度渲染，避免整表变成 auto 后抖动。
+ * @param field 字段元数据
+ * @param controlWidth 控件默认宽度
+ * @returns Element Plus 的 `table-layout` 取值
+ */
+function resolveColumnLayout(field: FieldMeta, controlWidth: number | string): 'fixed' | 'auto' {
+  if (field.width !== undefined && field.width !== null) return 'fixed';
+  if (field.minWidth || field.columnMaxWidth) return 'auto';
+  return controlWidth === 'auto' ? 'auto' : 'fixed';
+}
+
 /** 解析后端 TextAligns（1/2/3）或字符串形式的对齐方式，未声明返回 undefined */
 export function normalizeTextAlign(value?: string | number): 'left' | 'center' | 'right' | undefined {
   if (value === undefined || value === null || value === '') return undefined;
@@ -321,6 +336,8 @@ export function buildColumnViews(
         field,
         width: field.width ?? widthForControl(control, field),
         ...resolveColumnRange({ control, width: field.width ?? widthForControl(control, field), field }),
+        // min/max 区间列交给表格按内容分配宽度（auto 布局），宽度本身不再写死
+        tableLayout: resolveColumnLayout(field, widthForControl(control, field)),
         align: alignItemsForControl(control, field),
         fixed: pinnedColumn(field, options.fixed),
         isKey: Boolean(field.primaryKey),
@@ -1129,6 +1146,8 @@ export interface GridFlags {
   rowActions: boolean;
   doubleClickEdit: boolean;
   readOnly: boolean;
+  /** 是否启用 auto 列宽布局（存在 min/max 区间列时打开，让列宽随内容撑开） */
+  flexibleColumns: boolean;
 }
 
 /**
@@ -1158,6 +1177,8 @@ export function resolveGridFlags(
     indexColumn: input.indexColumn ?? false,
     rowActions: input.rowActions ?? true,
     doubleClickEdit: input.doubleClickEdit ?? Boolean(setting?.enableTableDoubleClick),
+    // 具体哪些列参与区间自适应由列自身决定，这里只让表格切换到 auto 布局
+    flexibleColumns: true,
   };
 }
 

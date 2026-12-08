@@ -113,6 +113,8 @@ function weekName(value: string): string {
 
 /** 把一段翻译成人话：覆盖通配、步进、区间、枚举这几种常见写法 */
 function describeSegment(segment: Segment, value: string): string {
+  if (segment === 'week' && value === '?') return t('cron.anyWeek');
+
   const unit = t(`cron.unit.${segment}`);
   if (value === '*') return t('cron.everyUnit', { unit });
   if (value === '?') return t('cron.anyUnit', { unit });
@@ -133,7 +135,10 @@ function describeSegment(segment: Segment, value: string): string {
     return t('cron.listUnit', { list: names.join(' / '), unit });
   }
 
-  return t('cron.atUnit', { value: segment === 'week' ? weekName(value) : value, unit });
+  // 星期用「周一」这样的整词，不再套「第 … 星期」的模板
+  if (segment === 'week') return weekName(value);
+
+  return t('cron.atUnit', { value, unit });
 }
 
 const summary = computed(() => {

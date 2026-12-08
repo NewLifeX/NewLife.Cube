@@ -205,6 +205,7 @@ export default {
   'cron.incomplete': 'A Cron expression needs 6 fields: second minute hour day month week',
   'cron.everyUnit': 'every {unit}',
   'cron.anyUnit': '{unit} ignored',
+  'cron.anyWeek': 'any weekday',
   'cron.everyStep': 'every {step} {unit}',
   'cron.rangeUnit': '{unit} from {from} to {to}',
   'cron.listUnit': '{unit} on {list}',

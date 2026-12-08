@@ -205,6 +205,7 @@ export default {
   'cron.incomplete': '表达式需要 6 段：秒 分 时 日 月 周',
   'cron.everyUnit': '每{unit}',
   'cron.anyUnit': '不限{unit}',
+  'cron.anyWeek': '不限星期',
   'cron.everyStep': '每{step}{unit}',
   'cron.rangeUnit': '{from} 到 {to} {unit}',
   'cron.listUnit': '{list} {unit}',

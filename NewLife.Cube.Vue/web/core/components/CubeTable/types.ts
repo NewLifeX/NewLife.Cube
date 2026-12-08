@@ -51,6 +51,8 @@ export interface CubeColumnView {
   minWidth?: number;
   /** 列最大宽度（像素）。超过上限后省略，避免超长文本撑宽表格 */
   maxWidth?: number;
+  /** 列宽布局：auto 表示在 min/max 之间随内容自适应，fixed 表示按 width 定宽 */
+  tableLayout?: 'fixed' | 'auto';
   /** 对齐方式 */
   align: 'left' | 'center' | 'right';
   /** 固定列 */

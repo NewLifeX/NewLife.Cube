@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Une expression Cron nécessite 6 champs : seconde minute heure jour mois semaine',
   'cron.everyUnit': 'toutes les {unit}',
   'cron.anyUnit': '{unit} ignorées',
+  'cron.anyWeek': 'jour ignoré',
   'cron.everyStep': 'toutes les {step} {unit}',
   'cron.rangeUnit': '{unit} de {from} à {to}',
   'cron.listUnit': '{unit} le {list}',

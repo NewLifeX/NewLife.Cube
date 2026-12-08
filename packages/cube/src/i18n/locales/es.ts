@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Una expresión Cron necesita 6 campos: segundo minuto hora día mes semana',
   'cron.everyUnit': 'cada {unit}',
   'cron.anyUnit': '{unit} sin límite',
+  'cron.anyWeek': 'día sin límite',
   'cron.everyStep': 'cada {step} {unit}',
   'cron.rangeUnit': '{unit} de {from} a {to}',
   'cron.listUnit': '{unit} el {list}',

@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Ein Cron-Ausdruck braucht 6 Felder: Sekunde Minute Stunde Tag Monat Woche',
   'cron.everyUnit': 'alle {unit}',
   'cron.anyUnit': '{unit} beliebig',
+  'cron.anyWeek': 'Wochentag beliebig',
   'cron.everyStep': 'alle {step} {unit}',
   'cron.rangeUnit': '{unit} von {from} bis {to}',
   'cron.listUnit': '{unit} am {list}',

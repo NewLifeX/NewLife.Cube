@@ -143,9 +143,14 @@ function cellClassName(data: { row: Record<string, unknown>; column: { property?
   return typeof value === 'string' ? value : '';
 }
 
+/** 列单元格附加类：业务自定义样式 + auto 布局列的伸缩标记 */
+function flexClass(column: CubeColumnView): string {
+  const base = column.field.class ?? '';
+  return column.tableLayout === 'auto' ? `${base} ctg-flex`.trim() : base;
+}
+
 /** 取该单元格的后端样式标记（success / danger 等），用于渲染结论态文本 */
-function classOf(row: Record<string, unknown>, column: CubeColumnView): string {
-  const map = row.__classes;
+function classOf(row: Record<string, unknown>, column: CubeColumnView): string {  const map = row.__classes;
   if (!map || typeof map !== 'object') return '';
   const classes = map as Record<string, unknown>;
   const name = column.field.name;
@@ -437,6 +442,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
+    :table-layout="flags.flexibleColumns ? 'auto' : 'fixed'"
     border
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
@@ -467,12 +473,12 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :key="column.key"
         :label="column.label"
         :prop="column.key"
-        :width="column.width === 'auto' ? undefined : column.width"
+        v-bind="column.tableLayout === 'auto' ? {} : { width: column.width === 'auto' ? undefined : column.width }"
         :min-width="column.minWidth"
         :align="column.align"
         :fixed="column.fixed"
-        :class-name="column.field.class"
-        :show-overflow-tooltip="shouldShowOverflowTooltip(column)"
+        :class-name="flexClass(column)"
+        :show-overflow-tooltip="column.tableLayout === 'auto' ? false : shouldShowOverflowTooltip(column)"
       >
         <template v-if="$slots[slotName(column)]" #default="scope">
           <slot
@@ -769,5 +775,26 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 }
 .ctg :deep(tr.success > td.el-table__cell) {
   background: var(--el-color-success-light-9);
+}
+
+/* auto 布局下 Element Plus 不认 minWidth，改用 CSS 单元格最小宽度兜住区间下限，超过上限再省略 */
+.ctg :deep(.el-table__header th.ctg-flex) {
+  min-width: 120px;
+}
+
+.ctg :deep(.el-table__body td.ctg-flex) {
+  min-width: 120px;
+}
+
+.ctg :deep(.el-table__header th.ctg-flex .cell) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ctg :deep(.el-table__body td.ctg-flex .cell) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

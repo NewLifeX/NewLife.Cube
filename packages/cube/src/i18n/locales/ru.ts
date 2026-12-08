@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Cron-выражение требует 6 полей: секунда минута час день месяц неделя',
   'cron.everyUnit': 'каждые {unit}',
   'cron.anyUnit': '{unit} любое',
+  'cron.anyWeek': 'день недели любой',
   'cron.everyStep': 'каждые {step} {unit}',
   'cron.rangeUnit': '{unit} с {from} по {to}',
   'cron.listUnit': '{unit} в {list}',

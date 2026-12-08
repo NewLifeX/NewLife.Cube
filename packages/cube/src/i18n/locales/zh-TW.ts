@@ -190,6 +190,7 @@ export default {
   'cron.incomplete': '運算式需要 6 段：秒 分 時 日 月 週',
   'cron.everyUnit': '每{unit}',
   'cron.anyUnit': '不限{unit}',
+  'cron.anyWeek': '不限星期',
   'cron.everyStep': '每{step}{unit}',
   'cron.rangeUnit': '{from} 到 {to} {unit}',
   'cron.listUnit': '{list} {unit}',

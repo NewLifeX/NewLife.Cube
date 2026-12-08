@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Cron 표현식은 6개 필드가 필요합니다: 초 분 시 일 월 요일',
   'cron.everyUnit': '{unit}마다',
   'cron.anyUnit': '{unit} 무시',
+  'cron.anyWeek': '요일 무시',
   'cron.everyStep': '{step}{unit}마다',
   'cron.rangeUnit': '{unit} {from}~{to}',
   'cron.listUnit': '{unit} {list}',

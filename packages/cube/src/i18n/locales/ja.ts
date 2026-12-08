@@ -132,6 +132,7 @@ export default {
   'cron.incomplete': 'Cron 式は 6 フィールド必要です：秒 分 時 日 月 曜日',
   'cron.everyUnit': '{unit}ごと',
   'cron.anyUnit': '{unit}は任意',
+  'cron.anyWeek': '曜日は任意',
   'cron.everyStep': '{step}{unit}ごと',
   'cron.rangeUnit': '{unit} {from}〜{to}',
   'cron.listUnit': '{unit} {list}',
