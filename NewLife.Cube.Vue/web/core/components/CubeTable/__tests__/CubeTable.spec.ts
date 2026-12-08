@@ -251,8 +251,8 @@ describe('CubeTable 插槽转发', () => {
     });
     expect(wrapper.find('.mine').exists()).toBe(true);
     // 元数据生成列让位（表头不再有「数量」）
-    expect(wrapper.find('.el-table__header').text()).not.toContain('数量');
-    expect(wrapper.find('.el-table__header').text()).toContain('自写列');
+    expect(wrapper.findAll('th').map((th) => th.text()).join('|')).not.toContain('数量');
+    expect(wrapper.findAll('th').map((th) => th.text()).join('|')).toContain('自写列');
   });
 
   it('应该把 #extra 类内容排在内置齿轮之前 当页面追加工具按钮时', async () => {
@@ -279,14 +279,14 @@ describe('CubeTable 失败态与设置列', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ Name: false, Count: true }));
     const { wrapper } = await mountHost();
     // 只看表头：搜索区也用了同一个字段，它的标签不能算「列还在」
-    const header = wrapper.find('.el-table__header').text();
+    const header = wrapper.findAll('th').map((th) => th.text()).join('|');
     expect(header).not.toContain('名称');
     expect(header).toContain('数量');
   });
 
   it('应该默认全显示并给出设置列入口 当没有历史配置时', async () => {
     const { wrapper } = await mountHost();
-    expect(wrapper.find('.el-table__header').text()).toContain('名称');
+    expect(wrapper.findAll('th').map((th) => th.text()).join('|')).toContain('名称');
     expect(wrapper.find('.ctcs-trigger').exists()).toBe(true);
   });
 
@@ -294,7 +294,7 @@ describe('CubeTable 失败态与设置列', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ Name: false }));
     const { wrapper } = await mountHost({ props: { columnsSetting: false } });
     // 关掉了持久化，历史配置不再生效（避免页面作者以为列丢了）
-    expect(wrapper.find('.el-table__header').text()).toContain('名称');
+    expect(wrapper.findAll('th').map((th) => th.text()).join('|')).toContain('名称');
     expect(wrapper.find('.ctcs-trigger').exists()).toBe(false);
   });
 });

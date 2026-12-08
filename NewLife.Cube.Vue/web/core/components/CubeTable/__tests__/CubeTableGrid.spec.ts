@@ -319,7 +319,7 @@ describe('CubeTableGrid 字段级渲染器', () => {
 describe('CubeTableGrid 勾选列与操作列', () => {
   it('应该默认给勾选列 当后端没关 enableSelect 时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
-    expect((await mountGrid(ctx)).find('.el-table__header .el-checkbox').exists()).toBe(true);
+    expect((await mountGrid(ctx)).find('.el-table th .el-checkbox').exists()).toBe(true);
   });
 
   it('应该收起勾选列 当后端 enableSelect 为 false 时', async () => {
@@ -328,7 +328,7 @@ describe('CubeTableGrid 勾选列与操作列', () => {
       list: [{ Name: 'a' }],
       setting: { enableSelect: false },
     });
-    expect((await mountGrid(ctx)).find('.el-table__header .el-checkbox').exists()).toBe(false);
+    expect((await mountGrid(ctx)).find('.el-table th .el-checkbox').exists()).toBe(false);
   });
 
   it('应该把勾选结果交回引擎 当表格选中变化时', async () => {
@@ -585,7 +585,7 @@ describe('CubeTableGrid 业务自写列', () => {
   it('应该保留勾选列与操作列 当业务自写数据列时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: '泵体' }] });
     const wrapper = await mountGrid(ctx, { slots: { default: CUSTOM } });
-    expect(wrapper.find('.el-table__header .el-checkbox').exists()).toBe(true);
+    expect(wrapper.find('.el-table th .el-checkbox').exists()).toBe(true);
     expect(wrapper.text()).toContain('操作');
   });
 });
