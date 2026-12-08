@@ -65,7 +65,7 @@ public class RateLimitAttribute : ActionFilterAttribute
                 data = (Object)null,
                 traceId = DefaultSpan.Current?.TraceId,
             }.ToJson(),
-            ContentType = "application/json",
+            ContentType = "application/json; charset=utf-8",
             StatusCode = StatusCodes.Status429TooManyRequests,
         };
     }

@@ -94,7 +94,8 @@ public class RunTimeMiddleware
             else if (rule.BlockCode > 0)
             {
                 ctx.Response.StatusCode = rule.BlockCode;
-                ctx.Response.ContentType = "text/html";
+                // 拦截页含中文，必须显式声明 UTF-8，否则浏览器按默认编码解码成乱码
+                ctx.Response.ContentType = "text/html; charset=utf-8";
                 await ctx.Response.WriteAsync(rule.BlockContent);
                 await ctx.Response.CompleteAsync();
             }

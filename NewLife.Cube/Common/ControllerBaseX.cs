@@ -163,7 +163,7 @@ public class ControllerBaseX : ControllerBase, IActionFilter
                     context.Result = new ContentResult
                     {
                         Content = OnJsonSerialize(response),
-                        ContentType = "application/json",
+                        ContentType = "application/json; charset=utf-8",
                         StatusCode = GetHttpStatusCode(response.Code)
                     };
                 }
@@ -175,7 +175,7 @@ public class ControllerBaseX : ControllerBase, IActionFilter
                     context.Result = new ContentResult
                     {
                         Content = OnJsonSerialize(rs),
-                        ContentType = "application/json",
+                        ContentType = "application/json; charset=utf-8",
                         StatusCode = GetHttpStatusCode(code),
                     };
                 }
