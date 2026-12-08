@@ -1,224 +1,155 @@
 <template>
-  <div>
+  <div v-loading="loading.system" class="sys-page">
     <div class="page-header">
-      <div>
-        <h1>{{ t('adminHome.title') }}</h1>
-        <p>{{ t('adminHome.subtitle') }}</p>
+      <h1>{{ t('adminHome.title') }}</h1>
+      <div class="actions">
+        <el-button size="small" @click="refreshAll">
+          <el-icon><Refresh /></el-icon>
+          {{ t('grid.refresh') }}
+        </el-button>
       </div>
     </div>
 
-    <el-row :gutter="20">
-      <!-- 系统信息卡片 -->
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>{{ t('adminHome.systemInfo') }}</span>
-              <el-button @click="refreshSystemInfo">
-                <el-icon><Refresh /></el-icon>
-                {{ t('grid.refresh') }}
-              </el-button>
-              <router-link class="el-button" to="/Admin/Index/Main">
-                {{ t('serverInfo.open') }}
-              </router-link>
-            </div>
-          </template>
+    <el-alert v-if="loadError" :title="loadError" type="error" show-icon :closable="false" />
 
-          <div v-loading="loading.system">
-            <el-descriptions :column="3" border>
-              <el-descriptions-item
-                v-for="(value, key) in systemInfo"
-                :key="key"
-                :label="getSystemInfoLabel(String(key))"
-              >
-                {{ formatSystemInfoValue(value) }}
-              </el-descriptions-item>
-            </el-descriptions>
+    <el-card v-else class="info-card" shadow="never">
+      <el-descriptions :column="2" border size="small">
+        <el-descriptions-item :label="t('adminHome.labelSystem')">
+          {{ text('applicationTitle') }}
+          <el-link type="primary" class="inline-link" @click="openDialog('session')">{{ t('adminHome.sessionList') }}</el-link>
+          <el-link type="primary" class="inline-link" @click="openDialog('assemblies')">{{ t('adminHome.assemblyList') }}</el-link>
+          <el-link type="primary" class="inline-link" @click="openDialog('modules')">{{ t('adminHome.moduleList') }}</el-link>
+          <el-link type="primary" class="inline-link" @click="openDialog('vars')">{{ t('adminHome.serverVars') }}</el-link>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelDirectory')">
+          {{ text('path') }}
+        </el-descriptions-item>
 
-            <!-- 如果没有系统信息数据，显示提示 -->
-            <el-empty v-if="Object.keys(systemInfo).length === 0" :description="t('adminHome.noSystemInfo')" />
+        <el-descriptions-item :label="t('adminHome.labelDotnetVersion')">
+          {{ text('version') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelApplication')">
+          <span :title="text('application')">{{ text('application') }}</span>
+        </el-descriptions-item>
+
+        <el-descriptions-item :label="t('adminHome.labelOs')">
+          {{ [text('os'), text('osVersion')].filter(Boolean).join(' ') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelMachineUser')">
+          {{ [text('machineProduct'), text('machineName')].filter(Boolean).join(', ') || '-' }}
+        </el-descriptions-item>
+
+        <el-descriptions-item :label="t('adminHome.labelProcessor')">
+          {{ text('cpu') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelServerTime')">
+          {{ [text('serverTime'), t('adminHome.upTime', { up: text('openTime') })].join(', ') }}
+        </el-descriptions-item>
+
+        <el-descriptions-item :label="t('adminHome.labelMemory')">
+          {{ text('memory') }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelProcessTime')">
+          {{ text('processTime') }}
+        </el-descriptions-item>
+
+        <el-descriptions-item :label="t('adminHome.labelAddress')">
+          <span class="addr">
+            <span :title="t('adminHome.labelHost')">{{ text('host') }}</span>
+            <span :title="t('adminHome.labelLocal')">{{ text('local') }}</span>
+            <span :title="t('adminHome.labelRemote')">[{{ text('remote') }}]</span>
+            <span v-if="realIp" :title="t('adminHome.labelReal')">[{{ realIp }}]</span>
+          </span>
+        </el-descriptions-item>
+        <el-descriptions-item :label="t('adminHome.labelSession')">
+          {{ text('gc') }}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-card>
+
+    <!-- 程序集：常驻显示，便于判断是否最新版本 -->
+    <el-card class="table-card" shadow="never">
+      <template #header>
+        <div class="card-header">
+          <span>{{ t('adminHome.assemblyList') }}</span>
+          <div class="card-tools">
+            <el-input
+              v-model="assemblyModel"
+              :placeholder="t('adminHome.filterAssemblies')"
+              size="small"
+              clearable
+              style="width: 200px"
+              @change="getAssemblyList"
+            />
+            <el-checkbox v-model="assemblyAll" size="small" @change="getAssemblyList">
+              {{ t('adminHome.allAssemblies') }}
+            </el-checkbox>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+      </template>
 
-    <el-row :gutter="20" style="margin-top: 20px">
-      <!-- 服务器变量 -->
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>{{ t('adminHome.serverVars') }}</span>
-              <el-button @click="getServerVarList" size="small">
-                <el-icon><Refresh /></el-icon>
-                {{ t('grid.refresh') }}
-              </el-button>
-            </div>
-          </template>
+      <el-table v-loading="loading.assemblies" :data="assemblies" size="small" max-height="520">
+        <el-table-column prop="name" :label="t('adminHome.assemblyName')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="title" :label="t('adminHome.assemblyTitle')" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="fileVersion" :label="t('adminHome.fileVersion')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="version" :label="t('adminHome.assemblyVersion')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="compileTime" :label="t('adminHome.compileTime')" min-width="150">
+          <template #default="{ row }">{{ formatDateTime(row.compileTime) }}</template>
+        </el-table-column>
+        <el-table-column prop="description" :label="t('adminHome.description')" min-width="300" show-overflow-tooltip />
+      </el-table>
+    </el-card>
 
-          <div v-loading="loading.serverVars" style="max-height: 400px; overflow-y: auto;">
-            <el-collapse v-model="activeServerVarTabs" accordion>
-              <!-- 服务器Headers -->
-              <el-collapse-item :title="t('adminHome.serverHeaders')" name="server">
-                <el-table :data="serverHeaders" size="small" stripe>
-                  <el-table-column prop="name" :label="t('adminHome.headerName')" width="180" />
-                  <el-table-column prop="value" :label="t('adminHome.value')" show-overflow-tooltip>
-                    <template #default="{ row }">
-                      <span :title="row.value">{{ row.value }}</span>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </el-collapse-item>
+    <!-- 会话 / 变量 / 模块：点击后弹窗查看 -->
+    <el-dialog v-model="dialogs.session" :title="t('adminHome.sessionList')" width="760px" append-to-body>
+      <el-table :data="sessionItems" size="small" max-height="60vh">
+        <el-table-column prop="name" :label="t('adminHome.attrName')" width="240" show-overflow-tooltip />
+        <el-table-column prop="value" :label="t('adminHome.value')" show-overflow-tooltip />
+      </el-table>
+      <el-empty v-if="!sessionItems.length" :description="t('adminHome.noData')" :image-size="60" />
+    </el-dialog>
 
-              <!-- 请求信息 -->
-              <el-collapse-item :title="t('adminHome.requestInfo')" name="request">
-                <el-table :data="requestInfo" size="small" stripe>
-                  <el-table-column prop="name" :label="t('adminHome.attrName')" width="180" />
-                  <el-table-column prop="value" :label="t('adminHome.value')" show-overflow-tooltip>
-                    <template #default="{ row }">
-                      <span :title="row.value">{{ formatRequestValue(row.value) }}</span>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </el-collapse-item>
-            </el-collapse>
+    <el-dialog v-model="dialogs.vars" :title="t('adminHome.serverVars')" width="900px" append-to-body>
+      <el-tabs v-model="varTab">
+        <el-tab-pane :label="t('adminHome.serverHeaders')" name="server">
+          <el-table :data="serverHeaders" size="small" max-height="55vh">
+            <el-table-column prop="name" :label="t('adminHome.headerName')" width="240" show-overflow-tooltip />
+            <el-table-column prop="value" :label="t('adminHome.value')" show-overflow-tooltip />
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane :label="t('adminHome.requestInfo')" name="request">
+          <el-table :data="requestInfo" size="small" max-height="55vh">
+            <el-table-column prop="name" :label="t('adminHome.attrName')" width="240" show-overflow-tooltip />
+            <el-table-column prop="value" :label="t('adminHome.value')" show-overflow-tooltip>
+              <template #default="{ row }">{{ formatRequestValue(row.value) }}</template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
 
-            <!-- 如果没有数据 -->
-            <el-empty v-if="serverHeaders.length === 0 && requestInfo.length === 0" :description="t('adminHome.noServerVars')" :image-size="80">
-              <el-button @click="getServerVarList" size="small">{{ t('adminHome.retry') }}</el-button>
-            </el-empty>
-          </div>
-        </el-card>
-      </el-col>
-
-      <!-- 加载模块列表 -->
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>{{ t('adminHome.loadedModules') }}</span>
-              <el-input
-                v-model="processModel"
-                :placeholder="t('adminHome.filterModules')"
-                style="width: 150px"
-                @change="getProcessList"
-              />
-            </div>
-          </template>
-
-          <div v-loading="loading.processes" style="max-height: 400px; overflow-y: auto;">
-            <el-table :data="processes" size="small" stripe>
-              <el-table-column prop="name" :label="t('adminHome.fileName')" width="200" show-overflow-tooltip />
-              <el-table-column prop="productName" :label="t('adminHome.productName')" width="150" show-overflow-tooltip />
-              <el-table-column prop="companyName" :label="t('adminHome.companyName')" width="120" show-overflow-tooltip />
-              <el-table-column prop="version" :label="t('adminHome.version')" width="100" />
-              <el-table-column prop="size" :label="t('fileManager.size')" width="100" align="right">
-                <template #default="{ row }">
-                  {{ formatFileSize(row.size) }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="fileName" :label="t('adminHome.fullPath')" min-width="300" show-overflow-tooltip />
-              <template #empty>
-                <el-empty :description="t('adminHome.noModules')" :image-size="80">
-                  <el-button @click="getProcessList" size="small">{{ t('adminHome.retry') }}</el-button>
-                </el-empty>
-              </template>
-            </el-table>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" style="margin-top: 20px">
-      <!-- 程序集列表 -->
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>{{ t('adminHome.assemblies') }}</span>
-              <div>
-                <el-input
-                  v-model="assemblyModel"
-                  :placeholder="t('adminHome.filterAssemblies')"
-                  style="width: 200px; margin-right: 10px"
-                  @change="getAssemblyList"
-                />
-              </div>
-            </div>
-          </template>
-
-          <div v-loading="loading.assemblies">
-            <el-table :data="assemblies" size="small">
-              <el-table-column prop="name" :label="t('adminHome.assemblyName')" width="200" show-overflow-tooltip />
-              <el-table-column prop="title" :label="t('adminHome.assemblyTitle')" width="180" show-overflow-tooltip />
-              <el-table-column prop="fileVersion" :label="t('adminHome.fileVersion')" width="120" />
-              <el-table-column prop="version" :label="t('adminHome.assemblyVersion')" width="120" />
-              <el-table-column prop="compileTime" :label="t('adminHome.compileTime')" width="150">
-                <template #default="{ row }">
-                  {{ formatDateTime(row.compileTime) }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="location" :label="t('adminHome.location')" min-width="300" show-overflow-tooltip />
-            </el-table>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" style="margin-top: 20px">
-      <!-- 菜单树 -->
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>{{ t('adminHome.menuTree') }}</span>
-              <el-select v-model="menuModule" :placeholder="t('adminHome.selectModule')" style="width: 150px" @change="getMenuTree">
-                <el-option :label="t('lovAdmin.all')" value="" />
-                <el-option label="Admin" value="Admin" />
-                <el-option label="Cube" value="Cube" />
-              </el-select>
-            </div>
-          </template>
-
-          <div v-loading="loading.menu">
-            <el-tree
-              :data="menuTree"
-              :props="{ children: 'children', label: 'displayName' }"
-              default-expand-all
-              node-key="id"
-            >
-              <template #default="{ data }">
-                <div class="menu-node">
-                  <span class="menu-icon" v-if="data.icon">
-                    <i :class="`fa ${data.icon}`"></i>
-                  </span>
-                  <span class="menu-name">{{ data.displayName }}</span>
-                  <span class="menu-url" v-if="data.url">({{ data.url }})</span>
-                  <el-tag v-if="!data.visible" type="info" size="small">{{ t('adminHome.hidden') }}</el-tag>
-                  <el-tag v-if="data.newWindow" type="warning" size="small">{{ t('menuAdmin.newWindow') }}</el-tag>
-                  <span class="menu-permissions" v-if="Object.keys(data.permissions).length > 0">
-                    <el-tag
-                      v-for="(permission, key) in data.permissions"
-                      :key="key"
-                      type="primary"
-                      size="small"
-                      style="margin-left: 4px"
-                    >
-                      {{ permission }}
-                    </el-tag>
-                  </span>
-                </div>
-              </template>
-            </el-tree>
-
-            <!-- 如果没有菜单数据 -->
-            <el-empty v-if="menuTree.length === 0" :description="t('adminHome.noMenu')" :image-size="80">
-              <el-button @click="getMenuTree" size="small">{{ t('adminHome.retry') }}</el-button>
-            </el-empty>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <el-dialog v-model="dialogs.modules" :title="t('adminHome.moduleList')" width="1000px" append-to-body>
+      <div class="dialog-toolbar">
+        <el-input
+          v-model="processModel"
+          :placeholder="t('adminHome.filterModules')"
+          size="small"
+          clearable
+          style="width: 220px"
+          @change="getProcessList"
+        />
+      </div>
+      <el-table v-loading="loading.processes" :data="processes" size="small" max-height="60vh">
+        <el-table-column prop="name" :label="t('adminHome.fileName')" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="productName" :label="t('adminHome.productName')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="companyName" :label="t('adminHome.companyName')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="version" :label="t('adminHome.version')" width="110" />
+        <el-table-column prop="size" :label="t('fileManager.size')" width="100" align="right">
+          <template #default="{ row }">{{ formatFileSize(row.size) }}</template>
+        </el-table-column>
+        <el-table-column prop="fileName" :label="t('adminHome.fullPath')" min-width="280" show-overflow-tooltip />
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -257,124 +188,46 @@ interface ProcessInfo {
 interface AssemblyInfo {
   name: string
   title: string
+  description: string
   fileVersion: string
   version: string
   compileTime: string
   location: string
 }
 
-interface MenuNode {
-  id: number
-  name: string
-  displayName: string
-  fullName: string
-  parentId: number
-  url: string
-  icon: string | null
-  visible: boolean
-  newWindow: boolean
-  permissions: Record<string, string>
-  children?: MenuNode[] | null
-}
-
 // 数据
 const systemInfo = reactive<SystemInfo>({})
 const { t } = useI18n()
 
-const serverVars = ref<ServerVar[]>([]) // 保留兼容性
+const loadError = ref('')
+const realIp = ref('')
 const serverHeaders = ref<ServerVar[]>([])
 const requestInfo = ref<RequestInfoItem[]>([])
+const sessionItems = ref<ServerVar[]>([])
 const processes = ref<ProcessInfo[]>([])
 const assemblies = ref<AssemblyInfo[]>([])
-const menuTree = ref<MenuNode[]>([])
 
 // UI状态
-const activeServerVarTabs = ref(['server']) // 默认展开服务器Headers
+const varTab = ref('server')
+const dialogs = reactive({ session: false, vars: false, modules: false, assemblies: false })
 // 筛选参数
 const processModel = ref('')
 const assemblyModel = ref('')
-const menuModule = ref('')
+const assemblyAll = ref(false)
 
 // 加载状态
 const loading = reactive({
   system: false,
   serverVars: false,
   processes: false,
-  assemblies: false,
-  menu: false
+  assemblies: false
 })
 
-// 系统信息字段标签映射
-const getSystemInfoLabel = (key: string): string => {
-  const labelMap: Record<string, string> = {
-    processTime: t('adminHome.labelProcessTime'),
-    cpu: t('adminHome.labelCpu'),
-    memory: t('adminHome.labelMemory'),
-    local: t('adminHome.labelLocal'),
-    host: t('adminHome.labelHost'),
-    version: t('adminHome.labelVersion'),
-    os: t('adminHome.labelOs'),
-    osVersion: t('adminHome.labelOsVersion'),
-    machineName: t('adminHome.labelMachineName'),
-    userName: t('adminHome.labelUserName'),
-    workingSet: t('adminHome.labelWorkingSet'),
-    totalMemory: t('adminHome.labelTotalMemory'),
-    availableMemory: t('adminHome.labelAvailableMemory'),
-    gcMemory: t('adminHome.labelGcMemory'),
-    processor: t('adminHome.labelProcessor'),
-    processorCount: t('adminHome.labelProcessorCount'),
-    disk: t('adminHome.labelDisk'),
-    network: t('adminHome.labelNetwork'),
-    runtime: t('adminHome.labelRuntime'),
-    startTime: t('adminHome.labelStartTime'),
-    upTime: t('adminHome.labelUpTime')
-  }
-
-  return labelMap[key] || key.charAt(0).toUpperCase() + key.slice(1) // 如果没有映射，首字母大写
-}
-
-// 格式化系统信息值
-const formatSystemInfoValue = (value: string | number | boolean | object | null | undefined): string => {
-  if (value === null || value === undefined) {
-    return t('adminHome.noData')
-  }
-
-  if (typeof value === 'boolean') {
-    return value ? t('common.yes') : t('common.no')
-  }
-
-  if (typeof value === 'number') {
-    return value.toString()
-  }
-
-  if (typeof value === 'object') {
-    // 如果是对象，尝试格式化显示
-    if (Array.isArray(value)) {
-      return value.join(', ')
-    }
-
-    // 对于对象类型，显示关键信息
-    try {
-      // 特殊处理 host 对象
-      if (value && typeof value === 'object' &&
-          ('machineName' in value || 'ip' in value)) {
-        const parts = []
-        const hostObj = value as Record<string, string | number>
-        if (hostObj.machineName) parts.push(`${t('adminHome.hostMachine')}: ${hostObj.machineName}`)
-        if (hostObj.ip) parts.push(`IP: ${hostObj.ip}`)
-        if (hostObj.port) parts.push(`${t('adminHome.hostPort')}: ${hostObj.port}`)
-        if (hostObj.domain) parts.push(`${t('adminHome.hostDomain')}: ${hostObj.domain}`)
-        return parts.length > 0 ? parts.join(', ') : JSON.stringify(value)
-      }
-
-      // 其他对象类型，尝试显示为 JSON 字符串
-      return JSON.stringify(value, null, 0)
-    } catch {
-      return String(value) || t('adminHome.noData')
-    }
-  }
-
-  return String(value) || t('adminHome.noData')
+/** 取系统信息里的文本值，缺失统一显示占位符 */
+const text = (key: string): string => {
+  const value = systemInfo[key]
+  if (value === null || value === undefined || value === '') return '-'
+  return String(value)
 }
 
 // 格式化文件大小
@@ -414,13 +267,20 @@ const formatDateTime = (dateTime: string): string => {
   }
 }
 
-// 刷新系统信息
-const refreshSystemInfo = async () => {
+// 刷新整页（系统信息 + 程序集）
+const refreshAll = async () => {
   loading.system = true
-  await getMainInfo()
-  // 如果Main接口数据不够完整，可以调用备用接口补充
-  // await getSystemInfo()
+  loadError.value = ''
+  await Promise.all([getMainInfo(), getAssemblyList()])
   loading.system = false
+}
+
+// 打开弹窗时按需加载对应数据
+const openDialog = async (name: 'session' | 'vars' | 'modules' | 'assemblies') => {
+  dialogs[name] = true
+  if (name === 'vars') await getServerVarList()
+  if (name === 'modules') await getProcessList()
+  if (name === 'session') await getSessionList()
 }
 
 // 获取主要信息（系统信息）
@@ -429,12 +289,10 @@ const getMainInfo = async () => {
     const data = unwrapApiData<Record<string, unknown>>(await request.get('/Admin/Index/Main'))
 
     // 直接使用 API 返回的所有字段，不进行固定字段映射
-    // 清空之前的数据
     Object.keys(systemInfo).forEach(key => {
       delete systemInfo[key]
     })
 
-    // 将所有返回的字段添加到 systemInfo 中
     if (data && typeof data === 'object') {
       Object.keys(data).forEach(key => {
         if (data[key] !== null && data[key] !== undefined) {
@@ -442,9 +300,26 @@ const getMainInfo = async () => {
         }
       })
     }
+
+    // 反向代理后 RemoteIpAddress 是代理地址，真实客户端 IP 由 X-Forwarded-For 等给出，两者不同才额外展示
+    const real = systemInfo['userHost']
+    realIp.value = real && String(real) !== String(systemInfo['remote'] ?? '').split(':')[0] ? String(real) : ''
   } catch (error) {
     console.error('Failed to load the main info:', error)
-    // 错误提示已在 request 拦截器中处理
+    loadError.value = t('serverInfo.loadFailed')
+  }
+}
+
+// 获取会话列表
+const getSessionList = async () => {
+  try {
+    const data = unwrapApiData<{ session?: ServerVar[]; extra?: ServerVar[] }>(
+      await request.get('/Admin/Index/SessionList'),
+    )
+    const items = [...(data?.session ?? []), ...(data?.extra ?? [])]
+    sessionItems.value = items.map(e => ({ name: e.name ?? '', value: e.value ?? '' }))
+  } catch {
+    sessionItems.value = []
   }
 }
 
@@ -458,45 +333,17 @@ const getServerVarList = async () => {
       request?: Array<{ name?: string; value?: string | number | boolean | object | null }>;
     }>(await request.get('/Admin/Index/ServerVarList'))
 
-    if (data && typeof data === 'object') {
-      // 处理服务器Headers数据
-      if (data.server && Array.isArray(data.server)) {
-        serverHeaders.value = data.server.map((item: { name?: string; value?: string }) => ({
-          name: item.name || '',
-          value: item.value || ''
-        }))
-      } else {
-        serverHeaders.value = []
-      }
-
-      // 处理请求信息数据
-      if (data.request && Array.isArray(data.request)) {
-        requestInfo.value = data.request.map((item: { name?: string; value?: string | number | boolean | object | null }) => ({
-          name: item.name || '',
-          value: item.value ?? ''
-        }))
-      } else {
-        requestInfo.value = []
-      }
-
-      // 兼容旧的serverVars变量 - 合并所有数据
-      const allVars = [
-        ...serverHeaders.value,
-        ...requestInfo.value.map(item => ({
-          name: item.name,
-          value: formatRequestValue(item.value)
-        }))
-      ]
-      serverVars.value = allVars
-    } else {
-      serverHeaders.value = []
-      requestInfo.value = []
-      serverVars.value = []
-    }
+    serverHeaders.value = (data?.server ?? []).map(item => ({
+      name: item.name || '',
+      value: item.value || ''
+    }))
+    requestInfo.value = (data?.request ?? []).map(item => ({
+      name: item.name || '',
+      value: item.value ?? ''
+    }))
   } catch {
     serverHeaders.value = []
     requestInfo.value = []
-    serverVars.value = []
   } finally {
     loading.serverVars = false
   }
@@ -530,7 +377,7 @@ const getAssemblyList = async () => {
     loading.assemblies = true
 
     const data = unwrapApiData<AssemblyInfo[]>(await request.get('/Admin/Index/AssemblyList', {
-      params: { model: assemblyModel.value }
+      params: { model: assemblyAll.value ? 'All' : assemblyModel.value }
     }))
 
     if (Array.isArray(data)) {
@@ -542,27 +389,6 @@ const getAssemblyList = async () => {
     assemblies.value = []
   } finally {
     loading.assemblies = false
-  }
-}
-
-// 获取菜单树
-const getMenuTree = async () => {
-  try {
-    loading.menu = true
-
-    const data = unwrapApiData<MenuNode[]>(await request.get('/Admin/Index/GetMenuTree', {
-      params: { module: menuModule.value }
-    }))
-
-    if (Array.isArray(data)) {
-      menuTree.value = data
-    } else {
-      menuTree.value = []
-    }
-  } catch {
-    menuTree.value = []
-  } finally {
-    loading.menu = false
   }
 }
 
@@ -614,85 +440,55 @@ const formatRequestValue = (value: string | number | boolean | object | null): s
   return String(value) || t('adminHome.empty')
 }
 
-// 组件挂载时加载数据
-onMounted(async () => {
-  // 首先加载主要的系统信息
-  loading.system = true
-  try {
-    await getMainInfo()
-  } finally {
-    loading.system = false
-  }
-
-  // 然后加载其他信息
-  getServerVarList()
-  getProcessList()
-  getAssemblyList()
-  getMenuTree()
-})
+// 组件挂载：只加载首屏需要的信息，变量/模块/会话按打开弹窗时再取
+onMounted(() => refreshAll())
 </script>
 
 <style scoped>
+.sys-page {
+  padding-bottom: 24px;
+}
+
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .page-header h1 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
+  margin: 0;
+  font-size: 20px;
   font-weight: 500;
 }
 
-.page-header p {
-  margin: 0;
-  color: #666;
-  font-size: 14px;
+.info-card,
+.table-card {
+  margin-bottom: 16px;
 }
+
+.inline-link {
+  margin-left: 10px;
+  font-size: 12px;
+}
+
+.addr span {
+  margin-right: 6px;
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-/* 菜单树样式 */
-.menu-node {
+.card-tools {
   display: flex;
   align-items: center;
-  flex: 1;
-  gap: 8px;
+  gap: 12px;
 }
 
-.menu-icon {
-  color: #409eff;
-  min-width: 16px;
-}
-
-.menu-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.menu-url {
-  color: #909399;
-  font-size: 12px;
-  font-family: monospace;
-}
-
-.menu-permissions {
-  margin-left: auto;
-  display: flex;
-  gap: 4px;
-}
-
-/* 隐藏菜单项的样式 */
-.el-tree-node__content:has(.menu-node .el-tag) {
-  opacity: 0.7;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+.dialog-toolbar {
+  margin-bottom: 12px;
 }
 </style>
