@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using System.Xml.Serialization;
+using Microsoft.AspNetCore.Mvc;
 using NewLife.Collections;
 using XCode;
 using XCode.Configuration;
@@ -209,6 +210,8 @@ public class DataField : IDictionarySource
                 ["key"] = MapProvider.Key.IsNullOrEmpty() ? mapFact?.Unique?.Name : MapProvider.Key,
                 ["display"] = mapFact?.Table?.Master?.Name,
                 ["table"] = mapFact?.Table?.TableName,
+                // 关联实体的控制器区域，前端据此拼 /api/{area}/{entity} 远程搜索，无需自行维护映射表
+                ["area"] = ResolveArea(MapProvider.EntityType),
             };
         }
         if (!ValueField.IsNullOrEmpty()) dic["valueField"] = ValueField;
@@ -697,5 +700,71 @@ public class DataField : IDictionarySource
     /// <returns></returns>
     [return: NotNullIfNotNull(nameof(obj))]
     public static implicit operator DataField(FieldItem obj) => obj == null ? null : new DataField(obj);
+    #endregion
+
+    #region 辅助
+    /// <summary>解析实体所属控制器区域，供前端拼接远程搜索地址</summary>
+    /// <param name="entityType">关联实体类型</param>
+    /// <returns>区域名称；未注册或无法判定时返回 Admin</returns>
+    /// <remarks>
+    /// 区域特性标在控制器上，而实体本身通常是 XCode 生成的业务类型，两者命名空间并不相同，
+    /// 因此需按「控制器泛型实参 == 实体类型」反查区域，命中不了再退回命名空间前缀。
+    /// </remarks>
+    private static String ResolveArea(Type entityType)
+    {
+        if (entityType == null) return "Admin";
+
+        var byController = FindAreaByController(entityType);
+        if (byController != null) return byController;
+
+        // 兜底：部分实体自身就放在 {区域}.Controllers 命名空间下
+        var ns = entityType.FullName;
+        if (ns != null)
+        {
+            foreach (var areaType in AreaBase.GetAreas().OrderByDescending(e => e.Namespace?.Length ?? 0))
+            {
+                var prefix = areaType.Namespace + ".Controllers";
+                if (ns.StartsWith(prefix, StringComparison.Ordinal)) return areaType.Name.TrimSuffix("Area");
+            }
+        }
+
+        return "Admin";
+    }
+
+    /// <summary>按控制器泛型实参反查实体所属区域</summary>
+    /// <param name="entityType">实体类型</param>
+    /// <returns>区域名称；未命中返回 null</returns>
+    /// <remarks>
+    /// 不依赖 <see cref="AreaBase"/> 的运行时注册表（它只在 Web 启动扫描时填充，单元测试等场景为空），
+    /// 直接扫描魔方程序集里的控制器与区域特性，保证任何宿主下结果一致。
+    /// </remarks>
+    private static String FindAreaByController(Type entityType)
+    {
+        var asm = typeof(DataField).Assembly;
+
+        Type[] types;
+        try
+        {
+            types = asm.GetTypes();
+        }
+        catch (ReflectionTypeLoadException ex)
+        {
+            types = ex.Types.Where(e => e != null).ToArray()!;
+        }
+
+        foreach (var ctrl in types)
+        {
+            if (!ctrl.IsSubclassOf(typeof(ControllerBase))) continue;
+            if (!(ctrl.GetCustomAttribute<AreaBase>(true) is AreaBase area)) continue;
+
+            for (var baseType = ctrl.BaseType; baseType != null; baseType = baseType.BaseType)
+            {
+                if (baseType.IsGenericType && baseType.GetGenericArguments().Contains(entityType))
+                    return area.RouteValue.TrimSuffix("Area");
+            }
+        }
+
+        return null;
+    }
     #endregion
 }
