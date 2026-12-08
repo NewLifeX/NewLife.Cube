@@ -5,29 +5,23 @@
  * 元数据表达不了：数据库清单、表结构/实体结构诊断、模型差异与备份动作。
  * 数据全部来自 `DbController` 的 JSON 接口，状态与动作收在 `useDbAdmin`，本文件只做渲染。
  */
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
+import type { DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
 import { useDbAdmin } from './useDbAdmin';
 
 const { t } = useI18n();
-const {
-  databases,
-  loading,
-  schemaVisible,
-  schemaLoading,
-  schemaMode,
-  schemas,
-  diffVisible,
-  diffLoading,
-  diffs,
-  loadDatabases,
-  openSchema,
-  openDiff,
-  compact,
-  backup,
-  downloadSchema,
-} = useDbAdmin();
+const { databases, loading, acting, schemaVisible, schemaLoading, schemaMode, schemas, diffVisible, diffLoading, diffs, loadDatabases, openSchema, openDiff, compact, backup, downloadSchema } = useDbAdmin();
+
+/** 连接串详情：完整展示已脱敏的连接串，避免被表格省略号截断 */
+const connVisible = ref(false);
+const connRow = ref<DbItemView | null>(null);
+
+function showConnection(row: DbItemView) {
+  connRow.value = row;
+  connVisible.value = true;
+}
 
 onMounted(() => loadDatabases());
 </script>
@@ -50,9 +44,18 @@ onMounted(() => loadDatabases());
       </template>
 
       <el-table v-loading="loading" :data="databases" size="small" border>
-        <el-table-column prop="name" :label="t('common.name')" min-width="120" />
-        <el-table-column prop="connStr" :label="t('db.connection')" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="type" :label="t('db.type')" width="110" />
+        <el-table-column prop="name" :label="t('common.name')" min-width="140" />
+        <el-table-column prop="connStr" :label="t('db.connection')" min-width="240" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span class="conn-cell">
+              {{ row.connStr || '-' }}
+              <el-link v-if="row.connStr" type="primary" class="conn-more" @click="showConnection(row)">
+                {{ t('db.connectionDetail') }}
+              </el-link>
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="type" :label="t('db.type')" width="120" />
         <el-table-column prop="version" :label="t('db.version')" min-width="150" show-overflow-tooltip />
         <el-table-column prop="driver" :label="t('db.driver')" min-width="150" show-overflow-tooltip />
         <el-table-column prop="driverVersion" :label="t('db.driverVersion')" width="120" />
@@ -69,23 +72,42 @@ onMounted(() => loadDatabases());
         </el-table-column>
         <el-table-column prop="backups" :label="t('db.backups')" width="90" align="center" />
 
-        <el-table-column :label="t('common.actions')" width="400" fixed="right">
+        <!-- 表/实体数量已可直接点击，动作列不再重复入口 -->
+        <el-table-column :label="t('common.actions')" width="320" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openSchema('tables', row.name)">
-              {{ t('db.viewTables') }}
-            </el-button>
-            <el-button link type="primary" @click="openSchema('entities', row.name)">
-              {{ t('db.viewEntities') }}
-            </el-button>
             <el-button link type="primary" @click="openDiff(row.name)">{{ t('db.viewDiff') }}</el-button>
-            <el-button link type="primary" @click="compact(row.name)">{{ t('db.compact') }}</el-button>
-            <el-button link type="primary" @click="backup(row.name, false)">{{ t('db.backup') }}</el-button>
-            <el-button link type="primary" @click="backup(row.name, true)">{{ t('db.backupAndCompress') }}</el-button>
-            <el-button link type="primary" @click="downloadSchema(row.name)">{{ t('db.downloadSchema') }}</el-button>
+            <el-button link type="primary" :loading="acting === `${row.name}:compact`" @click="compact(row.name)">
+              {{ t('db.compact') }}
+            </el-button>
+            <el-button link type="primary" :loading="acting === `${row.name}:backup`" @click="backup(row.name, false)">
+              {{ t('db.backup') }}
+            </el-button>
+            <el-button link type="primary" :loading="acting === `${row.name}:compress`" @click="backup(row.name, true)">
+              {{ t('db.backupAndCompress') }}
+            </el-button>
+            <!-- 下载走接口返回的二进制，按钮始终可点，失败时提示原因 -->
+            <el-button link type="primary" :loading="acting === `${row.name}:download`" @click="downloadSchema(row.name)">
+              {{ t('db.downloadSchema') }}
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
     </el-card>
+
+    <el-dialog v-model="connVisible" :title="`${t('db.connection')} - ${connRow?.name ?? ''}`" width="680px">
+      <el-descriptions :column="1" border>
+        <el-descriptions-item :label="t('db.type')">{{ connRow?.type || '-' }}</el-descriptions-item>
+        <el-descriptions-item :label="t('db.version')">{{ connRow?.version || '-' }}</el-descriptions-item>
+        <el-descriptions-item :label="t('db.driver')">{{ connRow?.driver || '-' }}</el-descriptions-item>
+        <el-descriptions-item :label="t('db.connection')">
+          <code class="conn-full">{{ connRow?.connStr || '-' }}</code>
+        </el-descriptions-item>
+      </el-descriptions>
+      <p class="muted">{{ t('db.connectionMasked') }}</p>
+      <template #footer>
+        <el-button @click="connVisible = false">{{ t('button.close') }}</el-button>
+      </template>
+    </el-dialog>
 
     <el-dialog
       v-model="schemaVisible"
@@ -206,5 +228,23 @@ onMounted(() => loadDatabases());
   line-height: 1.6;
   background: var(--el-fill-color-light);
   border-radius: var(--el-border-radius-base);
+}
+
+.conn-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.conn-more {
+  flex: none;
+  font-size: 12px;
+}
+
+.conn-full {
+  font-family: var(--el-font-family-mono, monospace);
+  font-size: 12px;
+  word-break: break-all;
 }
 </style>

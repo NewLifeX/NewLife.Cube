@@ -29,67 +29,81 @@
         </div>
       </template>
 
-      <div class="file-operations">
-        <el-form :model="queryForm" inline>
-          <el-form-item :label="t('fileManager.path')">
-            <el-input
-              v-model="queryForm.r"
-              :placeholder="t('fileManager.pathHint')"
-              style="width: 300px"
-            />
-          </el-form-item>
-          <el-form-item :label="t('fileManager.sort')">
-            <el-select v-model="queryForm.sort" :placeholder="t('fileManager.sortHint')" style="width: 120px">
+      <div class="file-layout">
+        <!-- 左侧目录树：与 ACE 一致，方便在层级间快速切换 -->
+        <aside class="file-tree" v-loading="loading.tree">
+          <div class="file-tree-title">{{ t('fileManager.directory') }}</div>
+          <el-tree
+            :data="directoryTree"
+            node-key="path"
+            :props="{ label: 'label', children: 'children' }"
+            :default-expanded-keys="['']"
+            :current-node-key="currentPath"
+            highlight-current
+            :expand-on-click-node="false"
+            @node-click="onTreeClick"
+          />
+        </aside>
+
+        <section class="file-main">
+          <div class="file-operations">
+            <el-breadcrumb separator="/">
+              <el-breadcrumb-item v-for="(crumb, index) in breadcrumbs" :key="crumb.path">
+                <el-link v-if="index < breadcrumbs.length - 1" type="primary" @click="navigate(crumb.path)">
+                  {{ crumb.label }}
+                </el-link>
+                <span v-else>{{ crumb.label }}</span>
+              </el-breadcrumb-item>
+            </el-breadcrumb>
+            <el-select v-model="queryForm.sort" :placeholder="t('fileManager.sortHint')" style="width: 120px" @change="getFileList">
               <el-option :label="t('common.name')" value="name" />
               <el-option :label="t('fileManager.size')" value="size" />
               <el-option :label="t('fileManager.time')" value="time" />
             </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="getFileList">{{ t('button.search') }}</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
+          </div>
 
-      <div class="file-list" v-loading="loading.list">
-        <el-table :data="fileList" style="width: 100%">
-          <el-table-column :label="t('fileManager.fileName')" min-width="220">
-            <template #default="{ row }">
-              <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row)">
-                📁 {{ row.name }}
-              </el-button>
-              <span v-else>📄 {{ row.name }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
-          <el-table-column prop="modified" :label="t('fileManager.modified')" width="180" />
-          <el-table-column prop="type" :label="t('fileManager.type')" width="100" />
-          <el-table-column :label="t('common.actions')" width="520">
-            <template #default="{ row }">
-              <el-button v-if="!row.directory" size="small" @click="handleDownload(row)">
-                {{ t('fileManager.download') }}
-              </el-button>
-              <el-button size="small" @click="handleCompress(row)">
-                {{ t('fileManager.compress') }}
-              </el-button>
-              <el-button size="small" @click="handleDecompress(row)">
-                {{ t('fileManager.decompress') }}
-              </el-button>
-              <el-button size="small" @click="handleCopy(row, false)">
-                {{ t('fileManager.copy') }}
-              </el-button>
-              <el-button size="small" @click="handleCopy(row, true)">
-                {{ t('fileManager.move') }}
-              </el-button>
-              <el-button size="small" @click="handleRename(row)">
-                {{ t('fileManager.rename') }}
-              </el-button>
-              <el-button size="small" type="danger" @click="handleDelete(row)">
-                {{ t('button.delete') }}
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+          <div class="file-list" v-loading="loading.list">
+            <el-table :data="fileList" style="width: 100%">
+              <el-table-column :label="t('fileManager.fileName')" min-width="240">
+                <template #default="{ row }">
+                  <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row)">
+                    📁 {{ row.name }}
+                  </el-button>
+                  <span v-else>{{ iconOf(row) }} {{ row.name }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
+              <el-table-column prop="modified" :label="t('fileManager.modified')" width="180" />
+              <el-table-column prop="type" :label="t('fileManager.type')" width="100" />
+              <el-table-column :label="t('common.actions')" width="520">
+                <template #default="{ row }">
+                  <!-- 只有文件能下载、压缩、解压，且解压只对压缩包开放 -->
+                  <el-button v-if="!row.directory" size="small" @click="handleDownload(row)">
+                    {{ t('fileManager.download') }}
+                  </el-button>
+                  <el-button v-if="canCompress(row)" size="small" @click="handleCompress(row)">
+                    {{ t('fileManager.compress') }}
+                  </el-button>
+                  <el-button v-if="canDecompress(row)" size="small" @click="handleDecompress(row)">
+                    {{ t('fileManager.decompress') }}
+                  </el-button>
+                  <el-button size="small" @click="handleCopy(row, false)">
+                    {{ t('fileManager.copy') }}
+                  </el-button>
+                  <el-button size="small" @click="handleCopy(row, true)">
+                    {{ t('fileManager.move') }}
+                  </el-button>
+                  <el-button size="small" @click="handleRename(row)">
+                    {{ t('fileManager.rename') }}
+                  </el-button>
+                  <el-button size="small" type="danger" @click="handleDelete(row)">
+                    {{ t('button.delete') }}
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </section>
       </div>
     </el-card>
 
@@ -150,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessageBox } from 'element-plus'
 import { ElMessage } from 'element-plus'
@@ -167,6 +181,8 @@ interface FileInfo {
   path: string
   FullName?: string
   Directory?: boolean
+  /** 映射后的小写别名，表格模板统一用它判断目录 */
+  directory?: boolean
 }
 
 // 对话框状态
@@ -195,9 +211,94 @@ const moveMode = ref(false)
 // 加载状态
 const loading = reactive({
   list: false,
+  tree: false,
   upload: false,
   avatar: false
 })
+
+/** 左侧目录树节点 */
+interface DirNode {
+  path: string
+  label: string
+  children?: DirNode[]
+}
+
+const directoryTree = ref<DirNode[]>([{ path: '', label: '/', children: [] }])
+const currentPath = ref('')
+
+/** 压缩包后缀：只有这些文件才提供解压 */
+const ARCHIVE_EXT = ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz'];
+/** 不参与压缩的自身压缩包与数据库文件 */
+const NO_COMPRESS_EXT = [...ARCHIVE_EXT, 'db', 'bak'];
+
+function extOf(name: string): string {
+  const index = name.lastIndexOf('.');
+  return index > 0 ? name.slice(index + 1).toLowerCase() : '';
+}
+
+/** 目录不压缩；已压缩文件与数据库文件再压缩没有意义 */
+function canCompress(row: FileInfo): boolean {
+  if (row.directory) return row.name !== '.';
+  return !NO_COMPRESS_EXT.includes(extOf(row.name));
+}
+
+/** 只有压缩包可以解压 */
+function canDecompress(row: FileInfo): boolean {
+  return !row.directory && ARCHIVE_EXT.includes(extOf(row.name));
+}
+
+function iconOf(row: FileInfo): string {
+  if (ARCHIVE_EXT.includes(extOf(row.name))) return '🗜';
+  if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'ico'].includes(extOf(row.name))) return '🖼';
+  if (['db', 'sqlite', 'bak'].includes(extOf(row.name))) return '🗄';
+  return '📄';
+}
+
+/** 面包屑：把当前路径按层级拆开 */
+const breadcrumbs = computed(() => {
+  const parts = currentPath.value.replace(/\\/g, '/').split('/').filter(Boolean);
+  const list = [{ path: '', label: '/' }];
+  let acc = '';
+  for (const part of parts) {
+    acc = acc ? `${acc}/${part}` : part;
+    list.push({ path: acc, label: part });
+  }
+  return list;
+});
+
+function navigate(path: string) {
+  currentPath.value = path;
+  queryForm.r = path;
+  void getFileList();
+  void getDirectoryTree();
+}
+
+function onTreeClick(node: DirNode) {
+  navigate(node.path);
+}
+
+/** 拉取目录树：只展开两层，避免大目录一次拉爆 */
+async function getDirectoryTree(path = currentPath.value) {
+  loading.tree = true;
+  try {
+    const data = await request.get('/Admin/File', {
+      params: { r: path || undefined, sort: 'name' },
+    });
+    const body = data as { data?: unknown };
+    const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>;
+    const children = items
+      .filter((item) => item.directory === true && item.name && item.name !== '..')
+      .map<DirNode>((item) => ({
+        path: String(item.fullName ?? item.raw ?? ''),
+        label: String(item.name),
+      }));
+    directoryTree.value = [{ path: '', label: '/', children }];
+  } catch {
+    directoryTree.value = [{ path: '', label: '/' }];
+  } finally {
+    loading.tree = false;
+  }
+}
 
 // 上传组件引用
 const uploadRef = ref()
@@ -331,8 +432,7 @@ const handleDecompress = async (row: FileInfo) => {
 
 /** 进入子目录 */
 const enterDirectory = (row: FileInfo) => {
-  queryForm.r = row.FullName || row.path
-  getFileList()
+  navigate(row.FullName || row.path)
 }
 
 /** 新建文件夹 */
@@ -426,6 +526,7 @@ const handleDelete = async (row: FileInfo) => {
 // 组件挂载时获取文件列表
 onMounted(() => {
   getFileList()
+  getDirectoryTree()
 })
 </script>
 
@@ -452,10 +553,51 @@ onMounted(() => {
 }
 
 .file-operations {
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.file-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.file-tree {
+  flex: 0 0 240px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 8px;
+  border-right: 1px solid var(--el-border-color-lighter);
+}
+
+.file-tree-title {
+  margin-bottom: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.file-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .file-list {
-  margin-top: 20px;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .file-layout {
+    flex-direction: column;
+  }
+  .file-tree {
+    flex: none;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
 }
 </style>
