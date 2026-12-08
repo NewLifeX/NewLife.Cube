@@ -80,6 +80,12 @@ export type DevelopAction = 'Backup' | 'BackupAndExport' | 'Restore' | 'Clear';
 export interface BackendField {
   /** 属性名（PascalCase，如 `Name`） */
   name: string;
+  /** 查询参数名（小驼峰，如 `parentId`）。提交取数时优先用它 */
+  queryName?: string;
+  /** 列宽下限（后端 ListField.MinWidth），列宽在区间内按内容撑开 */
+  minWidth?: number;
+  /** 列宽上限（后端 ListField.ColumnMaxWidth），超出后省略并悬浮显示全文 */
+  columnMaxWidth?: number;
   /** 显示名 */
   displayName?: string;
   /** 描述（用作表单占位提示） */

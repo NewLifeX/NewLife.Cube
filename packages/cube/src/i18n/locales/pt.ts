@@ -1453,6 +1453,7 @@ export default {
   'db.viewEntities': 'Ver entidades',
   'db.viewDiff': 'Diferenças do modelo',
   'db.downloadSchema': 'Baixar esquema',
+  'db.filterSchema': 'Filtrar tabelas ou entidades',
   'db.tableStructureTitle': 'Estrutura da tabela',
   'db.entityStructureTitle': 'Estrutura da entidade',
   'db.diffTitle': 'Diferenças do modelo',

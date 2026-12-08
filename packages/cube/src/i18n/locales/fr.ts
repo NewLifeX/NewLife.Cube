@@ -1608,6 +1608,7 @@ export default {
   'db.viewEntities': 'Voir les entités',
   'db.viewDiff': 'Différences de modèle',
   'db.downloadSchema': 'Télécharger le schéma',
+  'db.filterSchema': 'Filtrer les tables ou entités',
   'db.tableStructureTitle': 'Structure de la table',
   'db.entityStructureTitle': 'Structure de l\'entité',
   'db.diffTitle': 'Différences de modèle',

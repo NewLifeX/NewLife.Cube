@@ -1453,6 +1453,7 @@ export default {
   'db.viewEntities': 'エンティティを表示',
   'db.viewDiff': 'モデル差異',
   'db.downloadSchema': 'スキーマをダウンロード',
+  'db.filterSchema': 'テーブルまたはエンティティを絞り込む',
   'db.tableStructureTitle': 'テーブル構造',
   'db.entityStructureTitle': 'エンティティ構造',
   'db.diffTitle': 'モデル差異',

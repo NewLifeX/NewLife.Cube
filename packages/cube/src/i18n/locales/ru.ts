@@ -1453,6 +1453,7 @@ export default {
   'db.viewEntities': 'Показать сущности',
   'db.viewDiff': 'Различия модели',
   'db.downloadSchema': 'Скачать схему',
+  'db.filterSchema': 'Фильтр таблиц или сущностей',
   'db.tableStructureTitle': 'Структура таблицы',
   'db.entityStructureTitle': 'Структура сущности',
   'db.diffTitle': 'Различия модели',

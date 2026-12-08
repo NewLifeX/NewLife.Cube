@@ -33,6 +33,7 @@
 import { computed, reactive, ref } from 'vue';
 import { routeToApiPrefix, resolveKey } from '../utils/url';
 import { normalizeOverrideFields, normalizePageMeta } from '../utils/fieldMeta';
+import { queryKeyOf } from '../types/field';
 import { applyPagePreset, filterToolbarItems, getPagePreset, type PagePreset } from './pagePreset';
 import { readSharePayload, stripCredentialParams } from './shareList.logic';
 import { serializeSubmitModel } from '../utils/fieldControl';
@@ -357,7 +358,8 @@ export function createCubeEngine(
    */
   function resetSearchModel(): void {
     clearModel(searchModel);
-    for (const field of fields.value.searchFields) searchModel[field.name] = undefined;
+    // 查询键用小驼峰（后端 /meta 的 queryName），与地址栏约定一致
+    for (const field of fields.value.searchFields) searchModel[queryKeyOf(field)] = undefined;
   }
 
   /** 表单模型初值：preset 默认值 > Boolean 默认 false（开关需要确定态）> undefined */

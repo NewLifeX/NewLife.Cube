@@ -1453,6 +1453,7 @@ export default {
   'db.viewEntities': 'Entitäten anzeigen',
   'db.viewDiff': 'Modellabweichungen',
   'db.downloadSchema': 'Schema herunterladen',
+  'db.filterSchema': 'Tabellen oder Entitäten filtern',
   'db.tableStructureTitle': 'Tabellenstruktur',
   'db.entityStructureTitle': 'Entitätsstruktur',
   'db.diffTitle': 'Modellabweichungen',

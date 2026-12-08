@@ -482,6 +482,7 @@ export default {
   'db.viewEntities': '查看实体',
   'db.viewDiff': '模型差异',
   'db.downloadSchema': '下载表结构',
+  'db.filterSchema': '筛选表或实体',
   'db.tableStructureTitle': '表结构',
   'db.entityStructureTitle': '实体结构',
   'db.diffTitle': '模型差异',

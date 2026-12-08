@@ -483,6 +483,7 @@ export default {
   'db.viewEntities': 'View entities',
   'db.viewDiff': 'Model differences',
   'db.downloadSchema': 'Download schema',
+  'db.filterSchema': 'Filter tables or entities',
   'db.tableStructureTitle': 'Table structure',
   'db.entityStructureTitle': 'Entity structure',
   'db.diffTitle': 'Model differences',

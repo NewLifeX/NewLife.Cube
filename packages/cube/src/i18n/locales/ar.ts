@@ -1529,6 +1529,7 @@ export default {
   'db.viewEntities': 'عرض الكيانات',
   'db.viewDiff': 'فروق النموذج',
   'db.downloadSchema': 'تنزيل المخطط',
+  'db.filterSchema': 'تصفية الجداول أو الكيانات',
   'db.tableStructureTitle': 'بنية الجدول',
   'db.entityStructureTitle': 'بنية الكيان',
   'db.diffTitle': 'فروق النموذج',

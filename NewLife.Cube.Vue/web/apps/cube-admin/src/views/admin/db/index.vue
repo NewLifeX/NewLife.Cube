@@ -5,7 +5,7 @@
  * 元数据表达不了：数据库清单、表结构/实体结构诊断、模型差异与备份动作。
  * 数据全部来自 `DbController` 的 JSON 接口，状态与动作收在 `useDbAdmin`，本文件只做渲染。
  */
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
 import type { DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
@@ -13,6 +13,22 @@ import { useDbAdmin } from './useDbAdmin';
 
 const { t } = useI18n();
 const { databases, loading, acting, schemaVisible, schemaLoading, schemaMode, schemas, diffVisible, diffLoading, diffs, loadDatabases, openSchema, openDiff, compact, backup, downloadSchema } = useDbAdmin();
+
+/** 表/实体结构：折叠项与过滤关键字。表多时默认全收起，按需展开 */
+const openedSchemas = ref<string[]>([]);
+const schemaFilter = ref('');
+
+/** 按过滤关键字筛选表/实体，匹配名称、表名与显示名 */
+const filteredSchemas = computed(() => {
+  const keyword = schemaFilter.value.trim().toLowerCase();
+  if (!keyword) return schemas.value;
+  return schemas.value.filter(
+    (item) =>
+      String(item.name ?? '').toLowerCase().includes(keyword) ||
+      String(item.tableName ?? '').toLowerCase().includes(keyword) ||
+      String(item.displayName ?? '').toLowerCase().includes(keyword),
+  );
+});
 
 /** 连接串详情：完整展示已脱敏的连接串，避免被表格省略号截断 */
 const connVisible = ref(false);
@@ -45,7 +61,7 @@ onMounted(() => loadDatabases());
 
       <el-table v-loading="loading" :data="databases" size="small" border>
         <el-table-column prop="name" :label="t('common.name')" min-width="140" />
-        <el-table-column prop="connStr" :label="t('db.connection')" min-width="240" show-overflow-tooltip>
+        <el-table-column prop="connStr" :label="t('db.connection')" min-width="320" max-width="720" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="conn-cell">
               {{ row.connStr || '-' }}
@@ -55,7 +71,7 @@ onMounted(() => loadDatabases());
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="type" :label="t('db.type')" width="120" />
+        <el-table-column prop="typeName" :label="t('db.type')" width="120" />
         <el-table-column prop="version" :label="t('db.version')" min-width="150" show-overflow-tooltip />
         <el-table-column prop="driver" :label="t('db.driver')" min-width="150" show-overflow-tooltip />
         <el-table-column prop="driverVersion" :label="t('db.driverVersion')" width="120" />
@@ -117,12 +133,23 @@ onMounted(() => loadDatabases());
     >
       <div v-loading="schemaLoading" class="schema-body">
         <el-empty v-if="!schemas.length" :description="t('common.noData')" />
-        <div v-for="item in schemas" :key="item.tableName" class="schema-table">
-          <h3 class="schema-title">
-            {{ item.displayName || item.name }}
-            <span class="muted">({{ item.tableName }}) [{{ item.count }}]</span>
-          </h3>
-          <el-table :data="item.columns" size="small" border max-height="360">
+        <!-- 表/实体可能有几百个，默认折叠并支持过滤，避免一次铺开几千行找不到目标 -->
+        <el-input
+          v-if="schemas.length > 8"
+          v-model="schemaFilter"
+          class="schema-filter"
+          :placeholder="t('db.filterSchema')"
+          clearable
+        />
+        <el-collapse v-model="openedSchemas">
+          <el-collapse-item v-for="item in filteredSchemas" :key="item.tableName" :name="item.tableName">
+            <template #title>
+              <span class="schema-title">
+                {{ item.displayName || item.name }}
+                <span class="muted">({{ item.tableName }}) [{{ item.count }}]</span>
+              </span>
+            </template>
+            <el-table :data="item.columns" size="small" border max-height="360">
             <el-table-column prop="name" :label="t('db.columnName')" min-width="140" show-overflow-tooltip />
             <el-table-column prop="displayName" :label="t('db.displayName')" min-width="140" show-overflow-tooltip />
             <el-table-column prop="type" :label="t('db.dataType')" width="120" />
@@ -138,9 +165,10 @@ onMounted(() => loadDatabases());
             <el-table-column :label="t('db.nullable')" width="70" align="center">
               <template #default="{ row }">{{ row.nullable ? '' : 'N' }}</template>
             </el-table-column>
-            <el-table-column prop="description" :label="t('db.description')" min-width="180" show-overflow-tooltip />
-          </el-table>
-        </div>
+              <el-table-column prop="description" :label="t('db.description')" min-width="180" show-overflow-tooltip />
+            </el-table>
+          </el-collapse-item>
+        </el-collapse>
       </div>
       <template #footer>
         <el-button @click="schemaVisible = false">{{ t('button.close') }}</el-button>
@@ -196,6 +224,7 @@ onMounted(() => loadDatabases());
 }
 
 .schema-title {
+  /* 折叠标题内不需要额外下边距，由面板自身控制间距 */
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
@@ -248,3 +277,7 @@ onMounted(() => loadDatabases());
   word-break: break-all;
 }
 </style>
+
+.schema-filter {
+  margin-bottom: 12px;
+}

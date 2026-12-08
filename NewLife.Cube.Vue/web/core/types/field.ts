@@ -84,6 +84,8 @@ export interface FieldOption {
 export interface FieldMeta {
   /** 字段名（与后端属性名一致，如 Id / Name / Kind） */
   name: string;
+  /** 查询参数名（小驼峰，如 parentId）。缺省时用 name，兼容尚未下发该字段的后端 */
+  queryName?: string;
   /** 显示名（中文标签） */
   displayName?: string;
   /** CLR 类型名：String / Int32 / Int64 / Decimal / Double / Single / Boolean / DateTime / TimeSpan / Enum / Guid / 枚举真实类型名 */
@@ -193,4 +195,17 @@ export interface FieldMeta {
 export interface SearchFieldMeta extends FieldMeta {
   /** 搜索控件类型（由 resolveSearchControl 解析） */
   searchType: SearchControlType;
+}
+
+/**
+ * 字段的查询参数名
+ *
+ * Web 习惯用小驼峰传参（parentId 而非 ParentId）。后端在 /meta 里下发的 queryName 优先，
+ * 未下发时退回字段名，保证与旧后端兼容。
+ *
+ * @param field 字段元数据
+ * @returns 提交到地址栏与请求参数的键名
+ */
+export function queryKeyOf(field: Pick<FieldMeta, 'name' | 'queryName'>): string {
+  return field.queryName || field.name;
 }

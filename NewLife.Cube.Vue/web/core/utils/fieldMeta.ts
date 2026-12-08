@@ -26,6 +26,8 @@ import type {
 export function toFieldMeta(field: BackendField): FieldMeta {
   return {
     name: field.name,
+    // 查询参数用小驼峰（后端下发），缺省时退回字段名
+    queryName: field.queryName,
     displayName: field.displayName,
     description: field.description,
     category: field.category,
@@ -40,6 +42,9 @@ export function toFieldMeta(field: BackendField): FieldMeta {
     valueField: field.valueField,
     textAlign: field.textAlign,
     maxWidth: field.maxWidth,
+    // 列宽区间：漏传会让后端声明的 MinWidth/ColumnMaxWidth 失效，列宽退回默认
+    minWidth: field.minWidth,
+    columnMaxWidth: field.columnMaxWidth,
     class: field.class,
     typeName: field.typeName,
     itemType: field.itemType,

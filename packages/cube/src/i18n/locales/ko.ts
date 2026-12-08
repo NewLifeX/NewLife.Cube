@@ -1576,6 +1576,7 @@ export default {
   'db.viewEntities': '엔터티 보기',
   'db.viewDiff': '모델 차이',
   'db.downloadSchema': '스키마 다운로드',
+  'db.filterSchema': '테이블 또는 엔터티 필터',
   'db.tableStructureTitle': '테이블 구조',
   'db.entityStructureTitle': '엔터티 구조',
   'db.diffTitle': '모델 차이',
