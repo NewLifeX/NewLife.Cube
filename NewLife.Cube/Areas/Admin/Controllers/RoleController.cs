@@ -45,8 +45,22 @@ public class RoleController : EntityController<Role, RoleModel>
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
 
-        return Role.Search(start, end, key, p);
+        // 下拉型搜索条件。未传时用 -1/null 表示不限制，避免把「全部」当成某个具体值
+        var tenantId = p["tenantId"].ToInt(-1);
+        var type = p["type"].ToInt(-1);
+        var dataScope = p["dataScope"].ToInt(-1);
+        // Pager 下标取值对缺失键返回 null，这里保持 null 表示不过滤
+        var isSystem = ParseBool(p["isSystem"]);
+        var viewSensitive = ParseBool(p["viewSensitive"]);
+        var enable = ParseBool(p["enable"]);
+
+        return Role.Search(tenantId, (RoleTypes)type, isSystem, (DataScopes)dataScope, viewSensitive, enable, start, end, key, p);
     }
+
+    /// <summary>解析可空布尔搜索项。空值表示不限制</summary>
+    /// <param name="value">请求参数</param>
+    /// <returns>未传或无法识别时返回 null</returns>
+    static Boolean? ParseBool(String? value) => value.IsNullOrWhiteSpace() ? null : value.ToBoolean();
 
     /// <summary>验证实体对象</summary>
     /// <param name="entity"></param>

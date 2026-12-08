@@ -95,8 +95,81 @@ public class EntityTreeController<TEntity, TModel> : EntityController<TEntity, T
                 return EntityTree<TEntity>.FindAllChildsByParent(pkey);
         }
 
-        return EntityTree<TEntity>.Root.AllChilds;
+        var list = EntityTree<TEntity>.Root.AllChilds;
+
+        // 树形列表默认取缓存全量，但搜索区的其它条件仍需生效，否则填了没反应。
+        // 命中节点后保留其祖先链，保证层级结构不断裂
+        return FilterBySearch(list, p);
     }
+
+    /// <summary>按搜索区条件过滤树节点，并保留命中节点的祖先以维持层级</summary>
+    /// <param name="source">全量树节点</param>
+    /// <param name="p">分页与搜索参数</param>
+    /// <returns>过滤后的节点集合；无条件命中时返回原集合</returns>
+    protected virtual IEnumerable<TEntity> FilterBySearch(IEnumerable<TEntity> source, Pager p)
+    {
+        if (source == null) return [];
+
+        var all = source as IList<TEntity> ?? source.ToList();
+        var fields = OnGetFields(ViewKinds.Search, null);
+
+        // 收集所有非空搜索条件（父级与时间区间由上层处理，这里不重复）
+        var conditions = new List<(String Name, String Value)>();
+        foreach (var item in fields)
+        {
+            if (item is not SearchField sf || sf.Name.IsNullOrEmpty()) continue;
+            if (IgnoreSearchNames.Contains(sf.Name, StringComparer.OrdinalIgnoreCase)) continue;
+
+            var value = p[sf.Name];
+            if (value.IsNullOrWhiteSpace()) continue;
+
+            conditions.Add((sf.Name, value.Trim()));
+        }
+
+        var key = p["Q"];
+        if (key.IsNullOrEmpty()) key = p["q"];
+        var keyword = key?.Trim();
+
+        if (keyword.IsNullOrEmpty() && conditions.Count == 0) return all;
+
+        Boolean Matches(TEntity entity)
+        {
+            if (!keyword.IsNullOrEmpty())
+            {
+                // 关键字命中任一字符串字段即算匹配
+                var hit = Factory.Fields
+                    .Where(e => e.Type == typeof(String))
+                    .Any(e => (entity[e.Name] as String)?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
+                if (!hit) return false;
+            }
+
+            foreach (var (name, value) in conditions)
+            {
+                if (!String.Equals(entity[name] + "", value, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+
+            return true;
+        }
+
+        var hits = all.Where(Matches).ToList();
+        if (hits.Count == 0) return [];
+
+        // 补上祖先链：树形列表断掉父节点会导致前端组装失败
+        var keep = new HashSet<TEntity>();
+        foreach (var entity in hits)
+        {
+            var node = entity as IEntityTree;
+            var guard = 0;
+            while (node is TEntity current && keep.Add(current) && guard++ < 16)
+            {
+                node = node.Parent as IEntityTree;
+            }
+        }
+
+        return all.Where(e => keep.Contains(e)).ToList();
+    }
+    /// <summary>搜索区里由基类自行处理、不参与逐字段过滤的字段名</summary>
+    static readonly String[] IgnoreSearchNames = ["ParentId", "ParentID", "dtStart", "dtEnd"];
 
     ///// <summary>要导出Xml的对象</summary>
     ///// <returns></returns>

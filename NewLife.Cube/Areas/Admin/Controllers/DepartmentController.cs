@@ -79,7 +79,17 @@ public class DepartmentController : EntityController<Department, DepartmentModel
         var enable = p["enable"]?.ToBoolean();
         var visible = p["visible"]?.ToBoolean();
 
-        return Department.Search(parentId, enable, visible, p["Q"], p);
+        // 搜索区带租户/类型/时间等条件时走完整重载，否则选租户后会被当成全表查询而触发数据权限拦截
+        var tenantId = p["tenantId"].ToInt(-1);
+        var type = p["type"].ToInt(-1);
+        var managerId = p["managerId"].ToInt(-1);
+        var start = p["dtStart"].ToDateTime();
+        var end = p["dtEnd"].ToDateTime();
+
+        var key = p["Q"];
+        if (key.IsNullOrEmpty()) key = p["q"];
+
+        return Department.Search(tenantId, parentId, managerId, (DepartmentTypes)type, visible, enable, start, end, key, p);
     }
 
     /// <summary>查找单行数据，并判断数据权限</summary>
