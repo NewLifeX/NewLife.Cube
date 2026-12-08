@@ -56,7 +56,7 @@ const pages: PageCase[] = [
   { path: '/Admin/MailConfig', ready: '.settings-page' },
   { path: '/Admin/OAuthConfig', ready: '.settings-page' },
   { path: '/Admin/SmsConfig', ready: '.settings-page' },
-  { path: '/Admin/AccessRule', ready: '.settings-page' },
+  { path: '/Admin/AccessRule', ready: '.cube-table' },
 
   // 系统管理：自定义整页
   { path: '/Admin/Lov', ready: '.lov-page' },

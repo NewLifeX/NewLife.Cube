@@ -115,10 +115,22 @@ async function fetchPageMeta() {
         ...Object.fromEntries(switches.map((field) => [field.name, false])),
         ...internalModelValue.value,
       };
+      applyQueryDefaults();
     }
   } catch (err) {
     console.error('[DefaultForm] meta failed:', err);
   }
+}
+
+/** 新增表单支持用查询参数预填，例如从租户列表「成员管理」带 tenantId 进入 */
+function applyQueryDefaults(): void {
+  const patch: Record<string, unknown> = {};
+  for (const field of internalFields.value) {
+    const value = route.query[field.name];
+    if (value === undefined || value === null || value === '') continue;
+    patch[field.name] = Array.isArray(value) ? value.join(',') : value;
+  }
+  if (Object.keys(patch).length) internalModelValue.value = { ...internalModelValue.value, ...patch };
 }
 
 async function fetchDetail() {
