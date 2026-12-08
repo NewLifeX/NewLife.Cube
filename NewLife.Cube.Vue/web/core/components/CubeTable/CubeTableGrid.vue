@@ -595,11 +595,12 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             </el-tag>
           </span>
 
-          <span v-else-if="classOf(scope.row, column)" :class="`ctg-state ctg-state-${classOf(scope.row, column)}`">
+          <span v-else-if="classOf(scope.row, column)" :class="`ctg-state ctg-state-${classOf(scope.row, column)}`" :title="text(scope.row, column) || undefined">
             {{ text(scope.row, column) }}
           </span>
 
-          <span v-else :title="titleOf(scope.row, column) || undefined">{{ text(scope.row, column) }}</span>
+          <!-- 兜底文本：auto 布局的列关掉了引擎的 show-overflow-tooltip，这里用原生 title 兜住「鼠标移上去看全文」 -->
+          <span v-else :title="titleOf(scope.row, column) || text(scope.row, column) || undefined">{{ text(scope.row, column) }}</span>
         </template>
       </el-table-column>
     </template>
