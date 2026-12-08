@@ -36,7 +36,8 @@ public class AreaChartDataTests
 
         var rs = ctrl.TestOnGetCharts(list);
 
-        Assert.Equal(2, rs.Length);
+        // 柱状图 + 饼图 + 地图（地图按 SPA-66r 补充，含省份着色与城市散点）
+        Assert.Equal(3, rs.Length);
 
         // 柱状图：按类型数量降序，直辖市(2)在前
         var bar = ToJson(rs[0]!);
@@ -48,6 +49,14 @@ public class AreaChartDataTests
         var pie = ToJson(rs[1]!);
         Assert.Equal("pie", pie.GetProperty("series")[0].GetProperty("type").GetString());
         Assert.Equal(2, pie.GetProperty("series")[0].GetProperty("data").GetArrayLength());
+
+        // 地图：省份着色 + 城市按经纬度打点。散点依赖 geo 组件，缺了会画不出来
+        var map = ToJson(rs[2]!);
+        Assert.True(map.TryGetProperty("geo", out _), "地图必须提供 geo 组件，否则散点无处可画");
+        var series = map.GetProperty("series");
+        Assert.Equal(2, series.GetArrayLength());
+        Assert.Equal("map", series[0].GetProperty("type").GetString());
+        Assert.Equal("scatter", series[1].GetProperty("type").GetString());
     }
 
     [Fact(DisplayName = "OnGetCharts_过滤扩展编码_仅统计行政区划")]
@@ -62,7 +71,8 @@ public class AreaChartDataTests
 
         var rs = ctrl.TestOnGetCharts(list);
 
-        Assert.Equal(2, rs.Length);
+        // 柱状图 + 饼图 + 地图（地图按 SPA-66r 补充，含省份着色与城市散点）
+        Assert.Equal(3, rs.Length);
 
         var bar = ToJson(rs[0]!);
         // 仅统计 Id <= 999999 的行政区划，扩展编码被过滤

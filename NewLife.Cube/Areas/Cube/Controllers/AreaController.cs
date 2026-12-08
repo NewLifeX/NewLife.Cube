@@ -167,6 +167,15 @@ public class AreaController : EntityController<Area, AreaModel>
         {
             title = new { text = L.T("Area distribution on map"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
+            // 散点声明了 coordinateSystem=geo，必须有 geo 组件承载底图，否则散点无处可画
+            geo = new
+            {
+                map = "china",
+                roam = true,
+                label = new { show = false },
+                itemStyle = new { areaColor = "#f5f5f5", borderColor = "#cccccc" },
+                emphasis = new { label = new { show = true }, itemStyle = new { areaColor = "#a7c7e7" } },
+            },
             visualMap = new
             {
                 min = 0,
@@ -182,17 +191,16 @@ public class AreaController : EntityController<Area, AreaModel>
                 new
                 {
                     name = L.T("Provinces"),
+                    // 底图由 geo 组件绘制，map series 只负责按数量着色
+                    geoIndex = 0,
                     type = "map",
-                    map = "china",
-                    roam = true,
                     label = new { show = false },
-                    itemStyle = new { areaColor = "#f5f5f5", borderColor = "#cccccc" },
+                    itemStyle = new { areaColor = "transparent", borderColor = "#cccccc" },
                     emphasis = new { label = new { show = true } },
                     data = provinceValues,
                 },
                 new
                 {
-                    // 点到地图自身的坐标系上，避免额外 geo 组件抢走 series 的绘制
                     name = L.T("Cities"),
                     type = "scatter",
                     coordinateSystem = "geo",

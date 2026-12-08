@@ -1023,8 +1023,9 @@ public static class ManagerProviderHelper
         var idStr = req.Headers["X-Tenant-Id"].ToString();
         if (!idStr.IsNullOrEmpty()) return ResolveTenantById(idStr);
 
-        // 查询参数 tenantId 不再作为租户来源：列表搜索区也用同名参数筛选，
-        // 若在此解析成租户上下文，搜索一个当前用户不属于的租户会被鉴权拒绝，而不是返回空列表
+        // QueryString兜底（一般用于调试/回调等），传数字Id
+        idStr = req.Query["tenantId"].ToString();
+        if (!idStr.IsNullOrEmpty()) return ResolveTenantById(idStr);
 
         // 最后从Cookie读取（兼容现有浏览器模式），Cookie存的是数字Id
         var key = $"TenantId-{SysConfig.Current.Name}";
