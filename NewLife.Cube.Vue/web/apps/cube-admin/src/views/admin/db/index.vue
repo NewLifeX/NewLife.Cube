@@ -61,14 +61,16 @@ onMounted(() => loadDatabases());
 
       <el-table v-loading="loading" :data="databases" size="small" border>
         <el-table-column prop="name" :label="t('common.name')" min-width="140" />
-        <el-table-column prop="connStr" :label="t('db.connection')" min-width="320" max-width="720" show-overflow-tooltip>
+        <el-table-column prop="connStr" :label="t('db.connection')" min-width="360" max-width="460">
           <template #default="{ row }">
-            <span class="conn-cell">
-              {{ row.connStr || '-' }}
+            <div class="conn-cell">
+              <el-tooltip :content="row.connStr || '-'" placement="top" :show-after="300">
+                <span class="conn-text">{{ row.connStr || '-' }}</span>
+              </el-tooltip>
               <el-link v-if="row.connStr" type="primary" class="conn-more" @click="showConnection(row)">
                 {{ t('db.connectionDetail') }}
               </el-link>
-            </span>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="typeName" :label="t('db.type')" width="120" />
@@ -89,7 +91,7 @@ onMounted(() => loadDatabases());
         <el-table-column prop="backups" :label="t('db.backups')" width="90" align="center" />
 
         <!-- 表/实体数量已可直接点击，动作列不再重复入口 -->
-        <el-table-column :label="t('common.actions')" width="320" fixed="right">
+        <el-table-column :label="t('common.actions')" width="420" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDiff(row.name)">{{ t('db.viewDiff') }}</el-button>
             <el-button link type="primary" :loading="acting === `${row.name}:compact`" @click="compact(row.name)">
@@ -260,15 +262,27 @@ onMounted(() => loadDatabases());
 }
 
 .conn-cell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   max-width: 100%;
+  min-width: 0;
+}
+
+.conn-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
 }
 
 .conn-more {
   flex: none;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .conn-full {

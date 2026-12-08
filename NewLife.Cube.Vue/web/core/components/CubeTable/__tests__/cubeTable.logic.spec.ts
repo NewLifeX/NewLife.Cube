@@ -247,6 +247,20 @@ describe('CubeTable/logic 列视图', () => {
     expect(columns.map((c) => c.key)).toEqual(['Count', 'Name', 'Id']);
   });
 
+  it('应该按内容撑开列宽 当声明上下限区间时', () => {
+    const column = view({ ...FIELDS.name, minWidth: 120, columnMaxWidth: 200 });
+    expect(column.tableLayout).toBe('auto');
+    expect(column.minWidth).toBe(120);
+    expect(column.maxWidth).toBe(200);
+  });
+
+  it('应该仍按区间渲染 当上下限相等时', () => {
+    const column = view({ ...FIELDS.name, minWidth: 100, columnMaxWidth: 100 });
+    expect(column.tableLayout).toBe('auto');
+    expect(column.minWidth).toBe(100);
+    expect(column.maxWidth).toBe(100);
+  });
+
   it('应该只保留现存列并追加新列 当合并历史列序时', () => {
     expect(mergeColumnOrder(['Name', 'Count', 'Enable'], ['count', 'Removed', 'Name'])).toEqual([
       'Count',

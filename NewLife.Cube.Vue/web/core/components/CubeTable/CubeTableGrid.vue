@@ -130,12 +130,11 @@ const columns = computed(() =>
 
 /** 存在列宽区间的列时切 auto 布局：fixed 布局会忽略 min/max，区间自适应完全失效 */
 const hasWidthRange = computed(() => columns.value.some((c) => c.tableLayout === 'auto'));
-
 /**
  * 列宽绑定
  *
- * fixed 布局下 Element Plus 只认 width；区间列改由 min-width 承担下限（内容超出时浏览器按内容撑开，
- * 到 max-width 收住），所以这里不传 width，避免把列钉死在下限。
+ * 定宽列直接给 width（auto 布局下浏览器同样遵循 width，不会被内容压缩）；
+ * 区间列不传 width，交给 min/max 区间撑开，避免整表被钉死。
  */
 function columnWidthBind(column: CubeColumnView): Record<string, unknown> {
   if (column.tableLayout === 'auto') return {};
@@ -472,7 +471,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
-    :table-layout="'fixed'"
+    :table-layout="hasWidthRange ? 'auto' : 'fixed'"
     border
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
@@ -819,15 +818,16 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 }
 
 /* auto 布局下 Element Plus 不认 minWidth，改用 CSS 单元格最小宽度兜住区间下限，超过上限再省略 */
-/* 区间由列上的 CSS 变量给出，未声明时回退到 120px，与之前的取值一致 */
+/* 区间由列上的 CSS 变量给出，未声明时回退到 Element Plus 的 80px 默认下限 */
 .ctg :deep(.el-table__header th.ctg-flex) {
-  min-width: var(--ctg-min-width, 120px);
+  min-width: var(--ctg-min-width, 80px);
   max-width: var(--ctg-max-width, none);
 }
 
 .ctg :deep(.el-table__body td.ctg-flex) {
-  min-width: var(--ctg-min-width, 120px);
+  min-width: var(--ctg-min-width, 80px);
   max-width: var(--ctg-max-width, none);
+  overflow: hidden;
 }
 
 .ctg :deep(.el-table__header th.ctg-flex .cell) {
