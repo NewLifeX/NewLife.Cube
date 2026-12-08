@@ -134,4 +134,54 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
 
         return Json(0, L.T("Execution scheduled."));
     }
+
+    /// <summary>构建图表数据。定时作业以「什么时候跑」为核心，用启用状态与未来 24 小时分布来表达</summary>
+    /// <param name="data">搜索得到的数据列表</param>
+    /// <returns>ECharts 配置数组。无数据时返回空数组</returns>
+    protected override Object[] OnGetCharts(IEnumerable<CronJob> data)
+    {
+        var list = data?.ToList() ?? [];
+        if (list.Count == 0) list = CronJob.FindAll().ToList();
+        if (list.Count == 0) return [];
+
+        // 启用分布：一眼看出有多少作业在跑
+        var enableGroups = list
+            .GroupBy(e => e.Enable ? L.T("Enabled") : L.T("Disabled"))
+            .Select(g => new { name = g.Key, value = g.Count() })
+            .ToList();
+
+        var enable = new
+        {
+            title = new { text = L.T("Enabled ratio") },
+            tooltip = new { trigger = "item" },
+            legend = new { bottom = "5%", left = "center" },
+            series = new Object[]
+            {
+                new { name = L.T("Status"), type = "pie", radius = new[] { "40%", "70%" }, data = enableGroups },
+            },
+        };
+
+        // 未来 24 小时执行分布：把每个作业的下次执行时间落到小时桶，判断是否集中在同一时刻
+        var now = DateTime.Now;
+        var end = now.AddHours(24);
+        var buckets = new Int32[24];
+        foreach (var job in list.Where(e => e.Enable && e.NextTime >= now && e.NextTime < end))
+            buckets[(Int32)(job.NextTime - now).TotalHours]++;
+
+        var hours = Enumerable.Range(0, 24).Select(i => now.AddHours(i).ToString("HH:00")).ToArray();
+        var next = new
+        {
+            title = new { text = L.T("Next run in 24 hours") },
+            tooltip = new { trigger = "axis" },
+            grid = new { left = "3%", right = "4%", bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = hours },
+            yAxis = new { type = "value", name = L.T("Jobs") },
+            series = new Object[]
+            {
+                new { name = L.T("Jobs"), type = "bar", data = buckets },
+            },
+        };
+
+        return [enable, next];
+    }
 }
