@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Net.Http.Headers;
 using NewLife.Log;
@@ -53,12 +54,18 @@ public static class CubeSkinService
         endpoints.MapFallbackToFile("index.html", new StaticFileOptions
         {
             FileProvider = new CubeSkinFileProvider(manager),
-            OnPrepareResponse = context =>
-            {
-                if (context.File.Name.EqualIgnoreCase("index.html"))
-                    context.Context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
-            }
+            OnPrepareResponse = PrepareSpaResponse
         });
+    }
+
+    /// <summary>入口页面响应处理。不缓存，并显式声明 UTF-8，避免宿主默认 ContentType 缺少 charset 导致中文乱码</summary>
+    /// <param name="context"></param>
+    private static void PrepareSpaResponse(StaticFileResponseContext context)
+    {
+        if (!context.File.Name.EqualIgnoreCase("index.html")) return;
+
+        context.Context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
+        context.Context.Response.ContentType = "text/html; charset=utf-8";
     }
 
     /// <summary>使用前端皮肤（兼容入口）。UseCube 已自动注册，通常无需调用；仅在需要强制指定皮肤时使用</summary>
@@ -109,14 +116,7 @@ public static class CubeSkinService
 
         app.UseStaticFiles();
 
-        app.MapFallbackToFile("index.html", new StaticFileOptions
-        {
-            OnPrepareResponse = context =>
-            {
-                if (context.File.Name.EqualIgnoreCase("index.html"))
-                    context.Context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
-            }
-        });
+        app.MapFallbackToFile("index.html", new StaticFileOptions { OnPrepareResponse = PrepareSpaResponse });
 
         properties[SkinKey] = manager;
 

@@ -145,6 +145,16 @@ public class IndexController : ControllerBaseX, IPageDataContext
     {
         var mi = MachineInfo.Current ?? new MachineInfo();
 
+        // MachineInfo 只在 Init 时采样一次，轮询接口必须主动刷新才能得到实时曲线
+        try
+        {
+            mi.Refresh();
+        }
+        catch (Exception ex)
+        {
+            XTrace.WriteException(ex);
+        }
+
         var cpu = Math.Round(mi.CpuRate * 100, 1);
         var memPct = mi.Memory > 0 ? Math.Round((mi.Memory - mi.AvailableMemory) * 100.0 / mi.Memory, 1) : 0;
 

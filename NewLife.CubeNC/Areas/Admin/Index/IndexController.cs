@@ -221,6 +221,16 @@ public class IndexController : ControllerBaseX, IPageDataContext
         var mi = MachineInfo.Current ?? new MachineInfo();
         var process = Process.GetCurrentProcess();
 
+        // MachineInfo 只在 Init 时采样一次，轮询接口必须主动刷新才能得到实时曲线
+        try
+        {
+            mi.Refresh();
+        }
+        catch (Exception ex)
+        {
+            XTrace.WriteException(ex);
+        }
+
         var cpu = Math.Round(mi.CpuRate * 100, 1);
         // 内存使用率百分比，与曲线单 Y 轴（0~100%）同尺度
         var memPct = mi.Memory > 0 ? Math.Round((mi.Memory - mi.AvailableMemory) * 100.0 / mi.Memory, 1) : 0;
