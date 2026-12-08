@@ -12,7 +12,7 @@ namespace NewLife.Cube.Tests.Common;
 /// 多个测试夹具把 Cube/Log 指向各自临时库后，缓存不会失效，导致后续用例写入错误的库（no such table）。
 /// 本工具在切换连接串时同步清理这些缓存，并在作用域结束时还原连接串并再次清理。
 /// </summary>
-public static class TestConnections
+internal static class TestConnections
 {
     private const BindingFlags StaticFlags = BindingFlags.Static | BindingFlags.NonPublic;
     private const BindingFlags InstanceFlags = BindingFlags.Instance | BindingFlags.NonPublic;
