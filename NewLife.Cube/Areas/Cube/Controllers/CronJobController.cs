@@ -48,12 +48,7 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
         ListFields.RemoveField("Method", "Remark");
         ListFields.RemoveCreateField();
 
-        // Cron 表达式：标记专用控件类型，新前端渲染 Cron 编辑器（秒/分/时/日/月/周 + 模板 + 下次执行预览）
-        foreach (var fields in new[] { AddFormFields, EditFormFields })
-        {
-            var cron = fields?.GetField("Cron");
-            if (cron != null) cron.ItemType = "cron";
-        }
+        // Cron 表达式字段由 DataField 按字段名自动下发 itemType=cron，此处无需再手工标注
 
         {
             var df = ListFields.AddListField("Log", null, "Enable");

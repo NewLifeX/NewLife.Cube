@@ -179,6 +179,16 @@ public class DataField : IDictionarySource
     ///// <summary>实例化</summary>
     //public DataField() { }
 
+    /// <summary>是否为 Cron 表达式字段。字段名以 Cron 结尾且为字符串类型时，前端自动改用 Cron 编辑器，无需控制器手工标注</summary>
+    /// <returns></returns>
+    protected Boolean IsCronField()
+    {
+        if (Name.IsNullOrEmpty() || !Name.EndsWith("Cron", StringComparison.OrdinalIgnoreCase)) return false;
+
+        var type = TypeName ?? "";
+        return type.EqualIgnoreCase("String", "string");
+    }
+
     /// <summary>转字典，用于FastJson序列化。仅输出有意义字段，忽略null/0/false等默认值，显著减小GetPage等元数据接口体积</summary>
     /// <returns></returns>
     public virtual IDictionary<String, Object> ToDictionary()
@@ -195,6 +205,8 @@ public class DataField : IDictionarySource
         if (!Category.IsNullOrEmpty()) dic["category"] = Category;
         if (!TypeName.IsNullOrEmpty()) dic["typeName"] = TypeName;
         if (!ItemType.IsNullOrEmpty()) dic["itemType"] = ItemType;
+        // 字段名以 Cron 结尾的字符串自动用 Cron 编辑器，控制器无需再手工设 ItemType
+        else if (IsCronField()) dic["itemType"] = "cron";
         if (Length > 0) dic["length"] = Length;
         if (Precision > 0) dic["precision"] = Precision;
         if (Scale > 0) dic["scale"] = Scale;
