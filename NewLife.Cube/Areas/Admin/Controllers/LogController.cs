@@ -19,6 +19,8 @@ public class LogController : ReadOnlyEntityController<XLog>
     {
         // 日志列表需要显示详细信息，不需要显示用户编号
         ListFields.AddDataField("Remark", null, "Action");
+        // 性能追踪列不在默认列表内，先补进列表，后面的列配置才会生效
+        ListFields.AddDataField("TraceId", null, "UserName");
         ListFields.RemoveField("Id");
         //FormFields.RemoveField("Remark");
 
@@ -53,6 +55,8 @@ public class LogController : ReadOnlyEntityController<XLog>
                 df.Description = "Whether the operation succeeded; failed operations usually carry the error reason";
                 // 列表按 GetClass 给单元格着色（success/danger），文案交给前端按布尔值本地化
                 df.GetClass = e => (e as XLog).Success ? "success" : "danger";
+                // 日志结论列要看结论本身，不是可切换的开关：直接给出成功/失败文字
+                df.ItemType = "outcome";
             }
         }
 

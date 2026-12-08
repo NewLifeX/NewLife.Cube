@@ -118,7 +118,9 @@ public class EntityTreeController<TEntity, TModel> : EntityController<TEntity, T
         foreach (var item in fields)
         {
             if (item is not SearchField sf || sf.Name.IsNullOrEmpty()) continue;
+            // 关键字与树父级另有处理，不能当普通等值条件比（实体上没有 q 这一列）
             if (IgnoreSearchNames.Contains(sf.Name, StringComparer.OrdinalIgnoreCase)) continue;
+            if (sf.Name.EqualIgnoreCase("q") || sf.Name.EqualIgnoreCase("Q")) continue;
 
             var value = p[sf.Name];
             if (value.IsNullOrWhiteSpace()) continue;
@@ -136,10 +138,15 @@ public class EntityTreeController<TEntity, TModel> : EntityController<TEntity, T
         {
             if (!keyword.IsNullOrEmpty())
             {
-                // 关键字命中任一字符串字段即算匹配
+                // 关键字命中任一字符串字段，或本地化后的显示名（中文名不在 Name 里，只在 GetDisplayName 的翻译结果里）
                 var hit = Factory.Fields
                     .Where(e => e.Type == typeof(String))
                     .Any(e => (entity[e.Name] as String)?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true);
+                if (!hit && entity is IMenu menu)
+                {
+                    var title = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu);
+                    hit = title != null && title.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+                }
                 if (!hit) return false;
             }
 
