@@ -1,5 +1,5 @@
+using System.ComponentModel;
 using System.Text.RegularExpressions;
-﻿using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Services;
@@ -28,8 +28,9 @@ internal static class CronExpression
         var parts = expression.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 6) return expression;
 
-        // 星期字段允许 1-3 字母缩写、逗号列表与区间，逐个 token 替换后再拼回
-        parts[5] = Regex.Replace(parts[5], "[A-Za-z]+", m => WeekMap.TryGetValue(m.Value, out var v) ? v : m.Value);
+        // 星期字段允许 1-3 字母缩写、逗号列表、区间与步长，逐个 token 替换后再拼回。
+        // 只匹配纯字母 token（含边界），否则数字表达式会在二次归一化时被吞掉相邻字符（1-5 变成 -5）
+        parts[5] = Regex.Replace(parts[5], @"\b[A-Za-z]{3}\b", m => WeekMap.TryGetValue(m.Value, out var v) ? v : m.Value);
 
         return String.Join(' ', parts);
     }
