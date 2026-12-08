@@ -24,7 +24,7 @@ import {
   UserFilled,
   WarningFilled,
 } from '@element-plus/icons-vue';
-import { useWorkbench } from '../composables/useWorkbench';
+import { useWorkbench, MONITOR_POLL_INTERVAL } from '../composables/useWorkbench';
 import { normalizeCols, normalizeKpiColor, normalizeRoles } from './workbench/widget';
 import { buildWidgetLayout, mergeWidgetsWithLayout, moveWidget, type WidgetLayoutMap } from './workbench/layout';
 
@@ -41,6 +41,7 @@ const {
   monitorPoints,
   hasChartWidget,
   load,
+  pollMonitor,
   startMonitorPolling,
   stopMonitorPolling,
   loadLayout,
@@ -117,6 +118,14 @@ function iconForWidget(widget: WorkbenchWidget): Component {
 
 function isMonitor(widget: WorkbenchWidget): boolean {
   return widget.widgetType === 'Chart' && widget.name === 'Monitor';
+}
+
+/** 监控卡采集间隔（秒），用于卡片头提示 */
+const pollSeconds = Math.max(1, Math.round(MONITOR_POLL_INTERVAL / 1000));
+
+/** 手动刷新一次监控曲线，不打断定时轮询 */
+function refreshMonitor(): void {
+  void pollMonitor();
 }
 
 function cardStyle(cols?: number): Record<string, string> {
@@ -361,6 +370,13 @@ onUnmounted(stopMonitorPolling);
               <el-icon><component :is="iconForWidget(widget)" /></el-icon>
               <span class="wb-card-title">{{ widget.title }}</span>
               <span v-if="widget.category" class="wb-card-category">{{ widget.category }}</span>
+              <!-- 监控卡给出采集节奏与手动刷新，其余卡不显示 -->
+              <span v-if="isMonitor(widget)" class="wb-card-meta">
+                <span class="wb-card-live">{{ t('workbench.monitorLive', { seconds: pollSeconds }) }}</span>
+                <el-button link type="primary" size="small" @click="refreshMonitor">
+                  {{ t('grid.refresh') }}
+                </el-button>
+              </span>
               <el-button
                 v-if="layoutEditing"
                 class="wb-card-hide"
@@ -618,6 +634,28 @@ onUnmounted(stopMonitorPolling);
 .wb-card-hide {
   margin-left: auto;
   font-size: 12px;
+}
+
+/* 监控卡的采集节奏提示与手动刷新，跟在标题后面 */
+.wb-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--el-text-color-secondary);
+}
+
+.wb-card-live::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--el-color-success);
+  vertical-align: middle;
 }
 
 .wb-hidden {

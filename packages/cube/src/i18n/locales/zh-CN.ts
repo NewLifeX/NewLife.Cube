@@ -1513,6 +1513,7 @@ export default {
   'workbench.memory': '内存',
   'workbench.monitorChartLabel': 'CPU 与内存使用率曲线',
   'workbench.waitingMonitorData': '等待监控数据…',
+  'workbench.monitorLive': '每 {seconds} 秒自动刷新',
 
   'layout.topMenu': '顶部菜单',
   'layout.topMenuDesc': '顶部导航栏 + 内容区布局',

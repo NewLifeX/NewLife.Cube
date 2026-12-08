@@ -1333,6 +1333,7 @@ export default {
   'workbench.memory': 'メモリ',
   'workbench.monitorChartLabel': 'CPU とメモリ使用量のグラフ',
   'workbench.waitingMonitorData': '監視データを待機しています...',
+  'workbench.monitorLive': '{seconds} 秒ごとに自動更新',
   'layout.topMenu': 'トップメニュー',
   'layout.topMenuDesc': '上部ナビゲーションバーとコンテンツ領域',
   'layout.cyber': 'サイバースタイル',

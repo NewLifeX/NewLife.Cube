@@ -1445,6 +1445,7 @@ export default {
   'workbench.memory': '메모리',
   'workbench.monitorChartLabel': 'CPU 및 메모리 사용률 차트',
   'workbench.waitingMonitorData': '모니터링 데이터를 기다리는 중...',
+  'workbench.monitorLive': '{seconds}초마다 자동 새로고침',
 
   'layout.topMenu': '상단 메뉴',
   'layout.topMenuDesc': '상단 탐색 표시줄과 콘텐츠 영역',

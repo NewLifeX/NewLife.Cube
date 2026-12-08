@@ -1398,6 +1398,7 @@ export default {
   'workbench.memory': 'الذاكرة',
   'workbench.monitorChartLabel': 'مخطط استخدام المعالج والذاكرة',
   'workbench.waitingMonitorData': 'جارٍ انتظار بيانات المراقبة...',
+  'workbench.monitorLive': 'تحديث تلقائي كل {seconds} ثانية',
 
   'layout.topMenu': 'القائمة العلوية',
   'layout.topMenuDesc': 'شريط تنقل علوي مع منطقة المحتوى',

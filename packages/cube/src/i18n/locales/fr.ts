@@ -1475,6 +1475,7 @@ export default {
   'workbench.memory': 'Mémoire',
   'workbench.monitorChartLabel': 'Graphique d\'utilisation CPU et mémoire',
   'workbench.waitingMonitorData': 'En attente des données de surveillance...',
+  'workbench.monitorLive': 'Actualisation toutes les {seconds} s',
 
   // Mise en page
   'layout.topMenu': 'Menu supérieur',

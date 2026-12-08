@@ -1519,6 +1519,7 @@ export default {
   'workbench.memory': 'Memoria',
   'workbench.monitorChartLabel': 'Gráfico de uso de CPU y memoria',
   'workbench.waitingMonitorData': 'Esperando datos de supervisión...',
+  'workbench.monitorLive': 'Actualización automática cada {seconds} s',
   'workbench.loadFailed': 'No se pudieron cargar los datos del panel de trabajo',
   'workbench.editLayout': 'Editar diseño',
   'workbench.finishLayout': 'Listo',

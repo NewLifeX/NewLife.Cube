@@ -1499,6 +1499,7 @@ export default {
   'workbench.memory': '記憶體',
   'workbench.monitorChartLabel': 'CPU 與記憶體使用率曲線',
   'workbench.waitingMonitorData': '等待監控資料…',
+  'workbench.monitorLive': '每 {seconds} 秒自動重新整理',
 
   'layout.topMenu': '頂部選單',
   'layout.topMenuDesc': '頂部導覽列 + 內容區版面',

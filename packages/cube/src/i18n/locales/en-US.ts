@@ -1520,6 +1520,7 @@ export default {
   'workbench.memory': 'Memory',
   'workbench.monitorChartLabel': 'CPU and memory usage chart',
   'workbench.waitingMonitorData': 'Waiting for monitoring data...',
+  'workbench.monitorLive': 'Auto refresh every {seconds}s',
 
   'layout.topMenu': 'Top menu',
   'layout.topMenuDesc': 'Top navigation bar plus content area',

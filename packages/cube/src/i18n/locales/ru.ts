@@ -1333,6 +1333,7 @@ export default {
   'workbench.memory': 'Память',
   'workbench.monitorChartLabel': 'График использования CPU и памяти',
   'workbench.waitingMonitorData': 'Ожидание данных мониторинга...',
+  'workbench.monitorLive': 'Автообновление каждые {seconds} с',
   'layout.topMenu': 'Верхнее меню',
   'layout.topMenuDesc': 'Верхняя панель навигации плюс область контента',
   'layout.cyber': 'Стиль «Кибер»',
