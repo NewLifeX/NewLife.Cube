@@ -164,6 +164,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
             Name = "白名单-" + ip,
             Enable = true,
             Priority = 10000,
+            Url = "/Admin/*",
             IP = ip,
             ActionKind = AccessActionKinds.Pass,
         }.Insert();
@@ -218,6 +219,29 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         for (var i = 0; i < 3; i++) _access.TrackResponse(404, "/not-exist-" + i, ip, null!, null!);
 
         Assert.True(_blocks.IsBlocked(ip));
+    }
+
+    [Fact(DisplayName = "访问规则_只配响应码的规则不按地址拦截")]
+    public void ResponseCodeOnlyRule_DoesNotBlockRequests()
+    {
+        CleanRules();
+        CubeSetting.Current.SecurityMode = 0;
+
+        new AccessRule
+        {
+            Name = "响应码规则",
+            Enable = true,
+            ResponseCodes = "404",
+            ActionKind = AccessActionKinds.Block,
+            BlockCode = 403,
+            BlockContent = "被拦截",
+            LimitDimension = LimitDimensions.IP,
+            LimitCycle = 60,
+            LimitTimes = 20,
+        }.Insert();
+
+        // URL 为空表示只统计响应码，不得把访问规则自己的管理页也拦掉
+        Assert.Null(_access.Valid("/Admin/AccessRule", null!, CreateUa("Mozilla/5.0 Chrome/120.0"), "192.0.2.31", null!, null!));
     }
 
     [Fact(DisplayName = "响应码阈值：窗口期内零散命中累计达到阈值才封禁")]

@@ -64,10 +64,14 @@ public class AccessService
             .OrderByDescending(e => e.Priority)
             .ThenByDescending(e => e.Id)
             .ToList();
-        if (rules.Count > 0)
+
+        // 只有响应码的规则是"事后统计"规则，不按地址拦截任何请求，统一跳过；
+        // 其余规则必须明确按地址拦截，不能把 URL 为空当成匹配所有地址
+        var blockRules = rules.Where(e => AccessService.IsUrlMatch(e.Url, url)).ToList();
+        if (blockRules.Count > 0)
         {
             // 按优先级匹配规则
-            foreach (var rule in rules)
+            foreach (var rule in blockRules)
             {
                 if (!IsMatch(rule, url, ua.UserAgent, ip, user)) continue;
 
@@ -101,12 +105,24 @@ public class AccessService
 
     private Boolean IsMatch(AccessRule rule, String url, String userAgent, String ip, IUser user)
     {
+        // URL 是动作规则的主条件，调用方已跳过不含地址条件的规则。仅做地址匹配，不再判断空值
         if (!IsMatchPattern(rule.Url, url)) return false;
         if (!IsMatchPattern(rule.UserAgent, userAgent)) return false;
         if (!IsMatchPattern(rule.IP, ip)) return false;
         if (!IsMatchPattern(rule.LoginedUser, user?.Name)) return false;
 
         return true;
+    }
+
+    /// <summary>URL 是否命中该动作规则。URL 为空表示该规则不按地址拦截，返回 false</summary>
+    /// <param name="rule">URL 规则表达式</param>
+    /// <param name="url">请求地址</param>
+    /// <returns>是否命中</returns>
+    public static Boolean IsUrlMatch(String? rule, String? url)
+    {
+        if (rule.IsNullOrEmpty()) return false;
+
+        return IsMatchPattern(rule, url);
     }
 
     /// <summary>单字段规则匹配。空规则放行；`!` 前缀表示取反；逗号分隔表示任一项命中</summary>
@@ -157,10 +173,10 @@ public class AccessService
         var cacheKey = $"access:{rule.Id}:{key}:{time}";
         if (session != null) session["_access_limit"] = cacheKey;
 
-        // 递增并设置过期时间
+        // 递增并设置过期时间。同响应码规则一样按滑动窗口续期，
+        // 不能只在最初两次设置，否则命中次数多的规则过期后反过来把新计数变成"永不过期的老计数"
         var hits = _cacheProvider.Cache.Increment(cacheKey, 1);
-        if (hits <= 2)
-            _cacheProvider.Cache.SetExpire(cacheKey, TimeSpan.FromSeconds(rule.LimitCycle));
+        _cacheProvider.Cache.SetExpire(cacheKey, TimeSpan.FromSeconds(rule.LimitCycle));
 
         DefaultSpan.Current?.AppendTag($"cacheKey={cacheKey} startTime={TimeSpan.FromSeconds(time * rule.LimitCycle)} hits={hits}");
 
