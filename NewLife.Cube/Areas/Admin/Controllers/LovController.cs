@@ -161,12 +161,16 @@ public class LovController : ControllerBaseX
     #region 业务接口
 
     /// <summary>获取值集元数据。支持逗号分隔多个 lovCode，枚举型内联 options。</summary>
-    /// <remarks>解析规则：手工定义（Parameter Lov.Def）优先 → 代码声明（Enum.* 反射 / List.* 读 [LovList] 描述符）。</remarks>
+    /// <remarks>
+    /// 解析规则：手工定义（Parameter Lov.Def）优先 → 代码声明（Enum.* 反射 / List.* 读 [LovList] 描述符）。
+    /// 值集为只读字典数据，任何登录用户可获取。
+    /// 必须显式声明子路由：基类已占用 <c>/api/{area}/{controller}/meta</c> 作为页面元数据入口，
+    /// 本方法若只写 [HttpGet]，会与基类撞同一路径（路由不区分大小写），导致页面元数据请求被本方法接管后抛参数异常。
+    /// </remarks>
     /// <param name="lovCode">值集编码，逗号分隔</param>
     /// <returns>值集元数据集合</returns>
-    /// <remarks>值集为只读字典数据，任何登录用户可获取。</remarks>
     [EntityAuthorize]
-    [HttpGet]
+    [HttpGet("/api/[area]/[controller]/codes")]
     public Object Meta(String lovCode)
     {
         if (lovCode.IsNullOrEmpty())

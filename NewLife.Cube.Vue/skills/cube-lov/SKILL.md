@@ -214,7 +214,7 @@ public Object RoleList()
 
 | 接口 | 方法 | 地址 | 用途 |
 |------|------|------|------|
-| Meta | GET | `/Admin/Lov/Meta?lovCode=xxx` | 获取值集元数据 |
+| Meta | GET | `/Admin/Lov/codes?lovCode=xxx` | 获取值集元数据。不可用 `/Meta`，该路径已被基类的页面元数据入口占用 |
 | ListData | POST | `/Admin/Lov/ListData` | 列表型值集代理查询 |
 | BatchLabel | POST | `/Admin/Lov/BatchLabel` | 批量值翻译 |
 

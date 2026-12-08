@@ -33,7 +33,7 @@ import type {
  * ```
  */
 export async function fetchLovMeta(lovCode: string): Promise<LovMetaResponse> {
-  const res = await request.get('/api/Admin/Lov/Meta', { params: { lovCode } });
+  const res = await request.get('/api/Admin/Lov/codes', { params: { lovCode } });
   return res.data;
 }
 

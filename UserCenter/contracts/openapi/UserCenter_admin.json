@@ -3063,13 +3063,13 @@
         }
       }
     },
-    "/api/Admin/Lov/Meta": {
+    "/api/Admin/Lov/codes": {
       "get": {
         "tags": [
           "Lov"
         ],
         "summary": "获取值集元数据。支持逗号分隔多个 lovCode，枚举型内联 options。",
-        "description": "解析规则：手工定义（Parameter Lov.Def）优先 → 代码声明（Enum.* 反射 / List.* 读 [LovList] 描述符）。",
+        "description": "解析规则：手工定义（Parameter Lov.Def）优先 → 代码声明（Enum.* 反射 / List.* 读 [LovList] 描述符）。\n            值集为只读字典数据，任何登录用户可获取。\n            必须显式声明子路由：基类已占用 /api/{area}/{controller}/meta 作为页面元数据入口，\n            本方法若只写 [HttpGet]，会与基类撞同一路径（路由不区分大小写），导致页面元数据请求被本方法接管后抛参数异常。",
         "parameters": [
           {
             "name": "lovCode",
