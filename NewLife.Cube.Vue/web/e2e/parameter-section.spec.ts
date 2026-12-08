@@ -22,19 +22,19 @@ test.describe('参数管理（标准动态页）', () => {
     await expect(page.locator('.cube-table input:not([type="hidden"]):visible').first()).toBeVisible();
     expect(await page.locator('.cube-table button').count()).toBeGreaterThan(1);
     // 数据区：最后一列是操作列
-    await expect(page.locator('.el-table__header th').last()).toBeVisible();
+    await expect(page.locator('.el-table th').last()).toBeVisible();
   });
 
   test('列头与元数据一致', async ({ page }) => {
     await page.goto(basePath);
-    await expect(page.locator('.el-table__header th').nth(2)).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.el-table th').nth(2)).toBeVisible({ timeout: 20000 });
 
     const expected = await readListHeaders(page, '/api/Admin/Parameter/meta');
     expect(expected.length).toBeGreaterThan(5);
 
     // 页面 preset 会隐藏部分列（如主键 Id），因此断言「渲染出的列头都来自元数据」，
     // 而不是要求元数据字段全部出现；最后一列是操作列，不属于元数据。
-    const ths = page.locator('.el-table__header th');
+    const ths = page.locator('.el-table th');
     const count = await ths.count();
     const headers: string[] = [];
     for (let i = 0; i < count - 1; i++) {
@@ -99,8 +99,12 @@ test.describe('参数管理（标准动态页）', () => {
       expect(dialogText).toContain(label);
     }
 
-    // 不落数据：直接关掉弹窗
+    // 不落数据：直接关掉弹窗（表单已渲染，可能触发未保存确认）
     await page.keyboard.press('Escape');
+    const discard = page.locator('.el-message-box').last();
+    if (await discard.isVisible().catch(() => false)) {
+      await discard.locator('.el-button--primary').click();
+    }
     await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 });

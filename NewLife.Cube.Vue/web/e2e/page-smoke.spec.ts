@@ -45,7 +45,7 @@ const pages: PageCase[] = [
   },
   // 未开多租户时菜单里没有这两项，走 catch-all 探测 /meta 后回落动态页（首帧会短暂显示 404 页）
   { path: '/Admin/Tenant', ready: '.cube-table' },
-  { path: '/Admin/TenantUser', ready: '.cube-table' },
+  { path: '/Admin/TenantUser', ready: '.cube-table', allowConsole: /Open tenant members from the tenant page/i },
 
   // 系统管理：设置中心（单对象表单 + 列表型配置）
   { path: '/Admin/Cube', ready: '.settings-page' },

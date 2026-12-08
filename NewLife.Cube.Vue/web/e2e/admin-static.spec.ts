@@ -62,19 +62,20 @@ test.describe('系统管理静态页', () => {
     // 数据库清单：名称/类型/版本/驱动/驱动版本/实体数/表数/备份数/操作
     const row = page.locator('.el-table__body tr').first();
     await expect(row).toBeVisible({ timeout: 20000 });
-    expect(await page.locator('.el-table__header th').count()).toBeGreaterThanOrEqual(9);
-    expect(await row.locator('button').count()).toBeGreaterThanOrEqual(7);
+    expect(await page.locator('.el-table th').count()).toBeGreaterThanOrEqual(9);
+    // 表/实体数量列本身可点开结构页，动作列只保留差异、压缩、备份、备份压缩、下载表结构
+    expect(await row.locator('button').count()).toBeGreaterThanOrEqual(5);
 
-    // 表结构弹窗（行内第一个动作「查看表」）
-    await row.locator('button').nth(0).click();
+    // 表结构弹窗：点行内「表数」链接
+    await row.locator('.el-link').nth(1).click();
     await expect(page.locator('.schema-table').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.schema-table .el-table').first()).toBeVisible();
     // 关闭后内容仍留在 DOM（v-show），只能断言不可见
     await page.locator('.el-dialog__footer button').first().click();
     await expect(page.locator('.schema-table').first()).toBeHidden({ timeout: 10000 });
 
-    // 模型差异弹窗（行内第三个动作）：差异条目带 XML 片段
-    await row.locator('button').nth(2).click();
+    // 模型差异弹窗（动作列第一个按钮）：差异条目带 XML 片段
+    await row.locator('button').nth(0).click();
     await expect(page.locator('.diff-item').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.diff-xml').first()).toBeVisible();
   });

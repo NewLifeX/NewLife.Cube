@@ -83,9 +83,7 @@ export function useWorkbench(): UseWorkbenchReturn {
   const latestMonitor = computed(() => monitorPoints.value[monitorPoints.value.length - 1] ?? null);
   const hasChartWidget = computed(
     () =>
-      data.value?.widgets?.some(
-        (item) => item.widgetType === 'Chart' && item.name === 'Monitor' && item.visible !== false,
-      ) === true,
+      data.value?.widgets?.some((item) => item.widgetType === 'Chart' && item.name === 'Monitor') === true,
   );
 
   async function load(): Promise<void> {

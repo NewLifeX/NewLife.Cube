@@ -12,7 +12,7 @@ test.describe('动态页（/meta 驱动）', () => {
     await expect(page.locator('h1')).toBeVisible();
 
     // 表头数量 >= 5 且存在数据行，说明列由后端元数据下发
-    await expect(page.locator('.el-table__header th').nth(4)).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.el-table th').nth(4)).toBeVisible({ timeout: 15000 });
     await expect(page.locator('.el-table__body tr').first()).toBeVisible();
   });
 
@@ -77,7 +77,7 @@ test.describe('动态页（/meta 驱动）', () => {
     // 参数页：标准增删改查列表（枚举列按后端字典显示）
     await page.goto('/Admin/Parameter');
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('.el-table__header th').nth(4)).toBeVisible();
+    await expect(page.locator('.el-table th').nth(4)).toBeVisible();
 
     // 用户统计页：只读列表，写入口由后端 setting.isReadOnly 收掉，图表走 charts 端点，
     // 后端 `stat` 汇总实体让表格底部出现「合计」行（对齐 MVC `_List_Data_Stat`）
@@ -232,8 +232,8 @@ test.describe('动态页（/meta 驱动）', () => {
     const tabs = page.locator('.settings-tabs .el-tabs__item');
     await expect(tabs.first()).toBeVisible({ timeout: 15000 });
 
-    // 五个单对象配置页 + 四个列表型配置实体（短信/邮件/OAuth/访问规则）平铺在同一导航里
-    expect(await tabs.count()).toBeGreaterThanOrEqual(9);
+    // 五个单对象配置页 + 三个列表型配置实体（短信/邮件/OAuth）平铺在同一导航里；访问规则已移出设置中心
+    expect(await tabs.count()).toBeGreaterThanOrEqual(8);
     // 魔方设置有多个 Category，表单卡片头部应为分类 Tab，而不是「基本信息」
     const groupTabs = page.locator('.fmc-group-tabs .el-tabs__item');
     await expect(groupTabs.first()).toBeVisible({ timeout: 15000 });
@@ -263,7 +263,7 @@ test.describe('动态页（/meta 驱动）', () => {
   test('/Cube 区域列表同样按元数据渲染', async ({ page }) => {
     await page.goto('/Cube/CronJob');
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('.el-table__header th').nth(4)).toBeVisible();
+    await expect(page.locator('.el-table th').nth(4)).toBeVisible();
 
     await page.goto('/Cube/Area');
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 15000 });

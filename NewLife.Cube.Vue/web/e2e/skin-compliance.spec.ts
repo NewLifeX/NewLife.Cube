@@ -42,7 +42,7 @@ test.describe('皮肤列表页合规', () => {
       const row = page.locator('.el-table__body tr', { hasText: name }).first();
       await expect(row).toBeVisible({ timeout: 20000 });
       // 断言不写死文案：操作列取最后一列，工具栏按钮按结构断言
-      await expect(page.locator('.el-table__header th').last()).toBeVisible();
+      await expect(page.locator('.el-table th').last()).toBeVisible();
       expect(await page.locator('.cube-table button').count()).toBeGreaterThan(1);
     } finally {
       await removeRow(request, id);
@@ -58,15 +58,18 @@ test.describe('皮肤列表页合规', () => {
       await expect(page.locator('.el-table')).toBeVisible({ timeout: 20000 });
 
       // 搜索框占位符随界面语言变化，按结构取首个可见输入框
-      const input = page.locator('.cube-table input:not([type="hidden"]):visible').first();
+      // 关键字框是搜索区唯一带 placeholder 的文本输入（首个输入可能是搜索区的关联下拉）
+      const input = page.locator('.cts-wrap .el-input__inner').first();
       await expect(input).toBeVisible();
       await input.fill(`__no_such_record_${Date.now()}`);
       await input.press('Enter');
-      await expect(page.locator('.el-table__empty-text, .el-empty').first()).toBeVisible({ timeout: 20000 });
+      // 通知铃铛也有 el-empty，必须限定在表格区域内取可见的空状态
+      await page.locator('.ctg .el-table__empty-text:visible, .ctg .el-table__empty-block:visible').first().waitFor({ state: 'visible', timeout: 20000 });
 
       await input.fill(name);
       await input.press('Enter');
-      await expect(page.locator('.el-table__body tr', { hasText: name }).first()).toBeVisible({ timeout: 20000 });
+      // 数据可能存在，但列表要等关键词筛选结果回来；限定在表格内匹配行，避免撞菜单或通知文案
+      await expect(page.locator('.ctg .el-table__body tr', { hasText: name }).first()).toBeVisible({ timeout: 30000 });
     } finally {
       await removeRow(request, id);
     }

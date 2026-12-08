@@ -34,12 +34,15 @@ async function waitForRow(page: Page, expectedName: string) {
 
 async function deleteRow(page: Page, id: unknown) {
   if (!id) return;
-  await page.request.delete(`${apiBase}${apiPath}?ids=${id}`, { ignoreHTTPSErrors: true });
+  // 清理不能占用用例主预算：接口慢时放弃清理，避免把断言失败伪装成超时
+  await page.request
+    .delete(`${apiBase}${apiPath}?ids=${id}`, { ignoreHTTPSErrors: true, timeout: 10_000 })
+    .catch(() => undefined);
 }
 
-/** 列表页搜索框是首个可见输入框（占位文案随语言变化，不写死） */
+/** 列表页搜索框：关键字框是搜索区唯一带 placeholder 的文本输入（首个输入可能是关联下拉） */
 async function search(page: Page, keyword: string) {
-  const input = page.locator('.cube-table input:not([type="hidden"]):visible').first();
+  const input = page.locator('.cts-wrap .el-input__inner').first();
   await expect(input).toBeVisible({ timeout: 20000 });
   await input.fill(keyword);
   await input.press('Enter');
@@ -131,6 +134,11 @@ test.describe('实体 CRUD 全流程', () => {
     }
 
     await dialog.locator('.el-dialog__footer .el-button').first().click();
+    // 表单渲染后关闭需要确认放弃修改
+    const discard = page.locator('.el-message-box').last();
+    if (await discard.isVisible().catch(() => false)) {
+      await discard.locator('.el-button--primary').click();
+    }
     await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 
@@ -139,7 +147,8 @@ test.describe('实体 CRUD 全流程', () => {
     await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
     await search(page, `__no_such_user_${Date.now()}`);
-    await expect(page.locator('.el-table__empty-text, .el-empty').first()).toBeVisible({ timeout: 20000 });
+    // 通知铃铛也有 el-empty，必须限定在表格区域内取可见的空状态
+    await page.locator('.ctg .el-table__empty-text:visible, .ctg .el-table__empty-block:visible').first().waitFor({ state: 'visible', timeout: 20000 });
     await expect(page.locator('.cube-table')).toBeVisible();
   });
 });

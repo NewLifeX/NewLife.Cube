@@ -26,8 +26,12 @@ test.describe('表单必填校验', () => {
     // 弹窗仍在，说明没有发起保存并关闭
     await expect(dialog).toBeVisible();
 
-    // 取消关闭，避免脏数据
+    // 取消关闭，避免脏数据。表单已被校验触碰过，关闭前会先问是否放弃修改
     await dialog.locator('.el-dialog__footer .el-button').first().click();
+    const discard = page.locator('.el-message-box').last();
+    if (await discard.isVisible().catch(() => false)) {
+      await discard.locator('.el-button--primary').click();
+    }
     await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 });

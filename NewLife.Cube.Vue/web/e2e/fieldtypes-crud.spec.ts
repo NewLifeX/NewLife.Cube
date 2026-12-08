@@ -15,13 +15,13 @@ const basePath = '/Admin/User';
 test.describe('列表元数据渲染', () => {
   test('列表按后端元数据渲染列头', async ({ page }) => {
     await page.goto(basePath);
-    await expect(page.locator('.el-table__header th').nth(2)).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.el-table th').nth(2)).toBeVisible({ timeout: 20000 });
 
     // 列头文案来自后端元数据（按界面语言本地化），先取 /meta 再逐列比对，避免写死中文/英文
     const expected = await readListHeaders(page, '/api/Admin/User/meta');
     expect(expected.length).toBeGreaterThan(5);
 
-    const headers = (await page.locator('.el-table__header th').allInnerTexts()).join('|');
+    const headers = (await page.locator('.el-table th').allInnerTexts()).join('|');
     for (const name of expected) {
       expect(headers).toContain(name);
     }

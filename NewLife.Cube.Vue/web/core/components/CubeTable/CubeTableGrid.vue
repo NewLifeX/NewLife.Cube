@@ -442,7 +442,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
-    :table-layout="flags.flexibleColumns ? 'auto' : 'fixed'"
+    :table-layout="'fixed'"
     border
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
