@@ -24,6 +24,10 @@ interface MenuNode {
   children?: MenuNode[];
 }
 
+/** 权限位含义：查看/编辑属于内建位，其余按位标记 */
+const READ_FLAGS = [0x01];
+const EDIT_FLAGS = [0x02, 0x04, 0x08];
+
 const props = defineProps<{ modelValue: boolean; roleId: number; roleName: string }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [] }>();
 
@@ -35,6 +39,8 @@ const saving = ref(false);
 const tree = ref<MenuNode[]>([]);
 /** { 菜单ID: { 权限位: 是否勾选 } } */
 const checked = ref<Record<number, Record<number, boolean>>>({});
+/** 受限模式（租户管理员）下只允许授予自己拥有的权限位 */
+const restricted = ref(false);
 
 watch(
   () => props.modelValue,
@@ -59,6 +65,7 @@ async function load() {
     const res: any = await request({ url: '/api/Admin/Role/PermissionTree', method: 'get', params: { roleId: props.roleId } });
     const data = res?.data ?? res;
     tree.value = Array.isArray(data?.tree) ? data.tree : [];
+    restricted.value = data?.restricted === true;
 
     const state: Record<number, Record<number, boolean>> = {};
     for (const node of flatten(tree.value)) {
@@ -71,6 +78,17 @@ async function load() {
     tree.value = [];
   } finally {
     loading.value = false;
+  }
+}
+
+/** 批量勾选：all 全给、read 只给查看、none 全清；受限模式保持非查看位不变 */
+function applyAll(kind: 'all' | 'read' | 'none') {
+  for (const node of flatten(tree.value)) {
+    for (const flag of node.flags ?? []) {
+      const readonly = READ_FLAGS.includes(flag.value);
+      if (restricted.value && !readonly) continue;
+      checked.value[node.id][flag.value] = kind === 'all' ? true : kind === 'read' ? readonly : false;
+    }
   }
 }
 
@@ -98,7 +116,14 @@ async function save() {
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="`${t('role.menuPermission')} - ${props.roleName}`" width="640px">
+  <el-dialog v-model="visible" :title="`${t('role.menuPermission')} - ${props.roleName}`" width="720px">
+    <div class="permission-toolbar">
+      <el-button size="small" @click="applyAll('all')" :disabled="restricted">{{ t('role.grantAll') }}</el-button>
+      <el-button size="small" @click="applyAll('read')">{{ t('role.grantReadOnly') }}</el-button>
+      <el-button size="small" @click="applyAll('none')">{{ t('role.revokeAll') }}</el-button>
+      <span v-if="restricted" class="permission-hint">{{ t('role.restrictedHint') }}</span>
+    </div>
+
     <div v-loading="loading" class="permission-tree">
       <el-tree :data="tree" node-key="id" default-expand-all :expand-on-click-node="false">
         <template #default="{ data }">
@@ -125,6 +150,18 @@ async function save() {
 </template>
 
 <style lang="scss" scoped>
+.permission-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.permission-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
 .permission-tree {
   max-height: 60vh;
   overflow-y: auto;

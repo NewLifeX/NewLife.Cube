@@ -176,6 +176,7 @@ public class RoleController : EntityController<Role, RoleModel>
         return new
         {
             role = new { role.Id, role.Name },
+            restricted,
             tree = BuildPermissionTree(menus, 0, role, current, restricted),
         };
     }
