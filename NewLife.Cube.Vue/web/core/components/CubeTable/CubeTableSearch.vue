@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp, QuestionFilled, Search } from '@element-plus/icons-
 import LovSelect from '../LovSelect/index.vue';
 import AreaSelect from '../AreaSelect/index.vue';
 import UserSearchSelect from '../UserSearchSelect.vue';
+import MapSelect from '../MapSelect.vue';
 import { areaLevel } from '../../utils/fieldControl';
 import { buildSearchControls, showSearchToggle } from './cubeTable.logic';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
@@ -35,7 +36,7 @@ const { t } = useI18n();
 const slots = useSlots();
 const keyword = props.ctx.keyword;
 const expanded = ref(false);
-const controls = computed(() => buildSearchControls(props.ctx.searchFields.value));
+const controls = computed(() => buildSearchControls(props.ctx.searchFields.value).filter((c) => c.kind !== 'hidden'));
 /** 有元数据条件或业务自带面板才给展开入口（收起态露首个条件也依赖它） */
 const showSearchControls = computed(() => Boolean(slots.advanced) || showSearchToggle(controls.value.length));
 
@@ -95,6 +96,14 @@ function fieldDescription(field: FieldMeta): string {
             v-else-if="c.kind === 'user'"
             v-model="ctx.searchModel[c.key] as number | undefined"
             class="cts-ctl"
+          />
+
+          <MapSelect
+            v-else-if="c.kind === 'map'"
+            v-model="ctx.searchModel[c.key] as number | string | undefined"
+            class="cts-ctl"
+            :provider="c.field.mapProvider ?? {}"
+            :placeholder="String(c.field.displayName ?? c.field.name)"
           />
 
           <AreaSelect

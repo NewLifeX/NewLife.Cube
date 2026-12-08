@@ -14,7 +14,7 @@ const pageTitle = computed(
   () => props.title ?? menuStore.activeMenu?.title ?? menuStore.activeMenu?.name ?? '',
 );
 
-// 右侧菜单描述：优先取传入 subtitle，否则取当前菜单的备注（Remark）
+// 右侧菜单描述：优先取传入 subtitle，否则取当前菜单的本地化描述（后端按当前语言下发 remark）
 const pageRemark = computed(() => props.subtitle ?? menuStore.activeMenu?.remark ?? '');
 </script>
 

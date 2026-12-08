@@ -6,7 +6,7 @@
  * 所以从默认页里抽出来单独复用：默认列表页与需要它的自定义视图页都用这一个。
  * echarts 由弹窗组件懒加载，未点按钮时不进包。
  */
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { DataLine } from '@element-plus/icons-vue';
@@ -41,14 +41,33 @@ async function open(): Promise<void> {
     const res = (await request.get(`${prefix.value}/charts`)) as { data?: unknown };
     const data = res?.data ?? res;
     charts.value = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
+    if (!charts.value.length) {
+      ElMessage.warning(t('listChart.empty'));
+      return;
+    }
     visible.value = true;
   } catch (err) {
     ElMessage.error(err instanceof Error ? err.message : t('listChart.loadFailed'));
   }
 }
+
+/** 预探测：只有本页确实有图表数据时才显示按钮，避免每个列表页多一个空入口 */
+let probed = false;
+const available = ref(true);
+onMounted(async () => {
+  if (probed) return;
+  probed = true;
+  try {
+    const res = (await request.get(`${prefix.value}/charts`)) as { data?: unknown } | undefined;
+    const data = res?.data ?? res;
+    available.value = Array.isArray(data) && data.length > 0;
+  } catch {
+    available.value = false;
+  }
+});
 </script>
 
 <template>
-    <el-button :icon="DataLine" @click="open">{{ labelText }}</el-button>
+  <el-button v-if="available" :icon="DataLine" @click="open">{{ labelText }}</el-button>
   <ChartDialog v-model:visible="visible" :charts="charts" />
 </template>

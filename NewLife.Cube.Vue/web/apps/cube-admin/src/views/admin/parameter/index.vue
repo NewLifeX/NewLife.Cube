@@ -33,6 +33,7 @@ registerPagePreset(PARAMETER_ROUTE, {
     },
     order: ['Name', 'Value', 'LongValue', 'Kind', 'Enable', 'UserId', 'UpdateTime'],
   },
+  // 搜索模型里 Category 由左侧分类树驱动、UserId 由「仅系统级」开关驱动，不渲染成普通搜索控件
   search: { remove: ['Category', 'UserId'] },
   form: { columns: 1 },
 });

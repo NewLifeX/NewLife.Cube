@@ -188,8 +188,11 @@ describe('resolveSearchControl（动态搜索控件）', () => {
     expect(resolveSearchControl(f({ name: 'S', typeName: 'String' }))).toBe('text');
   });
 
-  it('数值 → numberRange', () => {
-    expect(resolveSearchControl(f({ name: 'N', typeName: 'Int32' }))).toBe('numberRange');
+  it('数值无数据源时不提供搜索 → hidden', () => {
+    // 没有枚举/关联数据源的数值列只能做 min/max 区间，对运营无意义，按约定不显示
+    expect(resolveSearchControl(f({ name: 'N', typeName: 'Int32' }))).toBe('hidden');
+    expect(resolveSearchControl(f({ name: 'N', typeName: 'Int32', dataSource: { '1': '一' } }))).toBe('lov');
+    expect(resolveSearchControl(f({ name: 'N', typeName: 'Int32', mapField: 'N', mapProvider: { entity: 'Tenant' } }))).toBe('map');
   });
 
   it('Boolean → switch', () => {

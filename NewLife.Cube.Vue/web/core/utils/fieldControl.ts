@@ -244,12 +244,16 @@ export function resolveSearchControl(field: FieldMeta): SearchControlType {
     return field.multiple || itemType === 'multipleselect' ? 'lovMulti' : 'lov';
   }
 
+  // 关联表映射（`mapField` + `mapProvider`）：大基数关联按远程模糊选择，其余由 LOV/dataSource 覆盖
+  if (field.mapField && field.mapProvider) return 'map';
+
   // 已知 CLR 类型
   if (typeName === 'Boolean') return 'switch';
   // ItemType=date 只到年月日，搜索用日期区间，避免要求用户填时分秒
   if (typeName === 'DateTime') return itemType === 'date' ? 'dateRange' : 'datetimeRange';
   if (typeName === 'TimeSpan') return 'timeRange';
-  if (NUMERIC_TYPES.has(typeName)) return 'numberRange';
+  // 无数据源、无映射的数值列：区间查询对运维无意义，按约定不提供该搜索项
+  if (NUMERIC_TYPES.has(typeName)) return 'hidden';
 
   // 默认模糊文本
   return 'text';

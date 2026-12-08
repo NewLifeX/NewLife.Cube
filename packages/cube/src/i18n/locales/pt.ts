@@ -1408,6 +1408,7 @@ export default {
   'db.keyFlag': 'Chave',
   'db.nullable': 'Aceita nulos',
   'db.description': 'Descrição',
+  'common.select': 'Selecione',
   'common.noData': 'Sem dados',
   'security.enterPassword': 'Digite a nova senha',
   'security.changePasswordHint': 'Altere a senha usada para entrar',

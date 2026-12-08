@@ -202,23 +202,24 @@ describe('CubeTableSearch 条件渲染', () => {
   });
 
   it('应该按字段出控件形态 当条件类型不同', async () => {
-    const { wrapper } = await mountSearch([FIELDS.name, FIELDS.count, FIELDS.enable, FIELDS.time]);
+    // 数值列有字典数据源才进入搜索（无数据源的数值列按约定不提供搜索），这里用带 dataSource 的数值字段
+    const dictCount = { ...FIELDS.count, dataSource: { '1': '小', '2': '大' } };
+    const { wrapper } = await mountSearch([FIELDS.name, dictCount, FIELDS.enable, FIELDS.time]);
     await expand(wrapper);
     expect(wrapper.text()).toContain('名称');
     expect(wrapper.text()).toContain('启用');
-    expect(wrapper.findAll('.el-input-number')).toHaveLength(2);
     expect(wrapper.findAll('.el-date-editor')).toHaveLength(1);
-    // 布尔条件是一个「全部/是/否」下拉，日期条件是日期区间控件
-    expect(wrapper.findAll('.el-select')).toHaveLength(1);
+    // 布尔条件与数值字典各是一个下拉
+    expect(wrapper.findAll('.el-select')).toHaveLength(2);
   });
 
-  it('应该用 min/max 两格表现数值区间 当条件是数值范围时', async () => {
-    const { wrapper } = await mountSearch([FIELDS.count]);
+  it('应该用 min/max 两格表现数值区间 当条件是时间范围时', async () => {
+    const { wrapper } = await mountSearch([{ ...FIELDS.name, typeName: 'TimeSpan' }]);
     await expand(wrapper);
     // 占位文案在 input 的属性上，不是文本节点
     const placeholders = wrapper.findAll('input').map((i) => i.attributes('placeholder') ?? '');
-    expect(placeholders).toEqual(expect.arrayContaining(['最小', '最大']));
-    expect(wrapper.findAll('.el-input-number')).toHaveLength(2);
+    expect(placeholders).toEqual(expect.arrayContaining(['起', '止']));
+    expect(wrapper.findAll('.el-date-editor')).toHaveLength(2);
   });
 
   it('应该把内联字典渲染成下拉选项 当条件带 dataSource 时', async () => {

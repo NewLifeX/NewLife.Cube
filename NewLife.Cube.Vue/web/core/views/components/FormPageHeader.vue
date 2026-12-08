@@ -24,7 +24,7 @@ const breadcrumbs = computed<TreeMenuItem[]>(() => {
   return path;
 });
 
-const pageTitle = computed(() => props.title ?? menuStore.activeMenu?.name ?? '');
+const pageTitle = computed(() => props.title ?? menuStore.activeMenu?.title ?? menuStore.activeMenu?.name ?? '');
 </script>
 
 <template>
@@ -45,7 +45,7 @@ const pageTitle = computed(() => props.title ?? menuStore.activeMenu?.name ?? ''
         :class="{ 'bc-item--active': index === breadcrumbs.length - 1 }"
       >
         <span v-if="index > 0" class="bc-sep" aria-hidden="true">›</span>
-        <span class="bc-label">{{ item.name }}</span>
+        <span class="bc-label">{{ item.title || item.name }}</span>
       </span>
     </nav>
   </div>

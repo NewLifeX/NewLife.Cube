@@ -14,6 +14,7 @@ import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
 import { useSiteStore } from '@newlifex/cube-vue/core/stores/site';
 import { openMenuTab } from '@newlifex/cube-vue/core/utils/menuTab';
+import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import {
   getRecentMenus,
   highlightSegments,
@@ -119,7 +120,7 @@ function selectResult(result: MenuSearchResult) {
   const { menu } = result;
   if (menu.path) {
     recentUrls.value = addRecent(menu.path);
-    openMenuTab({ url: menu.path, title: menu.name, newWindow: menu.newWindow });
+    openMenuTab({ url: menu.path, title: renderMenuTitle(menu), newWindow: menu.newWindow });
     menuStore.setActiveMenu(menu);
   }
   clearSearch();

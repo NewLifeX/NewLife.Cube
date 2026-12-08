@@ -719,6 +719,7 @@ export default {
 
   // 通用提示
   'common.loadFailed': '加载失败',
+  'common.select': '请选择',
   'common.noData': '暂无数据',
 
   // XCode 设置

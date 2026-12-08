@@ -1531,6 +1531,7 @@ export default {
   'db.keyFlag': '키',
   'db.nullable': 'NULL 허용',
   'db.description': '설명',
+  'common.select': '선택하세요',
   'common.noData': '데이터 없음',
   'security.enterPassword': '새 비밀번호를 입력하세요',
   'security.changePasswordHint': '로그인에 사용하는 비밀번호를 변경합니다',

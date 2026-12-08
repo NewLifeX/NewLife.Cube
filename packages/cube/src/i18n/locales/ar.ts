@@ -1484,6 +1484,7 @@ export default {
   'db.keyFlag': 'المفتاح',
   'db.nullable': 'يسمح بقيمة فارغة',
   'db.description': 'الوصف',
+  'common.select': 'يرجى الاختيار',
   'common.noData': 'لا توجد بيانات',
   'security.enterPassword': 'أدخل كلمة المرور الجديدة',
   'security.changePasswordHint': 'تغيير كلمة المرور المستخدمة لتسجيل الدخول',

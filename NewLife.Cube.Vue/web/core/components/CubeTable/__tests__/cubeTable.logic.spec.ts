@@ -80,16 +80,17 @@ describe('CubeTable/logic 搜索控件显示态', () => {
     expect(control.key).toBe('UserId');
   });
 
-  it('应该拆成 min/max 两个键 当数值与时间范围条件时', () => {
-    expect(buildSearchControl(FIELDS.count)).toMatchObject({
-      kind: 'numberRange',
-      key: 'Count_min',
-      maxKey: 'Count_max',
-    });
+  it('应该拆成 min/max 两个键 当它是时间范围条件时', () => {
+    // 时间范围仍按区间拆键；纯数值列没有数据源时不提供搜索（见下一条）
     const span = buildSearchControl({ ...FIELDS.name, typeName: 'TimeSpan' });
     expect(span.kind).toBe('timeRange');
     expect(span.key).toBe('Name_min');
     expect(span.maxKey).toBe('Name_max');
+  });
+
+  it('应该把无数据源的数值列标记为不显示 当字段只有类型信息时', () => {
+    expect(buildSearchControl(FIELDS.count).kind).toBe('hidden');
+    expect(buildSearchControl({ ...FIELDS.count, dataSource: { '1': '一' } }).kind).toBe('lov');
   });
 
   it('应该保持单键数组值 当日期与日期时间范围时', () => {

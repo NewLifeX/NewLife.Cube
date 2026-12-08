@@ -1408,6 +1408,7 @@ export default {
   'db.keyFlag': 'キー',
   'db.nullable': 'NULL 可',
   'db.description': '説明',
+  'common.select': '選択してください',
   'common.noData': 'データなし',
   'security.enterPassword': '新しいパスワードを入力してください',
   'security.changePasswordHint': 'サインインに使用するパスワードを変更します',

@@ -457,7 +457,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :label="column.label"
         :prop="column.key"
         :width="column.width === 'auto' ? undefined : column.width"
-        :min-width="column.width === 'auto' ? 120 : undefined"
+        :min-width="column.minWidth"
         :align="column.align"
         :fixed="column.fixed"
         :class-name="column.field.class"

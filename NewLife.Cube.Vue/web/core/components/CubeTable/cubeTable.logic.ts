@@ -160,6 +160,39 @@ export function widthForControl(control: ListControlType, field: FieldMeta): num
   return 'auto';
 }
 
+/** 文本列默认最小宽度：低于该宽度时列名与短值会被挤压 */
+const TEXT_MIN_WIDTH = 120;
+/** 文本列默认最大宽度：超过该宽度后省略，避免超长文本把表格撑宽 */
+const TEXT_MAX_WIDTH = 420;
+
+/**
+ * 列表列的 min/max 宽度。
+ *
+ * 显式元数据优先（`minWidth` / `columnMaxWidth`，两者相等视为固定宽度）；
+ * 未声明时文本类列取 120/420 自适应，数值、日期、布尔等已有确定宽度的列保持定宽。
+ * @param column 列显示态
+ * @returns 最小与最大宽度；返回 undefined 表示该列按固定 `width` 渲染
+ */
+export function resolveColumnRange(column: {
+  control: ListControlType;
+  width: number | string;
+  field: FieldMeta;
+}): { minWidth?: number; maxWidth?: number } {
+  if (column.width !== 'auto') return {};
+
+  const minWidth = column.field.minWidth;
+  const maxWidth = column.field.columnMaxWidth;
+  if (minWidth && maxWidth) return { minWidth, maxWidth };
+  if (minWidth) return { minWidth, maxWidth: Math.max(minWidth, TEXT_MAX_WIDTH) };
+  if (maxWidth) return { minWidth: Math.min(maxWidth, TEXT_MIN_WIDTH), maxWidth };
+
+  // 仅文本类可伸缩；JSON/HTML 折叠列有固定预览宽度，不参与撑开
+  if (column.control === 'text' || column.control === 'lov') {
+    return { minWidth: TEXT_MIN_WIDTH, maxWidth: TEXT_MAX_WIDTH };
+  }
+  return {};
+}
+
 /** 解析后端 TextAligns（1/2/3）或字符串形式的对齐方式，未声明返回 undefined */
 export function normalizeTextAlign(value?: string | number): 'left' | 'center' | 'right' | undefined {
   if (value === undefined || value === null || value === '') return undefined;
@@ -287,6 +320,7 @@ export function buildColumnViews(
         control,
         field,
         width: field.width ?? widthForControl(control, field),
+        ...resolveColumnRange({ control, width: field.width ?? widthForControl(control, field), field }),
         align: alignItemsForControl(control, field),
         fixed: pinnedColumn(field, options.fixed),
         isKey: Boolean(field.primaryKey),

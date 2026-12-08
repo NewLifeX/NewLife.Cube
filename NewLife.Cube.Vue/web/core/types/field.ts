@@ -51,6 +51,8 @@ export type SearchControlType =
   | 'switch' // 布尔（是 / 否）
   | 'fileExists' // 附件存在性（有 / 无）
   | 'user' // 大基数关联（用户）：远程模糊选择，提交用户编号
+  | 'map' // 关联表映射（mapField + mapProvider）：远程模糊选择，提交关联键
+  | 'hidden' // 不提供搜索：无数据源、无映射的数值列
   | 'area'; // 地区级联（ItemType=area1~4）
 
 /** 列表单元格渲染类型 */
@@ -127,6 +129,10 @@ export interface FieldMeta {
   textAlign?: string | number;
   /** 列宽。preset 覆盖，数字为像素，'auto' 为自适应 */
   width?: number | 'auto';
+  /** 列最小宽度（像素）。与 maxWidth 搭配时列宽随内容在两者之间撑开 */
+  minWidth?: number;
+  /** 列最大宽度（像素）。超出上限才省略 */
+  columnMaxWidth?: number;
   /** 固定列。preset 覆盖 */
   fixed?: 'left' | 'right';
   /** 是否隐藏。preset 覆盖 */
@@ -150,6 +156,8 @@ export interface FieldMeta {
   lovCode?: string;
   /** 映射键字段名（如 `RoleId`）。有值时表单渲染为关联下拉，提交的是该键而不是本字段 */
   mapField?: string;
+  /** 关联表信息（实体/主键/显示字段）。大基数关联用它做远程模糊选择 */
+  mapProvider?: { entity?: string; key?: string; display?: string; table?: string };
   /** 映射键的类型名（如 `Int32`）。无数据源时用于退回数字/文本键值输入 */
   mapTypeName?: string;
   /** 是否多选（multipleSelect 为 true；亦可由前端在映射时推导） */

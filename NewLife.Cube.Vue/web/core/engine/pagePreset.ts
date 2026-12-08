@@ -265,6 +265,8 @@ export function applyPagePreset(
     addFields: applyFieldPreset(meta.addFields, preset.form),
     editFields: applyFieldPreset(meta.editFields, preset.form),
     detailFields: applyFieldPreset(meta.detailFields, preset.form),
+    // 搜索字段也遵循 preset.remove：否则被移除的字段仍会渲染出搜索控件
+    searchFields: applyFieldPreset(meta.searchFields, preset.search),
   };
 }
 

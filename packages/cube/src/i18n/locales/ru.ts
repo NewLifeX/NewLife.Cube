@@ -1408,6 +1408,7 @@ export default {
   'db.keyFlag': 'Ключ',
   'db.nullable': 'Допускает NULL',
   'db.description': 'Описание',
+  'common.select': 'Выберите',
   'common.noData': 'Нет данных',
   'security.enterPassword': 'Введите новый пароль',
   'security.changePasswordHint': 'Измените пароль для входа',

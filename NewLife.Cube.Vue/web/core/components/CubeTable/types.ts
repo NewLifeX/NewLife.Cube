@@ -47,6 +47,10 @@ export interface CubeColumnView {
   field: FieldMeta;
   /** 列宽 */
   width: number | string;
+  /** 列最小宽度（像素）。与 maxWidth 搭配时列宽随内容在两者之间撑开 */
+  minWidth?: number;
+  /** 列最大宽度（像素）。超过上限后省略，避免超长文本撑宽表格 */
+  maxWidth?: number;
   /** 对齐方式 */
   align: 'left' | 'center' | 'right';
   /** 固定列 */

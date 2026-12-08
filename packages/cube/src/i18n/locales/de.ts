@@ -1408,6 +1408,7 @@ export default {
   'db.keyFlag': 'Schlüssel',
   'db.nullable': 'Nullable',
   'db.description': 'Beschreibung',
+  'common.select': 'Bitte wählen',
   'common.noData': 'Keine Daten',
   'security.enterPassword': 'Neues Passwort eingeben',
   'security.changePasswordHint': 'Ändern Sie das Passwort für die Anmeldung',

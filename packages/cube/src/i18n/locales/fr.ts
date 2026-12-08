@@ -1563,6 +1563,7 @@ export default {
   'db.keyFlag': 'Clé',
   'db.nullable': 'Nullable',
   'db.description': 'Description',
+  'common.select': 'Veuillez sélectionner',
   'common.noData': 'Aucune donnée',
   'security.enterPassword': 'Saisissez le nouveau mot de passe',
   'security.changePasswordHint': 'Modifier le mot de passe utilisé pour se connecter',

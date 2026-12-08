@@ -721,6 +721,7 @@ export default {
 
   // Common messages
   'common.loadFailed': 'Failed to load',
+  'common.select': 'Please select',
   'common.noData': 'No data',
 
   // XCode settings
