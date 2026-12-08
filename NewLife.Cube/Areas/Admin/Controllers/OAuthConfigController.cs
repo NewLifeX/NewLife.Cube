@@ -17,7 +17,7 @@ public class OAuthConfigController : EntityController<OAuthConfig, OAuthConfigMo
         ListFields.RemoveField("Secret", "Logo", "AuthUrl", "AccessUrl", "UserUrl", "Remark");
 
         // 授权类型/授权地址等是长字符串：列宽在 120~260 之间随内容撑开，超出才省略，避免整列只剩半截
-        foreach (var name in new[] { "AuthType", "AppId", "AuthUrl", "AccessUrl", "UserUrl" })
+        foreach (var name in new[] { "GrantType", "AppId", "Server", "Scope", "AppUrl", "FieldMap" })
         {
             if (ListFields.GetField(name) is not ListField field) continue;
             field.MinWidth = 120;
