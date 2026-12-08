@@ -48,6 +48,8 @@ public class LogController : ReadOnlyEntityController<XLog>
             if (df != null)
             {
                 df.DisplayName = "Result";
+                // 真实字段名参与 SPA 结论列识别（Success 是布尔语义，Kind 才是成功/失败文案），
+                // 显示名不动以保持 MVC 表格表头
                 df.Description = "Whether the operation succeeded; failed operations usually carry the error reason";
                 // 列表按 GetClass 给单元格着色（success/danger），文案交给前端按布尔值本地化
                 df.GetClass = e => (e as XLog).Success ? "success" : "danger";
