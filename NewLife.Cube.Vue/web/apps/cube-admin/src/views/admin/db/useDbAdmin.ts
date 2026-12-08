@@ -89,7 +89,7 @@ export function useDbAdmin() {
     }
   }
 
-  /** 备份 / 备份并压缩 */
+  /** 备份 / 备份并下载 */
   async function backup(name: string, compress: boolean) {
     if (compress) {
       try {
@@ -105,9 +105,26 @@ export function useDbAdmin() {
 
     acting.value = `${name}:${compress ? 'compress' : 'backup'}`;
     try {
-      const url = compress ? '/Admin/Db/BackupAndCompress' : '/Admin/Db/Backup';
-      await request.post(url, { name });
-      ElMessage.success(compress ? t('db.compressSuccess') : t('db.backupSuccess'));
+      if (compress) {
+        // 备份并下载：直接取 zip 流，不再落回列表页
+        const blob = (await request.get('/Admin/Db/BackupAndDownload', {
+          params: { name },
+          responseType: 'blob',
+        })) as unknown as Blob;
+
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${name}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        ElMessage.success(t('db.compressSuccess'));
+      } else {
+        await request.post('/Admin/Db/Backup', { name });
+        ElMessage.success(t('db.backupSuccess'));
+      }
       await loadDatabases();
     } catch {
       ElMessage.error(compress ? t('db.compressFailed') : t('db.backupFailed'));

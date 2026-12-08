@@ -376,6 +376,99 @@
         }
       }
     },
+    "/api/Admin/AccessRule/share": {
+      "get": {
+        "tags": [
+          "AccessRule"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/AccessRule/share/revoke": {
+      "post": {
+        "tags": [
+          "AccessRule"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/AccessRule/shared": {
+      "get": {
+        "tags": [
+          "AccessRule"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/AccessRule/shared/meta": {
+      "get": {
+        "tags": [
+          "AccessRule"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/AccessRule/meta": {
       "get": {
         "tags": [
@@ -1102,6 +1195,33 @@
         }
       }
     },
+    "/api/Admin/Db/BackupAndDownload": {
+      "get": {
+        "tags": [
+          "Db"
+        ],
+        "summary": "备份并下载。生成压缩备份后直接把 zip 交给浏览器，不落回列表页",
+        "description": "与  的区别：那个只把文件留在服务器备份目录并刷新列表，\n            用户点「备份并下载」却拿到一页 JSON，是这个动作长期不完整的原因。",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "连接名，必填",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "zip 备份文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Department/{id}": {
       "delete": {
         "tags": [
@@ -1442,6 +1562,99 @@
         }
       }
     },
+    "/api/Admin/Department/share": {
+      "get": {
+        "tags": [
+          "Department"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Department/share/revoke": {
+      "post": {
+        "tags": [
+          "Department"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Department/shared": {
+      "get": {
+        "tags": [
+          "Department"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Department/shared/meta": {
+      "get": {
+        "tags": [
+          "Department"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Department/meta": {
       "get": {
         "tags": [
@@ -1595,6 +1808,74 @@
         "responses": {
           "200": {
             "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/File/Mkdir": {
+      "post": {
+        "tags": [
+          "File"
+        ],
+        "summary": "新建文件夹",
+        "parameters": [
+          {
+            "name": "r",
+            "in": "query",
+            "description": "父目录相对路径，空表示根目录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "文件夹名称，不允许包含路径分隔符",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，data 为新目录相对路径",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/File/Rename": {
+      "post": {
+        "tags": [
+          "File"
+        ],
+        "summary": "重命名文件或目录",
+        "parameters": [
+          {
+            "name": "r",
+            "in": "query",
+            "description": "待重命名文件或目录的相对路径",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "新名称，不允许包含路径分隔符",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，data 为新相对路径",
             "content": {
               "application/json": { }
             }
@@ -1916,6 +2197,74 @@
         }
       }
     },
+    "/api/Admin/File/CopyItem": {
+      "post": {
+        "tags": [
+          "File"
+        ],
+        "summary": "复制指定文件或目录到目标目录",
+        "parameters": [
+          {
+            "name": "r",
+            "in": "query",
+            "description": "目标目录相对路径，空表示根目录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "description": "源文件或目录相对路径，不能为空",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/File/MoveItem": {
+      "post": {
+        "tags": [
+          "File"
+        ],
+        "summary": "移动指定文件或目录到目标目录",
+        "parameters": [
+          {
+            "name": "r",
+            "in": "query",
+            "description": "目标目录相对路径，空表示根目录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "description": "源文件或目录相对路径，不能为空",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/File/ClearClipboard": {
       "post": {
         "tags": [
@@ -2161,6 +2510,38 @@
         }
       }
     },
+    "/api/Admin/Index/SessionList": {
+      "get": {
+        "tags": [
+          "Index"
+        ],
+        "summary": "当前请求的会话项。值按名称脱敏，没有会话时返回空列表",
+        "responses": {
+          "200": {
+            "description": "会话项 JSON",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Index/CacheList": {
+      "get": {
+        "tags": [
+          "Index"
+        ],
+        "summary": "内存缓存概览。只返回数量，不列出缓存值",
+        "responses": {
+          "200": {
+            "description": "缓存数量 JSON",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Index/AssemblyList": {
       "get": {
         "tags": [
@@ -2257,6 +2638,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Log/share": {
+      "get": {
+        "tags": [
+          "Log"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Log/share/revoke": {
+      "post": {
+        "tags": [
+          "Log"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Log/shared": {
+      "get": {
+        "tags": [
+          "Log"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Log/shared/meta": {
+      "get": {
+        "tags": [
+          "Log"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
                 }
               }
             }
@@ -3057,6 +3531,99 @@
         }
       }
     },
+    "/api/Admin/MailConfig/share": {
+      "get": {
+        "tags": [
+          "MailConfig"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/MailConfig/share/revoke": {
+      "post": {
+        "tags": [
+          "MailConfig"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/MailConfig/shared": {
+      "get": {
+        "tags": [
+          "MailConfig"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/MailConfig/shared/meta": {
+      "get": {
+        "tags": [
+          "MailConfig"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/MailConfig/meta": {
       "get": {
         "tags": [
@@ -3574,6 +4141,99 @@
         }
       }
     },
+    "/api/Admin/Menu/share": {
+      "get": {
+        "tags": [
+          "Menu"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Menu/share/revoke": {
+      "post": {
+        "tags": [
+          "Menu"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Menu/shared": {
+      "get": {
+        "tags": [
+          "Menu"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Menu/shared/meta": {
+      "get": {
+        "tags": [
+          "Menu"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Menu/meta": {
       "get": {
         "tags": [
@@ -3745,6 +4405,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/NotificationRecord/share": {
+      "get": {
+        "tags": [
+          "NotificationRecord"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/NotificationRecord/share/revoke": {
+      "post": {
+        "tags": [
+          "NotificationRecord"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/NotificationRecord/shared": {
+      "get": {
+        "tags": [
+          "NotificationRecord"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/NotificationRecord/shared/meta": {
+      "get": {
+        "tags": [
+          "NotificationRecord"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
                 }
               }
             }
@@ -4578,6 +5331,99 @@
         }
       }
     },
+    "/api/Admin/OAuthConfig/share": {
+      "get": {
+        "tags": [
+          "OAuthConfig"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthConfig/share/revoke": {
+      "post": {
+        "tags": [
+          "OAuthConfig"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthConfig/shared": {
+      "get": {
+        "tags": [
+          "OAuthConfig"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthConfig/shared/meta": {
+      "get": {
+        "tags": [
+          "OAuthConfig"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/OAuthConfig/meta": {
       "get": {
         "tags": [
@@ -4685,6 +5531,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthLog/share": {
+      "get": {
+        "tags": [
+          "OAuthLog"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthLog/share/revoke": {
+      "post": {
+        "tags": [
+          "OAuthLog"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthLog/shared": {
+      "get": {
+        "tags": [
+          "OAuthLog"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/OAuthLog/shared/meta": {
+      "get": {
+        "tags": [
+          "OAuthLog"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
                 }
               }
             }
@@ -5152,6 +6091,99 @@
             "description": "附件编号、文件路径、MIME 类型",
             "content": {
               "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Parameter/share": {
+      "get": {
+        "tags": [
+          "Parameter"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Parameter/share/revoke": {
+      "post": {
+        "tags": [
+          "Parameter"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Parameter/shared": {
+      "get": {
+        "tags": [
+          "Parameter"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Parameter/shared/meta": {
+      "get": {
+        "tags": [
+          "Parameter"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
             }
           }
         }
@@ -5659,6 +6691,99 @@
         }
       }
     },
+    "/api/Admin/Role/share": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Role/share/revoke": {
+      "post": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Role/shared": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Role/shared/meta": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Role/meta": {
       "get": {
         "tags": [
@@ -6088,6 +7213,99 @@
             "description": "附件编号、文件路径、MIME 类型",
             "content": {
               "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/SmsConfig/share": {
+      "get": {
+        "tags": [
+          "SmsConfig"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/SmsConfig/share/revoke": {
+      "post": {
+        "tags": [
+          "SmsConfig"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/SmsConfig/shared": {
+      "get": {
+        "tags": [
+          "SmsConfig"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/SmsConfig/shared/meta": {
+      "get": {
+        "tags": [
+          "SmsConfig"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
             }
           }
         }
@@ -6905,6 +8123,99 @@
         }
       }
     },
+    "/api/Admin/Tenant/share": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Tenant/share/revoke": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Tenant/shared": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/Tenant/shared/meta": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/Tenant/meta": {
       "get": {
         "tags": [
@@ -6992,6 +8303,217 @@
         "responses": {
           "200": {
             "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser": {
+      "get": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "列表。租户关系页只能从租户页进入，管理后台无 tenantId 时拒绝访问",
+        "responses": {
+          "200": {
+            "description": "列表响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "批量或按条件删除。先预检全部候选行，包含租户管理员时整体拒绝且不删除任何行",
+        "description": "基类逐条删除，遇到管理员时之前的普通成员已被删除；预检按 ids 或搜索条件取与基类相同的候选集。",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "TenantUser"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantUserModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantUserModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantUserModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/AddMember": {
+      "post": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "添加成员。一次写入用户与租户角色，避免先建空关系再改角色",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "query",
+            "description": "租户编号",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户编号",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "roleIds",
+            "in": "query",
+            "description": "角色组，逗号分隔",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "新建关系",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/RemoveMember": {
+      "post": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "移除成员",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "成员编号",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/ToggleMember": {
+      "post": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "启用或停用成员",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "成员编号",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "enable",
+            "in": "query",
+            "description": "是否启用",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作结果",
             "content": {
               "application/json": { }
             }
@@ -7099,94 +8621,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseOfApiRow"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Admin/TenantUser": {
-      "delete": {
-        "tags": [
-          "TenantUser"
-        ],
-        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
-        "parameters": [
-          {
-            "name": "ids",
-            "in": "query",
-            "description": "主键集合",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfstring"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "TenantUser"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TenantUserModel"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TenantUserModel"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/TenantUserModel"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "TenantUser"
-        ],
-        "summary": "多行数据列表",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
                 }
               }
             }
@@ -7334,6 +8768,99 @@
             "description": "附件编号、文件路径、MIME 类型",
             "content": {
               "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/share": {
+      "get": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/share/revoke": {
+      "post": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/shared": {
+      "get": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/TenantUser/shared/meta": {
+      "get": {
+        "tags": [
+          "TenantUser"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
             }
           }
         }
@@ -7773,6 +9300,99 @@
         }
       }
     },
+    "/api/Admin/UserConnect/share": {
+      "get": {
+        "tags": [
+          "UserConnect"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserConnect/share/revoke": {
+      "post": {
+        "tags": [
+          "UserConnect"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserConnect/shared": {
+      "get": {
+        "tags": [
+          "UserConnect"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserConnect/shared/meta": {
+      "get": {
+        "tags": [
+          "UserConnect"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/UserConnect/meta": {
       "get": {
         "tags": [
@@ -8010,6 +9630,22 @@
         }
       }
     },
+    "/api/Admin/User/ExportData": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "导出当前登录用户的个人数据。只含本人资料，令牌截断，不含密码",
+        "responses": {
+          "200": {
+            "description": "JSON 文件",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/User/attachments": {
       "post": {
         "tags": [
@@ -8093,6 +9729,22 @@
                   "type": "string"
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/User/ChangePasswordPolicy": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "当前登录用户修改密码的前置条件",
+        "responses": {
+          "200": {
+            "description": "是否需要校验旧密码。SSO 登录可免旧密码，前端据此决定是否显示旧密码框",
+            "content": {
+              "application/json": { }
             }
           }
         }
@@ -8626,6 +10278,99 @@
         }
       }
     },
+    "/api/Admin/User/share": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/User/share/revoke": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/User/shared": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/User/shared/meta": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/User/meta": {
       "get": {
         "tags": [
@@ -9091,6 +10836,99 @@
         }
       }
     },
+    "/api/Admin/UserOnline/share": {
+      "get": {
+        "tags": [
+          "UserOnline"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserOnline/share/revoke": {
+      "post": {
+        "tags": [
+          "UserOnline"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserOnline/shared": {
+      "get": {
+        "tags": [
+          "UserOnline"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserOnline/shared/meta": {
+      "get": {
+        "tags": [
+          "UserOnline"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Admin/UserOnline/meta": {
       "get": {
         "tags": [
@@ -9198,6 +11036,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserStat/share": {
+      "get": {
+        "tags": [
+          "UserStat"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserStat/share/revoke": {
+      "post": {
+        "tags": [
+          "UserStat"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserStat/shared": {
+      "get": {
+        "tags": [
+          "UserStat"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserStat/shared/meta": {
+      "get": {
+        "tags": [
+          "UserStat"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
                 }
               }
             }
@@ -9665,6 +11596,99 @@
             "description": "附件编号、文件路径、MIME 类型",
             "content": {
               "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserToken/share": {
+      "get": {
+        "tags": [
+          "UserToken"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserToken/share/revoke": {
+      "post": {
+        "tags": [
+          "UserToken"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserToken/shared": {
+      "get": {
+        "tags": [
+          "UserToken"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Admin/UserToken/shared/meta": {
+      "get": {
+        "tags": [
+          "UserToken"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
             }
           }
         }
@@ -10707,6 +12731,13 @@
           "newPassword2": {
             "type": "string",
             "description": "确认密码"
+          },
+          "challengeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "挑战标识。携带时新旧密码均为 RSA 密文，由后端解密后再校验"
           }
         },
         "description": "修改密码模型"
@@ -11025,10 +13056,6 @@
             "type": "string",
             "description": "SPA前端皮肤。Vue/React等，对应皮肤包的名称；留空自动选择（优先Vue）"
           },
-          "siteNameEn": {
-            "type": "string",
-            "description": "英文站点名称。英文界面优先使用；留空时按当前语言翻译系统显示名"
-          },
           "loginTip": {
             "type": "string",
             "description": "登录提示。留空表示不显示登录提示信息"
@@ -11073,6 +13100,10 @@
           "enableMenuSearch": {
             "type": "boolean",
             "description": "菜单搜索。在导航栏显示菜单搜索框，支持按显示名/菜单名/地址/拼音模糊搜索，默认true"
+          },
+          "enableLanguageSwitch": {
+            "type": "boolean",
+            "description": "语言切换。是否在导航栏显示语言切换入口，默认true。关闭后用户不能在界面上切换语言，系统设置中的界面语言与默认语言仍然生效"
           },
           "eChartsTheme": {
             "type": "string",
@@ -13551,6 +15582,16 @@
         "type": "integer",
         "description": "\n取值：0=未知；1=男；2=女"
       },
+      "ShareRevokeRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "分享凭据"
+          }
+        },
+        "description": "撤销分享的请求体。凭据放在正文里，避免进入 URL"
+      },
       "SmsConfigModel": {
         "type": "object",
         "properties": {
@@ -14932,6 +16973,15 @@
             "description": "用户。当前登录人",
             "format": "int32"
           },
+          "tenantId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "租户",
+            "format": "int32"
+          },
           "name": {
             "type": [
               "null",
@@ -15017,6 +17067,27 @@
               "string"
             ],
             "description": "设备标识。唯一标识设备，位于浏览器Cookie，重装后改变"
+          },
+          "appId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "客户端应用。X-App-Id，如微信小程序AppId"
+          },
+          "appVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "客户端版本。X-App-Version"
+          },
+          "appPlatform": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "客户端平台。mp-weixin/app/web，来自X-App-Platform"
           },
           "status": {
             "type": [

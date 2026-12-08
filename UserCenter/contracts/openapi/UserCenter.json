@@ -215,6 +215,22 @@
         }
       }
     },
+    "/Auth/Tenants": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "获取当前登录用户的租户成员关系。用于个人中心「我的租户」展示，只返回本人数据",
+        "responses": {
+          "200": {
+            "description": "租户开关、当前租户、是否系统管理员与全部成员关系（含停用关系与停用租户）",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/Auth/SwitchTenant": {
       "post": {
         "tags": [

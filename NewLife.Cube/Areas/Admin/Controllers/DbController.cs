@@ -451,4 +451,57 @@ public class DbController : ControllerBaseX, IPageDataContext
 
         return File(xml.GetBytes(), "application/xml", name + ".xml");
     }
+
+    /// <summary>备份并下载。生成压缩备份后直接把 zip 交给浏览器，不落回列表页</summary>
+    /// <remarks>
+    /// 与 <see cref="BackupAndCompress"/> 的区别：那个只把文件留在服务器备份目录并刷新列表，
+    /// 用户点「备份并下载」却拿到一页 JSON，是这个动作长期不完整的原因。
+    /// </remarks>
+    /// <param name="name">连接名，必填</param>
+    /// <returns>zip 备份文件流</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet]
+    public ActionResult BackupAndDownload(String name)
+    {
+        if (name.IsNullOrEmpty()) return Json(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter"));
+
+        ValidateConnName(name);
+
+        var sw = Stopwatch.StartNew();
+
+        // BackupAll 会经 BackupPathHelper 校验，路径必须落在备份目录内；用独立子目录隔离本次产物
+        var root = NewLife.Setting.Current.BackupPath.GetBasePath();
+        var tempDir = Path.Combine(root, "download-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(tempDir);
+
+        byte[] bytes;
+        try
+        {
+            var tempFile = Path.Combine(tempDir, $"{name}.zip");
+            var tables = EntityFactory.GetTables(name, false);
+            DAL.Create(name).BackupAll(tables, tempFile);
+
+            // BackupPathHelper 可能改写文件名，按目录取实际产物
+            var produced = Directory.GetFiles(tempDir, "*.zip").FirstOrDefault() ?? tempFile;
+            if (!System.IO.File.Exists(produced)) throw new InvalidOperationException(L.T("Backup file was not generated."));
+
+            bytes = System.IO.File.ReadAllBytes(produced);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(tempDir, true);
+            }
+            catch (IOException ex)
+            {
+                NewLife.Log.XTrace.WriteException(ex);
+            }
+        }
+
+        sw.Stop();
+        WriteLog(L.T("Backup"), true, L.T("Backed up and compressed database {0}, elapsed {1}", name, sw.Elapsed));
+
+        return File(bytes, "application/zip", name + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".zip");
+    }
 }
