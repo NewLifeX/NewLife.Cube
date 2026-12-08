@@ -142,6 +142,17 @@ function cellClassName(data: { row: Record<string, unknown>; column: { property?
   const value = classes[key] ?? classes[camel];
   return typeof value === 'string' ? value : '';
 }
+
+/** 取该单元格的后端样式标记（success / danger 等），用于渲染结论态文本 */
+function classOf(row: Record<string, unknown>, column: CubeColumnView): string {
+  const map = row.__classes;
+  if (!map || typeof map !== 'object') return '';
+  const classes = map as Record<string, unknown>;
+  const name = column.field.name;
+  const camel = name === 'Id' ? 'id' : name.charAt(0).toLowerCase() + name.slice(1);
+  const value = classes[name] ?? classes[camel];
+  return typeof value === 'string' ? value : '';
+}
 const rows = computed(() => props.ctx.list.value);
 /** 树形列表：按父字段把扁平结果组装成父子层级（setting.tree 由后端元数据下发） */
 const treeMode = computed(() => props.ctx.pageSetting.value?.tree === true);
@@ -578,6 +589,10 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             </el-tag>
           </span>
 
+          <span v-else-if="classOf(scope.row, column)" :class="`ctg-state ctg-state-${classOf(scope.row, column)}`">
+            {{ text(scope.row, column) }}
+          </span>
+
           <span v-else :title="titleOf(scope.row, column) || undefined">{{ text(scope.row, column) }}</span>
         </template>
       </el-table-column>
@@ -646,6 +661,29 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 .ctg-blank,
 .ctg-empty {
   color: var(--el-text-color-secondary);
+}
+
+/* 后端 GetClass 下发的结论态（成功/失败、启用/停用等），色值语义与 Element Plus 标签保持一致 */
+.ctg-state {
+  font-weight: 500;
+}
+
+.ctg-state-success {
+  color: var(--el-color-success);
+}
+
+.ctg-state-danger,
+.ctg-state-error {
+  color: var(--el-color-danger);
+}
+
+.ctg-state-warning {
+  color: var(--el-color-warning);
+}
+
+.ctg-state-info,
+.ctg-state-primary {
+  color: var(--el-color-primary);
 }
 .ctg-image {
   width: 32px;

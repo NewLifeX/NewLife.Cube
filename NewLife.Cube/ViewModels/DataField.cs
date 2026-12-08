@@ -242,7 +242,8 @@ public class DataField : IDictionarySource
         }
         else if (this is SearchField && !MapField.IsNullOrEmpty() && MapProvider != null)
         {
-            // 搜索区的映射字段（如按租户/部门过滤）：关联表不大时下发选项，前端渲染为下拉，避免编号区间输入
+            // 搜索区的映射字段（如按租户/部门过滤）：关联表不大时下发选项，前端渲染为下拉，避免编号区间输入；
+            // 关联表很大（如用户）时不下发选项、保留 mapProvider，前端改用远程模糊搜索
             try
             {
                 var mapFact = MapProvider.EntityType == null ? null : EntityFactory.CreateFactory(MapProvider.EntityType);

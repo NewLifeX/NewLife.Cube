@@ -64,6 +64,8 @@ export default {
   'common.enable': 'مفعّل',
   'common.actions': 'إجراءات',
   'common.yes': 'نعم',
+  'common.success': 'ناجح',
+  'common.failed': 'فشل',
   'common.no': 'لا',
   'common.updateTime': 'وقت التحديث',
   'common.tenant': 'المستأجر',

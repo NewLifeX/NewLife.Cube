@@ -120,6 +120,8 @@ export default {
   'common.enable': '啟用',
   'common.actions': '操作',
   'common.yes': '是',
+  'common.success': '成功',
+  'common.failed': '失敗',
   'common.no': '否',
   'common.updateTime': '更新時間',
   'common.tenant': '租戶',

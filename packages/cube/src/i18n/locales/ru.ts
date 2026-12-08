@@ -64,6 +64,8 @@ export default {
   'common.enable': 'Включено',
   'common.actions': 'Действия',
   'common.yes': 'Да',
+  'common.success': 'Успешно',
+  'common.failed': 'Ошибка',
   'common.no': 'Нет',
   'common.updateTime': 'Обновлено',
   'common.tenant': 'Арендатор',

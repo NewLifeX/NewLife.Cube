@@ -135,6 +135,8 @@ export default {
   'common.enable': 'Enabled',
   'common.actions': 'Actions',
   'common.yes': 'Yes',
+  'common.success': 'Success',
+  'common.failed': 'Failed',
   'common.no': 'No',
   'common.updateTime': 'Updated at',
   'common.tenant': 'Tenant',

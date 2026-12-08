@@ -25,13 +25,32 @@ public class LogController : ReadOnlyEntityController<XLog>
         // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
         ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "CreateUserId", "CreateUser", "CreateUserName");
 
+        // 日志的行宽重心在「详细信息」：给足区间，短消息不铺满，长消息到上限后折叠展开
+        if (ListFields.GetField("Remark") is ListField remarkField)
+        {
+            remarkField.MinWidth = 320;
+            remarkField.ColumnMaxWidth = 640;
+        }
+        if (ListFields.GetField("Action") is ListField actionField)
+        {
+            actionField.MinWidth = 120;
+            actionField.ColumnMaxWidth = 220;
+        }
+        if (ListFields.GetField("CreateTime") is ListField timeField)
+        {
+            timeField.MinWidth = 90;
+            timeField.ColumnMaxWidth = 160;
+        }
+
         // 日志结论列：成功/失败决定本次操作是否有效，审计时比操作类型更先看它
         {
-            var df = ListFields.GetField("Success");
+            var df = ListFields.GetField("Success") as ListField;
             if (df != null)
             {
                 df.DisplayName = "Result";
                 df.Description = "Whether the operation succeeded; failed operations usually carry the error reason";
+                // 列表按 GetClass 给单元格着色（success/danger），文案交给前端按布尔值本地化
+                df.GetClass = e => (e as XLog).Success ? "success" : "danger";
             }
         }
 
@@ -50,6 +69,12 @@ public class LogController : ReadOnlyEntityController<XLog>
                 var web = CubeSetting.Current.StarWeb;
                 if (!web.IsNullOrEmpty())
                     df.Url = web.Contains("{traceId}") ? web.Replace("{traceId}", "{TraceId}") : web.TrimEnd('/') + "/trace?id={TraceId}";
+                else
+                    // 未配置星尘地址时原样显示 Trace 列头，避免出现未翻译的 TraceId 字段名
+                    df.Header = "Trace";
+
+                df.MinWidth = 80;
+                df.ColumnMaxWidth = 160;
             }
         }
 

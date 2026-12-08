@@ -64,6 +64,8 @@ export default {
   'common.enable': '有効',
   'common.actions': '操作',
   'common.yes': 'はい',
+  'common.success': '成功',
+  'common.failed': '失敗',
   'common.no': 'いいえ',
   'common.updateTime': '更新日時',
   'common.tenant': 'テナント',

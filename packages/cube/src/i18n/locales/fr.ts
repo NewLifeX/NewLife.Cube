@@ -64,6 +64,8 @@ export default {
   'common.enable': 'Activé',
   'common.actions': 'Actions',
   'common.yes': 'Oui',
+  'common.success': 'Réussite',
+  'common.failed': 'Échec',
   'common.no': 'Non',
   'common.updateTime': 'Mis à jour le',
   'common.tenant': 'Locataire',

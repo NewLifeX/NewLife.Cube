@@ -64,6 +64,8 @@ export default {
   'common.enable': 'Aktiv',
   'common.actions': 'Aktionen',
   'common.yes': 'Ja',
+  'common.success': 'Erfolg',
+  'common.failed': 'Fehlgeschlagen',
   'common.no': 'Nein',
   'common.updateTime': 'Aktualisiert am',
   'common.tenant': 'Mandant',

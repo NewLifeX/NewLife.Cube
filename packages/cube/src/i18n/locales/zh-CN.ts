@@ -135,6 +135,8 @@ export default {
   'common.enable': '启用',
   'common.actions': '操作',
   'common.yes': '是',
+  'common.success': '成功',
+  'common.failed': '失败',
   'common.no': '否',
   'common.updateTime': '更新时间',
   'common.tenant': '租户',

@@ -64,6 +64,8 @@ export default {
   'common.enable': '사용',
   'common.actions': '작업',
   'common.yes': '예',
+  'common.success': '성공',
+  'common.failed': '실패',
   'common.no': '아니오',
   'common.updateTime': '수정 시간',
   'common.tenant': '테넌트',
