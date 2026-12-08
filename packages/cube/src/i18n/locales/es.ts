@@ -297,6 +297,8 @@ export default {
 
   // Tabla de listas
   'grid.empty': 'Sin datos',
+  'grid.success': 'Éxito',
+  'grid.failure': 'Fallo',
   'grid.viewFile': 'Ver archivo',
   'grid.more': 'Más',
   'grid.import': 'Importar',

@@ -282,6 +282,8 @@ export default {
   'response.networkErrorRetry': 'Ошибка сетевого запроса, повторите позже',
   'response.networkError': 'Ошибка сетевого запроса',
   'grid.empty': 'Нет данных',
+  'grid.success': 'Успех',
+  'grid.failure': 'Ошибка',
   'grid.viewFile': 'Просмотреть файл',
   'grid.more': 'Ещё',
   'grid.import': 'Импорт',

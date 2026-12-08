@@ -312,6 +312,8 @@ export default {
 
   // List table
   'grid.empty': 'No data',
+  'grid.success': 'Success',
+  'grid.failure': 'Failed',
   'grid.viewFile': 'View file',
   'grid.more': 'More',
   'grid.import': 'Import',

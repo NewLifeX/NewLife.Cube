@@ -288,6 +288,8 @@ export default {
   'response.networkError': 'فشل طلب الشبكة',
 
   'grid.empty': 'لا توجد بيانات',
+  'grid.success': 'نجاح',
+  'grid.failure': 'فشل',
   'grid.viewFile': 'عرض الملف',
   'grid.more': 'المزيد',
   'grid.import': 'استيراد',

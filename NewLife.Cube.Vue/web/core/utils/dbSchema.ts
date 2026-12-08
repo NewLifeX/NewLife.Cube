@@ -9,6 +9,8 @@
 export interface DbItemView {
   name: string;
   type: string;
+  /** 数据库类型枚举名（SQLite / MySql 等）。后端 typeName 优先，缺省时回退数字 type */
+  typeName: string;
   version: string;
   driver: string;
   driverVersion: string;
@@ -80,6 +82,7 @@ export function normalizeDbList(payload: unknown): DbItemView[] {
   return toArray(payload).map((e) => ({
     name: str(e.name),
     type: str(e.type),
+    typeName: str(e.typeName) || str(e.type),
     version: str(e.version),
     driver: str(e.driver),
     driverVersion: str(e.driverVersion),

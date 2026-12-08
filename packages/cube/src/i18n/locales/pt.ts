@@ -282,6 +282,8 @@ export default {
   'response.networkErrorRetry': 'Falha na requisição de rede, tente novamente mais tarde',
   'response.networkError': 'Falha na requisição de rede',
   'grid.empty': 'Sem dados',
+  'grid.success': 'Sucesso',
+  'grid.failure': 'Falha',
   'grid.viewFile': 'Visualizar arquivo',
   'grid.more': 'Mais',
   'grid.import': 'Importar',

@@ -300,6 +300,8 @@ export default {
 
   // Tableau de liste
   'grid.empty': 'Aucune donnée',
+  'grid.success': 'Succès',
+  'grid.failure': 'Échec',
   'grid.viewFile': 'Voir le fichier',
   'grid.more': 'Plus',
   'grid.import': 'Importer',

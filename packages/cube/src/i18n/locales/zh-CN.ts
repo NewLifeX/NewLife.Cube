@@ -312,6 +312,8 @@ export default {
 
   // 列表表格
   'grid.empty': '暂无数据',
+  'grid.success': '成功',
+  'grid.failure': '失败',
   'grid.viewFile': '查看文件',
   'grid.more': '更多',
   'grid.import': '导入',

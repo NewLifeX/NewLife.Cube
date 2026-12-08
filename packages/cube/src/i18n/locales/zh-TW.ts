@@ -297,6 +297,8 @@ export default {
 
   // 列表表格
   'grid.empty': '暫無資料',
+  'grid.success': '成功',
+  'grid.failure': '失敗',
   'grid.viewFile': '檢視檔案',
   'grid.more': '更多',
   'grid.import': '匯入',

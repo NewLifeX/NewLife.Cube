@@ -282,6 +282,8 @@ export default {
   'response.networkErrorRetry': 'Netzwerkanforderung fehlgeschlagen, bitte versuchen Sie es später erneut',
   'response.networkError': 'Netzwerkanforderung fehlgeschlagen',
   'grid.empty': 'Keine Daten',
+  'grid.success': 'Erfolg',
+  'grid.failure': 'Fehler',
   'grid.viewFile': 'Datei anzeigen',
   'grid.more': 'Mehr',
   'grid.import': 'Importieren',

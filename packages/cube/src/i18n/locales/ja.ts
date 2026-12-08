@@ -282,6 +282,8 @@ export default {
   'response.networkErrorRetry': 'ネットワークリクエストに失敗しました。しばらくしてから再度お試しください',
   'response.networkError': 'ネットワークリクエストに失敗しました',
   'grid.empty': 'データがありません',
+  'grid.success': '成功',
+  'grid.failure': '失敗',
   'grid.viewFile': 'ファイルを表示',
   'grid.more': 'もっと見る',
   'grid.import': 'インポート',

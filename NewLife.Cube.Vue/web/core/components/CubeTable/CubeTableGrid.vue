@@ -144,6 +144,15 @@ function cellClassName(data: { row: Record<string, unknown>; column: { property?
 }
 
 /** 列单元格附加类：业务自定义样式 + auto 布局列的伸缩标记 */
+/** 区间列的单元格宽度：min/max 交给 CSS 变量，内容在区间内按实际长度撑开 */
+function flexStyle(column: CubeColumnView): Record<string, string> | undefined {
+  if (column.minWidth === undefined && column.maxWidth === undefined) return undefined;
+  const style: Record<string, string> = {};
+  if (column.minWidth !== undefined) style['--ctg-min-width'] = String(column.minWidth) + 'px';
+  if (column.maxWidth !== undefined) style['--ctg-max-width'] = String(column.maxWidth) + 'px';
+  return style;
+}
+
 function flexClass(column: CubeColumnView): string {
   const base = column.field.class ?? '';
   return column.tableLayout === 'auto' ? `${base} ctg-flex`.trim() : base;
@@ -194,6 +203,13 @@ const text = (row: Record<string, unknown>, column: CubeColumnView) =>
 const parts = (row: Record<string, unknown>, column: CubeColumnView) =>
   cellParts(column, raw(row, column), { lovLabel: lov.lovLabel });
 const blank = (row: Record<string, unknown>, column: CubeColumnView) => isBlankCell(raw(row, column));
+
+/** 结论类布尔列的文字：后端用 GetClass 标了 success/danger，就按成功/失败呈现，否则返回空串走开关分支 */
+function conclusionText(row: Record<string, unknown>, column: CubeColumnView): string {
+  const state = classOf(row, column);
+  if (state !== 'success' && state !== 'danger') return '';
+  return boolOf(row, column) ? t('grid.success') : t('grid.failure');
+}
 const boolOf = (row: Record<string, unknown>, column: CubeColumnView) => cellBoolean(raw(row, column));
 const hrefOf = (row: Record<string, unknown>, column: CubeColumnView) =>
   resolveAssetUrl(String(raw(row, column) ?? ''));
@@ -475,6 +491,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :prop="column.key"
         v-bind="column.tableLayout === 'auto' ? {} : { width: column.width === 'auto' ? undefined : column.width }"
         :min-width="column.minWidth"
+        :style="column.tableLayout === 'auto' ? flexStyle(column) : undefined"
         :align="column.align"
         :fixed="column.fixed"
         :class-name="flexClass(column)"
@@ -534,6 +551,15 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
           >
             {{ t('grid.viewFile') }}
           </el-link>
+
+          <!-- 结论类布尔列（如日志成功/失败）：后端给了 success/danger 样式标记，按文字呈现而不是开关，
+               审计时一眼能看出结论；可切换的 Enable 列不走这里 -->
+          <span
+            v-if="column.control === 'boolean' && conclusionText(scope.row, column)"
+            :class="`ctg-state ctg-state-${classOf(scope.row, column)}`"
+          >
+            {{ conclusionText(scope.row, column) }}
+          </span>
 
           <!-- 启用/停用：Enable 列可点（只改本行 Enable），写入中只置灰该行，其它布尔列保持只读 -->
           <el-switch
@@ -779,12 +805,15 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 }
 
 /* auto 布局下 Element Plus 不认 minWidth，改用 CSS 单元格最小宽度兜住区间下限，超过上限再省略 */
+/* 区间由列上的 CSS 变量给出，未声明时回退到 120px，与之前的取值一致 */
 .ctg :deep(.el-table__header th.ctg-flex) {
-  min-width: 120px;
+  min-width: var(--ctg-min-width, 120px);
+  max-width: var(--ctg-max-width, none);
 }
 
 .ctg :deep(.el-table__body td.ctg-flex) {
-  min-width: 120px;
+  min-width: var(--ctg-min-width, 120px);
+  max-width: var(--ctg-max-width, none);
 }
 
 .ctg :deep(.el-table__header th.ctg-flex .cell) {

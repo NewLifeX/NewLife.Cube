@@ -296,6 +296,8 @@ export default {
 
   // 목록 표
   'grid.empty': '데이터가 없습니다',
+  'grid.success': '성공',
+  'grid.failure': '실패',
   'grid.viewFile': '파일 보기',
   'grid.more': '더 보기',
   'grid.import': '가져오기',
