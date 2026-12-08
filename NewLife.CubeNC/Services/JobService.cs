@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using NewLife.Caching;
 using NewLife.Common;
+using NewLife.Cube.Common;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Jobs;
 using NewLife.Log;
@@ -213,6 +214,10 @@ internal class MyJob : IDisposable
         // 标识相同，不要处理。可能在运行过程中用户修改了作业参数  _timer.Id等于0表示定时器已销毁需要新启动。
         var id = $"{expession}@{cmd}@{job.Argument}";
         if (id == _id && _timer?.Id > 0) return;
+
+        // 星期英文缩写（如 0 0 9 ? * MON）核心解析器不认，喂给 Cron 与 TimerX 之前统一归一，
+        // 否则只有页面保存时归一，直接改库或代码里声明的作业会在启动时抛「无效的Cron表达式」
+        expession = CronExpression.NormalizeAll(expession);
 
         foreach (var item in expession.Split(";"))
         {

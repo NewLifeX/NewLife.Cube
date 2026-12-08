@@ -1,5 +1,6 @@
 using System;
 using NewLife.Cube.Areas.Cube.Controllers;
+using NewLife.Cube.Common;
 using Xunit;
 
 namespace NewLife.Cube.Tests.Common;
