@@ -26,7 +26,13 @@ public class RoleController : EntityController<Role, RoleModel>
         // 租户筛选改用独立参数名：tenantId 是租户切换的保留参数，搜索区拿它会被鉴权拒绝
         {
             var df = SearchFields.GetField("TenantId");
-            if (df != null) df.QueryName = "filterTenantId";
+            if (df != null)
+            {
+                df.QueryName = "filterTenantId";
+                // 关联租户表：租户可能成百上千，前端要渲染成可搜索选择器而不是数字区间
+                df.MapField = "TenantId";
+                df.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+            }
         }
     }
 

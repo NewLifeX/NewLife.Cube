@@ -128,6 +128,20 @@ const columns = computed(() =>
   }),
 );
 
+/** 存在列宽区间的列时切 auto 布局：fixed 布局会忽略 min/max，区间自适应完全失效 */
+const hasWidthRange = computed(() => columns.value.some((c) => c.tableLayout === 'auto'));
+
+/**
+ * 列宽绑定
+ *
+ * fixed 布局下 Element Plus 只认 width；区间列改由 min-width 承担下限（内容超出时浏览器按内容撑开，
+ * 到 max-width 收住），所以这里不传 width，避免把列钉死在下限。
+ */
+function columnWidthBind(column: CubeColumnView): Record<string, unknown> {
+  if (column.tableLayout === 'auto') return {};
+  return { width: column.width === 'auto' ? undefined : column.width };
+}
+
 function rowClassName(data: { row: Record<string, unknown> }): string {
   const value = data.row.__rowClass;
   return typeof value === 'string' ? value : '';
@@ -489,8 +503,8 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :key="column.key"
         :label="column.label"
         :prop="column.key"
-        v-bind="column.tableLayout === 'auto' ? {} : { width: column.width === 'auto' ? undefined : column.width }"
-        :min-width="column.minWidth"
+        v-bind="columnWidthBind(column)"
+        :min-width="column.tableLayout === 'auto' ? column.maxWidth ?? column.minWidth : column.minWidth"
         :style="column.tableLayout === 'auto' ? flexStyle(column) : undefined"
         :align="column.align"
         :fixed="column.fixed"
