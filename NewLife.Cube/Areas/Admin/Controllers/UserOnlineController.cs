@@ -17,7 +17,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
 {
     static UserOnlineController()
     {
-        ListFields.RemoveField("UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime", "AppVersion", "AppPlatform", "TenantId", "TenantName");
+        ListFields.RemoveField("UserId", "SessionId", "Status", "LastError", "CreateIP", "CreateTime", "AppVersion", "AppPlatform", "TenantId", "TenantName", "Device", "NetType");
 
         //ListFields.TraceUrl("TraceId");
 
@@ -46,6 +46,26 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
             tf.MapField = "TenantId";
             tf.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
         }
+
+        // 列宽收口：在线列表字段多，默认定宽会把十几列挤成一行省略号，
+        // 这里只给「短且固定格式」的列定宽，其余按内容在区间内自适应
+        SetColumnWidth("Id", 80);
+        SetColumnWidth("Name", 120, 200);
+        SetColumnWidth("TenantName", 100, 160);
+        SetColumnWidth("OAuthProvider", 100, 140);
+        SetColumnWidth("Times", 80);
+        SetColumnWidth("Address", 120, 200);
+        SetColumnWidth("Referer", 160, 320);
+        SetColumnWidth("Page", 180, 360);
+        SetColumnWidth("Platform", 90, 120);
+        SetColumnWidth("ClientName", 100, 160);
+        SetColumnWidth("OS", 140, 220);
+        SetColumnWidth("Brower", 120, 200);
+        SetColumnWidth("DeviceId", 120, 200);
+        SetColumnWidth("AppId", 100, 160);
+        SetColumnWidth("OnlineTime", 100);
+        SetColumnWidth("UpdateTime", 160);
+        SetColumnWidth("TraceId", 100, 160);
 
         // 默认搜索项只含索引列与整型映射列，AppId 需显式补充；已存在时不重复添加
         if (SearchFields.GetField("AppId") == null) SearchFields.AddField("AppId");
@@ -143,6 +163,20 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
             L.T("User [{0}] was forced offline and {1} tokens were revoked.", online.Name, count), online.UserId, online.Name);
 
         return Json(0, L.T("Forced offline; revoked {0} tokens.", count));
+    }
+    #endregion
+
+    #region 辅助
+    /// <summary>设置列表列宽。只给固定像素时表示定宽，给区间则按内容自适应</summary>
+    /// <param name="name">字段名</param>
+    /// <param name="width">固定宽度</param>
+    /// <param name="maxWidth">最大宽度，仅在区间模式下有效</param>
+    private static void SetColumnWidth(String name, Int32 width, Int32 maxWidth = 0)
+    {
+        if (ListFields.GetField(name) is not ListField field) return;
+
+        field.MinWidth = width;
+        if (maxWidth > 0) field.ColumnMaxWidth = maxWidth;
     }
     #endregion
 }
