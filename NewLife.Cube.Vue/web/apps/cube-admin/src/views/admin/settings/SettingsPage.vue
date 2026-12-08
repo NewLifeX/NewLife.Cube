@@ -7,6 +7,7 @@
  * 每个页面都通过自己的路由地址进入，可直接刷新与收藏。
  * 页面形态由 `settingsEntries` 声明，视图文件只负责占住路由目录。
  */
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import FormPageHeader from '@newlifex/cube-vue/core/views/components/FormPageHeader.vue';
@@ -17,12 +18,15 @@ import { useSettingsPage } from './useSettingsPage';
 
 const route = useRoute();
 const { t } = useI18n();
-const { entry, pageTitle, status, meta } = useSettingsPage();
+const { entry, pageTitle, status, meta, tabs, activeController } = useSettingsPage();
+
+/** 导航条当前项标题（如「OAuth 配置」），供页头显示「设置中心 › 当前项」 */
+const currentTabTitle = computed(() => tabs.value.find((item) => item.controller === activeController.value)?.title ?? '');
 </script>
 
 <template>
   <div class="settings-page">
-    <FormPageHeader :title="pageTitle" />
+    <FormPageHeader :title="currentTabTitle || pageTitle" :subtitle="pageTitle" />
     <SettingsTabs />
     <div class="settings-body">
       <div v-if="status === 'error'" class="settings-unavailable">

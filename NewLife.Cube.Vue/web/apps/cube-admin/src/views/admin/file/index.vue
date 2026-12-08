@@ -238,7 +238,9 @@ function extOf(name: string): string {
 
 /** 目录不压缩；已压缩文件与数据库文件再压缩没有意义 */
 function canCompress(row: FileInfo): boolean {
-  if (row.directory) return row.name !== '.';
+  if (row.directory) return false;
+  // 根目录的「..」条目也按目录处理，避免出现压缩根目录
+  if (row.name === '..' || row.name === '.') return false;
   return !NO_COMPRESS_EXT.includes(extOf(row.name));
 }
 

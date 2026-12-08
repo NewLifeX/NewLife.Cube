@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuStore, type TreeMenuItem } from '@newlifex/cube-vue/core/stores/menu';
+import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 
 interface Props {
   title?: string;
@@ -24,7 +25,11 @@ const breadcrumbs = computed<TreeMenuItem[]>(() => {
   return path;
 });
 
-const pageTitle = computed(() => props.title ?? menuStore.activeMenu?.title ?? menuStore.activeMenu?.name ?? '');
+const pageTitle = computed(() => {
+  if (props.title) return props.title;
+  const active = menuStore.activeMenu;
+  return (active && renderMenuTitle(active)) || '';
+});
 </script>
 
 <template>

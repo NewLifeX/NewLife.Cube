@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
+import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 
 interface Props {
   title?: string;
@@ -10,9 +11,11 @@ interface Props {
 const props = defineProps<Props>();
 const menuStore = useMenuStore();
 
-const pageTitle = computed(
-  () => props.title ?? menuStore.activeMenu?.title ?? menuStore.activeMenu?.name ?? '',
-);
+const pageTitle = computed(() => {
+  if (props.title) return props.title;
+  const active = menuStore.activeMenu;
+  return (active && renderMenuTitle(active)) || '';
+});
 
 // 右侧菜单描述：优先取传入 subtitle，否则取当前菜单的本地化描述（后端按当前语言下发 remark）
 const pageRemark = computed(() => props.subtitle ?? menuStore.activeMenu?.remark ?? '');
