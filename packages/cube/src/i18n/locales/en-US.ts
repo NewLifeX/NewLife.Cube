@@ -850,6 +850,8 @@ export default {
   'security.tip':
     'A verified email or mobile number is used for system notifications and security alerts. Please keep your contact details safe.',
   'security.enterPassword': 'Enter the new password',
+  'security.enterOldPassword': 'Enter the current password',
+  'security.oldPasswordNotNeeded': 'SSO sign-in does not require the current password',
   'security.changePasswordHint': 'Change the password used to sign in',
   'security.enterMail': 'Please enter your email address',
   'security.enterMobile': 'Please enter your mobile number',

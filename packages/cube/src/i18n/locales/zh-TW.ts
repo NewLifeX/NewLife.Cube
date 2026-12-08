@@ -833,6 +833,8 @@ export default {
   'security.submit': '提交驗證',
   'security.tip': '已驗證的郵件/手機可用於接收系統通知與安全提醒，請安善保管您的聯絡方式。',
   'security.enterPassword': '請輸入新密碼',
+  'security.enterOldPassword': '請輸入目前密碼',
+  'security.oldPasswordNotNeeded': 'SSO 登入無需驗證目前密碼',
   'security.changePasswordHint': '修改用於登入的密碼',
   'security.enterMail': '請輸入電子郵件',
   'security.enterMobile': '請輸入手機號碼',

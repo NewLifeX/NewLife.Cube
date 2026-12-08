@@ -69,6 +69,7 @@ export type {
   OAuthPlatform,
   BindsResult,
   ChangePasswordModel,
+  ChangePasswordPolicy,
 } from './types';
 export { FieldKind, ApiError } from './types';
 

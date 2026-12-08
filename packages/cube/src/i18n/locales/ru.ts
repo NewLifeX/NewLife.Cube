@@ -1470,6 +1470,8 @@ export default {
   'common.select': 'Выберите',
   'common.noData': 'Нет данных',
   'security.enterPassword': 'Введите новый пароль',
+  'security.enterOldPassword': 'Введите текущий пароль',
+  'security.oldPasswordNotNeeded': 'При входе через SSO текущий пароль не требуется',
   'security.changePasswordHint': 'Измените пароль для входа',
 
   // Забыли пароль

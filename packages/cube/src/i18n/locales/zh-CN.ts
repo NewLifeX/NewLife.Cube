@@ -846,6 +846,8 @@ export default {
   'security.tip':
     '已验证的邮箱/手机可用于接收系统通知与安全提醒。依据《中华人民共和国个人信息保护法》，请妥善保管您的联系方式。',
   'security.enterPassword': '请输入新密码',
+  'security.enterOldPassword': '请输入当前密码',
+  'security.oldPasswordNotNeeded': 'SSO 登录无需验证当前密码',
   'security.changePasswordHint': '修改用于登录的密码',
   'security.enterMail': '请输入邮箱',
   'security.enterMobile': '请输入手机号',

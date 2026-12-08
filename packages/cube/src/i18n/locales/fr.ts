@@ -1625,6 +1625,8 @@ export default {
   'common.select': 'Veuillez sélectionner',
   'common.noData': 'Aucune donnée',
   'security.enterPassword': 'Saisissez le nouveau mot de passe',
+  'security.enterOldPassword': 'Saisissez le mot de passe actuel',
+  'security.oldPasswordNotNeeded': 'La connexion SSO ne nécessite pas le mot de passe actuel',
   'security.changePasswordHint': 'Modifier le mot de passe utilisé pour se connecter',
 
   // Mot de passe oublié

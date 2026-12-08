@@ -686,12 +686,27 @@ export interface BindsResult {
 
 /** 修改密码（POST /Admin/User/ChangePassword） */
 export interface ChangePasswordModel {
-  /** 原密码 */
-  oldPassword: string;
+  /** 原密码。SSO 登录可留空 */
+  oldPassword?: string;
   /** 新密码 */
   newPassword: string;
   /** 确认新密码 */
   newPassword2: string;
+  /** 挑战标识。携带时三个密码字段均为 RSA 密文，由后端解密后校验 */
+  challengeId?: string;
+}
+
+/**
+ * 修改密码的前置条件
+ *
+ * 后端按当前会话判断：SSO 登录可免旧密码，普通登录必须校验。
+ * 前端据此决定是否显示旧密码输入框。
+ */
+export interface ChangePasswordPolicy {
+  /** 是否需要校验旧密码 */
+  requireOldPass: boolean;
+  /** SSO 渠道标识，非 SSO 登录时为空 */
+  ssoName?: string | null;
 }
 
 /**

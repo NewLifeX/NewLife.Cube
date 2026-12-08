@@ -1470,6 +1470,8 @@ export default {
   'common.select': 'Bitte wählen',
   'common.noData': 'Keine Daten',
   'security.enterPassword': 'Neues Passwort eingeben',
+  'security.enterOldPassword': 'Aktuelles Passwort eingeben',
+  'security.oldPasswordNotNeeded': 'Bei SSO-Anmeldung ist das aktuelle Passwort nicht erforderlich',
   'security.changePasswordHint': 'Ändern Sie das Passwort für die Anmeldung',
 
   // Passwort vergessen

@@ -1546,6 +1546,8 @@ export default {
   'common.select': 'يرجى الاختيار',
   'common.noData': 'لا توجد بيانات',
   'security.enterPassword': 'أدخل كلمة المرور الجديدة',
+  'security.enterOldPassword': 'أدخل كلمة المرور الحالية',
+  'security.oldPasswordNotNeeded': 'تسجيل الدخول عبر SSO لا يتطلب كلمة المرور الحالية',
   'security.changePasswordHint': 'تغيير كلمة المرور المستخدمة لتسجيل الدخول',
 
   // نسيت كلمة المرور

@@ -7,6 +7,7 @@ import type {
   BindsResult,
   CaptchaResult,
   ChangePasswordModel,
+  ChangePasswordPolicy,
   MfaSetupResult,
   MfaVerifyResult,
   DataField,
@@ -136,10 +137,52 @@ export async function resetPasswordWithChallenge(
 }
 
 /**
- * 用户认证相关 API
+ * 修改密码通用业务逻辑（已登录用户改密，皮肤无关）
  *
- * 新版使用 /Auth/* 路径，由 AuthController 提供
+ * 与登录、重置密码采用同一套挑战机制：同一份凭据不能在一条链路用密文、另一条用明文，
+ * 否则后端哈希的是密文，用户拿明文登录必然失败（历史 bug）。
+ *
+ * @param change 发起修改请求的 callback（皮肤注入：底层 POST /Admin/User/ChangePassword）
+ * @param getChallenge 获取 RSA 挑战的 callback（皮肤注入：user.getChallenge）
+ * @param data 改密参数（旧密码 / 新密码 / 确认密码）
+ * @returns 修改结果 ApiResponse（成功时 data 为 true）
  */
+export async function changePasswordWithChallenge(
+  change: (data: ChangePasswordModel) => Promise<ApiResponse<boolean>>,
+  getChallenge: () => Promise<ApiResponse<ChallengeResult>>,
+  data: ChangePasswordModel,
+): Promise<ApiResponse<boolean>> {
+  let oldPassword = data.oldPassword;
+  let newPassword = data.newPassword;
+  let newPassword2 = data.newPassword2;
+  let challengeId: string | undefined;
+  try {
+    const challenge = (await getChallenge()).data;
+    if (challenge?.publicKey) {
+      // 三个字段必须用同一公钥加密，后端解密后再校验一致性与旧密码正确性
+      newPassword = await encryptPassword(data.newPassword, challenge.publicKey);
+      newPassword2 = await encryptPassword(data.newPassword2, challenge.publicKey);
+      if (data.oldPassword) oldPassword = await encryptPassword(data.oldPassword, challenge.publicKey);
+      challengeId = challenge.challengeId;
+    }
+  } catch {
+    // Challenge 接口不可达 / 公钥为空 / 加密失败：降级为明文传输
+    oldPassword = data.oldPassword;
+    newPassword = data.newPassword;
+    newPassword2 = data.newPassword2;
+    challengeId = undefined;
+  }
+
+  return change({
+    ...data,
+    oldPassword,
+    newPassword,
+    newPassword2,
+    ...(challengeId ? { challengeId } : {}),
+  });
+}
+
+
 export function createUserApi(request: RequestFn) {
   return {
     /** 密码登录（传入 category 可切换：手机验证码登录/邮箱验证码登录） */
@@ -302,9 +345,18 @@ export function createUserApi(request: RequestFn) {
     updateProfile: (data: Record<string, unknown>) =>
       request<UserInfo>({ url: '/Admin/User/Info', method: 'post', data }),
 
-    /** 修改当前登录用户密码（SSO 登录可免原密码）。密码要求 8 位起且包含数字大小写字母和符号 */
+    /** 修改当前登录用户密码（SSO 登录可免原密码）。内部先取公钥加密后提交，服务端禁止明文时必需。
+     *  密码要求 8 位起且包含数字大小写字母和符号 */
     changePassword: (data: ChangePasswordModel) =>
-      request<boolean>({ url: '/Admin/User/ChangePassword', method: 'post', data }),
+      changePasswordWithChallenge(
+        (payload) => request<boolean>({ url: '/Admin/User/ChangePassword', method: 'post', data: payload }),
+        () => request<ChallengeResult>({ url: '/Auth/Challenge', method: 'get' }),
+        data,
+      ),
+
+    /** 修改密码的前置条件（是否需要旧密码）。前端据此决定是否显示旧密码输入框 */
+    changePasswordPolicy: () =>
+      request<ChangePasswordPolicy>({ url: '/Admin/User/ChangePasswordPolicy', method: 'get' }),
 
     /** 第三方授权绑定列表（GET /Admin/User/Binds）：已绑定记录 + 可绑定平台 */
     binds: () =>

@@ -1470,6 +1470,8 @@ export default {
   'common.select': '選択してください',
   'common.noData': 'データなし',
   'security.enterPassword': '新しいパスワードを入力してください',
+  'security.enterOldPassword': '現在のパスワードを入力してください',
+  'security.oldPasswordNotNeeded': 'SSO ログインでは現在のパスワードは不要です',
   'security.changePasswordHint': 'サインインに使用するパスワードを変更します',
 
   // パスワードをお忘れの場合

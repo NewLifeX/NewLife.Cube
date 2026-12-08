@@ -1470,6 +1470,8 @@ export default {
   'common.select': 'Selecione',
   'common.noData': 'Sem dados',
   'security.enterPassword': 'Digite a nova senha',
+  'security.enterOldPassword': 'Digite a senha atual',
+  'security.oldPasswordNotNeeded': 'O login SSO não exige a senha atual',
   'security.changePasswordHint': 'Altere a senha usada para entrar',
 
   // Senha esquecida

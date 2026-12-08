@@ -1635,6 +1635,8 @@ export default {
   'common.select': 'Seleccione',
   'common.noData': 'Sin datos',
   'security.enterPassword': 'Introduzca la nueva contraseña',
+  'security.enterOldPassword': 'Introduzca la contraseña actual',
+  'security.oldPasswordNotNeeded': 'El inicio de sesión SSO no requiere la contraseña actual',
   'security.changePasswordHint': 'Cambie la contraseña usada para iniciar sesión',
 
   // Contraseña olvidada

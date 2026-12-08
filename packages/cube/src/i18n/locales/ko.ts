@@ -1593,6 +1593,8 @@ export default {
   'common.select': '선택하세요',
   'common.noData': '데이터 없음',
   'security.enterPassword': '새 비밀번호를 입력하세요',
+  'security.enterOldPassword': '현재 비밀번호를 입력하세요',
+  'security.oldPasswordNotNeeded': 'SSO 로그인은 현재 비밀번호가 필요하지 않습니다',
   'security.changePasswordHint': '로그인에 사용하는 비밀번호를 변경합니다',
 
   // 비밀번호 찾기
