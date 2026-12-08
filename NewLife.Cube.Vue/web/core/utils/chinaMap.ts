@@ -42,6 +42,27 @@ const PROVINCE_ALIAS: Record<string, string> = {
 };
 
 /**
+ * 把地区名称统一成简称，供地图数据与 GeoJSON 对照。
+ *
+ * 地图 GeoJSON 用「北京」「内蒙古」这类简称，地区库是「北京市」「内蒙古自治区」全称；
+ * 数据侧与地图侧都过一遍本函数，名称就能对上。
+ *
+ * @param name 地区名（全称、简称均可）
+ * @returns 简称；无法识别时原样返回
+ */
+export function toProvinceShortName(name: string): string {
+  const text = (name ?? '').trim();
+  if (!text) return text;
+
+  // 去掉行政区划后缀
+  const short = text.replace(/(特别行政区|维吾尔自治区|壮族自治区|回族自治区|自治区|省|市)$/u, '');
+  // 简称本身就在别名表里时直接返回，兼容「内蒙古自治区」→「内蒙古」
+  if (PROVINCE_ALIAS[short]) return short;
+  if (PROVINCE_ALIAS[text]) return text;
+  return short || text;
+}
+
+/**
  * 把地区名称归一成地图能识别的省名。
  *
  * @param name 地区名（可能带「省」「市」「自治区」等后缀，也可能是简称）

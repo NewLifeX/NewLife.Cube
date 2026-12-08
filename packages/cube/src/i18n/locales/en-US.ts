@@ -1514,6 +1514,7 @@ export default {
 
   'listChart.title': 'Charts',
   'listChart.empty': 'No chart data',
+  'listChart.mapLoading': 'Loading map…',
   'listChart.loadFailed': 'Failed to load the charts',
 
   'objectPage.settings': 'Settings',

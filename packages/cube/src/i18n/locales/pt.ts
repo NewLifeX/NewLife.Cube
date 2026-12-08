@@ -1329,6 +1329,7 @@ export default {
   'pageUnauthorized.goLogin': 'Entrar agora',
   'listChart.title': 'Gráficos',
   'listChart.empty': 'Sem dados de gráfico',
+  'listChart.mapLoading': 'Carregando mapa…',
   'listChart.loadFailed': 'Falha ao carregar os gráficos',
   'objectPage.settings': 'Configurações',
   'workbench.memory': 'Memória',

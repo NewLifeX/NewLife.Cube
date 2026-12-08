@@ -20,11 +20,12 @@ import {
   MarkLineComponent,
   MarkPointComponent,
   MarkAreaComponent,
+  VisualMapComponent,
 } from 'echarts/components';
 import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart } from 'echarts/charts';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
-import { loadChinaGeoJson, CHINA_MAP_NAME } from '../../utils/chinaMap';
+import { loadChinaGeoJson, CHINA_MAP_NAME, toProvinceShortName } from '../../utils/chinaMap';
 
 // 后端 charts 用到的图型都要注册，否则对应图表渲染成空白（MVC 用完整包，这里按需注册）
 use([
@@ -37,6 +38,7 @@ use([
   MarkLineComponent,
   MarkPointComponent,
   MarkAreaComponent,
+  VisualMapComponent,
   BarChart,
   LineChart,
   PieChart,
@@ -107,6 +109,33 @@ watch(
   },
   { immediate: true },
 );
+
+/**
+ * 地图数据对齐 GeoJSON 简称。
+ *
+ * 地区库给的是「北京市」「内蒙古自治区」，GeoJSON 用「北京」「内蒙古」，
+ * 不改名的话地图上不会有任何区域被着色。
+ *
+ * @param item 原始 ECharts option
+ * @returns 地图系列已完成简称归一后的 option；非地图图表原样返回
+ */
+function normalizeMapOption(item: ChartItem): ChartItem {
+  const series = item.series;
+  if (!Array.isArray(series)) return item;
+
+  const next = series.map((one) => {
+    const s = one as Record<string, unknown>;
+    if (s?.type !== 'map' || !Array.isArray(s.data)) return one;
+    return {
+      ...s,
+      data: (s.data as Array<Record<string, unknown>>).map((d) => ({
+        ...d,
+        name: toProvinceShortName(String(d.name ?? '')),
+      })),
+    };
+  });
+  return { ...item, series: next };
+}
 </script>
 
 <template>
@@ -121,7 +150,12 @@ watch(
     <div v-else class="chart-list">
       <!-- 每项就是一个完整 ECharts option（标题由 ECharts 自己画在画布里） -->
       <div v-for="(item, idx) in charts" :key="idx" class="chart-item">
-        <VChart class="chart-item__canvas" :option="item" autoresize />
+        <VChart
+          v-if="item.series && Array.isArray(item.series) && (item.series as Array<Record<string, unknown>>).some((s) => s?.type === 'map') && !mapReady"
+          class="chart-item__canvas"
+          :option="{ title: item.title, graphic: { type: 'text', left: 'center', top: 'middle', style: { text: t('listChart.mapLoading'), fill: '#909399' } } }"
+        />
+        <VChart v-else class="chart-item__canvas" :option="normalizeMapOption(item)" autoresize />
       </div>
     </div>
     <template #footer>

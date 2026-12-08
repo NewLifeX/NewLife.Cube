@@ -1439,6 +1439,7 @@ export default {
 
   'listChart.title': '차트',
   'listChart.empty': '차트 데이터가 없습니다',
+  'listChart.mapLoading': '지도 불러오는 중…',
   'listChart.loadFailed': '차트를 불러오지 못했습니다',
 
   'objectPage.settings': '설정',

@@ -1329,6 +1329,7 @@ export default {
   'pageUnauthorized.goLogin': 'Jetzt anmelden',
   'listChart.title': 'Diagramme',
   'listChart.empty': 'Keine Diagrammdaten',
+  'listChart.mapLoading': 'Karte wird geladen…',
   'listChart.loadFailed': 'Diagramme konnten nicht geladen werden',
   'objectPage.settings': 'Einstellungen',
   'workbench.memory': 'Speicher',

@@ -1507,6 +1507,7 @@ export default {
 
   'listChart.title': '图表',
   'listChart.empty': '暂无图表数据',
+  'listChart.mapLoading': '地图加载中…',
   'listChart.loadFailed': '获取图表失败',
 
   'objectPage.settings': '设置',

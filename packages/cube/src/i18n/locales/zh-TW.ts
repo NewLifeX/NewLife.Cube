@@ -1493,6 +1493,7 @@ export default {
 
   'listChart.title': '圖表',
   'listChart.empty': '暫無圖表資料',
+  'listChart.mapLoading': '地圖載入中…',
   'listChart.loadFailed': '取得圖表失敗',
 
   'objectPage.settings': '設定',

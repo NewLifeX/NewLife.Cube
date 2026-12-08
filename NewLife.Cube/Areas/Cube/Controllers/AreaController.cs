@@ -147,9 +147,17 @@ public class AreaController : EntityController<Area, AreaModel>
             },
         };
 
-        // 地图：按省级地区数量着色，城市按经纬度打点。GeoJSON 由前端离线加载，这里只给数据
+        // 地图：按省级地区数量着色，城市按经纬度打点。GeoJSON 由前端离线加载，这里只给数据。
+        // 省份数量用 visualMap 着色，否则所有省份都是同一底色，看不出分布
         var provinces = list.Where(e => e.ParentId == 0).ToList();
         var provinceIds = provinces.Select(e => e.Id).ToHashSet();
+
+        // 省级行政区数量按省聚合（以省名为键，便于前端对齐 GeoJSON 简称）
+        var provinceValues = provinces
+            .GroupBy(e => e.Name)
+            .Select(g => new { name = g.Key, value = g.Count() })
+            .ToArray();
+
         var cityPoints = list
             .Where(e => provinceIds.Contains(e.ParentId) && e.Longitude > 0 && e.Latitude > 0)
             .Select(e => new { name = e.Name, value = new[] { e.Longitude, e.Latitude }, count = 1 })
@@ -159,30 +167,40 @@ public class AreaController : EntityController<Area, AreaModel>
         {
             title = new { text = L.T("Area distribution on map") },
             tooltip = new { trigger = "item" },
+            visualMap = new
+            {
+                min = 0,
+                max = Math.Max(1, provinceValues.Select(e => e.value).DefaultIfEmpty(1).Max()),
+                left = "5%",
+                bottom = "5%",
+                text = new[] { L.T("High"), L.T("Low") },
+                calculable = true,
+                inRange = new { color = new[] { "#e0f3f8", "#08519c" } },
+            },
             series = new Object[]
             {
                 new
                 {
-                    name = L.T("Area count by kind"),
+                    name = L.T("Provinces"),
                     type = "map",
                     map = "china",
                     roam = true,
                     label = new { show = false },
-                    data = provinces.Select(e => new { name = e.Name, value = 1 }).ToArray(),
+                    itemStyle = new { areaColor = "#f5f5f5", borderColor = "#cccccc" },
+                    emphasis = new { label = new { show = true } },
+                    data = provinceValues,
                 },
                 new
                 {
+                    // 点到地图自身的坐标系上，避免额外 geo 组件抢走 series 的绘制
                     name = L.T("Cities"),
-                    type = "effectScatter",
+                    type = "scatter",
                     coordinateSystem = "geo",
+                    geoIndex = 0,
+                    symbolSize = 4,
+                    itemStyle = new { color = "#e6a23c" },
                     data = cityPoints,
                 },
-            },
-            geo = new
-            {
-                map = "china",
-                roam = true,
-                label = new { show = false },
             },
         };
 

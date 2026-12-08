@@ -1392,6 +1392,7 @@ export default {
 
   'listChart.title': 'المخططات',
   'listChart.empty': 'لا توجد بيانات مخططات',
+  'listChart.mapLoading': 'جارٍ تحميل الخريطة…',
   'listChart.loadFailed': 'فشل تحميل المخططات',
 
   'objectPage.settings': 'الإعدادات',

@@ -1512,6 +1512,7 @@ export default {
   // Gráficos de lista
   'listChart.title': 'Gráficos',
   'listChart.empty': 'Sin datos de gráfico',
+  'listChart.mapLoading': 'Cargando mapa…',
   'listChart.loadFailed': 'No se pudieron cargar los gráficos',
 
   'objectPage.settings': 'Configuración',

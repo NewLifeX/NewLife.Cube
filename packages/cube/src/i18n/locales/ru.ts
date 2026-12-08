@@ -1329,6 +1329,7 @@ export default {
   'pageUnauthorized.goLogin': 'Войти сейчас',
   'listChart.title': 'Диаграммы',
   'listChart.empty': 'Нет данных для диаграмм',
+  'listChart.mapLoading': 'Загрузка карты…',
   'listChart.loadFailed': 'Не удалось загрузить диаграммы',
   'objectPage.settings': 'Настройки',
   'workbench.memory': 'Память',

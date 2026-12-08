@@ -1329,6 +1329,7 @@ export default {
   'pageUnauthorized.goLogin': '今すぐログイン',
   'listChart.title': 'グラフ',
   'listChart.empty': 'グラフのデータがありません',
+  'listChart.mapLoading': '地図を読み込み中…',
   'listChart.loadFailed': 'グラフの読み込みに失敗しました',
   'objectPage.settings': '設定',
   'workbench.memory': 'メモリ',
