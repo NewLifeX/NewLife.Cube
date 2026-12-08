@@ -1521,11 +1521,6 @@ export default {
   'parameterAdmin.tipTitle': 'كيف يعمل',
   'parameterAdmin.uncategorized': '(غير مصنف)',
   'parameterAdmin.userScope': 'المستخدم #{id}',
-  'userAdmin.primaryRole': 'الدور',
-  'userAdmin.roleGroup': 'مجموعة الأدوار',
-  'userAdmin.roleGroupPlaceholder': 'اختر الأدوار',
-  'userAdmin.rolePlaceholder': 'اختر دورًا',
-  'userAdmin.setRole': 'تعيين الأدوار',
 
   "route.register": "التسجيل",
   "login.passwordLogin": "كلمة المرور",

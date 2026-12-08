@@ -1610,11 +1610,6 @@ export default {
   'parameterAdmin.tipTitle': 'Cómo funciona',
   'parameterAdmin.uncategorized': '(Sin categoría)',
   'parameterAdmin.userScope': 'Usuario #{id}',
-  'userAdmin.primaryRole': 'Rol',
-  'userAdmin.roleGroup': 'Grupo de roles',
-  'userAdmin.roleGroupPlaceholder': 'Seleccionar roles',
-  'userAdmin.rolePlaceholder': 'Seleccionar un rol',
-  'userAdmin.setRole': 'Establecer roles',
 
   "route.register": "Registro",
   "login.passwordLogin": "Contraseña",

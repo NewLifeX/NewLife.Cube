@@ -1445,11 +1445,6 @@ export default {
   'parameterAdmin.tipTitle': '使い方',
   'parameterAdmin.uncategorized': '（未分類）',
   'parameterAdmin.userScope': 'ユーザー #{id}',
-  'userAdmin.primaryRole': 'ロール',
-  'userAdmin.roleGroup': 'ロールグループ',
-  'userAdmin.roleGroupPlaceholder': 'ロールを選択してください',
-  'userAdmin.rolePlaceholder': 'ロールを選択してください',
-  'userAdmin.setRole': 'ロールを設定',
 
   "route.register": "登録",
   "login.passwordLogin": "パスワード",

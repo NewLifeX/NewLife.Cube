@@ -1445,11 +1445,6 @@ export default {
   'parameterAdmin.tipTitle': 'Como funciona',
   'parameterAdmin.uncategorized': '(Sem categoria)',
   'parameterAdmin.userScope': 'Usuário #{id}',
-  'userAdmin.primaryRole': 'Função',
-  'userAdmin.roleGroup': 'Grupo de funções',
-  'userAdmin.roleGroupPlaceholder': 'Selecionar funções',
-  'userAdmin.rolePlaceholder': 'Selecionar uma função',
-  'userAdmin.setRole': 'Definir funções',
 
   "route.register": "Registo",
   "login.passwordLogin": "Palavra-passe",

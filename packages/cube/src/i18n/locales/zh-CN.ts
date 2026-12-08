@@ -165,11 +165,6 @@ export default {
   'role.loadDetailFailed': '获取角色详情失败',
 
   // 用户管理 · 设置角色
-  'userAdmin.setRole': '设置角色',
-  'userAdmin.primaryRole': '角色',
-  'userAdmin.roleGroup': '角色组',
-  'userAdmin.rolePlaceholder': '请选择角色',
-  'userAdmin.roleGroupPlaceholder': '请选择角色组',
 
   // 部门管理
   'dept.title': '部门管理',

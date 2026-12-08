@@ -1445,11 +1445,6 @@ export default {
   'parameterAdmin.tipTitle': 'Как это работает',
   'parameterAdmin.uncategorized': '(Без категории)',
   'parameterAdmin.userScope': 'Пользователь #{id}',
-  'userAdmin.primaryRole': 'Роль',
-  'userAdmin.roleGroup': 'Группа ролей',
-  'userAdmin.roleGroupPlaceholder': 'Выберите роли',
-  'userAdmin.rolePlaceholder': 'Выберите роль',
-  'userAdmin.setRole': 'Назначить роли',
 
   "route.register": "Регистрация",
   "login.passwordLogin": "Пароль",

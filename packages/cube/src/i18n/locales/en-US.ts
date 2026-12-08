@@ -165,11 +165,6 @@ export default {
   'role.loadDetailFailed': 'Failed to load role details',
 
   // 用户管理 · 设置角色
-  'userAdmin.setRole': 'Set roles',
-  'userAdmin.primaryRole': 'Role',
-  'userAdmin.roleGroup': 'Role group',
-  'userAdmin.rolePlaceholder': 'Select a role',
-  'userAdmin.roleGroupPlaceholder': 'Select roles',
 
   // 部门管理
   'dept.title': 'Department management',

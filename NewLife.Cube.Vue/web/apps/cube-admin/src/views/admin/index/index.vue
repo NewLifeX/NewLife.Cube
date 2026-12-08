@@ -5,22 +5,7 @@
         <h1>{{ t('adminHome.title') }}</h1>
         <p>{{ t('adminHome.subtitle') }}</p>
       </div>
-      <el-button type="primary" plain data-cy="ai-diagnose" @click="openAiDiagnose">
-        <el-icon><MagicStick /></el-icon>
-        {{ t('ai.actionDiagnose') }}
-      </el-button>
     </div>
-
-    <!-- AI 系统诊断（SSE 流式输出） -->
-    <el-dialog v-model="aiDialog" :title="t('ai.actionDiagnose')" width="760px" destroy-on-close>
-      <div class="ai-diagnose-body">
-        <el-empty v-if="!aiText && !aiLoading" :description="t('ai.diagnoseEmpty')" />
-        <pre v-else class="ai-diagnose-text" data-cy="ai-diagnose-text">{{ aiText }}<span v-if="aiLoading" class="ai-cursor">▌</span></pre>
-      </div>
-      <template #footer>
-        <el-button @click="aiDialog = false">{{ t('button.close') }}</el-button>
-      </template>
-    </el-dialog>
 
     <el-row :gutter="20">
       <!-- 系统信息卡片 -->
@@ -240,12 +225,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage } from 'element-plus'
-import { Refresh, MagicStick } from '@element-plus/icons-vue'
+import { Refresh } from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { unwrapApiData } from '@newlifex/cube-vue/core/utils/response'
-import { getConfig } from '@newlifex/cube-vue/core/configure'
-import { getAccessToken } from '@newlifex/cube-vue/core/utils/token'
 
 // 系统信息接口
 interface SystemInfo {
@@ -321,59 +303,6 @@ const loading = reactive({
   assemblies: false,
   menu: false
 })
-
-/** AI 诊断弹窗与流式文本 */
-const aiDialog = ref(false)
-const aiLoading = ref(false)
-const aiText = ref('')
-
-/** 打开 AI 诊断并消费 SSE 流 */
-const openAiDiagnose = async () => {
-  aiDialog.value = true
-  aiText.value = ''
-  aiLoading.value = true
-  try {
-    const base = getConfig().request.baseUrl || ''
-    const url = `${base}/api/Admin/Index/AiDiagnose`
-    const token = getAccessToken()
-    const res = await fetch(url, {
-      headers: token ? { Authorization: `bearer ${token}` } : {},
-      credentials: 'include',
-    })
-    if (!res.ok || !res.body) {
-      const text = await res.text().catch(() => '')
-      throw new Error(text || `HTTP ${res.status}`)
-    }
-
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split(/\r?\n/)
-      buffer = lines.pop() || ''
-      for (const line of lines) {
-        if (!line.startsWith('data:')) continue
-        const payload = line.slice(5).trim()
-        if (!payload) continue
-        try {
-          const event = JSON.parse(payload) as { type?: string; content?: string; message?: string }
-          if (event.type === 'text' && event.content) aiText.value += event.content
-          else if (event.type === 'error') aiText.value += `\n${event.message || ''}`
-        } catch {
-          // 非 JSON 片段直接追加
-          aiText.value += payload
-        }
-      }
-    }
-  } catch (err) {
-    ElMessage.error(err instanceof Error ? err.message : t('ai.diagnoseFailed'))
-  } finally {
-    aiLoading.value = false
-  }
-}
 
 // 系统信息字段标签映射
 const getSystemInfoLabel = (key: string): string => {
@@ -765,34 +694,5 @@ onMounted(async () => {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-}
-
-.ai-diagnose-body {
-  min-height: 220px;
-  max-height: 60vh;
-  overflow-y: auto;
-}
-
-.ai-diagnose-text {
-  margin: 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-primary);
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.ai-cursor {
-  animation: ai-blink 1s steps(1) infinite;
-}
-
-@keyframes ai-blink {
-  50% {
-    opacity: 0;
-  }
 }
 </style>

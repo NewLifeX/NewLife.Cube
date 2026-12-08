@@ -1568,11 +1568,6 @@ export default {
   'parameterAdmin.tipTitle': '사용 방법',
   'parameterAdmin.uncategorized': '(미분류)',
   'parameterAdmin.userScope': '사용자 #{id}',
-  'userAdmin.primaryRole': '역할',
-  'userAdmin.roleGroup': '역할 그룹',
-  'userAdmin.roleGroupPlaceholder': '역할을 선택하세요',
-  'userAdmin.rolePlaceholder': '역할을 선택하세요',
-  'userAdmin.setRole': '역할 설정',
 
   "route.register": "회원가입",
   "login.passwordLogin": "비밀번호",
