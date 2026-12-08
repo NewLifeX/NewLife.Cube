@@ -80,4 +80,27 @@ public class PagerTests
         Assert.Equal("Id", p.Sort);
         Assert.Equal("Name", p.OrderBy);
     }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("分页 - 缺少参数时按下标取值返回 null 而不抛异常")]
+    public void MissingParamReturnsNull()
+    {
+        // 分享列表拿令牌里的范围地址重建分页器，范围里可能根本没有 dtStart/dtEnd
+        var p = Create(("q", "abc"));
+
+        Assert.Null(p["dtStart"]);
+        Assert.Null(p["dtEnd"]);
+        Assert.Equal("abc", p["q"]);
+        Assert.Equal(DateTime.MinValue, p["dtStart"].ToDateTime());
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("分页 - 按下标取值忽略大小写")]
+    public void IndexerIgnoresCase()
+    {
+        var p = Create(("DTSTART", "2026-12-01"));
+
+        Assert.Equal("2026-12-01", p["dtStart"]);
+        Assert.Equal("2026-12-01", p["dtstart"]);
+    }
 }

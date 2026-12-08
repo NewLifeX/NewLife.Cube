@@ -76,8 +76,9 @@ public class Pager : PageParameter, IExtend
                 return OrderBy;
 
             // 为了布尔型取空字符串时得到null。var enable = p["enable"]?.ToBoolean()
-            var v = Params[key];
-            return v.IsNullOrEmpty() ? null : v;
+            // 参数集合未必区分大小写（由请求构造时就是原始字典），缺键必须返回 null 而不是抛异常
+            if (!Params.TryGetValue(key, out var v) || v.IsNullOrEmpty()) return null;
+            return v;
         }
         set
         {
@@ -142,7 +143,12 @@ public class Pager : PageParameter, IExtend
         // 复合排序优先级高于 Sort，故放在 Sort 之后赋值（PageParameter.Sort 的 setter 会清空 OrderBy）
         if (parameters.TryGetValue(_.OrderBy, out str) && IsValidOrderBy(str)) OrderBy = str;
 
-        Params = parameters;
+        // 请求字典来自 WebHelper，大小写取决于调用方，转成有序忽略大小写的副本，避免 p["dtStart"] 这类取值抛异常
+        Params = new NullableDictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in parameters)
+        {
+            Params[item.Key] = item.Value;
+        }
     }
     #endregion
 
