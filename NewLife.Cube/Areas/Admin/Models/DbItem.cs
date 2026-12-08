@@ -1,4 +1,4 @@
-﻿using XCode.DataAccessLayer;
+using XCode.DataAccessLayer;
 
 namespace NewLife.Cube.Areas.Admin.Models;
 
@@ -10,6 +10,9 @@ public class DbItem : ICubeModel
 
     /// <summary>数据库类型</summary>
     public DatabaseType Type { get; set; }
+
+    /// <summary>数据库类型名称。枚举名比数字更适合直接展示</summary>
+    public String TypeName => Type + "";
 
     /// <summary>连接字符串</summary>
     public String ConnStr { get; set; }

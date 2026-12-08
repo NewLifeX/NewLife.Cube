@@ -165,7 +165,7 @@ public class AreaController : EntityController<Area, AreaModel>
 
         var map = new
         {
-            title = new { text = L.T("Area distribution on map") },
+            title = new { text = L.T("Area distribution on map"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
             visualMap = new
             {
@@ -197,8 +197,10 @@ public class AreaController : EntityController<Area, AreaModel>
                     type = "scatter",
                     coordinateSystem = "geo",
                     geoIndex = 0,
-                    symbolSize = 4,
-                    itemStyle = new { color = "#e6a23c" },
+                    // 点过大城市点会遮住地图，过小又看不见；缩放后可悬停看名称
+                    symbolSize = 6,
+                    itemStyle = new { color = "#e6a23c", borderColor = "#fff", borderWidth = 1 },
+                    emphasis = new { label = new { show = true, formatter = "{b}" }, scale = 1.6 },
                     data = cityPoints,
                 },
             },

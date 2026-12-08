@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using NewLife.Cube.Entity;
 using NewLife.Web;
 using XCode.Membership;
@@ -71,10 +71,11 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
 
         var chart = new
         {
-            title = new { text = L.T("User statistics") },
+            title = new { text = L.T("User statistics"), left = "center", top = 8 },
             tooltip = new { trigger = "axis" },
             legend = new { data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") } },
-            grid = new { left = "3%", right = "4%", bottom = "3%", containLabel = true },
+            // 标题与图例都在顶部，grid 需要让出空间，否则会压在一起看不清
+            grid = new { left = "3%", right = "4%", top = 96, bottom = "3%", containLabel = true },
             toolbox = new
             {
                 show = true,
@@ -100,7 +101,7 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         // 箱线图：每日 5 个统计维度（对齐 MVC BoxplotItem）
         var box = new
         {
-            title = new { text = L.T("User box plot (demo only)") },
+            title = new { text = L.T("User box plot (demo only)"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
             legend = new { data = new[] { L.T("User box plot (demo only)") } },
             xAxis = new { type = "category", data = dates },
@@ -119,7 +120,7 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         // K线图：开=活跃 收=7天注册 低=新用户 高=7天活跃（对齐 MVC CandlestickItem）
         var candle = new
         {
-            title = new { text = L.T("User candlestick (demo only)") },
+            title = new { text = L.T("User candlestick (demo only)"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
             legend = new { data = new[] { L.T("User candlestick (demo only)") } },
             xAxis = new { type = "category", data = dates },

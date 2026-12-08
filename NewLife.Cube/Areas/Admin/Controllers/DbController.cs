@@ -364,6 +364,8 @@ public class DbController : ControllerBaseX, IPageDataContext
     [HttpPost]
     public ActionResult Backup(String? name)
     {
+        // 前端以 JSON body 提交 {name}，MVC 不会把它绑到普通参数上，这里显式兜底
+        name ??= GetRequest("name");
         if (name.IsNullOrEmpty()) return Json(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter"));
 
         var sw = Stopwatch.StartNew();
@@ -412,6 +414,8 @@ public class DbController : ControllerBaseX, IPageDataContext
     [HttpPost]
     public ActionResult BackupAndCompress(String? name)
     {
+        // 前端以 JSON body 提交 {name}，MVC 不会把它绑到普通参数上，这里显式兜底
+        name ??= GetRequest("name");
         if (name.IsNullOrEmpty()) return Json(CubeCode.ParamError.ToInt(), L.T("Invalid request parameter"));
 
         var sw = Stopwatch.StartNew();
