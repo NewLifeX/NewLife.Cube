@@ -22,8 +22,18 @@ public class LogController : ReadOnlyEntityController<XLog>
         ListFields.RemoveField("Id");
         //FormFields.RemoveField("Remark");
 
-        // 精简列表：去掉扩展字段、性能追踪与冗余的用户相关字段，只保留审计核心信息
-        ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "CreateUserId", "CreateUser", "CreateUserName", "Success");
+        // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
+        ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "CreateUserId", "CreateUser", "CreateUserName");
+
+        // 日志结论列：成功/失败决定本次操作是否有效，审计时比操作类型更先看它
+        {
+            var df = ListFields.GetField("Success");
+            if (df != null)
+            {
+                df.DisplayName = "Result";
+                df.Description = "Whether the operation succeeded; failed operations usually carry the error reason";
+            }
+        }
 
         // 性能追踪：TraceId → 星尘 TraceUrl 超链接（对齐 MVC StarHelper.TraceUrl）。TraceId 为空时整行隐藏该单元格
         {

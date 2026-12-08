@@ -199,6 +199,18 @@ public class DataField : IDictionarySource
         if (!Extended3.IsNullOrEmpty()) dic["extended3"] = Extended3;
         if (!MapField.IsNullOrEmpty()) dic["mapField"] = MapField;
         if (!MapTypeName.IsNullOrEmpty()) dic["mapTypeName"] = MapTypeName;
+        // 关联表信息：前端据此渲染远程模糊选择（大基数关联不用预加载全量选项）
+        if (MapProvider?.EntityType != null)
+        {
+            var mapFact = EntityFactory.CreateFactory(MapProvider.EntityType);
+            dic["mapProvider"] = new Dictionary<String, Object>
+            {
+                ["entity"] = MapProvider.EntityType.Name,
+                ["key"] = MapProvider.Key.IsNullOrEmpty() ? mapFact?.Unique?.Name : MapProvider.Key,
+                ["display"] = mapFact?.Table?.Master?.Name,
+                ["table"] = mapFact?.Table?.TableName,
+            };
+        }
         if (!ValueField.IsNullOrEmpty()) dic["valueField"] = ValueField;
         if (!LovCode.IsNullOrEmpty()) dic["lovCode"] = LovCode;
 
@@ -227,6 +239,28 @@ public class DataField : IDictionarySource
                 }
             }
             catch { /* 委托依赖实体上下文时可能失败，忽略并降级 */ }
+        }
+        else if (this is SearchField && !MapField.IsNullOrEmpty() && MapProvider != null)
+        {
+            // 搜索区的映射字段（如按租户/部门过滤）：关联表不大时下发选项，前端渲染为下拉，避免编号区间输入
+            try
+            {
+                var mapFact = MapProvider.EntityType == null ? null : EntityFactory.CreateFactory(MapProvider.EntityType);
+                if (mapFact != null && mapFact.Session.Count <= CubeSetting.Current.MaxDropDownList)
+                {
+                    var map = MapProvider.GetDataSource();
+                    if (map != null && map.Count > 0)
+                    {
+                        var sds = new Dictionary<String, String>();
+                        foreach (var item in map)
+                        {
+                            if (item.Key != null) sds[item.Key + ""] = item.Value + "";
+                        }
+                        dic["dataSource"] = sds;
+                    }
+                }
+            }
+            catch { /* 关联表不可用时降级为编号输入 */ }
         }
         else if (Type != null && Type.IsEnum)
         {
@@ -313,6 +347,8 @@ public class DataField : IDictionarySource
                 if (lf.TextAlign != TextAligns.Default) dic["textAlign"] = lf.TextAlign;
                 if (!lf.Class.IsNullOrEmpty()) dic["class"] = lf.Class;
                 if (lf.MaxWidth > 0) dic["maxWidth"] = lf.MaxWidth;
+                if (lf.MinWidth > 0) dic["minWidth"] = lf.MinWidth;
+                if (lf.ColumnMaxWidth > 0) dic["columnMaxWidth"] = lf.ColumnMaxWidth;
                 if (!lf.DataAction.IsNullOrEmpty()) dic["dataAction"] = lf.DataAction;
                 if (!lf.View.IsNullOrEmpty()) dic["view"] = lf.View;
                 break;

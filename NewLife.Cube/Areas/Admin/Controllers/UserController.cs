@@ -65,6 +65,17 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
 
         SearchFields.RemoveField("MailVerified", "MobileVerified");
 
+        // 用户编号在列表里以「用户名」呈现，搜索也按用户名模糊检索，而不是按编号区间
+        {
+            var df = SearchFields.AddDataField("UserId", null, "Name");
+            if (df != null)
+            {
+                df.DisplayName = "User";
+                df.Description = "Search by user name, nickname or mobile";
+                df.ItemType = "user";
+            }
+        }
+
         // 登录统计与注册来源由登录流程和维护任务写入，不能作为新增/编辑表单项要求用户填写，
         // 否则非空约束会让“只填名称和性别”的正常建档卡在客户端校验。
         foreach (var fields in new[] { AddFormFields, EditFormFields })

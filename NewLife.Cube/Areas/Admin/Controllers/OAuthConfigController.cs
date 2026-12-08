@@ -1,4 +1,5 @@
 ﻿using NewLife.Cube.Entity;
+using NewLife.Cube.ViewModels;
 using XCode;
 using XCode.Membership;
 
@@ -14,6 +15,14 @@ public class OAuthConfigController : EntityController<OAuthConfig, OAuthConfigMo
         LogOnChange = true;
 
         ListFields.RemoveField("Secret", "Logo", "AuthUrl", "AccessUrl", "UserUrl", "Remark");
+
+        // 授权类型/授权地址等是长字符串：列宽在 120~260 之间随内容撑开，超出才省略，避免整列只剩半截
+        foreach (var name in new[] { "AuthType", "AppId", "AuthUrl", "AccessUrl", "UserUrl" })
+        {
+            if (ListFields.GetField(name) is not ListField field) continue;
+            field.MinWidth = 120;
+            field.ColumnMaxWidth = 260;
+        }
         // 恢复租户列：Map 外键按菜单地址生成跨 Area 链接（Issue #66）
         var df = ListFields.AddListField("TenantName", null, "Provider");
         if (df != null)

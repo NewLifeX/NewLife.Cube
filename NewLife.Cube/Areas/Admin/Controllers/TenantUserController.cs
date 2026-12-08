@@ -57,6 +57,24 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             if (df != null) df.DataSource = entity => Tenant.FindAllWithCache().OrderByDescending(e => e.Id).ToDictionary(e => e.Id, e => e.Name);
         }
 
+        // 搜索区：租户下拉 + 用户远程模糊选择，避免按编号范围查询
+        {
+            var df = SearchFields.GetField("TenantId");
+            if (df != null)
+            {
+                df.MapField = "TenantId";
+                df.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+            }
+
+            df = SearchFields.GetField("UserId");
+            if (df != null)
+            {
+                df.DisplayName = "User";
+                df.Description = "Search by user name, nickname or mobile";
+                df.ItemType = "user";
+            }
+        }
+
         // 角色分配：RoleIds 多选 + RoleId 主角色，数据源为角色缓存（对齐 MVC）
         {
             var df = AddFormFields.AddDataField("RoleIds", "RoleNames");

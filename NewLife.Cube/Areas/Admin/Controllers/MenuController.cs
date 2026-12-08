@@ -38,11 +38,11 @@ public class MenuController : EntityTreeController<Menu, MenuModel>
         }
 
         // 父级：下拉选择。菜单缓存作为数据源，label 用层级路径（如 系统管理/用户），
-        // 避免同名菜单混淆；不依赖 FullName 字段数据质量。新增/编辑表单均生效
-        foreach (var fields in new[] { AddFormFields, EditFormFields })
+        // 避免同名菜单混淆；不依赖 FullName 字段数据质量。新增/编辑表单与搜索区均生效
+        foreach (var fields in new[] { AddFormFields, EditFormFields, SearchFields })
         {
             var df = fields.GetField("ParentId");
-            df.DataSource = _ => BuildMenuSource();
+            if (df != null) df.DataSource = _ => BuildMenuSource();
         }
     }
 

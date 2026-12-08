@@ -2319,3 +2319,6 @@
 "Sort by size": "按大小排序"
 "Sort by modify time": "按修改時間排序"
 "Toggle directory": "展開或收合目錄"
+"Area count by kind": "地區數量（按類型）"
+"Area ratio by kind": "地區佔比（按類型）"
+"Kind": "類型"

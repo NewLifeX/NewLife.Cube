@@ -64,6 +64,14 @@ public class ListField : DataField
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Int32 MaxWidth { get; set; }
 
+    /// <summary>列最小宽度（像素）。与 ColumnMaxWidth 搭配时列宽随内容在两者之间撑开</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Int32 MinWidth { get; set; }
+
+    /// <summary>列最大宽度（像素）。超过该宽度后省略，避免超长文本把表格撑宽</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public Int32 ColumnMaxWidth { get; set; }
+
     ///// <summary>头部链接。一般是排序</summary>
     //public String HeaderUrl { get; set; }
 

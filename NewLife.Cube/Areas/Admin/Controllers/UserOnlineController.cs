@@ -50,6 +50,25 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         // 默认搜索项只含索引列与整型映射列，AppId 需显式补充；已存在时不重复添加
         if (SearchFields.GetField("AppId") == null) SearchFields.AddField("AppId");
         if (SearchFields.GetField("TenantId") == null) SearchFields.AddField("TenantId");
+
+        // 用户编号是大基数关联：用远程模糊选择，提交用户编号；租户改为下拉，避免手输编号
+        {
+            var df = SearchFields.GetField("UserId");
+            if (df != null)
+            {
+                df.DisplayName = "User";
+                df.Description = "Search by user name, nickname or mobile";
+                df.ItemType = "user";
+            }
+        }
+        {
+            var df = SearchFields.GetField("TenantId");
+            if (df != null)
+            {
+                df.MapField = "TenantId";
+                df.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+            }
+        }
     }
 
     /// <summary>

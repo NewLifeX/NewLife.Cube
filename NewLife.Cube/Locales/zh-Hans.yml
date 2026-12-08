@@ -1664,3 +1664,6 @@
 "Sort by size": "按大小排序"
 "Sort by modify time": "按修改时间排序"
 "Toggle directory": "展开或收起目录"
+"Area count by kind": "地区数量（按类型）"
+"Area ratio by kind": "地区占比（按类型）"
+"Kind": "类型"

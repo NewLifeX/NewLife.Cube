@@ -23,8 +23,8 @@ public class LogController : ReadOnlyEntityController<XLog>
         ListFields.RemoveField("CreateUserId");
         //FormFields.RemoveField("Remark");
 
-        // 精简列表：去掉扩展字段、性能追踪与冗余的用户相关字段，只保留审计核心信息
-        ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "TraceId", "CreateUser", "CreateUserName", "Success");
+        // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
+        ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "TraceId", "CreateUser", "CreateUserName");
 
         // 搜索字段显式配置，受后台控制（默认只显示有索引的列）
         SearchFields.RemoveField("LinkId");

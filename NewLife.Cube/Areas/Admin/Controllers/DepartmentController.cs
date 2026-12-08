@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using NewLife.Web;
+using XCode;
 using XCode.Membership;
 
 namespace NewLife.Cube.Areas.Admin.Controllers;
@@ -22,6 +23,16 @@ public class DepartmentController : EntityController<Department, DepartmentModel
 
         // 管理者：后端 Search 不支持按管理者过滤（数字搜索实际无效），且用户量巨大无法全量字典，对齐 MVC 从搜索区移除
         SearchFields.RemoveField("ManagerId");
+
+        // 租户：下拉选择，避免按编号范围查询（租户较多时由前端选择器做本地过滤）
+        {
+            var df = SearchFields.GetField("TenantId");
+            if (df != null)
+            {
+                df.MapField = "TenantId";
+                df.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+            }
+        }
 
         // 父级：下拉选择。部门缓存作为数据源（对齐 MVC _SelectDepartment 部门选择），单选提交 parentId=Id。
         // label 用层级路径（如 总公司/行政部），避免同名部门混淆；不依赖 FullName 字段的数据质量
