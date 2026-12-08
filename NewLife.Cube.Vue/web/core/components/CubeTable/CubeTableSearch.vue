@@ -57,6 +57,32 @@ function onRendererValue(control: CubeSearchControl, value: unknown): void {
 function fieldDescription(field: FieldMeta): string {
   return (field.description ?? '').trim();
 }
+
+/** 区间控件的结束键。后端缺 `end` 时按主时间字段的约定兜底，避免写进名为 `undefined` 的键 */
+function endKeyOf(control: CubeSearchControl): string {
+  if (control.maxKey) return control.maxKey;
+  return control.field.name.toLowerCase() === 'dtstart' ? 'dtEnd' : `${control.field.name}_max`;
+}
+
+/** 读区间起点（模板里用，避免直接下标 undefined） */
+function startValue(control: CubeSearchControl): string {
+  return (props.ctx.searchModel[control.key] as string | undefined) ?? '';
+}
+
+/** 读区间终点（模板里用） */
+function endValue(control: CubeSearchControl): string {
+  return (props.ctx.searchModel[endKeyOf(control)] as string | undefined) ?? '';
+}
+
+/** 写区间起点 */
+function setStart(control: CubeSearchControl, value: unknown): void {
+  Object.assign(props.ctx.searchModel, { [control.key]: value ?? undefined });
+}
+
+/** 写区间终点 */
+function setEnd(control: CubeSearchControl, value: unknown): void {
+  Object.assign(props.ctx.searchModel, { [endKeyOf(control)]: value ?? undefined });
+}
 </script>
 
 <template>
@@ -118,6 +144,7 @@ function fieldDescription(field: FieldMeta): string {
             v-model="ctx.searchModel[c.key] as string"
             class="cts-ctl"
             clearable
+            :disabled="ctx.sharing.value"
             @keyup.enter="ctx.search()"
           />
 
@@ -126,6 +153,7 @@ function fieldDescription(field: FieldMeta): string {
             v-model="ctx.searchModel[c.key] as string | number | undefined"
             class="cts-ctl"
             clearable
+            :disabled="ctx.sharing.value"
             :placeholder="t('search.all')"
           >
             <el-option v-for="o in c.options" :key="String(o.value)" :label="o.label" :value="o.value" />
@@ -139,36 +167,63 @@ function fieldDescription(field: FieldMeta): string {
             collapse-tags
             collapse-tags-tooltip
             clearable
+            :disabled="ctx.sharing.value"
             :placeholder="t('search.all')"
           >
             <el-option v-for="o in c.options" :key="String(o.value)" :label="o.label" :value="o.value" />
           </el-select>
 
           <div v-else-if="c.kind === 'numberRange'" class="cts-range">
-            <el-input-number v-model="ctx.searchModel[c.key] as number" :controls="false" :placeholder="t('search.minValue')" />
+            <el-input-number
+              v-model="ctx.searchModel[c.key] as number"
+              :controls="false"
+              :placeholder="t('search.minValue')"
+              :disabled="ctx.sharing.value"
+            />
             <span class="cts-sep">–</span>
-            <el-input-number v-model="ctx.searchModel[c.maxKey!] as number" :controls="false" :placeholder="t('search.maxValue')" />
+            <el-input-number
+              :model-value="ctx.searchModel[endKeyOf(c)] as number | undefined"
+              :controls="false"
+              :placeholder="t('search.maxValue')"
+              :disabled="ctx.sharing.value"
+              @update:model-value="(value: number | undefined) => setEnd(c, value)"
+            />
           </div>
 
           <div v-else-if="c.kind === 'timeRange'" class="cts-range">
-            <el-time-picker v-model="ctx.searchModel[c.key] as string" value-format="HH:mm:ss" :placeholder="t('search.from')" />
+            <el-time-picker
+              v-model="ctx.searchModel[c.key] as string"
+              value-format="HH:mm:ss"
+              :placeholder="t('search.from')"
+              :disabled="ctx.sharing.value"
+            />
             <span class="cts-sep">–</span>
-            <el-time-picker v-model="ctx.searchModel[c.maxKey!] as string" value-format="HH:mm:ss" :placeholder="t('search.to')" />
+            <el-time-picker
+              :model-value="ctx.searchModel[endKeyOf(c)] as string | undefined"
+              value-format="HH:mm:ss"
+              :placeholder="t('search.to')"
+              :disabled="ctx.sharing.value"
+              @update:model-value="(value: string | undefined) => setEnd(c, value)"
+            />
           </div>
 
           <div v-else-if="c.kind === 'range'" class="cts-range">
             <el-date-picker
-              v-model="ctx.searchModel[c.key] as string"
+              :model-value="startValue(c)"
               :type="c.rangeType === 'date' ? 'date' : 'datetime'"
               :value-format="c.rangeType === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DDTHH:mm:ss'"
               :placeholder="t('search.start')"
+              :disabled="ctx.sharing.value"
+              @update:model-value="(value: unknown) => setStart(c, value)"
             />
             <span class="cts-sep">–</span>
             <el-date-picker
-              v-model="ctx.searchModel[c.maxKey!] as string"
+              :model-value="endValue(c)"
               :type="c.rangeType === 'date' ? 'date' : 'datetime'"
               :value-format="c.rangeType === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DDTHH:mm:ss'"
               :placeholder="t('search.end')"
+              :disabled="ctx.sharing.value"
+              @update:model-value="(value: unknown) => setEnd(c, value)"
             />
           </div>
 
@@ -216,11 +271,12 @@ function fieldDescription(field: FieldMeta): string {
               clearable
               :placeholder="placeholder || t('search.keyword')"
               :prefix-icon="Search"
+              :disabled="ctx.sharing.value"
               @keyup.enter="ctx.search()"
               @clear="ctx.search()"
             />
             <el-button type="primary" @click="ctx.search()">{{ t('search.query') }}</el-button>
-            <el-button @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
+            <el-button :disabled="ctx.sharing.value" @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
             <el-button v-if="showSearchControls" class="cts-toggle" @click="toggle">
               <span>{{ expanded ? t('search.less') : t('search.more') }}</span>
               <el-icon class="el-icon--right">

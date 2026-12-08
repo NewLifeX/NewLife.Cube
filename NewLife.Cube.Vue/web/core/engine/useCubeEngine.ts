@@ -146,6 +146,21 @@ function readShareToken(value: unknown): string {
   return typeof raw === 'string' ? raw : '';
 }
 
+/** 分享链接里的查询条件：去掉分页与凭据，其余原样作为锁定条件 */
+function readShareQuery(value: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!value) return undefined;
+
+  const skip = new Set(['token', 'share', 'access_token', 'refresh_token', 'authorization', 'pageindex', 'pagesize', 'sort', 'desc']);
+  const out: Record<string, unknown> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (skip.has(key.toLowerCase())) continue;
+    const item = Array.isArray(raw) ? raw[0] : raw;
+    if (item === undefined || item === null || item === '') continue;
+    out[key] = item;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 /** 安全取当前路由：脱离 router 上下文（组件单测、独立挂载）时返回 null 而不是抛错 */
 function safeRoute(): RouteLocationNormalizedLoaded | null {
   try {
@@ -165,7 +180,8 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   const resolved: CubeEngineOptions = {
     ...options,
     routePath: options.routePath ?? (options.apiPrefix ? undefined : route?.path ?? ''),
-    shareToken: options.shareToken ?? readShareToken(route?.query?.share),
+    shareToken: options.shareToken ?? readShareToken(route?.query?.token),
+    shareQuery: options.shareQuery ?? readShareQuery(route?.query as Record<string, unknown> | undefined),
   };
 
   const ctx = createCubeEngine(resolved, createDefaultCubeEngineDeps());
@@ -178,9 +194,13 @@ export function useCubeEngine(options: CubeEngineOptions = {}): CubeEngineContex
   if (route && !resolved.apiPrefix && !resolved.fields) {
     // 换实体或换分享凭据才整页重初始化。其它查询变化只重新取数，避免把用户正在输入的关键字清掉
     watch(
-      () => `${route.path}|${String(route.query.share ?? '')}`,
+      () => `${route.path}|${String(route.query.token ?? '')}`,
       () => {
-        if (route.path) void ctx.reload({ routePath: route.path, shareToken: readShareToken(route.query.share) });
+        if (route.path) void ctx.reload({
+          routePath: route.path,
+          shareToken: readShareToken(route.query.token),
+          shareQuery: readShareQuery(route.query as Record<string, unknown>),
+        });
       },
     );
     watch(

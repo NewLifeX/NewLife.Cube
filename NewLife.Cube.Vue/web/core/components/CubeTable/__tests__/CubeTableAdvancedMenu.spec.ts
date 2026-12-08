@@ -172,7 +172,7 @@ describe('CubeTableAdvancedMenu 命令', () => {
   it('应该打开分享弹层并展示链接 当选择分享时', async () => {
     const { wrapper, ctx } = mountMenu();
     const shareList = vi.fn(async () => ({
-      url: 'https://example.test/Admin/User?q=a&share=tok',
+      url: 'https://example.test/Admin/User?q=a&token=tok',
       expire: '2099-01-01 00:00:00',
       token: 'tok',
     }));
@@ -181,7 +181,7 @@ describe('CubeTableAdvancedMenu 命令', () => {
     await emitCommand(wrapper, 'share');
     expect(shareList).toHaveBeenCalledOnce();
     const input = document.querySelector('[data-role="share-url"]') as HTMLInputElement | null;
-    expect(input?.value).toContain('https://example.test/Admin/User?q=a&share=tok');
+    expect(input?.value).toContain('https://example.test/Admin/User?q=a&token=tok');
     expect(document.body.textContent).toContain('2099-01-01 00:00:00');
   });
 

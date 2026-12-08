@@ -249,6 +249,11 @@ export interface CubeEngineOptions {
    * 凭据不放进列表请求的查询字符串。
    */
   shareToken?: string;
+  /**
+   * 分享链接里锁定的查询条件（分享创建时的地址栏参数）。
+   * 分享模式下用它初始化并锁定搜索模型；不传则只读页面没有条件可取，会按全量查询。
+   */
+  shareQuery?: Record<string, unknown>;
   /** 删除是否需要 `ElMessageBox` 之外的二次确认由视图层决定；此处仅声明后端口径 */
   doubleDelete?: boolean;
   /** 批量删除降级：置 true 时引擎改为逐条 `DELETE {type}/{id}`，不再走 `ids=` 批量端点 */
@@ -444,7 +449,7 @@ export interface CubeEngineContext {
   /** 初始化：拉元数据（或应用字段覆盖）→ 建模 → 可选首查 */
   init: () => Promise<void>;
   /** 切换实体后重初始化（同组件实例复用） */
-  reload: (options?: { routePath?: string; apiPrefix?: string; shareToken?: string }) => Promise<void>;
+  reload: (options?: { routePath?: string; apiPrefix?: string; shareToken?: string; shareQuery?: Record<string, unknown> }) => Promise<void>;
   /** 失败重试 */
   retry: () => Promise<void>;
   /** 按当前条件查询（回第 1 页由调用方决定，搜索区调用时内部已处理） */

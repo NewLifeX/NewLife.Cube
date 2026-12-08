@@ -603,4 +603,26 @@ describe('createCubeEngine 导入导出', () => {
     expect(shareCall?.params).not.toHaveProperty('token');
     expect(shareCall?.params).not.toHaveProperty('share');
   });
+
+  it('分享列表沿用链接里锁定的查询条件', async () => {
+    const { deps, http } = makeDeps();
+    const ctx = createCubeEngine(
+      { routePath: ROUTE, shareToken: 'tok', shareQuery: { ds: '20261208', dtStart: '2026-12-01T00:00:00' } },
+      deps,
+    );
+    await ctx.init();
+
+    const listCall = [...http.calls].reverse().find((call) => call.url.endsWith('/shared'));
+    expect(listCall?.params).toMatchObject({ ds: '20261208', dtStart: '2026-12-01T00:00:00' });
+    expect(listCall?.params).not.toHaveProperty('share');
+  });
+
+  it('未带 shareQuery 的分享令牌不会发出空条件', async () => {
+    const { deps, http } = makeDeps();
+    const ctx = createCubeEngine({ routePath: ROUTE, shareToken: 'tok' }, deps);
+    await ctx.init();
+
+    const listCall = [...http.calls].reverse().find((call) => call.url.endsWith('/shared'));
+    expect(listCall?.params).toEqual({ pageIndex: 1, pageSize: 20 });
+  });
 });

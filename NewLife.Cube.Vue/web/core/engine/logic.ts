@@ -475,7 +475,7 @@ export function shouldResetPageForQuery(prevFullPath: string | undefined, nextFu
   const next = withoutHash(nextFullPath);
   if (prev === next) return false;
   if (next.split('?')[0] !== prev.split('?')[0]) return false;
-  const share = (path: string) => new URLSearchParams(path.split('?')[1] ?? '').get('share') ?? '';
+  const share = (path: string) => new URLSearchParams(path.split('?')[1] ?? '').get('token') ?? '';
   if (share(next) !== share(prev)) return false;
   return true;
 }

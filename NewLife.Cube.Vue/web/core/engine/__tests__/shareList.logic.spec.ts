@@ -16,8 +16,8 @@ describe('列表分享参数', () => {
   });
 
   it('相对路径补上站点源', () => {
-    expect(toAbsoluteShareUrl('/Admin/User?q=a&share=tok', 'https://cube.test')).toBe(
-      'https://cube.test/Admin/User?q=a&share=tok',
+    expect(toAbsoluteShareUrl('/Admin/User?q=a&token=tok', 'https://cube.test')).toBe(
+      'https://cube.test/Admin/User?q=a&token=tok',
     );
     expect(toAbsoluteShareUrl('https://cube.test/Admin/User', 'https://other.test')).toBe(
       'https://cube.test/Admin/User',
@@ -27,11 +27,11 @@ describe('列表分享参数', () => {
   it('从业务体读取链接', () => {
     expect(
       readSharePayload(
-        { code: 0, data: { url: '/Admin/User?q=a&share=abc', expire: '2099-01-01', token: 'abc' } },
+        { code: 0, data: { url: '/Admin/User?q=a&token=abc', expire: '2099-01-01', token: 'abc' } },
         'https://cube.test',
       ),
     ).toEqual({
-      url: 'https://cube.test/Admin/User?q=a&share=abc',
+      url: 'https://cube.test/Admin/User?q=a&token=abc',
       expire: '2099-01-01',
       token: 'abc',
     });

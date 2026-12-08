@@ -210,6 +210,8 @@ export function createCubeEngine(
   /** 分享凭据只放请求头。空字符串表示普通列表 */
   const shareToken = ref(options.shareToken ?? '');
   const sharing = computed(() => shareToken.value.length > 0);
+  /** 分享创建时锁定的查询条件。接收者不能改，也不该自己重填，只按它取数 */
+  let lockedQuery: Record<string, unknown> = {};
 
   const list = computed(() => listRows.value);
   const total = computed(() => totalRef.value);
@@ -268,7 +270,7 @@ export function createCubeEngine(
         method: 'get',
         headers: shared ? { 'X-Share': shareToken.value } : undefined,
         params: shared
-          ? { pageIndex: pageIndex.value, pageSize: sizePerPage.value }
+          ? { ...lockedQuery, pageIndex: pageIndex.value, pageSize: sizePerPage.value }
           : {
               ...currentQuery(),
               pageIndex: pageIndex.value,
@@ -387,10 +389,20 @@ export function createCubeEngine(
   function lockSharedPage(): void {
     if (!shareToken.value) return;
     pageSetting.value = { ...pageSetting.value, isReadOnly: true };
+    // 分享链接自带创建时的查询条件，接收者无权改。落进搜索模型后就地禁用条件控件，
+    // 也让分页/刷新沿用同一份条件，不必依赖接收者重新填写。
+    lockedQuery = {};
+    const model = options.shareQuery ?? {};
+    for (const [key, value] of Object.entries(model)) {
+      if (value === undefined || value === null || value === '') continue;
+      lockedQuery[key] = value;
+      searchModel[key] = value;
+    }
   }
 
-  async function reload(next?: { routePath?: string; apiPrefix?: string; shareToken?: string }): Promise<void> {
+  async function reload(next?: { routePath?: string; apiPrefix?: string; shareToken?: string; shareQuery?: Record<string, unknown> }): Promise<void> {
     if (next && 'shareToken' in next) shareToken.value = next.shareToken ?? '';
+    if (next && 'shareQuery' in next) options.shareQuery = next.shareQuery;
     if (next?.apiPrefix) options.apiPrefix = next.apiPrefix;
     else if (next?.routePath) options.routePath = next.routePath;
     type.value = resolveType(options);

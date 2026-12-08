@@ -76,7 +76,7 @@ describe('engine/logic 空值过滤', () => {
   it('应该在同一列表更换查询时回到第 1 页', () => {
     expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?status=1')).toBe(true);
     expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/Role?q=a')).toBe(false);
-    expect(shouldResetPageForQuery('/Admin/User?share=old', '/Admin/User?share=new')).toBe(false);
+    expect(shouldResetPageForQuery('/Admin/User?token=old', '/Admin/User?token=new')).toBe(false);
     expect(shouldResetPageForQuery('/Admin/User?q=a', '/Admin/User?q=a#row')).toBe(false);
     expect(shouldResetPageForQuery('/Admin/User?q=a#old', '/Admin/User?status=1#new')).toBe(true);
     expect(shouldResetPageForQuery(undefined, '/Admin/User?q=a')).toBe(false);
