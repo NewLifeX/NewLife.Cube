@@ -57,6 +57,9 @@ public class LogController : ReadOnlyEntityController<XLog>
                 df.GetClass = e => (e as XLog).Success ? "success" : "danger";
                 // 日志结论列要看结论本身，不是可切换的开关：直接给出成功/失败文字
                 df.ItemType = "outcome";
+                // 结论只有两三个字；给区间让列宽稳定在文字宽度，避免被压成竖排
+                df.MinWidth = 90;
+                df.ColumnMaxWidth = 120;
             }
         }
 
