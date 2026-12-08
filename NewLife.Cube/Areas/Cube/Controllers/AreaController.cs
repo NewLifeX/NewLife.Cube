@@ -147,7 +147,46 @@ public class AreaController : EntityController<Area, AreaModel>
             },
         };
 
-        return [bar, pie];
+        // 地图：按省级地区数量着色，城市按经纬度打点。GeoJSON 由前端离线加载，这里只给数据
+        var provinces = list.Where(e => e.ParentId == 0).ToList();
+        var provinceIds = provinces.Select(e => e.Id).ToHashSet();
+        var cityPoints = list
+            .Where(e => provinceIds.Contains(e.ParentId) && e.Longitude > 0 && e.Latitude > 0)
+            .Select(e => new { name = e.Name, value = new[] { e.Longitude, e.Latitude }, count = 1 })
+            .ToArray();
+
+        var map = new
+        {
+            title = new { text = L.T("Area distribution on map") },
+            tooltip = new { trigger = "item" },
+            series = new Object[]
+            {
+                new
+                {
+                    name = L.T("Area count by kind"),
+                    type = "map",
+                    map = "china",
+                    roam = true,
+                    label = new { show = false },
+                    data = provinces.Select(e => new { name = e.Name, value = 1 }).ToArray(),
+                },
+                new
+                {
+                    name = L.T("Cities"),
+                    type = "effectScatter",
+                    coordinateSystem = "geo",
+                    data = cityPoints,
+                },
+            },
+            geo = new
+            {
+                map = "china",
+                roam = true,
+                label = new { show = false },
+            },
+        };
+
+        return [bar, pie, map];
     }
 
     ///// <summary>
