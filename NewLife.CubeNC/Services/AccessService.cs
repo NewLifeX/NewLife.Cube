@@ -215,17 +215,13 @@ public class AccessService
             };
             if (key.IsNullOrEmpty()) continue;
 
-            // 时间因子，今天总秒数除以周期
-            var now = DateTime.Now;
-            var sec = (Int32)(now - now.Date).TotalSeconds;
-            var time = sec / rule.LimitCycle;
+            // 响应码计数缓存键。直接用 Id 与限流维度定位，不以"当天第几个周期"做键：
+            // 按时间片做键导致计数每秒/每分钟清零重来，永远累计不到阈值，规则形同失效
+            var cacheKey = $"access:resp:{rule.Id}:{key}";
 
-            // 响应码计数缓存键
-            var cacheKey = $"access:resp:{rule.Id}:{key}:{time}";
-
+            // 滑动窗口：每次命中都续期，攻击停止一个周期后计数自然归零，不会把周期前的旧账算进新窗口
             var hits = _cacheProvider.Cache.Increment(cacheKey, 1);
-            if (hits <= 2)
-                _cacheProvider.Cache.SetExpire(cacheKey, TimeSpan.FromSeconds(rule.LimitCycle));
+            _cacheProvider.Cache.SetExpire(cacheKey, TimeSpan.FromSeconds(rule.LimitCycle));
 
             DefaultSpan.Current?.AppendTag($"responseTrack cacheKey={cacheKey} statusCode={statusCode} hits={hits}");
 
@@ -233,6 +229,9 @@ public class AccessService
             {
                 // 超过阈值，自动封禁IP（持久化+快照），并记录安全事件与告警
                 ApplyBlock(ip, $"{rule.Name}：{statusCode}响应超{rule.LimitTimes}次", user?.Name);
+
+                // 封禁后清零计数，解封后重新累计。否则封禁解除后的首次请求就直接超阈值，形成无限封禁
+                _cacheProvider.Cache.Remove(cacheKey);
 
                 using var span = _tracer?.NewSpan($"security:blocked:{rule.Name}", new { ip, statusCode, hits });
             }

@@ -264,9 +264,11 @@ public partial class AccessRule : Entity<AccessRule>
     /// <returns>自动封禁规则列表</returns>
     public static IList<AccessRule> FindAllAutoBlocks()
     {
-        // 快照刷新是后台例行查询，关闭当前线程数据库会话的 SQL 日志，退出作用域自动恢复
+        // 快照刷新是后台例行查询，关闭当前线程数据库会话的 SQL 日志，退出作用域自动恢复。
+        // 按名称前缀在内存中过滤，不能翻译成 StartsWith 条件：XCode 的 StartsWith 生成 Like '前缀%'，
+        // 前缀以中文开头时按字节比较命中不了，自动封禁规则将永远读不到
         using var showSql = Meta.Session.Dal.Session.SetShowSql(false);
-        return FindAll(_.Name.StartsWith(AutoBlockPrefix), null, null, 0, 0);
+        return FindAll().Where(e => e.IsAutoBlock).ToList();
     }
 
     /// <summary>填充实体缓存。缓存刷新在后台线程执行，关闭该次查询的 SQL 日志</summary>

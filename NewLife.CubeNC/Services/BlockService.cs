@@ -17,6 +17,8 @@ public class BlockService : IHostedService
     private TimerX? _timer;
 
     private DateTime _lastCleanup;
+    private DateTime _lastRefresh;
+    private readonly Object _refreshLock = new();
     private volatile Dictionary<String, AccessRule> _exact = new(StringComparer.OrdinalIgnoreCase);
     private volatile List<AccessRule> _wildcards = [];
 
@@ -77,8 +79,12 @@ public class BlockService : IHostedService
                     exact[rule.IP] = rule;
             }
 
-            _exact = exact;
-            _wildcards = wildcards;
+            lock (_refreshLock)
+            {
+                _exact = exact;
+                _wildcards = wildcards;
+                _lastRefresh = now;
+            }
 
             return exact.Count + wildcards.Count;
         }
@@ -90,6 +96,15 @@ public class BlockService : IHostedService
         }
     }
 
+    /// <summary>确保快照新鲜。管理端新增自动封禁可能来自其它实例，最多每30秒重读一次数据库</summary>
+    /// <returns></returns>
+    private void EnsureFresh()
+    {
+        if (DateTime.Now - _lastRefresh < TimeSpan.FromSeconds(30)) return;
+
+        Refresh();
+    }
+
     /// <summary>查找IP命中的封禁规则</summary>
     /// <param name="ip">来源IP</param>
     /// <returns>封禁规则，未命中返回null</returns>
@@ -97,7 +112,12 @@ public class BlockService : IHostedService
     {
         if (ip.IsNullOrEmpty()) return null;
 
-        if (_exact.TryGetValue(ip, out var rule)) return rule;
+        // 文件数据库下，自动封禁写入后别的服务实例与手工改库都不会触发本实例刷新，读取前做一次新鲜度检查。
+        // 否则失效的旧快照会一直保留，比如管理员解封后本实例仍在封禁
+        EnsureFresh();
+
+        var exact = _exact;
+        if (exact.TryGetValue(ip, out var rule)) return rule;
 
         foreach (var item in _wildcards)
         {

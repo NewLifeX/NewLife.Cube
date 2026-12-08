@@ -220,6 +220,89 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         Assert.True(_blocks.IsBlocked(ip));
     }
 
+    [Fact(DisplayName = "响应码阈值：窗口期内零散命中累计达到阈值才封禁")]
+    public void TrackResponse_FirstHit_DoesNotBlock()
+    {
+        using var _conn = TestConnections.Use("Cube", "MapTo=Membership");
+
+        // 不清空规则，避免误删开发库中用户已有的访问规则。包写入后显式清缓存，
+        // 避免规则实体缓存仍然拿着上一个用例（更宽松规则）的快照，使本用例的阈值不生效
+        AccessRule.Meta.Cache.Clear("首击测试准备规则", true);
+        var ip = "192.0.2." + NewLife.Security.Rand.Next(20, 250);
+        new AccessRule
+        {
+            Name = "404扫描首击测试 " + Guid.NewGuid().ToString("N")[..6],
+            Enable = true,
+            Url = "/not-exist-*",
+            ResponseCodes = "404",
+            ActionKind = AccessActionKinds.Block,
+            BlockCode = 403,
+            LimitDimension = LimitDimensions.IP,
+            LimitCycle = 60,
+            LimitTimes = 20,
+        }.Insert();
+        AccessRule.Meta.Cache.Clear("首击测试规则入库", true);
+
+        // 阈值判定为 hits > LimitTimes，首次命中远未到阈值
+        _access.TrackResponse(404, "/not-exist-first", ip, null!, null!);
+        Assert.False(_blocks.IsBlocked(ip));
+
+        // 同一窗口内继续累计，达到阈值才封禁
+        for (var i = 0; i < 21; i++) _access.TrackResponse(404, "/not-exist-more-" + i, ip, null!, null!);
+        Assert.True(_blocks.IsBlocked(ip));
+    }
+
+    [Fact(DisplayName = "响应码计数：达到阈值封禁，停止攻击一个周期后计数归零")]
+    public void TrackResponse_SlidingWindow_Expires()
+    {
+        TestConnections.ResetCaches();
+        var ip = "198.51.100." + NewLife.Security.Rand.Next(20, 250);
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        TrackResponse_SlidingWindow_Expires_Core(ip, tag);
+    }
+
+    /// <summary>滑动窗口核心断言。需要独立临时库的调用方可先切库再传入随机 IP 与路径前缀</summary>
+    /// <param name="ip">来源IP</param>
+    /// <param name="tag">请求路径前缀，用于隔离计数缓存</param>
+    internal void TrackResponse_SlidingWindow_Expires_Core(String ip, String tag)
+    {
+        // 不清空规则，避免误删开发库中用户已有的访问规则。规则写入后显式清缓存，
+        // 避免规则实体缓存仍然拿着上一个用例（更宽松规则）的快照，使本用例的阈值不生效
+        AccessRule.Meta.Cache.Clear("滑窗测试准备规则", true);
+        new AccessRule
+        {
+            Name = "404扫描滑动窗口测试 " + tag,
+            Enable = true,
+            Url = "/win-" + tag + "-*",
+            ResponseCodes = "404",
+            ActionKind = AccessActionKinds.Block,
+            BlockCode = 403,
+            LimitDimension = LimitDimensions.IP,
+            LimitCycle = 1,
+            LimitTimes = 2,
+        }.Insert();
+        AccessRule.Meta.Cache.Clear("滑窗测试规则入库", true);
+        // 封禁快照是进程级的，清掉旧行避免本 IP 一开始就处于封禁态
+        _blocks.Refresh();
+
+        // 阈值判定为 hits > LimitTimes，LimitTimes=2 时第 3 次命中才封禁
+        _access.TrackResponse(404, $"/win-{tag}-1", ip, null!, null!);
+        Assert.False(_blocks.IsBlocked(ip));
+        _access.TrackResponse(404, $"/win-{tag}-2", ip, null!, null!);
+        Assert.False(_blocks.IsBlocked(ip));
+        _access.TrackResponse(404, $"/win-{tag}-3", ip, null!, null!);
+        Assert.True(_blocks.IsBlocked(ip));
+
+        // 解封后立刻继续攻击：封禁时已清零计数，窗口内累计需重新达到阈值
+        _blocks.Unblock(ip);
+        _access.TrackResponse(404, $"/win-{tag}-4", ip, null!, null!);
+        Assert.False(_blocks.IsBlocked(ip));
+
+        // 停止攻击超过周期，计数自然归零，不被旧账拖累
+        System.Threading.Thread.Sleep(1_500);
+        _access.TrackResponse(404, $"/win-{tag}-5", ip, null!, null!);
+        Assert.False(_blocks.IsBlocked(ip));
+    }
     [Fact(DisplayName = "阶梯封禁：连续封禁时长按档位递增")]
     public void NextDuration_Escalates()
     {
@@ -323,6 +406,7 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         Assert.NotNull(log);
     }
 }
+
 
 
 
