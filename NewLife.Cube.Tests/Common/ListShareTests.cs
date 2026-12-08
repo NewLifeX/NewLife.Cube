@@ -30,18 +30,18 @@ public class ListShareUrlTests
         Assert.DoesNotContain("token", scope, StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact(DisplayName = "分享页面链接带 share 参数且能被范围校验接住")]
+    [Fact(DisplayName = "分享页面链接带 token 参数且能被范围校验接住")]
     public void BuildPageLink_MatchesSameController()
     {
         var link = ListShare.BuildPageLink("/Admin/User?q=abc", "tok en");
-        Assert.StartsWith("/Admin/User?q=abc&share=", link);
+        Assert.StartsWith("/Admin/User?q=abc&token=", link);
         Assert.Contains(Uri.EscapeDataString("tok en"), link);
         Assert.True(ListShare.Matches(link, "Admin", "User"));
         Assert.False(ListShare.Matches(link, "Admin", "Role"));
 
         var query = ListShare.ParseQuery(link);
         Assert.Equal("abc", query["q"]);
-        Assert.False(query.ContainsKey("share"));
+        Assert.False(query.ContainsKey("token"));
     }
 
     [Fact(DisplayName = "分享范围记录租户，但租户不进入列表筛选")]
@@ -56,6 +56,21 @@ public class ListShareUrlTests
         Assert.Equal("abc", query["q"]);
         Assert.False(query.ContainsKey("shareTenant"));
         Assert.False(ListShare.TryReadTenant("/Admin/User?q=abc", out _));
+    }
+
+    [Fact(DisplayName = "分享链接不带租户标记，租户只留在令牌里")]
+    public void BuildPageLink_DropsTenant()
+    {
+        var scope = ListShare.AppendTenant("/Admin/User?q=abc", 5);
+        Assert.True(ListShare.TryReadTenant(scope, out var tenantId));
+        Assert.Equal(5, tenantId);
+
+        var link = ListShare.BuildPageLink(scope, "tok");
+        Assert.Equal("/Admin/User?q=abc&token=tok", link);
+        Assert.DoesNotContain("shareTenant", link);
+
+        var bare = ListShare.BuildPageLink(ListShare.AppendTenant("/Admin/UserStat", 0), "tok");
+        Assert.Equal("/Admin/UserStat?token=tok", bare);
     }
 
     [Fact(DisplayName = "没有租户上下文时不能把 0 当成管理后台锁进去")]
@@ -97,6 +112,7 @@ public class ListShareTokenTests
         Assert.Equal(first.Id, second.Id);
         Assert.True(second.Enable);
         Assert.DoesNotContain("token=", second.Url, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("share=", second.Url, StringComparison.OrdinalIgnoreCase);
 
         Assert.True(ListShare.Revoke(owner.Id, second.Token));
         var saved = UserToken.FindByToken(second.Token);

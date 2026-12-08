@@ -39,14 +39,19 @@ public static class ListShare
     /// <summary>在范围地址上附上分享凭据。这是给接收者打开的页面地址，不是登录令牌</summary>
     /// <param name="scopeUrl">BuildScopeUrl 的结果</param>
     /// <param name="shareToken">分享凭据</param>
-    /// <returns>带 share 参数的页面路径</returns>
+    /// <returns>带 token 参数的页面路径</returns>
+    /// <remarks>
+    /// 参数名统一为 <c>token</c>，与其它场合的令牌验证保持同一口径。
+    /// 租户范围只记在服务端令牌的 Url 里，不进链接——接收者既不该看到、也无权改。
+    /// </remarks>
     public static String BuildPageLink(String scopeUrl, String shareToken)
     {
         if (scopeUrl.IsNullOrEmpty()) throw new ArgumentNullException(nameof(scopeUrl));
         if (shareToken.IsNullOrEmpty()) throw new ArgumentNullException(nameof(shareToken));
 
-        var sep = scopeUrl.Contains('?') ? "&" : "?";
-        return scopeUrl + sep + "share=" + Uri.EscapeDataString(shareToken);
+        var visible = StripTenant(scopeUrl);
+        var sep = visible.Contains('?') ? "&" : "?";
+        return visible + sep + "token=" + Uri.EscapeDataString(shareToken);
     }
 
     /// <summary>分享范围是否只锁定在指定控制器</summary>
@@ -140,6 +145,26 @@ public static class ListShare
             return true;
         }
         return false;
+    }
+
+    /// <summary>去掉范围里的租户标记。租户只留在令牌里，不暴露给接收者</summary>
+    /// <param name="scopeUrl">锁定范围</param>
+    /// <returns>不含 shareTenant 的地址</returns>
+    static String StripTenant(String scopeUrl)
+    {
+        var q = scopeUrl.IndexOf('?');
+        if (q < 0 || q >= scopeUrl.Length - 1) return scopeUrl;
+
+        var path = scopeUrl.Substring(0, q);
+        var parts = scopeUrl.Substring(q + 1).Split('&')
+            .Where(e =>
+            {
+                var eq = e.IndexOf('=');
+                var key = Uri.UnescapeDataString(eq < 0 ? e : e.Substring(0, eq));
+                return !key.EqualIgnoreCase(TenantKey);
+            })
+            .ToArray();
+        return parts.Length == 0 ? path : path + "?" + String.Join("&", parts);
     }
 
     /// <summary>是否列表分享令牌。登录令牌不写 Url，不能被分享撤销停掉</summary>
