@@ -4,20 +4,28 @@ const mocks = vi.hoisted(() => ({
   getSite: vi.fn(),
   getLoginConfig: vi.fn(),
   post: vi.fn(),
+  changePassword: vi.fn(),
+  changePasswordPolicy: vi.fn(),
 }));
 
 vi.mock('../utils/request', () => ({
   default: { post: mocks.post },
-  user: { getLoginConfig: mocks.getLoginConfig },
+  user: {
+    getLoginConfig: mocks.getLoginConfig,
+    changePassword: mocks.changePassword,
+    changePasswordPolicy: mocks.changePasswordPolicy,
+  },
   site: { getSite: mocks.getSite },
 }));
 
-import { fetchLoginConfig, fetchSiteConfig, isRequestLayerError, switchTenant } from '../utils/loginApi';
+import { changePassword, changePasswordPolicy, fetchLoginConfig, fetchSiteConfig, isRequestLayerError, switchTenant } from '../utils/loginApi';
 
 beforeEach(() => {
   mocks.getSite.mockReset();
   mocks.getLoginConfig.mockReset();
   mocks.post.mockReset();
+  mocks.changePassword.mockReset();
+  mocks.changePasswordPolicy.mockReset();
 });
 
 describe('fetchSiteConfig', () => {
@@ -121,5 +129,39 @@ describe('isRequestLayerError', () => {
   it('普通异常需要页面兜底提示', () => {
     expect(isRequestLayerError(new Error('unexpected'))).toBe(false);
     expect(isRequestLayerError(null)).toBe(false);
+  });
+});
+
+describe('changePassword', () => {
+  it('透传三个密码字段给共享层', async () => {
+    mocks.changePassword.mockResolvedValueOnce({ code: 0, data: true });
+
+    const res = await changePassword({ oldPassword: 'Old1!aaa', newPassword: 'New1!aaa', newPassword2: 'New1!aaa' });
+
+    expect(mocks.changePassword).toHaveBeenCalledWith({
+      oldPassword: 'Old1!aaa',
+      newPassword: 'New1!aaa',
+      newPassword2: 'New1!aaa',
+    });
+    expect(res.code).toBe(0);
+  });
+
+  it('SSO 登录可不传旧密码', async () => {
+    mocks.changePassword.mockResolvedValueOnce({ code: 0, data: true });
+
+    await changePassword({ newPassword: 'New1!aaa', newPassword2: 'New1!aaa' });
+
+    expect(mocks.changePassword).toHaveBeenCalledWith({ newPassword: 'New1!aaa', newPassword2: 'New1!aaa' });
+  });
+});
+
+describe('changePasswordPolicy', () => {
+  it('返回是否必须校验旧密码', async () => {
+    mocks.changePasswordPolicy.mockResolvedValueOnce({ code: 0, data: { requireOldPass: false, ssoName: 'github' } });
+
+    const res = await changePasswordPolicy();
+
+    expect(res.data?.requireOldPass).toBe(false);
+    expect(res.data?.ssoName).toBe('github');
   });
 });

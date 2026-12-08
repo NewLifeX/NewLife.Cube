@@ -80,8 +80,18 @@
         </span>
       </template>
       <el-form label-width="110px" @submit.prevent>
-        <el-form-item :label="t('user.oldPassword')">
-          <el-input v-model="passwordForm.OldPassword" type="password" show-password autocomplete="current-password" data-cy="password-old" />
+        <el-form-item v-if="requireOldPass" :label="t('user.oldPassword')" required>
+          <el-input
+            v-model="passwordForm.OldPassword"
+            type="password"
+            show-password
+            autocomplete="current-password"
+            :placeholder="t('security.enterOldPassword')"
+            data-cy="password-old"
+          />
+        </el-form-item>
+        <el-form-item v-else>
+          <span class="contact-text">{{ t('security.oldPasswordNotNeeded') }}</span>
         </el-form-item>
         <el-form-item :label="t('user.newPassword')" required>
           <el-input v-model="passwordForm.NewPassword" type="password" show-password autocomplete="new-password" data-cy="password-new" />
@@ -252,6 +262,8 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import request from '../utils/request';
 import {
+  changePassword,
+  changePasswordPolicy,
   closeAccount,
   getBinds,
   mfaActivate,
@@ -328,11 +340,23 @@ const verifyForm = reactive<{ account: string; code: string }>({ account: '', co
 /** 修改密码面板与表单 */
 const passwordOpen = ref(false);
 const passwordSubmitting = ref(false);
+/** 是否需要校验旧密码。SSO 登录可免，普通登录必须；后端未响应该接口时按需要校验处理（保守） */
+const requireOldPass = ref(true);
 const passwordForm = reactive<{ OldPassword: string; NewPassword: string; NewPassword2: string }>({
   OldPassword: '',
   NewPassword: '',
   NewPassword2: '',
 });
+
+/** 查询改密前置条件，决定旧密码框是否显示 */
+async function loadPasswordPolicy(): Promise<void> {
+  try {
+    const res = await changePasswordPolicy();
+    if (res?.code === 0 && typeof res.data?.requireOldPass === 'boolean') requireOldPass.value = res.data.requireOldPass;
+  } catch {
+    // 接口不可用时保持保守默认：仍要求旧密码，避免 SSO 判断缺失导致安全降级
+  }
+}
 
 function togglePasswordPanel(): void {
   passwordOpen.value = !passwordOpen.value;
@@ -344,6 +368,10 @@ function togglePasswordPanel(): void {
 /** 提交修改密码（旧密码由后端按登录方式决定是否必填，SSO 登录可留空） */
 async function handleChangePassword(): Promise<void> {
   const { OldPassword, NewPassword, NewPassword2 } = passwordForm;
+  if (requireOldPass.value && !OldPassword) {
+    ElMessage.warning(t('security.enterOldPassword'));
+    return;
+  }
   if (!NewPassword || !NewPassword2) {
     ElMessage.warning(t('security.enterPassword'));
     return;
@@ -355,11 +383,12 @@ async function handleChangePassword(): Promise<void> {
 
   passwordSubmitting.value = true;
   try {
-    const res = (await request.post('/Admin/User/ChangePassword', {
-      OldPassword,
-      NewPassword,
-      NewPassword2,
-    })) as unknown as { code?: number; message?: string };
+    // 与登录、重置密码同一套 RSA 挑战，服务端禁止明文时必需；挑战不可达时共享层自动降级
+    const res = await changePassword({
+      oldPassword: OldPassword || undefined,
+      newPassword: NewPassword,
+      newPassword2: NewPassword2,
+    });
     if (res?.code === 0) {
       ElMessage.success(t('user.changePasswordSuccess'));
       passwordOpen.value = false;
@@ -630,6 +659,7 @@ onMounted(() => {
   fetchInfo();
   loadBinds();
   loadMfa();
+  loadPasswordPolicy();
 });
 </script>
 

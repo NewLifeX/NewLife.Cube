@@ -21,6 +21,8 @@ import request, { user, site } from './request';
 import type {
   ApiResponse,
   BindsResult,
+  ChangePasswordModel,
+  ChangePasswordPolicy,
   LoginConfig,
   LoginResult,
   MfaSetupResult,
@@ -192,6 +194,30 @@ export async function verifyContact(
  */
 export async function resetPassword(data: ResetPasswordModel): Promise<ApiResponse<boolean>> {
   return user.resetPassword(data);
+}
+
+/**
+ * 修改当前登录用户密码（安全中心）
+ *
+ * 委托 user.changePassword 调用 POST /Admin/User/ChangePassword；三个密码字段由 @newlifex/cube
+ * 先 GET /Auth/Challenge 取公钥加密后提交（服务端禁止明文密码时必需），Challenge 不可达时降级明文。
+ *
+ * @param data 改密参数（旧密码 / 新密码 / 确认密码）。SSO 登录可省略旧密码
+ * @returns 修改结果，code 为 0 表示成功
+ */
+export async function changePassword(data: ChangePasswordModel): Promise<ApiResponse<boolean>> {
+  return user.changePassword(data);
+}
+
+/**
+ * 改密前置条件：是否需要校验旧密码
+ *
+ * SSO 登录免旧密码，普通登录必须校验。前端据此决定是否显示旧密码输入框。
+ *
+ * @returns requireOldPass 为 true 时必须填写旧密码
+ */
+export async function changePasswordPolicy(): Promise<ApiResponse<ChangePasswordPolicy>> {
+  return user.changePasswordPolicy();
 }
 
 /**
