@@ -73,9 +73,9 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         {
             title = new { text = L.T("User statistics"), left = "center", top = 8 },
             tooltip = new { trigger = "axis" },
-            legend = new { data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") } },
+            legend = new { type = "scroll", top = 32, data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") } },
             // 标题与图例都在顶部，grid 需要让出空间，否则会压在一起看不清
-            grid = new { left = "3%", right = "4%", top = 96, bottom = "3%", containLabel = true },
+            grid = new { left = "3%", right = "4%", top = 72, bottom = "3%", containLabel = true },
             toolbox = new
             {
                 show = true,
@@ -103,7 +103,7 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         {
             title = new { text = L.T("User box plot (demo only)"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
-            legend = new { data = new[] { L.T("User box plot (demo only)") } },
+            legend = new { type = "scroll", top = 32, data = new[] { L.T("User box plot (demo only)") } },
             xAxis = new { type = "category", data = dates },
             yAxis = new { type = "value", name = L.T("Value") },
             series = new Object[]
@@ -122,7 +122,7 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         {
             title = new { text = L.T("User candlestick (demo only)"), left = "center", top = 8 },
             tooltip = new { trigger = "item" },
-            legend = new { data = new[] { L.T("User candlestick (demo only)") } },
+            legend = new { type = "scroll", top = 32, data = new[] { L.T("User candlestick (demo only)") } },
             xAxis = new { type = "category", data = dates },
             yAxis = new { type = "value", name = L.T("Value") },
             series = new Object[]

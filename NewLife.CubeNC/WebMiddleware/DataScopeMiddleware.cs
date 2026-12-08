@@ -97,10 +97,17 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
     /// <summary>是否显式提供了租户信息（请求头/查询参数/Cookie 非空即算）</summary>
     /// <param name="ctx"></param>
     /// <returns></returns>
+    /// <summary>是否显式提供了租户信息（请求头/Cookie 非空即算）</summary>
+    /// <param name="ctx"></param>
+    /// <returns></returns>
+    /// <remarks>
+    /// 查询参数 tenantId 不算：列表搜索区也会用同名参数做筛选，
+    /// 若把它当作租户切换信号，搜索一个当前用户不属于的租户会被鉴权拒绝成 403，
+    /// 而正确行为是返回空列表。租户切换只认请求头与 Cookie。
+    /// </remarks>
     private static Boolean HasExplicitTenant(HttpContext ctx)
         => !ctx.Request.Headers["X-Tenant"].ToString().IsNullOrEmpty()
         || !ctx.Request.Headers["X-Tenant-Id"].ToString().IsNullOrEmpty()
-        || !ctx.Request.Query["tenantId"].ToString().IsNullOrEmpty()
         || !ctx.Request.Cookies[$"TenantId-{SysConfig.Current.Name}"].IsNullOrEmpty();
 
     /// <summary>以统一 ApiResponse JSON 形式写出租户错误，避免纯文本与前端 unwrap 契约不一致（P1-3）</summary>
