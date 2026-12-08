@@ -86,8 +86,8 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
         {
             var next = GetNextRunTime(entity.Cron, DateTime.Now);
 
-            // 重算下一次的时间
-            if (entity is IEntity e && !e.Dirtys[nameof(entity.Name)]) entity.NextTime = next;
+            // 重算下一次的时间：Valid 位于保存流程中，改属性后由上层统一更新，避免额外一次写库
+            entity.NextTime = next;
 
             JobService.Wake();
         }
@@ -103,14 +103,18 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
     internal static DateTime GetNextRunTime(String cron, DateTime now)
     {
         var next = DateTime.MinValue;
+        if (cron.IsNullOrEmpty()) return next;
+
         foreach (var item in cron.Split(";"))
         {
+            if (item.IsNullOrWhiteSpace()) continue;
+
             var c = new Cron();
             // 标准 Cron 允许 MON..SUN 这类星期缩写，核心解析器只认数字，这里先做一次简单替换
-            if (!c.Parse(CronExpression.Normalize(item))) throw new ArgumentException(L.T("Invalid cron expression."), nameof(cron));
+            if (!c.Parse(CronExpression.Normalize(item.Trim()))) throw new ArgumentException(L.T("Invalid cron expression."), nameof(cron));
 
             var dt = c.GetNext(now);
-            if (next == DateTime.MinValue || dt < next) next = dt;
+            if (dt > DateTime.MinValue && (next == DateTime.MinValue || dt < next)) next = dt;
         }
 
         return next;
