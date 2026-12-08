@@ -22,6 +22,12 @@ public class RoleController : EntityController<Role, RoleModel>
         {
             var df = ListFields.AddListField("Remark", "UpdateUser");
         }
+
+        // 租户筛选改用独立参数名：tenantId 是租户切换的保留参数，搜索区拿它会被鉴权拒绝
+        {
+            var df = SearchFields.GetField("TenantId");
+            if (df != null) df.QueryName = "filterTenantId";
+        }
     }
 
     /// <summary>搜索数据集</summary>
@@ -46,7 +52,8 @@ public class RoleController : EntityController<Role, RoleModel>
         var end = p["dtEnd"].ToDateTime();
 
         // 下拉型搜索条件。未传时用 -1/null 表示不限制，避免把「全部」当成某个具体值
-        var tenantId = p["tenantId"].ToInt(-1);
+        var tenantId = p["filterTenantId"].ToInt(-1);
+        if (tenantId < 0) tenantId = p["tenantId"].ToInt(-1);
         var type = p["type"].ToInt(-1);
         var dataScope = p["dataScope"].ToInt(-1);
         // Pager 下标取值对缺失键返回 null，这里保持 null 表示不过滤

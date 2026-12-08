@@ -20,6 +20,7 @@ import { getValueByKey } from '../../utils/url';
 import { timeSpanToSeconds, timeSpanUnitOfDescription } from '../TimeSpanInput/timeSpan.logic';
 import i18n from '../../i18n';
 import type { FieldMeta, ListControlType } from '../../types/field';
+import { queryKeyOf } from '../../types/field';
 import type { CubeColumnView, CubeSearchControl, CubeSearchKind } from './types';
 
 /**
@@ -100,7 +101,8 @@ export function buildSearchControl(field: FieldMeta): CubeSearchControl {
     return {
       field,
       kind: 'range',
-      key: field.name,
+      // 查询参数名优先走后端下发的 queryName（小驼峰，且可避开 tenantId 这类保留参数）
+      key: queryKeyOf(field),
       maxKey: field.end ?? null,
       rangeType: (field.itemType ?? '').toLowerCase() === 'date' ? 'date' : 'datetime',
       options: [],
@@ -125,8 +127,8 @@ export function buildSearchControl(field: FieldMeta): CubeSearchControl {
   return {
     field,
     kind,
-    key: isRange ? `${field.name}_min` : field.name,
-    maxKey: isRange ? `${field.name}_max` : null,
+    key: isRange ? `${queryKeyOf(field)}_min` : queryKeyOf(field),
+    maxKey: isRange ? `${queryKeyOf(field)}_max` : null,
     options:
       kind === 'lov' || kind === 'lovMulti'
         ? dictOptions(field)

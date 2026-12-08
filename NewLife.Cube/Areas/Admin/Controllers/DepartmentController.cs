@@ -31,6 +31,8 @@ public class DepartmentController : EntityController<Department, DepartmentModel
             {
                 df.MapField = "TenantId";
                 df.MapProvider = new MapProvider { EntityType = typeof(Tenant), Key = "Id" };
+                // 用独立参数名：tenantId 是租户切换的保留参数，搜索筛选拿它会被鉴权当成切换租户而拒绝
+                df.QueryName = "filterTenantId";
             }
         }
 
@@ -80,7 +82,9 @@ public class DepartmentController : EntityController<Department, DepartmentModel
         var visible = p["visible"]?.ToBoolean();
 
         // 搜索区带租户/类型/时间等条件时走完整重载，否则选租户后会被当成全表查询而触发数据权限拦截
-        var tenantId = p["tenantId"].ToInt(-1);
+        // 优先读搜索区专用参数，兼容旧链接的 tenantId
+        var tenantId = p["filterTenantId"].ToInt(-1);
+        if (tenantId < 0) tenantId = p["tenantId"].ToInt(-1);
         var type = p["type"].ToInt(-1);
         var managerId = p["managerId"].ToInt(-1);
         var start = p["dtStart"].ToDateTime();
