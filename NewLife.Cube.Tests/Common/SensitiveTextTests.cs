@@ -14,4 +14,11 @@ public class SensitiveTextTests
         Assert.Equal("plain", SensitiveText.Mask("Host", "plain"));
         Assert.Equal("", SensitiveText.Mask("Cookie", ""));
     }
+
+    [Fact(DisplayName = "机器标识与连接串不脱敏：运维排障需要看到原值")]
+    public void Mask_KeepsMachineIdentity()
+    {
+        Assert.Equal("3f2a-9c11", SensitiveText.Mask("machineId", "3f2a-9c11"));
+        Assert.Equal("Data Source=.;Database=Membership", SensitiveText.Mask("connectionString", "Data Source=.;Database=Membership"));
+    }
 }

@@ -110,11 +110,14 @@ public class IndexController : ControllerBaseX, IPageDataContext
             local = addrLocal + ":" + conn.LocalPort,
             remote = addrRemote + ":" + conn.RemotePort,
             application = process.ProcessName,
-            applicationTitle = Environment.CommandLine,
+            applicationTitle = asm.GetCustomAttribute<AssemblyTitleAttribute>()?.Title
+                ?? asm.GetCustomAttribute<AssemblyProductAttribute>()?.Product
+                ?? process.ProcessName,
+
             version = ver,
             os = mi.OSName,
             osVersion = mi.OSVersion,
-            machineId = SensitiveText.Mask("machineId", mi.UUID),
+            machineId = mi.UUID,
             machineProduct = mi.Product,
             cpu = mi.Processor + " " + Environment.ProcessorCount + L.T(" cores, usage ") + mi.CpuRate.ToString("p0") + mi.Temperature + " ℃",
             openTime = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"dd\.hh\:mm\:ss"),
@@ -517,6 +520,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
             {
                 name = assembly.Name,
                 title = L.T(assembly.Title),
+                description = L.T(assembly.Description),
                 fileVersion = assembly.FileVersion,
                 version = assembly.Version,
                 compileTime = assembly.Compile.ToFullString(),

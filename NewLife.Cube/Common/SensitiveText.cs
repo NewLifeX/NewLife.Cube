@@ -3,7 +3,7 @@ namespace NewLife.Cube;
 /// <summary>服务器信息里的敏感值脱敏。按名称判断，不改普通配置项</summary>
 public static class SensitiveText
 {
-    /// <summary>名称是否像凭据、令牌或机器标识</summary>
+    /// <summary>名称是否像凭据或令牌。机器标识、连接串等运维排障需要的信息不算敏感</summary>
     /// <param name="name">字段名或请求头名</param>
     /// <returns>需要脱敏时为 true</returns>
     public static Boolean IsSensitiveName(String name)
@@ -16,9 +16,7 @@ public static class SensitiveText
             || n.Contains("secret")
             || n.Contains("cookie")
             || n.Contains("authorization")
-            || n.Contains("pwd")
-            || n.Contains("machineid")
-            || n.Contains("connectionstring");
+            || n.Contains("pwd");
     }
 
     /// <summary>敏感值保留首尾各 2 个字符，其余用星号代替。短值整段替换</summary>
