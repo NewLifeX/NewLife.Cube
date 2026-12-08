@@ -429,6 +429,30 @@ export function canBatchEnable(fields: FieldMeta[]): boolean {
 }
 
 /**
+ * 动作完成后是否刷新列表。
+ *
+ * 启用/停用与删除会改变列表数据，必须刷新；其余批量动作（如导出、备份）只返回结果，不刷新。
+ * @param action 批量动作标识
+ * @returns 需要刷新时返回 true
+ */
+export function shouldRefreshAfterBatch(action: string): boolean {
+  return action === 'enable' || action === 'disable' || action === 'delete';
+}
+
+/**
+ * 批量操作结果提示文案。
+ *
+ * 后端 `ApiResponse.message` 有值时优先展示（可能带实际改动条数），否则用词表兜底。
+ * @param message 后端返回的提示
+ * @param fallback 词表兜底文案
+ * @returns 实际展示的文案
+ */
+export function batchResultText(message: string | null | undefined, fallback: string): string {
+  const text = (message ?? '').trim();
+  return text || fallback;
+}
+
+/**
  * 多值归一：数组 / JSON 数组串 / 逗号串 / 单值 → `string[]`。
  * 与 `ListTableContent.vue:116-133` 同一口径（多选 LOV 列后端可能以任意外形下发）。
  */

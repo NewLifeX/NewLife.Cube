@@ -279,7 +279,7 @@ export default {
   'grid.batchDelete': 'Batch delete',
   'grid.batchDeleteCount': 'Batch delete ({count})',
   'grid.batchEnable': 'Batch enable',
-  'grid.batchDisable': 'Batch disable',
+  'grid.batchDisable': 'Batch deactivate',
   'grid.batchEnableConfirm': 'Apply "{action}" to the {count} selected items?',
   'grid.advanced': 'Advanced',
   'grid.selectedCount': '{count} selected',

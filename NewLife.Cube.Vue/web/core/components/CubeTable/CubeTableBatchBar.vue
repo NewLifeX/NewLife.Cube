@@ -11,7 +11,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { CircleCheck, CircleClose, Delete } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import { getValueByKey } from '../../utils/url';
-import { canBatchEnable, toolbarKeyField } from './cubeTable.logic';
+import { batchResultText, canBatchEnable, toolbarKeyField } from './cubeTable.logic';
 import { usePagePermissions } from '../../composables/usePagePermissions';
 import type { CubeEngineContext } from '../../engine/types';
 import type { CubeTableActions } from './types';
@@ -77,12 +77,13 @@ async function batchSetEnable(enable: boolean): Promise<void> {
       method: 'post',
       data: { keys: keys.join(',') },
     })) as { message?: string } | undefined;
-    ElMessage.success(res?.message || t('common.saveSuccess'));
+    ElMessage.success(batchResultText(res?.message, t('common.saveSuccess')));
     props.ctx.setSelected([]);
     await props.ctx.refresh();
   } catch (err) {
     // 请求层已统一提示，这里只避免未捕获 rejection
     console.error('[CubeTable] batch enable/disable failed:', err);
+    ElMessage.error(t('response.operationFailed'));
   } finally {
     pending.value = null;
   }

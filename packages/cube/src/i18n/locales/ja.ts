@@ -244,7 +244,7 @@ export default {
   'grid.batchDelete': '一括削除',
   'grid.batchDeleteCount': '一括削除（{count}）',
   'grid.batchEnable': '一括有効化',
-  'grid.batchDisable': '一括無効化',
+  'grid.batchDisable': '一括停止',
   'grid.batchEnableConfirm': '選択した {count} 件に「{action}」を実行しますか？',
   'grid.advanced': '詳細',
   'grid.selectedCount': '{count} 件選択中',

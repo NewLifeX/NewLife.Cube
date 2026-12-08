@@ -250,7 +250,7 @@ export default {
   'grid.batchDelete': 'حذف جماعي',
   'grid.batchDeleteCount': 'حذف جماعي ({count})',
   'grid.batchEnable': 'تمكين جماعي',
-  'grid.batchDisable': 'تعطيل جماعي',
+  'grid.batchDisable': 'إيقاف جماعي',
   'grid.batchEnableConfirm': 'هل تريد تطبيق "{action}" على {count} عنصر محدد؟',
   'grid.advanced': 'متقدم',
   'grid.selectedCount': 'تم تحديد {count}',

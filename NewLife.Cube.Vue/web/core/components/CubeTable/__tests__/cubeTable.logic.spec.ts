@@ -15,6 +15,8 @@ import {
   buildSearchControl,
   buildToolbarPayload,
   canBatchEnable,
+  batchResultText,
+  shouldRefreshAfterBatch,
   canToggleEnable,
   cellBoolean,
   cellLinkUrl,
@@ -335,6 +337,19 @@ describe('CubeTable/logic 工具栏与表格开关', () => {  it('应该默认�
     expect(canBatchEnable([{ name: 'Enable', displayName: '启用', typeName: 'Int32' }])).toBe(false);
     expect(canBatchEnable([{ name: 'Enabled', displayName: '启用', typeName: 'Boolean' }])).toBe(false);
     expect(canBatchEnable([])).toBe(false);
+  });
+
+  it('应该只在改变数据的批量动作后刷新列表 当动作是启停或删除时', () => {
+    expect(shouldRefreshAfterBatch('enable')).toBe(true);
+    expect(shouldRefreshAfterBatch('disable')).toBe(true);
+    expect(shouldRefreshAfterBatch('delete')).toBe(true);
+    expect(shouldRefreshAfterBatch('export')).toBe(false);
+  });
+
+  it('应该优先用后端提示、没有时用词表兜底 当展示批量结果时', () => {
+    expect(batchResultText('已更新 3 行', '操作成功')).toBe('已更新 3 行');
+    expect(batchResultText('   ', '操作成功')).toBe('操作成功');
+    expect(batchResultText(undefined, '操作成功')).toBe('操作成功');
   });
 });
 

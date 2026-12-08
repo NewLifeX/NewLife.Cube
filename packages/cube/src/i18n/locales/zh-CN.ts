@@ -279,7 +279,7 @@ export default {
   'grid.batchDelete': '批量删除',
   'grid.batchDeleteCount': '批量删除（{count}）',
   'grid.batchEnable': '批量启用',
-  'grid.batchDisable': '批量禁用',
+  'grid.batchDisable': '批量停用',
   'grid.batchEnableConfirm': '确定要对选中的 {count} 项执行「{action}」吗？',
   'grid.advanced': '高级',
   'grid.selectedCount': '已选 {count} 项',

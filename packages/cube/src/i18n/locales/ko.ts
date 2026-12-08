@@ -258,7 +258,7 @@ export default {
   'grid.batchDelete': '일괄 삭제',
   'grid.batchDeleteCount': '일괄 삭제 ({count})',
   'grid.batchEnable': '일괄 활성화',
-  'grid.batchDisable': '일괄 비활성화',
+  'grid.batchDisable': '일괄 중지',
   'grid.batchEnableConfirm': '선택한 {count}개 항목에 "{action}"을(를) 적용할까요?',
   'grid.advanced': '고급',
   'grid.selectedCount': '{count}개 선택됨',

@@ -244,7 +244,7 @@ export default {
   'grid.batchDelete': 'Massenlöschung',
   'grid.batchDeleteCount': 'Massenlöschung ({count})',
   'grid.batchEnable': 'Massenaktivierung',
-  'grid.batchDisable': 'Massendeaktivierung',
+  'grid.batchDisable': 'Massenstopp',
   'grid.batchEnableConfirm': '"{action}" auf die {count} ausgewählten Einträge anwenden?',
   'grid.advanced': 'Erweitert',
   'grid.selectedCount': '{count} ausgewählt',

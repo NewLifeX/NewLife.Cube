@@ -244,7 +244,7 @@ export default {
   'grid.batchDelete': 'Пакетное удаление',
   'grid.batchDeleteCount': 'Пакетное удаление ({count})',
   'grid.batchEnable': 'Пакетное включение',
-  'grid.batchDisable': 'Пакетное отключение',
+  'grid.batchDisable': 'Пакетная остановка',
   'grid.batchEnableConfirm': 'Применить «{action}» к выбранным записям ({count})?',
   'grid.advanced': 'Расширенные',
   'grid.selectedCount': 'Выбрано: {count}',
