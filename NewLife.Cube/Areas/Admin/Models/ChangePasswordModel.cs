@@ -23,4 +23,7 @@ public class ChangePasswordModel : ICubeModel
 
     /// <summary>确认密码</summary>
     public String NewPassword2 { get; set; }
+
+    /// <summary>挑战标识。携带时新旧密码均为 RSA 密文，由后端解密后再校验</summary>
+    public String? ChallengeId { get; set; }
 }

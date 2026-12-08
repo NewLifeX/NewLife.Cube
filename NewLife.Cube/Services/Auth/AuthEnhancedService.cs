@@ -541,6 +541,60 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
     #endregion
 
     #region 重置密码
+    /// <summary>解密修改密码请求里的 RSA 密文</summary>
+    /// <param name="challengeId">挑战标识，为空表示明文传输</param>
+    /// <param name="oldPassword">旧密码密文</param>
+    /// <param name="newPassword">新密码密文</param>
+    /// <param name="confirmPassword">确认密码密文</param>
+    /// <returns>解密结果。成功时输出明文三个密码；挑战过期/伪造时输出错误消息</returns>
+    /// <remarks>
+    /// 修改密码与忘记密码共用同一套挑战机制，避免同一条凭据在登录链路与改密链路使用两种编码。
+    /// 未携带挑战时按明文返回，兼容旧客户端；是否允许明文由调用方按 <see cref="CubeSetting.AllowPlainPassword"/> 决定。
+    /// </remarks>
+    public ServiceResult<(String? OldPassword, String NewPassword, String? ConfirmPassword)> DecryptChangePassword(String? challengeId, String? oldPassword, String newPassword, String? confirmPassword)
+    {
+        var result = new ServiceResult<(String?, String, String?)> { IsSuccess = true };
+
+        if (challengeId.IsNullOrEmpty())
+        {
+            result.Data = (oldPassword, newPassword, confirmPassword);
+            return result;
+        }
+
+        // 携带挑战时必须能取到私钥；取不到（过期/伪造）时明确报错，禁止把密文当作明文继续落库
+        var pdic = _cache.Get<Tuple<String, String>>(challengeId);
+        var rsaKey = pdic?.Item2;
+        if (rsaKey.IsNullOrEmpty())
+        {
+            result.IsSuccess = false;
+            result.Message = L.T("The login challenge has expired or is invalid. Please obtain the public key again and retry.");
+            return result;
+        }
+
+        String newPass;
+        String? oldPass = null;
+        String? confirmPass = null;
+        try
+        {
+            newPass = UserService.DecryptByPrivateKey(rsaKey, newPassword);
+            if (!oldPassword.IsNullOrEmpty()) oldPass = UserService.DecryptByPrivateKey(rsaKey, oldPassword);
+            if (!confirmPassword.IsNullOrEmpty()) confirmPass = UserService.DecryptByPrivateKey(rsaKey, confirmPassword);
+        }
+        catch (Exception)
+        {
+            // 公钥与私钥不配对、密文被截断等都会在这里失败，此时不能继续写库
+            result.IsSuccess = false;
+            result.Message = L.T("Failed to decrypt the password. Please obtain the public key again and retry.");
+            return result;
+        }
+
+        // 移除挑战私钥信息，避免重放
+        _cache.Remove(challengeId);
+
+        result.Data = (oldPass, newPass, confirmPass);
+        return result;
+    }
+
     /// <summary>通过手机或邮箱验证码重置密码</summary>
     /// <param name="account">手机号或邮箱</param>
     /// <param name="code">验证码</param>

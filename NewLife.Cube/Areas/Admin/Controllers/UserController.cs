@@ -701,6 +701,23 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
     [EntityAuthorize]
     public ActionResult<String> ChangePassword(ChangePasswordModel model)
     {
+        // 前端按登录方式加密提交；SSO 登录免旧密码，普通登录必须验旧密码
+        var ssoName = Session["Cube_Sso"] as String;
+        var requireOldPass = ssoName.IsNullOrEmpty();
+
+        var set = CubeSetting.Current;
+        // 安全策略禁止明文传输，且未携带挑战时直接拒绝，避免密文/明文混淆后静默写坏密码
+        if (model.ChallengeId.IsNullOrEmpty() && !set.AllowPlainPassword)
+            throw new ArgumentException(L.T("Plain-text password transmission is not allowed. Please obtain the public key and encrypt first."));
+
+        var decrypt = authEnhanced.DecryptChangePassword(model.ChallengeId, model.OldPassword, model.NewPassword, model.NewPassword2);
+        if (!decrypt.IsSuccess) throw new ArgumentException(decrypt.Message, nameof(model.NewPassword));
+
+        var (oldPassword, newPassword, confirmPassword) = decrypt.Data;
+        model.OldPassword = oldPassword;
+        model.NewPassword = newPassword;
+        model.NewPassword2 = confirmPassword ?? model.NewPassword2;
+
         if (model.NewPassword.IsNullOrWhiteSpace()) throw new ArgumentException(L.T("New password is required."), nameof(model.NewPassword));
         if (model.NewPassword2.IsNullOrWhiteSpace()) throw new ArgumentException(L.T("Confirm password is required."), nameof(model.NewPassword2));
         if (model.NewPassword != model.NewPassword2) throw new ArgumentException(L.T("The two passwords do not match."), nameof(model.NewPassword));
@@ -708,8 +725,6 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         if (!passwordService.Valid(model.NewPassword)) throw new ArgumentException(L.T("Password is too weak."), nameof(model.NewPassword));
 
         // SSO 登录不需要知道原密码就可以修改，原则上更相信外方，同时也避免了直接第三方登录没有设置密码的尴尬
-        var ssoName = Session["Cube_Sso"] as String;
-        var requireOldPass = ssoName.IsNullOrEmpty();
         if (requireOldPass)
         {
             if (model.OldPassword.IsNullOrWhiteSpace()) throw new ArgumentException(L.T("Current password is required."), nameof(model.OldPassword));
@@ -733,9 +748,23 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         //ViewBag.StatusMessage = "修改成功！";
         //return Ok(ViewBag.StatusMessage);
 
-        var res = false.ToOkApiResponse();
+        var res = true.ToOkApiResponse();
         return Json(res.Code, res.Message, res.Data);
         //return this.Json(0, null, "修改成功！");
+    }
+
+    /// <summary>当前登录用户修改密码的前置条件</summary>
+    /// <returns>是否需要校验旧密码。SSO 登录可免旧密码，前端据此决定是否显示旧密码框</returns>
+    [HttpGet]
+    [EntityAuthorize]
+    public ActionResult<Object> ChangePasswordPolicy()
+    {
+        var ssoName = Session["Cube_Sso"] as String;
+        return Json(0, null, new
+        {
+            requireOldPass = ssoName.IsNullOrEmpty(),
+            ssoName,
+        });
     }
 
     /// <summary>用户绑定</summary>
