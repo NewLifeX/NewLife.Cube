@@ -8,7 +8,8 @@
  */
 import VChart from 'vue-echarts';
 import { useI18n } from 'vue-i18n';
-import { use } from 'echarts/core';
+import { ref as vueRef, watch } from 'vue';
+import { use, registerMap } from 'echarts/core';
 import {
   TitleComponent,
   TooltipComponent,
@@ -20,9 +21,10 @@ import {
   MarkPointComponent,
   MarkAreaComponent,
 } from 'echarts/components';
-import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart } from 'echarts/charts';
+import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart } from 'echarts/charts';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
+import { loadChinaGeoJson, CHINA_MAP_NAME } from '../../utils/chinaMap';
 
 // 后端 charts 用到的图型都要注册，否则对应图表渲染成空白（MVC 用完整包，这里按需注册）
 use([
@@ -41,6 +43,7 @@ use([
   BoxplotChart,
   CandlestickChart,
   ScatterChart,
+  MapChart,
   LabelLayout,
   CanvasRenderer,
 ]);
@@ -73,6 +76,37 @@ function close() {
 }
 
 const { t } = useI18n();
+
+/** 中国地图注册状态：charts 里出现 map 类型时才拉 GeoJSON，离线数据不走网络 */
+const mapReady = vueRef(false);
+
+/** 是否含地图图表 */
+function hasMapChart(): boolean {
+  return props.charts.some((item) => {
+    const series = item.series;
+    return Array.isArray(series) && series.some((s) => (s as Record<string, unknown>)?.type === 'map');
+  });
+}
+
+/** 注册中国地图。GeoJSON 随包发布，首次渲染地图时才异步加载 */
+async function ensureMap(): Promise<void> {
+  if (mapReady.value || !hasMapChart()) return;
+  try {
+    const geo = await loadChinaGeoJson();
+    registerMap(CHINA_MAP_NAME, geo as Parameters<typeof registerMap>[1]);
+    mapReady.value = true;
+  } catch {
+    mapReady.value = false;
+  }
+}
+
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible) void ensureMap();
+  },
+  { immediate: true },
+);
 </script>
 
 <template>

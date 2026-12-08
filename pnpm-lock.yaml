@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    dependencies:
+      china-geojson:
+        specifier: ^1.0.0
+        version: 1.0.0
 
   NewLife.Cube.Vue/web:
     dependencies:
@@ -2334,6 +2338,10 @@ packages:
   check-more-types@2.24.0:
     resolution: {integrity: sha512-Pj779qHxV2tuapviy1bSZNEL1maXr13bPYpsvSDB68HlYcYuhlDrmGd63i0JHMCLKzc7rUSNIrpdJlhVlNwrxA==}
     engines: {node: '>= 0.8.0'}
+
+  china-geojson@1.0.0:
+    resolution: {integrity: sha512-WclJXmqad7RJwEnQKivYgBC43eevZ+vHUzC1g6aGectHdVunPt3RYsYM5z33coGerpXBurkDNvrhNLc91OMoww==}
+    engines: {node: '>=4.0.0'}
 
   chokidar@3.6.0:
     resolution: {integrity: sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==}
@@ -7050,6 +7058,8 @@ snapshots:
       supports-color: 7.2.0
 
   check-more-types@2.24.0: {}
+
+  china-geojson@1.0.0: {}
 
   chokidar@3.6.0:
     dependencies:

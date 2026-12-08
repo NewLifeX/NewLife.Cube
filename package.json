@@ -26,5 +26,8 @@
     "test:playwright:login": "node NewLife.Cube.Vue/web/tests/e2e/login-screenshots.cjs",
     "check": "pnpm --filter ./NewLife.Cube.Vue/web check"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "china-geojson": "^1.0.0"
+  }
 }
