@@ -41,6 +41,7 @@ const JsonEditor = defineAsyncComponent(() => import('../../components/JsonEdito
 const RichEditor = defineAsyncComponent(() => import('../../components/RichEditor.vue'));
 import ColorPicker from '../../components/ColorPicker.vue';
 import IconSelector from '../../components/IconSelector.vue';
+import CronEditor from '../../components/CronEditor.vue';
 import UserSearchSelect from '../../components/UserSearchSelect.vue';
 
 interface Props {
@@ -636,6 +637,14 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           <RichEditor
             v-else-if="controlOf(field) === 'richMarkdown'"
             mode="markdown"
+            :disabled="props.disabled"
+            :model-value="String(getValue(field.name) ?? '')"
+            @update:model-value="(v: string) => updateField(field.name, v)"
+          />
+
+          <!-- Cron 表达式（ItemType=cron）：六段编辑 + 常用模板 + 人话预览 -->
+          <CronEditor
+            v-else-if="controlOf(field) === 'cron'"
             :disabled="props.disabled"
             :model-value="String(getValue(field.name) ?? '')"
             @update:model-value="(v: string) => updateField(field.name, v)"

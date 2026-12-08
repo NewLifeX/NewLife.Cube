@@ -64,6 +64,7 @@ const ITEM_TYPE_TO_CONTROL: Record<string, ControlType> = {
   lovtable: 'lov',
   lovtablemulti: 'lovMulti',
   user: 'user',
+  cron: 'cron',
 };
 
 /** 解析 decimal(p,s) 形式的 ItemType */
