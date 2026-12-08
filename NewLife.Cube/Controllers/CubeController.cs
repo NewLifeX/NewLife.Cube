@@ -742,11 +742,14 @@ public class CubeController(PageService pageService, TokenService tokenService, 
         var user = ManageProvider.Provider.Current as IUser;
         var set = CubeSetting.Current;
         var allowTenant = set.EnableTenant;
+        // 关闭文件管理时跳过该菜单，避免点进去被授权过滤器直接拒绝
+        var allowFile = set.EnableFileManager;
         var allowedIds = user?.Roles?.SelectMany(r => r.Resources).ToArray() ?? [];
         var permissionedIds = Role.FindAll().SelectMany(r => r.Resources).ToArray();
 
         Boolean IsAccessible(IMenu m) => (allowedIds.Contains(m.Id) || !permissionedIds.Contains(m.Id))
             && (allowTenant || !NewLife.Cube.Membership.MenuHelper.IsTenantMenu(m))
+            && (allowFile || !NewLife.Cube.Membership.MenuHelper.IsFileManagerMenu(m))
             // 跨宿主共享菜单数据时，隐藏本站点未部署控制器的菜单（如 MVC 版读到的“值集管理”）
             && m.IsMenuAvailable();
 

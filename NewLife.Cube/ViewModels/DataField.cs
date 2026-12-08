@@ -29,6 +29,14 @@ public class DataField : IDictionarySource
     /// <summary>名称</summary>
     public String Name { get; set; }
 
+    /// <summary>查询参数名。小驼峰，前端提交换取数时用它作参数键</summary>
+    /// <remarks>
+    /// Web 习惯用小驼峰传参（parentId 而不是 ParentId）。后端读取请求参数本就不区分大小写，
+    /// 因此这里只影响前端生成的地址，不改变服务端匹配规则，旧链接仍可直接使用。
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public String? QueryName { get; set; }
+
     /// <summary>显示名</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public String DisplayName { get; set; }
@@ -180,6 +188,8 @@ public class DataField : IDictionarySource
             ["name"] = Name,
         };
 
+        // 查询参数名用小驼峰，前端提交换取数时优先使用
+        if (!QueryName.IsNullOrEmpty()) dic["queryName"] = QueryName;
         if (!DisplayName.IsNullOrEmpty()) dic["displayName"] = DisplayName;
         if (!Description.IsNullOrEmpty()) dic["description"] = Description;
         if (!Category.IsNullOrEmpty()) dic["category"] = Category;
@@ -395,6 +405,7 @@ public class DataField : IDictionarySource
         var pi = field.Property;
 
         Name = field.Name;
+        QueryName = ToCamelCase(field.Name);
         DisplayName = field.DisplayName;
         Description = field.Description;
         IsDefaultDisplayName = true;
@@ -453,6 +464,7 @@ public class DataField : IDictionarySource
     public virtual void Fill(PropertyInfo property)
     {
         Name = property.Name;
+        QueryName = ToCamelCase(property.Name);
         Type = property.PropertyType;
 
         Category = property?.GetCustomAttribute<CategoryAttribute>()?.Category;
@@ -767,4 +779,21 @@ public class DataField : IDictionarySource
         return null;
     }
     #endregion
+
+    /// <summary>转为小驼峰名称</summary>
+    /// <param name="name">原始字段名</param>
+    /// <returns>首字母小写的名称；全大写缩写（如 IP）整体转小写</returns>
+    internal static String ToCamelCase(String name)
+    {
+        if (name.IsNullOrEmpty()) return name;
+
+        // IP / URL 这类连续大写缩写整体转小写，避免出现 iP、uRL
+        var upper = 0;
+        while (upper < name.Length && Char.IsUpper(name[upper])) upper++;
+        if (upper <= 1) return Char.ToLowerInvariant(name[0]) + name.Substring(1);
+        if (upper >= name.Length) return name.ToLowerInvariant();
+
+        // 缩写后面紧跟小写时，最后一个大写字母属于下一个单词（IPAddress → ipAddress）
+        return name.Substring(0, upper - 1).ToLowerInvariant() + name.Substring(upper - 1);
+    }
 }

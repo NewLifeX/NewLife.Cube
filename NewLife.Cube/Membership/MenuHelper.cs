@@ -74,6 +74,18 @@ public static partial class MenuHelper
         return IsTenantMenu(menu.FullName);
     }
 
+    /// <summary>判断是否文件管理菜单</summary>
+    /// <param name="menu">菜单项</param>
+    /// <returns>文件管理菜单返回 true</returns>
+    public static Boolean IsFileManagerMenu(IMenu menu)
+    {
+        if (menu == null) return false;
+
+        // 控制器名 File → 菜单名 File，全名以 .FileController 结尾
+        if (!menu.FullName.IsNullOrEmpty() && menu.FullName.EndsWith("FileController", StringComparison.OrdinalIgnoreCase)) return true;
+
+        return !menu.Name.IsNullOrEmpty() && menu.Name.EqualIgnoreCase("File");
+    }
     /// <summary>判断控制器全名（FullName）是否租户相关。菜单名由控制器名派生（去 Controller 后缀，见 ScanController），
     /// 因此：1) 类型名含 "Tenant"；2) 或仅声明 <see cref="MenuModes.Tenant"/> 而无 <see cref="MenuModes.Admin"/></summary>
     /// <param name="fullName">菜单 FullName，通常为控制器类型全名</param>
