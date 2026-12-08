@@ -77,4 +77,16 @@ describe('字段元数据透传', () => {
 
     expect(meta.searchFields[0].queryName).toBe('parentId');
   });
+
+  // mapProvider 此前同样被丢弃：搜索控件的 map 分支依赖它，漏传后大基数关联（租户/部门）
+  // 会退化成数字区间或被隐藏，几百上千的租户无法模糊搜索。
+  it('保留关联表信息 mapProvider', () => {
+    const provider = { entity: 'Tenant', key: 'Id', display: 'Name', table: 'Tenant', area: 'Admin' };
+    const meta = normalizePageMeta({
+      search: [field('TenantId', { mapField: 'TenantId', mapProvider: provider })],
+    });
+
+    expect(meta.searchFields[0].mapField).toBe('TenantId');
+    expect(meta.searchFields[0].mapProvider).toEqual(provider);
+  });
 });

@@ -62,6 +62,9 @@ export function toFieldMeta(field: BackendField): FieldMeta {
     // 映射字段：漏了这一项，RoleName→RoleId 这类关联字段就退化成普通文本框
     mapField: field.mapField,
     mapTypeName: field.mapTypeName,
+    // 关联表信息：漏传会让 map 搜索控件无法渲染，大基数关联（租户/部门）退回隐藏或数字区间
+    mapProvider: field.mapProvider,
+    // 关联表信息：漏传会让 map 搜索控件无法渲染，大基数关联（租户/部门）退回隐藏或数字区间
     // 级联子字典：漏了这一项，表单里的 LovSelect 就拿不到 :parent，「父变过滤子」静默失效
     parentField: field.parentField,
     view: field.view,
