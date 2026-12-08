@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Areas.Admin.Models;
+using NewLife.Cube.Membership;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -245,14 +246,15 @@ public class RoleController : EntityController<Role, RoleModel>
             // 受限模式只返回自己拥有的权限位，避免越权勾选
             var flags = m.Permissions
                 .Where(e => !restricted || current == null || current.Has(m, (PermissionFlags)e.Key))
-                .Select(e => new { value = e.Key, name = e.Value })
+                .Select(e => new { value = e.Key, name = MenuHelper.GetPermissionName(m, e.Key, e.Value) })
                 .ToList();
 
             list.Add(new
             {
                 id = m.Id,
                 name = m.Name,
-                displayName = m.DisplayName,
+                // 菜单名落库多为开发者语言，统一走 MenuHelper 做本地化，避免同一棵树里中英混杂
+                displayName = MenuHelper.GetDisplayName(m),
                 flags,
                 granted = role.Get(m.Id),
                 children = BuildPermissionTree(menus, m.Id, role, current, restricted),
