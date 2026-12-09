@@ -54,7 +54,6 @@ export interface MapSearchField {
   mapField?: string;
   mapProvider?: MapProvider | null;
 }
-
 /** 用户实体的模糊检索接口。与 MVC `_SelectUser` 同源，落点在 Cube 区域 */
 export const USER_SEARCH_PATH = '/Cube/UserSearch';
 
@@ -69,14 +68,48 @@ function sameEntity(a: string | undefined, b: string): boolean {
 /**
  * 读出字段的关联表信息。
  *
+ * 后端下发的是 camelCase（`{ entity, key, display, table, area }`），但元数据可能被序列化成
+ * JSON 字符串，也可能因历史配置写成 PascalCase，取值一律容错。
+ *
  * @param field 字段元数据
  * @returns 关联表信息；字段没有 `mapProvider` 时返回 null
  * @example readMapProvider({ name: 'TenantName', mapField: 'TenantId', mapProvider: { entity: 'Tenant' } })
  */
 export function readMapProvider(field: MapSearchField | null | undefined): MapProvider | null {
-  const provider = field?.mapProvider;
-  if (!provider || typeof provider !== 'object') return null;
-  // 没有任何定位信息时无法拼出接口地址，按「无关联表信息」处理
+  const raw = (field as Record<string, unknown> | null | undefined)?.mapProvider;
+  if (!raw) return null;
+
+  let source: Record<string, unknown>;
+  if (typeof raw === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      source = parsed as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  } else if (typeof raw === 'object') {
+    source = raw as Record<string, unknown>;
+  } else {
+    return null;
+  }
+
+  const pick = (...names: string[]): string | undefined => {
+    for (const name of names) {
+      const value = source[name];
+      if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
+    }
+    return undefined;
+  };
+
+  const provider: MapProvider = {
+    entity: pick('entity', 'Entity'),
+    key: pick('key', 'Key'),
+    display: pick('display', 'Display'),
+    table: pick('table', 'Table'),
+    area: pick('area', 'Area'),
+  };
+  // 至少要有实体或表名，否则无法推导列表接口，按「没有映射」处理
   if (!provider.entity && !provider.table) return null;
   return provider;
 }
@@ -123,12 +156,13 @@ export function mapProviderPath(provider: MapProvider | null | undefined): strin
 /**
  * 关联表检索的查询参数。
  *
- * 用户接口用 `key`，标准列表接口用 `q` 并限制条数。
+ * 关键字参数统一用 `key`，与 MVC `_SelectUser` 及各皮肤既有实现同一口径
+ * （实测 `/api/Admin/Department?q=admin` 返回 0 条，`key=admin` 才命中）。
  *
  * @param provider 关联表信息
  * @param keyword 用户输入的关键字
  * @returns 查询参数对象；关键字为空时不带该参数（表示取默认首页）
- * @example mapProviderParams({ entity: 'Tenant' }, 'ZT05') // { q: 'ZT05', pageSize: 20 }
+ * @example mapProviderParams({ entity: 'Tenant' }, 'ZT05') // { key: 'ZT05', pageSize: 20 }
  */
 export function mapProviderParams(
   provider: MapProvider | null | undefined,
@@ -136,7 +170,7 @@ export function mapProviderParams(
 ): Record<string, unknown> {
   const text = (keyword ?? '').trim();
   if (sameEntity(provider?.entity, 'user')) return text ? { key: text } : {};
-  return text ? { q: text, pageSize: MAP_SEARCH_LIMIT } : { pageSize: MAP_SEARCH_LIMIT };
+  return text ? { key: text, pageSize: MAP_SEARCH_LIMIT } : { pageSize: MAP_SEARCH_LIMIT };
 }
 
 /**

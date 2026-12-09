@@ -18,8 +18,19 @@ const {
 } = require('../dist/index.cjs');
 
 test('readMapProvider: 有 entity 或 table 才算关联表信息', () => {
-  assert.deepEqual(readMapProvider({ mapProvider: { entity: 'Tenant' } }), { entity: 'Tenant' });
-  assert.deepEqual(readMapProvider({ mapProvider: { table: 'Tenant' } }), { table: 'Tenant' });
+  assert.equal(readMapProvider({ mapProvider: { entity: 'Tenant' } }).entity, 'Tenant');
+  assert.equal(readMapProvider({ mapProvider: { table: 'Tenant' } }).table, 'Tenant');
+  // PascalCase 与 JSON 字符串形态同样能读出来
+  const pascal = readMapProvider({ mapProvider: { Entity: 'Tenant', Key: 'Id', Display: 'Name', Table: 'Tenant' } });
+  assert.deepEqual(
+    { entity: pascal.entity, key: pascal.key, display: pascal.display, table: pascal.table },
+    { entity: 'Tenant', key: 'Id', display: 'Name', table: 'Tenant' },
+  );
+  const json = readMapProvider({ mapProvider: '{"entity":"Tenant","display":"Name"}' });
+  assert.equal(json.entity, 'Tenant');
+  assert.equal(json.display, 'Name');
+  assert.equal(readMapProvider({ mapProvider: 'not-json' }), null);
+  assert.equal(readMapProvider({ mapProvider: { foo: 1 } }), null);
   assert.equal(readMapProvider({ mapProvider: {} }), null);
   assert.equal(readMapProvider({ mapProvider: null }), null);
   assert.equal(readMapProvider({}), null);
@@ -51,20 +62,20 @@ test('mapProviderPath: 用户走专用接口，其余走标准列表接口', () 
   assert.equal(mapProviderPath(null), '');
 });
 
-test('mapProviderParams: 用户用 key，实体用 q 并限条数', () => {
+test('mapProviderParams: 关键字统一用 key，实体检索限条数', () => {
   assert.deepEqual(mapProviderParams({ entity: 'User' }, '石头'), { key: '石头' });
   assert.deepEqual(mapProviderParams({ entity: 'User' }, ''), {});
-  assert.deepEqual(mapProviderParams({ entity: 'Tenant' }, 'ZT05'), { q: 'ZT05', pageSize: MAP_SEARCH_LIMIT });
+  assert.deepEqual(mapProviderParams({ entity: 'Tenant' }, 'ZT05'), { key: 'ZT05', pageSize: MAP_SEARCH_LIMIT });
   assert.deepEqual(mapProviderParams({ entity: 'Tenant' }, '  '), { pageSize: MAP_SEARCH_LIMIT });
   // 关键字去首尾空格
-  assert.deepEqual(mapProviderParams({ entity: 'Tenant' }, '  ZT05  '), { q: 'ZT05', pageSize: MAP_SEARCH_LIMIT });
+  assert.deepEqual(mapProviderParams({ entity: 'Tenant' }, '  ZT05  '), { key: 'ZT05', pageSize: MAP_SEARCH_LIMIT });
 });
 
 test('buildMapSearchRequest: 组装完整请求描述', () => {
   assert.deepEqual(buildMapSearchRequest({ entity: 'Tenant' }, 'ZT05'), {
     kind: 'entity',
     url: '/api/Admin/Tenant',
-    params: { q: 'ZT05', pageSize: MAP_SEARCH_LIMIT },
+    params: { key: 'ZT05', pageSize: MAP_SEARCH_LIMIT },
   });
   assert.deepEqual(buildMapSearchRequest({ entity: 'User' }, 'abc'), {
     kind: 'user',
