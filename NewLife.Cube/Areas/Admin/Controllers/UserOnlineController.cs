@@ -176,7 +176,7 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
         if (ListFields.GetField(name) is not ListField field) return;
 
         field.MinWidth = width;
-        if (maxWidth > 0) field.ColumnMaxWidth = maxWidth;
+        if (maxWidth > 0) field.MaxWidth = maxWidth;
     }
     #endregion
 }

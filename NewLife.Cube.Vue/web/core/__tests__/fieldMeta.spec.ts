@@ -59,15 +59,15 @@ describe('normalizePageMeta', () => {
 });
 
 describe('字段元数据透传', () => {
-  // 列宽区间与查询参数名此前被 toFieldMeta 丢弃：前者让后端声明的 MinWidth/ColumnMaxWidth 失效，
+  // 列宽区间与查询参数名此前被 toFieldMeta 丢弃：前者让后端声明的 MinWidth/MaxWidth 失效，
   // 后者让地址栏只能传 PascalCase 参数。这里锁住，避免再次漏传。
-  it('保留列宽区间 minWidth / columnMaxWidth', () => {
+  it('保留列宽区间 minWidth / maxWidth', () => {
     const meta = normalizePageMeta({
-      list: [field('Remark', { minWidth: 320, columnMaxWidth: 640 })],
+      list: [field('Remark', { minWidth: 320, maxWidth: 640 })],
     });
 
     expect(meta.listFields[0].minWidth).toBe(320);
-    expect(meta.listFields[0].columnMaxWidth).toBe(640);
+    expect(meta.listFields[0].maxWidth).toBe(640);
   });
 
   it('保留查询参数名 queryName', () => {

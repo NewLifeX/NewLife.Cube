@@ -21,7 +21,7 @@ public class OAuthConfigController : EntityController<OAuthConfig, OAuthConfigMo
         {
             if (ListFields.GetField(name) is not ListField field) continue;
             field.MinWidth = 120;
-            field.ColumnMaxWidth = 260;
+            field.MaxWidth = 260;
         }
         // 恢复租户列：Map 外键按菜单地址生成跨 Area 链接（Issue #66）
         var df = ListFields.AddListField("TenantName", null, "Provider");

@@ -248,14 +248,14 @@ describe('CubeTable/logic 列视图', () => {
   });
 
   it('应该按内容撑开列宽 当声明上下限区间时', () => {
-    const column = view({ ...FIELDS.name, minWidth: 120, columnMaxWidth: 200 });
+    const column = view({ ...FIELDS.name, minWidth: 120, maxWidth: 200 });
     expect(column.tableLayout).toBe('auto');
     expect(column.minWidth).toBe(120);
     expect(column.maxWidth).toBe(200);
   });
 
   it('应该仍按区间渲染 当上下限相等时', () => {
-    const column = view({ ...FIELDS.name, minWidth: 100, columnMaxWidth: 100 });
+    const column = view({ ...FIELDS.name, minWidth: 100, maxWidth: 100 });
     expect(column.tableLayout).toBe('auto');
     expect(column.minWidth).toBe(100);
     expect(column.maxWidth).toBe(100);
@@ -695,9 +695,9 @@ describe('CubeTable/logic 列表呈现属性', () => {
     expect(cellTitle(column, row)).toBe('查看 泵体');
   });
 
-  it('text 模板优先于原始值，并按 maxWidth 截断', () => {
+  it('text 模板优先于原始值，不再按字符数截断', () => {
     const column = view({ ...FIELDS.name, text: '打开{Name}', maxWidth: 4 });
-    expect(cellText(column, '原值', { row: { Name: '设备档案' } })).toBe('打开设备…');
+    expect(cellText(column, '原值', { row: { Name: '设备档案' } })).toBe('打开设备档案');
   });
 
   it('链接模板只在存在有效行值时可用', () => {

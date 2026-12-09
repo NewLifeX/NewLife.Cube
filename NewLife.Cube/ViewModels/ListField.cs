@@ -60,17 +60,13 @@ public class ListField : DataField
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public String Class { get; set; }
 
-    /// <summary>最大宽度。用于指定超长隐藏文本的长度</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Int32 MaxWidth { get; set; }
-
-    /// <summary>列最小宽度（像素）。与 ColumnMaxWidth 搭配时列宽随内容在两者之间撑开</summary>
+    /// <summary>列最小宽度（像素）。与 MaxWidth 搭配时列宽随内容在两者之间撑开</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Int32 MinWidth { get; set; }
 
-    /// <summary>列最大宽度（像素）。超过该宽度后省略，避免超长文本把表格撑宽</summary>
+    /// <summary>列最大宽度（像素）。超过该宽度后由容器宽度决定省略，避免超长文本把表格撑宽</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public Int32 ColumnMaxWidth { get; set; }
+    public Int32 MaxWidth { get; set; }
 
     ///// <summary>头部链接。一般是排序</summary>
     //public String HeaderUrl { get; set; }
@@ -416,8 +412,8 @@ public class ListField : DataField
     {
         if (GetClass != null && data != null) return GetClass(data);
 
-        // 文本对齐方式
-        var maxWidth = MaxWidth > 0 ? MaxWidth : 600;
+        // 文本对齐方式。Nowrap 的省略由 MaxWidth 限定的容器宽度决定
+        var maxWidth = MaxWidth > 0 ? $";max-width:{MaxWidth}px" : "";
         var tdClass = TextAlign switch
         {
             TextAligns.Default => "",
@@ -425,7 +421,7 @@ public class ListField : DataField
             TextAligns.Center => "text-center",
             TextAligns.Right => "text-right",
             TextAligns.Justify => "text-justify",
-            TextAligns.Nowrap => $"text-nowrap;max-width:{maxWidth}px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;",
+            TextAligns.Nowrap => $"text-nowrap;overflow:hidden;white-space:nowrap;text-overflow:ellipsis{maxWidth};",
             _ => "",
         };
         // 叠加样式

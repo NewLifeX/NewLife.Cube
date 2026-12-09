@@ -134,8 +134,8 @@ export interface FieldMeta {
   width?: number | 'auto';
   /** 列最小宽度（像素）。与 maxWidth 搭配时列宽随内容在两者之间撑开 */
   minWidth?: number;
-  /** 列最大宽度（像素）。超出上限才省略 */
-  columnMaxWidth?: number;
+  /** 列最大宽度（像素）。超过上限后由容器宽度决定省略 */
+  maxWidth?: number;
   /** 固定列。preset 覆盖 */
   fixed?: 'left' | 'right';
   /** 是否隐藏。preset 覆盖 */
@@ -151,8 +151,6 @@ export interface FieldMeta {
    * 用于把后端“非空数值列”（如 Int32 的 Logins/OnlineTime）在表单上呈现为可留空、留空即取默认值。
    */
   defaultValue?: unknown;
-  /** 最大宽度。超长文本截断到该字符数 */
-  maxWidth?: number;
   /** 单元格样式类 */
   class?: string;
   /** 值集编码（枚举 / singleSelect / multipleSelect 由后端静态构造下发，前端绝不硬编码） */

@@ -56,12 +56,12 @@ test('resolveColumnAlign: 数值右对齐、主键与布尔居中', () => {
 
 test('resolveWidthRange: 未声明区间返回 null', () => {
   assert.equal(resolveWidthRange({ name: 'Name' }), null);
-  assert.equal(resolveWidthRange({ minWidth: 0, columnMaxWidth: 0 }), null);
+  assert.equal(resolveWidthRange({ minWidth: 0, maxWidth: 0 }), null);
   assert.equal(resolveWidthRange(null), null);
 });
 
 test('resolveWidthRange: 两端都声明时原样采用', () => {
-  assert.deepEqual(resolveWidthRange({ minWidth: 320, columnMaxWidth: 640 }), {
+  assert.deepEqual(resolveWidthRange({ minWidth: 320, maxWidth: 640 }), {
     min: 320,
     max: 640,
     fixed: false,
@@ -69,7 +69,7 @@ test('resolveWidthRange: 两端都声明时原样采用', () => {
 });
 
 test('resolveWidthRange: 两端相等视为固定宽度', () => {
-  const range = resolveWidthRange({ minWidth: 120, columnMaxWidth: 120 });
+  const range = resolveWidthRange({ minWidth: 120, maxWidth: 120 });
   assert.deepEqual(range, { min: 120, max: 120, fixed: true });
 });
 
@@ -79,7 +79,7 @@ test('resolveWidthRange: 只声明一端时另一端按默认值补齐', () => {
     max: DEFAULT_TEXT_MAX_WIDTH,
     fixed: false,
   });
-  assert.deepEqual(resolveWidthRange({ columnMaxWidth: 260 }), {
+  assert.deepEqual(resolveWidthRange({ maxWidth: 260 }), {
     min: DEFAULT_TEXT_MIN_WIDTH,
     max: 260,
     fixed: false,
@@ -89,7 +89,7 @@ test('resolveWidthRange: 只声明一端时另一端按默认值补齐', () => {
 });
 
 test('resolveWidthRange: 写反的区间自动交换', () => {
-  assert.deepEqual(resolveWidthRange({ minWidth: 640, columnMaxWidth: 320 }), {
+  assert.deepEqual(resolveWidthRange({ minWidth: 640, maxWidth: 320 }), {
     min: 320,
     max: 640,
     fixed: false,

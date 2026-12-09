@@ -374,7 +374,6 @@ public class DataField : IDictionarySource
                 if (!lf.Class.IsNullOrEmpty()) dic["class"] = lf.Class;
                 if (lf.MaxWidth > 0) dic["maxWidth"] = lf.MaxWidth;
                 if (lf.MinWidth > 0) dic["minWidth"] = lf.MinWidth;
-                if (lf.ColumnMaxWidth > 0) dic["columnMaxWidth"] = lf.ColumnMaxWidth;
                 if (!lf.DataAction.IsNullOrEmpty()) dic["dataAction"] = lf.DataAction;
                 if (!lf.View.IsNullOrEmpty()) dic["view"] = lf.View;
                 break;

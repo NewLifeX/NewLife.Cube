@@ -56,6 +56,17 @@ public class ListFieldTests
     }
 
     [Fact]
+    [DisplayName("Nowrap 列按 MaxWidth 限定的容器宽度省略，未声明上限时不加 max-width")]
+    public void GetTextClass_Nowrap_UsesMaxWidthAsContainerLimit()
+    {
+        var field = new ListField { TextAlign = TextAligns.Nowrap };
+        Assert.Equal("text-nowrap;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;", field.GetTextClass(null));
+
+        field.MaxWidth = 200;
+        Assert.Equal("text-nowrap;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:200px;", field.GetTextClass(null));
+    }
+
+    [Fact]
     [DisplayName("Url 可含模板占位符，设置后原样保留")]
     public void Url_TemplatePlaceholder_KeepAsIs()
     {

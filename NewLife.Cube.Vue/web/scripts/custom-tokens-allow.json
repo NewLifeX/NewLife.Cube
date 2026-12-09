@@ -27,6 +27,8 @@
     "--cube-table-cell-padding-y-large",
     "--cube-table-cell-line-height",
     "--cube-table-cell-media-size",
+    "--ctg-min-width",
+    "--ctg-max-width",
 
     "--cube-select-option-height",
     "--cube-select-height",

@@ -49,7 +49,7 @@ export interface CubeColumnView {
   width: number | string;
   /** 列最小宽度（像素）。与 maxWidth 搭配时列宽随内容在两者之间撑开 */
   minWidth?: number;
-  /** 列最大宽度（像素）。超过上限后省略，避免超长文本撑宽表格 */
+  /** 列最大宽度（像素）。超过上限后由容器宽度决定省略，避免超长文本撑宽表格 */
   maxWidth?: number;
   /** 列宽布局：auto 表示在 min/max 之间随内容自适应，fixed 表示按 width 定宽 */
   tableLayout?: 'fixed' | 'auto';

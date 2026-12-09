@@ -41,10 +41,9 @@ export function toFieldMeta(field: BackendField): FieldMeta {
     dataAction: field.dataAction,
     valueField: field.valueField,
     textAlign: field.textAlign,
-    maxWidth: field.maxWidth,
-    // 列宽区间：漏传会让后端声明的 MinWidth/ColumnMaxWidth 失效，列宽退回默认
+    // 列宽区间：漏传会让后端声明的 MinWidth/MaxWidth 失效，列宽退回默认
     minWidth: field.minWidth,
-    columnMaxWidth: field.columnMaxWidth,
+    maxWidth: field.maxWidth,
     class: field.class,
     typeName: field.typeName,
     itemType: field.itemType,

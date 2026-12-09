@@ -84,8 +84,8 @@ export interface BackendField {
   queryName?: string;
   /** 列宽下限（后端 ListField.MinWidth），列宽在区间内按内容撑开 */
   minWidth?: number;
-  /** 列宽上限（后端 ListField.ColumnMaxWidth），超出后省略并悬浮显示全文 */
-  columnMaxWidth?: number;
+  /** 列宽上限（后端 ListField.MaxWidth），超出后省略并悬浮显示全文 */
+  maxWidth?: number;
   /** 显示名 */
   displayName?: string;
   /** 描述（用作表单占位提示） */
@@ -122,7 +122,7 @@ export interface BackendField {
   valueField?: string;
   /** 文本对齐。后端 TextAligns 枚举值或字符串 */
   textAlign?: string | number;
-  /** 最大宽度。超长文本截断到该字符数 */
+  /** 列最大宽度（像素）。超过上限后由容器宽度决定省略 */
   maxWidth?: number;
   /** 单元格样式类 */
   class?: string;

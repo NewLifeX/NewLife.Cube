@@ -118,18 +118,16 @@ export interface DataField {
   header?: string;
   /** 表头提示文字 */
   headerTitle?: string;
-  /** 最大宽度（超长文本截断字符数） */
-  maxWidth?: number;
   /** 文本对齐。后端 TextAligns 枚举值或 left/center/right */
   textAlign?: string | number;
   /** 单元格样式类 */
   class?: string;
   /** 列宽。数字为像素，'auto' 为自适应；由呈现配置（preset）或皮肤覆盖 */
   width?: number | 'auto';
-  /** 列最小宽度（像素）。与 columnMaxWidth 搭配时列宽随内容在两者之间撑开 */
+  /** 列最小宽度（像素）。与 maxWidth 搭配时列宽随内容在两者之间撑开 */
   minWidth?: number;
-  /** 列最大宽度（像素）。超出上限才省略 */
-  columnMaxWidth?: number;
+  /** 列最大宽度（像素）。超过上限后由容器宽度决定省略 */
+  maxWidth?: number;
   /** 查询参数名。后端按 Web 习惯下发小驼峰（parentId 而非 ParentId），缺失时退回字段名 */
   queryName?: string;
   /** 关联表信息。有值表示该字段是外键，大基数关联据此走远程模糊搜索 */

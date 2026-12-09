@@ -620,24 +620,24 @@ export interface ColumnWidthRange {
 /**
  * 解析列宽最小/最大区间（SPA-21s）。
  *
- * 后端 `ListField.MinWidth` / `ColumnMaxWidth` 以元数据 `minWidth` / `columnMaxWidth` 下发。
+ * 后端 `ListField.MinWidth` / `MaxWidth` 以元数据 `minWidth` / `maxWidth` 下发。
  * 约定：只声明一端时另一端取默认值补齐；两端相等视为固定宽度；都没有则返回 null 表示
  * 「未声明区间，按原有列宽策略处理」。
  *
  * 各皮肤直接消费本函数，不要各写一份区间判定，否则「声明了区间却不生效」这类问题会反复出现。
  *
- * @param field 字段元数据（或任何带 minWidth / columnMaxWidth 的对象）
+ * @param field 字段元数据（或任何带 minWidth / maxWidth 的对象）
  * @returns 区间；未声明时返回 null
- * @example resolveWidthRange({ name: 'Type', typeName: 'String', minWidth: 120, columnMaxWidth: 260 })
+ * @example resolveWidthRange({ name: 'Type', typeName: 'String', minWidth: 120, maxWidth: 260 })
  * @example resolveWidthRange({ name: 'Id', typeName: 'Int32' }) // null
  */
 export function resolveWidthRange(
-  field: Pick<DataField, 'minWidth' | 'columnMaxWidth'> | null | undefined,
+  field: Pick<DataField, 'minWidth' | 'maxWidth'> | null | undefined,
 ): ColumnWidthRange | null {
   if (!field) return null;
 
   const min = typeof field.minWidth === 'number' && field.minWidth > 0 ? field.minWidth : undefined;
-  const max = typeof field.columnMaxWidth === 'number' && field.columnMaxWidth > 0 ? field.columnMaxWidth : undefined;
+  const max = typeof field.maxWidth === 'number' && field.maxWidth > 0 ? field.maxWidth : undefined;
   if (min === undefined && max === undefined) return null;
 
   // 只声明一端时另一端按约定补齐：仅 min 时以默认上限封顶，仅 max 时以默认下限兜底

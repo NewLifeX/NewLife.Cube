@@ -21,6 +21,7 @@ import { timeSpanToSeconds, timeSpanUnitOfDescription } from '../TimeSpanInput/t
 import i18n from '../../i18n';
 import type { FieldMeta, ListControlType } from '../../types/field';
 import { queryKeyOf } from '../../types/field';
+import { resolveWidthRange } from '@newlifex/cube';
 import type { CubeColumnView, CubeSearchControl, CubeSearchKind } from './types';
 
 /**
@@ -170,7 +171,7 @@ const TEXT_MAX_WIDTH = 420;
 /**
  * 列表列的 min/max 宽度。
  *
- * 显式元数据优先（`minWidth` / `columnMaxWidth`，两者相等视为固定宽度）；
+ * 显式元数据优先（`minWidth` / `maxWidth`，两者相等视为固定宽度）；
  * 未声明时文本类列取 120/420 自适应，数值、日期、布尔等已有确定宽度的列保持定宽。
  * @param column 列显示态
  * @returns 最小与最大宽度；返回 undefined 表示该列按固定 `width` 渲染
@@ -182,11 +183,9 @@ export function resolveColumnRange(column: {
 }): { minWidth?: number; maxWidth?: number } {
   if (column.width !== 'auto') return {};
 
-  const minWidth = column.field.minWidth;
-  const maxWidth = column.field.columnMaxWidth;
-  if (minWidth && maxWidth) return { minWidth, maxWidth };
-  if (minWidth) return { minWidth, maxWidth: Math.max(minWidth, TEXT_MAX_WIDTH) };
-  if (maxWidth) return { minWidth: Math.min(maxWidth, TEXT_MIN_WIDTH), maxWidth };
+  // 区间归一走共享包：单端补齐默认上下限、写反自动交换、两端等价固定宽度
+  const declared = resolveWidthRange(column.field);
+  if (declared) return { minWidth: declared.min, maxWidth: declared.max };
 
   // 仅文本类可伸缩；JSON/HTML 折叠列有固定预览宽度，不参与撑开
   if (column.control === 'text' || column.control === 'lov') {
@@ -206,7 +205,7 @@ export function resolveColumnRange(column: {
  */
 function resolveColumnLayout(field: FieldMeta, controlWidth: number | string): 'fixed' | 'auto' {
   if (field.width !== undefined && field.width !== null) return 'fixed';
-  if (field.minWidth || field.columnMaxWidth) return 'auto';
+  if (field.minWidth || field.maxWidth) return 'auto';
   return controlWidth === 'auto' ? 'auto' : 'fixed';
 }
 
@@ -948,8 +947,8 @@ export function cellText(
         raw,
         options?.lovLabel ? { lovLabel: options.lovLabel } : undefined,
       ).join('、');
-  const maxWidth = column.field.maxWidth ?? 0;
-  return maxWidth > 0 ? truncate(text, maxWidth) : text;
+  // 省略由列宽上限（maxWidth）与容器宽度交给 CSS 处理，这里不按字符数截断
+  return text;
 }
 
 /** 读取行值。元数据字段名与行对象可能大小写不一致（Id/id、ID、AISwitch/aiSwitch） */

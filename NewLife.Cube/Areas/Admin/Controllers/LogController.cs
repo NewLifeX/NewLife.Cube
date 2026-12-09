@@ -31,17 +31,17 @@ public class LogController : ReadOnlyEntityController<XLog>
         if (ListFields.GetField("Remark") is ListField remarkField)
         {
             remarkField.MinWidth = 320;
-            remarkField.ColumnMaxWidth = 640;
+            remarkField.MaxWidth = 640;
         }
         if (ListFields.GetField("Action") is ListField actionField)
         {
             actionField.MinWidth = 120;
-            actionField.ColumnMaxWidth = 220;
+            actionField.MaxWidth = 220;
         }
         if (ListFields.GetField("CreateTime") is ListField timeField)
         {
             timeField.MinWidth = 90;
-            timeField.ColumnMaxWidth = 160;
+            timeField.MaxWidth = 160;
         }
 
         // 日志结论列：成功/失败决定本次操作是否有效，审计时比操作类型更先看它
@@ -59,7 +59,7 @@ public class LogController : ReadOnlyEntityController<XLog>
                 df.ItemType = "outcome";
                 // 结论只有两三个字；给区间让列宽稳定在文字宽度，避免被压成竖排
                 df.MinWidth = 90;
-                df.ColumnMaxWidth = 120;
+                df.MaxWidth = 120;
             }
         }
 
@@ -83,7 +83,7 @@ public class LogController : ReadOnlyEntityController<XLog>
                     df.Header = L.T("Trace");
 
                 df.MinWidth = 80;
-                df.ColumnMaxWidth = 160;
+                df.MaxWidth = 160;
             }
         }
 
