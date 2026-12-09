@@ -25,7 +25,8 @@ import {
 import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart } from 'echarts/charts';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
-import { loadChinaGeoJson, CHINA_MAP_NAME, toProvinceShortName } from '../../utils/chinaMap';
+import { loadChinaGeoJson } from '../../utils/chinaMap';
+import { CHINA_MAP_NAME, normalizeMapOption as normalizeChinaMapOption } from '@newlifex/cube';
 
 // 后端 charts 用到的图型都要注册，否则对应图表渲染成空白（MVC 用完整包，这里按需注册）
 use([
@@ -111,30 +112,17 @@ watch(
 );
 
 /**
- * 地图数据对齐 GeoJSON 简称。
+ * 地图数据对齐 GeoJSON 简称，并补齐散点所需的 geo 组件。
  *
  * 地区库给的是「北京市」「内蒙古自治区」，GeoJSON 用「北京」「内蒙古」，
- * 不改名的话地图上不会有任何区域被着色。
+ * 不改名的话地图上不会有任何区域被着色；按经纬度落点的散点还需要一个 geo 组件
+ * 作坐标系，否则无处落脚。具体规则在共享包 `normalizeMapOption`，各皮肤同一口径。
  *
  * @param item 原始 ECharts option
- * @returns 地图系列已完成简称归一后的 option；非地图图表原样返回
+ * @returns 归一后的 option；非地图图表原样返回
  */
 function normalizeMapOption(item: ChartItem): ChartItem {
-  const series = item.series;
-  if (!Array.isArray(series)) return item;
-
-  const next = series.map((one) => {
-    const s = one as Record<string, unknown>;
-    if (s?.type !== 'map' || !Array.isArray(s.data)) return one;
-    return {
-      ...s,
-      data: (s.data as Array<Record<string, unknown>>).map((d) => ({
-        ...d,
-        name: toProvinceShortName(String(d.name ?? '')),
-      })),
-    };
-  });
-  return { ...item, series: next };
+  return normalizeChinaMapOption(item) as ChartItem;
 }
 </script>
 
