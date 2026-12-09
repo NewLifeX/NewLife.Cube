@@ -4,11 +4,14 @@ const assert = require('node:assert/strict');
 const {
   resolveColumnWidth,
   resolveColumnAlign,
+  resolveWidthRange,
   KEY_COLUMN_WIDTH,
   TIME_COLUMN_WIDTH,
   NUMBER_COLUMN_WIDTH,
   NARROW_COLUMN_WIDTH,
   MEDIA_COLUMN_WIDTH,
+  DEFAULT_TEXT_MIN_WIDTH,
+  DEFAULT_TEXT_MAX_WIDTH,
 } = require('../dist/index.cjs');
 
 test('resolveColumnWidth: 呈现配置 width 优先', () => {
@@ -49,4 +52,46 @@ test('resolveColumnAlign: 数值右对齐、主键与布尔居中', () => {
   assert.equal(resolveColumnAlign({ name: 'Avatar', itemType: 'image' }), 'center');
   assert.equal(resolveColumnAlign({ name: 'Name', typeName: 'String' }), 'left');
   assert.equal(resolveColumnAlign({ name: 'CreateTime', typeName: 'DateTime' }), 'left');
+});
+
+test('resolveWidthRange: 未声明区间返回 null', () => {
+  assert.equal(resolveWidthRange({ name: 'Name' }), null);
+  assert.equal(resolveWidthRange({ minWidth: 0, columnMaxWidth: 0 }), null);
+  assert.equal(resolveWidthRange(null), null);
+});
+
+test('resolveWidthRange: 两端都声明时原样采用', () => {
+  assert.deepEqual(resolveWidthRange({ minWidth: 320, columnMaxWidth: 640 }), {
+    min: 320,
+    max: 640,
+    fixed: false,
+  });
+});
+
+test('resolveWidthRange: 两端相等视为固定宽度', () => {
+  const range = resolveWidthRange({ minWidth: 120, columnMaxWidth: 120 });
+  assert.deepEqual(range, { min: 120, max: 120, fixed: true });
+});
+
+test('resolveWidthRange: 只声明一端时另一端按默认值补齐', () => {
+  assert.deepEqual(resolveWidthRange({ minWidth: 200 }), {
+    min: 200,
+    max: DEFAULT_TEXT_MAX_WIDTH,
+    fixed: false,
+  });
+  assert.deepEqual(resolveWidthRange({ columnMaxWidth: 260 }), {
+    min: DEFAULT_TEXT_MIN_WIDTH,
+    max: 260,
+    fixed: false,
+  });
+  // 下限已超过默认上限时取自身，避免 min > max
+  assert.deepEqual(resolveWidthRange({ minWidth: 800 }), { min: 800, max: 800, fixed: true });
+});
+
+test('resolveWidthRange: 写反的区间自动交换', () => {
+  assert.deepEqual(resolveWidthRange({ minWidth: 640, columnMaxWidth: 320 }), {
+    min: 320,
+    max: 640,
+    fixed: false,
+  });
 });

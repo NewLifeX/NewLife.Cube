@@ -126,6 +126,14 @@ export interface DataField {
   class?: string;
   /** 列宽。数字为像素，'auto' 为自适应；由呈现配置（preset）或皮肤覆盖 */
   width?: number | 'auto';
+  /** 列最小宽度（像素）。与 columnMaxWidth 搭配时列宽随内容在两者之间撑开 */
+  minWidth?: number;
+  /** 列最大宽度（像素）。超出上限才省略 */
+  columnMaxWidth?: number;
+  /** 查询参数名。后端按 Web 习惯下发小驼峰（parentId 而非 ParentId），缺失时退回字段名 */
+  queryName?: string;
+  /** 关联表信息。有值表示该字段是外键，大基数关联据此走远程模糊搜索 */
+  mapProvider?: { entity?: string; key?: string; display?: string; table?: string; area?: string };
   /** 固定列。由呈现配置（preset）或皮肤覆盖 */
   fixed?: 'left' | 'right';
   /** 行/模型级显示条件。由呈现配置（preset）写入，皮肤按当前行/模型求值 */

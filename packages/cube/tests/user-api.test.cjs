@@ -39,13 +39,35 @@ test('updateProfile: POST /Admin/User/Info 透传资料字段', () => {
   assert.deepEqual(calls[0].data, { id: 4, name: 'Stone', displayName: '大石头', sex: 1, updateUser: '大石头' });
 });
 
-test('changePassword: POST /Admin/User/ChangePassword 携带原/新密码', () => {
+test('changePassword: 先取 RSA 挑战，再 POST /Admin/User/ChangePassword', async () => {
   const { api, calls } = createMock();
-  api.changePassword({ oldPassword: 'old', newPassword: 'NewPass123!', newPassword2: 'NewPass123!' });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, '/Admin/User/ChangePassword');
-  assert.equal(calls[0].method, 'post');
-  assert.deepEqual(calls[0].data, { oldPassword: 'old', newPassword: 'NewPass123!', newPassword2: 'NewPass123!' });
+  const result = await api.changePassword({ oldPassword: 'old', newPassword: 'NewPass123!', newPassword2: 'NewPass123!' });
+
+  assert.equal(result.code, 0);
+  // 第一次取公钥，第二次提交
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, '/Auth/Challenge');
+  assert.equal(calls[1].url, '/Admin/User/ChangePassword');
+  assert.equal(calls[1].method, 'post');
+  assert.equal(calls[1].data.oldPassword, 'old');
+  assert.equal(calls[1].data.newPassword, 'NewPass123!');
+  assert.equal(calls[1].data.newPassword2, 'NewPass123!');
+});
+
+test('changePassword: 挑战接口无公钥时降级明文并去掉 challengeId', async () => {
+  const calls = [];
+  const request = (config) => {
+    calls.push(config);
+    if (config.url === '/Auth/Challenge') return Promise.resolve({ code: 0, data: {}, message: 'ok' });
+    return Promise.resolve({ code: 0, data: true, message: 'ok' });
+  };
+  const api = createUserApi(request);
+
+  await api.changePassword({ oldPassword: 'old', newPassword: 'New1!', newPassword2: 'New1!' });
+
+  assert.equal(calls[1].url, '/Admin/User/ChangePassword');
+  assert.equal(calls[1].data.newPassword, 'New1!');
+  assert.equal('challengeId' in calls[1].data, false);
 });
 
 test('binds: GET /Admin/User/Binds', () => {

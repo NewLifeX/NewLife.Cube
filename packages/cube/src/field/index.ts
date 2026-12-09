@@ -8,6 +8,8 @@
 import type { DataField } from '../api';
 import { toJsonCamelCase } from '../utils';
 
+export * from './map-search';
+
 /** 抽象组件类型，各皮肤包自行映射到具体组件 */
 export type WidgetType =
   | 'text'           // 单行文本
@@ -524,6 +526,12 @@ export const NARROW_COLUMN_WIDTH = 90;
 /** 列宽规范：图片/文件列宽度（像素） */
 export const MEDIA_COLUMN_WIDTH = 100;
 
+/** 列宽区间默认下限（像素）：低于该宽度时列名与短值会被挤压 */
+export const DEFAULT_TEXT_MIN_WIDTH = 120;
+
+/** 列宽区间默认上限（像素）：超过该宽度后省略，避免超长文本把表格撑宽 */
+export const DEFAULT_TEXT_MAX_WIDTH = 420;
+
 /** 数值类型名集合（大小写不敏感） */
 const NUMBER_TYPES = new Set([
   'int16',
@@ -597,5 +605,47 @@ export function resolveColumnAlign(field: DataField): 'left' | 'center' | 'right
   if (typeName === 'boolean' || typeName === 'bool') return 'center';
 
   return 'left';
+}
+
+/** 声明了列宽区间时的解析结果 */
+export interface ColumnWidthRange {
+  /** 最小宽度（像素） */
+  min: number;
+  /** 最大宽度（像素），超出后省略 */
+  max: number;
+  /** 区间相等，等价于固定宽度 */
+  fixed: boolean;
+}
+
+/**
+ * 解析列宽最小/最大区间（SPA-21s）。
+ *
+ * 后端 `ListField.MinWidth` / `ColumnMaxWidth` 以元数据 `minWidth` / `columnMaxWidth` 下发。
+ * 约定：只声明一端时另一端取默认值补齐；两端相等视为固定宽度；都没有则返回 null 表示
+ * 「未声明区间，按原有列宽策略处理」。
+ *
+ * 各皮肤直接消费本函数，不要各写一份区间判定，否则「声明了区间却不生效」这类问题会反复出现。
+ *
+ * @param field 字段元数据（或任何带 minWidth / columnMaxWidth 的对象）
+ * @returns 区间；未声明时返回 null
+ * @example resolveWidthRange({ name: 'Type', typeName: 'String', minWidth: 120, columnMaxWidth: 260 })
+ * @example resolveWidthRange({ name: 'Id', typeName: 'Int32' }) // null
+ */
+export function resolveWidthRange(
+  field: Pick<DataField, 'minWidth' | 'columnMaxWidth'> | null | undefined,
+): ColumnWidthRange | null {
+  if (!field) return null;
+
+  const min = typeof field.minWidth === 'number' && field.minWidth > 0 ? field.minWidth : undefined;
+  const max = typeof field.columnMaxWidth === 'number' && field.columnMaxWidth > 0 ? field.columnMaxWidth : undefined;
+  if (min === undefined && max === undefined) return null;
+
+  // 只声明一端时另一端按约定补齐：仅 min 时以默认上限封顶，仅 max 时以默认下限兜底
+  const lower = min ?? Math.min(max as number, DEFAULT_TEXT_MIN_WIDTH);
+  const upper = max ?? Math.max(min as number, DEFAULT_TEXT_MAX_WIDTH);
+  // 写反的区间按交换处理，避免出现 min > max 导致列宽塌陷
+  const [from, to] = lower <= upper ? [lower, upper] : [upper, lower];
+
+  return { min: from, max: to, fixed: from === to };
 }
 

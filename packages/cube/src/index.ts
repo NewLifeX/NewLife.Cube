@@ -9,5 +9,6 @@ export * from './api';
 export * from './utils';
 export * from './field';
 export * from './field/area';
+export * from './chart';
 export * from './auth';
 export * from './page';
