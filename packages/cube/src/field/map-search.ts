@@ -66,6 +66,16 @@ function sameEntity(a: string | undefined, b: string): boolean {
 }
 
 /**
+ * 关联表项是否为用户实体。
+ *
+ * @param provider 关联表信息
+ * @returns `entity` 为 User（大小写不敏感）时返回 true
+ */
+export function isUserProvider(provider: MapProvider | null | undefined): boolean {
+  return sameEntity(provider?.entity, 'user');
+}
+
+/**
  * 读出字段的关联表信息。
  *
  * 后端下发的是 camelCase（`{ entity, key, display, table, area }`），但元数据可能被序列化成
@@ -239,7 +249,9 @@ function readRowValue(row: MapRow, key: string): unknown {
 export function toMapOption(provider: MapProvider | null | undefined, row: MapRow | null | undefined): MapOption | null {
   if (!row) return null;
 
-  const key = toMapKey(readRowValue(row, (provider?.key ?? '').trim() || 'Id'));
+  // 关联键先按键名取（大小写不敏感），取不到再退回 Id/id；命中值为空才算无效行
+  const rawKey = readRowValue(row, (provider?.key ?? '').trim() || 'Id') ?? readRowValue(row, 'id');
+  const key = toMapKey(rawKey);
   if (key === undefined) return null;
 
   const displayName = (provider?.display ?? '').trim() || 'Name';
