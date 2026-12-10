@@ -83,7 +83,7 @@
                 <td>
                     @if (tenant == null || tenant.ManagerId != tu.UserId)
                     {
-                        <button type="button" class="btn btn-xs btn-warning" onclick="toggleMember(@tu.Id, @(!tu.Enable))">@(tu.Enable ? L.T("Disabled") : L.T("Enabled"))</button>
+                        <button type="button" class="btn btn-xs btn-warning" onclick="toggleMember(@tu.Id, @((!tu.Enable).ToString().ToLowerInvariant()))">@(tu.Enable ? L.T("Disabled") : L.T("Enabled"))</button>
                         <button type="button" class="btn btn-xs btn-danger" onclick="removeMember(@tu.Id)">@L.T("Remove")</button>
                     }
                     else
