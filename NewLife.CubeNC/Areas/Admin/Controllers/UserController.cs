@@ -394,6 +394,21 @@ public class UserController : EntityController<User, UserModel>
         var loginOptions = loginCfg.LoginTenantSwitch
             ? loginCfg.Tenants.Select(e => new TenantOptionModel { Id = e.Id, Code = e.Code, Name = e.Name }).ToList()
             : [];
+        // 开启「登录页显示租户」时，未指定租户必须回落到一个明确租户：
+        // 只带 ?tenant= 或只依赖请求上下文时，直接访问登录页会既不提示正在登录哪个租户，
+        // 登录表单也不带 tenantid，用户会进到默认租户而毫不知情。
+        // 回落不到任何租户时（租户表为空）保持原行为，不能给一张空白提示条。
+        if ((loginCfg.LoginShowTenant || loginCfg.LoginTenantSwitch) && loginTenant == null)
+        {
+            loginTenant = ResolveLoginTenant(null, out var _ignore);
+            if (loginTenant != null)
+            {
+                loginCfg = new LoginConfigModel(loginTenant);
+                loginOptions = loginCfg.LoginTenantSwitch
+                    ? loginCfg.Tenants.Select(e => new TenantOptionModel { Id = e.Id, Code = e.Code, Name = e.Name }).ToList()
+                    : [];
+            }
+        }
         ViewData["LoginConfig"] = BuildLoginTenantContext(loginCfg, loginTenant, loginOptions);
         if (loginTenant != null || loginCfg.LoginShowTenant)
         {
