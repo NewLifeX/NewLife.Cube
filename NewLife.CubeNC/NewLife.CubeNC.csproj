@@ -78,7 +78,7 @@
     <ProjectReference Include="$(NewLifeSourceRoot)\NewLife.XCode\XCode\XCode.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalNewLifeSource)' != 'true'">
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1207-beta1420" />
+    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1209-beta1008" />
   </ItemGroup>
 
   <ItemGroup>
@@ -194,6 +194,7 @@
     <Compile Include="..\NewLife.Cube\Membership\TenantMembership.cs" Link="Membership\TenantMembership.cs" />
     <Compile Include="..\NewLife.Cube\Membership\TenantMembershipHelper.cs" Link="Membership\TenantMembershipHelper.cs" />
     <Compile Include="..\NewLife.Cube\Areas\Admin\TenantMemberRules.cs" Link="Areas\Admin\TenantMemberRules.cs" />
+    <Compile Include="..\NewLife.Cube\Areas\Admin\TenantMenuGrant.cs" Link="Areas\Admin\TenantMenuGrant.cs" />
     <Compile Include="..\NewLife.Cube\Models\CubeCode.cs" Link="Models\CubeCode.cs" />
     <Compile Include="..\NewLife.Cube\Models\ImportContext.cs" Link="Models\ImportContext.cs" />
     <Compile Include="..\NewLife.Cube\Models\ServiceResult.cs" Link="Models\ServiceResult.cs" />

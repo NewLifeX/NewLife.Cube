@@ -404,6 +404,9 @@ public static class CubeService
         // 使用管理提供者
         app.UseManagerProvider();
 
+        // 租户模式：给租户管理员补齐默认菜单授权（租户/角色/部门/成员），只补不删
+        if (set.EnableTenant) TenantMenuGrantHelper.Apply();
+
         //FixOAuth();
 
         // 使用Cube前添加自己的管道
