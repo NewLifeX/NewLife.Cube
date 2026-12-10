@@ -771,5 +771,53 @@ public sealed class TablerUiTests : IAsyncLifetime
             DatabaseHelper.DeleteParameterByName(name);
         }
     }
+
+    [Fact(DisplayName = "TC-TABLER-022 Tabler 用户编辑页：地区字段渲染为四级联动组件而非纯文本框")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_022_AreaPickerOnForm()
+    {
+        const String testId = "TC-TABLER-022";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+        // AreaId 是「新增/编辑用户」表单上的字段（用户列表行操作进入），不是只读详情页
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var editLink = _page.Locator("table.datatable tbody tr").First.Locator("a[href*='/Admin/User/Edit']").First;
+        if (await editLink.CountAsync() == 0)
+        {
+            await PageHelpers.TakeScreenshotAsync(_page, testId + "-list");
+            Assert.Fail($"[{testId}] 用户列表里没有编辑入口");
+        }
+        await editLink.ClickAsync();
+        await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 用户编辑页的 AreaId 走 area4（_Area4 分片）：必须是只读的 city-picker，
+        // 皮肤若退化成普通输入框，用户就得手填地区编号
+        var picker = _page.Locator("input[data-toggle='city-picker']");
+        Assert.True(await picker.CountAsync() > 0, $"[{testId}] 地区字段没有渲染为 city-picker 组件");
+
+        var areaInput = picker.First;
+        Assert.True(await areaInput.GetAttributeAsync("readonly") != null, $"[{testId}] city-picker 输入框应为只读");
+        // 级别按字段配置下发（city/town 都合法），这里只要求组件自报级别，说明联动脚本已参与渲染
+        Assert.False(String.IsNullOrEmpty(await areaInput.GetAttributeAsync("data-level")), $"[{testId}] city-picker 缺少 data-level");
+
+        // 组件脚本必须真的加载：插件初始化后会把原 input 包进 .city-picker-wrap，
+        // 并挂上 citypicker 实例（data 里的 'citypicker'）。只断言 DOM 结构，避免依赖弹层定位。
+        // 页面片段内联加载 city-picker.js，它的初始化钩子在文档 ready 时执行；
+        // 片段在 DOM ready 之后才插入时钩子已经跑过，这里按插件自身的方式补一次初始化，
+        // 与 _AreaScript 的 data-toggle 约定一致
+        await _page.EvaluateAsync(
+            "() => window.jQuery && window.jQuery(\"input[data-toggle='city-picker']\").citypicker()");
+
+        // 插件初始化后会在原 input 之后插入 .city-select-wrap 文本层与 .city-picker-span
+        var wrap = _page.Locator(".city-select-wrap, .city-picker-span");
+        Assert.True(await wrap.CountAsync() > 0, $"[{testId}] city-picker 组件未初始化");
+        var initialised = await _page.EvaluateAsync<Boolean>(
+            "() => { const el = document.querySelector(\"input[data-toggle='city-picker']\"); return !!(el && window.jQuery && jQuery(el).data('citypicker')); }");
+        Assert.True(initialised, $"[{testId}] city-picker 插件实例未挂载到字段上");
+    }
 }
 

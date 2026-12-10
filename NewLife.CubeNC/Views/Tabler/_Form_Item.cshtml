@@ -10,6 +10,8 @@
 	var fs = ViewBag.Fields as FieldCollection;
 	var dataField = fs.GetField(item.Name);
 	var dataSource = dataField?.DataSource;
+	var itemModel = new ItemModel(item.Name, entity[item.Name], item.Type) { ItemType = item.ItemType, Length = item.Length };
+	var itemView = (dataField as FormField)?.ItemView;
 
 	var err = 0;
 	if (ViewData.ModelState.TryGetValue(item.Name, out var st) && st != null) { err = st.Errors.Count; }
@@ -36,31 +38,91 @@
 <div class="col">
 	@if (dataSource != null)
 	{
-		@*@Html.ForListBox(item.Name, dataSource(entity, item), entity[item.Name] as String)*@
-		@await Html.PartialAsync("_Form_ListBox", new ListBoxModel(item.Name, dataSource(entity), entity[item.Name]))
+		// 与共享实现保持一致：单选走下拉、多选走复选；租户上下文下按租户角色组裁掉无权角色，
+		// 并补一个「<none>」空选项，否则必填的下拉框无法清空已有值
+		var ds = dataSource(entity);
+		if (TenantContext.CurrentId > 0)
+		{
+			var roles = Tenant.FindById(TenantContext.CurrentId)?.RoleIds.SplitAsInt();
+			if (roles == null || roles.Length == 0)
+			{
+				if (ds != null) ds.Clear();
+			}
+			else if (ds is IDictionary<Int32, String> roleDic)
+			{
+				ds = roleDic.Where(kvp => roles.Contains(kvp.Key)).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+			}
+		}
+
+		if (ds is IDictionary<Int32, String> dic && !dic.ContainsKey(-1))
+			ds[-1] = L.T("<none>");
+		else if (ds is IDictionary<String, String> dic2 && !dic2.ContainsKey("-1"))
+			ds["-1"] = L.T("<none>");
+
+		var listBox = new ListBoxModel(item.Name, ds, itemModel.Value);
+		if (item.ItemType.EqualIgnoreCase("multipleSelect") || (item.ItemType.IsNullOrEmpty() && item.Name.EndsWith("s")))
+		{
+			@await Html.PartialAsync(itemView ?? "_Form_ListBox", listBox)
+		}
+		else
+		{
+			@await Html.PartialAsync(itemView ?? "_Form_DropDownList", listBox)
+		}
 	}
 	else
 	{
-		var itemModel = new ItemModel(item.Name, entity[item.Name], item.Type) { ItemType = item.ItemType, Length = item.Length };
 		@*@Html.ForEditor(item, entity)*@
-		if (!item.MapField.IsNullOrEmpty() && item.MapProvider != null)
+		if (item.ItemType.EqualIgnoreCase("area4"))
 		{
-			@await Html.PartialAsync("_Form_Map", Model)
+			@await Html.PartialAsync(itemView ?? "_Area4", Model)
+		}
+		else if (item.ItemType.EqualIgnoreCase("area3", "area"))
+		{
+			@await Html.PartialAsync(itemView ?? "_Area3", Model)
+		}
+		else if (item.ItemType.EqualIgnoreCase("area2"))
+		{
+			@await Html.PartialAsync(itemView ?? "_Area2", Model)
+		}
+		else if (item.ItemType.EqualIgnoreCase("area1"))
+		{
+			@await Html.PartialAsync(itemView ?? "_Area1", Model)
+		}
+		else if (!item.MapField.IsNullOrEmpty())
+		{
+			@await Html.PartialAsync(itemView ?? "_Form_Map", Model)
 		}
 		else if (item.ReadOnly)
 		{
-			<label class="form-control">@entity[item.Name]</label>
+			<input class="form-control" id="@item.Name" type="text" value="@itemModel.Value" readonly>
 		}
 		else if (item.Type == typeof(String))
 		{
-			if (item.ItemType.EqualIgnoreCase("file", "image"))
+			// 子类型按前缀匹配（image-* / file-*），否则头像、附件这类字段会退化成纯文本框
+			if (item.ItemType.EqualIgnoreCase("image") || item.ItemType.StartsWithIgnoreCase("image-"))
 			{
-				@await Html.PartialAsync("_Form_File", Model)
+				@await Html.PartialAsync(itemView ?? "_Form_Image", Model)
+			}
+			else if (item.ItemType.EqualIgnoreCase("file") || item.ItemType.StartsWithIgnoreCase("file-"))
+			{
+				@await Html.PartialAsync(itemView ?? "_Form_File", Model)
+			}
+			else if (item.ItemType.EqualIgnoreCase("html"))
+			{
+				@await Html.PartialAsync(itemView ?? "_Form_Html", Model)
+			}
+			else if (item.ItemType.EqualIgnoreCase("markdown"))
+			{
+				@await Html.PartialAsync(itemView ?? "_Form_Markdown", Model)
+			}
+			else if (item.ItemType.EqualIgnoreCase("json"))
+			{
+				@await Html.PartialAsync(itemView ?? "_JsonEditor", itemModel)
 			}
 			else
 			{
 				@*@Html.ForString(item.Name, (String)entity[item.Name], item.Length)*@
-				@await Html.PartialAsync("_Form_String", itemModel)
+				@await Html.PartialAsync(itemView ?? "_Form_String", itemModel)
 			}
 		}
 		else if (entity is IEntityTree treeEntity)

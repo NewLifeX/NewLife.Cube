@@ -6,6 +6,15 @@
     var fields = ViewBag.Fields as FieldCollection;
     // 按 Category 分组，未分类字段归入「默认」组并置首；只有一组时平铺
     var groupFields = fields.GroupByCategory(entity);
+
+    // 与共享实现一致：显示非主键（或非自增主键）字段，并尊重字段级 DataVisible 判定；
+    // 自增主键在新增页由服务端生成，渲染出来只会误导填写
+    Boolean ShouldRender(DataField item, IEntity data)
+    {
+        // 表单页显示非主键或非自增字段：自增主键由服务端生成，渲染出来只会误导填写
+        if (item.PrimaryKey && !(item.Field != null && !item.Field.IsIdentity)) return false;
+        return item.DataVisible == null || item.DataVisible(data);
+    }
 }
 @if (groupFields.Count > 1)
 {
@@ -30,10 +39,11 @@
                     <div class="row">
                         @foreach (var item in group.Value)
                         {
-                            if (!item.PrimaryKey)
-                            {
+                            if (!ShouldRender(item, entity)) continue;
+                            if (item is FormField formField && !formField.GroupView.IsNullOrEmpty())
+                                @await Html.PartialAsync(formField.GroupView, new EntityField(entity, item))
+                            else
                                 @await Html.PartialAsync("_Form_Group", new EntityField(entity, item))
-                            }
                         }
                     </div>
                 </div>
@@ -48,10 +58,11 @@ else
         <div class="row">
             @foreach (var item in fields)
             {
-                if (!item.PrimaryKey)
-                {
+                if (!ShouldRender(item, entity)) continue;
+                if (item is FormField formField && !formField.GroupView.IsNullOrEmpty())
+                    @await Html.PartialAsync(formField.GroupView, new EntityField(entity, item))
+                else
                     @await Html.PartialAsync("_Form_Group", new EntityField(entity, item))
-                }
             }
         </div>
     </div>
