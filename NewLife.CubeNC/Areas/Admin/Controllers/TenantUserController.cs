@@ -217,6 +217,13 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
                 if (tu != null) throw new Exception("The user already exists in current tenant!");
             }
         }
+        else if (post && _tenantContext.TenantId > 0 && type is DataObjectMethodType.Update or DataObjectMethodType.Delete)
+        {
+            // 只能动本租户的成员关系。按 Id 访到别家租户的成员行时必须拒绝，
+            // 否则租户管理员能改别家成员的角色/启停，甚至直接把人踢出别的租户。
+            var old = TenantUser.FindById(entity.Id);
+            if (old != null && old.TenantId != _tenantContext.TenantId) throw new InvalidOperationException("Tenant administrators can only manage members of the current tenant");
+        }
 
         return base.Valid(entity, type, post);
     }

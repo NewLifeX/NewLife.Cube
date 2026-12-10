@@ -120,6 +120,11 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
             {
                 // 修改时以库中值为准，忽略提交的越权字段；权限字符串原样保留给后续过滤
                 var old = Role.FindById(entity.Id);
+
+                // 只能改本租户的角色。直接按 Id 访到别家角色时必须拒绝：
+                // 否则「以库中值为准」会把别家角色原样覆盖回去，却悄悄保存了名称/备注等可写字段。
+                if (old != null && old.TenantId != tenantContext.TenantId) throw new InvalidOperationException("Tenant administrators can only modify roles of the current tenant");
+
                 if (old != null)
                 {
                     entity.IsSystem = old.IsSystem;

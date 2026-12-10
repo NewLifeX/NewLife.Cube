@@ -107,6 +107,11 @@ public class DepartmentController(ITenantContext tenantContext) : EntityControll
         if (post && tenantContext.TenantId > 0 && type == DataObjectMethodType.Update)
         {
             var old = Department.FindById(entity.Id);
+
+            // 只能改本租户的部门。直接按 Id 访到别家部门时必须拒绝，
+            // 否则下面的「以库中值为准」会把别家部门原样保存回去，却悄悄改了名称/排序。
+            if (old != null && old.TenantId != tenantContext.TenantId) throw new InvalidOperationException("Tenant administrators can only modify departments of the current tenant");
+
             if (old != null)
             {
                 entity.TenantId = old.TenantId;

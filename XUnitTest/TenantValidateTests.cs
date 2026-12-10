@@ -11,6 +11,7 @@ using NewLife.Cube.Areas.Admin.Controllers;
 using NewLife.Cube.Areas.Admin.Models;
 using NewLife.Cube;
 using XCode.DataAccessLayer;
+using XCode;
 using XCode.Membership;
 using Xunit;
 
@@ -211,5 +212,75 @@ public class TenantValidateTests : IDisposable
         public TenantMode Mode { get; set; }
         public Int32 TenantId { get; set; }
         public ITenant Tenant { get; set; } = null!;
+    }
+
+    [Fact(DisplayName = "租户管理员_按Id改别家角色_被拒绝")]
+    public void TenantAdminCannotModifyOtherRole()
+    {
+        var mine = CreateTenant();
+        var other = CreateTenant();
+        try
+        {
+            var otherRole = new Role { Name = $"别家角色_{Guid.NewGuid():N}", TenantId = other.Id, Enable = true };
+            otherRole.Insert();
+
+            var controller = CreateRoleController(mine.Id);
+            var forged = new Role { Id = otherRole.Id, Name = "被篡改", TenantId = mine.Id, Enable = true };
+
+            var ex = Assert.Throws<TargetInvocationException>(() => InvokeValidGeneric(controller, forged, DataObjectMethodType.Update));
+            Assert.IsType<InvalidOperationException>(ex.InnerException);
+
+            Assert.NotEqual("被篡改", Role.FindById(otherRole.Id)!.Name);
+        }
+        finally
+        {
+            mine.Delete();
+            other.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "租户管理员_按Id改别家部门_被拒绝")]
+    public void TenantAdminCannotModifyOtherDepartment()
+    {
+        var mine = CreateTenant();
+        var other = CreateTenant();
+        try
+        {
+            var otherDept = new Department { Name = $"别家部门_{Guid.NewGuid():N}", TenantId = other.Id, Enable = true };
+            otherDept.Insert();
+
+            var controller = CreateDepartmentController(mine.Id);
+            var forged = new Department { Id = otherDept.Id, Name = "被篡改", TenantId = mine.Id, Enable = true };
+
+            var ex = Assert.Throws<TargetInvocationException>(() => InvokeValidGeneric(controller, forged, DataObjectMethodType.Update));
+            Assert.IsType<InvalidOperationException>(ex.InnerException);
+
+            Assert.NotEqual("被篡改", Department.FindById(otherDept.Id)!.Name);
+        }
+        finally
+        {
+            mine.Delete();
+            other.Delete();
+        }
+    }
+
+    /// <summary>构造角色控制器（租户管理员视角）</summary>
+    private static RoleController CreateRoleController(Int32 tenantId) => new(new FakeTenantContext { Mode = TenantMode.Tenant, TenantId = tenantId })
+    {
+        ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+    };
+
+    /// <summary>构造部门控制器（租户管理员视角）</summary>
+    private static DepartmentController CreateDepartmentController(Int32 tenantId) => new(new FakeTenantContext { Mode = TenantMode.Tenant, TenantId = tenantId })
+    {
+        ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+    };
+
+    /// <summary>反射调用受保护的 Valid（任意实体控制器）</summary>
+    private static Boolean InvokeValidGeneric(Object controller, Object entity, DataObjectMethodType type)
+    {
+        var method = controller.GetType().GetMethod("Valid", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.NotNull(method);
+        return (Boolean)method!.Invoke(controller, [entity, type, true])!;
     }
 }
