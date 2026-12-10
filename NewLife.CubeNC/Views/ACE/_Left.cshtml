@@ -11,7 +11,9 @@
     if (set.EnableTenant) menus = MenuHelper.FilterByTenant(menus, TenantContext.CurrentId > 0);
 
     var visible = menus.Where(w => w.Visible).ToList();
-    var firstId = visible.Count > 0 ? visible[0].Id : 0;
+    // 带 module 参数时首组是模块扁平列表，不应自动展开
+    var expandFirst = String.IsNullOrEmpty(HttpContext.Current.Request.Query["module"].ToString());
+    var firstId = visible.Where(w => w.Children != null && w.Children.Any(e => e.Visible)).Select(w => w.Id).FirstOrDefault();
 }
 <ul class="nav nav-list">
     @foreach (var menu in visible)
@@ -24,8 +26,10 @@
         var ico = MenuHelper.GetMenuIcon(menu.Icon, menu.Url);
         if (ico.IsNullOrEmpty()) ico = icos[_idx++];
 
-        // 默认展开第一个可见的一级菜单。菜单树对象每次请求都会重建，不能按引用比较 menus[0]
-        var isFirst = menu.Id == firstId;
+        // 默认展开第一个带子菜单的一级菜单，避免首组只是单页时没有可展开内容
+        // 菜单树对象每次请求都会重建，不能按引用比较 menus[0]
+        // 同一请求内 _Left_Item 会重建菜单树对象，首组标记必须按 Id 判断
+        var isFirst = expandFirst && menu.Id == firstId && childs.Count > 0;
         <li class="@(isFirst ? "active open" : "")">
             <a href="#" class="dropdown-toggle">
                 <i class="menu-icon fa @ico"></i>
