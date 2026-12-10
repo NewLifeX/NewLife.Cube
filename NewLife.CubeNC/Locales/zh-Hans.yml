@@ -562,6 +562,7 @@
 "File manager. Enables backend file management (browse, upload, download, delete); this carries security risks": "文件管理。是否启用后台文件管理，可浏览/上传/下载/删除站点内文件，存在安全风险"
 "Multi-tenancy. Enables tenants; tenant mode cannot access system administration and platform mode cannot access tenant pages": "多租户。是否支持多租户，租户模式禁止访问系统管理，平台管理模式禁止访问租户页面"
 "Tenant query policy. DenyWithEmpty: return an empty set without tenant context; ThrowOnMissingTenant: throw an explicit error": "多租户查询策略。DenyWithEmpty=无租户上下文返回空集，ThrowOnMissingTenant=显式抛错"
+"Tenant member join mode. How members are added by mobile or email: existing users only, create the user automatically, or require the user's consent": "租户成员加入方式。按手机号或邮箱添加成员时，已有用户直接关联，不存在时可直接建号或等待对方同意"
 "User online. 0: do not record; 1: signed-in users only; 2: all visitors (default)": "用户在线。是否记录用户在线信息，0表示不记录，1表示仅记录已登录用户，2表示记录所有访客。默认2"
 "User statistics. Records user visits, default true": "用户统计。是否统计用户访问，默认true"
 "Enable SMS. SMS verification codes and system notifications, default false": "启用短信。包括短信验证码和系统通知，默认false"

@@ -499,6 +499,11 @@ public class CubeSetting : Config<CubeSetting>
     [Category("System")]
     public TenantQueryPolicies TenantQueryPolicy { get; set; } = TenantQueryPolicies.DenyWithEmpty;
 
+    /// <summary>租户成员加入方式。按手机号或邮箱添加成员时如何处理不存在的用户</summary>
+    [Description("Tenant member join mode. How members are added by mobile or email: existing users only, create the user automatically, or require the user's consent")]
+    [Category("System")]
+    public TenantJoinModes TenantJoinMode { get; set; } = TenantJoinModes.ExistingOnly;
+
     /// <summary>租户内无权限提示。开启后在无权限提示中带上当前租户名称，便于用户判断是权限不足还是进错了租户</summary>
     [Description("Tenant permission hints. Shows the current tenant name in permission-denied messages so users can tell whether they lack permission or entered the wrong tenant")]
     [Category("System")]

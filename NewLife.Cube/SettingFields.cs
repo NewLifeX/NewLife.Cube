@@ -74,6 +74,14 @@ public static class CubeSettingFields
             [nameof(TenantQueryPolicies.ThrowOnMissingTenant)] = T("Throw an error"),
         });
 
+        // 租户成员加入方式
+        Set(fields, nameof(CubeSetting.TenantJoinMode), () => new Dictionary<String, String>
+        {
+            [nameof(TenantJoinModes.ExistingOnly)] = T("Existing users only"),
+            [nameof(TenantJoinModes.AutoCreate)] = T("Create missing users"),
+            [nameof(TenantJoinModes.Consent)] = T("Require user consent"),
+        });
+
         // 验证码风险阈值
         Set(fields, nameof(CubeSetting.CaptchaRiskThreshold), () => new Dictionary<String, String>
         {
