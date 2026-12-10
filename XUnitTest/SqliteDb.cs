@@ -37,7 +37,10 @@ public static class SqliteDb
                 // 租户实体不在常用表清单里，登录租户解析（LoginConfigModel/TenantAccessPolicy）会直接查它，
                 // 不建表时启用多租户的用例会全部报 no such table: Tenant
                 (IDataTable)Tenant.Meta.Table.DataTable.Clone(),
-                (IDataTable)TenantUser.Meta.Table.DataTable.Clone());
+                (IDataTable)TenantUser.Meta.Table.DataTable.Clone(),
+                // 访问规则由 AddCube 在 Cube 连接里建表；用例把 Cube 映射到 Membership 后，
+                // 不建表会让安全拦截用例全部报 no such table: AccessRule
+                (IDataTable)AccessRule.Meta.Table.DataTable.Clone());
 
             var dal2 = DAL.Create("Log");
             dal2.SetTables(
@@ -50,6 +53,7 @@ public static class SqliteDb
             var _2 = UserStat.Meta.Count;
             var _3 = NotificationRecord.Meta.Count;
             var _4 = Tenant.Meta.Count;
+            var _5 = AccessRule.Meta.Count;
 
             // 全部表结构就绪后才开放给并行用例
             _inited = true;

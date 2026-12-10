@@ -624,16 +624,19 @@ public sealed class TablerUiTests : IAsyncLifetime
 
         try
         {
-            // 夹具进程已经启动过，此处改动参数后需重启进程（前提：8080 由本夹具启动，见 InitializeAsync）
+            // 先准备租户再打开开关：登录页下拉只列出已启用租户，库里没有租户时本用例无从切换
+            var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
+            Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+
+            // 改库并同步站点配置文件（等价于管理员在后台保存设置），再重启站点让新配置生效。
+            // 只改库不改文件时，重启会被文件里的旧值覆盖回默认值，开关等于没改
             DatabaseHelper.SetTenantUi(true, true);
+            DatabaseHelper.SyncTenantSettingFile(_fixture, true, true);
             await _fixture.RestartServerAsync();
             await PageHelpers.ClearSessionAsync(_context);
             await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
             var loginTenant = _page.Locator("[data-role='login-tenant']");
-            Assert.True(await loginTenant.CountAsync() > 0, $"[{testId}] 重启后登录页没有租户上下文，配置未生效");
-
-            var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
-            Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+            Assert.True(await loginTenant.CountAsync() > 0, $"[{testId}] 开启多租户后登录页没有租户上下文，配置未生效");
 
             // 顶栏租户名在窄屏（<992px）按皮肤规则隐藏，切到桌面宽度再验证
             await _page.SetViewportSizeAsync(1440, 900);
@@ -671,6 +674,7 @@ public sealed class TablerUiTests : IAsyncLifetime
         finally
         {
             DatabaseHelper.SetTenantUi(false, false);
+            DatabaseHelper.SyncTenantSettingFile(_fixture, false, false);
             await _fixture.RestartServerAsync();
         }
     }
@@ -686,11 +690,14 @@ public sealed class TablerUiTests : IAsyncLifetime
 
         try
         {
-            // 夹具进程已经启动过，此处改动参数后需重启进程（前提：8080 由本夹具启动，见 InitializeAsync）
-            DatabaseHelper.SetTenantUi(true, true);
-            await _fixture.RestartServerAsync();
+            // 先准备租户再打开开关：登录页下拉只列出已启用租户
             var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
             Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+
+            // 改库并同步站点配置文件，再重启站点让新配置生效
+            DatabaseHelper.SetTenantUi(true, true);
+            DatabaseHelper.SyncTenantSettingFile(_fixture, true, true);
+            await _fixture.RestartServerAsync();
             await PageHelpers.ClearSessionAsync(_context);
 
             await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/User/Login?tenant={tenantId}");
@@ -714,6 +721,7 @@ public sealed class TablerUiTests : IAsyncLifetime
         finally
         {
             DatabaseHelper.SetTenantUi(false, false);
+            DatabaseHelper.SyncTenantSettingFile(_fixture, false, false);
             await _fixture.RestartServerAsync();
             await PageHelpers.LoginAsAdminAsync(_page);
         }

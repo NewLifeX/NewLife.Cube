@@ -285,6 +285,26 @@ public sealed class AppFixture : IAsyncLifetime
         }
     }
 
+    /// <summary>停止被测应用。改动站点配置文件前必须先停，避免运行中的进程按旧缓存写回文件</summary>
+    public async Task StopServerAsync()
+    {
+        if (_process != null && !_process.HasExited)
+        {
+            try { _process.Kill(entireProcessTree: true); } catch { }
+            try { _process.WaitForExit(5000); } catch { }
+            _process.Dispose();
+            _process = null;
+        }
+
+        try { _outWriter?.Dispose(); } catch { }
+        try { _errWriter?.Dispose(); } catch { }
+        _outWriter = null;
+        _errWriter = null;
+
+        KillProcessOnPort(new Uri(BaseUrl).Port);
+        await WaitForPortFreeAsync(new Uri(BaseUrl).Port, TimeSpan.FromSeconds(20));
+    }
+
     /// <summary>重启被测应用，使数据库中的皮肤/主题等配置生效</summary>
     public async Task RestartServerAsync()
     {
@@ -315,8 +335,50 @@ public sealed class AppFixture : IAsyncLifetime
         }
 
         _process = StartCubeSSO();
+
+        // 必须等到「新进程自己」发布的监听日志，才能认为它真的起来了。
+        // 仅按端口探测不够：重启期间端口可能仍由旧连接应答，用例会读到重启前的配置
+        // （实测表现为租户开关改库后不生效）。
+        _listeningOffset = System.IO.File.Exists(ListenLogPath) ? new System.IO.FileInfo(ListenLogPath).Length : 0;
+        await WaitForServerListeningAsync(TimeSpan.FromSeconds(60));
         await WaitForServerReadyAsync(TimeSpan.FromSeconds(60));
         await WarmUpLoginPageAsync(TimeSpan.FromSeconds(180));
+    }
+
+    /// <summary>启动日志文件路径</summary>
+    private static String ListenLogPath => System.IO.Path.Combine(RunDir, "server-out.log");
+
+    /// <summary>本轮启动前日志文件的长度，用于只匹配新进程输出的监听日志</summary>
+    private static Int64 _listeningOffset;
+
+    /// <summary>等待本次启动的进程输出 "Now listening on" 日志</summary>
+    /// <param name="timeout">最长等待时间</param>
+    /// <returns>异步任务</returns>
+    private static async Task WaitForServerListeningAsync(TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (System.IO.File.Exists(ListenLogPath))
+                {
+                    using var stream = new System.IO.FileStream(ListenLogPath, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
+                    if (stream.Length > _listeningOffset)
+                    {
+                        stream.Seek(_listeningOffset, System.IO.SeekOrigin.Begin);
+                        using var reader = new System.IO.StreamReader(stream);
+                        if ((await reader.ReadToEndAsync()).Contains("Now listening on", StringComparison.OrdinalIgnoreCase)) return;
+                    }
+                }
+            }
+            catch
+            {
+                // 日志暂不可读时继续等待
+            }
+
+            await Task.Delay(500);
+        }
     }
 
     /// <summary>等待端口不再有服务响应（最多等待指定时间，超时后继续，由就绪探测兜底）</summary>

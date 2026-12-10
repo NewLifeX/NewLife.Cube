@@ -252,8 +252,11 @@ public static class DatabaseHelper
     /// <returns>租户 Id，不存在返回 0</returns>
     public static Int32 GetTenantIdByName(String tenantName)
     {
+        var connStr = TenantWriteConnStr;
+        if (connStr == null) return 0;
+
         const String sql = "SELECT Id FROM Tenant WHERE Name = @name LIMIT 1";
-        return ExecuteScalar<Int32>(MembershipConnStr, sql, ("@name", tenantName));
+        return ExecuteScalar<Int32>(connStr, sql, ("@name", tenantName));
     }
 
     /// <summary>统计指定租户与用户的绑定关系行数</summary>
@@ -319,6 +322,73 @@ public static class DatabaseHelper
             n += UpsertCubeParameter("LoginShowTenant", loginSwitch.Value ? "true" : "false");
             n += UpsertCubeParameter("LoginTenantSwitch", loginSwitch.Value ? "true" : "false");
         }
+
+        // 只改参数字典。站点进程把 CubeSetting 缓存在内存里，改库后需要重启站点；
+        // 重启前还必须同步配置文件缓存，否则会被文件里的旧值覆盖回默认值（见 SyncTenantSettingFile）
+        return n;
+    }
+
+    /// <summary>把租户开关同步进站点配置文件缓存，模拟管理员在后台保存设置</summary>
+    /// <remarks>
+    /// CubeSetting 的配置文件缓存（app/Data/dbConfig_Cube.json）优先于数据库值：站点启动时若文件已存在，
+    /// 就用文件值覆盖数据库参数。只改数据库不动文件时，重启会被文件里的旧值覆盖回默认值，
+    /// 表现为"改库后租户开关不生效"。E2E 必须同时改文件，才能复现真实的管理员保存操作。
+    /// </remarks>
+    /// <param name="fixture">测试夹具，用于改动文件前停止站点</param>
+    /// <param name="enableTenant">是否启用多租户</param>
+    /// <param name="loginUi">是否在登录页显示租户并提供切换</param>
+    /// <returns>同步的参数个数</returns>
+    public static Int32 SyncTenantSettingFile(AppFixture fixture, Boolean enableTenant, Boolean loginUi) => SyncSettingFile(fixture, AppFixture.AppDir, "Cube", new (String, Boolean)[]
+    {
+        ("EnableTenant", enableTenant),
+        ("LoginShowTenant", loginUi),
+        ("LoginTenantSwitch", loginUi),
+    });
+
+    /// <summary>把指定布尔项同步进站点配置文件缓存，模拟管理员在后台保存设置</summary>
+    /// <remarks>
+    /// Config&lt;T&gt; 的配置文件缓存（app/Data/dbConfig_{Category}.json）优先于数据库值：站点启动时若文件已存在，
+    /// 就用文件值覆盖数据库参数。只改数据库不动文件时，重启会被文件里的旧值覆盖回默认值，
+    /// 表现为"改库后设置不生效"。E2E 必须同时改文件，才能复现真实的管理员保存操作。
+    /// </remarks>
+    /// <param name="fixture">测试夹具，用于改动文件前停止站点；为空时不停站</param>
+    /// <param name="appDir">站点发布目录</param>
+    /// <param name="category">配置分类（Cube/XCode/Core）</param>
+    /// <param name="items">要写入的布尔项</param>
+    /// <returns>同步的参数个数</returns>
+    public static Int32 SyncSettingFile(AppFixture fixture, String appDir, String category, (String Name, Boolean Value)[] items)
+    {
+        var file = System.IO.Path.Combine(appDir, "Data", $"dbConfig_{category}.json");
+        if (!System.IO.File.Exists(file)) return 0;
+
+        // 站点启动时若缓存文件已存在，就用文件值覆盖数据库参数；因此先停掉站点再改文件，
+        // 避免运行中的进程按旧缓存再次写回文件（表现为“刚写的开关被改回去”）
+        fixture?.StopServerAsync().GetAwaiter().GetResult();
+
+        var text = System.IO.File.ReadAllText(file);
+
+        var n = 0;
+        foreach (var (name, value) in items)
+        {
+            // JSON 里是 "Name": "true" 形式。用 JSON 反序列化再序列化会丢未知字段，
+            // 因此按行定位键名精确替换，避免正则转义把 \s 写成字面量而匹配不到
+            var key = "\"" + name + "\"";
+            var lines = text.Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!lines[i].Contains(key)) continue;
+
+                var colon = lines[i].IndexOf(':');
+                if (colon < 0) continue;
+
+                lines[i] = lines[i].Substring(0, colon) + ": \"" + (value ? "true" : "false") + "\"" + (lines[i].TrimEnd().EndsWith(",") ? "," : "");
+                n++;
+                break;
+            }
+            text = String.Join("\n", lines);
+        }
+
+        System.IO.File.WriteAllText(file, text, new System.Text.UTF8Encoding(false));
         return n;
     }
 
@@ -405,6 +475,81 @@ public static class DatabaseHelper
     private static String MembershipWriteConnStr =>
         $"Data Source={System.IO.Path.Combine(AppFixture.DataDir, "Membership.db")}";
 
+    /// <summary>按 XCode 模型建 Tenant 表</summary>
+    /// <remarks>
+    /// 站点启动时的批量建表只覆盖已注册的实体，多租户关闭时 Tenant 不在其中，直到首次访问租户页才会建表。
+    /// 用例需要在登录页之前就把租户准备好，因此这里直接按模型生成建表语句。
+    /// </remarks>
+    private static void CreateTenantTable()
+    {
+        // 不能复用 DAL.Create("Membership")：测试进程没有配置连接字符串，拿不到站点实际使用的库。
+        // 这里按 XCode 模型生成建表语句，直接对站点数据文件执行（SQLite）。
+        var table = XCode.Membership.Tenant.Meta.Table.DataTable;
+        XCode.DataAccessLayer.DAL.AddConnStr("E2ETenantSchema", "Data Source=" + System.IO.Path.GetTempFileName(), null, "SQLite");
+        var dal = XCode.DataAccessLayer.DAL.Create("E2ETenantSchema");
+        var sql = dal.GetCreateTableSql(table);
+        if (String.IsNullOrEmpty(sql)) return;
+
+        using var conn = new SqliteConnection(MembershipWriteConnStr);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>确保站点已完成后台首次初始化（模型建表、菜单权限扫描）</summary>
+    private static void EnsureBackendInitialized()
+    {
+        // 站点首启会按出厂默认值插入整份参数（含租户开关）并落一份配置文件缓存；
+        // 用例必须先等这批初始化跑完，否则自己的写入会被随后插入的默认值覆盖
+        var deadline = DateTime.UtcNow.AddMinutes(3);
+        while (DateTime.UtcNow < deadline)
+        {
+            using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+            try
+            {
+                using var resp = client.GetAsync(AppFixture.BaseUrl + "/Admin/User/Login").GetAwaiter().GetResult();
+                var html = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                if (html.Contains("id=\"username\"")) return;
+            }
+            catch
+            {
+                // 应用尚未就绪，继续等
+            }
+
+            System.Threading.Thread.Sleep(1000);
+        }
+    }
+
+    /// <summary>Tenant 表所在库的写连接字符串。租户表可能落在 Membership 或 Cube 库，按实际存在情况选择</summary>
+    private static String? TenantWriteConnStr
+    {
+        get
+        {
+            foreach (var connStr in new[] { MembershipWriteConnStr, CubeWriteConnStr })
+            {
+                using var conn = new SqliteConnection(connStr);
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+
+                // 直接查 Tenant 表本身：WAL 模式下新建的表可能还没进入 sqlite_master 的只读快照，
+                // 用 SELECT 探测才能拿到最新架构
+                cmd.CommandText = "SELECT COUNT(*) FROM Tenant";
+                try
+                {
+                    cmd.ExecuteScalar();
+                    return connStr;
+                }
+                catch (SqliteException)
+                {
+                    // 这张库里没有 Tenant 表，换下一个
+                }
+            }
+
+            return null;
+        }
+    }
+
     /// <summary>Cube 数据库写连接字符串（OAuthConfig 等表）</summary>
     private static String CubeWriteConnStr =>
         $"Data Source={System.IO.Path.Combine(AppFixture.DataDir, "Cube.db")}";
@@ -415,15 +560,40 @@ public static class DatabaseHelper
     /// <returns>租户 Id，失败返回 0</returns>
     public static Int32 EnsureTenant(String name, String code)
     {
+        // 租户表由 XCode 在实体首次被访问时建表，而站点启动时的批量初始化只覆盖已注册实体，
+        // 多租户关闭时 Tenant 不在其中。这里主动把后台和租户页各请求一次触发实体初始化，再落种子数据
+        EnsureBackendInitialized();
+
         var id = GetTenantIdByName(name);
         if (id > 0) return id;
 
+        // 站点首启会按模型建表；若站点配置的库里还没有这张表，先请求一次后台触发初始化再复查，
+        // 仍没有就按模型生成建表语句兜底
+        var connStr = TenantWriteConnStr;
+        if (connStr == null)
+        {
+            System.Threading.Thread.Sleep(3000);
+            connStr = TenantWriteConnStr;
+        }
+        if (connStr == null)
+        {
+            CreateTenantTable();
+            connStr = TenantWriteConnStr;
+            if (connStr == null) throw new InvalidOperationException($"Tenant 表尚未创建：{AppFixture.DataDir}");
+        }
+
+        // 字段顺序统一按字母序，避免模型增删列时错位（字典参数同理）。
+        // CreateTime/UpdateTime 为 NOT NULL，显式赋值；SQLite 不支持 RETURNING 与多语句混用，插入后按 Code 回查编号
         const String sql = """
-            INSERT INTO Tenant (Code, Name, Type, Enable, Level, ManagerId, MaxUsers, MaxStorage, CreateUserId, UpdateUserId)
-            VALUES (@code, @name, 0, 1, 1, 0, 0, 0, 0, 0)
-            RETURNING Id;
+            INSERT INTO Tenant (Code, CreateTime, CreateUserId, Enable, Level, ManagerId, MaxStorage, MaxUsers, Name, Type, UpdateTime, UpdateUserId)
+            VALUES (@code, @now, 0, 1, 1, 0, 0, 0, @name, 0, @now, 0);
             """;
-        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql, ("@code", code), ("@name", name));
+        var now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        ExecuteUpdate(connStr, sql, ("@code", code), ("@name", name), ("@now", now));
+
+        const String find = "SELECT Id FROM Tenant WHERE Code = @code LIMIT 1";
+        var newId = ExecuteScalar<Int32>(connStr, find, ("@code", code));
+        return newId;
     }
 
     /// <summary>确保绑定指定租户的 OAuthConfig 记录存在，返回记录 Id</summary>
