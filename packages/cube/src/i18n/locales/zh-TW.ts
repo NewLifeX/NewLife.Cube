@@ -1507,6 +1507,8 @@ export default {
   'pageUnauthorized.title': '登入已失效',
   'pageUnauthorized.desc': '抱歉，您未登入或身分驗證已失效，請點擊下方按鈕重新登入！',
   'pageUnauthorized.goLogin': '立即前往',
+  'pageUnauthorized.tenantHint': '目前租戶「{name}」下沒有存取此頁面的權限。',
+  'pageUnauthorized.switchTenant': '切換租戶',
 
   'listChart.title': '圖表',
   'listChart.empty': '暫無圖表資料',
@@ -1635,6 +1637,8 @@ export default {
   'forgot.prev': '上一步',
 
   "route.register": "註冊",
+"login.tenantBanner": "正在登入：{name}",
+  "login.tenantSwitch": "切換租戶",
   "login.passwordLogin": "密碼登入",
   "login.smsLogin": "簡訊登入",
   "login.mailLogin": "郵箱登入",

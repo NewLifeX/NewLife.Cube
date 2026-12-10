@@ -46,6 +46,7 @@ export type {
   UserInfo,
   LoginResult,
   LoginConfig,
+  TenantOption,
   SiteConfig,
   SiteLanguage,
   SiteLanguageInfo,

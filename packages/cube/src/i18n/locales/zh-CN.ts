@@ -1521,6 +1521,8 @@ export default {
   'pageUnauthorized.title': '登录已失效',
   'pageUnauthorized.desc': '抱歉，您未登录或身份认证已失效，请点击下方按钮重新登录！',
   'pageUnauthorized.goLogin': '立即跳转',
+  'pageUnauthorized.tenantHint': '当前租户「{name}」下没有访问该页面的权限。',
+  'pageUnauthorized.switchTenant': '切换租户',
 
   'listChart.title': '图表',
   'listChart.empty': '暂无图表数据',
@@ -1649,6 +1651,8 @@ export default {
   'forgot.prev': '上一步',
 
   "route.register": "注册",
+"login.tenantBanner": "正在登录：{name}",
+  "login.tenantSwitch": "切换租户",
   "login.passwordLogin": "密码登录",
   "login.smsLogin": "短信登录",
   "login.mailLogin": "邮箱登录",

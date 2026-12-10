@@ -491,6 +491,14 @@ export interface LoginConfig {
   enableTenant?: boolean;
   /** 租户 Code，有租户时非空 */
   code?: string;
+  /** 当前租户名称。启用多租户且已解析到租户时非空 */
+  tenantName?: string | null;
+  /** 是否在登录页显示当前租户 */
+  loginShowTenant?: boolean;
+  /** 是否在登录页提供租户切换下拉 */
+  loginTenantSwitch?: boolean;
+  /** 可在登录页切换的租户列表。仅当 loginTenantSwitch 为 true 时下发 */
+  tenants?: TenantOption[];
   /** 登录能力配置 */
   login?: LoginAbility;
   /** 注册能力配置 */
@@ -499,6 +507,16 @@ export interface LoginConfig {
   oauth?: OAuthProvider[];
   /** 安全策略 */
   security?: SecurityConfig;
+}
+
+/** 登录页可切换租户 */
+export interface TenantOption {
+  /** 租户编号 */
+  id: number;
+  /** 租户编码 */
+  code?: string | null;
+  /** 租户名称 */
+  name?: string | null;
 }
 
 /** 语言信息（对应 NewLife.Core 的 LanguageInfo） */

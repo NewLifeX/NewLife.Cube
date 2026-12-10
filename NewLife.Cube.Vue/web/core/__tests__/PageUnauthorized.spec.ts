@@ -22,9 +22,16 @@ const h = vi.hoisted(() => ({
       reLoginParams: { loginPageUrl: '/login' } as { loginPageUrl?: string } | undefined,
     },
   },
+  /** 登录用户信息，驱动租户提示与切换入口 */
+  userInfo: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock('../configure', () => ({ getConfig: () => h.config }));
+
+// 用户 store 桩：未授权页只读取当前用户信息，不触发任何请求
+vi.mock('../stores/user', () => ({
+  useUserStore: () => ({ userInfo: h.userInfo }),
+}));
 
 async function mountPage(): Promise<{ wrapper: ReturnType<typeof mount>; router: Router }> {
   const router = createRouter({
@@ -32,7 +39,7 @@ async function mountPage(): Promise<{ wrapper: ReturnType<typeof mount>; router:
     routes: [
       { path: '/unauthorized', name: 'unauthorized', component: PageUnauthorized },
       { path: '/login', name: 'login', component: { template: '<div class="login-page" />' } },
-      { path: '/sso-login', name: 'sso-login', component: { template: '<div />' } },
+      { path: '/tenants', name: 'tenants', component: { template: '<div class="tenants-page" />' } },
     ],
   });
   await router.push('/unauthorized?redirect=%2Fwork-orders%2FWO1');
@@ -93,6 +100,37 @@ describe('PageUnauthorized — 未授权页', () => {
     await flushPromises();
 
     expect(router.currentRoute.value.path).toBe('/sso-login');
+
+    wrapper.unmount();
+  });
+
+  it('应该显示当前租户并在点击后跳转租户页 当处于租户上下文', async () => {
+    h.userInfo = {
+      id: 2,
+      tenantId: 1,
+      tenantName: '默认租户',
+      enableTenant: true,
+      tenants: [{ id: 1, code: 'Default', name: '默认租户' }],
+    };
+    const { wrapper, router } = await mountPage();
+
+    const hint = wrapper.find('[data-cy="unauthorized-tenant"]');
+    expect(hint.exists()).toBe(true);
+    expect(hint.text()).toContain('默认租户');
+
+    await wrapper.find('[data-cy="unauthorized-switch-tenant"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/tenants');
+
+    wrapper.unmount();
+  });
+
+  it('应该不显示租户提示 当未登录或不在租户上下文', async () => {
+    h.userInfo = { id: 1, tenantId: 0, enableTenant: true, tenants: [] };
+    const { wrapper } = await mountPage();
+
+    expect(wrapper.find('[data-cy="unauthorized-tenant"]').exists()).toBe(false);
+    expect(wrapper.find('[data-cy="unauthorized-switch-tenant"]').exists()).toBe(false);
 
     wrapper.unmount();
   });

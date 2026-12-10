@@ -62,6 +62,20 @@
           <p v-if="siteConfig?.loginTip" class="brand-hint">
             {{ siteConfig.loginTip }}
           </p>
+
+          <!-- 租户提示：登录前明确告知当前在哪个租户下，避免"登进去了才发现进错租户" -->
+          <div v-if="showTenantBanner" class="tenant-context" data-cy="login-tenant-context">
+            <span class="tenant-context-text">{{ t('login.tenantBanner', { name: currentTenantName }) }}</span>
+            <el-select
+              v-if="showTenantSwitch && tenantOptions.length > 0"
+              :model-value="currentTenantId"
+              class="tenant-context-switch"
+              size="small"
+              data-cy="login-tenant-switch"
+              @update:model-value="handleTenantSwitch"
+            >
+              <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code" :value="item.id" />
+            </el-select>          </div>
         </div>
 
         <!-- 登录/注册页签：未开放注册时只剩登录，不画页签 -->
@@ -325,7 +339,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage, ElMessageBox, ElOption, ElSelect } from 'element-plus';
 import { getConfig } from '../configure';
 import { setAccessToken, setRefreshToken, removeRefreshToken } from '../utils/token';
 import { rememberLoginSession } from '../utils/tokenRefresh';
@@ -359,6 +373,38 @@ const tenant = computed<string | undefined>(() => {
   const value = route.query.tenant;
   const text = Array.isArray(value) ? value[0] : value;
   return text || undefined;
+});
+
+/** 登录页当前选中的租户编号。切换下拉后据此重新拉取登录配置 */
+const selectedTenantId = ref<number | null>(null);
+
+/** 是否显示当前租户提示。由服务端开关与当前租户名共同决定 */
+const showTenantBanner = computed<boolean>(() => {
+  const cfg = loginConfig.value;
+  return cfg?.loginShowTenant === true && !!cfg.tenantName;
+});
+
+/** 是否显示登录页租户切换下拉 */
+const showTenantSwitch = computed<boolean>(() => loginConfig.value?.loginTenantSwitch === true);
+
+/** 可切换租户列表 */
+const tenantOptions = computed(() => loginConfig.value?.tenants ?? []);
+
+/** 当前租户名称。未解析到租户时回退编号，避免提示为空 */
+const currentTenantName = computed<string>(() => {
+  const cfg = loginConfig.value;
+  if (cfg?.tenantName) return cfg.tenantName;
+  const hit = tenantOptions.value.find((item) => item.id === selectedTenantId.value);
+  return hit?.name || hit?.code || '';
+});
+
+/** 当前租户编号。服务端回传 Code 时按列表反查，保证下拉显示正确项 */
+const currentTenantId = computed<number | null>(() => {
+  if (selectedTenantId.value != null) return selectedTenantId.value;
+  const code = loginConfig.value?.code;
+  if (!code) return null;
+  const hit = tenantOptions.value.find((item) => item.code === code);
+  return hit?.id ?? null;
 });
 
 // ── 响应式状态 ──────────────────────────────────────────────────────
@@ -1217,6 +1263,26 @@ onMounted(async () => {
 onUnmounted(() => {
   destroyParticleSystem();
 });
+
+/** 切换登录页租户：只更新本地选择并重新拉取登录配置，未登录因此不刷新页面 */
+async function handleTenantSwitch(tenantId: number | null) {
+  if (tenantId == null) return;
+
+  selectedTenantId.value = tenantId;
+  const target = tenantOptions.value.find((item) => item.id === tenantId);
+  const key = target?.code || String(tenantId);
+
+  try {
+    const res = await fetchLoginConfig(key);
+    if (res.code === 0 && res.data) {
+      loginConfig.value = res.data;
+      // 换租户后验证码策略、OAuth 列表都可能变化，重新评估验证码
+      if (res.data.login?.captcha) await loadCaptcha();
+    }
+  } catch {
+    // 切换失败保留原配置，避免登录页整体不可用
+  }
+}
 </script>
 
 <style scoped>
@@ -1383,6 +1449,29 @@ onUnmounted(() => {
   margin: 8px 0 0;
   font-size: 15px;
   color: var(--el-text-color-regular);
+}
+
+/* 当前租户提示：明确告知登录进入的租户，可按开关提供切换 */
+.tenant-context {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+}
+
+.tenant-context-text {
+  white-space: nowrap;
+}
+
+.tenant-context-switch {
+  width: 160px;
 }
 
 /* ==================== 登录/注册 Tab ==================== */

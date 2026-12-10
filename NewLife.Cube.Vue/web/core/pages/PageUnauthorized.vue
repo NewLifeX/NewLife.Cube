@@ -8,37 +8,69 @@
     <div class="status-code" aria-hidden="true">401</div>
     <h1 class="title">{{ t('pageUnauthorized.title') }}</h1>
     <p class="desc">{{ t('pageUnauthorized.desc') }}</p>
-    <el-button
-      type="primary"
-      size="large"
-      class="login-button"
-      data-cy="unauthorized-login"
-      :icon="SwitchButton"
-      @click="goLogin"
-    >
-      {{ t('pageUnauthorized.goLogin') }}
-    </el-button>
+    <!-- 租户模式下的无权访问：明确告知当前租户，并提供切换入口 -->
+    <p v-if="tenantName" class="tenant-hint" data-cy="unauthorized-tenant">
+      {{ t('pageUnauthorized.tenantHint', { name: tenantName }) }}
+    </p>
+    <div class="actions">
+      <el-button
+        v-if="canSwitchTenant && tenantName"
+        size="large"
+        :icon="Switch"
+        data-cy="unauthorized-switch-tenant"
+        @click="goTenants"
+      >
+        {{ t('pageUnauthorized.switchTenant') }}
+      </el-button>
+      <el-button
+        type="primary"
+        size="large"
+        class="login-button"
+        data-cy="unauthorized-login"
+        :icon="SwitchButton"
+        @click="goLogin"
+      >
+        {{ t('pageUnauthorized.goLogin') }}
+      </el-button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { ElButton, ElIcon } from 'element-plus';
-import { Lock, SwitchButton } from '@element-plus/icons-vue';
+import { Lock, Switch, SwitchButton } from '@element-plus/icons-vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { getConfig } from '../configure';
 import { normalizeAuthRedirect } from '../utils/authRedirect';
+import { useUserStore } from '../stores/user';
 
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
+const userStore = useUserStore();
 const {
   auth: { reLoginParams },
 } = getConfig();
 const loginPageUrl = reLoginParams?.loginPageUrl || '/login';
 
+/** 当前租户名称。仅登录态且处于租户上下文时非空，未登录不透露租户信息 */
+const tenantName = computed<string>(() => {
+  const info = userStore.userInfo;
+  if (!info?.tenantId) return '';
+  return info.tenantName || '';
+});
+
+/** 是否提供切换租户入口。开启多租户且有可切换租户时显示 */
+const canSwitchTenant = computed<boolean>(() => !!userStore.userInfo?.enableTenant && (userStore.userInfo?.tenants?.length ?? 0) > 0);
+
 function goLogin() {
   router.replace({ path: loginPageUrl, query: { redirect: normalizeAuthRedirect(route.query.redirect) } });
+}
+
+function goTenants() {
+  router.push('/tenants');
 }
 </script>
 
@@ -78,6 +110,22 @@ function goLogin() {
 .title {
   margin: 0;
   font-size: 1.75rem;
+}
+
+.tenant-hint {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-regular);
+  font-size: 0.95rem;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .desc {

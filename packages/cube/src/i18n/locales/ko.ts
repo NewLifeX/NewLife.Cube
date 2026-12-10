@@ -1,4 +1,8 @@
 export default {
+  'login.tenantBanner': 'Signing in to: {name}',
+  'login.tenantSwitch': 'Switch tenant',
+  'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
+  'pageUnauthorized.switchTenant': 'Switch tenant',
   'menu.home': '홈',
   'button.cancel': '취소',
   'button.save': '저장',

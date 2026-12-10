@@ -1528,6 +1528,8 @@ export default {
   'pageUnauthorized.desc':
     'Sorry, you are not signed in or your session has expired. Please click the button below to sign in again.',
   'pageUnauthorized.goLogin': 'Sign in now',
+  'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
+  'pageUnauthorized.switchTenant': 'Switch tenant',
 
   'listChart.title': 'Charts',
   'listChart.empty': 'No chart data',
@@ -1656,6 +1658,8 @@ export default {
   'forgot.prev': 'Previous step',
 
   "route.register": "Register",
+"login.tenantBanner": "Signing in to: {name}",
+  "login.tenantSwitch": "Switch tenant",
   "login.passwordLogin": "Password",
   "login.smsLogin": "SMS code",
   "login.mailLogin": "Email code",
