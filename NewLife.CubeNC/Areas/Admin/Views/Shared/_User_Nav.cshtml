@@ -24,7 +24,8 @@
         dic["Basic info"] = "/Admin/User/Info";
         dic["Change password"] = "/Admin/User/ChangePassword";
         dic["Third-party authorization"] = "/Admin/User/Binds";
-        dic["My tenants"] = "/Admin/User/TenantSetting";
+        // 多租户关闭时「我的租户」页只剩空列表，入口一并隐藏，避免误导（与租户菜单跟随同一开关）
+        if (NewLife.Cube.CubeSetting.Current.EnableTenant) dic["My tenants"] = "/Admin/User/TenantSetting";
     }
     // 用户页对非系统角色只读（资料编辑走用户中心），此处统一指向只读查看页
     dic[user + ""] = $"/Admin/User/Detail?Id={userId}";

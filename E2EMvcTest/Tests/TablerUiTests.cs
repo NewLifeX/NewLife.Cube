@@ -872,5 +872,29 @@ public sealed class TablerUiTests : IAsyncLifetime
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
         Assert.True(await _page.Locator(".profile-tabs").CountAsync() > 0, $"[{testId}] 详情页没有渲染用户中心导航");
     }
+
+    [Fact(DisplayName = "TC-TABLER-025 关闭多租户时用户中心不显示「我的租户」入口")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_025_MyTenantsHiddenWhenDisabled()
+    {
+        const String testId = "TC-TABLER-025";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+
+        // 默认配置下多租户是关闭的：入口与租户菜单跟随同一开关
+        var enabled = DatabaseHelper.GetCubeParameter("EnableTenant");
+        Assert.Equal("false", enabled);
+
+        // 日志页按 userId 挂载 _User_Nav（渲染 profile-tabs 的那份分片）
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Log?userId=1");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var tabs = _page.Locator(".profile-tabs");
+        Assert.True(await tabs.CountAsync() > 0, $"[{testId}] 用户中心没有渲染导航");
+
+        var myTenants = tabs.First.Locator("a[href*='/Admin/User/TenantSetting']");
+        Assert.Equal(0, await myTenants.CountAsync());
+    }
 }
 
