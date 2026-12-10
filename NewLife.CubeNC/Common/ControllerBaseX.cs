@@ -141,10 +141,10 @@ public class ControllerBaseX : Controller
         get
         {
             if (Request.ContentType.EqualIgnoreCase("application/json")) return true;
-
             if (Request.Headers["Accept"].Any(e => e.Split(',').Any(a => a.Trim() == "application/json"))) return true;
 
-            if (GetRequest("output").EqualIgnoreCase("json")) return true;
+            // 仅读取查询串，避免 POST 大表单被强制解析后触发表单限制异常
+            if (Request.Query["output"].ToString().EqualIgnoreCase("json")) return true;
             if ((RouteData.Values["output"] + "").EqualIgnoreCase("json")) return true;
 
             return false;

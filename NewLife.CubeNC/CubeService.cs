@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Razor;
@@ -127,6 +128,10 @@ public static class CubeService
                 .AllowCredentials()
                 .WithOrigins(origins)));
         }
+
+        // 表单键值对数量上限。默认1024，批量权限/多选表单等大表单容易超出，按配置放宽
+        if (set.FormValueCountLimit > 0)
+            services.Configure<FormOptions>(options => options.ValueCountLimit = set.FormValueCountLimit);
 
         services.Configure<MvcOptions>(options =>
         {
