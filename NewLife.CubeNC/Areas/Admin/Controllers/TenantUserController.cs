@@ -4,6 +4,7 @@ using NewLife;
 using NewLife.Cube.Areas.Admin;
 using NewLife.Cube.ViewModels;
 using NewLife.Log;
+using NewLife.Security;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -13,7 +14,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 
 /// <summary>租户关系</summary>
 [AdminArea]
-[Menu(10, false, Icon = "fa-users", Mode = MenuModes.Admin | MenuModes.Tenant, LastUpdate = "20261206", Searchable = false)]
+[Menu(10, true, Icon = "fa-users", Mode = MenuModes.Admin | MenuModes.Tenant, LastUpdate = "20261210", Searchable = true)]
 public class TenantUserController : EntityController<TenantUser, TenantUserModel>
 {
     private readonly ITenantContext _tenantContext;
@@ -60,6 +61,12 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             if (ff != null) ff.GroupView = "_Form_UserId";
             var ef = EditFormFields.GetField("UserId") as FormField;
             if (ef != null) ef.GroupView = "_Form_UserId";
+        }
+
+        // 成员列表：用户列显示账号或邀请标识，便于识别待加入成员
+        {
+            var lf = ListFields.GetField("UserId") as ListField;
+            if (lf != null) lf.GetValue = entity => (entity as TenantUser)?.UserId > 0 ? UserX.FindById((entity as TenantUser).UserId) + "" : (entity as TenantUser)?.InviteKey + "";
         }
     }
 
@@ -153,10 +160,14 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             }
         }
 
+        // 成员来源信息属于系统审计字段，界面不展示，避免租户管理员改到邀请状态
+        if (kind is ViewKinds.AddForm or ViewKinds.EditForm or ViewKinds.Detail)
+            rs.RemoveField("InviteKey");
+
         return rs;
     }
 
-    /// <summary>列表。租户关系页只能从租户页进入，管理后台无 tenantId 时回到租户列表</summary>
+    /// <summary>列表。租户内直接进入本租户成员；管理后台无 tenantId 时回到租户列表</summary>
     /// <param name="p">分页参数</param>
     /// <returns>列表页或租户列表</returns>
     public override ActionResult Index(Pager p = null)
@@ -197,7 +208,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         if (type == DataObjectMethodType.Insert)
         {
             if (entity.TenantId == 0) entity.TenantId = _tenantContext.TenantId;
-            if (entity.UserId == 0) entity.UserId = ManageProvider.Provider.Current.Id;
+            if (entity.UserId == 0 && entity.InviteKey.IsNullOrEmpty()) entity.UserId = ManageProvider.Provider.Current.Id;
 
             // 同一租户下不允许重复绑定同一用户
             if (post && entity.TenantId > 0 && entity.UserId > 0)
@@ -231,14 +242,21 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
 
     /// <summary>添加成员</summary>
     /// <param name="tenantId">租户编号</param>
-    /// <param name="userId">用户编号</param>
+    /// <param name="userId">用户编号。按账号添加时传入</param>
     /// <param name="roleIds">角色组</param>
+    /// <param name="mobile">手机号。按手机/邮箱添加时传入</param>
+    /// <param name="mail">邮箱。按手机/邮箱添加时传入</param>
     [HttpPost]
     [EntityAuthorize(PermissionFlags.Insert)]
-    public ActionResult AddMember(Int32 tenantId, Int32 userId, Int32[] roleIds)
+    public ActionResult AddMember(Int32 tenantId, Int32 userId, Int32[] roleIds, String mobile = null, String mail = null)
     {
         var tid = GetEffectiveTenantId(tenantId);
         if (tid <= 0) throw new InvalidOperationException("Please select a tenant");
+
+        // 前端提交手机号或邮箱时，走「按手机/邮箱添加」，由配置决定是否建号或等待同意
+        if (userId <= 0 && (!mobile.IsNullOrWhiteSpace() || !mail.IsNullOrWhiteSpace()))
+            return AddMemberByKey(tid, mobile, mail, roleIds);
+
         if (userId <= 0) throw new InvalidOperationException("Please select a user");
 
         var tu = TenantUser.FindByTenantIdAndUserId(tid, userId);
@@ -258,12 +276,97 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             UserId = userId,
             RoleIds = ids.Join(","),
             Enable = true,
+            InviteKey = null,
         };
         tu.Insert();
 
         LogProvider.Provider.WriteLog(L.TLog("Tenant"), L.TLog("Add member"), true, L.TLog("Added user [{0}] to tenant [{1}]", userId, tid), userId, userId + "", ip: HttpContext.GetUserHost());
 
         return Json(0, "Added", new { tu.Id, UserName = UserX.FindById(userId)?.ToString() });
+    }
+
+    /// <summary>按手机号或邮箱添加成员。按 <see cref="TenantJoinModes"/> 决定直接关联、建号还是等待同意</summary>
+    /// <param name="tenantId">租户编号</param>
+    /// <param name="mobile">手机号</param>
+    /// <param name="mail">邮箱</param>
+    /// <param name="roleIds">角色组</param>
+    /// <returns></returns>
+    private ActionResult AddMemberByKey(Int32 tenantId, String mobile, String mail, Int32[] roleIds)
+    {
+        var mode = CubeSetting.Current.TenantJoinMode;
+        var input = mail.IsNullOrWhiteSpace() ? mobile : mail;
+        var key = TenantJoinHelper.Normalize(input);
+        if (key == null) throw new InvalidOperationException("Please enter a valid mobile number or email address");
+
+        var tenant = Tenant.FindById(tenantId);
+        var defaultRoleIds = ResolveAllowedRoleIds(tenant?.RoleIds).ToArray();
+        var ids = roleIds is { Length: > 0 } ? roleIds : defaultRoleIds;
+
+        // 已存在的用户直接关联；不存在的用户按模式处理
+        var user = TenantJoinHelper.FindUser(key);
+        if (user != null)
+        {
+            var bound = TenantUser.FindByTenantIdAndUserId(tenantId, user.Id);
+            if (bound != null) throw new InvalidOperationException("The user already exists in current tenant!");
+
+            var tu = new TenantUser
+            {
+                TenantId = tenantId,
+                UserId = user.Id,
+                RoleIds = ids.Join(","),
+                Enable = true,
+                InviteKey = key,
+            };
+            tu.Insert();
+
+            return Json(0, "Added", new { tu.Id, UserName = user.ToString(), Pending = false });
+        }
+
+        // 不存在：只有 AutoCreate 才建号，Consent 建待加入记录（UserId=0），ExistingOnly 直接报错
+        if (mode == TenantJoinModes.ExistingOnly) throw new InvalidOperationException("The mobile or email does not belong to any user");
+
+        if (TenantJoinHelper.FindPending(tenantId, key) != null) throw new InvalidOperationException("The member is already waiting to join");
+
+        if (mode == TenantJoinModes.AutoCreate)
+        {
+            var random = Rand.NextString(12);
+            var hash = ManageProvider.Provider.PasswordProvider.Hash(random);
+            var created = TenantJoinHelper.EnsureUser(key, hash);
+            if (created == null) throw new InvalidOperationException("Failed to create the user");
+
+            var tu = new TenantUser
+            {
+                TenantId = tenantId,
+                UserId = created.Id,
+                RoleIds = ids.Join(","),
+                Enable = true,
+                InviteKey = key,
+            };
+            tu.Insert();
+
+            LogProvider.Provider.WriteLog(L.TLog("Tenant"), L.TLog("Create member"), true,
+                L.TLog("Created user [{0}] and added to tenant [{1}]", created.Id, tenantId), created.Id, created + "", ip: HttpContext.GetUserHost());
+
+            return Json(0, "Added", new { tu.Id, UserName = created.ToString(), Pending = false });
+        }
+
+        // Consent：先落待加入记录，等对方登录后由 EnsureTenantUser 接受
+        {
+            var tu = new TenantUser
+            {
+                TenantId = tenantId,
+                UserId = 0,
+                RoleIds = ids.Join(","),
+                Enable = false,
+                InviteKey = key,
+            };
+            tu.Insert();
+
+            LogProvider.Provider.WriteLog(L.TLog("Tenant"), L.TLog("Invite member"), true,
+                L.TLog("Invited [{0}] to tenant [{1}], waiting for consent", key, tenantId), 0, key, ip: HttpContext.GetUserHost());
+
+            return Json(0, "Pending", new { tu.Id, UserName = key, Pending = true });
+        }
     }
 
     /// <summary>移除成员</summary>
@@ -305,7 +408,6 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         tu.Update();
 
         LogProvider.Provider.WriteLog(L.TLog("Tenant"), enable ? L.TLog("Enable member") : L.TLog("Disable member"), true, L.TLog("Tenant [{0}] user [{1}]", tid, tu.UserId), tu.UserId, tu.UserId + "", ip: HttpContext.GetUserHost());
-
         return Json(0, enable ? "Enabled" : "Disabled");
     }
 

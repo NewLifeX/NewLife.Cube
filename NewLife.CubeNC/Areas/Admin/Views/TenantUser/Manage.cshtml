@@ -36,6 +36,9 @@
             <div class="form-group" style="min-width:320px;vertical-align:top;">
                 @await Html.PartialAsync("_SelectUser", new SelectUserModel { Id = "userId", UserId = 0 })
             </div>
+            <div class="form-group" style="min-width:220px;vertical-align:top;">
+                <input type="text" id="mobile" name="mobile" class="form-control" placeholder="@L.T("Mobile or email (if not registered)")" />
+            </div>
             <div class="form-group" style="vertical-align:top;">
                 <select id="roleIds" name="roleIds" class="form-control multiselect" multiple="multiple" title="@L.T("Multiple roles allowed")">
                     @foreach (var role in roles)
@@ -47,7 +50,7 @@
             <div class="form-group">
                 <button type="button" class="btn btn-success" onclick="addMember()"><i class="fa fa-plus"></i> @L.T("Add member")</button>
             </div>
-            <span class="help-block">@L.T("Search a user to add to the current tenant and assign roles at the same time")</span>
+            <span class="help-block">@L.T("Pick an existing user, or fill in a mobile/email to add or invite a member; the join mode is decided by the system setting")</span>
         </form>
     </div>
 }
@@ -67,10 +70,14 @@
         {
             var user = XCode.Membership.User.FindById(tu.UserId);
             <tr>
-                <td>@(user?.ToString())</td>
+                <td>@(tu.UserId > 0 ? user?.ToString() : tu.InviteKey)</td>
                 <td>@tu.RoleNames</td>
                 <td>
-                    @if (tu.Enable)
+                    @if (tu.UserId <= 0)
+                    {
+                        <span class="label label-warning">@L.T("Pending consent")</span>
+                    }
+                    else if (tu.Enable)
                     {
                         <span class="label label-success">@L.T("Normal")</span>
                     }
@@ -105,11 +112,15 @@
 <script type="text/javascript">
     function addMember() {
         var userId = $('#userId').val();
-        if (!userId) { alert('@L.T("Search and select a user first")'); return; }
+        var mobile = $.trim($('#mobile').val() || '');
+        if (!userId && !mobile) { alert('@L.T("Search and select a user first, or fill in a mobile/email")'); return; }
+        var data = $('#addMemberForm').serialize();
+        // 未选择已有用户时，按手机号/邮箱添加；由服务端按加入方式处理
+        if (!userId) data = data.replace(/(^|&)userId=[^&]*/, '$1');
         $.ajax({
             url: '/Admin/TenantUser/AddMember',
             type: 'POST',
-            data: $('#addMemberForm').serialize(),
+            data: data,
             dataType: 'json',
             success: function (json) {
                 if (json && json.code === 0) {

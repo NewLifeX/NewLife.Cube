@@ -364,15 +364,22 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
 
     /// <summary>添加成员。一次写入用户与租户角色，避免先建空关系再改角色</summary>
     /// <param name="tenantId">租户编号</param>
-    /// <param name="userId">用户编号</param>
+    /// <param name="userId">用户编号。按账号添加时传入</param>
     /// <param name="roleIds">角色组，逗号分隔</param>
+    /// <param name="mobile">手机号。按手机/邮箱添加时传入</param>
+    /// <param name="mail">邮箱。按手机/邮箱添加时传入</param>
     /// <returns>新建关系</returns>
     [HttpPost("/api/[area]/[controller]/AddMember")]
     [EntityAuthorize(PermissionFlags.Insert)]
-    public ActionResult AddMember(Int32 tenantId, Int32 userId, String roleIds)
+    public ActionResult AddMember(Int32 tenantId, Int32 userId, String roleIds, String mobile = null, String mail = null)
     {
         var tid = GetEffectiveTenantId(tenantId);
         if (tid <= 0) throw new XException(L.T("Please select a tenant"));
+
+        // 前端提交手机号或邮箱时走「按手机/邮箱添加」，由配置决定是否建号或等待同意
+        if (userId <= 0 && (!mobile.IsNullOrWhiteSpace() || !mail.IsNullOrWhiteSpace()))
+            return AddMemberByKey(tid, mobile, mail, roleIds);
+
         if (userId <= 0) throw new XException(L.T("Please select a user"));
 
         var exists = TenantUser.FindByTenantIdAndUserId(tid, userId);
@@ -393,10 +400,96 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             UserId = userId,
             RoleIds = normalized,
             Enable = true,
+            InviteKey = null,
         };
         tu.Insert();
 
         return Json(0, L.T("Added"), new { tu.Id });
+    }
+
+    /// <summary>按手机号或邮箱添加成员。按 <see cref="TenantJoinModes"/> 决定直接关联、建号还是等待同意</summary>
+    /// <param name="tenantId">租户编号</param>
+    /// <param name="mobile">手机号</param>
+    /// <param name="mail">邮箱</param>
+    /// <param name="roleIds">角色组</param>
+    /// <returns></returns>
+    private ActionResult AddMemberByKey(Int32 tenantId, String mobile, String mail, String roleIds)
+    {
+        var mode = CubeSetting.Current.TenantJoinMode;
+        var input = mail.IsNullOrWhiteSpace() ? mobile : mail;
+        var key = TenantJoinHelper.Normalize(input);
+        if (key == null) throw new XException(L.T("Please enter a valid mobile number or email address"));
+
+        var tenant = Tenant.FindById(tenantId);
+        if (tenant == null) throw new XException(L.T("Please select a tenant"));
+        var allowedRoleIds = ResolveAllowedRoleIds(tenant.RoleIds);
+        var roleReason = TenantMemberRules.RoleScopeReason(roleIds, String.Join(",", allowedRoleIds));
+        if (roleReason != null) throw new XException(L.T(roleReason));
+
+        var normalized = TenantMemberRules.NormalizeRoleIds(roleIds) ?? (allowedRoleIds.Count > 0 ? allowedRoleIds[0].ToString() : null);
+
+        // 已存在的用户直接关联；不存在的用户按模式处理
+        var user = TenantJoinHelper.FindUser(key);
+        if (user != null)
+        {
+            if (TenantUser.FindByTenantIdAndUserId(tenantId, user.Id) != null) throw new XException(L.T("The user already exists in current tenant!"));
+
+            var tu = new TenantUser
+            {
+                TenantId = tenantId,
+                UserId = user.Id,
+                RoleIds = normalized,
+                Enable = true,
+                InviteKey = key,
+            };
+            tu.Insert();
+
+            return Json(0, "Added", new { tu.Id, Pending = false });
+        }
+
+        // 不存在：只有 AutoCreate 才建号，Consent 建待加入记录（UserId=0），ExistingOnly 直接报错
+        if (mode == TenantJoinModes.ExistingOnly) throw new InvalidOperationException("The mobile or email does not belong to any user");
+
+        if (TenantJoinHelper.FindPending(tenantId, key) != null) throw new XException(L.T("The member is already waiting to join"));
+
+        if (mode == TenantJoinModes.AutoCreate)
+        {
+            var random = NewLife.Security.Rand.NextString(12);
+            var hash = ManageProvider.Provider.PasswordProvider.Hash(random);
+            var created = TenantJoinHelper.EnsureUser(key, hash);
+            if (created == null) throw new XException(L.T("Failed to create the user"));
+
+            var tu = new TenantUser
+            {
+                TenantId = tenantId,
+                UserId = created.Id,
+                RoleIds = normalized,
+                Enable = true,
+                InviteKey = key,
+            };
+            tu.Insert();
+
+            LogProvider.Provider.WriteLog(L.TLog("Tenant"), L.TLog("Create member"), true,
+                L.TLog("Created user [{0}] and added to tenant [{1}]", created.Id, tenantId), created.Id, created + "", ip: HttpContext.GetUserHost());
+
+            return Json(0, "Added", new { tu.Id, Pending = false });
+        }
+
+        // Consent：先落待加入记录，等对方登录后接受
+        var pending = new TenantUser
+        {
+            TenantId = tenantId,
+            UserId = 0,
+            RoleIds = normalized,
+            Enable = false,
+            InviteKey = key,
+        };
+        pending.Insert();
+
+        LogProvider.Provider.WriteLog(L.TLog("Tenant"), L.TLog("Invite member"), true,
+            L.TLog("Invited [{0}] to tenant [{1}], waiting for consent", key, tenantId), 0, key, ip: HttpContext.GetUserHost());
+
+        return Json(0, L.T("Pending"), new { pending.Id, Pending = true });
     }
 
     /// <summary>搜索数据集。管理后台模式必须明确租户，任何经此方法的列表、导出、按条件删除都只落在一个租户内</summary>
