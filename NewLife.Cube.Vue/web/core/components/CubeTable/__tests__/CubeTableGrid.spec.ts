@@ -82,6 +82,23 @@ describe('CubeTableGrid 列渲染', () => {
     expect(text).toContain('模具');
   });
 
+  it('应该只下发最小宽度并标记伸缩格 当列声明上下限区间时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [{ ...FIELDS.name, minWidth: 120, maxWidth: 200 }],
+      list: [{ Name: '泵体' }],
+    });
+    const wrapper = await mountGrid(ctx, {
+      slots: { 'col-Name': '<i class="probe">{{ value }}</i>' },
+    });
+    const column = wrapper
+      .findAllComponents({ name: 'ElTableColumn' })
+      .find((c) => c.props('label') === '名称')!;
+
+    // 给了 width 会被 Element Plus 当起始宽度钉死，区间自适应失效
+    expect(column.props('width') ?? '').toBe('');
+    expect(column.props('minWidth')).toBe(120);
+    expect(wrapper.findAll('.ctg-cell-slot-auto').some((n) => n.find('.probe').exists())).toBe(true);  });
+
   it('应该给空值一个占位而不是留白 当单元格为空时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: null }] });
     expect(await textOf(ctx)).toContain('—');

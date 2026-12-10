@@ -134,10 +134,11 @@ const hasWidthRange = computed(() => columns.value.some((c) => c.tableLayout ===
  * 列宽绑定
  *
  * 定宽列直接给 width（auto 布局下浏览器同样遵循 width，不会被内容压缩）；
- * 区间列不传 width，交给 min/max 区间撑开，避免整表被钉死。
+ * 区间列只给 min-width，不给 width：给了 width 后 Element Plus 会把它当成起始宽度写死，
+ * 列宽既不随内容撑开，也抹平了「短内容窄、长内容宽」的自适应效果。
  */
 function columnWidthBind(column: CubeColumnView): Record<string, unknown> {
-  if (column.tableLayout === 'auto') return {};
+  if (column.tableLayout === 'auto') return { minWidth: column.minWidth };
   return { width: column.width === 'auto' ? undefined : column.width };
 }
 
@@ -164,6 +165,12 @@ function flexStyle(column: CubeColumnView): Record<string, string> | undefined {
   if (column.minWidth !== undefined) style['--ctg-min-width'] = String(column.minWidth) + 'px';
   if (column.maxWidth !== undefined) style['--ctg-max-width'] = String(column.maxWidth) + 'px';
   return style;
+}
+
+/** 单元格样式：区间列的 min/max 以行内变量下发，作用在 td 上才会生效（列上的 style 不会透传） */
+function cellStyle(column: CubeColumnView): Record<string, string> | undefined {
+  if (column.tableLayout !== 'auto') return undefined;
+  return flexStyle(column);
 }
 
 function flexClass(column: CubeColumnView): string {
@@ -503,21 +510,24 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :label="column.label"
         :prop="column.key"
         v-bind="columnWidthBind(column)"
-        :min-width="column.tableLayout === 'auto' ? column.maxWidth ?? column.minWidth : column.minWidth"
-        :style="column.tableLayout === 'auto' ? flexStyle(column) : undefined"
+        :min-width="column.minWidth"
         :align="column.align"
         :fixed="column.fixed"
         :class-name="flexClass(column)"
+        :style="cellStyle(column)"
         :show-overflow-tooltip="column.tableLayout === 'auto' ? false : shouldShowOverflowTooltip(column)"
       >
+        <!-- 单单元格插槽：有页面自定义时整格替换；区间列外面按内容宽度收缩，让单元格按真实文本宽度参与定宽 -->
         <template v-if="$slots[slotName(column)]" #default="scope">
-          <slot
-            :name="slotName(column)"
-            :row="scope.row"
-            :column="column"
-            :value="raw(scope.row, column)"
-            :index="scope.$index"
-          />
+          <span :class="{ 'ctg-cell-slot-auto': column.tableLayout === 'auto' }">
+            <slot
+              :name="slotName(column)"
+              :row="scope.row"
+              :column="column"
+              :value="raw(scope.row, column)"
+              :index="scope.$index"
+            />
+          </span>
         </template>
 
         <template v-else #default="scope">
@@ -828,6 +838,20 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   min-width: var(--ctg-min-width, 80px);
   max-width: var(--ctg-max-width, none);
   overflow: hidden;
+}
+
+/* 区间列的内容贴左且按真实宽度参与定宽：容器取 fit-content，内容自然宽度参与定宽，列宽才能随内容撑开；
+   若拉满单元格宽度，整列会被同列最宽内容一次性撑到上限 */
+.ctg .ctg-cell-slot-auto {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* 区间列内的文本兜底：超过上限后由容器宽度省略 */
+.ctg .ctg-cell-slot-auto :deep(.cell-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ctg :deep(.el-table__header th.ctg-flex .cell) {
