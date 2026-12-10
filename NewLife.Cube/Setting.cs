@@ -499,6 +499,21 @@ public class CubeSetting : Config<CubeSetting>
     [Category("System")]
     public TenantQueryPolicies TenantQueryPolicy { get; set; } = TenantQueryPolicies.DenyWithEmpty;
 
+    /// <summary>租户内无权限提示。开启后在无权限提示中带上当前租户名称，便于用户判断是权限不足还是进错了租户</summary>
+    [Description("Tenant permission hints. Shows the current tenant name in permission-denied messages so users can tell whether they lack permission or entered the wrong tenant")]
+    [Category("System")]
+    public Boolean TenantDeniedTip { get; set; } = true;
+
+    /// <summary>登录页显示租户。开启后在登录页顶部提示当前正在登录的租户</summary>
+    [Description("Show tenant on the sign-in page. Displays which tenant is being signed in to")]
+    [Category("System")]
+    public Boolean LoginShowTenant { get; set; }
+
+    /// <summary>登录页切换租户。开启后在登录页提供租户下拉，可在登录前切换租户</summary>
+    [Description("Switch tenant on the sign-in page. Provides a tenant dropdown so users can switch before signing in")]
+    [Category("System")]
+    public Boolean LoginTenantSwitch { get; set; }
+
     /// <summary>用户在线。是否记录用户在线信息，0表示不记录，1表示仅记录已登录用户，2表示记录所有访客。默认2</summary>
     [Description("User online. 0: do not record; 1: signed-in users only; 2: all visitors (default)")]
     [Category("System")]

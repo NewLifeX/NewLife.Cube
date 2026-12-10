@@ -717,3 +717,7 @@
 "Provinces": "Provinces"
 "High": "High"
 "Low": "Low"
+" (Current tenant: {0})": "(Current tenant: {0})"
+"Tenant permission hints. Shows the current tenant name in permission-denied messages so users can tell whether they lack permission or entered the wrong tenant": "Tenant permission hints. Shows the current tenant name in permission-denied messages so users can tell whether they lack permission or entered the wrong tenant"
+"Show tenant on the sign-in page. Displays which tenant is being signed in to": "Show tenant on the sign-in page. Displays which tenant is being signed in to"
+"Switch tenant on the sign-in page. Provides a tenant dropdown so users can switch before signing in": "Switch tenant on the sign-in page. Provides a tenant dropdown so users can switch before signing in"

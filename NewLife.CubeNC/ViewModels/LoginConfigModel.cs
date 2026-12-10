@@ -77,6 +77,19 @@ public class OAuthProviderModel
     public String NickName { get; set; }
 }
 
+/// <summary>登录页可切换租户</summary>
+public class TenantOptionModel
+{
+    /// <summary>租户编号</summary>
+    public Int32 Id { get; set; }
+
+    /// <summary>租户编码</summary>
+    public String Code { get; set; }
+
+    /// <summary>租户名称</summary>
+    public String Name { get; set; }
+}
+
 /// <summary>登录配置模型（支持多租户）</summary>
 public class LoginConfigModel
 {
@@ -116,6 +129,27 @@ public class LoginConfigModel
 
     /// <summary>租户Code。有租户时返回租户标识，无租户时为空</summary>
     public String Code => _tenant?.Code;
+
+    /// <summary>当前租户名称。登录页顶部提示"正在登录：xxx"，仅当 EnableTenant 时非空</summary>
+    public String TenantName => _set.EnableTenant ? _tenant?.Name : null;
+
+    /// <summary>是否在登录页显示当前租户</summary>
+    public Boolean LoginShowTenant => _set.EnableTenant && _set.LoginShowTenant;
+
+    /// <summary>是否在登录页提供租户切换下拉</summary>
+    public Boolean LoginTenantSwitch => _set.EnableTenant && _set.LoginTenantSwitch;
+
+    /// <summary>可切换租户列表。仅包含启用租户的编号/编码/名称，供登录前切换使用</summary>
+    /// <remarks>匿名接口只透出这三个字段，不返回成员、角色与菜单，避免租户存在性之外的信息泄露</remarks>
+    public List<TenantOptionModel> Tenants =>
+        _set.EnableTenant && _set.LoginTenantSwitch
+            ? Tenant.FindAllWithCache().Where(e => e.Enable).OrderBy(e => e.Id).Select(e => new TenantOptionModel
+            {
+                Id = e.Id,
+                Code = e.Code,
+                Name = e.Name,
+            }).ToList()
+            : [];
 
     /// <summary>登录能力配置</summary>
     public LoginAbilityModel Login => new()

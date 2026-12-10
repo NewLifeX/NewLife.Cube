@@ -177,6 +177,11 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
 
         var res = $"[{ctrl.ControllerName}/{act.ActionName}]";
         var msg = L.T("User {0} accessing resource {1} requires {2} permission.", user, res, L.T(permission.GetDescription()));
+
+        // 租户模式下补充当前租户：用户看到"无权限"时能判断是权限不足还是进错了租户
+        var tenantName = GetTenantTipName(ctx);
+        if (!tenantName.IsNullOrEmpty()) msg += L.T(" (Current tenant: {0})", tenantName);
+
         LogProvider.Provider.WriteLog(L.TLog("Access"), L.TLog("Deny"), false, msg, ip: ctx.GetUserHost());
         DefaultSpan.Current?.AppendTag(msg);
 
@@ -199,6 +204,20 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
                 ["Menu"] = menu
             };
         return vr;
+    }
+
+    /// <summary>取提示用的租户名称。未开启提示开关或不在租户上下文时返回 null</summary>
+    /// <param name="ctx">HTTP上下文</param>
+    /// <returns>租户名称；不该提示时返回 null</returns>
+    private static String GetTenantTipName(Microsoft.AspNetCore.Http.HttpContext ctx)
+    {
+        if (!CubeSetting.Current.TenantDeniedTip) return null;
+
+        // 租户上下文由 DataScopeMiddleware 设置，请求内有效；中间件未启用或上下文缺失时退回中间件写入的 Items
+        var tenantId = TenantContext.CurrentId;
+        if (tenantId <= 0 && ctx?.Items["TenantId"] is Int32 id) tenantId = id;
+
+        return tenantId > 0 ? Tenant.FindById(tenantId)?.Name : null;
     }
 
     private IMenu ResolveMenu(AuthorizationFilterContext filterContext, Boolean create)
