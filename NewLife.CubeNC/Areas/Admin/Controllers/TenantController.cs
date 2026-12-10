@@ -115,6 +115,11 @@ public class TenantController : EntityController<Tenant, TenantModel>
             if (post && type == DataObjectMethodType.Update)
             {
                 var old = Tenant.FindById(entity.Id);
+
+                // 租户上下文只能改「当前租户」这一条。直接按 Id 改别的租户必须拒绝：
+                // 否则把 Id 换成别家租户就能绕过下面「以库中值为准」的保护，等于改了别人的编码/启用状态。
+                if (old != null && old.Id != _tenantContext.TenantId) throw new InvalidOperationException("Tenant administrators can only modify the current tenant");
+
                 if (old != null && old.Id == _tenantContext.TenantId)
                 {
                     entity.Code = old.Code;

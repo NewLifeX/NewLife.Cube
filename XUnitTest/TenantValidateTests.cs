@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.ComponentModel;
 using System.Reflection;
 using NewLife.Caching;
+using NewLife.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Areas.Admin.Controllers;
@@ -139,5 +141,75 @@ public class TenantValidateTests : IDisposable
         var tenant = new Tenant { Name = $"租户_{Guid.NewGuid():N}", Code = "t" + Guid.NewGuid().ToString("N")[..8], Enable = true };
         tenant.Insert();
         return tenant;
+    }
+
+    [Fact(DisplayName = "租户管理员_按Id改别家租户_被拒绝而不是静默改成自己那条")]
+    public void TenantAdminCannotModifyOtherTenant()
+    {
+        var mine = CreateTenant();
+        var other = CreateTenant();
+        try
+        {
+            var controller = CreateTenantController(mine.Id);
+
+            // 模拟把编辑表单的 Id 换成别家租户，并试图改它的编码与启停
+            var forged = new Tenant { Id = other.Id, Name = "被篡改", Code = "hacked", Enable = false };
+
+            var ex = Assert.Throws<TargetInvocationException>(() => InvokeValid(controller, forged, System.ComponentModel.DataObjectMethodType.Update));
+            Assert.IsType<InvalidOperationException>(ex.InnerException);
+
+            // 库里的别家租户必须原样
+            var reload = Tenant.FindById(other.Id)!;
+            Assert.NotEqual("hacked", reload.Code);
+            Assert.True(reload.Enable);
+        }
+        finally
+        {
+            mine.Delete();
+            other.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "租户管理员_改自己这条_编码等只读字段以库中值为准")]
+    public void TenantAdminKeepsReadOnlyFieldsOnOwnTenant()
+    {
+        var mine = CreateTenant();
+        try
+        {
+            var controller = CreateTenantController(mine.Id);
+            var originCode = mine.Code;
+
+            var posted = new Tenant { Id = mine.Id, Name = "新名称", Code = "hacked", Enable = false, Type = (XCode.Membership.TenantTypes)9 };
+            InvokeValid(controller, posted, System.ComponentModel.DataObjectMethodType.Update);
+
+            Assert.Equal(originCode, posted.Code);
+            Assert.True(posted.Enable);
+            Assert.Equal("新名称", posted.Name);
+        }
+        finally
+        {
+            mine.Delete();
+        }
+    }
+
+    /// <summary>构造租户控制器，指定当前租户（模拟租户管理员进租户）</summary>
+    private static TenantController CreateTenantController(Int32 tenantId) => new(new FakeTenantContext { Mode = TenantMode.Tenant, TenantId = tenantId })
+    {
+        ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+    };
+
+    /// <summary>反射调用受保护的 Valid</summary>
+    private static Boolean InvokeValid(TenantController controller, Tenant entity, System.ComponentModel.DataObjectMethodType type)
+    {
+        var method = typeof(TenantController).GetMethod("Valid", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.NotNull(method);
+        return (Boolean)method!.Invoke(controller, [entity, type, true])!;
+    }
+
+    private sealed class FakeTenantContext : ITenantContext
+    {
+        public TenantMode Mode { get; set; }
+        public Int32 TenantId { get; set; }
+        public ITenant Tenant { get; set; } = null!;
     }
 }
