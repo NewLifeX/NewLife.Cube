@@ -17,7 +17,10 @@
 | 有几种用法？ | 三种：纯后台（`EnableTenant=false`）、租户模式下的管理后台（`TenantId=0`）、租户模式下的租户（`TenantId>0`） |
 | 数据怎么隔离？ | 共享数据库、共享表，靠 `TenantId` 行级隔离；没有独立库/独立 Schema 模式 |
 | 进入租户后用什么角色？ | **租户关系里的角色替代用户自有角色**，后台角色不会带进租户 |
-| 租户能自己建角色吗？ | **不能**。租户复用全局角色，权限位由系统管理员在后台维护 |
+| 租户能自己建角色吗？ | **能**，但只能建本租户的角色（`TenantId=当前租户`），权限位由系统管理员配置 |
+| 租户管理员默认有哪些菜单？ | 租户、角色、部门、成员，启动时自动授权（`TenantMenuGrant`），均只在本租户内生效 |
+| 租户里能改租户本身吗？ | 能，但只有一条（当前租户），且只能改名称/Logo/域名/备注，见第 7.5 节 |
+| 用户还没注册怎么分配？ | 按手机/邮箱添加成员，由 `TenantJoinMode` 三档决定：报错 / 自动建号 / 等待对方登录确认，见第 3.6 节 |
 | 租户默认有哪些角色？ | 普通用户、高级用户、租户管理员（`TenantMemberRules.DefaultRoleNames`） |
 | 历史租户没有角色组怎么办？ | 不用迁移脚本。保存租户时写回默认三角色，读取与校验同样兜底 |
 | 为什么后台能看用户列表，进租户就 403？ | 租户内用的是租户角色；提示会带上当前租户名（`TenantDeniedTip`） |
@@ -63,9 +66,11 @@
 
 ### 3.1 `TenantUser` 记录"谁在哪个租户"
 
-字段：`TenantId`、`UserId`、`Enable`、`DepartmentId`、`RoleId`（主角色）、`RoleIds`（附加角色）。
+字段：`TenantId`、`UserId`、`Enable`、`DepartmentId`、`RoleId`（主角色）、`RoleIds`（附加角色），以及待加入成员的 `InviteKey`（见第 3.6 节）。
 
 一个用户可以属于多个租户，每个租户里的角色可以不同。
+
+`TenantUser` 在租户模式下的菜单名就是「成员」，是租户管理员维护本租户用户的唯一入口；列表通过 `UserId` 关联带出账号、昵称、部门，不冗余存字段。
 
 ### 3.2 进入租户后，角色被"替代"而不是叠加
 
@@ -77,11 +82,12 @@
 
 `User.GetRoleIds()` 在租户上下文下只取租户关系的角色。因此"后台能看的页面，租户里不一定能看"是设计本意，不是 bug。反过来，曾尝试在自有角色上叠加租户角色，会导致 `User.Roles` 与 `ManageProvider.Has` 两条鉴权路径不一致，已放弃。
 
-### 3.3 租户内复用全局角色
+### 3.3 租户角色
 
-- 可用角色全部来自全局角色（`Role.TenantId = 0`），租户内**不新建角色**。
-- 原因：新建角色必须勾选菜单与权限位，而租户管理员不应该看到全系统的菜单和权限体系。
-- 系统管理员在 **管理后台 → 角色 → 权限** 配好权限位，租户只负责"选角色"。
+- 租户可以在租户内新建、改名、启停、删除**本租户的角色**（`Role.TenantId = 当前租户`）。
+- **权限位只有系统管理员能配**。租户管理员打开角色页时看不到权限面板，接口也不接受权限提交。
+- 全局角色（`Role.TenantId = 0`）租户看不到、改不了。
+- 系统管理员在 **管理后台 → 角色 → 权限** 配好权限位；给租户角色配权限时只列出租户可见的菜单，避免把系统管理菜单授权进租户。
 
 ### 3.4 角色组为空时自动兜底
 
@@ -90,13 +96,39 @@
 - **保存租户时**补齐并写回数据库，不是只在读的时候假装有；
 - **读取与校验时**同样兜底（`TenantMemberRules.ResolveAllowedRoleIds`），所以历史租户不需要迁移脚本。
 
-> 2026-12 之前有个缺陷：成员角色下拉在 `RoleIds` 为空时是空的，导致成员分配不了角色，进租户后处处 403。现已统一走 `ResolveAllowedRoleIds`。
-
 ### 3.5 成员操作保护
 
 - 不能停用或移除最后一个租户管理员；
 - 租户管理员只能在本租户可用角色里选，不能给自己提权；
-- 成员入口默认从「租户列表 → 成员」进入，租户关系页不参与菜单搜索。
+- 成员页在租户内直接可见；管理后台仍从「租户列表 → 成员」进入。
+
+### 3.6 添加成员：按手机号或邮箱
+
+租户管理员添加成员时只填一项：**手机号或邮箱**。由配置项 `TenantJoinMode` 决定怎么处理：
+
+| 模式 | 手机/邮箱已有用户 | 手机/邮箱没有用户 |
+|------|------------------|------------------|
+| `ExistingOnly`（默认） | 建成员关系，立即生效 | 报错「该手机/邮箱不是系统用户」 |
+| `AutoCreate` | 建成员关系，立即生效 | 建 `User`（登录名=手机/邮箱，随机密码），再建成员关系 |
+| `Consent` | 建"待同意"关系 | 报错 |
+
+处理逻辑集中在 `TenantJoinHelper`，界面只提交一个键：
+
+| 方法 | 作用 |
+|------|------|
+| `Normalize` | 把输入规范化成查询键：邮箱转小写，手机号去掉空格与横线；识别不出返回 null |
+| `FindUser` | 按键形态查 `User.Mail` 或 `User.Mobile`，不需要额外存"类型" |
+| `EnsureUser` | `AutoCreate` 时先判重再建号，返回已存在或新建的用户 |
+| `AcceptPending` | 用户登录后按手机/邮箱把待加入关系认领为正式成员 |
+| `FindPending` / `FindAllPending` | 查某租户/全部待加入关系 |
+
+**"待加入"的表示方式**：`TenantUser` 只加一个 `InviteKey` 列。待加入成员就是 `UserId = 0` 且 `InviteKey` 等于对方手机号/邮箱的那一行；对方注册并登录后，`AcceptPending` 把 `UserId` 补上、`Enable` 置真，这一行就成了普通成员。
+
+这样不需要额外状态列：`UserId` 是否为 0 天然区分"已绑定/待加入"，创建人、创建时间、更新人沿用实体自带的扩展字段，超时清理按 `CreateTime` 过滤即可。
+
+唯一性约束跟着调整：`TenantUser` 上原来是 `TenantId+UserId` 唯一，现在改成 `TenantId+UserId+InviteKey` 唯一，否则同一租户下的多个待加入成员（`UserId` 都是 0）会互相冲突。
+
+`AutoCreate` 建号必须守住的两条：手机/邮箱先判重，绝不重复建号；新号和普通注册用户一样，不给任何管理员角色。
 
 ---
 
@@ -279,6 +311,21 @@ public Boolean EnableTenant { get; set; }
 2. 控制器无需特殊处理，`CreateWhere` 自动追加过滤，`TenantFilter` 自动校验；
 3. 自定义配置类想按租户区分时，查询方法加 `tenantId` 参数，例如 `OAuthConfig.GetValids(tenantId, grantType)`。
 
+### 7.5 租户可见范围与默认菜单
+
+开启多租户后，「租户管理员」角色自动获得 租户、角色、部门、成员 四个菜单的增删改查权限（`TenantMenuGrant`，启动时补齐，不删已有授权，不给系统管理菜单）。
+
+租户管理员在这些页面上只能改部分字段：
+
+| 页面 | 可改 | 只读 |
+|------|------|------|
+| 租户 | 名称、Logo、域名、备注；且只有当前租户一条 | 编码、类型、启用、等级、过期时间、角色组、配额 |
+| 角色 | 名称、备注、启用；只能操作本租户的角色 | 权限位、系统角色标记、所属租户 |
+| 部门 | 名称、上级（限本租户）、排序、启用 | 所属租户、负责人 |
+| 成员 | 手机/邮箱、角色、部门、启停 | 所属租户 |
+
+只读靠两层：界面按租户上下文隐藏字段；**提交时必须再校验一遍**，字段被手工塞进请求就拒绝。只靠隐藏界面不够——删掉字段后 `Save` 会用数据库里的旧值，看起来只读，其实能改。
+
 ---
 
 ## 8. 排查清单
@@ -359,37 +406,12 @@ finally { TenantContext.Current = old; }
 
 ---
 
-## 附录：相关源码位置
-
-| 组件 | 路径 |
-|------|------|
-| `ITenant` / `ITenantUser` | `NewLife.XCode/XCode/Membership/Interfaces/` |
-| `Tenant` / `TenantUser` 模型 | `NewLife.XCode/XCode/Membership/Models/` |
-| `TenantContext` | `NewLife.XCode/XCode/Membership/ITenantSource.cs` |
-| `TenantFilter`（实体过滤器） | `NewLife.XCode/XCode/Membership/TenantFilter.cs` |
-| 鉴权扩展点 `ICubeTenantAuthHint` | `NewLife.XCode/XCode/Membership/ICubeTenantAuthHint.cs` |
-| 租户上下文中间件 | `NewLife.CubeNC/WebMiddleware/DataScopeMiddleware.cs` |
-| 租户解析、校验、切换、成员授权 | `NewLife.CubeNC/Membership/ManagerProviderHelper.cs` |
-| 查询过滤 | `NewLife.Cube/Common/ReadOnlyEntityController2.cs` |
-| 租户角色兜底规则 | `NewLife.Cube/Areas/Admin/TenantMemberRules.cs` |
-| 租户与成员管理页 | `NewLife.CubeNC/Areas/Admin/Controllers/TenantController.cs`、`TenantUserController.cs` |
-| 配置项 | `NewLife.Cube/Setting.cs` |
-
-历史实现细节另见《[架构设计](架构设计.md)》的设计决策表。
-
 ## 设计决策
 
 | 决策 | 原因 | 回退损失 |
 |------|------|----------|
 | 租户上下文只由 `DataScopeMiddleware` 设置 | 多一个设置点就多一套时序假设，出问题表现为"同一请求不同代码看到不同租户" | 少数场景需显式 `try/finally` 自行还原 |
 | `GetTenantId` 中 Cookie 优先于请求头 | Cookie 是用户在界面上的显式选择，请求头常由前端注入，不能盖掉用户意图 | 依赖 `X-Tenant` 覆盖 Cookie 的老客户端需改用 Cookie |
-| 撤销 `ICubeTenantAuthHint` 鉴权快照 | 鉴权与判权限同处 `DataScopeMiddleware` 的 `_next()` 内，上下文始终有效，快照解决的是不存在的问题 | 无；`GetRoleIds()` 直接读 `TenantContext` 即可 |
-
-## 变更记录
-
-| 版本 | 日期 | 说明 |
-|------|------|------|
-| v2.1 | 2026-12-10 | 明确租户上下文单一设置者（仅 `DataScopeMiddleware`），`GetTenantId` 改为 Cookie 优先；撤销曾引入的 `ICubeTenantAuthHint` 鉴权快照方案 |
-| v2.0 | 2026-12-10 | 合并两份旧文档，改为按功能链路组织；补充租户角色体系、可见性开关、排查清单；删除与代码不符的示例 |
-| v1.1 | 2025 | 统一 `TenantContext` 体系，增强 `TenantModule` 校验 |
-| v1.0 | 2024 | 初始多租户架构设计 |
+| 租户角色替代用户自有角色，不叠加 | 两条鉴权路径（`User.Roles` 与 `ManageProvider.Has`）必须看到同一份角色，否则同一人能看到不同结果 | 后台能看的页面在租户里可能看不到，属预期行为 |
+| 租户只能改部分字段，服务端显式校验 | 只隐藏界面字段挡不住手工构造的请求，删字段后 `Save` 仍会用库里的旧值 | 租户管理员提需求走系统管理员，不能自助改编码/等级/角色组 |
+| 成员加入方式做成配置枚举 | 不同客户对"能不能建号/要不要同意"要求不同，做一套机制配档位比做三套功能简单 | `AutoCreate` 下放建号权，需靠"先判重、新号与注册用户同权"兜底 |
