@@ -69,12 +69,13 @@ public sealed class AppFixture : IAsyncLifetime
     {
         EnsureDirectories();
 
-        var alreadyRunning = await IsServerReadyAsync(TimeSpan.Zero);
-        if (!alreadyRunning)
-        {
-            _process = StartCubeSSO();
-            await WaitForServerReadyAsync(TimeSpan.FromSeconds(30));
-        }
+        // 端口上已有站点（可能是别的运行目录的 E2E 站点或外部手工启动的站点）时，它用的数据库与配置都不属于
+        // 本次运行：改库/重启类用例会改到别的库，断言也会读到别的配置。直接结束它，确保本次运行独占该端口。
+        // 本夹具自己启动的进程不会走到这里（进程已退出才会重新初始化）。
+        if (_process is not { HasExited: false }) KillProcessOnPort(new Uri(BaseUrl).Port);
+
+        _process = StartCubeSSO();
+        await WaitForServerReadyAsync(TimeSpan.FromSeconds(30));
 
         // 预热登录页：首次请求会触发模型建表/菜单权限扫描，慢速 CI 上可能超过测试等待时间
         await WarmUpLoginPageAsync(TimeSpan.FromSeconds(180));
@@ -285,11 +286,6 @@ public sealed class AppFixture : IAsyncLifetime
     }
 
     /// <summary>重启被测应用，使数据库中的皮肤/主题等配置生效</summary>
-    /// <remarks>
-    /// <c>CubeSetting.Current</c> 在进程内静态缓存（来源为数据库参数字典），改库后必须重启才能读到新值。
-    /// 皮肤测试类先改库再调用本方法，测试结束后恢复默认皮肤并再次重启，避免影响其它用例。
-    /// </remarks>
-    /// <returns>异步任务</returns>
     public async Task RestartServerAsync()
     {
         if (_process != null && !_process.HasExited)
@@ -306,18 +302,44 @@ public sealed class AppFixture : IAsyncLifetime
         _outWriter = null;
         _errWriter = null;
 
-        // 进程可能由上一次运行或外部脚本启动，按端口兜底清理
-        KillProcessOnPort(new Uri(BaseUrl).Port);
+        // 进程可能由上一次运行或外部脚本启动，按端口兜底清理。
+        // 仅当确实有进程被清理时才等端口空闲：旧进程退出后端口可能短暂仍可连接，直接启动会把「旧站点的响应」
+        // 误判为就绪，随后改的库配置（皮肤/租户开关）不生效；而没有旧进程时（首次重启同一个进程已正常退出），
+        // 端口早已释放，不必空等。
+        var killed = KillProcessOnPort(new Uri(BaseUrl).Port);
+        if (killed)
+        {
+            // 旧进程退出后端口可能短暂仍可连接，而新进程要等端口释放才真正开始监听；
+            // 直接启动会把「旧站点的响应」误判为就绪，随后改的库配置（皮肤/租户开关）不生效
+            await WaitForPortFreeAsync(new Uri(BaseUrl).Port, TimeSpan.FromSeconds(20));
+        }
 
         _process = StartCubeSSO();
         await WaitForServerReadyAsync(TimeSpan.FromSeconds(60));
         await WarmUpLoginPageAsync(TimeSpan.FromSeconds(180));
     }
 
+    /// <summary>等待端口不再有服务响应（最多等待指定时间，超时后继续，由就绪探测兜底）</summary>
+    /// <param name="port">端口号</param>
+    /// <param name="timeout">最长等待时间</param>
+    /// <returns>异步任务</returns>
+    private static async Task WaitForPortFreeAsync(Int32 port, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (!await IsServerReadyAsync(TimeSpan.FromMilliseconds(500))) return;
+
+            await Task.Delay(500);
+        }
+    }
+
     /// <summary>强制结束监听指定端口的进程（用于重启前清理残留）</summary>
     /// <param name="port">端口号</param>
-    private static void KillProcessOnPort(Int32 port)
+    /// <returns>至少结束了一个进程时返回 true</returns>
+    private static Boolean KillProcessOnPort(Int32 port)
     {
+        var killed = false;
         try
         {
             var psi = new ProcessStartInfo("netstat", "-ano")
@@ -327,7 +349,7 @@ public sealed class AppFixture : IAsyncLifetime
                 CreateNoWindow = true,
             };
             using var proc = Process.Start(psi);
-            if (proc == null) return;
+            if (proc == null) return false;
 
             var output = proc.StandardOutput.ReadToEnd();
             proc.WaitForExit(5000);
@@ -351,6 +373,7 @@ public sealed class AppFixture : IAsyncLifetime
                     using var target = Process.GetProcessById(pid);
                     target.Kill(entireProcessTree: true);
                     target.WaitForExit(5000);
+                    killed = true;
                 }
                 catch { }
             }
@@ -359,6 +382,8 @@ public sealed class AppFixture : IAsyncLifetime
 
         // 等待端口释放
         System.Threading.Thread.Sleep(1500);
+
+        return killed;
     }
 
     #endregion

@@ -361,13 +361,39 @@ public static class DatabaseHelper
     /// <returns>受影响行数</returns>
     private static Int32 UpsertCubeParameter(String name, String value)
     {
-        const String update = "UPDATE Parameter SET Value = @value WHERE Category = 'Cube' AND Name = @name; SELECT changes();";
-        var n = ExecuteScalarWrite<Int32>(MembershipWriteConnStr, update, ("@name", name), ("@value", value));
+        // 不能用 "UPDATE ...; SELECT changes()" 的批量写法：SqliteCommand 只执行第一条语句，
+        // ExecuteScalar 拿到的是更新语句的空结果（0），调用方会误判为「没有该参数」再插入一条重复记录。
+        var n = ExecuteUpdate(MembershipWriteConnStr, "UPDATE Parameter SET Value = @value WHERE Category = 'Cube' AND Name = @name", ("@name", name), ("@value", value));
         if (n > 0) return n;
 
-        const String insert = "INSERT INTO Parameter (UserId, Category, Name, Value, Kind, Enable, Ex1, Ex2, Ex3, CreateUserId, UpdateUserId) " +
-            "VALUES (0, 'Cube', @name, @value, 0, 1, 0, 0, 0, 0, 0); SELECT changes();";
-        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, insert, ("@name", name), ("@value", value));
+        // 显式列出插入列，避免不同版本建表列顺序/默认值差异导致错位
+        const String insert = "INSERT INTO Parameter (UserId, Category, Name, Value, LongValue, Kind, Enable, Ex1, Ex2, Ex3, CreateUserId, CreateTime, UpdateUserId, UpdateTime) " +
+            "VALUES (0, 'Cube', @name, @value, 0, 0, 1, 0, 0, 0, 0, @now, 0, @now)";
+        return ExecuteUpdate(MembershipWriteConnStr, insert, ("@name", name), ("@value", value), ("@now", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
+    }
+
+    /// <summary>执行一条写入语句并返回受影响行数</summary>
+    /// <param name="connStr">连接字符串</param>
+    /// <param name="sql">写入语句（单条）</param>
+    /// <param name="parameters">参数</param>
+    /// <returns>受影响行数</returns>
+    private static Int32 ExecuteUpdate(String connStr, String sql, params (String Name, Object? Value)[] parameters)
+    {
+        using var conn = new SqliteConnection(connStr);
+        conn.Open();
+
+        using (var pragma = conn.CreateCommand())
+        {
+            pragma.CommandText = "PRAGMA busy_timeout = 10000;";
+            pragma.ExecuteNonQuery();
+        }
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in parameters)
+            cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
+
+        return cmd.ExecuteNonQuery();
     }
 
     #endregion

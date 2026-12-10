@@ -613,20 +613,84 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.Equal("9px", padding);
     }
 
-    [Fact(DisplayName = "TC-TABLER-015 登录页租户：开启多租户后显示租户名并可切换，关闭后整体隐藏")]
+    [Fact(DisplayName = "TC-TABLER-015 顶栏租户切换：显示当前租户并可切换到其它租户")]
     [Trait("Category", "TablerUi")]
     [Trait("Priority", "P0")]
-    public async Task TC_TABLER_015_LoginTenantContext()
+    public async Task TC_TABLER_015_TenantSwitcher()
     {
         const String testId = "TC-TABLER-015";
         var tenantName = $"E2E登录租户{DateTime.Now:HHmmss}";
-        var tenantId = DatabaseHelper.EnsureTenant(tenantName, $"E2ELOGIN{DateTime.Now:HHmmss}");
-        Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+        var tenantCode = $"E2ELOGIN{DateTime.Now:HHmmss}";
 
         try
         {
+            // 夹具进程已经启动过，此处改动参数后需重启进程（前提：8080 由本夹具启动，见 InitializeAsync）
             DatabaseHelper.SetTenantUi(true, true);
             await _fixture.RestartServerAsync();
+            await PageHelpers.ClearSessionAsync(_context);
+            await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
+            var loginTenant = _page.Locator("[data-role='login-tenant']");
+            Assert.True(await loginTenant.CountAsync() > 0, $"[{testId}] 重启后登录页没有租户上下文，配置未生效");
+
+            var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
+            Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+
+            // 顶栏租户名在窄屏（<992px）按皮肤规则隐藏，切到桌面宽度再验证
+            await _page.SetViewportSizeAsync(1440, 900);
+            await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            // 顶栏显示当前租户（管理员默认在后台，显示「系统后台」；进入刚建的租户前先确认控件存在）
+            var trigger = _page.Locator("[data-role='tenant-trigger']").First;
+            Assert.Equal(1, await trigger.CountAsync());
+            Assert.False(String.IsNullOrEmpty((await trigger.InnerTextAsync()).Trim()), $"[{testId}] 顶栏没有租户名");
+
+            // 切换目标落在 ?tenantid= 上（切租户后服务端 SaveTenant 并跳回 /Admin）
+            await trigger.ClickAsync();
+            var menu = _page.Locator("[data-role='tenant-menu']").First;
+            Assert.Equal(1, await menu.CountAsync());
+            Assert.Contains("当前租户", await menu.InnerTextAsync());
+
+            // 刚创建的租户应出现在可切换列表里（系统管理员可切任意有效租户）
+            var links = menu.Locator($"a[href*='tenantid={tenantId}']");
+            Assert.True(await links.CountAsync() > 0, $"[{testId}] 租户菜单里没有新建租户");
+
+            var link = links.First;
+            var href = await link.GetAttributeAsync("href");
+            Assert.Contains("tenantid=", href);
+
+            // 点击切换：服务端 SaveTenant 后跳回 /Admin，顶栏随之显示新租户名
+            await link.ClickAsync();
+            await _page.WaitForURLAsync("**/Admin**", new() { Timeout = 30000 });
+            await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            var newName = (await _page.Locator("[data-role='tenant-trigger']").First.InnerTextAsync()).Replace(" ", "");
+            Assert.Contains(tenantName, newName);
+        }
+        finally
+        {
+            DatabaseHelper.SetTenantUi(false, false);
+            await _fixture.RestartServerAsync();
+        }
+    }
+
+    [Fact(DisplayName = "TC-TABLER-016 登录页租户：显示当前租户与下拉，非法租户给出提示，关闭后隐藏")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P0")]
+    public async Task TC_TABLER_016_LoginTenantContext()
+    {
+        const String testId = "TC-TABLER-016";
+        var tenantName = $"E2E登录租户{DateTime.Now:HHmmss}";
+        var tenantCode = $"E2ELOGIN2{DateTime.Now:HHmmss}";
+
+        try
+        {
+            // 夹具进程已经启动过，此处改动参数后需重启进程（前提：8080 由本夹具启动，见 InitializeAsync）
+            DatabaseHelper.SetTenantUi(true, true);
+            await _fixture.RestartServerAsync();
+            var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
+            Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
             await PageHelpers.ClearSessionAsync(_context);
 
             await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/User/Login?tenant={tenantId}");
@@ -636,11 +700,10 @@ public sealed class TablerUiTests : IAsyncLifetime
             Assert.Equal(1, await context.CountAsync());
             Assert.Contains(tenantName, await context.InnerTextAsync());
 
-            // 开启切换后提供下拉，且包含刚创建的租户
+            // 开启切换后提供下拉
             var select = _page.Locator("[data-role='login-tenant-switch']");
             Assert.Equal(1, await select.CountAsync());
-            var options = await select.Locator("option").CountAsync();
-            Assert.True(options >= 1, $"[{testId}] 租户下拉为空");
+            Assert.True(await select.Locator("option").CountAsync() >= 1, $"[{testId}] 租户下拉为空");
 
             // 非法租户给出明确提示，不静默落到别的租户
             await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login?tenant=not-exist-tenant");
@@ -652,6 +715,7 @@ public sealed class TablerUiTests : IAsyncLifetime
         {
             DatabaseHelper.SetTenantUi(false, false);
             await _fixture.RestartServerAsync();
+            await PageHelpers.LoginAsAdminAsync(_page);
         }
     }
 
@@ -692,3 +756,4 @@ public sealed class TablerUiTests : IAsyncLifetime
         }
     }
 }
+
