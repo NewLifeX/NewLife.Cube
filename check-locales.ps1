@@ -457,11 +457,22 @@ if (!$SkipOrphan) {
             }
         }
     }
+
+    # 两个工程共用大量视图与源码，兄弟工程里出现的文案同样属于本工程的生效源文，
+    # 否则一方独有的 .cshtml/.cs 文案会被误判为孤儿键。
+    foreach ($sib in Get-ChildItem $root -Directory | Where-Object { $_.Name -like 'NewLife.Cube*' }) {
+        if ($sourceDirs | Where-Object { $_.TrimEnd('\') -eq $sib.FullName.TrimEnd('\') }) { continue }
+        $sibFiles = Get-ChildItem $sib.FullName -Recurse -File |
+            Where-Object { $_.Extension -in '.cs', '.cshtml', '.csproj' } |
+            Where-Object { $_.FullName -notmatch '\\(obj|bin|Locales|node_modules)\\' }
+        foreach ($f in $sibFiles) { $sourceText += "`n" + [IO.File]::ReadAllText($f.FullName) }
+    }
     # 统一换行，避免多行提示词因 CRLF 与 LF 差异被判为孤儿键
     $sourceText = $sourceText.Replace("`r`n", "`n")
     # 去掉行首缩进与 C# 字符串拼接/引号，逐行 trim 后源码与键的换行位置才能对齐
     $flatSource = (($sourceText -split "`n") | ForEach-Object { $_.Trim() -replace '^\+\s*', '' -replace '^@"', '' -replace '^"', '' -replace '",?$', '' -replace '^;', '' }) -join "`n"
 
+    $orphans = [System.Collections.Generic.List[string]]::new()
     foreach ($key in $reference.Entries.Keys) {
         if ($metadataKeySet.Contains($key)) { continue }
         # 中文源文键以 zh-Hans 为基准，不要求出现在英文源码字面量中
@@ -471,7 +482,12 @@ if (!$SkipOrphan) {
         $escaped = $key.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`r", '\r').Replace("`n", '\n')
         # 多行文案（AI 提示词等）在 yml 里是单行转义串，源码里是逐行字面量，按行 trim 拼回后再比对
         $flatKey = ($key -split "`n" | ForEach-Object { $_.Trim() }) -join "`n"
-        if (!$sourceText.Contains($key) -and !$sourceText.Contains($escaped) -and !$flatSource.Contains($flatKey)) { $orphans += $key }
+        if ($sourceText.Contains($key) -or $sourceText.Contains($escaped) -or $flatSource.Contains($flatKey)) { continue }
+
+        # 超长键是历史批量脚本把相邻词条合并后的脏数据，不是真实词条，单独告警
+        if ($key.Length -gt 1000) { $allWarnings += "疑似合并产生的脏键（长度 $($key.Length)），请人工清理：$($key.Substring(0, 80))…"; continue }
+
+        $orphans.Add($key)
     }
     foreach ($o in $orphans) {
         # 多行文案（AI 提示词）很长，日志里只显示开头，避免刷屏
