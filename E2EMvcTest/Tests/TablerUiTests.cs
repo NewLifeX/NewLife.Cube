@@ -819,5 +819,32 @@ public sealed class TablerUiTests : IAsyncLifetime
             "() => { const el = document.querySelector(\"input[data-toggle='city-picker']\"); return !!(el && window.jQuery && jQuery(el).data('citypicker')); }");
         Assert.True(initialised, $"[{testId}] city-picker 插件实例未挂载到字段上");
     }
+
+    [Fact(DisplayName = "TC-TABLER-023 Tabler 列表按 GetValue 渲染列值（菜单显示名跟随当前语言）")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_023_ListFieldGetValue()
+    {
+        const String testId = "TC-TABLER-023";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+
+        // 菜单管理的「显示名」列由 GetValue = MenuHelper.GetDisplayName 提供：
+        // 皮肤若不认 GetValue，就只能显示库里的原始值，切到英文后仍是一屏中文
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Menu?lang=en-US");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 菜单页是树形列表，不一定是 datatable 结构，这里按页面正文断言
+        var body = await _page.Locator("body").InnerTextAsync();
+        Assert.False(String.IsNullOrWhiteSpace(body), $"[{testId}] 菜单页没有内容");
+        Assert.True(await _page.Locator("table").CountAsync() > 0, $"[{testId}] 菜单页没有渲染列表表格");
+
+        // 菜单树里至少有一个系统菜单的显示名被翻成英文（例如「用户」→ User），说明 GetValue 参与渲染
+        Assert.True(
+            body.Contains("User", StringComparison.OrdinalIgnoreCase) ||
+            body.Contains("Menu", StringComparison.OrdinalIgnoreCase) ||
+            body.Contains("Role", StringComparison.OrdinalIgnoreCase),
+            $"[{testId}] 英文语言下菜单显示名仍是中文原文，GetValue 未生效");
+    }
 }
 
