@@ -19,11 +19,7 @@ public class TenantValidateTests : IDisposable
     {
         SqliteDb.Ensure();
 
-        // Tenant 表不在共享初始化列表内，单独补齐结构
-        var dal = DAL.Create("Membership");
-        dal.SetTables((IDataTable)Tenant.Meta.Table.DataTable.Clone());
-        var _ = Tenant.Meta.Count;
-
+        // Tenant 表已在 SqliteDb 共享初始化中建好；实体缓存懒加载，不必在这里再触发表结构检查
         _origin = CubeSetting.Current.EnableTenant;
         CubeSetting.Current.EnableTenant = true;
     }
