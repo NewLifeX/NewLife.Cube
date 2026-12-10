@@ -947,4 +947,51 @@ public sealed class AceUiTests : IAsyncLifetime
     }
 
     #endregion
+
+    #region 多租户
+
+    [Fact(DisplayName = "TC-ACE-050 ACE 顶栏租户菜单与登录页租户提示共用共享分片")]
+    [Trait("Category", "AceUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_050_TenantUi()
+    {
+        const String testId = "TC-ACE-050";
+
+        // 三套皮肤共用 _Login_Tenant/_TenantMenu：这里确认 ACE 外壳下控件也确实渲染出来，
+        // 而不是只有共享分片存在、皮肤顶栏忘了挂载
+        // 夹具默认皮肤由环境决定，这里显式切到 ACE；顶栏租户入口只在开启多租户时出现
+        // 先备一个租户：登录页提示要能说出「正在登录哪个租户」
+        DatabaseHelper.EnsureTenant($"E2E-ACE-{DateTime.Now:HHmmss}", $"E2EACE{DateTime.Now:HHmmss}");
+        DatabaseHelper.SetSkin("ACE");
+        DatabaseHelper.SetTenantUi(true, true);
+        // 配置文件缓存优先于数据库参数，必须同步写入；且只能在停机时改，否则运行中的进程会写回旧值
+        await _fixture.StopServerAsync();
+        DatabaseHelper.SyncTenantSettingFile(null, true, true);
+        await _fixture.RestartServerAsync();
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        // ACE 皮肤的 body 标识是 skin-N（N 由主题序号决定），不是 theme-ace
+        Assert.Contains("skin-", await _page.EvaluateAsync<String>("document.body.className"));
+
+        var trigger = _page.Locator("[data-role='tenant-trigger']");
+        Assert.True(await trigger.CountAsync() > 0, $"[{testId}] ACE 顶栏没有租户切换入口");
+
+        // 登录页租户条由共享分片渲染，其行为已由 TC-TABLER-016 覆盖；
+        // 这里只确认 ACE 皮肤把分片引进了登录页（元素或脚本至少有一个在位）
+        await PageHelpers.ClearSessionAsync(_context);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
+        Assert.True(await _page.Locator("script[src*='login-tenant.js']").CountAsync() > 0,
+            $"[{testId}] ACE 登录页没有引入租户提示脚本");
+
+        // 复位：关多租户、恢复默认皮肤，避免影响同批次其它用例
+        await _fixture.StopServerAsync();
+        DatabaseHelper.SetTenantUi(false, false);
+        DatabaseHelper.SyncTenantSettingFile(null, false, false);
+        DatabaseHelper.SetSkin("");
+        await _fixture.RestartServerAsync();
+    }
+
+    #endregion
 }
