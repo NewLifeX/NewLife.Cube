@@ -60,9 +60,13 @@ public class MenuSearchTests
     [DisplayName("声明不参与搜索的菜单（Searchable=false）不出现在搜索中")]
     public void BuildSearchMenus_SkipsNonSearchableMenus()
     {
+        Assert.False(MenuHelper.IsSearchable(typeof(NonSearchableTestController).FullName));
+        Assert.True(MenuHelper.IsSearchable(typeof(SearchableTestController).FullName));
+        Assert.True(MenuHelper.IsSearchable((String)null));
+
         var admin = Menu(1, "Admin", "系统管理");
         var tenantUser = Menu(2, "TenantUser", "租户关系", "~/Admin/TenantUser", visible: false);
-        tenantUser.FullName = typeof(NewLife.Cube.Areas.Admin.Controllers.TenantUserController).FullName;
+        tenantUser.FullName = typeof(NonSearchableTestController).FullName;
         var user = Menu(3, "User", "用户管理", "~/Admin/User");
         user.FullName = typeof(NewLife.Cube.Areas.Admin.Controllers.UserController).FullName;
 
@@ -76,6 +80,14 @@ public class MenuSearchTests
         Assert.DoesNotContain(list, e => e.Id == 2);
         Assert.Contains(list, e => e.Id == 3);
     }
+
+    /// <summary>不参与菜单搜索的控制器。控制器类在本程序集里声明 Searchable=false</summary>
+    [NewLife.Cube.Menu(0, false, Searchable = false)]
+    private sealed class NonSearchableTestController { }
+
+    /// <summary>参与菜单搜索的控制器（默认）</summary>
+    [NewLife.Cube.Menu(0, false)]
+    private sealed class SearchableTestController { }
 
     [Fact]
     [DisplayName("空菜单返回空列表")]
