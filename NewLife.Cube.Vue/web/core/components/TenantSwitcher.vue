@@ -177,7 +177,7 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside));
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
   background: var(--el-bg-color-overlay);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  box-shadow: var(--el-box-shadow);
 }
 
 .tenant-title {

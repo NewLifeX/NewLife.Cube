@@ -236,8 +236,8 @@ onUnmounted(() => {
         </div>
         <div v-if="showTenantSwitch" class="dropdown-divider" />
 
-        <!-- 我的租户 -->
-        <button v-if="tenantUser?.enableTenant !== false" class="dropdown-item" @click="goTenants">
+        <!-- 我的租户：与租户切换器同一判定（严格 === true），关闭多租户时整项隐藏 -->
+        <button v-if="tenantUser?.enableTenant === true" class="dropdown-item" @click="goTenants">
           <svg
             width="14"
             height="14"

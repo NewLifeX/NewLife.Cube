@@ -129,4 +129,42 @@ describe('UserProfile 租户切换', () => {
     expect(errorSpy).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it('关闭多租户时后端不下发 enableTenant，下拉里也没有「我的租户」入口', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const userStore = useUserStore();
+    // setUserInfo 是合并写入，必须先清掉前序用例遗留的 enableTenant，否则测不到「字段缺失」
+    // userInfo 是普通字段，直接置空确保「字段缺失」这一真实场景成立
+    userStore.userInfo = {} as never;
+    // 关闭多租户时 /Auth/Info 不会带 enableTenant 字段（不是 false，是完全缺失）；
+    // 入口必须与租户切换器同一严格判定，否则点进去是一张空列表
+    userStore.setUserInfo({
+      id: 1,
+      name: 'alice',
+      displayName: 'Alice',
+      tenantId: 0,
+      isSystemAdmin: true,
+      tenants: [],
+    } as never);
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/profile', component: { template: '<div />' } },
+        { path: '/profile/tenants', component: { template: '<div />' } },
+      ],
+    });
+    const wrapper = mount(UserProfile, {
+      global: { plugins: [ElementPlus, testI18n, router, pinia] },
+    });
+
+    await wrapper.find('.profile-trigger').trigger('click');
+    await flushPromises();
+
+    // 按钮是 <button> 不带 href，按可见文案判定（i18n 测试词表里 tenant.myTenants 对应中文）
+    const labels = wrapper.findAll('button.dropdown-item').map((b) => (b.text() || '').trim());
+    // 下拉里的项：关闭多租户时只剩个人资料/设置/退出，不应出现「我的租户」
+    expect(labels.join('|')).not.toContain('我的租户');
+  });
 });
