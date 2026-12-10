@@ -1656,3 +1656,8 @@
 "Retry after": "重试倒计时"
 "second(s)": "秒"
 "Retry": "重试"
+# 登录页租户提示与顶栏租户切换（英文源文的简体译文）
+"Signing in to: {0}": "正在登录：{0}"
+"Switch tenant": "切换租户"
+"Current tenant: {0}": "当前租户：{0}"
+"The specified tenant does not exist or is disabled": "指定的租户不存在或已停用"
