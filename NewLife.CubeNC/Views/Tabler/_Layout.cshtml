@@ -102,6 +102,9 @@
     <script src="@res/js/menu-search.js"></script>
     <!-- 多选下拉：原生 select[multiple] 包装为复选面板（无 BS3 依赖） -->
     <script src="@res/js/cube-multiselect.js"></script>
+    @* 列表与详情的通用交互（data-action="action" 按钮走 Ajax、删除确认、提示条），
+       与 ACE/layui 皮肤共用同一份脚本；缺少它时点击启用/停用会整页跳转到裸 JSON *@
+    <script src="@res/Cube.js"></script>
 
     @RenderSection("scripts", required: false)
 
