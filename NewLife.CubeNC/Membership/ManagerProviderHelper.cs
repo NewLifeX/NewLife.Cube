@@ -456,6 +456,24 @@ public static class ManagerProviderHelper
             return tenantUser;
         }
 
+        // 按手机号/邮箱认领待加入记录：租户管理员添加成员时用户可能还没注册，
+        // 登录/注册后按标识把关系补全，避免用户必须知道邀请链接
+        if (user is User userEntity)
+        {
+            var mail = TenantJoinHelper.Normalize(userEntity.Mail);
+            if (mail != null && TenantJoinHelper.IsEmail(mail))
+            {
+                var pending = TenantJoinHelper.FindPending(tenantId, mail);
+                if (pending != null) return pending;
+            }
+            var mobile = TenantJoinHelper.Normalize(userEntity.Mobile);
+            if (mobile != null && !TenantJoinHelper.IsEmail(mobile))
+            {
+                var pending = TenantJoinHelper.FindPending(tenantId, mobile);
+                if (pending != null) return pending;
+            }
+        }
+
         if (TenantUser.FindAllByUserId(userId).Any(e => e.Enable))
         {
             XTrace.WriteLine(L.TLog("[TenantBind] user [{0}] already has a valid tenant, refuse to auto-bind to tenant [{1}]", userId, tenantId));
@@ -1184,6 +1202,19 @@ public enum TenantQueryPolicies
 
     /// <summary>无租户上下文显式抛错，适合对外 API</summary>
     ThrowOnMissingTenant = 1,
+}
+
+/// <summary>租户成员加入方式。按手机号或邮箱添加成员时，如何处理系统中不存在的用户</summary>
+public enum TenantJoinModes
+{
+    /// <summary>只能拉取已有用户。手机号/邮箱不存在时直接报错，最安全</summary>
+    ExistingOnly = 1,
+
+    /// <summary>不存在的用户直接在用户表建号，登录名为手机号/邮箱，随机密码且强制改密</summary>
+    AutoCreate = 2,
+
+    /// <summary>只能拉取已有用户，但需要对方登录时确认同意，超时自动失效</summary>
+    Consent = 3,
 }
 
 /// <summary>租户解析结果。单一解析入口的返回值（P1 结果对象）</summary>

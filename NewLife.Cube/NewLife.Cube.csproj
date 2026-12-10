@@ -93,6 +93,7 @@
     <Compile Include="..\NewLife.CubeNC\Jobs\ICubeJob.cs" Link="Jobs\ICubeJob.cs" />
     <Compile Include="..\NewLife.CubeNC\Jobs\SqlService.cs" Link="Jobs\SqlService.cs" />
     <Compile Include="..\NewLife.CubeNC\Membership\ManagerProviderHelper.cs" Link="Membership\ManagerProviderHelper.cs" />
+    <Compile Include="..\NewLife.CubeNC\Membership\TenantJoinHelper.cs" Link="Membership\TenantJoinHelper.cs" />
     <Compile Include="..\NewLife.CubeNC\Modules\CubeModuleExtensions.cs" Link="Modules\CubeModuleExtensions.cs" />
     <Compile Include="..\NewLife.CubeNC\Modules\CubeModuleType.cs" Link="Modules\CubeModuleType.cs" />
     <Compile Include="..\NewLife.CubeNC\Modules\DefaultAdapter.cs" Link="Modules\DefaultAdapter.cs" />
@@ -143,7 +144,7 @@
     <ProjectReference Include="$(NewLifeSourceRoot)\NewLife.XCode\XCode\XCode.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalNewLifeSource)' != 'true'">
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1207-beta1420" />
+    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1209-beta1008" />
   </ItemGroup>
 
   <ItemGroup>

@@ -246,7 +246,12 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         }
 
         // 自动绑定用户到当前租户。角色取租户默认角色，不用用户自己的全局默认角色
-        if (set.EnableTenant) httpContext.EnsureTenantUser(user, ip);
+        if (set.EnableTenant)
+        {
+            // 先接受邀请：把本邮箱/手机下待加入的租户关系转为正式成员，再走正常绑定
+            TenantJoinHelper.AcceptPending(user, ip);
+            httpContext.EnsureTenantUser(user, ip);
+        }
 
         // 设置租户，并把选中的租户持久化到 Cookie（-1 表示普通用户无有效租户，不落 Cookie）。
         // 管理后台（0）也是有效选择，必须落 Cookie，否则普通用户无标识时无法恢复租户
