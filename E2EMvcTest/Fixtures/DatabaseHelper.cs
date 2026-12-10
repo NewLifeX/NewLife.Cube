@@ -310,6 +310,8 @@ public static class DatabaseHelper
     /// <remarks>
     /// CubeSetting 由数据库参数字典提供，进程内静态缓存；改库后需要重启应用才生效，
     /// 见 <see cref="AppFixture.RestartServerAsync"/>。
+    /// 只改数据库不重启会读到旧值（进程内有缓存），只改配置文件也不够：站点启动时虽会用文件值覆盖参数，
+    /// 但它们要等下一次配置刷新（默认 60 秒）才反映到 CubeSetting，登录页在刷新前仍是旧开关。
     /// </remarks>
     /// <param name="enabled">是否开启多租户</param>
     /// <param name="loginSwitch">是否在登录页显示提示并提供切换（为空时保持原值）</param>
