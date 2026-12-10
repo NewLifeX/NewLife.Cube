@@ -77,6 +77,7 @@ public class TenantRoleAuthTests
 
         var oldTenant = TenantContext.Current;
         TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {
             var role = new Role { Name = tag + "租户角色", Enable = true };
@@ -119,6 +120,7 @@ public class TenantRoleAuthTests
 
         var oldTenant = TenantContext.Current;
         TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {
             var role = new Role { Name = tag + "角色", Enable = true };
@@ -170,6 +172,7 @@ public class TenantRoleAuthTests
 
         var oldTenant = TenantContext.Current;
         TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {
             // 全部权限位组合（15），模拟尝试授予 查看+添加+修改+删除

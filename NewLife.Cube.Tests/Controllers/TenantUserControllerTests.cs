@@ -36,10 +36,13 @@ public sealed class TenantUserDbFixture : IDisposable
         _membership = TestConnections.Use("Membership", $"Data Source={_dbFile};provider=sqlite");
         _log = TestConnections.Use("Log", "MapTo=Membership");
 
+        // 表结构从这里读取（可能在其它夹具重置连接缓存之前已缓存），必须重新从模型构建，
+        // 否则拿到的仍是旧列定义，插入新字段时拼出空值导致 SQL 语法错误
         DAL.Create("Membership").SetTables(
             (IDataTable)Tenant.Meta.Table.DataTable.Clone(),
             (IDataTable)TenantUser.Meta.Table.DataTable.Clone(),
-            (IDataTable)XCode.Membership.Log.Meta.Table.DataTable.Clone());
+            (IDataTable)XCode.Membership.Log.Meta.Table.DataTable.Clone(),
+            (IDataTable)XCode.Membership.User.Meta.Table.DataTable.Clone());
     }
 
     /// <summary>恢复全局连接并删除临时库</summary>
@@ -145,6 +148,12 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
         return p;
     }
 
+    private static String JsonText(ActionResult rs)
+    {
+        var content = Assert.IsType<ContentResult>(rs);
+        return content.Content ?? "";
+    }
+
     private static void AdminMode() => TenantContext.Current = new TenantContext { TenantId = 0 };
 
     #region 搜索
@@ -167,7 +176,7 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
         Assert.Empty(controller.CallSearch(Pg(("tenantId", tenant.Id + ""), ("departmentId", "0"))));
 
         // 搜索字段必须都被 Search 识别，否则“删除全部”会放大范围
-        var handled = new[] { "TenantId", "UserId", "DepartmentId", "RoleId", "Enable", "Q" };
+        var handled = new[] { "TenantId", "UserId", "DepartmentId", "RoleId", "Enable", "InviteKey", "Q" };
         var unknown = controller.CallFields(ViewKinds.Search).Select(e => e.Name).Where(e => !handled.Contains(e, StringComparer.OrdinalIgnoreCase)).ToList();
         Assert.Empty(unknown);
     }
@@ -466,6 +475,85 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
         var e2 = new TenantUser { TenantId = t1.Id, UserId = _salt + 83 };
         Assert.True(Create($"?tenantId={t1.Id}").CallValid(e2, DataObjectMethodType.Insert, true));
         Assert.Equal(t1.Id, e2.TenantId);
+    }
+    #endregion
+
+    #region 按手机号/邮箱添加
+    [Fact(DisplayName = "按手机/邮箱添加：已有用户直接关联，待加入记录不被误判为已绑定")]
+    public void AddMember_ExistingUser_IsLinked()
+    {
+        AdminMode();
+        var tenant = CreateTenant();
+        var mobile = "139" + (_salt % 100000000).ToString("D8");
+        var user = new XCode.Membership.User { Name = "m" + Guid.NewGuid().ToString("N")[..8], Mobile = mobile, Enable = true };
+        user.Insert();
+
+        var controller = Create();
+        var rs = controller.AddMember(tenant.Id, 0, null, mobile, null);
+        Assert.StartsWith("{\"code\":0", JsonText(rs));
+
+        var tu = TenantUser.FindByTenantIdAndUserId(tenant.Id, user.Id);
+        Assert.NotNull(tu);
+        Assert.True(tu!.Enable);
+        tenant.Delete();
+        user.Delete();
+    }
+
+    [Fact(DisplayName = "按手机/邮箱添加：加入方式为仅已有用户时，未注册手机号直接报错且不落库")]
+    public void AddMember_ExistingOnly_RejectsUnknown()
+    {
+        AdminMode();
+        var tenant = CreateTenant();
+        var origin = CubeSetting.Current.TenantJoinMode;
+        CubeSetting.Current.TenantJoinMode = TenantJoinModes.ExistingOnly;
+        try
+        {
+            var mobile = "137" + (_salt % 100000000).ToString("D8");
+            var ex = Assert.Throws<InvalidOperationException>(() => Create().AddMember(tenant.Id, 0, null, mobile, null));
+            Assert.Contains("does not belong", ex.Message);
+            Assert.Empty(TenantUser.FindAll(TenantUser._.TenantId == tenant.Id));
+        }
+        finally
+        {
+            CubeSetting.Current.TenantJoinMode = origin;
+        }
+    }
+
+    [Fact(DisplayName = "按手机/邮箱添加：需要同意时落待同意记录，用户登录后自动回填为正式成员")]
+    public void AddMember_Consent_CreatesPendingThenAccepts()
+    {
+        AdminMode();
+        var tenant = CreateTenant();
+        var origin = CubeSetting.Current.TenantJoinMode;
+        CubeSetting.Current.TenantJoinMode = TenantJoinModes.Consent;
+        try
+        {
+            var mobile = "136" + (_salt % 100000000).ToString("D8");
+            var rs = Create().AddMember(tenant.Id, 0, null, mobile, null);
+            Assert.Contains("pending", JsonText(rs), StringComparison.OrdinalIgnoreCase);
+
+            var pending = TenantUser.FindAll(TenantUser._.TenantId == tenant.Id).FirstOrDefault(e => e.UserId == 0);
+            Assert.NotNull(pending);
+
+            // 用户注册并用同一手机号登录后，待同意记录被认领
+            var user = new XCode.Membership.User { Name = "c" + Guid.NewGuid().ToString("N")[..8], Mobile = mobile, Enable = true };
+            user.Insert();
+            var accepted = TenantJoinHelper.AcceptPending(user, "127.0.0.1");
+            Assert.Equal(1, accepted);
+            var joined = TenantUser.FindByTenantIdAndUserId(tenant.Id, user.Id);
+            Assert.NotNull(joined);
+            Assert.True(joined!.Enable);
+            Assert.Equal(mobile, joined.InviteKey);
+
+            // 先删成员关系再删用户，避免触发“必须保留至少一个可用账号”的保护
+            joined.Delete();
+            TenantUser.FindAll(TenantUser._.TenantId == tenant.Id).Delete();
+            if (XCode.Membership.User.FindCount() > 1) user.Delete();
+        }
+        finally
+        {
+            CubeSetting.Current.TenantJoinMode = origin;
+        }
     }
     #endregion
 }
