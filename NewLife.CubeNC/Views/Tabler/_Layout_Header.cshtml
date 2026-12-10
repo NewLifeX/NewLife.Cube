@@ -63,9 +63,13 @@
                     <a href="~/Admin/NotificationRecord?channel=InApp" class="dropdown-item">
                         <i class="ti ti-bell me-2" aria-hidden="true"></i>@L.T("Notifications")
                     </a>
-                    <a href="~/Admin/User/TenantSetting" class="dropdown-item">
-                        <i class="ti ti-building-community me-2" aria-hidden="true"></i>@L.T("My tenants")
-                    </a>
+                    @* 多租户关闭时「我的租户」页只剩空列表，入口一并隐藏（与共享 _User_Nav 同一规则） *@
+                    @if (CubeSetting.Current.EnableTenant)
+                    {
+                        <a href="~/Admin/User/TenantSetting" class="dropdown-item">
+                            <i class="ti ti-building-community me-2" aria-hidden="true"></i>@L.T("My tenants")
+                        </a>
+                    }
                     <div class="dropdown-divider"></div>
                     <a href="~/" target="_blank" class="dropdown-item">
                         <i class="ti ti-home me-2" aria-hidden="true"></i>@L.T("System home")

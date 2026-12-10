@@ -16,7 +16,8 @@
     var lastLogin = user != null && user.LastLogin.Year > 1 ? user.LastLogin.ToString("yyyy-MM-dd HH:mm") : "-";
     var registerTime = user != null && user.RegisterTime.Year > 1 ? user.RegisterTime.ToString("yyyy-MM-dd") : "-";
 
-    var links = new (String Key, String Url, String Icon)[]
+    // 多租户关闭时「我的租户」页只剩空列表，入口一并隐藏（与共享 _User_Nav 同一规则）
+    var allLinks = new List<(String Key, String Url, String Icon)>
     {
         ("Basic info", "/Admin/User/Info", "fa-user"),
         ("Profile", $"/Admin/User/Detail?Id={userId}", "fa-eye"),
@@ -30,6 +31,9 @@
         ("OAuth log", $"/Admin/OAuthLog?userId={userId}", "fa-history"),
         ("Logs", $"/Admin/Log?userId={userId}", "fa-list-alt"),
     };
+    var links = NewLife.Cube.CubeSetting.Current.EnableTenant
+        ? allLinks
+        : allLinks.Where(e => e.Key != "My tenants").ToList();
 }
 @* 个人中心左侧资料卡：仅资料/安全相关页面使用，管理页仍走 _User_Nav 横向页签 *@
 <link rel="stylesheet" href="~/Content/profile.css?v=20261204" />

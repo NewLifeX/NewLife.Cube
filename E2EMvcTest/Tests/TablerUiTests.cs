@@ -900,6 +900,20 @@ public sealed class TablerUiTests : IAsyncLifetime
 
         var myTenants = tabs.First.Locator("a[href*='/Admin/User/TenantSetting']");
         Assert.Equal(0, await myTenants.CountAsync());
+
+        // 顶栏用户下拉（_Layout_Header 独立渲染一份）也要跟随开关，不能只在页签里隐藏
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        var headerMenu = _page.Locator(".navbar .dropdown").Last;
+        Assert.True(await headerMenu.CountAsync() > 0, $"[{testId}] 顶栏没有渲染用户下拉");
+        Assert.Equal(0, await headerMenu.Locator("a[href*='/Admin/User/TenantSetting']").CountAsync());
+
+        // 账户侧栏（个人中心左栏，_User_AccountNav）同理
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        var side = _page.Locator(".acct-side");
+        Assert.True(await side.CountAsync() > 0, $"[{testId}] 个人中心没有渲染左侧资料卡");
+        Assert.Equal(0, await side.First.Locator("a[href*='/Admin/User/TenantSetting']").CountAsync());
     }
 }
 
