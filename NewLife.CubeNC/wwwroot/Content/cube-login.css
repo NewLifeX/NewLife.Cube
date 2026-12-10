@@ -323,6 +323,15 @@ body {
 .tenant-context-text { flex: 1 1 150px; min-width: 0; }
 .tenant-context-switch { flex: 0 0 auto; }
 .tenant-context-switch .form-control { height: 30px; padding: 4px 8px; font-size: 13px; }
+/* 皮肤分栏布局（layui/Tabler）在品牌深色区里使用高对比版本，避免浅色底在深蓝背景上看不清 */
+.login-split .tenant-context {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+}
+.login-split .tenant-context .form-control {
+    background: rgba(255, 255, 255, .92);
+    color: #262a2e;
+}
 .tenant-error { margin: 0 0 12px; font-size: 13px; }
 
 @media (max-width: 480px) {
