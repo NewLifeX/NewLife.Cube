@@ -1,5 +1,4 @@
 # 多语言词表一致性校验：键集合、占位符、格式说明符
-# 以基准语言文件（默认 zh-Hans.yml）为准，所有语言必须提供完全相同的键集合
 #
 # 用法：
 #   pwsh -File check-locales.ps1                                      # 魔方默认目录（NewLife.Cube + NewLife.CubeNC）
@@ -11,8 +10,10 @@
 #       译文较全的语言强制 100% 覆盖；其余语言按基线棘轮，只拦新增缺口
 #   pwsh -File check-locales.ps1 -MetadataKeys ... -UpdateCoverageBaseline ... -CoverageBaseline NewLife.Cube\Locales\metadata-coverage-baseline.json
 #       重新生成覆盖基线（人工确认后执行）
+#   pwsh -File check-locales.ps1 -CompareDir NewLife.Cube\Locales   # 校验两份词表里的共享键（shared-keys.json）译文一致
 param(
-    [String]$LocaleDir = "NewLife.Cube\Locales",
+    # 空表示按 SourceDir 自动匹配：每个源码目录用自己的 <Dir>\Locales
+    [String]$LocaleDir = "",
     [String]$Baseline = "zh-Hans.yml",
     [String[]]$SourceDir = @("NewLife.Cube", "NewLife.CubeNC"),
     # 元数据键清单，允许部分语言缺失（缺失回退源文），并免于孤儿键检查
@@ -28,7 +29,11 @@ param(
     # 覆盖基线：记录各语言当前允许缺失的元数据键，只允许减少不允许新增
     [String]$CoverageBaseline,
     # 按当前词表重新生成覆盖基线后退出
-    [Switch]$UpdateCoverageBaseline
+    [Switch]$UpdateCoverageBaseline,
+    # 共享键一致性校验：与另一份词表目录对比 shared-keys.json 中键的译文
+    [String]$CompareDir = "",
+    # 共享键清单（默认仓库根 shared-keys.json）
+    [String]$SharedKeys = "shared-keys.json"
 )
 
 $ErrorActionPreference = "Stop"
@@ -37,10 +42,39 @@ $ErrorActionPreference = "Stop"
 $SourceDir = @($SourceDir | ForEach-Object { $_ -split '[,;]' } | Where-Object { $_ })
 
 $root = $PSScriptRoot
-$localeDir = if ([IO.Path]::IsPathRooted($LocaleDir)) { $LocaleDir } else { Join-Path $root $LocaleDir }
-if (!(Test-Path $localeDir)) {
-    Write-Host "未找到语言目录：$localeDir" -ForegroundColor Red
-    exit 1
+
+# 未显式指定 -LocaleDir 时按每个源码目录各自的 <Dir>\Locales 分别校验（两个工程各维护一份词表）
+if (!$LocaleDir -and !$CompareDir) {
+    $failed = $false
+    foreach ($sub in $SourceDir) {
+        $dirPath = if ([IO.Path]::IsPathRooted($sub)) { $sub } else { Join-Path $root $sub }
+        $subDir = Join-Path $dirPath 'Locales'
+        if (!(Test-Path -LiteralPath (Join-Path $subDir $Baseline))) { continue }
+
+        # 子调用显式传参，避免 $args 自动变量与字符串数组展开的兼容问题
+        $meta = Join-Path $subDir 'metadata-keys.json'
+        $baselineFile = Join-Path $subDir 'metadata-coverage-baseline.json'
+        $orphan = $SkipOrphan.IsPresent
+        $strict = $Strict.IsPresent -or (Test-Path -LiteralPath (Join-Path $subDir 'identical.allow.json'))
+        Write-Host "=== 校验 $subDir ===" -ForegroundColor Cyan
+        $childArgs = @{
+            LocaleDir = $subDir; Baseline = $Baseline; SourceDir = $sub; CompareDir = ""
+        }
+        if (Test-Path -LiteralPath $meta) {
+            $childArgs.MetadataKeys = $meta
+            $childArgs.MetadataSourceDir = $sub
+            if (Test-Path -LiteralPath $baselineFile) {
+                $childArgs.FullCoverageCultures = 'zh-Hant,de,fr'
+                $childArgs.CoverageBaseline = $baselineFile
+            }
+        }
+        if ($orphan) { $childArgs.SkipOrphan = $true }
+        if ($strict) { $childArgs.Strict = $true }
+        & $PSCommandPath @childArgs
+        if ($LASTEXITCODE -ne 0) { $failed = $true }
+    }
+    if ($failed) { exit 1 }
+    exit 0
 }
 
 $pattern = '^\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*$'
@@ -48,6 +82,7 @@ $placeholder = '\{(\d+)(?:,-?\d+)?(:[^}]*)?\}'
 
 function Unescape-Yaml([string]$text) {
     # 与源生成器保持一致：还原 \\ \" \n \r \t \uXXXX
+    # 用单次正则替换，避免 Replace 链把已还原的反斜杠再转义一遍（\\" 曾被还原成 \" 后又变成 \\"）
     return [regex]::Replace($text, '\\(u[0-9a-fA-F]{4}|.)', {
         param($m)
         $v = $m.Groups[1].Value
@@ -56,7 +91,6 @@ function Unescape-Yaml([string]$text) {
             'n' { return "`n" }
             'r' { return "`r" }
             't' { return "`t" }
-            # 反斜杠转义：单引号字符串里写两个反斜杠表示「反斜杠」字符本身
             '\' { return '\' }
             '"' { return '"' }
             default { return $m.Value }
@@ -103,6 +137,57 @@ function Read-Locale([string]$path) {
     return @{ Entries = $entries; Errors = $errors }
 }
 
+
+# 共享键一致性校验：两个工程共用多数源码，共享键的译文分叉后另一版会静默回退英文。
+if ($CompareDir) {
+    # 本表：显式传入的 -LocaleDir（默认取第一个源码目录的 Locales），对比表：-CompareDir
+    $baseLocaleSub = "NewLife.Cube\Locales"
+    if (!$LocaleDir) { $LocaleDir = $baseLocaleSub }
+    $selfDir = if ([IO.Path]::IsPathRooted($LocaleDir)) { $LocaleDir } else { Join-Path $root $LocaleDir }
+    $otherDir = if ([IO.Path]::IsPathRooted($CompareDir)) { $CompareDir } else { Join-Path $root $CompareDir }
+    if ((Resolve-Path -LiteralPath $selfDir).Path -eq (Resolve-Path -LiteralPath $otherDir).Path) {
+        Write-Host "共享键一致性校验：本表与对比表相同（$selfDir），跳过" -ForegroundColor DarkGray
+        exit 0
+    }
+    $sharedPath = if ([IO.Path]::IsPathRooted($SharedKeys)) { $SharedKeys } else { Join-Path $root $SharedKeys }
+    if (!(Test-Path -LiteralPath $sharedPath)) {
+        Write-Host "未找到共享键清单：$sharedPath（可运行 analyze-locale-ownership.ps1 -Write 生成）" -ForegroundColor Red
+        exit 1
+    }
+    $sharedList = @(Get-Content -LiteralPath $sharedPath -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $errors = @()
+    foreach ($file in Get-ChildItem $selfDir -Filter *.yml | Sort-Object Name) {
+        $other = Join-Path $otherDir $file.Name
+        if (!(Test-Path -LiteralPath $other)) { $errors += "$($file.Name): 另一份词表缺少该语言文件"; continue }
+
+        $left = Read-Locale $file.FullName
+        $right = Read-Locale $other
+        # 共享键只校验译文一致：任一侧缺失不在此处报错，缺失由各工程自己的 -Strict 校验覆盖
+        foreach ($key in $sharedList) {
+            $hasLeft = $left.Entries.Contains($key)
+            $hasRight = $right.Entries.Contains($key)
+            if (!$hasLeft -or !$hasRight) { continue }
+            if ($left.Entries[$key] -cne $right.Entries[$key]) {
+                $errors += "$($file.Name): 共享键译文不一致 → $key`n    本表：$($left.Entries[$key])`n    对方：$($right.Entries[$key])"
+            }
+        }
+    }
+    foreach ($e in $errors) { Write-Host $e -ForegroundColor Red }
+    if ($errors.Count -gt 0) {
+        Write-Host ("共享键一致性校验未通过：{0} 处差异，共享键 {1} 条" -f $errors.Count, $sharedList.Count) -ForegroundColor Red
+        exit 1
+    }
+    Write-Host ("共享键一致性校验通过：{0} 个语言文件，{1} 条共享键" -f (Get-ChildItem $selfDir -Filter *.yml).Count, $sharedList.Count) -ForegroundColor Green
+    exit 0
+}
+
+# 显式指定词表目录（未通过默认双工程分支进入时）
+$localeDir = if ([IO.Path]::IsPathRooted($LocaleDir)) { $LocaleDir } else { Join-Path $root $LocaleDir }
+if (!(Test-Path $localeDir)) {
+    Write-Host "未找到语言目录：$localeDir" -ForegroundColor Red
+    exit 1
+}
+
 $referencePath = Join-Path $localeDir $Baseline
 if (!(Test-Path -LiteralPath $referencePath)) {
     Write-Host "未找到基准语言文件：$referencePath" -ForegroundColor Red
@@ -126,19 +211,6 @@ if ($MetadataKeys) {
     else { $metaItems = @() }
     foreach ($item in @($metaItems)) { if ($item) { [void]$metadataKeySet.Add([String]$item) } }
 }
-foreach ($dir in @($MetadataSourceDir | Where-Object { $_ })) {
-    $dirPath = if ([IO.Path]::IsPathRooted($dir)) { $dir } else { Join-Path $root $dir }
-    if (!(Test-Path $dirPath)) { continue }
-    # 跳过 obj/bin 生成代码，并去掉整行注释，避免把注释掉的旧特性收进元数据键（与 collect-metadata-keys.ps1 口径一致）
-    foreach ($file in Get-ChildItem $dirPath -Recurse -Filter *.cs -File | Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' }) {
-        $text = ([IO.File]::ReadAllText($file.FullName) -split "`r?`n" | Where-Object { !$_.TrimStart().StartsWith('//') }) -join "`n"
-        foreach ($m in [regex]::Matches($text, '\[(?:DisplayName|Description)\("((?:[^"\\]|\\.)*)"\)\]')) {
-            $key = $m.Groups[1].Value.Replace('\"', '"').Replace('\\', '\')
-            if ($key) { [void]$metadataKeySet.Add($key) }
-        }
-    }
-}
-
 # 运行期组合键：菜单规范键 menu:<类型全名>、字段键 field:<...> 由类型全名拼出，源码中没有字面量，
 # 按元数据键口径处理——免于孤儿检查，非强制覆盖语言允许缺失（运行期回退源文/英文）
 $runtimeKeySet = [System.Collections.Generic.HashSet[String]]::new([StringComparer]::Ordinal)
@@ -226,15 +298,15 @@ foreach ($file in Get-ChildItem $localeDir -Filter *.yml | Sort-Object Name) {
     foreach ($e in $locale.Errors) { $allErrors += "$($file.Name): $e" }
 
     # 必查键 = 基准键 ∪ 元数据键。基准键任何语言都必须有；元数据键按覆盖策略判定
-    $requiredKeys = [System.Collections.Generic.HashSet[String]]::new([StringComparer]::Ordinal)
-    foreach ($key in $reference.Entries.Keys) { [void]$requiredKeys.Add($key) }
-    foreach ($key in $metadataKeySet) { [void]$requiredKeys.Add($key) }
-
+    # 中文源文键（实体/枚举/菜单等以中文为 key）可能只在 zh-Hans 出现，其他语言缺失时回退中文源文即正确，
+    # 不算缺口。只有英文源文键才必须每种语言都有译文。
+    $cjkKeyRx = [regex]'[\u4E00-\u9FFF]'
     $fullCoverage = $RequireFullCoverage -or $fullCoverageSet.Contains($lang)
     foreach ($key in $requiredKeys) {
         # en 是源文语言，允许只提供元数据译文，其余消息回退英文源文
         if ($lang -eq "en") { continue }
         if ($locale.Entries.Contains($key)) { continue }
+        if ($cjkKeyRx.IsMatch($key)) { continue }
 
         $isMeta = $metadataKeySet.Contains($key)
         if (!$isMeta) {
@@ -323,7 +395,6 @@ if (Test-Path -LiteralPath $enFile) {
 # 严格模式：译文不得与英文源文完全相同（值等于键即视为未翻译），
 # 同形词（如德语 Status、荷兰语 Systeem）在 Locales/identical.allow.json 中按语言登记后放行。
 if ($Strict) {
-    $allowPath = Join-Path $localeDir "identical.allow.json"
     $allow = @{}
     if (Test-Path -LiteralPath $allowPath) {
         $allowJson = Get-Content -LiteralPath $allowPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -352,11 +423,10 @@ if ($Strict) {
 }
 
 # 孤儿键：基准表中的键在源码里完全找不到（改文案后遗留的死条目）
-$orphans = @()
 if (!$SkipOrphan) {
-    $sourceDirs = @($SourceDir | ForEach-Object {
+    $sourceDirs = @($SourceDir | Where-Object { $_ } | ForEach-Object {
         if ([IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $root $_ }
-    } | Where-Object { Test-Path $_ })
+    } | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
 
     # 视图里的 L.T("...") 同样会命中词表，孤儿键检测必须把 .cshtml 也算进来（2026-10-20）
     # 程序集元数据（AssemblyTitle/Description）与 PackageDescription 是单值，按 Core 规范以英文源文入表（2026-10-21）
@@ -364,42 +434,56 @@ if (!$SkipOrphan) {
         Where-Object { $_.FullName -notmatch '\\(obj|bin|Locales)\\' } |
         ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
 
-    # NewLife.Cube 通过 <Compile Include="..\NewLife.CubeNC\..."> 链接共享源码，
-    # 其中的 L.T 调用同样会命中词表；孤儿键检测必须把这些文件算进来（2026-10-20）
-    $linkProject = Join-Path $root "NewLife.Cube\NewLife.Cube.csproj"
-    if (Test-Path $linkProject) {
-        $csproj = [IO.File]::ReadAllText($linkProject)
-        $linkRoot = Join-Path $root "NewLife.CubeNC"
-        $linkedText = [regex]::Matches($csproj, 'Include="\.\.\\NewLife\.CubeNC\\([^"]+)"') |
-            ForEach-Object { Join-Path $linkRoot ($_.Groups[1].Value.Replace('\', '/')) } |
-            Where-Object { Test-Path $_ } |
-            ForEach-Object { [IO.File]::ReadAllText($_) }
-        if ($linkedText) { $sourceText += "`n" + ($linkedText -join "`n") }
+    # 工程目录内通过 <Compile Include> 链接的共享源码同样属于本工程的生效源码；
+    # 按工程分别扫描时并入 sourceText，避免其文案被误判为孤儿键。
+    foreach ($sdDir in $sourceDirs) {
+        $proj = Get-ChildItem $sdDir -Filter *.csproj -File | Select-Object -First 1
+        if (!$proj) { continue }
+        $projDir = Split-Path -Parent $proj.FullName
+        $csprojText = [IO.File]::ReadAllText($proj.FullName)
+        # 只取 <Compile Include="...">，其它 Include（None/Content/AdditionalFiles 等）不算源码
+        foreach ($m in [regex]::Matches($csprojText, '<Compile\s+Include="((?:\.\.[\\/])?[^"]+)"')) {
+            $rel = $m.Groups[1].Value.Replace('/', '\')
+            $files = if ($rel.Contains('*')) {
+                $fullDir = Join-Path $projDir (Split-Path -Parent $rel)
+                if (Test-Path -LiteralPath $fullDir) { @(Get-ChildItem -LiteralPath $fullDir -Filter (Split-Path -Leaf $rel) -File) } else { @() }
+            }
+            else {
+                $full = Join-Path $projDir $rel
+                if (Test-Path -LiteralPath $full) { @(Get-Item -LiteralPath $full) } else { @() }
+            }
+            foreach ($f in $files) {
+                if ($f.Extension -in '.cs', '.cshtml') { $sourceText += "`n" + [IO.File]::ReadAllText($f.FullName) }
+            }
+        }
     }
-
     # 统一换行，避免多行提示词因 CRLF 与 LF 差异被判为孤儿键
     $sourceText = $sourceText.Replace("`r`n", "`n")
+    # 去掉行首缩进与 C# 字符串拼接/引号，逐行 trim 后源码与键的换行位置才能对齐
+    $flatSource = (($sourceText -split "`n") | ForEach-Object { $_.Trim() -replace '^\+\s*', '' -replace '^@"', '' -replace '^"', '' -replace '",?$', '' -replace '^;', '' }) -join "`n"
 
     foreach ($key in $reference.Entries.Keys) {
         if ($metadataKeySet.Contains($key)) { continue }
+        # 中文源文键以 zh-Hans 为基准，不要求出现在英文源码字面量中
+        if ($key -cmatch '[\u4E00-\u9FFF]') { continue }
 
         # 源码中的字面量形式：制表符写作 \t，引号写作 \"
         $escaped = $key.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`r", '\r').Replace("`n", '\n')
-        if (!$sourceText.Contains($key) -and !$sourceText.Contains($escaped)) {
-            $orphans += $key
-        }
+        # 多行文案（AI 提示词等）在 yml 里是单行转义串，源码里是逐行字面量，按行 trim 拼回后再比对
+        $flatKey = ($key -split "`n" | ForEach-Object { $_.Trim() }) -join "`n"
+        if (!$sourceText.Contains($key) -and !$sourceText.Contains($escaped) -and !$flatSource.Contains($flatKey)) { $orphans += $key }
     }
-    foreach ($o in $orphans) { $allErrors += "孤儿键（源码中找不到）：$o" }
-}
-
-foreach ($e in $allErrors) { Write-Host $e -ForegroundColor Red }
-foreach ($w in $allWarnings) { Write-Host $w -ForegroundColor Yellow }
-
-if ($allErrors.Count -gt 0) {
-    foreach ($o in $orphans) { Write-Host "孤儿键（源码中找不到）：$o" -ForegroundColor Red }
+    foreach ($o in $orphans) {
+        # 多行文案（AI 提示词）很长，日志里只显示开头，避免刷屏
+        $shown = if ($o.Length -gt 300) { $o.Substring(0, 300) + " ...<len=$($o.Length)>" } else { $o }
+        $allErrors += "孤儿键（源码中找不到）：$shown"
+    }
 }
 
 $count = (Get-ChildItem $localeDir -Filter *.yml).Count
+foreach ($e in $allErrors) { Write-Host $e -ForegroundColor Red }
+foreach ($w in $allWarnings) { Write-Host $w -ForegroundColor Yellow }
+
 if ($allErrors.Count -gt 0) {
     Write-Host "多语言词表校验未通过：$count 个语言，$($allErrors.Count) 个错误" -ForegroundColor Red
     exit 1

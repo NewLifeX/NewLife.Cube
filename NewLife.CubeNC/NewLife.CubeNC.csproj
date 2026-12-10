@@ -60,7 +60,7 @@
 
   <ItemGroup>
     <!-- 与 API 版共用同一份词表：NewLife.Cube/Locales 为唯一事实源 -->
-    <AdditionalFiles Include="..\NewLife.Cube\Locales\*.yml" />
+    <AdditionalFiles Include="Locales\*.yml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -105,7 +105,7 @@
     <Compile Include="..\NewLife.Cube\Common\ApiFilterAttribute.cs" Link="Common\ApiFilterAttribute.cs" />
     <Compile Include="..\NewLife.Cube\Common\ApiRouteLinkConvention.cs" Link="Common\ApiRouteLinkConvention.cs" />
     <Compile Include="..\NewLife.Cube\Common\ApiResponse.cs" Link="Common\ApiResponse.cs" />
-    <Compile Include="..\NewLife.Cube\Common\CronExpression.cs" Link="Common\CronExpression.cs" />
+    <Compile Include="..\NewLife.Cube\Common\CronHelper.cs" Link="Common\CronHelper.cs" />
     <Compile Include="..\NewLife.Cube\Common\JsonTextHelper.cs" Link="Common\JsonTextHelper.cs" />
     <Compile Include="..\NewLife.Cube\Common\DataPermissionAttribute.cs" Link="Common\DataPermissionAttribute.cs" />
     <Compile Include="..\NewLife.Cube\Common\EntityController2.cs" Link="Common\EntityController2.cs" />
@@ -193,6 +193,7 @@
     <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Naming.cs" Link="Membership\MenuHelper.Naming.cs" />
     <Compile Include="..\NewLife.Cube\Membership\TenantMembership.cs" Link="Membership\TenantMembership.cs" />
     <Compile Include="..\NewLife.Cube\Membership\TenantMembershipHelper.cs" Link="Membership\TenantMembershipHelper.cs" />
+    <Compile Include="..\NewLife.Cube\Areas\Admin\TenantMemberRules.cs" Link="Areas\Admin\TenantMemberRules.cs" />
     <Compile Include="..\NewLife.Cube\Models\CubeCode.cs" Link="Models\CubeCode.cs" />
     <Compile Include="..\NewLife.Cube\Models\ImportContext.cs" Link="Models\ImportContext.cs" />
     <Compile Include="..\NewLife.Cube\Models\ServiceResult.cs" Link="Models\ServiceResult.cs" />
