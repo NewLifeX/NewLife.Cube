@@ -125,20 +125,25 @@
             </li>
         }
 
-        <!-- 租户菜单 -->
-        @if (set.EnableTenant && user != null)
-        {
-            var tList = TenantMembershipHelper.GetSwitchable(user.Id);
-            var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
+        @{
+            // 租户菜单。可见性规则与共享分片 _TenantMenu 一致：没有任何可切换项、且不是系统管理员时，
+            // 下拉里只剩一行「当前租户」，属于噪音，整块不渲染。本皮肤沿用 layui 的 dl/dd 骨架
+            var showTenant = set.EnableTenant && user != null;
+            var tList = showTenant ? TenantMembershipHelper.GetSwitchable(user.Id) : [];
+            var tenant = showTenant ? XCode.Membership.Tenant.FindById(TenantContext.CurrentId) : null;
             var tenantName = tenant == null ? null : tenant.Enable ? tenant.Name : null;
-
+            var isSysAdmin = showTenant && user.Roles?.Any(e => e.IsSystem) == true;
+        }
+        <!-- 租户菜单 -->
+        @if (showTenant && (isSysAdmin || tList.Count > 0))
+        {
             <li class="layui-nav-item" data-role="tenant-trigger-wrap">
                 <a href="javascript:;" data-role="tenant-trigger">
                     <span class="tenant-name">@(tenantName ?? L.T("System console"))</span>
                 </a>
                 <dl class="layui-nav-child cube-tenant-menu" data-role="tenant-menu">
                     <dd class="cube-tenant-current"><a href="javascript:;">@String.Format(L.T("Current tenant: {0}"), tenantName ?? L.T("System console"))</a></dd>
-                    @if (user.Roles.Any(e => e.IsSystem))
+                    @if (isSysAdmin)
                     {
                         <dd>
                             <a href="~/Admin/Index?tenantid=0" data-role="tenant-switch-0">
