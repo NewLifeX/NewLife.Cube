@@ -224,9 +224,11 @@ public static class DatabaseHelper
     /// <returns>受影响行数</returns>
     public static Int32 SeedParameter(String name)
     {
+        // Parameter 是 Membership 实体：站点的 Cube/Log 连接都 MapTo=Membership，
+        // 写进 Cube.db 的话站点根本读不到（表现为 no such table: Parameter）
         const String sql = "INSERT INTO Parameter (Name, Value, Kind, Category, UserId, Enable, CreateTime, UpdateTime) " +
                            "VALUES (@name, '1', 0, 'E2E', 0, 1, datetime('now','localtime'), datetime('now','localtime')); SELECT changes();";
-        return ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql, ("@name", name));
     }
 
     /// <summary>按名称删除字典参数（测试清理）</summary>
@@ -234,8 +236,9 @@ public static class DatabaseHelper
     /// <returns>受影响行数</returns>
     public static Int32 DeleteParameterByName(String name)
     {
-        const String sql = "DELETE FROM Parameter WHERE Name = @name; SELECT changes();";
-        return ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
+        // 不能带 "SELECT changes()"：SqliteCommand 只执行第一条语句，清理实际没执行
+        const String sql = "DELETE FROM Parameter WHERE Name = @name";
+        return ExecuteUpdate(MembershipWriteConnStr, sql, ("@name", name));
     }
 
     /// <summary>查询角色权限字符串</summary>

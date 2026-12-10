@@ -753,10 +753,18 @@ public sealed class TablerUiTests : IAsyncLifetime
             await toggle.ClickAsync();
             await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            // 落库校验：列表刷新后该行启用列不再显示为已启用
-            var enabled = await _page.Locator($"table.datatable tbody tr:has-text('{name}')").First
-                .Locator("td").Nth(4).InnerTextAsync();
-            Assert.DoesNotContain("fa-check", enabled);
+
+            // 落库校验：列表刷新后该行启用列不再显示为已启用。
+            // 不按固定列序取格子：启用选择列是否渲染会让「启用」列的位置整体后移一位，
+            // 直接按「该行里还有没有可点的启用入口 + 图标是否勾选」判断更稳。
+            var rowAfter = _page.Locator($"table.datatable tbody tr:has-text('{name}')").First;
+            Assert.True(await rowAfter.CountAsync() > 0, $"[{testId}] 点击启用后该行从列表消失");
+
+            var toggleAfter = rowAfter.Locator("a[data-action='action']");
+            Assert.True(await toggleAfter.CountAsync() > 0, $"[{testId}] 启用列不再是可点击入口");
+
+            // 停用态图标不含勾选（fa-check），再次点击才恢复
+            Assert.DoesNotContain("fa-check", await toggleAfter.First.InnerHTMLAsync());
         }
         finally
         {
