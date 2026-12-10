@@ -68,14 +68,15 @@
             <span class="tenant-context-text">{{ t('login.tenantBanner', { name: currentTenantName }) }}</span>
             <el-select
               v-if="showTenantSwitch && tenantOptions.length > 0"
-              :model-value="currentTenantId"
+              :model-value="currentTenantId ?? undefined"
               class="tenant-context-switch"
               size="small"
               data-cy="login-tenant-switch"
               @update:model-value="handleTenantSwitch"
             >
-              <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code" :value="item.id" />
-            </el-select>          </div>
+              <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code || String(item.id)" :value="item.id" />
+            </el-select>
+          </div>
         </div>
 
         <!-- 登录/注册页签：未开放注册时只剩登录，不画页签 -->
@@ -469,9 +470,7 @@ const sanitizedCopyright = computed<string>(() => sanitizeHtml(siteConfig.value?
 
 /** 图片验证码地址：兼容 SVG 文本、data URI 与普通 URL */
 const captchaImageSrc = computed<string>(() => {
-  const image = captcha.value?.image || '';
-  if (!image) return '';
-  if (image.startsWith('data:')) return image;
+  const image = captcha.value?.image ?? '';
   if (image.trimStart().startsWith('<svg')) return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(image)}`;
   return image;
 });

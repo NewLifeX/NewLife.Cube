@@ -122,8 +122,6 @@ export interface BackendField {
   valueField?: string;
   /** 文本对齐。后端 TextAligns 枚举值或字符串 */
   textAlign?: string | number;
-  /** 列最大宽度（像素）。超过上限后由容器宽度决定省略 */
-  maxWidth?: number;
   /** 单元格样式类 */
   class?: string;
   /** 是否允许空 */
@@ -138,6 +136,14 @@ export interface BackendField {
   mapTypeName?: string;
   /** 值集编码 */
   lovCode?: string;
+  /** 关联表信息（后端 `/meta` 的 mapProvider）。缺它时大基数关联（租户/部门）的搜索控件退化为数字区间或被隐藏 */
+  mapProvider?: {
+    entity?: string;
+    key?: string;
+    display?: string;
+    table?: string;
+    area?: string;
+  };
   /** 是否多选 */
   multiple?: boolean;
   /** 后端显式声明必填（可选；缺省时由 `isRequiredField` 推导） */

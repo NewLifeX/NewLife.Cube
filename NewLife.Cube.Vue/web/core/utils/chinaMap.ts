@@ -11,6 +11,7 @@ export {
   toProvinceShortName,
   normalizeProvinceName,
 } from '@newlifex/cube';
+import { normalizeProvinceName } from '@newlifex/cube';
 
 /** 已加载过的省级边界，避免同一会话重复请求 */
 const provinceCache = new Map<string, unknown>();

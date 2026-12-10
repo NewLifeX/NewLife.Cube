@@ -13,6 +13,15 @@ const {
 } = getConfig();
 const loginPageUrl = reLoginParams?.loginPageUrl || '/login';
 
+/** 租户切换器选项（与后端 `/Auth/Info` 的 tenants 对齐） */
+export interface TenantItem {
+  /** 租户编号 */
+  id: number;
+  /** 租户编码 */
+  code?: string;
+  /** 租户名称 */
+  name?: string;
+}
 
 /** 用户信息 */
 export interface UserInfo {
@@ -55,6 +64,18 @@ export interface UserInfo {
   permission: string;
   /** 是否系统管理员（后端 /Auth/Info 可能返回） */
   isSystemAdmin?: boolean;
+  /** 是否启用多租户。false 时隐藏租户相关界面 */
+  enableTenant?: boolean;
+  /** 当前租户编号。0=管理后台，>0=租户；未开启多租户恒为 0 */
+  tenantId?: number;
+  /** 当前租户编码。管理后台或未开启多租户为空 */
+  tenantCode?: string;
+  /** 当前租户名称。管理后台或未开启多租户为空 */
+  tenantName?: string;
+  /** 租户模式。0=未设置，1=管理后台，2=租户 */
+  tenantMode?: number;
+  /** 当前用户所属有效租户列表（租户切换器数据源） */
+  tenants?: TenantItem[];
 }
 
 const state: {
