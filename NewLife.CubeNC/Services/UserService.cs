@@ -248,12 +248,10 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         // 自动绑定用户到当前租户。角色取租户默认角色，不用用户自己的全局默认角色
         if (set.EnableTenant) httpContext.EnsureTenantUser(user, ip);
 
-        // 设置租户
-        httpContext.ChooseTenant(user.Id);
-
-        // 登录/注册时显式持久化选中的租户到 Cookie（认证路径的 ChooseTenant 不再写 Cookie，消除认证副作用）
-        if (_tenantContext.Mode != TenantMode.None)
-            httpContext.SaveTenant(_tenantContext.TenantId);
+        // 设置租户，并把选中的租户持久化到 Cookie（-1 表示普通用户无有效租户，不落 Cookie）。
+        // 管理后台（0）也是有效选择，必须落 Cookie，否则普通用户无标识时无法恢复租户
+        var tenantId = httpContext.ChooseTenant(user.Id);
+        if (tenantId >= 0) httpContext.SaveTenant(tenantId);
 
         // 外部来源。登录/注册来自外部系统跳转时，来源写入登录日志，并回填用户归属（仅空时写入）
         var source = httpContext.GetSourceUrl();

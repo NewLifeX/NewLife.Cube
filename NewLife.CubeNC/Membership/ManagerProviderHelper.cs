@@ -250,10 +250,11 @@ public static class ManagerProviderHelper
     /// <summary>设置租户</summary>
     /// <param name="context"></param>
     /// <param name="userId"></param>
-    public static void ChooseTenant(this HttpContext context, Int32 userId)
+    /// <returns>选中的租户编号（0=管理后台）。未开启多租户或普通用户无有效租户时返回 -1，调用方据此决定是否落 Cookie</returns>
+    public static Int32 ChooseTenant(this HttpContext context, Int32 userId)
     {
         var set = CubeSetting.Current;
-        if (!set.EnableTenant) return;
+        if (!set.EnableTenant) return -1;
 
         using var span = DefaultTracer.Instance?.NewSpan(nameof(ChooseTenant), new { userId });
 
@@ -270,35 +271,42 @@ public static class ManagerProviderHelper
          *      未有租户
          *          系统管理员进入管理后台，普通用户不设置
          */
-        var tlist = TenantUser.FindAllByUserId(userId).Where(e => e.Enable).ToList();
+        // GetTenantId 已按 Cookie（用户显式选择）优先解析，登录与请求解析共用同一口径
         var tenantId = GetTenantId(context);
+
+        var tlist = TenantUser.FindAllByUserId(userId).Where(e => e.Enable).ToList();
 
         // 判断是否系统管理员，管理后台（租户0）仅系统管理员可进入
         var user = User.FindById(userId);
         var isAdmin = user != null && user.Roles.Any(e => e.IsSystem);
 
         // 进入最后一次使用的租户
+        // 选中结果：0=管理后台，>0=租户，-1=普通用户无有效租户（不设置上下文，防止越权看全量）
+        var chosen = -1;
         if (tenantId.GetTenantMode() == TenantMode.Tenant && tlist.Any(e => e.TenantId == tenantId))
-            SetTenant(context, tenantId); // 有效租户
+            chosen = tenantId; // 有效租户
         else if (tenantId.GetTenantMode() == TenantMode.AdminBackend)
         {
             // 管理后台仅系统管理员可进入；普通用户请求管理后台时强制进入第一个有效租户
             if (isAdmin)
-                SetTenant(context, 0); // 系统管理员进入管理后台
+                chosen = 0; // 系统管理员进入管理后台
             else if (tlist.Count > 0)
-                SetTenant(context, tlist[0].TenantId); // 普通用户进入第一个租户
+                chosen = tlist[0].TenantId; // 普通用户进入第一个租户
         }
         else
         {
             // 如果 tenantId > 0 但无效，则重新选择租户
             if (tlist.Count > 0)
-                SetTenant(context, tlist[0].TenantId); // 进入第一个租户
+                chosen = tlist[0].TenantId; // 进入第一个租户
             else if (isAdmin)
-                SetTenant(context, 0); // 系统管理员进入管理后台
-            // 普通用户无有效租户，不设置租户上下文，防止进入管理后台越权
+                chosen = 0; // 系统管理员进入管理后台
         }
 
+        if (chosen >= 0) SetTenant(context, chosen);
+
         CheckTenantRole();
+
+        return chosen;
     }
 
     /// <summary>校验租户合法性（认证层 fail-closed）。多租户开启时，已认证用户必须处于有效租户上下文，否则拒绝访问；未开启多租户不校验</summary>
@@ -315,12 +323,16 @@ public static class ManagerProviderHelper
 
         // 每请求只校验一次：TryLogin（Cookie 会话）与授权过滤器可能先后调用，避免重复查库解析租户
         if (context.Items[TenantCheckedKey] is Int32 checkedUserId && checkedUserId == user.Id)
-            return context.Items[TenantCheckPassedKey] is Boolean passed && passed;
+        {
+            // 区分"未校验过"（null）与"校验过但失败"（false）：本方法返回值可能为空，不能用布尔空值当默认
+            return context.Items[TenantCheckPassedKey] as Boolean? == true;
+        }
 
-        var rs = context.ValidateTenantCore(user);
+        var passed = context.ValidateTenantCore(user);
         context.Items[TenantCheckedKey] = user.Id;
-        context.Items[TenantCheckPassedKey] = rs;
-        return rs;
+        context.Items[TenantCheckPassedKey] = passed;
+
+        return passed;
     }
 
     private static Boolean ValidateTenantCore(this HttpContext context, IManageUser user)
@@ -361,14 +373,15 @@ public static class ManagerProviderHelper
         }
 
         // 无租户标识：管理员本身不属任何租户、无需租户标识（直接进管理后台）；
-        // 普通用户必须携带租户标识，否则拒绝。
+        // 普通用户只认登录时写入的租户 Cookie，缺失即拒绝（不静默替用户选租户，否则切换租户无效）。
         if (user is IUser au && au.Roles.Any(e => e.IsSystem))
         {
             context.SetTenant(0); // 管理员进管理后台，无需租户标识
             return true;
         }
+
         context.Items[TenantCheckFailedReasonKey] = "MissingIdentifier";
-        return false; // 普通用户缺租户标识，拒绝
+        return false; // 普通用户没有任何有效租户标识，拒绝
     }
 
     /// <summary>是否显式提供了租户信息（请求头/查询参数/Cookie 非空即算，不校验有效性）。用于认证层区分"显式但无效"与"完全无标识"</summary>
@@ -521,6 +534,10 @@ public static class ManagerProviderHelper
     }
 
     /// <summary>设置租户</summary>
+    /// <remarks>
+    /// 租户上下文的唯一设置者是 DataScopeMiddleware。本方法仅供请求内需要临时切换租户的场景
+    /// （登录后选定租户、SSO 指定租户、鉴权确认成员关系），调用方用完必须还原，避免 AsyncLocal 泄漏。
+    /// </remarks>
     /// <param name="context"></param>
     /// <param name="tenantId"></param>
     public static void SetTenant(this HttpContext context, Int32 tenantId)
@@ -988,16 +1005,14 @@ public static class ManagerProviderHelper
 
         var option = new CookieOptions
         {
-            SameSite = SameSiteMode.Unspecified,
+            // 统一 SameSite=Lax：Chrome 等浏览器会直接丢弃「SameSite=None 但非 Secure」的 Cookie，
+            // 这样的 Cookie 永远写不进去，租户选择在下次请求时丢失。
+            SameSite = SameSiteMode.Lax,
             // 租户Cookie仅服务端读取，禁止脚本访问，防止XSS改写租户
             HttpOnly = true,
         };
-        // https时，SameSite使用None，此时可以让cookie写入有最好的兼容性，跨域也可以读取
-        if (context.Request.GetRawUrl().Scheme.EqualIgnoreCase("https"))
-        {
-            option.SameSite = SameSiteMode.None;
-            option.Secure = true;
-        }
+        // https时开启 Secure（Lax 下不强制），https 与非 https 均能写入
+        if (context.Request.GetRawUrl().Scheme.EqualIgnoreCase("https")) option.Secure = true;
 
         if (tenantId < 0) option.Expires = DateTimeOffset.MinValue;
 
@@ -1007,15 +1022,29 @@ public static class ManagerProviderHelper
         SetTenant(context, tenantId);
     }
 
-    /// <summary>获取cookie中tenantId</summary>
+    /// <summary>解析请求携带的租户编号</summary>
+    /// <remarks>
+    /// 顺序为 Cookie → X-Tenant → X-Tenant-Id → Query。
+    /// Cookie 是用户在界面上显式点选的租户，优先级必须最高，否则前端随手注入的 X-Tenant
+    /// （如其它应用配置的租户编码）会盖掉用户的选择，导致切回别的租户或管理后台永远不生效。
+    /// </remarks>
     /// <param name="context"></param>
-    /// <returns></returns>
+    /// <returns>租户编号；未携带返回 -1</returns>
     public static Int32 GetTenantId(this HttpContext context)
     {
         var req = context?.Request;
         if (req == null) return -1;
 
-        // Header优先，兼容前后端分离/小程序等不稳定Cookie场景。X-Tenant 传租户编码（Code）
+        // 用户显式选择优先。Cookie存的是数字Id
+        var key = $"TenantId-{SysConfig.Current.Name}";
+        var cookie = req.Cookies[key];
+        if (!cookie.IsNullOrEmpty())
+        {
+            var tid = ResolveTenantById(cookie);
+            if (tid.GetTenantMode() != TenantMode.None) return tid;
+        }
+
+        // X-Tenant 传租户编码（Code），兼容前后端分离/小程序等不稳定Cookie场景
         var tenant = req.Headers["X-Tenant"].ToString();
         if (!tenant.IsNullOrEmpty()) return ResolveTenantByCode(tenant);
 
@@ -1027,10 +1056,7 @@ public static class ManagerProviderHelper
         idStr = req.Query["tenantId"].ToString();
         if (!idStr.IsNullOrEmpty()) return ResolveTenantById(idStr);
 
-        // 最后从Cookie读取（兼容现有浏览器模式），Cookie存的是数字Id
-        var key = $"TenantId-{SysConfig.Current.Name}";
-        var str = req.Cookies[key];
-        return str.IsNullOrEmpty() ? -1 : ResolveTenantById(str);
+        return -1;
     }
 
     /// <summary>登录租户校验：请求显式声明租户标识且开启多租户时，校验登录用户是否属于该租户。
@@ -1125,6 +1151,7 @@ public static class ManagerProviderHelper
 
         var provider = app.ApplicationServices;
         ManageProvider.Provider = ModelExtension.GetService<IManageProvider>(provider);
+
         //ManageProvider2.EndpointRoute = (IEndpointRouteBuilder)app.Properties["__EndpointRouteBuilder"];
         ManageProvider2.Context = ModelExtension.GetService<IHttpContextAccessor>(provider);
 
@@ -1220,6 +1247,7 @@ public static class TenantAccessPolicy
         // 目标租户可能与当前上下文不同（如切换租户），显式放开租户过滤，保证能读到用户在所有租户下的绑定
         using var scope = EntityFilterScope.SuppressAll();
         var tu = TenantUser.FindByTenantIdAndUserId(tenantId, user.Id);
+
         return tu != null && tu.Enable;
     }
 }
