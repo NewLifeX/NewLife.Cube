@@ -132,15 +132,16 @@
             var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
             var tenantName = tenant == null ? null : tenant.Enable ? tenant.Name : null;
 
-            <li class="layui-nav-item">
-                <a href="javascript:;">
+            <li class="layui-nav-item" data-role="tenant-trigger-wrap">
+                <a href="javascript:;" data-role="tenant-trigger">
                     <span class="tenant-name">@(tenantName ?? L.T("System console"))</span>
                 </a>
-                <dl class="layui-nav-child">
+                <dl class="layui-nav-child cube-tenant-menu" data-role="tenant-menu">
+                    <dd class="cube-tenant-current"><a href="javascript:;">@String.Format(L.T("Current tenant: {0}"), tenantName ?? L.T("System console"))</a></dd>
                     @if (user.Roles.Any(e => e.IsSystem))
                     {
                         <dd>
-                            <a href="~/Admin/Index?tenantid=0">
+                            <a href="~/Admin/Index?tenantid=0" data-role="tenant-switch-0">
                                 <i class="layui-icon layui-icon-home"></i>
                                 @L.T("System admin console")
                             </a>
@@ -150,7 +151,9 @@
 
                     @foreach (var item in tList)
                     {
-                        <dd><a href="~/Admin/Index?tenantid=@item.TenantId">@item.Name</a></dd>
+                        <dd class="@(item.TenantId == TenantContext.CurrentId ? "layui-this" : "")">
+                            <a href="~/Admin/Index?tenantid=@item.TenantId" data-role="tenant-switch-@item.TenantId">@item.Name</a>
+                        </dd>
                     }
                 </dl>
             </li>

@@ -142,7 +142,7 @@
                     var tenantName = tenant?.Name;
 
                     <li class="light-blue cube-tenant-item">
-                        <a data-toggle="dropdown" href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+                        <a data-toggle="dropdown" href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false" data-role="tenant-trigger">
                             <i class="ace-icon fa fa-building-o" aria-hidden="true"></i>
                             <span class="tenant-name hidden-xs">
                                 @(tenantName ?? L.T("System console"))
@@ -150,28 +150,7 @@
                             <i class="ace-icon fa fa-caret-down" aria-hidden="true"></i>
                         </a>
 
-                        <ul class="dropdown-menu-right dropdown-menu dropdown-caret">
-                            @if (user.Roles.Any(e => e.IsSystem))
-                            {
-                                <li>
-                                    <a href="~/Admin/Index?tenantid=0">
-                                        <i class="ace-icon fa fa-building-o"></i>
-                                        @L.T("System admin console")
-                                    </a>
-                                </li>
-                                <li class="divider"></li>
-                            }
-
-                            @foreach (var item in tList)
-                            {
-                                <li>
-                                    <a href="~/Admin/Index?tenantid=@item.TenantId">
-                                        <i class="ace-icon fa fa-cog"></i>
-                                        @item.Name
-                                    </a>
-                                </li>
-                            }
-                        </ul>
+                        @await Html.PartialAsync("_TenantMenu")
                     </li>
                 }
 

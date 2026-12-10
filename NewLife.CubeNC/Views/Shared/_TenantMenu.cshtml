@@ -1,0 +1,51 @@
+@using NewLife.Cube.Areas.Admin.Models
+@using NewLife.Cube.Membership
+@using XCode.Membership
+@{
+    // 租户顶栏切换器（MVC-01r）：多租户开启且已登录时展示当前租户名，下拉列出可切换租户。
+    // 三套皮肤共用一个分片，皮肤顶栏只需 PartialAsync，不再各自复制一份逻辑。
+    // 数据在请求内计算（已登录请求的普通读连接可用），未开启或无任何可切换项时不渲染。
+    var set = CubeSetting.Current;
+    var user = ViewBag.User as IUser ?? User.Identity as IUser;
+    var showTenant = set.EnableTenant && user != null;
+    var tList = showTenant ? TenantMembershipHelper.GetSwitchable(user.Id) : [];
+    var tenant = showTenant ? Tenant.FindById(TenantContext.CurrentId) : null;
+    var tenantName = tenant == null ? null : tenant.Enable ? tenant.Name : null;
+    var isAdmin = showTenant && user.Roles != null && user.Roles.Any(e => e.IsSystem);
+    var currentName = tenantName ?? L.T("System console");
+}
+@if (showTenant && (isAdmin || tList.Count > 0))
+{
+    <ul class="dropdown-menu dropdown-menu-right dropdown-caret cube-tenant-menu" data-role="tenant-menu">
+        <li class="cube-tenant-current">
+            <a href="#">
+                <i class="fa fa-building-o" aria-hidden="true"></i>
+                @String.Format(L.T("Current tenant: {0}"), currentName)
+            </a>
+        </li>
+        <li class="divider"></li>
+        @if (isAdmin)
+        {
+            <li>
+                <a href="~/Admin/Index?tenantid=0" data-role="tenant-switch-0">
+                    <i class="fa fa-cog" aria-hidden="true"></i>
+                    @L.T("System admin console")
+                </a>
+            </li>
+            <li class="divider"></li>
+        }
+        @foreach (var item in tList)
+        {
+            <li class="@(item.TenantId == TenantContext.CurrentId ? "active" : "")">
+                <a href="~/Admin/Index?tenantid=@item.TenantId" data-role="tenant-switch-@item.TenantId">
+                    <i class="fa fa-building-o" aria-hidden="true"></i>
+                    @item.Name
+                    @if (item.TenantId == TenantContext.CurrentId)
+                    {
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+}
