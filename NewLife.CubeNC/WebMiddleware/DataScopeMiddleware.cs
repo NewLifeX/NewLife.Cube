@@ -94,21 +94,25 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
         DataScope = DataScopes.全部,
     };
 
-    /// <summary>是否显式提供了租户信息（请求头/查询参数/Cookie 非空即算）</summary>
-    /// <param name="ctx"></param>
-    /// <returns></returns>
-    /// <summary>是否显式提供了租户信息（请求头/Cookie 非空即算）</summary>
-    /// <param name="ctx"></param>
-    /// <returns></returns>
+    /// <summary>是否显式提供了有效的租户标识（请求头/Cookie/查询串）</summary>
+    /// <param name="ctx">HTTP上下文</param>
+    /// <returns>带了租户标识但解析不到有效租户时返回 true，用于以 400 拒绝而不是静默忽略</returns>
     /// <remarks>
-    /// 查询参数 tenantId 不算：列表搜索区也会用同名参数做筛选，
-    /// 若把它当作租户切换信号，搜索一个当前用户不属于的租户会被鉴权拒绝成 403，
-    /// 而正确行为是返回空列表。租户切换只认请求头与 Cookie。
+    /// 查询串 tenantId 必须参与判定：<see cref="GetTenantId"/> 会读它，若这里不算，
+    /// 一个伪造/已停用的 ?tenantId= 会被 GetTenantId 返回 -1 后静默走"无租户标识"分支，
+    /// 既没有按文档拒绝，也让调用方误以为租户已生效。
+    /// 但列表搜索区也用同名参数做筛选，所以这里只认"看起来像租户编号"的值（正整数）：
+    /// 搜关键词时传 tenantId=abc 这类赋值不触发拒绝，避免把搜索误判成伪造租户。
     /// </remarks>
     private static Boolean HasExplicitTenant(HttpContext ctx)
-        => !ctx.Request.Headers["X-Tenant"].ToString().IsNullOrEmpty()
-        || !ctx.Request.Headers["X-Tenant-Id"].ToString().IsNullOrEmpty()
-        || !ctx.Request.Cookies[$"TenantId-{SysConfig.Current.Name}"].IsNullOrEmpty();
+    {
+        if (!ctx.Request.Headers["X-Tenant"].ToString().IsNullOrEmpty()) return true;
+        if (!ctx.Request.Headers["X-Tenant-Id"].ToString().IsNullOrEmpty()) return true;
+        if (!ctx.Request.Cookies[$"TenantId-{SysConfig.Current.Name}"].IsNullOrEmpty()) return true;
+
+        var query = ctx.Request.Query["tenantId"].ToString();
+        return !query.IsNullOrEmpty() && query.Trim().ToInt(-1) >= 0;
+    }
 
     /// <summary>以统一 ApiResponse JSON 形式写出租户错误，避免纯文本与前端 unwrap 契约不一致（P1-3）</summary>
     private static async Task WriteError(HttpContext ctx, Int32 statusCode, Int32 code, String message)

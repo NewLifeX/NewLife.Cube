@@ -93,6 +93,65 @@ public class DataScopeDecouplingTests
         }
     }
 
+    [Fact(DisplayName = "租户中间件_非法查询串租户_按400拒绝而不静默放行")]
+    public async Task DataScopeMiddleware_RejectsInvalidQueryTenant()
+    {
+        var set = CubeSetting.Current;
+        var oldEnable = set.EnableTenant;
+        var oldTenant = TenantContext.Current;
+        try
+        {
+            set.EnableTenant = true;
+            TenantContext.Current = new TenantContext { TenantId = 0 };
+
+            var fake = new FakeTenantContext { Mode = TenantMode.None, TenantId = 0 };
+            var ctx = new DefaultHttpContext();
+            ctx.Request.QueryString = new QueryString("?tenantId=999999");
+            var reached = false;
+            var mw = new DataScopeMiddleware(_ => { reached = true; return Task.CompletedTask; }, fake);
+
+            await mw.Invoke(ctx);
+
+            Assert.Equal(400, ctx.Response.StatusCode);
+            Assert.False(reached, "非法租户标识必须拦在业务之前，不能静默按无租户放行");
+        }
+        finally
+        {
+            set.EnableTenant = oldEnable;
+            TenantContext.Current = oldTenant;
+        }
+    }
+
+    [Fact(DisplayName = "租户中间件_列表搜索同名参数_不当作租户标识误拒")]
+    public async Task DataScopeMiddleware_IgnoresNonNumericQueryTenant()
+    {
+        var set = CubeSetting.Current;
+        var oldEnable = set.EnableTenant;
+        var oldTenant = TenantContext.Current;
+        try
+        {
+            set.EnableTenant = true;
+            TenantContext.Current = new TenantContext { TenantId = 0 };
+
+            var fake = new FakeTenantContext { Mode = TenantMode.None, TenantId = 0 };
+            var ctx = new DefaultHttpContext();
+            // 列表搜索区用同名参数做筛选，值是关键词而不是编号
+            ctx.Request.QueryString = new QueryString("?tenantId=abc");
+            var reached = false;
+            var mw = new DataScopeMiddleware(_ => { reached = true; return Task.CompletedTask; }, fake);
+
+            await mw.Invoke(ctx);
+
+            Assert.True(reached, "非数字的 tenantId 是搜索关键词，不能当伪造租户拒绝");
+            Assert.NotEqual(400, ctx.Response.StatusCode);
+        }
+        finally
+        {
+            set.EnableTenant = oldEnable;
+            TenantContext.Current = oldTenant;
+        }
+    }
+
     private sealed class FakeTenantContext : ITenantContext
     {
         public TenantMode Mode { get; set; }
