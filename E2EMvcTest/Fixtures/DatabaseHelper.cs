@@ -303,6 +303,25 @@ public static class DatabaseHelper
     /// <returns>写入的参数字典条目数</returns>
     public static Int32 SetLanguageSwitch(Boolean enabled) => UpsertCubeParameter("EnableLanguageSwitch", enabled ? "true" : "false");
 
+    /// <summary>设置多租户开关与登录页租户提示/切换开关</summary>
+    /// <remarks>
+    /// CubeSetting 由数据库参数字典提供，进程内静态缓存；改库后需要重启应用才生效，
+    /// 见 <see cref="AppFixture.RestartServerAsync"/>。
+    /// </remarks>
+    /// <param name="enabled">是否开启多租户</param>
+    /// <param name="loginSwitch">是否在登录页显示提示并提供切换（为空时保持原值）</param>
+    /// <returns>写入的参数字典条目数</returns>
+    public static Int32 SetTenantUi(Boolean enabled, Boolean? loginSwitch = null)
+    {
+        var n = UpsertCubeParameter("EnableTenant", enabled ? "true" : "false");
+        if (loginSwitch != null)
+        {
+            n += UpsertCubeParameter("LoginShowTenant", loginSwitch.Value ? "true" : "false");
+            n += UpsertCubeParameter("LoginTenantSwitch", loginSwitch.Value ? "true" : "false");
+        }
+        return n;
+    }
+
     /// <summary>设置 Cube 参数字典中的表格分隔样式与行高密度</summary>
     /// <remarks>
     /// 值为空或非法时由各皮肤 _Layout 规范化为标准档 + 紧凑密度。

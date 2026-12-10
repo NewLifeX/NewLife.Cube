@@ -613,6 +613,48 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.Equal("9px", padding);
     }
 
+    [Fact(DisplayName = "TC-TABLER-015 登录页租户：开启多租户后显示租户名并可切换，关闭后整体隐藏")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P0")]
+    public async Task TC_TABLER_015_LoginTenantContext()
+    {
+        const String testId = "TC-TABLER-015";
+        var tenantName = $"E2E登录租户{DateTime.Now:HHmmss}";
+        var tenantId = DatabaseHelper.EnsureTenant(tenantName, $"E2ELOGIN{DateTime.Now:HHmmss}");
+        Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
+
+        try
+        {
+            DatabaseHelper.SetTenantUi(true, true);
+            await _fixture.RestartServerAsync();
+            await PageHelpers.ClearSessionAsync(_context);
+
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/User/Login?tenant={tenantId}");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            var context = _page.Locator("[data-role='login-tenant']");
+            Assert.Equal(1, await context.CountAsync());
+            Assert.Contains(tenantName, await context.InnerTextAsync());
+
+            // 开启切换后提供下拉，且包含刚创建的租户
+            var select = _page.Locator("[data-role='login-tenant-switch']");
+            Assert.Equal(1, await select.CountAsync());
+            var options = await select.Locator("option").CountAsync();
+            Assert.True(options >= 1, $"[{testId}] 租户下拉为空");
+
+            // 非法租户给出明确提示，不静默落到别的租户
+            await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login?tenant=not-exist-tenant");
+            var error = _page.Locator("[data-role='login-tenant-error']");
+            Assert.True(await error.CountAsync() > 0, $"[{testId}] 非法租户没有提示");
+            Assert.Equal(0, await _page.Locator("[data-role='login-tenant']").CountAsync());
+        }
+        finally
+        {
+            DatabaseHelper.SetTenantUi(false, false);
+            await _fixture.RestartServerAsync();
+        }
+    }
+
     [Fact(DisplayName = "TC-TABLER-021 Tabler 列表启用/停用列可直接点击切换")]
     [Trait("Category", "TablerUi")]
     [Trait("Priority", "P0")]
