@@ -398,9 +398,11 @@ public class UserController : EntityController<User, UserModel>
         // 只带 ?tenant= 或只依赖请求上下文时，直接访问登录页会既不提示正在登录哪个租户，
         // 登录表单也不带 tenantid，用户会进到默认租户而毫不知情。
         // 回落不到任何租户时（租户表为空）保持原行为，不能给一张空白提示条。
-        if ((loginCfg.LoginShowTenant || loginCfg.LoginTenantSwitch) && loginTenant == null)
+        // 显式写了非法租户时只给错误提示，不回落：否则提示与「正在登录：默认租户」同时出现，
+        // 用户会以为租户其实是有效的，反而更容易进错租户。
+        if ((loginCfg.LoginShowTenant || loginCfg.LoginTenantSwitch) && loginTenant == null && tenantError.IsNullOrEmpty())
         {
-            loginTenant = ResolveLoginTenant(null, out var _ignore);
+            loginTenant = ResolveLoginTenant(null, out var _ignore) ?? ResolveDefaultTenant();
             if (loginTenant != null)
             {
                 loginCfg = new LoginConfigModel(loginTenant);
@@ -455,6 +457,15 @@ public class UserController : EntityController<User, UserModel>
 
         return tenant;
     }
+
+    /// <summary>取一个可用的默认租户，用于登录页未带租户标识且请求上下文无租户的匿名访问</summary>
+    /// <remarks>
+    /// 匿名访问登录页时请求上下文没有租户（TenantId=0），此时若不回落，开启「登录页显示租户」也拿不到租户名，
+    /// 既不提示正在登录哪个租户，登录表单也不会带上 tenantid，用户会进到默认租户而毫不知情。
+    /// 只在租户表里有启用租户时回落，与后台其它「未指定租户取默认租户」的语义保持一致。
+    /// </remarks>
+    /// <returns>编号最小的启用租户；没有启用租户时返回 null</returns>
+    private static Tenant ResolveDefaultTenant() => Tenant.FindAllWithCache().Where(e => e.Enable).OrderBy(e => e.Id).FirstOrDefault();
 
     /// <summary>按编号、编码或名称查找启用的租户</summary>
     /// <param name="key">租户标识</param>

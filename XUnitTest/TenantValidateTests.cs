@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using NewLife.Caching;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using NewLife.Cube.Areas.Admin.Controllers;
+using NewLife.Cube.Areas.Admin.Models;
 using NewLife.Cube;
 using XCode.DataAccessLayer;
 using XCode.Membership;
@@ -73,6 +78,50 @@ public class TenantValidateTests : IDisposable
         var ctx = new DefaultHttpContext();
         ctx.Request.Headers["X-Tenant-Id"] = tenant.Id + "";
         Assert.True(ctx.ValidateTenant(user));
+    }
+
+    [Fact(DisplayName = "登录页租户：匿名访问未带 tenant 时有默认租户可回落，不会只剩空白提示条")]
+    public void DefaultTenantAvailableForAnonymousLogin()
+    {
+        var tenant = CreateTenant();
+        try
+        {
+            var fallback = ResolveDefaultTenant();
+            Assert.NotNull(fallback);
+            Assert.True(fallback!.Enable);
+            Assert.False(String.IsNullOrEmpty(fallback.Name));
+        }
+        finally
+        {
+            tenant.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "登录页租户：禁用租户不会被选作登录页默认租户")]
+    public void DisabledTenantNotUsedAsDefault()
+    {
+        var origin = Tenant.FindAllWithCache().Where(e => e.Enable).Select(e => e.Id).ToArray();
+        var disabled = new Tenant { Name = $"停用租户_{Guid.NewGuid():N}", Code = "d" + Guid.NewGuid().ToString("N")[..8], Enable = false };
+        disabled.Insert();
+        try
+        {
+            var fallback = ResolveDefaultTenant();
+            if (fallback == null) return; // 库里没有启用租户时回落到空，属正常
+            Assert.NotEqual(disabled.Id, fallback.Id);
+            Assert.Contains(fallback.Id, origin);
+        }
+        finally
+        {
+            disabled.Delete();
+        }
+    }
+
+    /// <summary>调用控制器私有的默认租户解析（登录页匿名回落用）</summary>
+    private static Tenant ResolveDefaultTenant()
+    {
+        var method = typeof(UserController).GetMethod("ResolveDefaultTenant", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(method);
+        return method!.Invoke(null, null) as Tenant;
     }
 
     private static User CreateUser(Boolean system)
