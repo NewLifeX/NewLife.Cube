@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace NewLife.Cube.Areas.Admin;
 
 /// <summary>租户成员操作的保护规则。租户管理员与当前用户本人不能被错误移除或停用</summary>
@@ -56,6 +59,47 @@ public static class TenantMemberRules
             if (!allow.Contains(id)) return "The role is not allowed for this tenant";
         }
         return null;
+    }
+
+    /// <summary>租户默认角色名称。新建租户或历史租户角色组为空时，使用这三个全局角色作为可用角色</summary>
+    public static readonly String[] DefaultRoleNames = ["普通用户", "高级用户", "租户管理员"];
+
+    /// <summary>解析租户可用角色编号。角色组为空时以默认三角色兜底，保证成员授权下拉与校验口径一致</summary>
+    /// <param name="configuredRoleIds">租户 RoleIds 配置</param>
+    /// <param name="resolveRole">按名称解析角色编号，未找到返回 0</param>
+    /// <returns>可用角色编号；无任何可用角色时返回空列表</returns>
+    public static IList<Int32> ResolveAllowedRoleIds(String? configuredRoleIds, Func<String, Int32> resolveRole)
+    {
+        // 配置有效时以配置为准，不再叠加默认角色，避免管理员收窄范围后又被兜底放大
+        if (TryReadRoleIds(configuredRoleIds, out var ids) && ids.Count > 0) return ids;
+
+        var list = new List<Int32>();
+        if (resolveRole == null) return list;
+
+        foreach (var name in DefaultRoleNames)
+        {
+            var id = resolveRole(name);
+            if (id > 0 && !list.Contains(id)) list.Add(id);
+        }
+
+        return list;
+    }
+
+    /// <summary>把角色编号过滤为租户可用的全局角色。历史数据里可能混入租户自有角色，这些不作为租户可用角色</summary>
+    /// <param name="roleIds">候选角色编号</param>
+    /// <param name="isGlobalRole">判断角色是否属于全局角色（TenantId 为 0）</param>
+    /// <returns>只包含全局角色的编号列表</returns>
+    public static IList<Int32> FilterGlobalRoles(IEnumerable<Int32> roleIds, Func<Int32, Boolean> isGlobalRole)
+    {
+        var list = new List<Int32>();
+        if (roleIds == null || isGlobalRole == null) return list;
+
+        foreach (var id in roleIds)
+        {
+            if (id > 0 && isGlobalRole(id) && !list.Contains(id)) list.Add(id);
+        }
+
+        return list;
     }
 
     /// <summary>把提交的角色编号收成逗号分隔的正整数。非法内容返回 null</summary>

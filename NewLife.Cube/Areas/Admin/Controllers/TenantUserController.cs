@@ -75,25 +75,66 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
             }
         }
 
-        // 角色分配：RoleIds 多选 + RoleId 主角色，数据源为角色缓存（对齐 MVC）
+        // 角色分配：RoleIds 多选 + RoleId 主角色。
+        // 数据源只列本租户可用的全局角色：角色组为空时按默认三角色兜底，并排除租户自有角色。
+        // 租户内不能新建角色，权限位由系统管理员在后台维护，租户管理员只做“选角色”。
         {
             var df = AddFormFields.AddDataField("RoleIds", "RoleNames");
-            df.DataSource = entity => Role.FindAllWithCache().OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => AllowedRoles((entity as TenantUser)?.TenantId ?? 0).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
             AddFormFields.RemoveField("RoleNames");
 
             df = EditFormFields.AddDataField("RoleIds", "RoleNames");
-            df.DataSource = entity => Role.FindAllWithCache().OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => AllowedRoles((entity as TenantUser)?.TenantId ?? 0).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
             EditFormFields.RemoveField("RoleNames");
         }
         {
             var df = AddFormFields.AddDataField("RoleId", "RoleName");
-            df.DataSource = entity => Role.FindAllWithCache().OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => AllowedRoles((entity as TenantUser)?.TenantId ?? 0).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
             AddFormFields.RemoveField("RoleName");
 
             df = EditFormFields.AddDataField("RoleId", "RoleName");
-            df.DataSource = entity => Role.FindAllWithCache().OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => AllowedRoles((entity as TenantUser)?.TenantId ?? 0).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
             EditFormFields.RemoveField("RoleName");
         }
+    }
+
+    /// <summary>当前上下文下可分配的全局角色。管理后台(租户0)不限；租户内取该租户的可用角色</summary>
+    /// <param name="tenantId">成员所属租户</param>
+    /// <returns>可用角色列表</returns>
+    private static IEnumerable<Role> AllowedRoles(Int32 tenantId)
+    {
+        // 全局角色（TenantId=0）在租户上下文下会被租户过滤器裁掉，必须显式放开
+        using var scope = EntityFilterScope.SuppressAll();
+        var globals = Role.FindAllWithCache().Where(e => e.TenantId == 0).ToList();
+        var tid = tenantId > 0 ? tenantId : TenantContext.CurrentId;
+        if (tid <= 0) return globals;
+
+        var tenant = Tenant.FindById(tid);
+        var allowed = ResolveAllowedRoleIds(tenant?.RoleIds);
+        var set = new HashSet<Int32>(allowed);
+
+        return globals.Where(e => set.Contains(e.Id));
+    }
+
+    /// <summary>解析租户可用角色编号：角色组为空时按默认三角色兜底，并剔除租户自有角色</summary>
+    /// <param name="roleIds">租户角色组配置</param>
+    /// <returns>只包含全局角色编号</returns>
+    private static IList<Int32> ResolveAllowedRoleIds(String roleIds)
+    {
+        var ids = TenantMemberRules.ResolveAllowedRoleIds(roleIds, FindGlobalRoleId);
+        // 必须从缓存按 TenantId 判断：租户上下文下 Role.FindById 会被租户过滤器裁剪，查不到全局角色
+        using var scope = EntityFilterScope.SuppressAll();
+        var globals = new HashSet<Int32>(Role.FindAllWithCache().Where(e => e.TenantId == 0).Select(e => e.Id));
+        return TenantMemberRules.FilterGlobalRoles(ids, id => globals.Contains(id));
+    }
+
+    /// <summary>按名称解析全局角色编号。租户内可能存在同名自有角色，必须限定 TenantId=0</summary>
+    /// <param name="name">角色名称</param>
+    /// <returns>角色编号；不存在返回 0</returns>
+    private static Int32 FindGlobalRoleId(String name)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return Role.FindAllWithCache().FirstOrDefault(e => e.TenantId == 0 && e.Name.EqualIgnoreCase(name))?.Id ?? 0;
     }
 
     /// <summary>验证数据。新增时补齐租户/用户、校验租户归属并拦截重复绑定；删除或停用租户管理员时拒绝</summary>
@@ -339,14 +380,18 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
 
         var tenant = Tenant.FindById(tid);
         if (tenant == null) throw new XException(L.T("Please select a tenant"));
-        var roleReason = TenantMemberRules.RoleScopeReason(roleIds, tenant.RoleIds);
+        var allowedRoleIds = ResolveAllowedRoleIds(tenant.RoleIds);
+        var roleReason = TenantMemberRules.RoleScopeReason(roleIds, String.Join(",", allowedRoleIds));
         if (roleReason != null) throw new XException(L.T(roleReason));
+
+        // 未指定角色时按默认普通用户分配，避免成员无角色可鉴权
+        var normalized = TenantMemberRules.NormalizeRoleIds(roleIds) ?? (allowedRoleIds.Count > 0 ? allowedRoleIds[0].ToString() : null);
 
         var tu = new TenantUser
         {
             TenantId = tid,
             UserId = userId,
-            RoleIds = TenantMemberRules.NormalizeRoleIds(roleIds),
+            RoleIds = normalized,
             Enable = true,
         };
         tu.Insert();
@@ -449,7 +494,8 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
 
         var tenant = Tenant.FindById(tid);
         if (tenant == null) return;
-        var reason = TenantMemberRules.RoleScopeReason(entity.RoleIds, tenant.RoleIds);
+        var allowedRoleIds = ResolveAllowedRoleIds(tenant.RoleIds);
+        var reason = TenantMemberRules.RoleScopeReason(entity.RoleIds, String.Join(",", allowedRoleIds));
         if (reason != null) throw new XException(L.T(reason));
     }
 

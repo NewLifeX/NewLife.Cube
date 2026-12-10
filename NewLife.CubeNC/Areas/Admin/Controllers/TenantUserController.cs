@@ -1,9 +1,11 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 using NewLife;
+using NewLife.Cube.Areas.Admin;
 using NewLife.Cube.ViewModels;
 using NewLife.Log;
 using NewLife.Web;
+using XCode;
 using XCode.Membership;
 using UserX = XCode.Membership.User;
 
@@ -68,17 +70,20 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         _tenantContext = tenantContext;
         var tenantId = _tenantContext.TenantId;
         var tenant = Tenant.FindById(tenantId);
-        var roleIds = tenant?.RoleIds.SplitAsInt(",");
+        // 历史租户角色组为空时按默认三角色兜底；混入的租户自有角色不作为可用角色。
+        // 按名称解析默认角色时必须取全局角色：租户里可能存在同名自有角色（如"普通用户"），否则会选中租户角色
+        var allowedRoleIds = ResolveAllowedRoleIds(tenant?.RoleIds);
+        Boolean AllowRole(Int32 id) => tenantId == 0 || allowedRoleIds.Contains(id);
         // 新增界面
         {
             // 角色组
             var df = AddFormFields.GetField("RoleIds");
-            df.DataSource = entity => Role.FindAllWithCache().Where(e => tenantId == 0 || (roleIds?.Contains(e.Id) ?? false)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => Role.FindAllWithCache().Where(e => AllowRole(e.Id)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
         }
         {
             // 角色
             var df = AddFormFields.GetField("RoleId");
-            df.DataSource = entity => Role.FindAllWithCache().Where(e => tenantId == 0 || (roleIds?.Contains(e.Id) ?? false)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => Role.FindAllWithCache().Where(e => AllowRole(e.Id)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
         }
         {
             // 租户
@@ -90,18 +95,40 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         {
             // 角色组
             var df = EditFormFields.GetField("RoleIds");
-            df.DataSource = entity => Role.FindAllWithCache().Where(e => tenantId == 0 || (roleIds?.Contains(e.Id) ?? false)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => Role.FindAllWithCache().Where(e => AllowRole(e.Id)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
         }
         {
             // 角色
             var df = EditFormFields.GetField("RoleId");
-            df.DataSource = entity => Role.FindAllWithCache().Where(e => tenantId == 0 || (roleIds?.Contains(e.Id) ?? false)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
+            df.DataSource = entity => Role.FindAllWithCache().Where(e => AllowRole(e.Id)).OrderByDescending(e => e.Sort).ToDictionary(e => e.Id, e => e.Name);
         }
         {
             // 租户
             var df = AddFormFields.GetField("TenantId");
             df.DataSource = entity => Tenant.FindAllWithCache().Where(e => tenantId == 0 || e.Id == tenantId).OrderByDescending(e => e.Id).ToDictionary(e => e.Id, e => e.Name);
         }
+    }
+
+    /// <summary>解析租户可用角色编号。角色组为空时按默认三角色兜底，并剔除租户自有角色</summary>
+    /// <param name="roleIds">租户角色组配置</param>
+    /// <returns>只包含全局角色编号</returns>
+    private static IList<Int32> ResolveAllowedRoleIds(String roleIds)
+    {
+        var ids = TenantMemberRules.ResolveAllowedRoleIds(roleIds, FindGlobalRoleId);
+
+        // 必须显式放开租户过滤：租户上下文下 Role.FindByID 被裁剪，查不到全局角色会误判为非全局
+        using var scope = EntityFilterScope.SuppressAll();
+        var globals = new HashSet<Int32>(Role.FindAllWithCache().Where(e => e.TenantId == 0).Select(e => e.Id));
+        return TenantMemberRules.FilterGlobalRoles(ids, id => globals.Contains(id));
+    }
+
+    /// <summary>按名称解析全局角色编号。租户内可能存在同名自有角色，必须限定 TenantId=0</summary>
+    /// <param name="name">角色名称</param>
+    /// <returns>角色编号；不存在返回 0</returns>
+    private static Int32 FindGlobalRoleId(String name)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return Role.FindAllWithCache().FirstOrDefault(e => e.TenantId == 0 && e.Name.EqualIgnoreCase(name))?.Id ?? 0;
     }
 
     /// <summary>获取字段信息</summary>
@@ -217,11 +244,19 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
         var tu = TenantUser.FindByTenantIdAndUserId(tid, userId);
         if (tu != null) throw new InvalidOperationException("The user already exists in current tenant!");
 
+        // 未指定角色时使用租户可用角色中的第一个（默认普通用户），避免成员无角色可鉴权
+        var ids = roleIds ?? [];
+        if (ids.Length == 0)
+        {
+            var tenant = Tenant.FindById(tid);
+            ids = ResolveAllowedRoleIds(tenant?.RoleIds).ToArray();
+        }
+
         tu = new TenantUser
         {
             TenantId = tid,
             UserId = userId,
-            RoleIds = roleIds?.Join(","),
+            RoleIds = ids.Join(","),
             Enable = true,
         };
         tu.Insert();
