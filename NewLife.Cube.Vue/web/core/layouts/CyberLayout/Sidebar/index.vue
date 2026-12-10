@@ -6,6 +6,7 @@ import { getConfig } from '@newlifex/cube-vue/core/configure';
 import { useMenuStore, type TreeMenuItem } from '@newlifex/cube-vue/core/stores/menu';
 import MenuItem from '@newlifex/cube-vue/core/components/MenuItem.vue';
 import UserProfile from '@newlifex/cube-vue/core/components/UserProfile.vue';
+import TenantSwitcher from '@newlifex/cube-vue/core/components/TenantSwitcher.vue';
 import ModeSwitcher from '@newlifex/cube-vue/core/components/ModeSwitcher.vue';
 import ThemeSwitcher from '@newlifex/cube-vue/core/components/ThemeSwitcher.vue';
 import LayoutSwitcher from '@newlifex/cube-vue/core/components/LayoutSwitcher.vue';
@@ -356,6 +357,7 @@ function isAncestorActive(menu: TreeMenuItem): boolean {
       </button>
 
       <div class="user-profile-wrap">
+        <TenantSwitcher class="sidebar-tenant" />
         <UserProfile variant="sidebar" dropup>
           <template #extra-options>
             <div class="tool-row">
@@ -678,6 +680,30 @@ function isAncestorActive(menu: TreeMenuItem): boolean {
 
     .user-profile-wrap {
       padding: 4px;
+    }
+
+    /* 侧边栏底部的租户切换器：占满整行，按钮与下拉都贴左侧 */
+    .sidebar-tenant {
+      width: 100%;
+      margin-bottom: 4px;
+
+      :deep(.tenant-trigger) {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      :deep(.tenant-label) {
+        flex: 1;
+        max-width: none;
+        text-align: left;
+      }
+
+      :deep(.tenant-dropdown) {
+        left: 0;
+        right: auto;
+        bottom: calc(100% + 6px);
+        top: auto;
+      }
     }
   }
 

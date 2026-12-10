@@ -14,6 +14,7 @@ import ModeSwitcher from '@newlifex/cube-vue/core/components/ModeSwitcher.vue';
 import NotificationBell from '@newlifex/cube-vue/core/components/NotificationBell.vue';
 import SearchBar from '@newlifex/cube-vue/core/components/SearchBar.vue';
 import UserProfile from '@newlifex/cube-vue/core/components/UserProfile.vue';
+import TenantSwitcher from '@newlifex/cube-vue/core/components/TenantSwitcher.vue';
 import { filterVisibleMenuTree } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import { resolveMenuIcon } from '@newlifex/cube-vue/core/utils/menuIcon';
 import { useNarrowScreen } from '@newlifex/cube-vue/core/composables/useNarrowScreen';
@@ -229,6 +230,8 @@ const handleMegaMouseLeave = () => {
       <LanguageSwitch />
 
       <NotificationBell />
+      <!-- 租户切换（对齐 ACE 右上角租户菜单）：多租户未开启时不渲染 -->
+      <TenantSwitcher />
       <UserProfile variant="navbar" />
     </div>
   </header>

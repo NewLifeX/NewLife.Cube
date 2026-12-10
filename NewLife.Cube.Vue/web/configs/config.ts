@@ -15,8 +15,8 @@ export const config: EnvConfig = {
     },
   },
   request: {
-    // 多租户：可在此注入租户编码请求头。开启多租户后所有请求携带 X-Tenant，
-    // 后端按租户编码定位租户并校验归属；未配置时请求不带租户头（多租户开启时注册等接口会要求显式传租户）
-    // 示例：additionalRequestHeaders: () => ({ 'X-Tenant': localStorage.getItem('tenantCode') ?? '' })
+    // 多租户：不建议用 additionalRequestHeaders 注入 X-Tenant。
+    // 租户归属由后端登录流程确定并写入 HttpOnly Cookie（/Auth/SwitchTenant 切换），
+    // 前端再注入一份请求头会在「切换租户」时被头覆盖，导致切换不生效或切回管理后台失败。
   },
 };

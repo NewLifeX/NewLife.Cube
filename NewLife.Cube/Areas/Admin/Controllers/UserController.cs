@@ -63,6 +63,23 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             df.ValueField = "DisplayName";
         }
 
+        // 列宽收口：用户字段多，区间列会按内容自适应，邮箱/角色组等长文本会顶到上限把表格撑满、挤压短列。
+        // 这里给每列定一个内容上下限（MinWidth/MaxWidth，像素），列宽严格落在区间内随内容撑开
+        SetColumnWidth("AvatarImage", 64, 64);
+        SetColumnWidth("Name", 100, 160);
+        SetColumnWidth("DisplayName", 100, 160);
+        SetColumnWidth("Sex", 64, 80);
+        SetColumnWidth("Mail", 140, 200);
+        SetColumnWidth("Mobile", 110, 140);
+        SetColumnWidth("AreaName", 110, 180);
+        SetColumnWidth("RoleName", 90, 140);
+        SetColumnWidth("RoleNames", 120, 200);
+        SetColumnWidth("DepartmentName", 100, 160);
+        SetColumnWidth("Enable", 72, 88);
+        SetColumnWidth("Logins", 80, 100);
+        SetColumnWidth("LastLogin", 150, 170);
+        SetColumnWidth("OnlineTime", 90, 120);
+
         SearchFields.RemoveField("MailVerified", "MobileVerified");
 
         // 用户编号在列表里以「用户名」呈现，搜索也按用户名模糊检索，而不是按编号区间
@@ -865,6 +882,9 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         if (!set.AllowRegister) throw new Exception(L.T("Registration is disabled."));
 
         var tenantId = tenantContext.TenantId;
+        // 注册可能来自某个租户的入口，需要在本次注册内以该租户身份落库。
+        // 租户上下文的唯一正主是 DataScopeMiddleware，这里属局部覆盖：用完必须还原，避免泄漏到后续逻辑
+        var oldTenant = TenantContext.Current;
         try
         {
             tenantId = ResolveRegisterTenantId();
@@ -954,6 +974,10 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         {
             ModelState.AddModelError(aex.ParamName, aex.Message);
             return Json(500, aex.Message, null);//api版本发生异常时应及时返回错误信息
+        }
+        finally
+        {
+            TenantContext.Current = oldTenant;
         }
 
         var model = GetViewModel(null);
@@ -1058,6 +1082,20 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
 
         var result = authEnhanced.ResetPassword(mobile, code, newPassword, confirmPassword, "", ip);
         return result.IsSuccess ? true.ToOkApiResponse(result.Message) : false.ToFailApiResponse(result.Message);
+    }
+    #endregion
+
+    #region 辅助
+    /// <summary>设置列表列宽。同宽时固定宽度，不同宽时按内容在区间内自适应</summary>
+    /// <param name="name">字段名</param>
+    /// <param name="minWidth">最小宽度（像素）</param>
+    /// <param name="maxWidth">最大宽度（像素），与最小宽度相同表示定宽</param>
+    private static void SetColumnWidth(String name, Int32 minWidth, Int32 maxWidth)
+    {
+        if (ListFields.GetField(name) is not ListField field) return;
+
+        field.MinWidth = minWidth;
+        field.MaxWidth = maxWidth;
     }
     #endregion
 }

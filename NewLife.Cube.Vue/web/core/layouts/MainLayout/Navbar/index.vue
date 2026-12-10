@@ -5,6 +5,7 @@ import LayoutSwitcher from '@newlifex/cube-vue/core/components/LayoutSwitcher.vu
 import LanguageSwitch from '@newlifex/cube-vue/core/components/LanguageSwitch.vue';
 import LogoBrand from '@newlifex/cube-vue/core/components/LogoBrand.vue';
 import UserProfile from '@newlifex/cube-vue/core/components/UserProfile.vue';
+import TenantSwitcher from '@newlifex/cube-vue/core/components/TenantSwitcher.vue';
 
 defineProps<{
   /** 手机端显示菜单按钮 */
@@ -52,6 +53,9 @@ defineEmits<{
       <!-- 布局切换 -->
       <LayoutSwitcher />
       <LanguageSwitch />
+
+      <!-- 租户切换（对齐 ACE 右上角租户菜单）：多租户未开启时不渲染 -->
+      <TenantSwitcher />
 
       <UserProfile variant="navbar" />
     </div>

@@ -320,6 +320,7 @@ export async function getCaptcha(): Promise<ApiResponse<{ captchaId: string; ima
 export async function switchTenant(tenantId: number): Promise<ApiResponse<boolean>> {
   return (await request.post('/Auth/SwitchTenant', undefined, {
     params: { tenantId },
+    // 清空站点配置注入的租户头：服务端解析租户时优先信任头而非 Cookie，不清空会切换失败
     headers: { 'X-Tenant': '', 'X-Tenant-Id': '' },
   })) as unknown as ApiResponse<boolean>;
 }
