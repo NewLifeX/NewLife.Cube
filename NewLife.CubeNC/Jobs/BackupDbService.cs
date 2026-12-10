@@ -75,6 +75,12 @@ public class BackupDbService
                     job?.WriteLog(nameof(BackupDb), true, L.TLog("Backed up database {0} to {1} in {2}", name, rs, sw.Elapsed));
                     continue;
                 }
+
+                // 压缩失败不能当成功：裸库文件未压缩就留着，磁盘会被逐日撑满
+                sw.Stop();
+                var job3 = (TimerX.Current?.State as MyJob)?.Job;
+                job3?.WriteLog(nameof(BackupDb), false, L.TLog("Backed up database {0} to {1} but failed to compress it in {2}", name, file, sw.Elapsed));
+                continue;
             }
 
             sw.Stop();

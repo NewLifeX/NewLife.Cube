@@ -95,33 +95,26 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
         using var span = tracer?.NewSpan("FileRetention", new { time });
         try
         {
-            foreach (var fi in di.GetAllFiles("*.*", false))
+            // 递归扫描：下载残留子目录与旧版本套娃目录里的备份同样要清理
+            foreach (var fi in di.GetAllFiles("*.*", true))
             {
                 if (minSize > 0 && fi.Length < minSize) continue;
 
-                var name = fi.Name;
-                var p = name.LastIndexOf('_');
-                if (p > 0)
+                // 文件时间取文件名时间后缀，兼容 名称_时间.zip 与 名称_yyyyMMddHHmmss.db-journal；取不到时按最后写入时间
+                var dt = GetBackupTime(fi.Name, fi.LastWriteTime);
+                if (dt < time)
                 {
-                    var p2 = name.LastIndexOf('.');
-                    if (p2 > 0)
-                    {
-                        var dt = name.Substring(p + 1, p2 - p - 1).ToDateTime();
-                        if (dt.Year > 2000 && dt < time)
-                        {
-                            var msg = $"删除[{time.ToFullString()}]之前的备份文件：{fi.Name}";
-                            XTrace.WriteLine(msg);
-                            LogProvider.Provider?.WriteLog("FileRetention", "Delete", true, msg);
+                    var msg = $"删除[{time.ToFullString()}]之前的备份文件：{fi.FullName}";
+                    XTrace.WriteLine(msg);
+                    LogProvider.Provider?.WriteLog("FileRetention", "Delete", true, msg);
 
-                            try
-                            {
-                                fi.Delete();
-                            }
-                            catch (Exception ex)
-                            {
-                                XTrace.WriteLine(ex.Message);
-                            }
-                        }
+                    try
+                    {
+                        fi.Delete();
+                    }
+                    catch (Exception ex)
+                    {
+                        XTrace.WriteLine(ex.Message);
                     }
                 }
             }
@@ -130,5 +123,29 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
         {
             span?.SetError(ex, null);
         }
+    }
+
+    /// <summary>从备份文件名解析备份时间，解析失败时退回文件最后写入时间</summary>
+    /// <param name="name">文件名，如 Cube_20261210000005.zip、Cube_20261210000005.db-journal</param>
+    /// <param name="lastWriteTime">文件最后写入时间</param>
+    /// <returns>备份时间</returns>
+    public static DateTime GetBackupTime(String name, DateTime lastWriteTime)
+    {
+        var p = name.LastIndexOf('_');
+        if (p > 0)
+        {
+            var p2 = name.IndexOf('.', p);
+            if (p2 < 0) p2 = name.Length;
+
+            // 兼容带毫秒的 20261210000005123 与不带毫秒的 20261210000005
+            var part = name.Substring(p + 1, p2 - p - 1);
+            if (part.Length >= 14)
+            {
+                var dt = part.ToDateTime();
+                if (dt.Year > 2000) return dt;
+            }
+        }
+
+        return lastWriteTime;
     }
 }

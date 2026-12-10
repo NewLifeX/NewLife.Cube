@@ -92,8 +92,17 @@ public class BackupHelperTests : IDisposable
     {
         var txt = CreateFile("note.txt", "hello");
 
-        BackupHelper.CompactBackupFile(txt);
-        BackupHelper.CompactBackupFile(Path.Combine(_dir, "missing.db"));
-        BackupHelper.CompactBackupFile("");
+        Assert.False(BackupHelper.CompactBackupFile(txt));
+        Assert.False(BackupHelper.CompactBackupFile(Path.Combine(_dir, "missing.db")));
+        Assert.False(BackupHelper.CompactBackupFile(""));
+    }
+
+    [Fact(DisplayName = "磁盘空间查询：有效路径返回正数，无效路径不抛异常")]
+    public void GetFreeSpace_Variants()
+    {
+        var file = CreateFile("cube.db", "payload");
+
+        Assert.True(BackupHelper.GetFreeSpace(file) > 0);
+        Assert.Equal(0, BackupHelper.GetFreeSpace(""));
     }
 }

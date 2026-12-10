@@ -79,6 +79,26 @@ public class DataRetentionTests
         }
     }
 
+    [Theory(DisplayName = "保留期文件名解析_兼容zip库文件与journal附属文件")]
+    [InlineData("Cube_20261210000005.zip", 2026, 12, 10)]
+    [InlineData("Cube_20261210000005.db", 2026, 12, 10)]
+    [InlineData("Cube_20260731000004.db-shm", 2026, 7, 31)]
+    [InlineData("Log_20261209021833.zip", 2026, 12, 9)]
+    public void GetBackupTime_ParsesNameSuffix(String fileName, Int32 year, Int32 month, Int32 day)
+    {
+        var dt = DataRetentionService.GetBackupTime(fileName, new DateTime(2026, 1, 1, 8, 0, 0));
+
+        Assert.Equal(new DateTime(year, month, day), dt.Date);
+    }
+
+    [Fact(DisplayName = "保留期文件名解析_无时间后缀时退回文件写入时间")]
+    public void GetBackupTime_FallsBackToWriteTime()
+    {
+        var fallback = new DateTime(2026, 3, 4, 5, 6, 7);
+
+        Assert.Equal(fallback, DataRetentionService.GetBackupTime("download-1234abcd", fallback));
+    }
+
     [Fact(DisplayName = "数据保留_关闭保留策略时不删除任何数据")]
     public void TrimData_Disabled_KeepsAll()
     {

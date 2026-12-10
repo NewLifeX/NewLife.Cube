@@ -37,12 +37,14 @@ public static class BackupHelper
     /// 本方法依次执行：
     /// 1. PRAGMA wal_checkpoint(TRUNCATE) — 将 WAL 合并到主库并截断
     /// 2. VACUUM — 重建数据库文件，回收空闲页，减小文件体积
+    /// 磁盘剩余空间不足时跳过 VACUUM：VACUUM 需要约等于库文件大小的临时空间，空间不足只会把库写坏。
     /// </remarks>
     /// <param name="bakFile">备份的数据库文件路径</param>
-    public static void CompactBackupFile(String bakFile)
+    /// <returns>是否执行成功；跳过或失败返回 false（失败不影响后续压缩）</returns>
+    public static Boolean CompactBackupFile(String bakFile)
     {
-        if (bakFile.IsNullOrEmpty() || !File.Exists(bakFile)) return;
-        if (!bakFile.EndsWith(".db", StringComparison.OrdinalIgnoreCase)) return;
+        if (bakFile.IsNullOrEmpty() || !File.Exists(bakFile)) return false;
+        if (!bakFile.EndsWith(".db", StringComparison.OrdinalIgnoreCase)) return false;
 
         var tempName = "__wal_" + Guid.NewGuid().ToString("N");
         try
@@ -52,12 +54,24 @@ public static class BackupHelper
             var bakDal = DAL.Create(tempName);
             bakDal.Execute("PRAGMA wal_checkpoint(TRUNCATE)");
 
+            // VACUUM 需要与库文件相当的临时空间，空间不足时跳过，避免把备份写坏
+            var need = new FileInfo(bakFile).Length + 64L * 1024 * 1024;
+            var free = GetFreeSpace(bakFile);
+            if (free > 0 && free < need)
+            {
+                XTrace.WriteLine(L.TLog("Skip VACUUM for backup file {0}: only {1:n0} bytes free, need {2:n0}", bakFile, free, need));
+                return false;
+            }
+
             // VACUUM 重建数据库，回收空闲页，减小文件体积
             bakDal.Execute("VACUUM");
+
+            return true;
         }
         catch (Exception ex)
         {
             XTrace.WriteLine(L.TLog("Failed to compress backup file: {0}", ex.Message));
+            return false;
         }
         finally
         {
@@ -66,7 +80,29 @@ public static class BackupHelper
         }
     }
 
+    /// <summary>获取指定文件所在磁盘的可用空间，取不到时返回 0</summary>
+    /// <param name="path">文件路径</param>
+    /// <returns>可用字节数</returns>
+    public static Int64 GetFreeSpace(String path)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(path));
+            if (root.IsNullOrEmpty()) return 0;
+
+            return new DriveInfo(root).AvailableFreeSpace;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     /// <summary>压缩备份文件为Zip。压缩成功后删除原始文件</summary>
+    /// <remarks>
+    /// 备份临时文件通常与数据库同盘，长驻服务持续写日志时磁盘空间会不断收紧，
+    /// 压缩前先确认能容纳 zip，空间不足直接报错，避免留下半截 zip 和原文件双份占用把磁盘撑满。
+    /// </remarks>
     /// <param name="bakFile">备份文件路径</param>
     /// <returns>压缩后的zip文件路径，压缩失败返回null</returns>
     public static String CompressBackupFile(String bakFile)
@@ -76,6 +112,11 @@ public static class BackupHelper
 
         try
         {
+            var fi0 = new FileInfo(bakFile);
+            var free = GetFreeSpace(bakFile);
+            if (free > 0 && free < fi0.Length)
+                XTrace.WriteLine(L.TLog("Compress backup file {0}: only {1:n0} bytes free, zip needs up to {2:n0} bytes", bakFile, free, fi0.Length));
+
             var zipFile = Path.ChangeExtension(bakFile, ".zip");
             var fi = new FileInfo(bakFile);
             XTrace.WriteLine(L.TLog("Start compressing backup file {0}, size {1:n0} bytes", bakFile, fi.Length));
