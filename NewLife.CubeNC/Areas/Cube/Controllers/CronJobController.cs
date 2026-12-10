@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Entity;
+using NewLife.Cube.Common;
 using NewLife.Cube.Services;
 using NewLife.Cube.ViewModels;
 using NewLife.Threading;
@@ -65,11 +66,15 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
     {
         if (post)
         {
+            // 拒绝空表达式：核心 Cron 解析空串会抛异常，页面提交空值应提示用户而不是 500
+            if (entity.Cron.IsNullOrWhiteSpace()) throw new ArgumentException(L.T("Invalid cron expression."), nameof(entity.Cron));
+
             var next = DateTime.MinValue;
             foreach (var item in entity.Cron.Split(";"))
             {
+                // 标准 Cron 允许 MON..SUN 缩写、7 段年份、日期字段 ?，核心解析器都不认，先统一成标准写法
                 var cron = new Cron();
-                if (!cron.Parse(item)) throw new ArgumentException("Invalid Cron expression!", nameof(entity.Cron));
+                if (!cron.Parse(CronHelper.ToStandard(item.Trim()))) throw new ArgumentException(L.T("Invalid cron expression."), nameof(entity.Cron));
 
                 var dt = cron.GetNext(DateTime.Now);
                 if (next == DateTime.MinValue || dt < next) next = dt;

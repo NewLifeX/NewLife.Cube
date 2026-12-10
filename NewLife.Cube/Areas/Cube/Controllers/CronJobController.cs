@@ -79,8 +79,8 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
             if (item.IsNullOrWhiteSpace()) continue;
 
             var c = new Cron();
-            // 标准 Cron 允许 MON..SUN 这类星期缩写，核心解析器只认数字，这里先做一次简单替换
-            if (!c.Parse(CronExpression.Normalize(item.Trim()))) throw new ArgumentException(L.T("Invalid cron expression."), nameof(cron));
+            // 标准 Cron 允许 MON..SUN 缩写、7 段年份、日期字段 ?，核心解析器都不认，先统一成标准写法
+            if (!c.Parse(CronHelper.ToStandard(item.Trim()))) throw new ArgumentException(L.T("Invalid cron expression."), nameof(cron));
 
             var dt = c.GetNext(now);
             if (dt > DateTime.MinValue && (next == DateTime.MinValue || dt < next)) next = dt;

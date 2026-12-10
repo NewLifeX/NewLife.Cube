@@ -40,7 +40,7 @@ public class CronScheduleTests
         Assert.Throws<ArgumentException>(() => CronJobController.GetNextRunTime("0 0 8 * * *;*/0 * * * * *", _now));
     }
 
-    [Theory(DisplayName = "Cron：星期英文缩写归一为数字后仍可解析")]
+    [Theory(DisplayName = "Cron：Quartz 写法归一为核心可解析的表达式")]
     [InlineData("0 0 9 ? * MON", "0 0 9 ? * 1")]
     [InlineData("0 0 9 ? * MON-FRI", "0 0 9 ? * 1-5")]
     [InlineData("0 0 9 ? * MON,WED", "0 0 9 ? * 1,3")]
@@ -48,10 +48,10 @@ public class CronScheduleTests
     [InlineData("0 0 9 ? * 1-5", "0 0 9 ? * 1-5")]
     public void Normalize_WeekdayAbbreviation(String expression, String expected)
     {
-        Assert.Equal(expected, CronExpression.Normalize(expression));
+        Assert.Equal(expected, CronHelper.Normalize(expression));
 
         // 归一化必须可重复执行，否则后端二次归一会吞掉数字区间的首字符（1-5 → -5）
-        Assert.Equal(expected, CronExpression.Normalize(CronExpression.Normalize(expression)));
+        Assert.Equal(expected, CronHelper.Normalize(CronHelper.Normalize(expression)));
     }
 
     [Fact(DisplayName = "Cron：带星期缩写的表达式能算出下次执行")]

@@ -10,7 +10,7 @@ namespace NewLife.Cube.AI.Jobs;
 /// <summary>安全分析周报作业。每周分析 OAuth 异常登录，由 AI 生成安全态势报告</summary>
 [DisplayName("AI 安全分析周报")]
 [Description("每周一分析 OAuth 登录记录，由 AI 生成安全态势报告并推送")]
-[CronJob("AISecurityReport", "0 0 9 ? * MON", Enable = false)]
+[CronJob("AISecurityReport", "0 0 9 * * 1", Enable = false)]
 public class AISecurityReportJob : CubeJobBase
 {
     #region 属性

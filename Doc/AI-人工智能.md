@@ -85,8 +85,8 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 
 | 作业 | Cron | 默认 | 说明 |
 |------|------|------|------|
-| `AILogSummaryJob` | `0 0 8 * * ? *`（每天 8 点） | 禁用 | 汇总过去 24h 系统日志，AI 生成摘要并推送 |
-| `AISecurityReportJob` | `0 0 9 ? * MON`（每周一 9 点） | 禁用 | 分析 OAuth 登录记录，AI 生成安全态势周报并推送 |
+| `AILogSummaryJob` | `0 0 8 * * *`（每天 8 点） | 禁用 | 汇总过去 24h 系统日志，AI 生成摘要并推送 |
+| `AISecurityReportJob` | `0 0 9 * * 1`（每周一 9 点） | 禁用 | 分析 OAuth 登录记录，AI 生成安全态势周报并推送 |
 
 两个作业均继承 `CubeJobBase`，走 `ChatAsync` 非流式，推送结果经通知系统（`NotificationRecord`）。可在管理后台「系统管理 → 定时作业」中启用。
 

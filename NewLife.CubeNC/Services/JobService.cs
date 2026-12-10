@@ -215,9 +215,9 @@ internal class MyJob : IDisposable
         var id = $"{expession}@{cmd}@{job.Argument}";
         if (id == _id && _timer?.Id > 0) return;
 
-        // 星期英文缩写（如 0 0 9 ? * MON）核心解析器不认，喂给 Cron 与 TimerX 之前统一归一，
+        // 核心解析器不认星期英文缩写、7 段年份与日期字段 ?（如 0 0 9 ? * MON），喂给 Cron 与 TimerX 之前统一归一，
         // 否则只有页面保存时归一，直接改库或代码里声明的作业会在启动时抛「无效的Cron表达式」
-        expession = CronExpression.NormalizeAll(expession);
+        expession = CronHelper.NormalizeAll(expession);
 
         foreach (var item in expession.Split(";"))
         {
