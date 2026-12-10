@@ -383,11 +383,78 @@ public class UserController : EntityController<User, UserModel>
         var model = GetViewModel(returnUrl);
         model.OAuthItems = ms.Where(e => e.Visible).ToList();
 
+        // 登录前租户上下文：?tenant=编号|编码|名称，非法时给出明确提示，不静默落到别的租户
+        var tenantKey = GetRequest("tenant");
+        var tenantError = "";
+        var loginTenant = set.EnableTenant ? ResolveLoginTenant(tenantKey, out tenantError) : null;
+        if (!tenantError.IsNullOrEmpty()) ViewData["LoginTenantError"] = tenantError;
+
+        // 登录页匿名访问，不要在视图里查库：把租户提示所需数据一次性算好交给视图
+        var loginCfg = new LoginConfigModel(loginTenant);
+        var loginOptions = loginCfg.LoginTenantSwitch
+            ? loginCfg.Tenants.Select(e => new TenantOptionModel { Id = e.Id, Code = e.Code, Name = e.Name }).ToList()
+            : [];
+        ViewData["LoginConfig"] = BuildLoginTenantContext(loginCfg, loginTenant, loginOptions);
+        if (loginTenant != null || loginCfg.LoginShowTenant)
+        {
+            if (loginTenant != null) model.DisplayName = loginTenant.Name;
+            if (!loginTenant?.Logo.IsNullOrEmpty() == true) model.Logo = loginTenant.Logo;
+        }
+
         var key = DateTime.Now.Ticks.ToString();
         var dicKey = _cache.GetOrAdd(key, k => NCreateKeyPair(), 300);
         ViewData["ChallengeKey"] = new KeyValuePair<String, String>(key, dicKey.Item1);
 
         return _isMobile ? View("MLogin", model) : View(model);
+    }
+
+    /// <summary>把登录配置模型整理成视图可直接消费的租户上下文快照</summary>
+    /// <param name="cfg">登录配置模型（下拉数据源）</param>
+    /// <param name="tenant">已解析的登录租户，可为空</param>
+    /// <param name="options">可切换租户选项</param>
+    /// <returns>登录页租户上下文</returns>
+    private static LoginTenantContext BuildLoginTenantContext(LoginConfigModel cfg, Tenant tenant, IList<TenantOptionModel> options) => new()
+    {
+        Id = tenant?.Id ?? 0,
+        Code = tenant?.Code,
+        TenantName = cfg.TenantName,
+        ShowTenant = cfg.LoginShowTenant,
+        TenantSwitch = cfg.LoginTenantSwitch,
+        Tenants = options,
+    };
+
+    /// <summary>解析登录页租户。优先 ?tenant=，其次请求上下文（Cookie/请求头），非法时返回空并给出提示</summary>
+    /// <param name="key">登录链接带来的租户标识（编号/编码/名称）</param>
+    /// <param name="error">非法标识的错误提示，合法或未指定时为 null</param>
+    /// <returns>租户实体；未开启多租户或未指定租户时返回 null</returns>
+    private Tenant ResolveLoginTenant(String key, out String error)
+    {
+        error = null;
+
+        if (key.IsNullOrEmpty()) return Tenant.FindById(_tenantContext.TenantId);
+
+        var tenant = ResolveTenant(key);
+
+        // 显式写了租户但解析不到（不存在/已停用），给提示而不是静默回退到默认租户
+        if (tenant == null || !tenant.Enable) error = L.T("The specified tenant does not exist or is disabled");
+
+        return tenant;
+    }
+
+    /// <summary>按编号、编码或名称查找启用的租户</summary>
+    /// <param name="key">租户标识</param>
+    /// <returns>租户实体，找不到返回 null</returns>
+    private static Tenant ResolveTenant(String key)
+    {
+        var id = key.ToInt(0);
+        if (id > 0)
+        {
+            var byId = Tenant.FindById(id);
+            if (byId != null) return byId;
+        }
+
+        var list = Tenant.FindAllWithCache();
+        return list.FirstOrDefault(e => e.Code.EqualIgnoreCase(key)) ?? list.FirstOrDefault(e => e.Name.EqualIgnoreCase(key));
     }
 
     private LoginViewModel GetViewModel(String returnUrl)
