@@ -1,19 +1,27 @@
 @model LoginViewModel
-@using NewLife.Common
+@using NewLife.Common;
 @{
     var set = Model;
+
+    // 多租户开启且登录页提示开关打开时，登录后跳转必须显式带上租户标识，
+    // 否则没有 Cookie 的首次登录会落到「无效租户」，普通用户被拒
+    var loginCfg0 = ViewData["LoginConfig"] as NewLife.Cube.Areas.Admin.Models.LoginTenantContext;
+    var loginTenantId = loginCfg0 != null && loginCfg0.ShowTenant ? loginCfg0.Id : 0;
 
     var challengeDic = ViewData["ChallengeKey"] == null ? new KeyValuePair<string, string>() : (KeyValuePair<String, String>)ViewData["ChallengeKey"];
     var key = challengeDic.Key;
     var value = challengeDic.Value;
 }
 <div class="tab-pane fade in active" id="Login">
+    <!-- 多租户：登录前明确告知正在登录哪个租户，并可在登录页换租户 -->
+    @await Html.PartialAsync("_Login_Tenant")
+
     @Html.ValidationSummary()
 
     <!-- 密码登录（RSA 加密） -->
     @if (set.AllowLogin)
     {
-        <form action="@Url.Action("Login", "User", new { r = set.ReturnUrl })" class="cube-login" method="post" id="login-pwd" novalidate>
+        <form action="@Url.Action("Login", "User", new { r = set.ReturnUrl, tenantid = loginTenantId > 0 ? loginTenantId : (Int32?)null })" class="cube-login" method="post" id="login-pwd" novalidate>
             <input type="hidden" name="category" value="Password" />
             <input id="challenge_id_container" style="display:none;" value="@value" />
             <div class="form-group">

@@ -1,0 +1,33 @@
+@using NewLife.Cube.Areas.Admin.Models
+@{
+    // 租户上下文提示：登录页在开启多租户时告诉用户"正在登录哪个租户"，并提供登录前切换。
+    // 数据由控制器算好（登录页匿名访问，视图不查库）；三套 MVC 皮肤共用本分片。
+    var ctx = ViewData["LoginConfig"] as LoginTenantContext;
+    var showTenant = ctx != null && ctx.ShowTenant && !ctx.TenantName.IsNullOrEmpty();
+    var tenants = ctx?.Tenants ?? [];
+    var showSwitch = ctx != null && ctx.TenantSwitch && tenants.Count > 0;
+    var currentCode = ctx?.Code;
+    var tenantError = ViewData["LoginTenantError"] as String;
+}
+@if (!tenantError.IsNullOrEmpty())
+{
+    <div class="alert alert-warning tenant-error" data-role="login-tenant-error">@tenantError</div>
+}
+@if (showTenant)
+{
+    <div class="tenant-context" data-role="login-tenant">
+        <span class="tenant-context-text">@String.Format(L.T("Signing in to: {0}"), ctx.TenantName)</span>
+        @if (showSwitch)
+        {
+            <span class="tenant-context-switch">
+                <select class="form-control input-sm" data-role="login-tenant-switch" aria-label="@L.T("Switch tenant")">
+                    @foreach (var item in tenants)
+                    {
+                        var selected = !currentCode.IsNullOrEmpty() && item.Code.EqualIgnoreCase(currentCode);
+                        <option value="@item.Code" selected="@(selected ? "selected" : null)">@(item.Name ?? item.Code)</option>
+                    }
+                </select>
+            </span>
+        }
+    </div>
+}

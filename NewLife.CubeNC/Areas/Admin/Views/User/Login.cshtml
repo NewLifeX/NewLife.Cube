@@ -1,5 +1,6 @@
 @model LoginViewModel
 @using NewLife.Common;
+@using NewLife.Cube.ViewModels;
 @{
     Layout = null;
     ViewBag.Title = L.T("Sign in");
@@ -127,6 +128,7 @@
     <![endif]-->
     <script src="@res/js/md5.js"></script>
     <script src="@res/js/jsencrypt.min.js"></script>
+    <script src="@res/js/login-tenant.js"></script>
 
     <script>
         $(function () {

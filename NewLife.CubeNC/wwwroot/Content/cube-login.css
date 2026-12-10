@@ -306,6 +306,30 @@ body {
     color: #9aa5b1;
 }
 
+/* ========== 租户上下文（登录前提示与切换） ========== */
+.tenant-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #f2f7fc;
+    color: #4a5a6a;
+    font-size: 13px;
+}
+.tenant-context-text { flex: 1 1 150px; min-width: 0; }
+.tenant-context-switch { flex: 0 0 auto; }
+.tenant-context-switch .form-control { height: 30px; padding: 4px 8px; font-size: 13px; }
+.tenant-error { margin: 0 0 12px; font-size: 13px; }
+
+@media (max-width: 480px) {
+    .tenant-context { flex-direction: column; align-items: stretch; }
+    .tenant-context-switch .form-control { width: 100%; }
+}
+
 /* ========== 响应式 ========== */
 @media (max-width: 480px) {
     .tab-content .tab-pane { padding: 20px 24px 24px; }
