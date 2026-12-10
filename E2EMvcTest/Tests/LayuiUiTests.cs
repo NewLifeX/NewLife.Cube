@@ -308,14 +308,55 @@ public sealed class LayuiUiTests : IAsyncLifetime
             await toggle.ClickAsync();
             await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-            // 落库校验：列表刷新后该行启用列不再显示为已启用
-            var enabled = await _page.Locator($"table.table-data-list tbody tr:has-text('{name}')").First
-                .Locator("td").Nth(4).InnerTextAsync();
-            Assert.DoesNotContain("fa-check", enabled);
+            // 落库校验：列表刷新后该行启用列不再显示为已启用。
+            // 不按固定列序取格子（启用选择列会让列位置整体后移），在行内定位可点击的启用入口更稳
+            var rowAfter = _page.Locator($"table.table-data-list tbody tr:has-text('{name}')").First;
+            Assert.True(await rowAfter.CountAsync() > 0, $"[{testId}] 点击启用后该行从列表消失");
+
+            var toggleAfter = rowAfter.Locator("a[data-action='action']");
+            Assert.True(await toggleAfter.CountAsync() > 0, $"[{testId}] 启用列不再是可点击入口");
+            Assert.DoesNotContain("fa-check", await toggleAfter.First.InnerHTMLAsync());
         }
         finally
         {
             DatabaseHelper.DeleteParameterByName(name);
         }
+    }
+
+    [Fact(DisplayName = "TC-LAYUI-012 layui 顶栏租户菜单沿用 dl/dd 骨架并跟随多租户开关")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_012_TenantMenu()
+    {
+        const String testId = "TC-LAYUI-012";
+
+        // layui 的租户菜单是自研 dl/dd 结构（共享分片用的是 Bootstrap ul/li），
+        // 这里确认它同样渲染出入口，且没有任何可切换租户时不会只剩一行「当前租户」
+        DatabaseHelper.EnsureTenant($"E2E-LAYUI-{DateTime.Now:HHmmss}", $"E2ELAYUI{DateTime.Now:HHmmss}");
+        DatabaseHelper.SetSkin("layui");
+        DatabaseHelper.SetTenantUi(true, true);
+        await _fixture.StopServerAsync();
+        DatabaseHelper.SyncTenantSettingFile(null, true, true);
+        await _fixture.RestartServerAsync();
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var trigger = _page.Locator("[data-role='tenant-trigger']");
+        Assert.True(await trigger.CountAsync() > 0, $"[{testId}] layui 顶栏没有租户切换入口");
+
+        // 系统管理员始终有「系统管理后台」一项，因此下拉应当渲染
+        await trigger.First.ClickAsync();
+        await _page.WaitForTimeoutAsync(300);
+        var menu = _page.Locator("dl.cube-tenant-menu");
+        Assert.True(await menu.CountAsync() > 0, $"[{testId}] layui 租户下拉没有渲染");
+
+        // 复位皮肤与开关，避免影响同批次其它用例
+        await _fixture.StopServerAsync();
+        DatabaseHelper.SetTenantUi(false, false);
+        DatabaseHelper.SyncTenantSettingFile(null, false, false);
+        DatabaseHelper.SetSkin("");
+        await _fixture.RestartServerAsync();
     }
 }
