@@ -4,14 +4,15 @@
 @using NewLife.Reflection;
 @using NewLife.Serialization;
 @{
-    //Layout = NewLife.Cube.Setting.Current.Layout;
+    // 强制设置 Layout：宿主项目可能给前端设置 Layout，会覆盖魔方内部页面
+    Layout = "~/Views/" + NewLife.Cube.ThemeHelper.GetTheme() + "/_Layout.cshtml";
 
 	var obj = (Object)Model;
 	var list = ViewBag.Fields as IList<DataField>;
 	var dic = list
 		.GroupBy(e => e.Category + "")
 		.OrderBy(e => e.Key.IsNullOrEmpty() ? 0 : 1)
-		.ToDictionary(e => e.Key, e => e.ToList());
+		.ToDictionary(e => e.Key.IsNullOrEmpty() ? L.T("Default") : e.Key, e => e.ToList());
 }
 
 @section css{
