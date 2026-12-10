@@ -333,12 +333,32 @@ public static class DatabaseHelper
         return n;
     }
 
-    /// <summary>把租户开关同步进站点配置文件缓存，模拟管理员在后台保存设置</summary>
+    /// <summary>删除站点的配置缓存文件，让下次启动完全以数据库参数为准</summary>
     /// <remarks>
-    /// CubeSetting 的配置文件缓存（app/Data/dbConfig_Cube.json）优先于数据库值：站点启动时若文件已存在，
-    /// 就用文件值覆盖数据库参数。只改数据库不动文件时，重启会被文件里的旧值覆盖回默认值，
-    /// 表现为"改库后租户开关不生效"。E2E 必须同时改文件，才能复现真实的管理员保存操作。
+    /// DbConfigProvider.LoadAll 的顺序是：Init 时先读缓存文件进 Root，随后 GetAll() 以数据库为准重建 Root
+    /// 并把结果写回文件。也就是说参数表才是权威来源，缓存文件只是加速与兜底；
+    /// 缓存里若残留旧值又恰好让 Init 提前满足了「配置已就绪」，重启后就会读到旧开关。
     /// </remarks>
+    /// <param name="appDir">站点发布目录</param>
+    /// <returns>删除的文件数</returns>
+    public static Int32 ClearSettingCache(String appDir)
+    {
+        var dir = System.IO.Path.Combine(appDir, "Data");
+        if (!System.IO.Directory.Exists(dir)) return 0;
+
+        var n = 0;
+        foreach (var file in System.IO.Directory.GetFiles(dir, "dbConfig_*.json"))
+        {
+            try { System.IO.File.Delete(file); n++; } catch { }
+        }
+        return n;
+    }
+
+    /// <summary>读取参数表里的多租户开关，用于断言数据库侧真实状态</summary>
+    /// <returns>参数值，缺失时返回 null</returns>
+    public static String? GetTenantSwitch() => GetCubeParameter("EnableTenant");
+
+    /// <summary>把租户开关同步进站点配置文件缓存，模拟管理员在后台保存设置</summary>
     /// <param name="fixture">测试夹具，用于改动文件前停止站点</param>
     /// <param name="enableTenant">是否启用多租户</param>
     /// <param name="loginUi">是否在登录页显示租户并提供切换</param>

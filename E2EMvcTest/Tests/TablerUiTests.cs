@@ -628,17 +628,19 @@ public sealed class TablerUiTests : IAsyncLifetime
             var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
             Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
 
-            // 改库并同步站点配置文件（等价于管理员在后台保存设置），再重启站点让新配置生效。
-            // 只改库不改文件时，重启会被文件里的旧值覆盖回默认值，开关等于没改
+            // 改参数字典（参数表是权威来源）并清掉配置缓存，再重启让新开关立刻生效
             DatabaseHelper.SetTenantUi(true, true);
-            DatabaseHelper.SyncTenantSettingFile(_fixture, true, true);
+            await _fixture.StopServerAsync();
+            DatabaseHelper.ClearSettingCache(AppFixture.AppDir);
             await _fixture.RestartServerAsync();
             await PageHelpers.ClearSessionAsync(_context);
             await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Login");
             var loginTenant = _page.Locator("[data-role='login-tenant']");
             Assert.True(await loginTenant.CountAsync() > 0, $"[{testId}] 开启多租户后登录页没有租户上下文，配置未生效");
 
-            // 顶栏租户名在窄屏（<992px）按皮肤规则隐藏，切到桌面宽度再验证
+            // 顶栏租户控件要求已登录（未登录访问 /Admin 会被重定向到登录页），
+            // 且顶栏租户名在窄屏（<992px）按皮肤规则隐藏，切到桌面宽度再验证
+            await PageHelpers.LoginAsAdminAsync(_page);
             await _page.SetViewportSizeAsync(1440, 900);
             await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
             await PageHelpers.AssertNoServerErrorAsync(_page, testId);
@@ -674,7 +676,8 @@ public sealed class TablerUiTests : IAsyncLifetime
         finally
         {
             DatabaseHelper.SetTenantUi(false, false);
-            DatabaseHelper.SyncTenantSettingFile(_fixture, false, false);
+            await _fixture.StopServerAsync();
+            DatabaseHelper.ClearSettingCache(AppFixture.AppDir);
             await _fixture.RestartServerAsync();
         }
     }
@@ -694,9 +697,10 @@ public sealed class TablerUiTests : IAsyncLifetime
             var tenantId = DatabaseHelper.EnsureTenant(tenantName, tenantCode);
             Assert.True(tenantId > 0, $"[{testId}] 准备租户失败");
 
-            // 改库并同步站点配置文件，再重启站点让新配置生效
+            // 改参数字典并清掉配置缓存，再重启让新开关立刻生效
             DatabaseHelper.SetTenantUi(true, true);
-            DatabaseHelper.SyncTenantSettingFile(_fixture, true, true);
+            await _fixture.StopServerAsync();
+            DatabaseHelper.ClearSettingCache(AppFixture.AppDir);
             await _fixture.RestartServerAsync();
             await PageHelpers.ClearSessionAsync(_context);
 
@@ -721,7 +725,8 @@ public sealed class TablerUiTests : IAsyncLifetime
         finally
         {
             DatabaseHelper.SetTenantUi(false, false);
-            DatabaseHelper.SyncTenantSettingFile(_fixture, false, false);
+            await _fixture.StopServerAsync();
+            DatabaseHelper.ClearSettingCache(AppFixture.AppDir);
             await _fixture.RestartServerAsync();
             await PageHelpers.LoginAsAdminAsync(_page);
         }
