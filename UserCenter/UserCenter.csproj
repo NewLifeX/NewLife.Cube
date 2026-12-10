@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.MySql" Version="1.7.2026.1201" />
+    <PackageReference Include="NewLife.MySql" Version="1.7.2026.1209-beta0250" />
     <!-- 编译期生成 OpenAPI json 的 build target 来源；本地源码直连消费者需自行显式引用 -->
     <!-- 固定 10.0.x：与站点 Microsoft.AspNetCore.OpenApi 10.0.15 的 Microsoft.OpenApi 2.13 对齐；11.0.0 的 dotnet-getdocument 内置 Microsoft.OpenApi 3.x，与站点 2.x 冲突，生成文档时抛 FileLoadException -->
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.15" PrivateAssets="all" GeneratePathProperty="true" />

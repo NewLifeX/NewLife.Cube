@@ -130,12 +130,12 @@
     <Compile Include="..\NewLife.CubeNC\WebMiddleware\MiddlewareHelper.cs" Link="WebMiddleware\MiddlewareHelper.cs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="NewLife.AI" Version="1.8.2026.1206-beta1800" />
-    <PackageReference Include="NewLife.Core" Version="12.1.2026.1203-beta1059" />
-    <PackageReference Include="NewLife.IP" Version="2.6.2026.1024" />
-    <PackageReference Include="NewLife.Office" Version="1.6.2026.1201" />
+    <PackageReference Include="NewLife.AI" Version="1.8.2026.1210-beta1328" />
+    <PackageReference Include="NewLife.Core" Version="12.1.2026.1209-beta0232" />
+    <PackageReference Include="NewLife.IP" Version="2.6.2026.1209-beta0611" />
+    <PackageReference Include="NewLife.Office" Version="1.6.2026.1209-beta0807" />
     <!-- Stardust 传递依赖 NewLife.Remoting，显式声明与 Core 12.1 对齐的正式版本，避免解析到面向旧版 Core 的版本 -->
-    <PackageReference Include="NewLife.Remoting" Version="4.1.2026.1201" />
+    <PackageReference Include="NewLife.Remoting" Version="4.1.2026.1209-beta0239" />
     <PackageReference Include="NewLife.Stardust.Extensions" Version="3.11.2026.1204-beta1131" />
   </ItemGroup>
 
@@ -144,7 +144,7 @@
     <ProjectReference Include="$(NewLifeSourceRoot)\NewLife.XCode\XCode\XCode.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalNewLifeSource)' != 'true'">
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1209-beta1008" />
+    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1210-beta1257" />
   </ItemGroup>
 
   <ItemGroup>

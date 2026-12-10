@@ -23,7 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.MySql" Version="1.7.2026.1201" />
+    <PackageReference Include="NewLife.MySql" Version="1.7.2026.1209-beta0250" />
   </ItemGroup>
 
   <ItemGroup>
