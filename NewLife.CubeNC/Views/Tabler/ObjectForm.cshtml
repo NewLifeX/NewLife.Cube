@@ -3,7 +3,8 @@
 @using System.Reflection;
 @using NewLife.Reflection;
 @{
-	//Layout = NewLife.Cube.Setting.Current.Layout;
+	// 强制设置 Layout：宿主项目可能给前端设置 Layout，会覆盖魔方内部页面
+	Layout = "~/Views/" + NewLife.Cube.ThemeHelper.GetTheme() + "/_Layout.cshtml";
 
 	var obj = (Object)Model;
 	var list = ViewBag.Fields as IList<DataField>;

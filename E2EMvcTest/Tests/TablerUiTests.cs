@@ -846,5 +846,31 @@ public sealed class TablerUiTests : IAsyncLifetime
             body.Contains("Role", StringComparison.OrdinalIgnoreCase),
             $"[{testId}] 英文语言下菜单显示名仍是中文原文，GetValue 未生效");
     }
+
+    [Fact(DisplayName = "TC-TABLER-024 Tabler 列表与详情页渲染页面导航（用户中心标签条）")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_024_NavPartial()
+    {
+        const String testId = "TC-TABLER-024";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+
+        // 用户相关页面靠 PageSetting.NavView 注入 _User_Nav（个人资料 / 改密 / 我的租户 等标签条），
+        // Tabler 的 List/Detail 曾漏渲染，导致这些页面的导航整块消失
+        // NavView 只在指定 userId 时挂上，因此带参数访问
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/UserToken?userId=1");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var tabs = _page.Locator(".profile-tabs");
+        Assert.True(await tabs.CountAsync() > 0, $"[{testId}] 列表页没有渲染用户中心导航");
+
+        var basic = tabs.First.Locator("a[href*='/Admin/User/Info']");
+        Assert.True(await basic.CountAsync() > 0, $"[{testId}] 导航里缺少「基本信息」入口");
+
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Detail/1");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        Assert.True(await _page.Locator(".profile-tabs").CountAsync() > 0, $"[{testId}] 详情页没有渲染用户中心导航");
+    }
 }
 
