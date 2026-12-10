@@ -1,5 +1,6 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using NewLife.Cube.Areas.Admin;
+using NewLife.Cube.ViewModels;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -51,19 +52,26 @@ public class TenantController : EntityController<Tenant, TenantModel>
         _tenantContext = tenantContext;
     }
 
-    /// <summary>搜索数据集</summary>
+    /// <summary>搜索数据集。租户上下文只能看到自己这一条租户</summary>
     /// <param name="p"></param>
     /// <returns></returns>
     protected override IEnumerable<Tenant> Search(Pager p)
     {
+        if (_tenantContext.TenantId > 0) PageSetting.EnableAdd = false;
+
         var id = p["id"].ToInt(-1);
         if (id > 0)
         {
             var entity = Tenant.FindById(id);
-            if (entity != null) return new[] { entity };
+            if (entity != null && (_tenantContext.TenantId <= 0 || entity.Id == _tenantContext.TenantId)) return new[] { entity };
         }
 
-        if (_tenantContext.TenantId > 0) PageSetting.EnableAdd = false;
+        // 租户模式只返回当前租户，避免越权看到其它租户
+        if (_tenantContext.TenantId > 0)
+        {
+            var self = Tenant.FindById(_tenantContext.TenantId);
+            return self != null ? new[] { self } : [];
+        }
 
         var managerId = p["managerId"].ToInt(-1);
         //var roleIds = p["roleIds"].SplitAsInt();
@@ -74,6 +82,23 @@ public class TenantController : EntityController<Tenant, TenantModel>
         return Tenant.Search(null, managerId, enable, start, end, p["q"], p);
     }
 
+    /// <summary>获取字段信息。租户上下文只开放名称/Logo/域名/备注，其余字段只读</summary>
+    /// <param name="kind">字段类型</param>
+    /// <param name="model">获取字段列表时的相关模型</param>
+    /// <returns></returns>
+    protected override FieldCollection OnGetFields(ViewKinds kind, Object model)
+    {
+        var rs = base.OnGetFields(kind, model);
+
+        if (_tenantContext.TenantId > 0 && kind is ViewKinds.AddForm or ViewKinds.EditForm)
+        {
+            rs.RemoveField("Code", "Type", "Enable", "Level", "RoleIds", "RoleNames", "Expired", "MaxUsers", "MaxStorage",
+                "DatabaseName", "TableName", "ManagerId", "ManagerName");
+        }
+
+        return rs;
+    }
+
     /// <summary>验证数据</summary>
     /// <param name="entity"></param>
     /// <param name="type"></param>
@@ -81,6 +106,32 @@ public class TenantController : EntityController<Tenant, TenantModel>
     /// <returns></returns>
     protected override Boolean Valid(Tenant entity, DataObjectMethodType type, Boolean post)
     {
+        // 租户上下文只能改名称/Logo/域名/备注，且不能新建租户。其余字段以库中值为准
+        if (_tenantContext.TenantId > 0)
+        {
+            if (post && type == DataObjectMethodType.Insert) throw new InvalidOperationException("Tenant administrators cannot create tenants");
+            if (type == DataObjectMethodType.Insert) entity.Id = _tenantContext.TenantId;
+
+            if (post && type == DataObjectMethodType.Update)
+            {
+                var old = Tenant.FindById(entity.Id);
+                if (old != null && old.Id == _tenantContext.TenantId)
+                {
+                    entity.Code = old.Code;
+                    entity.Type = old.Type;
+                    entity.Enable = old.Enable;
+                    entity.Level = old.Level;
+                    entity.RoleIds = old.RoleIds;
+                    entity.Expired = old.Expired;
+                    entity.MaxUsers = old.MaxUsers;
+                    entity.MaxStorage = old.MaxStorage;
+                    entity.DatabaseName = old.DatabaseName;
+                    entity.TableName = old.TableName;
+                    entity.ManagerId = old.ManagerId;
+                }
+            }
+        }
+
         if (type == DataObjectMethodType.Insert && entity.ManagerId == 0)
         {
             // 当前用户可能为空（异常会话），避免直接解引用导致保存失败

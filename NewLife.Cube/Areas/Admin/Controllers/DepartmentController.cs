@@ -2,6 +2,7 @@ using System.ComponentModel;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
+using XException = NewLife.XException;
 
 namespace NewLife.Cube.Areas.Admin.Controllers;
 
@@ -94,6 +95,34 @@ public class DepartmentController : EntityController<Department, DepartmentModel
         if (key.IsNullOrEmpty()) key = p["q"];
 
         return Department.Search(tenantId, parentId, managerId, (DepartmentTypes)type, visible, enable, start, end, key, p);
+    }
+
+    /// <summary>验证数据。租户上下文下上级部门必须属于本租户，且不能改所属租户与负责人</summary>
+    /// <param name="entity">部门</param>
+    /// <param name="type">操作类型</param>
+    /// <param name="post">是否提交后</param>
+    /// <returns></returns>
+    protected override Boolean Valid(Department entity, DataObjectMethodType type, Boolean post)
+    {
+        var tenantId = TenantContext.CurrentId;
+        if (post && tenantId > 0 && entity.ParentId > 0)
+        {
+            var parent = Department.FindById(entity.ParentId);
+            if (parent == null || parent.TenantId != tenantId)
+                throw new XException(L.T("The parent department must belong to the current tenant"));
+        }
+
+        if (post && tenantId > 0 && type == DataObjectMethodType.Update)
+        {
+            var old = Department.FindById(entity.Id);
+            if (old != null)
+            {
+                entity.TenantId = old.TenantId;
+                entity.ManagerId = old.ManagerId;
+            }
+        }
+
+        return base.Valid(entity, type, post);
     }
 
     /// <summary>查找单行数据，并判断数据权限</summary>

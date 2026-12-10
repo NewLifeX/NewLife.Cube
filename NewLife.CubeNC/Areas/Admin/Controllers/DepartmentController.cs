@@ -51,6 +51,10 @@ public class DepartmentController(ITenantContext tenantContext) : EntityControll
                 default:
                     break;
             }
+
+            // 租户管理员不能改所属租户与负责人，避免借修改负责人绕过数据权限
+            if (kind is ViewKinds.AddForm or ViewKinds.EditForm)
+                rs.RemoveField("ManagerId", "ManagerName");
         }
 
         return rs;
@@ -85,10 +89,29 @@ public class DepartmentController(ITenantContext tenantContext) : EntityControll
     /// <returns></returns>
     protected override Boolean Valid(Department entity, DataObjectMethodType type, Boolean post)
     {
+        // 租户上下文下，上级部门必须属于本租户，避免把部门挂到别的租户
+        if (post && tenantContext.TenantId > 0 && entity.ParentId > 0)
+        {
+            var parent = Department.FindById(entity.ParentId);
+            if (parent == null || parent.TenantId != tenantContext.TenantId)
+                throw new InvalidOperationException("The parent department must belong to the current tenant");
+        }
+
         if (/*!post &&*/ type == DataObjectMethodType.Insert)
         {
             if (entity.TenantId == 0) entity.TenantId = tenantContext.TenantId;
-            if (entity.ManagerId == 0) entity.ManagerId = ManageProvider.Provider.Current.Id;
+            if (entity.ManagerId == 0 && tenantContext.TenantId <= 0) entity.ManagerId = ManageProvider.Provider.Current.Id;
+        }
+
+        // 租户管理员不能改负责人与所属租户
+        if (post && tenantContext.TenantId > 0 && type == DataObjectMethodType.Update)
+        {
+            var old = Department.FindById(entity.Id);
+            if (old != null)
+            {
+                entity.TenantId = old.TenantId;
+                entity.ManagerId = old.ManagerId;
+            }
         }
 
         return base.Valid(entity, type, post);

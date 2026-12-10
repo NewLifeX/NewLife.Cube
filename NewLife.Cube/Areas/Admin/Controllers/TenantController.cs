@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 ﻿using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -10,6 +10,8 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [Menu(75, true, Icon = "Avatar", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class TenantController : EntityController<Tenant, TenantModel>
 {
+    private readonly ITenantContext _tenantContext;
+
     static TenantController()
     {
         LogOnChange = true;
@@ -35,6 +37,10 @@ public class TenantController : EntityController<Tenant, TenantModel>
         }
     }
 
+    /// <summary>实例化</summary>
+    /// <param name="tenantContext">租户上下文</param>
+    public TenantController(ITenantContext tenantContext) => _tenantContext = tenantContext;
+
     /// <summary>验证数据</summary>
     /// <param name="entity">租户</param>
     /// <param name="type">操作类型</param>
@@ -42,6 +48,31 @@ public class TenantController : EntityController<Tenant, TenantModel>
     /// <returns></returns>
     protected override Boolean Valid(Tenant entity, DataObjectMethodType type, Boolean post)
     {
+        // 租户上下文只能改名称/Logo/域名/备注，且不能新建租户；其余字段以库中值为准
+        if (_tenantContext.TenantId > 0)
+        {
+            if (post && type == DataObjectMethodType.Insert) throw new XException(L.T("Tenant administrators cannot create tenants"));
+
+            if (post && type == DataObjectMethodType.Update)
+            {
+                var old = Tenant.FindById(entity.Id);
+                if (old != null && old.Id == _tenantContext.TenantId)
+                {
+                    entity.Code = old.Code;
+                    entity.Type = old.Type;
+                    entity.Enable = old.Enable;
+                    entity.Level = old.Level;
+                    entity.RoleIds = old.RoleIds;
+                    entity.Expired = old.Expired;
+                    entity.MaxUsers = old.MaxUsers;
+                    entity.MaxStorage = old.MaxStorage;
+                    entity.DatabaseName = old.DatabaseName;
+                    entity.TableName = old.TableName;
+                    entity.ManagerId = old.ManagerId;
+                }
+            }
+        }
+
         if (type == DataObjectMethodType.Insert && entity.ManagerId == 0)
         {
             // 异常会话下当前用户可能为空，避免直接解引用导致保存失败
@@ -100,6 +131,13 @@ public class TenantController : EntityController<Tenant, TenantModel>
     /// <returns></returns>
     protected override IEnumerable<Tenant> Search(Pager p)
     {
+        // 租户模式只返回当前租户，避免越权看到其它租户
+        if (_tenantContext.TenantId > 0)
+        {
+            var self = Tenant.FindById(_tenantContext.TenantId);
+            return self != null ? new[] { self } : [];
+        }
+
         var id = p["id"].ToInt(-1);
         if (id > 0)
         {

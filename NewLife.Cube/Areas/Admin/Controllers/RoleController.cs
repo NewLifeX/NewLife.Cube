@@ -61,6 +61,8 @@ public class RoleController : EntityController<Role, RoleModel>
         // 下拉型搜索条件。未传时用 -1/null 表示不限制，避免把「全部」当成某个具体值
         var tenantId = p["filterTenantId"].ToInt(-1);
         if (tenantId < 0) tenantId = p["tenantId"].ToInt(-1);
+        // 租户上下文只列本租户的角色，不能通过参数改看其他租户
+        if (TenantContext.CurrentId > 0) tenantId = TenantContext.CurrentId;
         var type = p["type"].ToInt(-1);
         var dataScope = p["dataScope"].ToInt(-1);
         // Pager 下标取值对缺失键返回 null，这里保持 null 表示不过滤
@@ -86,6 +88,32 @@ public class RoleController : EntityController<Role, RoleModel>
         // 租户管理员创建角色时，强制填充角色所属租户，确保角色归属对应客户
         if (post && type == DataObjectMethodType.Insert && entity.TenantId == 0)
             entity.TenantId = TenantContext.CurrentId;
+
+        // 字段白名单：租户上下文只能改名称/备注/启用，权限位与系统标记以库中值为准。
+        // 权限字符串必须保留，稍后由 RolePermissionHelper 按当前用户拥有的权限位过滤
+        if (post && TenantContext.CurrentId > 0)
+        {
+            if (type == DataObjectMethodType.Insert)
+            {
+                entity.IsSystem = false;
+                entity.TenantId = TenantContext.CurrentId;
+            }
+            else if (type == DataObjectMethodType.Update)
+            {
+                var old = Role.FindById(entity.Id);
+                if (old != null)
+                {
+                    entity.IsSystem = old.IsSystem;
+                    entity.TenantId = old.TenantId;
+                    entity.DataScope = old.DataScope;
+                    entity.DataDepartmentIds = old.DataDepartmentIds;
+                    entity.ViewSensitive = old.ViewSensitive;
+
+                    // 权限字符串也不能由提交方改写：API 提交路径稍后会把旧字符串重新解析回权限字典
+                    entity.Permission = old.Permission;
+                }
+            }
+        }
 
         var rs = base.Valid(entity, type, post);
 

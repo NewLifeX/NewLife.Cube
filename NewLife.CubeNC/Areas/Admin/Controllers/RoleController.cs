@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.Cube.Models;
+using NewLife.Cube.ViewModels;
 using NewLife.Data;
 using NewLife.Web;
 using XCode;
@@ -12,7 +13,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [DisplayName("角色")]
 [Description("系统基于角色授权，每个角色对不同的功能模块具备添删改查以及自定义权限等多种权限设定。")]
 [AdminArea]
-[Menu(90, true, Icon = "fa-user-plus")]
+[Menu(90, true, Icon = "fa-user-plus", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class RoleController(ITenantContext tenantContext) : EntityController<Role, RoleModel>
 {
     static RoleController()
@@ -34,6 +35,23 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
         }
     }
 
+    /// <summary>获取字段信息。租户上下文下只开放少量可编辑字段，其余字段只读</summary>
+    /// <param name="kind">字段类型</param>
+    /// <param name="model">获取字段列表时的相关模型</param>
+    /// <returns></returns>
+    protected override FieldCollection OnGetFields(ViewKinds kind, Object model)
+    {
+        var rs = base.OnGetFields(kind, model);
+
+        // 租户管理员只能改名称/备注/启用，权限位、系统标记与所属租户不可改
+        if (tenantContext.TenantId > 0 && kind is ViewKinds.AddForm or ViewKinds.EditForm)
+        {
+            rs.RemoveField("IsSystem", "TenantId", "DataScope", "DataDepartmentIds", "ViewSensitive", "Permission", "Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6");
+        }
+
+        return rs;
+    }
+
     /// <summary>动作执行前</summary>
     /// <param name="filterContext"></param>
     public override void OnActionExecuting(ActionExecutingContext filterContext)
@@ -44,17 +62,19 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
         base.OnActionExecuting(filterContext);
     }
 
-    /// <summary>搜索数据集</summary>
+    /// <summary>搜索数据集。租户上下文只列出本租户的角色</summary>
     /// <param name="p"></param>
     /// <returns></returns>
     protected override IEnumerable<Role> Search(Pager p)
     {
+        var tenantId = tenantContext.TenantId;
+
         var id = p["id"].ToInt(-1);
         if (id > 0)
         {
             var list = new List<Role>();
             var entity = Role.FindById(id);
-            if (entity != null) list.Add(entity);
+            if (entity != null && (tenantId <= 0 || entity.TenantId == tenantId)) list.Add(entity);
             return list;
         }
 
@@ -65,7 +85,10 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
 
-        return Role.Search(start, end, key, p);
+        var rs = Role.Search(start, end, key, p);
+        if (tenantId > 0) rs = rs.Where(e => e.TenantId == tenantId).ToList();
+
+        return rs;
     }
 
     /// <summary>验证实体对象</summary>
@@ -79,14 +102,48 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
         if (post && type == DataObjectMethodType.Insert && entity.TenantId == 0)
             entity.TenantId = tenantContext.TenantId;
 
+        // 越权授权限制：租户上下文下的非系统管理员只能授予自己拥有的权限
+        var current = ManageProvider.User as IUser;
+        var restricted = tenantContext.TenantId > 0 && (current == null || !current.Roles.Any(e => e.IsSystem));
+
+        // 字段白名单：租户上下文的受限管理员（非系统管理员）只能改名称/备注/启用。只隐藏界面不够，手工塞参数也要拦下。
+        // 权限字符串不能直接清空或覆盖，否则 API 提交路径拿不到申请值，越权位过滤会退化成"全删"或"全放"
+        var fieldRestricted = restricted;
+        if (post && fieldRestricted)
+        {
+            if (type == DataObjectMethodType.Insert)
+            {
+                entity.IsSystem = false;
+                entity.TenantId = tenantContext.TenantId;
+            }
+            else if (type == DataObjectMethodType.Update)
+            {
+                // 修改时以库中值为准，忽略提交的越权字段；权限字符串原样保留给后续过滤
+                var old = Role.FindById(entity.Id);
+                if (old != null)
+                {
+                    entity.IsSystem = old.IsSystem;
+                    entity.TenantId = old.TenantId;
+                    entity.DataScope = old.DataScope;
+                    entity.DataDepartmentIds = old.DataDepartmentIds;
+                    entity.ViewSensitive = old.ViewSensitive;
+                    entity.Permission = old.Permission;
+                    entity.Ex1 = old.Ex1;
+                    entity.Ex2 = old.Ex2;
+                    entity.Ex3 = old.Ex3;
+                    entity.Ex4 = old.Ex4;
+                    entity.Ex5 = old.Ex5;
+                    entity.Ex6 = old.Ex6;
+                }
+            }
+        }
+
         var rs = base.Valid(entity, type, post);
 
         if (post && type is DataObjectMethodType.Insert or DataObjectMethodType.Update)
         {
             // 租户管理员（在租户上下文中操作、且本身不是系统管理员）只能授予自己拥有的权限，
             // 提交时对越权勾选的权限进行拦截，避免越界授权
-            var current = ManageProvider.User as IUser;
-            var restricted = TenantContext.CurrentId > 0 && (current == null || !current.Roles.Any(e => e.IsSystem));
 
             // JSON API 请求：权限字符串由前端构建并通过模型绑定写入 entity.Permission
             // 此处需解析字符串并通过 entity.Set() 同步更新 Permissions 字典，确保保存时不会丢失
