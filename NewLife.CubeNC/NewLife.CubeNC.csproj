@@ -59,11 +59,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 与 API 版共用同一份词表：NewLife.Cube/Locales 为唯一事实源 -->
-    <AdditionalFiles Include="Locales\*.yml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="NewLife.AI" Version="1.8.2026.1206-beta1800" />
     <PackageReference Include="NewLife.Core" Version="12.1.2026.1203-beta1059" />
     <PackageReference Include="NewLife.IP" Version="2.6.2026.1024" />
