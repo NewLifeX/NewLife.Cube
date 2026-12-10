@@ -31,6 +31,7 @@
         shared = L.T("Team shared"),
         system = L.T("System"),
         unreadPattern = L.T("Unread notifications ({0})"),
+        go = L.T("Go to handle"),
         categories = categoryLabels,
     };
 }
@@ -79,6 +80,10 @@
         .cube-notify-ft { padding: 8px 14px; border-top: 1px solid #eef1f4; background: #fcfdfe; text-align: center; font-size: 12px; }
         .cube-notify-ft a { color: #2b7dbc; text-decoration: none; }
         .cube-notify-ft a:hover { color: #1f5f8e; }
+        .cube-notify-go { display: none; margin-top: 6px; text-align: right; }
+        .cube-notify-item.expanded .cube-notify-go { display: block; }
+        .cube-notify-go a { color: #2b7dbc; text-decoration: none; font-size: 12px; }
+        .cube-notify-go a:hover { color: #1f5f8e; }
     </style>
     <li class="cube-notify" id="notifyBell">
         <a href="javascript:void(0);" id="notifyBellToggle" class="cube-notify-toggle" title="@L.T("Notifications")" aria-label="@L.T("Notifications")" aria-haspopup="true" aria-expanded="false" aria-controls="notifyPanel">
@@ -93,7 +98,7 @@
             </div>
             <ul id="notifyList" class="cube-notify-list"></ul>
             <div class="cube-notify-ft">
-                <a href="@listUrl">@L.T("View all notifications") <i class="fa fa-angle-right" aria-hidden="true"></i></a>
+                <a href="@listUrl" class="cube-notify-all">@L.T("View all notifications") <i class="fa fa-angle-right" aria-hidden="true"></i></a>
             </div>
         </div>
     </li>
@@ -104,12 +109,38 @@
             var recentUrl = '@recentUrl';
             var markReadUrl = '@markReadUrl';
             var markAllUrl = '@markAllUrl';
+            var listUrl = '@listUrl';
             var labels = @Html.Raw(JsonSerializer.Serialize(labels));
 
             // 条目展开后停留时长（毫秒），到点自动标记已读
             var READ_DELAY = 3000;
             // 与设计稿一致，下拉只展示最近 5 条未读
             var RECENT_SIZE = 5;
+            // 只有单页面的整页导航外壳（如 Tabler）没有 iframe，直接跳转
+            var isPageShell = !!document.querySelector('.cube-menu-search[data-mode="page"]');
+
+            // 内容页统一在外壳 iframe 内打开：多标签走 cubeAddTab，单 iframe 复用主框架，
+            // 避免整页跳到外壳顶层而丢掉当前标签现场
+            function openInShell(url, title) {
+                if (!url || isPageShell) {
+                    window.location.href = url;
+                    return;
+                }
+                if (typeof window.cubeAddTab === 'function') {
+                    window.cubeAddTab(url, title);
+                    return;
+                }
+
+                var root = document.getElementById('cubeTabs');
+                if (root) {
+                    window.location.hash = '#/' + encodeURIComponent(url);
+                    return;
+                }
+
+                var frame = document.querySelector('.cube-tab-content iframe') || document.getElementById('main');
+                if (frame) frame.src = url;
+                else window.location.href = url;
+            }
 
             var bell = document.getElementById('notifyBell');
             var toggle = document.getElementById('notifyBellToggle');
@@ -223,7 +254,7 @@
                     for (var i = 0; i < items.length; i++) {
                         var it = items[i];
                         var source = it.broadcast ? labels.system : (it.shared ? labels.shared : '');
-                        html += '<li class="cube-notify-item" data-id="' + esc(it.id) + '" data-bizid="' + esc(it.bizId) + '">'
+                        html += '<li class="cube-notify-item" data-id="' + esc(it.id) + '" data-bizid="' + esc(it.bizId) + '" data-link="' + esc(it.link) + '">'
                             + '<div class="cube-notify-title">'
                             + '<span class="cube-notify-dot ' + levelClass(it.level) + '"></span>'
                             + '<span class="cube-notify-name">' + esc(it.title) + '</span>'
@@ -291,6 +322,32 @@
                 if (readStarted[id]) return;
                 readStarted[id] = true;
                 setTimeout(function () { markRead(id, bizId); }, READ_DELAY);
+
+                // 通知带业务链接时给出“前往处理”，卡片本身仍是就地展开速览
+                var link = li.getAttribute('data-link');
+                if (link) {
+                    var go = document.createElement('div');
+                    go.className = 'cube-notify-go';
+                    var a = document.createElement('a');
+                    a.href = link;
+                    a.textContent = labels.go || 'Open';
+                    a.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        setOpen(false);
+                        openInShell(link, li.querySelector('.cube-notify-name').textContent);
+                    });
+                    go.appendChild(a);
+                    li.appendChild(go);
+                }
+            });
+
+            // 查看全部：同样在外壳 iframe 内打开，多标签时新开标签
+            var allLink = document.querySelector('.cube-notify-all');
+            if (allLink) allLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                setOpen(false);
+                openInShell(listUrl, allLink.textContent.replace(/\s+/g, ' ').trim());
             });
 
             // 全部已读
