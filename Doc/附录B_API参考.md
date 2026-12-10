@@ -23,6 +23,7 @@
 | `/Auth/SendCode` | POST | 发送手机/邮箱验证码 |
 | `/Auth/ResetPassword` | POST | 验证码重置密码 |
 | `/Auth/Challenge` | GET | Challenge-Response 公钥与 `challengeId` |
+| `/Auth/LoginConfig?tenant=` | GET | 登录页能力：登录/注册方式、OAuth 列表、验证码策略、**当前租户与可切换租户** |
 | `/Sso/WxMiniLogin` | POST | 微信小程序登录（`{ code, appId? }`） |
 | `/Sso/WxAppLogin` | POST | 微信 App 登录 |
 
