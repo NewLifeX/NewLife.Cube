@@ -10,7 +10,7 @@ namespace NewLife.Cube.Areas.Cube.Controllers;
 /// <summary>应用日志</summary>
 [DisplayName("应用日志")]
 [CubeArea]
-[Menu(0, false)]
+[Menu(0, false, Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class AppLogController : ReadOnlyEntityController<AppLog>
 {
     static AppLogController()

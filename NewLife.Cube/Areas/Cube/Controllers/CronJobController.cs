@@ -12,7 +12,7 @@ namespace NewLife.Cube.Areas.Cube.Controllers;
 
 /// <summary>定时任务</summary>
 [CubeArea]
-[Menu(35, true, Icon = "Clock")]
+[Menu(35, true, Icon = "Clock", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class CronJobController : EntityController<CronJob, CronJobModel>
 {
     static CronJobController()

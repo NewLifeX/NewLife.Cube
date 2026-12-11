@@ -11,7 +11,7 @@ namespace NewLife.Cube.Areas.Cube.Controllers;
 /// <summary>地区</summary>
 [DisplayName("地区")]
 [CubeArea]
-[Menu(50, true, Icon = "DataLine")]
+[Menu(50, true, Icon = "DataLine", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class AreaController : EntityController<Area, AreaModel>
 {
     static AreaController()
@@ -172,17 +172,34 @@ public class AreaController : EntityController<Area, AreaModel>
 
         var pie = new
         {
-            title = new { text = L.T("Area ratio by kind") },
-            tooltip = new { trigger = "item" },
-            legend = new { bottom = "5%", left = "center" },
+            title = new { text = L.T("Area ratio by kind"), left = "center", top = 4, textStyle = new { fontSize = 13 } },
+            tooltip = new { trigger = "item", formatter = "{b}: {c} ({d}%)" },
+            legend = new { type = "scroll", bottom = 0, left = "center", itemWidth = 10, itemHeight = 10, textStyle = new { fontSize = 11 } },
             series = new Object[]
             {
                 new
                 {
                     name = L.T("Kind"),
                     type = "pie",
-                    radius = new[] { "40%", "70%" },
-                    data = groups.Select(g => new { name = g.kind, value = g.count }).ToArray(),
+                    radius = new[] { "38%", "62%" },
+                    center = new[] { "50%", "46%" },
+                    // 类型多达 10 余种且数值高度不均衡：外部引线标注必然互相压盖。
+                    // 扇区内只标注 ≥5% 的占比，名称靠图例与 tooltip 识别，保证任何宽度下都可读
+                    label = new
+                    {
+                        show = true,
+                        position = "inside",
+                        formatter = "{d}%",
+                        fontSize = 11,
+                    },
+                    labelLine = new { show = false },
+                    minAngle = 2,
+                    data = groups.Select(g => new
+                    {
+                        name = g.kind,
+                        value = g.count,
+                        label = new { show = g.count * 100.0 / list.Count >= 5 },
+                    }).ToArray(),
                 },
             },
         };

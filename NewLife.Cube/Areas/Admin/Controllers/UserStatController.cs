@@ -10,7 +10,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 /// <summary>访问统计控制器</summary>
 [AdminArea]
 [Description("用户访问统计，展示登录、注册、活跃等指标趋势。")]
-[Menu(97, true, Icon = "TrendCharts", LastUpdate = "20261205")]
+[Menu(97, true, Icon = "TrendCharts", LastUpdate = "20261205", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class UserStatController : ReadOnlyEntityController<UserStat>
 {
     static UserStatController()
@@ -39,6 +39,38 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         new() { Key = "box", Title = L.T("User box plot (demo only)"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
         new() { Key = "candle", Title = L.T("User candlestick (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
     ];
+
+    /// <summary>页面指标卡声明。统计页进入即看数据，先给顶部 KPI 再给趋势图</summary>
+    /// <returns>卡片列表</returns>
+    protected override IList<CardItem> GetCardItems() =>
+    [
+        new() { Key = "logins", Title = L.T("Sign-ins (30d)"), Icon = "data-line", Color = "#409EFF", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "actives", Title = L.T("Active (30d)"), Icon = "user", Color = "#67C23A", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "news", Title = L.T("New users (30d)"), Icon = "plus", Color = "#E6A23C", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "peak", Title = L.T("Peak online (30d)"), Icon = "histogram", Color = "#909399", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
+    ];
+
+    /// <summary>顶部指标卡取数：近 30 天累计与峰值</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    protected override Object OnGetStats(StatsContext context)
+    {
+        // 统计页的卡片固定看近 30 天累计，不跟随列表日期筛选（列表默认也是近 30 天）
+        var parameters = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["dtStart"] = DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd"),
+            ["dtEnd"] = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"),
+        };
+        var list = LoadChartData(new ChartContext(context.Key, parameters));
+
+        return new Dictionary<String, Object>
+        {
+            ["logins"] = new { value = list.Sum(e => e.Logins).ToString("n0") },
+            ["actives"] = new { value = list.Sum(e => e.Actives).ToString("n0") },
+            ["news"] = new { value = list.Sum(e => e.News).ToString("n0") },
+            ["peak"] = new { value = (list.Count > 0 ? list.Max(e => e.MaxOnline) : 0).ToString("n0") },
+        };
+    }
 
     /// <summary>单张图表数据。按声明 key 只构建被请求的那一张</summary>
     /// <param name="context">查询上下文</param>
@@ -117,7 +149,28 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         {
             title = new { text = L.T("User statistics"), left = "center", top = 8 },
             tooltip = new { trigger = "axis" },
-            legend = new { type = "scroll", top = 32, data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") } },
+            legend = new
+            {
+                type = "scroll",
+                top = 32,
+                data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") },
+                // 11 条序列同屏必然交叉，默认只勾核心 4 条；其余由图例点选展开。
+                // ECharts 的 selected 未列出的项默认仍是显示，所以必须显式写全
+                selected = new Dictionary<String, Boolean>
+                {
+                    [L.T("Sign-ins")] = true,
+                    [L.T("OAuth sign-ins")] = false,
+                    [L.T("Peak online")] = false,
+                    [L.T("Active")] = true,
+                    [L.T("Active (7d)")] = false,
+                    [L.T("Active (30d)")] = false,
+                    [L.T("New users")] = true,
+                    [L.T("Registered (7d)")] = false,
+                    [L.T("Registered (30d)")] = false,
+                    [L.T("Total")] = true,
+                    [L.T("Online time")] = false,
+                },
+            },
             // 标题与图例都在顶部，grid 需要让出空间，否则会压在一起看不清
             grid = new { left = "3%", right = "4%", top = 72, bottom = "3%", containLabel = true },
             toolbox = new
