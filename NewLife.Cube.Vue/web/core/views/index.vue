@@ -17,6 +17,8 @@ import {
 } from '@newlifex/cube-vue/core/composables/useSections';
 import DefaultListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
 import ListChartButton from '@newlifex/cube-vue/core/views/components/ListChartButton.vue';
+import CardRow from '@newlifex/cube-vue/core/views/components/CardRow.vue';
+import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
 import { getPagePreset } from '@newlifex/cube-vue/core/engine/pagePreset';
 import { routeToApiPrefix, pickQueryParams } from '@newlifex/cube-vue/core/utils/url';
@@ -67,8 +69,13 @@ const PageHeaderComp: Component = headerLoader
       <component :is="PageHeaderComp" :title="props.title" :subtitle="props.subtitle" />
     </template>
 
-    <template #toolbar-extra>
-      <ListChartButton :api="apiPrefix" />
+    <template #header-extra="{ ctx }">
+      <CardRow :items="ctx.cards?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <ChartBoard :items="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+    </template>
+
+    <template #toolbar-extra="{ ctx }">
+      <ListChartButton :api="apiPrefix" :items="ctx.charts?.value ?? []" :query="ctx.query?.value ?? {}" />
     </template>
   </CubeTable>
 </template>

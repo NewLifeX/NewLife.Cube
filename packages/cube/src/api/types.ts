@@ -264,6 +264,10 @@ export interface PageMeta {
   toolbar?: ToolbarItem[];
   /** 页面 UI 扩展。核心不解释，原样透传给前端 preset / 渲染器 */
   ui?: Record<string, unknown>;
+  /** 图表声明（`meta.charts`）。只描述形态与取数地址，由前端可视化区按需取数 */
+  charts?: Record<string, unknown>[];
+  /** 数字卡片声明（`meta.cards`） */
+  cards?: Record<string, unknown>[];
 
   /** 兼容旧结构：fields 嵌套 */
   fields?: {
@@ -297,6 +301,10 @@ export interface PageMetaData {
   toolbar?: ToolbarItem[];
   /** 页面 UI 扩展。核心不解释 */
   ui?: Record<string, unknown>;
+  /** 图表声明（`meta.charts`）。只描述形态与取数地址，数据由各图自己的接口提供 */
+  charts?: Record<string, unknown>[];
+  /** 数字卡片声明（`meta.cards`） */
+  cards?: Record<string, unknown>[];
 }
 
 /** 字段视图类型枚举（保留给需要单场景字段的调用方；实体元数据统一由 meta 返回） */

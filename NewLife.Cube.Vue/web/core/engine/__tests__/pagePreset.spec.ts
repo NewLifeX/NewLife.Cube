@@ -31,6 +31,8 @@ const meta = (): NormalizedPageFields => ({
   editFields: [field('Name'), field('Remark')],
   detailFields: [field('Name')],
   ui: {},
+  charts: [],
+  cards: [],
 });
 
 afterEach(() => clearPagePresets());

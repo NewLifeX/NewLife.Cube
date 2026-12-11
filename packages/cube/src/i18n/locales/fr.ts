@@ -1490,6 +1490,8 @@ export default {
   'listChart.mapLoading': 'Chargement de la carte…',
   'listChart.loadFailed': 'Échec du chargement des graphiques',
 
+  'chart.empty': 'Aucune donnée',
+  'chart.loadFailed': 'Échec du chargement du graphique',
   'objectPage.settings': 'Paramètres',
 
   'workbench.memory': 'Mémoire',
@@ -1762,6 +1764,7 @@ export default {
   "tenant.joinedAt": "Rejoint",
   "tenant.code": "Code",
   "route.myTenants": "Mes locataires",
+  "tenant.switching": "Bascule…",
   "tenant.switchFailed": "Échec du changement de locataire",
   'layout.mix': 'Mixte',
   'layout.mixDesc': 'Barre supérieure et menu gauche',

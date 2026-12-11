@@ -1529,6 +1529,8 @@ export default {
   'listChart.mapLoading': '地图加载中…',
   'listChart.loadFailed': '获取图表失败',
 
+  'chart.empty': '暂无数据',
+  'chart.loadFailed': '图表加载失败',
   'objectPage.settings': '设置',
 
   'workbench.memory': '内存',

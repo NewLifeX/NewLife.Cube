@@ -25,6 +25,7 @@ import CubeTableFormDialog from './CubeTableFormDialog.vue';
 /** 本组件自己消费的插槽；其余（default / append 等）原样转给表格区 */
 const RESERVED_SLOTS = [
   'header',
+  'header-extra',
   'actions',
   'actions-extra',
   'search',
@@ -117,6 +118,7 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
   <div v-else class="cube-table">
     <!-- ⓪ 页头：框架默认页传标题，业务自绘页面一般不用 -->
     <slot name="header" :ctx="ctx" />
+    <slot name="header-extra" :ctx="ctx" />
 
     <el-alert
       v-if="ctx.sharing.value"

@@ -13,6 +13,9 @@
     <el-alert v-else-if="error" :title="error" type="error" show-icon :closable="false" />
 
     <template v-else-if="model">
+      <CardRow v-if="model.visual?.cards.length" api="Admin/Index" :items="model.visual.cards" />
+      <ChartBoard v-if="model.visual?.charts.length" api="Admin/Index" :items="model.visual.charts" />
+
       <el-card>
         <template #header>{{ t('serverInfo.system') }}</template>
         <el-empty v-if="!systemRows.length" :description="t('serverInfo.empty')" />
@@ -71,6 +74,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { loadServerPage, readHttpStatus, type ServerPageModel } from './serverInfo.logic';
+import CardRow from '@newlifex/cube-vue/core/views/components/CardRow.vue';
+import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue';
 
 const { t } = useI18n();
 const loading = ref(false);

@@ -1536,6 +1536,8 @@ export default {
   'listChart.mapLoading': 'Loading map…',
   'listChart.loadFailed': 'Failed to load the charts',
 
+  'chart.empty': 'No data',
+  'chart.loadFailed': 'Failed to load the chart',
   'objectPage.settings': 'Settings',
 
   'workbench.memory': 'Memory',

@@ -7,7 +7,7 @@
 import { computed, reactive, ref } from 'vue';
 import { vi } from 'vitest';
 import type { FieldMeta } from '../../../types/field';
-import type { BackendToolbarItem, CubeEngineContext, CubeFormMode, PageSetting } from '../../../engine/types';
+import type { BackendToolbarItem, CubeCardItem, CubeChartItem, CubeEngineContext, CubeFormMode, PageSetting } from '../../../engine/types';
 import type { PagePreset } from '../../../engine/pagePreset';
 
 /** 常用测试字段 */
@@ -50,6 +50,8 @@ export interface FakeCtxOptions {
   sharing?: boolean;
   toolbar?: BackendToolbarItem[];
   ui?: Record<string, unknown>;
+  charts?: CubeChartItem[];
+  cards?: CubeCardItem[];
   preset?: PagePreset | null;
 }
 
@@ -86,6 +88,9 @@ export function makeFakeCtx(options: FakeCtxOptions = {}): CubeEngineContext {
     apiPrefix: computed(() => '/api/Equipments/Equipment'),
     pageSetting: ref(options.setting ?? {}),
     ui: computed(() => options.ui ?? {}),
+    charts: computed(() => options.charts ?? []),
+    cards: computed(() => options.cards ?? []),
+    query: computed(() => ({})),
     preset: ref(options.preset ?? null),
     listFields,
     searchFields,

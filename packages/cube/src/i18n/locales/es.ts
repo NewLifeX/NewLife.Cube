@@ -1533,6 +1533,8 @@ export default {
   'listChart.mapLoading': 'Cargando mapa…',
   'listChart.loadFailed': 'No se pudieron cargar los gráficos',
 
+  'chart.empty': 'Sin datos',
+  'chart.loadFailed': 'No se pudo cargar el gráfico',
   'objectPage.settings': 'Configuración',
 
   // Panel de trabajo (complemento)
@@ -1772,6 +1774,7 @@ export default {
   "tenant.joinedAt": "Se unió",
   "tenant.code": "Código",
   "route.myTenants": "Mis inquilinos",
+  "tenant.switching": "Cambiando…",
   "tenant.switchFailed": "No se pudo cambiar de inquilino",
   'layout.mix': 'Mixto',
   'layout.mixDesc': 'Barra superior con menú izquierdo',

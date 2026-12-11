@@ -1,0 +1,223 @@
+<script setup lang="ts">
+/**
+ * 数字卡片行
+ *
+ * 按 `meta.cards` 渲染 4~6 个指标卡：值由后端格式化，环比颜色由后端给出语义（哪边算好）。
+ * 同一 `url` 的卡片合并为一次 `stats` 请求；`refresh` 秒轮询。
+ */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import request from '../../utils/request';
+import CardIcon from './CardIcon';
+import type { CubeCardItem, CubeCardValue } from '../../engine/types';
+import { cardUrl, layoutStyle, mergeQuery, resolveCardLink, stripQuery, unwrapData } from '../../utils/visual';
+
+const props = withDefaults(
+  defineProps<{
+    items?: CubeCardItem[];
+    /** 实体前缀 */
+    api?: string;
+    /** 页面查询条件 */
+    query?: Record<string, unknown>;
+  }>(),
+  { items: () => [], api: '', query: undefined },
+);
+
+const values = ref<Record<string, CubeCardValue>>({});
+const loading = ref(false);
+const failed = ref(false);
+
+let timer: number | undefined;
+let failures = 0;
+let inflight = false;
+
+const visibleCards = computed(() => props.items ?? []);
+/** 卡片按 url 分组：同一组只发一次请求 */
+const groups = computed(() => {
+  const map = new Map<string, CubeCardItem[]>();
+  for (const item of visibleCards.value) {
+    if (!props.api || item.value != null) continue;
+    const url = cardUrl(props.api, item);
+    map.set(url, [...(map.get(url) ?? []), item]);
+  }
+  return [...map.keys()];
+});
+const refreshSeconds = computed(() => {
+  const list = visibleCards.value.filter((item) => (item.refresh ?? 0) > 0).map((item) => item.refresh!);
+  return list.length ? Math.min(...list) : 0;
+});
+
+function stopTimer() {
+  if (timer !== undefined) {
+    window.clearTimeout(timer);
+    timer = undefined;
+  }
+}
+
+function scheduleNext() {
+  stopTimer();
+  if (refreshSeconds.value <= 0 || document.hidden) return;
+  const delay = failures > 0 ? Math.min(20000, 5000 * 2 ** (failures - 1)) : refreshSeconds.value * 1000;
+  timer = window.setTimeout(() => void load(), delay);
+}
+
+async function load(): Promise<void> {
+  if (inflight || groups.value.length === 0) return;
+  inflight = true;
+  loading.value = true;
+  try {
+    const responses = await Promise.all(
+      groups.value.map((url) => request.get(stripQuery(url), { params: mergeQuery(props.query, url) })),
+    );
+    const merged: Record<string, CubeCardValue> = {};
+    for (const res of responses) {
+      Object.assign(merged, unwrapData<Record<string, CubeCardValue>>(res) ?? {});
+    }
+    values.value = merged;
+    failed.value = false;
+    failures = 0;
+  } catch {
+    failed.value = true;
+    failures++;
+  } finally {
+    loading.value = false;
+    inflight = false;
+    scheduleNext();
+  }
+}
+
+function display(item: CubeCardItem): CubeCardValue {
+  if (item.value != null) return { value: item.value };
+  return values.value[item.key] ?? {};
+}
+
+function onClick(item: CubeCardItem) {
+  const link = resolveCardLink(item.link ?? display(item).url, values.value);
+  if (link) window.location.assign(link);
+}
+
+function onVisibilityChange() {
+  if (document.hidden) {
+    stopTimer();
+  } else {
+    void load();
+  }
+}
+
+onMounted(() => {
+  void load();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  stopTimer();
+});
+
+watch(
+  () => groups.value.join('|'),
+  () => void load(),
+);
+</script>
+
+<template>
+  <div v-if="visibleCards.length" class="cv-cards">
+    <div
+      v-for="item in visibleCards"
+      :key="item.key"
+      class="cv-cards__item"
+      :class="{ 'is-link': Boolean(item.link || display(item).url) }"
+      :style="layoutStyle(item.layout)"
+      @click="onClick(item)"
+    >
+      <div class="cv-cards__icon" :style="{ backgroundColor: item.color || 'var(--el-color-primary)' }">
+        <el-icon v-if="item.icon" :size="18"><CardIcon :name="item.icon" /></el-icon>
+      </div>
+      <div class="cv-cards__main">
+        <div class="cv-cards__title">{{ item.title || item.key }}</div>
+        <div class="cv-cards__value">
+          <el-skeleton v-if="loading && display(item).value == null" :rows="0" animated style="width: 60px" />
+          <template v-else>{{ display(item).value ?? '-' }}</template>
+          <span v-if="display(item).change" class="cv-cards__change" :class="display(item).changeType">
+            {{ display(item).change }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.cv-cards {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cv-cards__item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  background: var(--el-bg-color);
+}
+.cv-cards__item.is-link {
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.cv-cards__item.is-link:hover {
+  border-color: var(--el-color-primary);
+}
+.cv-cards__icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--el-color-white);
+}
+.cv-cards__main {
+  min-width: 0;
+}
+.cv-cards__title {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-cards__value {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--el-text-color-primary);
+}
+.cv-cards__change {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.cv-cards__change.up {
+  color: var(--el-color-success);
+}
+.cv-cards__change.down {
+  color: var(--el-color-danger);
+}
+.cv-cards__change.warning {
+  color: var(--el-color-warning);
+}
+@media (max-width: 768px) {
+  .cv-cards {
+    grid-template-columns: 1fr;
+  }
+  .cv-cards > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+}
+</style>

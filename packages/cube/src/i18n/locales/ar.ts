@@ -1413,6 +1413,8 @@ export default {
   'listChart.mapLoading': 'جارٍ تحميل الخريطة…',
   'listChart.loadFailed': 'فشل تحميل المخططات',
 
+  'chart.empty': 'لا توجد بيانات',
+  'chart.loadFailed': 'تعذر تحميل المخطط',
   'objectPage.settings': 'الإعدادات',
 
   'workbench.memory': 'الذاكرة',
@@ -1683,6 +1685,7 @@ export default {
   "tenant.joinedAt": "تاريخ الانضمام",
   "tenant.code": "الرمز",
   "route.myTenants": "مستأجروّ",
+  "tenant.switching": "جارٍ التبديل…",
   "tenant.switchFailed": "فشل تبديل المستأجر",
   'layout.mix': 'مختلط',
   'layout.mixDesc': 'شريط علوي مع قائمة يسرى',

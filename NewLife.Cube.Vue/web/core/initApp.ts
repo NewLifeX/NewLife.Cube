@@ -64,7 +64,7 @@ import type { ConfigRoute } from './typings';
 import autoSectionModules from 'virtual:@newlifex/cube-vue-sections';
 import CyberLayout from './layouts/CyberLayout/index.vue';
 
-const DefaultListPage = defineAsyncComponent(() => import('./views/index.vue'));
+const DefaultListPage = defineAsyncComponent(() => import('@newlifex/cube-vue/core/views/index.vue'));
 const DefaultObjectPage = defineAsyncComponent(() => import('./views/object.vue'));
 
 /**

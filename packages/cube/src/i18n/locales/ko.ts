@@ -1460,6 +1460,8 @@ export default {
   'listChart.mapLoading': '지도 불러오는 중…',
   'listChart.loadFailed': '차트를 불러오지 못했습니다',
 
+  'chart.empty': '데이터 없음',
+  'chart.loadFailed': '차트를 불러오지 못했습니다',
   'objectPage.settings': '설정',
 
   'workbench.memory': '메모리',
@@ -1730,6 +1732,7 @@ export default {
   "tenant.joinedAt": "가입일",
   "tenant.code": "코드",
   "route.myTenants": "내 테넌트",
+  "tenant.switching": "전환 중…",
   "tenant.switchFailed": "테넌트 전환에 실패했습니다",
   'layout.mix': '혼합',
   'layout.mixDesc': '상단 막대와 왼쪽 메뉴',

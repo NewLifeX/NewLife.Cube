@@ -155,5 +155,7 @@ export function normalizePageMeta(meta?: CubePageMeta | null): NormalizedPageFie
     editFields: backendFieldsToFormFields(form),
     detailFields: backendFieldsToFormFields(meta?.detail ?? form),
     ui: meta?.ui ?? {},
+    charts: meta?.charts ?? [],
+    cards: meta?.cards ?? [],
   };
 }

@@ -1,46 +1,56 @@
 <script setup lang="ts">
 /**
- * 列表页「图表」按钮 + 弹窗（charts）
+ * 列表页「图表」按钮 + 弹窗
  *
- * 魔方后台的通用能力，但不属于 `CubeTable` 的职责（组件只管一张表的 CRUD），
- * 所以从默认页里抽出来单独复用：默认列表页与需要它的自定义视图页都用这一个。
- * echarts 由弹窗组件懒加载，未点按钮时不进包。
+ * 显隐完全由后端 `meta.charts` 决定：存在 `mode: 'dialog'` 的声明才显示按钮，
+ * 页面挂载时不再探测 `/charts`（旧实现的额外请求）。点击后按各图自己的地址并发取数。
  */
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { DataLine } from '@element-plus/icons-vue';
 import request from '../../utils/request';
-import { routeToApiPrefix } from '../../utils/url';
-import { useRoute } from 'vue-router';
+import type { CubeChartItem } from '../../engine/types';
+import { chartUrl, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
+
+const ChartDialog = defineAsyncComponent(() => import('./ListChartDialog.vue'));
 
 const props = withDefaults(
   defineProps<{
-    /** 实体前缀；缺省按当前路由推导（与列表页同一口径） */
+    /** 实体前缀；缺省按当前路由推导，由调用方传入 */
     api?: string;
+    /** 后端图表声明 */
+    items?: CubeChartItem[];
+    /** 页面当前查询条件 */
+    query?: Record<string, unknown>;
     /** 按钮文案 */
     label?: string;
   }>(),
-  { api: undefined, label: undefined },
+  { api: '', items: () => [], query: undefined, label: undefined },
 );
 
-const ChartDialog = defineAsyncComponent(
-  () => import('./ListChartDialog.vue'),
-);
-
-const route = useRoute();
 const { t } = useI18n();
 const labelText = computed(() => props.label ?? t('listChart.title'));
-const prefix = computed(() => props.api ?? routeToApiPrefix(route.path));
+const dialogs = computed(() => props.items.filter((item) => (item.mode ?? 'dialog') === 'dialog'));
 const visible = ref(false);
 const charts = ref<Record<string, unknown>[]>([]);
+const loading = ref(false);
 
-/** 后端未实现 charts 时按失败提示，而不是弹一个空图表窗 */
 async function open(): Promise<void> {
+  if (!props.api) return;
+  loading.value = true;
   try {
-    const res = (await request.get(`${prefix.value}/charts`)) as { data?: unknown };
-    const data = res?.data ?? res;
-    charts.value = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
+    const results = await Promise.allSettled(
+      dialogs.value.map(async (item) => {
+        const url = chartUrl(props.api, item);
+        const res = await request.get(stripQuery(url), { params: mergeQuery(props.query, url) });
+        return unwrapData<Record<string, unknown>>(res);
+      }),
+    );
+    charts.value = results
+      .filter((r): r is PromiseFulfilledResult<Record<string, unknown> | null> => r.status === 'fulfilled')
+      .map((r) => r.value)
+      .filter((r): r is Record<string, unknown> => r != null);
     if (!charts.value.length) {
       ElMessage.warning(t('listChart.empty'));
       return;
@@ -48,26 +58,13 @@ async function open(): Promise<void> {
     visible.value = true;
   } catch (err) {
     ElMessage.error(err instanceof Error ? err.message : t('listChart.loadFailed'));
+  } finally {
+    loading.value = false;
   }
 }
-
-/** 预探测：只有本页确实有图表数据时才显示按钮，避免每个列表页多一个空入口 */
-let probed = false;
-const available = ref(true);
-onMounted(async () => {
-  if (probed) return;
-  probed = true;
-  try {
-    const res = (await request.get(`${prefix.value}/charts`)) as { data?: unknown } | undefined;
-    const data = res?.data ?? res;
-    available.value = Array.isArray(data) && data.length > 0;
-  } catch {
-    available.value = false;
-  }
-});
 </script>
 
 <template>
-  <el-button v-if="available" :icon="DataLine" @click="open">{{ labelText }}</el-button>
+  <el-button v-if="dialogs.length" :icon="DataLine" :loading="loading" @click="open">{{ labelText }}</el-button>
   <ChartDialog v-model:visible="visible" :charts="charts" />
 </template>

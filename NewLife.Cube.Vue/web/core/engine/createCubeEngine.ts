@@ -55,6 +55,8 @@ import {
 } from './logic';
 import type {
   BackendToolbarItem,
+  CubeCardItem,
+  CubeChartItem,
   CubeEngineContext,
   CubeEngineDeps,
   CubeEngineOptions,
@@ -81,6 +83,8 @@ const EMPTY_FIELDS: NormalizedPageFields = {
   editFields: [],
   detailFields: [],
   ui: {},
+  charts: [],
+  cards: [],
 };
 
 /** 解析实体前缀：显式 `apiPrefix` 优先，其次由路由推导（支持多段路由） */
@@ -177,6 +181,9 @@ export function createCubeEngine(
   const pageSetting = ref<PageSetting>({});
   /** 后端下发的页面 UI 扩展（meta.ui）。核心不解释，原样交给 preset / 渲染器 */
   const ui = ref<Record<string, unknown>>({});
+  /** 页面图表 / 数字卡片声明（meta.charts / meta.cards） */
+  const charts = ref<CubeChartItem[]>([]);
+  const cards = ref<CubeCardItem[]>([]);
   /** 当前页面生效的呈现配置 */
   const pagePreset = ref<PagePreset | null>(options.preset ?? null);
   const dialogVisible = ref(false);
@@ -320,12 +327,16 @@ export function createCubeEngine(
           editFields: override.editFields ?? addO,
           detailFields: override.detailFields ?? addO,
           ui: override.ui ?? {},
+          charts: override.charts ?? [],
+          cards: override.cards ?? [],
         },
         preset,
       );
       fields.value = normalized;
       pageSetting.value = normalized.setting;
       ui.value = normalized.ui;
+      charts.value = normalized.charts;
+      cards.value = normalized.cards;
       lockSharedPage();
       return;
     }
@@ -344,6 +355,8 @@ export function createCubeEngine(
     fields.value = normalized;
     pageSetting.value = normalized.setting;
     ui.value = normalized.ui;
+    charts.value = normalized.charts;
+    cards.value = normalized.cards;
     lockSharedPage();
     toolbarItems.value = filterToolbarItems(meta?.toolbar ?? [], preset?.toolbar);
 
@@ -799,6 +812,9 @@ export function createCubeEngine(
     apiPrefix,
     pageSetting,
     ui: computed(() => ui.value),
+    charts: computed(() => charts.value),
+    cards: computed(() => cards.value),
+    query: computed(() => currentQuery()),
     preset: pagePreset,
     listFields,
     searchFields,

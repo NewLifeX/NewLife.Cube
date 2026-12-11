@@ -1,128 +1,29 @@
 <script setup lang="ts">
 /**
- * 图表弹窗（charts 数据渲染）
+ * 图表弹窗：逐个渲染 ECharts option
  *
- * 后端 `charts` 返回 ECharts 配置数组（每个元素含 title / option），
- * 本组件按需注册常用 ECharts 组件并逐个渲染。
- * 由列表页懒加载（defineAsyncComponent），仅在点击「图表」时载入 echarts。
+ * 后端 `chart` 返回的就是 option 本身；渲染与地图注册统一交给 `ChartCanvas`，
+ * 弹窗只负责布局与空状态。由 `ListChartButton` 懒加载。
  */
-import VChart from 'vue-echarts';
+import { defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ref as vueRef, watch } from 'vue';
-import { use, registerMap } from 'echarts/core';
-import {
-  TitleComponent,
-  TooltipComponent,
-  LegendComponent,
-  GridComponent,
-  DataZoomComponent,
-  ToolboxComponent,
-  MarkLineComponent,
-  MarkPointComponent,
-  MarkAreaComponent,
-  VisualMapComponent,
-} from 'echarts/components';
-import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart } from 'echarts/charts';
-import { LabelLayout } from 'echarts/features';
-import { CanvasRenderer } from 'echarts/renderers';
-import { loadChinaGeoJson } from '../../utils/chinaMap';
-import { CHINA_MAP_NAME, normalizeMapOption as normalizeChinaMapOption } from '@newlifex/cube';
 
-// 后端 charts 用到的图型都要注册，否则对应图表渲染成空白（MVC 用完整包，这里按需注册）
-use([
-  TitleComponent,
-  TooltipComponent,
-  LegendComponent,
-  GridComponent,
-  DataZoomComponent,
-  ToolboxComponent,
-  MarkLineComponent,
-  MarkPointComponent,
-  MarkAreaComponent,
-  VisualMapComponent,
-  BarChart,
-  LineChart,
-  PieChart,
-  BoxplotChart,
-  CandlestickChart,
-  ScatterChart,
-  MapChart,
-  LabelLayout,
-  CanvasRenderer,
-]);
-
-/**
- * 图表项：后端 `charts` 返回的就是 ECharts option 本身（`title` / `tooltip` / `xAxis` / `series` …），
- * 不是 `{ title, option }` 包装体。
- */
-type ChartItem = Record<string, unknown> & {
-  /** ECharts 标题允许字符串、`{ text }` 对象或数组三种写法 */
-  title?: string | { text?: string } | Array<string | { text?: string }>;
-};
+const ChartCanvas = defineAsyncComponent(() => import('./ChartCanvas.vue'));
 
 const props = withDefaults(
   defineProps<{
     visible?: boolean;
-    charts?: ChartItem[];
+    charts?: Record<string, unknown>[];
   }>(),
-  {
-    visible: false,
-    charts: () => [],
-  },
+  { visible: false, charts: () => [] },
 );
 
 const emit = defineEmits<{ (e: 'update:visible', value: boolean): void }>();
 
-/** 关闭弹窗 */
-function close() {
-  emit('update:visible', false);
-}
-
 const { t } = useI18n();
 
-/** 中国地图注册状态：charts 里出现 map 类型时才拉 GeoJSON，离线数据不走网络 */
-const mapReady = vueRef(false);
-
-/** 是否含地图图表 */
-function hasMapChart(): boolean {
-  return props.charts.some((item) => {
-    const series = item.series;
-    return Array.isArray(series) && series.some((s) => (s as Record<string, unknown>)?.type === 'map');
-  });
-}
-
-/** 注册中国地图。GeoJSON 随包发布，首次渲染地图时才异步加载 */
-async function ensureMap(): Promise<void> {
-  if (mapReady.value || !hasMapChart()) return;
-  try {
-    const geo = await loadChinaGeoJson();
-    registerMap(CHINA_MAP_NAME, geo as Parameters<typeof registerMap>[1]);
-    mapReady.value = true;
-  } catch {
-    mapReady.value = false;
-  }
-}
-
-watch(
-  () => props.visible,
-  (visible) => {
-    if (visible) void ensureMap();
-  },
-  { immediate: true },
-);
-
-/**
- * 地图数据对齐 GeoJSON 简称，并补齐散点所需的 geo 组件。
- *
- * 地区库给的是「北京市」「内蒙古自治区」，GeoJSON 用「北京」「内蒙古」，
- * 不改名的话地图上不会有任何区域被着色；按经纬度落点的散点还需要一个 geo 组件
- * 作坐标系，否则无处落脚。具体规则在共享包 `normalizeMapOption`，各皮肤同一口径。
- *
- * @param item 原始 ECharts option
- * @returns 归一后的 option；非地图图表原样返回
- */
-function normalizeMapOption(item: ChartItem): ChartItem {
-  return normalizeChinaMapOption(item) as ChartItem;
+function close() {
+  emit('update:visible', false);
 }
 </script>
 
@@ -134,20 +35,14 @@ function normalizeMapOption(item: ChartItem): ChartItem {
     destroy-on-close
     @update:model-value="(v: boolean) => emit('update:visible', v)"
   >
-      <div v-if="charts.length === 0" class="chart-empty">{{ t('listChart.empty') }}</div>
+    <div v-if="props.charts.length === 0" class="chart-empty">{{ t('listChart.empty') }}</div>
     <div v-else class="chart-list">
-      <!-- 每项就是一个完整 ECharts option（标题由 ECharts 自己画在画布里） -->
-      <div v-for="(item, idx) in charts" :key="idx" class="chart-item">
-        <VChart
-          v-if="item.series && Array.isArray(item.series) && (item.series as Array<Record<string, unknown>>).some((s) => s?.type === 'map') && !mapReady"
-          class="chart-item__canvas"
-          :option="{ title: item.title, graphic: { type: 'text', left: 'center', top: 'middle', style: { text: t('listChart.mapLoading'), fill: '#909399' } } }"
-        />
-        <VChart v-else class="chart-item__canvas" :option="normalizeMapOption(item)" autoresize />
+      <div v-for="(item, idx) in props.charts" :key="idx" class="chart-item">
+        <ChartCanvas :option="item" />
       </div>
     </div>
     <template #footer>
-        <el-button @click="close">{{ t('button.close') }}</el-button>
+      <el-button @click="close">{{ t('button.close') }}</el-button>
     </template>
   </el-dialog>
 </template>
@@ -159,21 +54,12 @@ function normalizeMapOption(item: ChartItem): ChartItem {
   color: var(--el-text-color-secondary);
   font-size: 14px;
 }
-
 .chart-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  max-height: 70vh;
+  overflow-y: auto;
 }
-
 .chart-item {
-  border: 1px solid var(--el-border-color-light);
-  border-radius: var(--el-border-radius-base);
-  padding: 12px 16px;
-}
-
-.chart-item__canvas {
-  height: 320px;
-  width: 100%;
+  height: 340px;
+  margin-bottom: 12px;
 }
 </style>

@@ -1,5 +1,9 @@
 <template>
   <div v-loading="loading.system" class="sys-page">
+    <!-- 运行监控：指标卡 + 内存曲线，数据由 /Admin/Index/meta 的 cards/charts 声明驱动 -->
+    <CardRow :items="visualCards" api="/api/Admin/Index" :query="{}" />
+    <ChartBoard :items="visualCharts" api="/api/Admin/Index" :query="{}" />
+
     <div class="page-header">
       <h1>{{ t('adminHome.title') }}</h1>
       <div class="actions">
@@ -159,6 +163,9 @@ import { useI18n } from 'vue-i18n'
 import { Refresh } from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { unwrapApiData } from '@newlifex/cube-vue/core/utils/response'
+import CardRow from '@newlifex/cube-vue/core/views/components/CardRow.vue';
+import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue';
+import type { CubeCardItem, CubeChartItem } from '@newlifex/cube-vue/core/engine/types';
 
 // 系统信息接口
 interface SystemInfo {
@@ -222,6 +229,23 @@ const loading = reactive({
   processes: false,
   assemblies: false
 })
+
+/** 可视化区声明：由后端 /Admin/Index/meta 下发，本页只负责在首屏取一次 */
+const visualCards = ref<CubeCardItem[]>([])
+const visualCharts = ref<CubeChartItem[]>([])
+
+const loadVisual = async () => {
+  try {
+    const data = unwrapApiData<{ cards?: CubeCardItem[]; charts?: CubeChartItem[] }>(
+      await request.get('/Admin/Index/meta'),
+    )
+    visualCards.value = data?.cards ?? []
+    visualCharts.value = data?.charts ?? []
+  } catch {
+    visualCards.value = []
+    visualCharts.value = []
+  }
+}
 
 /** 取系统信息里的文本值，缺失统一显示占位符 */
 const text = (key: string): string => {
@@ -441,7 +465,10 @@ const formatRequestValue = (value: string | number | boolean | object | null): s
 }
 
 // 组件挂载：只加载首屏需要的信息，变量/模块/会话按打开弹窗时再取
-onMounted(() => refreshAll())
+onMounted(() => {
+  void loadVisual()
+  void refreshAll()
+})
 </script>
 
 <style scoped>

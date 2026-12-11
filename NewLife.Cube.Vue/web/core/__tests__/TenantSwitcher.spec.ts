@@ -132,7 +132,10 @@ describe('TenantSwitcher', () => {
     await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');
 
     expect(wrapper.find('.tenant-trigger').attributes('disabled')).toBeDefined();
-    expect(wrapper.text()).toContain('tenant.switching');
+    // 编译后的词表已含 tenant.switching 译文，此处断言文案真实渲染（不是原始键）
+    const switching = wrapper.text();
+    expect(switching).toContain('切换中');
+    expect(switching).not.toContain('tenant.switching');
 
     // 进行中再点同一目标不重复提交
     await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');

@@ -445,6 +445,9 @@ export function expandPageMeta(raw: unknown): PageMeta | undefined {
   if (meta.search) result.search = meta.search;
   if (meta.toolbar) result.toolbar = meta.toolbar;
   if (meta.ui) result.ui = meta.ui;
+  // 页面可视化声明（图表 / 数字卡片）原样透传，由前端组件消费
+  if (meta.charts) result.charts = meta.charts;
+  if (meta.cards) result.cards = meta.cards;
 
   return result;
 }

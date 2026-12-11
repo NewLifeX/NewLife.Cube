@@ -169,6 +169,57 @@ export interface BackendField {
   parentField?: string;
 }
 
+/** 可视化区布局（24 栅格）。与后端 `ChartLayout` 对齐 */
+export interface CubeVisualLayout {
+  row?: number;
+  col?: number;
+  /** 占格数：24 整行、12 半行、8 三分之一、6 四分之一 */
+  span?: number;
+  /** 高度（px） */
+  height?: number;
+}
+
+/** 图表声明（`meta.charts[]`） */
+export interface CubeChartItem {
+  key: string;
+  title?: string;
+  /** 取数地址；缺省 `{type}/chart/{key}` */
+  url?: string;
+  /** dialog：工具栏按钮 + 弹窗；card：常驻卡片 */
+  mode?: 'dialog' | 'card' | string;
+  layout?: CubeVisualLayout;
+  /** 自动刷新间隔（秒），0 不刷新 */
+  refresh?: number;
+  /** 数据可能分多批返回 */
+  dynamic?: boolean;
+  /** 跟随列表页搜索条件重取 */
+  follow?: string;
+}
+
+/** 数字卡片声明（`meta.cards[]`） */
+export interface CubeCardItem {
+  key: string;
+  title?: string;
+  icon?: string;
+  color?: string;
+  /** 取数地址；缺省 `{type}/stats/{key}` */
+  url?: string;
+  /** 点击跳转，支持 {id} / {cards.xxx.value} */
+  link?: string;
+  layout?: CubeVisualLayout;
+  refresh?: number;
+  /** 静态卡固定值 */
+  value?: string;
+}
+
+/** 指标卡数据项（`stats` 响应里的值） */
+export interface CubeCardValue {
+  value?: string | number;
+  change?: string;
+  changeType?: 'up' | 'down' | 'warning' | string;
+  url?: string;
+}
+
 /** `GET {type}/meta` 的页面元数据（六组独立字段数组） */
 export interface CubePageMeta {
   setting?: PageSetting;
@@ -186,6 +237,10 @@ export interface CubePageMeta {
   toolbar?: BackendToolbarItem[];
   /** 页面 UI 扩展。核心不解释，原样透传给前端 preset / 渲染器 */
   ui?: Record<string, unknown>;
+  /** 图表声明。无图表时不下发 */
+  charts?: CubeChartItem[];
+  /** 数字卡片声明。无卡片时不下发 */
+  cards?: CubeCardItem[];
 }
 
 /**
@@ -223,6 +278,10 @@ export interface NormalizedPageFields {
   detailFields: FieldMeta[];
   /** 后端下发的页面 UI 扩展 */
   ui: Record<string, unknown>;
+  /** 图表声明 */
+  charts: CubeChartItem[];
+  /** 数字卡片声明 */
+  cards: CubeCardItem[];
 }
 
 /** 引擎工厂入参 */
@@ -430,6 +489,12 @@ export interface CubeEngineContext {
   pageSetting: Ref<PageSetting>;
   /** 后端下发的页面 UI 扩展（meta.ui） */
   ui: ComputedRef<Record<string, unknown>>;
+  /** 页面图表声明（meta.charts） */
+  charts: ComputedRef<CubeChartItem[]>;
+  /** 页面数字卡片声明（meta.cards） */
+  cards: ComputedRef<CubeCardItem[]>;
+  /** 当前列表查询条件（与列表/导出同一口径），图表取数时携带 */
+  query: ComputedRef<Record<string, unknown>>;
   /** 当前页面生效的呈现配置。缺省为 null */
   preset: Ref<PagePreset | null>;
   /** 列表字段（控件类型由 `resolveListControl` 在组件内解析） */

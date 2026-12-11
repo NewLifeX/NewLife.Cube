@@ -1515,6 +1515,8 @@ export default {
   'listChart.mapLoading': '地圖載入中…',
   'listChart.loadFailed': '取得圖表失敗',
 
+  'chart.empty': '暫無數據',
+  'chart.loadFailed': '圖表加載失敗',
   'objectPage.settings': '設定',
 
   'workbench.memory': '記憶體',
@@ -1731,6 +1733,7 @@ export default {
   "tenant.joinedAt": "加入時間",
   "tenant.code": "編碼",
   "route.myTenants": "我的租戶",
+  "tenant.switching": "切換中…",
   "tenant.switchFailed": "切換租戶失敗",
   'layout.mix': '混合佈局',
   'layout.mixDesc': '頂欄加左側選單',
