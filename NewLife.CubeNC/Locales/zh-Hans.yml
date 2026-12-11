@@ -1661,3 +1661,7 @@
 "Switch tenant": "切换租户"
 "Current tenant: {0}": "当前租户：{0}"
 "The specified tenant does not exist or is disabled": "指定的租户不存在或已停用"
+"Mobile or email (if not registered)": "手机号或电子邮箱（未注册时填写）"
+"Pick an existing user, or fill in a mobile/email to add or invite a member; the join mode is decided by the system setting": "可选择已有用户，或填写手机号/电子邮箱来添加或邀请成员；加入方式由系统设置决定"
+"Pending consent": "待同意"
+"Search and select a user first, or fill in a mobile/email": "请先搜索并选择用户，或填写手机号/电子邮箱"
