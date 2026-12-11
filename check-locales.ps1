@@ -360,8 +360,10 @@ foreach ($file in Get-ChildItem $localeDir -Filter *.yml | Sort-Object Name) {
     }
 }
 
-# 英文词表：中文元数据 key 必须给出英文译文，否则英文界面会回退中文（2026-10-22）
-# en 是源文语言，不参与上面的「缺少键」校验，但中文源文的元数据必须在本表补英文译文。
+# 英文词表：英文源文 key 必须给出英文译文，否则 en 表会从 zh-Hans.yml 合入中文、英文界面回退中文（2026-10-22）
+# en 是源文语言，不参与上面的「缺少键」校验，但本表的词条必须是英文。
+# 说明：基线 zh-Hans.yml 的键是源文本，英文源文键在基准表里的值就是中文译文，英文界面查 en 表时才需要英文值；
+# 中文源文的元数据（实体/菜单/字段显示名）另有覆盖率提示，见下方「英文元数据覆盖率」。
 $enFile = Join-Path $localeDir "en.yml"
 if (Test-Path -LiteralPath $enFile) {
     $enLocale = Read-Locale $enFile
@@ -369,12 +371,17 @@ if (Test-Path -LiteralPath $enFile) {
 
     $cnRegex = '[\u4e00-\u9fa5]'
     foreach ($key in $enLocale.Entries.Keys) {
-        if ($key -notmatch $cnRegex) { continue }
-
+        # 元数据键（实体/菜单/字段的显示名）直接决定英文界面文案，值不能用中文（2026-12-11）
         $value = $enLocale.Entries[$key]
-        if ($value -match $cnRegex) { $allErrors += "en.yml: 中文键缺少英文译文 → $key" }
+        if ($metadataKeySet.Contains($key) -and $value -match $cnRegex) { $allErrors += "en.yml: 中文键缺少英文译文 → $key" }
+
+        # 英文源文键（对照基准表：键在、值不在）的 en 译文必须是英文，否则 en 表合入中文
+        if ($key -match $cnRegex -or !$reference.Entries.Contains($key) -or $reference.Entries.Contains($value)) { continue }
+        if ($value -match $cnRegex) { $allErrors += "en.yml: 英文源文缺少英文译文 → $key" }
+    }
+    foreach ($key in $enLocale.Entries.Keys) {
         $expected = Get-Placeholders $key
-        $actual = Get-Placeholders $value
+        $actual = Get-Placeholders $enLocale.Entries[$key]
         if (!$expected.SetEquals($actual)) { $allErrors += "en.yml: 占位符不一致 → $key" }
     }
 
@@ -382,7 +389,9 @@ if (Test-Path -LiteralPath $enFile) {
     if ($metadataKeySet.Count -gt 0) {
         $cnMeta = @($metadataKeySet | Where-Object { $_ -match $cnRegex })
         if ($cnMeta.Count -gt 0) {
-            $missing = @($cnMeta | Where-Object { !$enLocale.Entries.Contains($_) })
+            $missing = @($cnMeta | Where-Object {
+                !$enLocale.Entries.Contains($_) -or ($enLocale.Entries[$_] -match $cnRegex)
+            })
             Write-Host "英文元数据覆盖率：$($cnMeta.Count - $missing.Count) / $($cnMeta.Count)" -ForegroundColor Cyan
             if ($missing.Count -gt 0) {
                 $allWarnings += "en.yml: $($missing.Count) 个中文元数据键缺少英文译文（英文界面将回退中文）"
@@ -396,6 +405,7 @@ if (Test-Path -LiteralPath $enFile) {
 # 同形词（如德语 Status、荷兰语 Systeem）在 Locales/identical.allow.json 中按语言登记后放行。
 if ($Strict) {
     $allow = @{}
+    if (!$allowPath) { $allowPath = Join-Path $localeDir 'identical.allow.json' }
     if (Test-Path -LiteralPath $allowPath) {
         $allowJson = Get-Content -LiteralPath $allowPath -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($p in $allowJson.PSObject.Properties) {
