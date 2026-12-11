@@ -12,7 +12,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [DisplayName("审计日志")]
 [Description("系统内重要操作均记录日志，便于审计。任何人都不能删除、修改或伪造操作日志。")]
 [AdminArea]
-[Menu(70, true, Icon = "Timer")]
+[Menu(70, true, Icon = "Timer", Mode = MenuModes.Admin | MenuModes.Tenant)]
 public class LogController : ReadOnlyEntityController<XLog>
 {
     static LogController()
@@ -166,5 +166,161 @@ public class LogController : ReadOnlyEntityController<XLog>
         }
 
         return XLog.Search(category, action, linkid, success, userid, start, end, key, p);
+    }
+
+    /// <summary>页面指标卡。审计页先看体量与成功率，再下钻明细</summary>
+    /// <returns>卡片列表</returns>
+    protected override IList<CardItem> GetCardItems() =>
+    [
+        new() { Key = "total", Title = L.T("Log count"), Icon = "document", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 } },
+        new() { Key = "users", Title = L.T("Users"), Icon = "user", Color = "#67C23A", Url = "stats/overview", Layout = new() { Span = 6 } },
+        new() { Key = "fail", Title = L.T("Failed"), Icon = "circle-close", Color = "#F56C6C", Url = "stats/overview", Layout = new() { Span = 6 } },
+        new() { Key = "rate", Title = L.T("Success ratio"), Icon = "histogram", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 } },
+    ];
+
+    /// <summary>页面图表声明。操作 TOP 与分类占比常驻，趋势放弹窗</summary>
+    /// <returns>图表列表</returns>
+    protected override IList<ChartItem> GetChartItems() =>
+    [
+        new() { Key = "actions", Title = L.T("Top actions"), Mode = ChartModes.Card, Layout = new() { Span = 14, Height = 300 }, Refresh = 60 },
+        new() { Key = "category", Title = L.T("Category ratio"), Mode = ChartModes.Card, Layout = new() { Span = 10, Height = 300 }, Refresh = 60 },
+        new() { Key = "trend", Title = L.T("Log trend"), Mode = ChartModes.Dialog },
+    ];
+
+    /// <summary>指标卡取数</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    protected override Object OnGetStats(StatsContext context)
+    {
+        var list = LoadChartLogs(context);
+        var total = list.Count;
+        var fail = list.Count(e => !e.Success);
+        var users = list.Where(e => !e.UserName.IsNullOrEmpty()).Select(e => e.UserName).Distinct().Count();
+        var rate = total > 0 ? Math.Round((total - fail) * 100.0 / total, 1) : 0;
+
+        return new Dictionary<String, Object>
+        {
+            ["total"] = new { value = total.ToString("n0") },
+            ["users"] = new { value = users.ToString("n0") },
+            ["fail"] = new { value = fail.ToString("n0"), changeType = fail > 0 ? "down" : "up" },
+            ["rate"] = new { value = rate.ToString("0.0") + "%", changeType = rate >= 99 ? "up" : rate >= 95 ? "warning" : "down" },
+        };
+    }
+
+    /// <summary>单张图表取数</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>ECharts option；无数据返回 null</returns>
+    protected override Object OnGetChart(ChartContext context)
+    {
+        var list = LoadChartLogs(context);
+        if (list.Count == 0) return null;
+
+        return context.Key?.ToLowerInvariant() switch
+        {
+            "actions" => BuildTopActions(list),
+            "category" => BuildCategoryPie(list),
+            "trend" => BuildTrend(list),
+            _ => null,
+        };
+    }
+
+    /// <summary>按请求的查询条件取最近一段日志，供卡片与图表复用</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>日志列表</returns>
+    private static List<XLog> LoadChartLogs(ChartContext context)
+    {
+        var start = context.Start;
+        var end = context.End;
+        if (start.Year < 2000) start = DateTime.Today.AddDays(-7);
+        if (end.Year < 2000) end = DateTime.Today.AddDays(1);
+
+        return XLog.Search(context["category"], context["action"], -1, null, -1, start, end, context.Keyword, new Pager { PageSize = 20000 }).ToList();
+    }
+
+    /// <summary>操作 TOP10 横向柱图</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>ECharts option</returns>
+    private static Object BuildTopActions(List<XLog> list)
+    {
+        var groups = list
+            .GroupBy(e => e.Action.IsNullOrEmpty() ? L.T("Unknown") : e.Action)
+            .Select(g => new { name = g.Key, value = g.Count() })
+            .OrderByDescending(e => e.value).Take(10).ToList();
+
+        return new
+        {
+            tooltip = new { trigger = "axis", axisPointer = new { type = "shadow" } },
+            grid = new { left = "3%", right = "6%", top = 20, bottom = "3%", containLabel = true },
+            xAxis = new { type = "value", name = L.T("Count"), minInterval = 1 },
+            yAxis = new { type = "category", data = groups.Select(e => e.name).Reverse().ToArray() },
+            series = new Object[]
+            {
+                new
+                {
+                    type = "bar",
+                    barMaxWidth = 16,
+                    itemStyle = new { borderRadius = new[] { 0, 3, 3, 0 } },
+                    label = new { show = true, position = "right", fontSize = 11 },
+                    data = groups.Select(e => e.value).Reverse().ToArray(),
+                },
+            },
+        };
+    }
+
+    /// <summary>分类占比环形图</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>ECharts option</returns>
+    private static Object BuildCategoryPie(List<XLog> list)
+    {
+        var groups = list
+            .GroupBy(e => e.Category.IsNullOrEmpty() ? L.T("Unknown") : e.Category)
+            .Select(g => new { name = g.Key, value = g.Count() })
+            .OrderByDescending(e => e.value).ToList();
+
+        return new
+        {
+            tooltip = new { trigger = "item", formatter = "{b}: {c} ({d}%)" },
+            legend = new { type = "scroll", bottom = 0, left = "center", itemWidth = 10, itemHeight = 10, textStyle = new { fontSize = 11 } },
+            series = new Object[]
+            {
+                new
+                {
+                    type = "pie",
+                    radius = new[] { "38%", "62%" },
+                    center = new[] { "50%", "46%" },
+                    // 分类数少，扇区内直接标占比即可读，不再画外部引线
+                    label = new { show = true, position = "inside", formatter = "{d}%", fontSize = 11 },
+                    labelLine = new { show = false },
+                    minAngle = 2,
+                    data = groups.Select(g => new { g.name, g.value }).ToArray(),
+                },
+            },
+        };
+    }
+
+    /// <summary>按天趋势：日志量与失败数双序列</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>ECharts option</returns>
+    private static Object BuildTrend(List<XLog> list)
+    {
+        var days = list
+            .GroupBy(e => e.CreateTime.Date)
+            .OrderBy(e => e.Key)
+            .Select(g => new { Date = g.Key, Total = g.Count(), Fail = g.Count(e => !e.Success) })
+            .ToList();
+
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            legend = new { top = 0, data = new[] { L.T("Count"), L.T("Failed") } },
+            grid = new { left = "3%", right = "4%", top = 36, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = days.Select(e => e.Date.ToString("MM-dd")).ToArray() },
+            yAxis = new { type = "value", name = L.T("Count"), minInterval = 1 },
+            series = new Object[]
+            {
+                new { name = L.T("Count"), type = "line", smooth = true, symbolSize = 4, areaStyle = new { opacity = 0.18 }, data = days.Select(e => e.Total).ToArray() },
+                new { name = L.T("Failed"), type = "line", smooth = true, symbolSize = 4, data = days.Select(e => e.Fail).ToArray() },
+            },
+        };
     }
 }

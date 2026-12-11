@@ -27,6 +27,7 @@ public class MenuModeTenantTests
     [InlineData(typeof(AppLogController))]
     [InlineData(typeof(UserStatController))]
     [InlineData(typeof(UserController))]
+    [InlineData(typeof(LogController))]
     public void Controllers_AreVisibleInTenantMode(Type controllerType)
     {
         var menu = GetMenu(controllerType);
