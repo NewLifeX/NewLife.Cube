@@ -47,6 +47,162 @@ public class IndexController : ControllerBaseX, IPageDataContext
         PageSetting.EnableNavbar = false;
     }
 
+    #region 可视化区（图表与指标卡片）
+    /// <summary>页面可视化声明。服务器信息页给出实时内存曲线与运行指标卡</summary>
+    /// <returns>charts 与 cards 两个键</returns>
+    private IDictionary<String, Object> GetVisualItems() => new Dictionary<String, Object>
+    {
+        ["charts"] = new List<ChartItem>
+        {
+            new() { Key = "memory", Title = L.T("Memory usage"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 240 }, Refresh = 15, Builder = _ => BuildMemoryChart() },
+            new() { Key = "threads", Title = L.T("Threads"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 240 }, Refresh = 15, Builder = _ => BuildThreadChart() },
+        },
+        ["cards"] = new List<CardItem>
+        {
+            new() { Key = "cpu", Title = L.T("CPU usage"), Icon = "data-line", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 10 },
+            new() { Key = "memory", Title = L.T("Memory usage"), Icon = "histogram", Color = "#67C23A", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 10 },
+            new() { Key = "process", Title = L.T("Process memory"), Icon = "box", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 10 },
+            new() { Key = "uptime", Title = L.T("Uptime"), Icon = "timer", Color = "#909399", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 30 },
+        },
+    };
+
+    /// <summary>运行指标取数</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    private Object OnGetStats(StatsContext context)
+    {
+        var mi = MachineInfo.Current ?? new MachineInfo();
+        try { mi.Refresh(); } catch { /* 采样失败沿用上次值 */ }
+
+        var process = Process.GetCurrentProcess();
+        var cpu = Math.Round(mi.CpuRate * 100, 1);
+        var memPct = mi.Memory > 0 ? Math.Round((mi.Memory - mi.AvailableMemory) * 100.0 / mi.Memory, 1) : 0;
+
+        return new Dictionary<String, Object>
+        {
+            ["cpu"] = new { value = cpu.ToString("0.0") + "%", changeType = cpu > 80 ? "down" : "up" },
+            ["memory"] = new { value = memPct.ToString("0.0") + "%", changeType = memPct > 85 ? "down" : "up" },
+            ["process"] = new { value = (process.WorkingSet64 / 1024 / 1024).ToString("n0") + "M" },
+            ["uptime"] = new { value = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"d\.hh\:mm") },
+        };
+    }
+
+    /// <summary>运行采样：进程启动后按秒累积内存与线程数，供曲线图取最近窗口</summary>
+    /// <remarks>进程内缓冲即可满足单机监控；多实例部署时各实例只看自己的采样。</remarks>
+    internal sealed class RunSampler
+    {
+        /// <summary>保留的最大采样点数，约 10 分钟</summary>
+        public const Int32 Capacity = 600;
+
+        private readonly Object _lock = new();
+        private readonly List<(DateTime Time, Double Used, Double Total, Int32 Threads, Int32 Pool)> _points = [];
+
+        /// <summary>最近一次采样时间</summary>
+        private DateTime _last = DateTime.MinValue;
+
+        /// <summary>采样一次并返回窗口内的点</summary>
+        /// <param name="window">保留时长</param>
+        /// <returns>按时间升序的采样点</returns>
+        public IList<(DateTime Time, Double Used, Double Total, Int32 Threads, Int32 Pool)> Sample(TimeSpan window)
+        {
+            var mi = MachineInfo.Current ?? new MachineInfo();
+            try { mi.Refresh(); } catch { /* 采样失败沿用上次值 */ }
+
+            var process = Process.GetCurrentProcess();
+            try { process.Refresh(); } catch { /* 采样失败沿用上次值 */ }
+
+            var point = (
+                DateTime.Now,
+                Math.Round((mi.Memory - mi.AvailableMemory) / 1024.0 / 1024.0, 0),
+                Math.Round(mi.Memory / 1024.0 / 1024.0, 0),
+                process.Threads.Count,
+                ThreadPool.ThreadCount);
+
+            return Append(point, window);
+        }
+
+        /// <summary>追加一个采样点并返回窗口内的点。同秒去重，超出容量丢最旧</summary>
+        /// <param name="point">采样点</param>
+        /// <param name="window">保留时长</param>
+        /// <returns>按时间升序的采样点</returns>
+        public IList<(DateTime Time, Double Used, Double Total, Int32 Threads, Int32 Pool)> Append(
+            (DateTime Time, Double Used, Double Total, Int32 Threads, Int32 Pool) point,
+            TimeSpan window)
+        {
+            lock (_lock)
+            {
+                // 同一秒内重复取数只保留一个点，避免定时刷新把窗口挤满
+                if (_points.Count == 0 || point.Time - _last >= TimeSpan.FromSeconds(1))
+                {
+                    _points.Add(point);
+                    _last = point.Time;
+                }
+                var over = _points.Count - Capacity;
+                if (over > 0) _points.RemoveRange(0, over);
+
+                var start = point.Time - window;
+                var list = new List<(DateTime, Double, Double, Int32, Int32)>();
+                foreach (var item in _points)
+                {
+                    if (item.Time >= start) list.Add(item);
+                }
+                // 窗口为空时至少给出当前点，保证首屏有图
+                if (list.Count == 0) list.Add(point);
+
+                return list;
+            }
+        }
+
+        /// <summary>采样点总数</summary>
+        public Int32 Count
+        {
+            get { lock (_lock) return _points.Count; }
+        }
+    }
+
+    private static readonly RunSampler _sampler = new();
+
+    /// <summary>内存曲线：内存已用与总量随时间变化</summary>
+    /// <returns>ECharts option</returns>
+    private static Object BuildMemoryChart()
+    {
+        var points = _sampler.Sample(TimeSpan.FromMinutes(10));
+
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            grid = new { left = "3%", right = "4%", top = 30, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = points.Select(e => e.Time.ToString("HH:mm:ss")).ToArray() },
+            yAxis = new { type = "value", name = L.T("MB"), min = "dataMin - 2048", max = "dataMax + 1024" },
+            series = new Object[]
+            {
+                new { name = L.T("Used"), type = "line", smooth = true, showSymbol = points.Count < 30, symbolSize = 4, areaStyle = new { opacity = 0.2 }, data = points.Select(e => e.Used).ToArray() },
+                new { name = L.T("Total"), type = "line", lineStyle = new { type = "dashed", opacity = 0.6 }, data = points.Select(e => e.Total).ToArray() },
+            },
+        };
+    }
+
+    /// <summary>线程曲线：进程线程数与线程池线程数随时间变化，用于观察线程池是否堆积</summary>
+    /// <returns>ECharts option</returns>
+    private static Object BuildThreadChart()
+    {
+        var points = _sampler.Sample(TimeSpan.FromMinutes(10));
+
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            grid = new { left = "3%", right = "4%", top = 30, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = points.Select(e => e.Time.ToString("HH:mm:ss")).ToArray() },
+            yAxis = new { type = "value", name = L.T("Threads"), minInterval = 1 },
+            series = new Object[]
+            {
+                new { name = L.T("Threads"), type = "line", smooth = true, showSymbol = points.Count < 30, symbolSize = 4, areaStyle = new { opacity = 0.2 }, data = points.Select(e => e.Threads).ToArray() },
+                new { name = L.T("ThreadPool"), type = "line", lineStyle = new { type = "dashed", opacity = 0.6 }, data = points.Select(e => e.Pool).ToArray() },
+            },
+        };
+    }
+    #endregion
+
     /// <summary>首页</summary>
     /// <returns>已登录时进入后台，未登录时重定向到登录页</returns>
     //[EntityAuthorize(PermissionFlags.Detail)]
@@ -660,4 +816,42 @@ public class IndexController : ControllerBaseX, IPageDataContext
 
         return menuTree;
     }
+
+    /// <summary>页面可视化声明。服务器信息页给出实时内存曲线与运行指标卡</summary>
+    /// <returns>charts 与 cards 两个键</returns>
+    [DisplayName("Visual {type}")]
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet("/api/[area]/[controller]/meta")]
+    public ApiResponse<Object> VisualMeta() => new() { Data = GetVisualItems() };
+
+    /// <summary>运行指标取数。本控制器不是实体控制器，需要自带 chart/stats 端点</summary>
+    /// <param name="key">指标组标识</param>
+    /// <returns>指标字典</returns>
+    [DisplayName("Stats {type}")]
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet("/api/[area]/[controller]/stats/{key}")]
+    public Object VisualStats(String key) => OnGetStats(new StatsContext(key, GetVisualQuery()));
+
+    /// <summary>单张图表取数</summary>
+    /// <param name="key">图表标识</param>
+    /// <returns>ECharts option</returns>
+    [DisplayName("Chart {type}")]
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet("/api/[area]/[controller]/chart/{key}")]
+    public Object VisualChart(String key) => key.ToLowerInvariant() switch
+    {
+        "memory" => BuildMemoryChart(),
+        "threads" => BuildThreadChart(),
+        _ => throw new XException("Chart [{0}] not found.", key),
+    };
+
+    /// <summary>图表与指标共用的查询条件（与列表页同一口径）</summary>
+    /// <returns>参数字典</returns>
+    private IDictionary<String, String> GetVisualQuery()
+    {
+        var dic = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Request.Query) dic[item.Key] = item.Value.ToString();
+        return dic;
+    }
+
 }

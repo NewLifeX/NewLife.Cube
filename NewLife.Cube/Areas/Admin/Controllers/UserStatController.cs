@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using NewLife.Cube.Entity;
+using NewLife.Cube.ViewModels;
 using NewLife.Web;
 using XCode.Membership;
 using static NewLife.Cube.Entity.UserStat;
@@ -28,6 +29,49 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         p.RetrieveState = true;
 
         return SearchByDate(start, end, p["Q"], p);
+    }
+
+    /// <summary>页面图表声明。主折线与箱线常驻卡片，K线放弹窗</summary>
+    /// <returns>图表列表</returns>
+    protected override IList<ChartItem> GetChartItems() =>
+    [
+        new() { Key = "trend", Title = L.T("User statistics"), Mode = ChartModes.Card, Layout = new() { Span = 24, Height = 360 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "box", Title = L.T("User box plot (demo only)"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "candle", Title = L.T("User candlestick (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
+    ];
+
+    /// <summary>单张图表数据。按声明 key 只构建被请求的那一张</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>ECharts option；无数据返回 null</returns>
+    protected override Object OnGetChart(ChartContext context)
+    {
+        var data = LoadChartData(context);
+        if (data.Count == 0) return null;
+
+        var index = context.Key switch
+        {
+            "trend" => 0,
+            "box" => 1,
+            "candle" => 2,
+            _ => -1,
+        };
+        if (index < 0) return null;
+
+        var charts = OnGetCharts(data);
+        return index < charts.Length ? charts[index] : null;
+    }
+
+    /// <summary>按请求的日期区间取图表数据。未传区间时默认近 30 天</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>按日期升序的统计列表</returns>
+    private static List<UserStat> LoadChartData(ChartContext context)
+    {
+        var start = context.Start;
+        var end = context.End;
+        if (start.Year < 2000) start = DateTime.Today.AddDays(-30);
+        if (end.Year < 2000) end = DateTime.Today;
+
+        return SearchByDate(start, end, context.Keyword, new Pager { PageSize = 1000 }).OrderBy(e => e.Date).ToList();
     }
 
     /// <summary>构建图表数据。对齐 MVC 版工作台：主折线图（多系列三Y轴）+ 箱线图 + K线图</summary>

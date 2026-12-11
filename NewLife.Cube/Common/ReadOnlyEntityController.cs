@@ -351,6 +351,25 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         var ui = OnGetPageUi();
         if (ui != null && ui.Count > 0) data["ui"] = ui;
 
+        // 页面可视化区声明：图表与数字卡片。只下发布局与取数地址，数据由各自接口按需提供
+        var visual = GetVisualItems();
+        var cards = GetCardItems();
+        if (cards != null && cards.Count > 0)
+        {
+            visual ??= new Dictionary<String, Object>();
+            visual["cards"] = cards;
+        }
+        var charts = GetChartItems();
+        if (charts != null && charts.Count > 0)
+        {
+            visual ??= new Dictionary<String, Object>();
+            visual["charts"] = charts;
+        }
+        if (visual != null)
+        {
+            foreach (var item in visual) data[item.Key] = item.Value;
+        }
+
         if (CheckNotModified(data)) return null;
 
         return new ApiResponse<Object>
@@ -457,23 +476,101 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
     }
     #endregion
 
-    #region 图表
-    /// <summary>获取图表数据。子控制器可重写OnGetCharts来提供图表配置</summary>
-    /// <returns></returns>
+    #region 图表与指标卡片
+    /// <summary>获取页面可视化声明。charts 为图表卡片，cards 为数字卡片；空数组表示不下发</summary>
+    /// <remarks>声明只描述形态与取数地址，数据由 <see cref="OnGetChart"/> / <see cref="OnGetStats"/> 按需提供</remarks>
+    /// <returns>extra（charts/cards）字典。键值会合并到 meta 顶层；缺省不出现</returns>
+    protected virtual IDictionary<String, Object> GetVisualItems() => null;
+
+    /// <summary>页面图表声明</summary>
+    /// <returns>图表列表，空列表表示无图表</returns>
+    protected virtual IList<ChartItem> GetChartItems() => [];
+
+    /// <summary>页面数字卡片声明</summary>
+    /// <returns>卡片列表，空列表表示无卡片</returns>
+    protected virtual IList<CardItem> GetCardItems() => [];
+
+    /// <summary>取请求查询参数，供图表按列表页同一口径查询</summary>
+    /// <returns>参数字典</returns>
+    protected virtual IDictionary<String, String> GetQueryParameters()
+    {
+        var dic = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Request.Query)
+        {
+            dic[item.Key] = item.Value.ToString();
+        }
+        return dic;
+    }
+
+    /// <summary>获取单张图表的数据</summary>
+    /// <param name="context">查询上下文（标识与请求参数）</param>
+    /// <returns>可视化配置（ECharts option）；无数据返回 null</returns>
+    [NonAction]
+    protected virtual Object OnGetChart(ChartContext context) => null;
+
+    /// <summary>获取一组数字卡片的数据</summary>
+    /// <param name="context">查询上下文（标识与请求参数）</param>
+    /// <returns>以卡片 key 为键的指标对象字典；无数据返回 null</returns>
+    [NonAction]
+    protected virtual Object OnGetStats(StatsContext context) => null;
+
+    /// <summary>单张图表数据</summary>
+    /// <param name="key">图表标识</param>
+    /// <returns>可视化配置</returns>
     [EntityAuthorize(PermissionFlags.Detail)]
     [DisplayName("Chart {type}")]
+    [HttpGet("/api/[area]/[controller]/chart/{key}")]
+    public virtual Object Chart(String key)
+    {
+        var item = GetChartItems().FirstOrDefault(e => e.Key.EqualIgnoreCase(key));
+        if (item == null) throw new XException("Chart [{0}] not found.", key);
+
+        var context = new ChartContext(key, GetQueryParameters());
+        return item.Builder?.Invoke(context) ?? OnGetChart(context);
+    }
+
+    /// <summary>一组数字卡片的数据</summary>
+    /// <param name="key">卡片组标识（通常是 stats 的 group 名）</param>
+    /// <returns>指标对象字典</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [DisplayName("Stats {type}")]
+    [HttpGet("/api/[area]/[controller]/stats/{key}")]
+    public virtual Object Stats(String key)
+    {
+        var context = new StatsContext(key, GetQueryParameters());
+        return OnGetStats(context);
+    }
+
+    /// <summary>兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取</summary>
+    /// <returns>可视化配置数组</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [DisplayName("Charts {type}")]
     [HttpGet("/api/[area]/[controller]/charts")]
     public virtual Object[] Charts()
     {
+        var items = GetChartItems();
+        if (items.Count > 0)
+        {
+            var context = new ChartContext(null, GetQueryParameters());
+            var list = new List<Object>();
+            foreach (var item in items)
+            {
+                var ctx = new ChartContext(item.Key, context.Params);
+                var chart = item.Builder?.Invoke(ctx) ?? OnGetChart(ctx);
+                if (chart != null) list.Add(chart);
+            }
+            return [.. list];
+        }
+
         var p = new Pager(WebHelper.Params)
         {
             RetrieveTotalCount = false,
             PageSize = 1000,
         };
 
-        var list = SearchData(p);
+        var data = SearchData(p);
 
-        return OnGetCharts(list);
+        return OnGetCharts(data);
     }
 
     /// <summary>构建图表数据。子控制器重写此方法以返回ECharts配置</summary>

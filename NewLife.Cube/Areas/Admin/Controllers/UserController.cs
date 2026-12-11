@@ -214,6 +214,121 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         base.OnActionExecuting(filterContext);
     }
 
+    /// <summary>页面指标卡片声明。用户页顶部四个数字卡，点击进入对应视角</summary>
+    /// <returns>卡片列表</returns>
+    protected override IList<CardItem> GetCardItems() =>
+    [
+        new() { Key = "total", Title = L.T("Total users"), Icon = "user", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 120 },
+        new() { Key = "online", Title = L.T("Online users"), Icon = "connection", Color = "#67C23A", Url = "stats/overview", Link = "/Admin/UserOnline", Layout = new() { Span = 6 }, Refresh = 60 },
+        new() { Key = "news", Title = L.T("New users today"), Icon = "user-filled", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "actives", Title = L.T("Active users today"), Icon = "histogram", Color = "#909399", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 120 },
+    ];
+
+    /// <summary>页面图表声明。用户页以「增长与活跃」为核心，趋势常驻、结构分布放弹窗</summary>
+    /// <returns>图表列表</returns>
+    protected override IList<ChartItem> GetChartItems() =>
+    [
+        new() { Key = "logins", Title = L.T("Login trend (30 days)"), Mode = ChartModes.Card, Layout = new() { Span = 24, Height = 280 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "roles", Title = L.T("Users by role"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "growth", Title = L.T("User growth by month"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
+    ];
+
+    /// <summary>一组数字卡片的数据</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    protected override Object OnGetStats(StatsContext context)
+    {
+        var today = DateTime.Today;
+        var stat = UserStat.FindByDate(today) ?? new UserStat();
+
+        return new Dictionary<String, Object>
+        {
+            ["total"] = new { value = XCode.Membership.User.Meta.Count.ToString("n0") },
+            ["online"] = new { value = UserOnline.Meta.Count.ToString("n0") },
+            ["news"] = new { value = stat.News.ToString("n0"), changeType = stat.News > 0 ? "up" : "warning" },
+            ["actives"] = new { value = stat.Actives.ToString("n0"), changeType = stat.Actives > 0 ? "up" : "warning" },
+        };
+    }
+
+    /// <summary>单张图表的数据。登录趋势取近 30 天统计；角色分布与月度增长取用户表聚合</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>ECharts option；无数据返回 null</returns>
+    protected override Object OnGetChart(ChartContext context)
+    {
+        switch (context.Key?.ToLowerInvariant())
+        {
+            case "roles":
+                {
+                    var users = XCode.Membership.User.FindAll(null, new Pager { RetrieveTotalCount = false, PageSize = 100000 }).ToList();
+                    if (users.Count == 0) return null;
+
+                    var roles = Role.FindAllWithCache().ToDictionary(e => e.Id, e => e.Name);
+                    var groups = users
+                        .GroupBy(e => roles.TryGetValue(e.RoleId, out var n) ? n : L.T("Unknown"))
+                        .Select(g => new { name = g.Key, value = g.Count() })
+                        .OrderByDescending(e => e.value).ToList();
+
+                    return new
+                    {
+                        tooltip = new { trigger = "item" },
+                        legend = new { bottom = "5%", left = "center", type = "scroll" },
+                        series = new Object[] { new { type = "pie", radius = new[] { "42%", "68%" }, data = groups } },
+                    };
+                }
+            case "growth":
+                {
+                    var users = XCode.Membership.User.FindAll(null, new Pager { RetrieveTotalCount = false, PageSize = 100000 }).ToList();
+                    var groups = users
+                        .Where(e => e.RegisterTime.Year > 2000)
+                        .GroupBy(e => new DateTime(e.RegisterTime.Year, e.RegisterTime.Month, 1))
+                        .OrderBy(e => e.Key)
+                        .Select(e => new { month = e.Key.ToString("yyyy-MM"), count = e.Count() })
+                        .ToList();
+                    if (groups.Count == 0) return null;
+
+                    return new
+                    {
+                        tooltip = new { trigger = "axis" },
+                        grid = new { left = "3%", right = "4%", bottom = "3%", containLabel = true },
+                        xAxis = new { type = "category", data = groups.Select(e => e.month).ToArray() },
+                        yAxis = new { type = "value", name = L.T("Users") },
+                        series = new Object[] { new { name = L.T("New users"), type = "bar", barMaxWidth = 36, data = groups.Select(e => e.count).ToArray() } },
+                    };
+                }
+            default:
+                return BuildLoginTrend();
+        }
+    }
+
+    private static Object BuildLoginTrend()
+    {
+        var start = DateTime.Today.AddDays(-30);
+        var list = UserStat.SearchByDate(start, DateTime.Today, null, new Pager { RetrieveTotalCount = false, PageSize = 1000 })
+            .OrderBy(e => e.Date).ToList();
+        if (list.Count == 0) return null;
+
+        // 30 天趋势只用细网格线，主网格线会让曲线看起来被切割
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            legend = new { type = "scroll", top = 0 },
+            grid = new { left = "3%", right = "4%", top = 36, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = list.Select(e => e.Date.ToString("MM-dd")).ToArray(), boundaryGap = false },
+            yAxis = new Object[]
+            {
+                new { type = "value", name = L.T("Users"), splitLine = new { lineStyle = new { type = "dashed", opacity = 0.4 } } },
+                new { type = "value", name = L.T("Total"), position = "right", splitLine = new { show = false } },
+            },
+            series = new Object[]
+            {
+                new { name = L.T("Sign-ins"), type = "line", smooth = true, data = list.Select(e => e.Logins).ToArray() },
+                new { name = L.T("New users"), type = "line", smooth = true, data = list.Select(e => e.News).ToArray() },
+                new { name = L.T("Active"), type = "line", smooth = true, data = list.Select(e => e.Actives).ToArray() },
+                new { name = L.T("Total"), type = "line", smooth = true, yAxisIndex = 1, data = list.Select(e => e.Total).ToArray() },
+            },
+        };
+    }
+
     /// <summary>页面 UI 扩展。向各皮肤下发用户卡片契约，前端据此渲染该用户的关联维度 Tab</summary>
     /// <returns></returns>
     protected override IDictionary<String, Object> OnGetPageUi()

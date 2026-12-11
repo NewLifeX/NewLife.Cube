@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.Common;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Services;
+using NewLife.Cube.ViewModels;
 using NewLife.Threading;
 using XCode;
 using XCode.Membership;
@@ -107,6 +108,45 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
 
         return Json(0, L.T("Execution scheduled."));
     }
+
+    /// <summary>页面指标卡片声明。作业规模与启停、下次执行一屏可见</summary>
+    /// <returns>卡片列表</returns>
+    protected override IList<CardItem> GetCardItems() =>
+    [
+        new() { Key = "total", Title = L.T("Total"), Icon = "list", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 60 },
+        new() { Key = "enabled", Title = L.T("Enabled"), Icon = "video-play", Color = "#67C23A", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 60 },
+        new() { Key = "nextHour", Title = L.T("Run in 1 hour"), Icon = "timer", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 60 },
+        new() { Key = "next24", Title = L.T("Run in 24 hours"), Icon = "clock", Color = "#909399", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 60 },
+    ];
+
+    /// <summary>一组数字卡片的数据</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    protected override Object OnGetStats(StatsContext context)
+    {
+        var list = CronJob.FindAll();
+        var total = list.Count;
+        var enabled = list.Count(e => e.Enable);
+        var now = DateTime.Now;
+        var nextHour = list.Count(e => e.Enable && e.NextTime >= now && e.NextTime < now.AddHours(1));
+        var next24 = list.Count(e => e.Enable && e.NextTime >= now && e.NextTime < now.AddHours(24));
+
+        return new Dictionary<String, Object>
+        {
+            ["total"] = new { value = total.ToString("n0") },
+            ["enabled"] = new { value = enabled.ToString("n0"), changeType = "up" },
+            ["nextHour"] = new { value = nextHour.ToString("n0"), changeType = "warning" },
+            ["next24"] = new { value = next24.ToString("n0") },
+        };
+    }
+
+    /// <summary>页面图表声明。作业页以「什么时候跑」为核心，启用分布与未来执行集中度各一张</summary>
+    /// <returns>图表列表</returns>
+    protected override IList<ChartItem> GetChartItems() =>
+    [
+        new() { Key = "enable", Title = L.T("Enabled ratio"), Mode = ChartModes.Card, Layout = new() { Span = 8 }, Builder = _ => OnGetCharts(CronJob.FindAll())[0] },
+        new() { Key = "next", Title = L.T("Next run in 24 hours"), Mode = ChartModes.Card, Layout = new() { Span = 16 }, Builder = _ => OnGetCharts(CronJob.FindAll())[1] },
+    ];
 
     /// <summary>构建图表数据。定时作业以「什么时候跑」为核心，用启用状态与未来 24 小时分布来表达</summary>
     /// <param name="data">搜索得到的数据列表</param>

@@ -98,6 +98,46 @@ public class AreaController : EntityController<Area, AreaModel>
         return Area.Search(parentid, level, idstart, idend, enable, p["q"], start, end, p);
     }
 
+    /// <summary>页面图表声明。地区页以类型分布为主，柱状图与饼图各一张</summary>
+    /// <returns>图表列表</returns>
+    protected override IList<ChartItem> GetChartItems() =>
+    [
+        new() { Key = "kind", Title = L.T("Area count by kind"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Builder = ctx => OnGetCharts(null)[0] },
+        new() { Key = "ratio", Title = L.T("Area ratio by kind"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Builder = ctx => OnGetCharts(null)[1] },
+        new() { Key = "map", Title = L.T("Area distribution on map"), Mode = ChartModes.Dialog, Builder = ctx => OnGetCharts(null)[2] },
+    ];
+
+    /// <summary>页面指标卡片声明。行政区划规模一屏可见</summary>
+    /// <returns>卡片列表</returns>
+    protected override IList<CardItem> GetCardItems() =>
+    [
+        new() { Key = "provinces", Title = L.T("Provinces"), Icon = "histogram", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 600 },
+        new() { Key = "cities", Title = L.T("Cities"), Icon = "connection", Color = "#67C23A", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 600 },
+        new() { Key = "counties", Title = L.T("Counties"), Icon = "list", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 600 },
+        new() { Key = "total", Title = L.T("Total"), Icon = "document", Color = "#909399", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 600 },
+    ];
+
+    /// <summary>一组数字卡片的数据。按 ParentId 层级统计省级/城市/区县数量</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>指标字典</returns>
+    protected override Object OnGetStats(StatsContext context)
+    {
+        var all = Area.FindAllWithCache()?.Where(e => e.Id <= 999999).ToList() ?? [];
+        var provinces = all.Count(e => e.ParentId == 0);
+        var provIds = all.Where(e => e.ParentId == 0).Select(e => e.Id).ToHashSet();
+        var cities = all.Count(e => provIds.Contains(e.ParentId));
+        var cityIds = all.Where(e => provIds.Contains(e.ParentId)).Select(e => e.Id).ToHashSet();
+        var counties = all.Count(e => cityIds.Contains(e.ParentId));
+
+        return new Dictionary<String, Object>
+        {
+            ["provinces"] = new { value = provinces.ToString("n0") },
+            ["cities"] = new { value = cities.ToString("n0") },
+            ["counties"] = new { value = counties.ToString("n0") },
+            ["total"] = new { value = all.Count.ToString("n0") },
+        };
+    }
+
     /// <summary>构建图表数据。按地区类型统计数量，柱状图 + 饼图演示图表能力</summary>
     /// <param name="data">搜索得到的数据列表；为空时兜底取全量缓存</param>
     /// <returns>ECharts 配置数组，每个元素为 option 对象。无数据时返回空数组</returns>
