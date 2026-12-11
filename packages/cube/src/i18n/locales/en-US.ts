@@ -1749,6 +1749,7 @@ export default {
   "tenant.noTenants": "You have not joined any tenant.",
   "tenant.systemConsole": "System console",
   "tenant.currentTenant": "Current tenant",
+  "tenant.switching": "Switching…",
   "tenant.joinedAt": "Joined",
   "tenant.code": "Code",
   "route.myTenants": "My tenants",

@@ -2,9 +2,9 @@
  * TenantSwitcher（顶部栏租户切换器）测试
  *
  * 对齐 ACE 皮肤右上角租户菜单，验证：
- *   1. 多租户关闭或多租户开启但无可切换目标时不渲染，避免污染单租户界面；
- *   2. 系统管理员在租户内可看到「系统后台（0）」入口，点击后按查询参数提交并刷新；
- *   3. 当前租户不出现在可切换列表里，重复点击不发请求。
+ *   1. 多租户关闭时不渲染，开启即渲染（哪怕只有一个租户）；
+ *   2. 租户内始终可看到「系统后台（0）」入口，点击后按查询参数提交并回到首页；
+ *   3. 当前租户不出现在可切换列表里，切换中显示反馈且不重复提交。
  *
  * 运行：pnpm test:unit core/__tests__/TenantSwitcher.spec.ts
  */
@@ -23,8 +23,10 @@ vi.mock('../utils/loginApi', () => ({
   isRequestLayerError: (err: unknown) => (err as { thrown?: boolean })?.thrown === true,
 }));
 
-const reload = vi.fn();
 let originalLocation: Location;
+
+/** 切换成功后跳到首页（location.href 赋值），用可写的替身捕获 */
+let locationHref = '';
 
 function mountSwitcher(info: Record<string, unknown> | null) {
   const pinia = createPinia();
@@ -50,8 +52,18 @@ const baseInfo = {
 describe('TenantSwitcher', () => {
   beforeEach(() => {
     originalLocation = window.location;
-    Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, reload } });
-    reload.mockReset();
+    locationHref = '';
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        get href() {
+          return locationHref;
+        },
+        set href(v: string) {
+          locationHref = v;
+        },
+      },
+    });
     h.switchTenant.mockReset();
     h.switchTenant.mockResolvedValue({ code: 0, data: true });
   });
@@ -66,20 +78,28 @@ describe('TenantSwitcher', () => {
     expect(wrapper.find('[data-cy="tenant-switcher"]').exists()).toBe(false);
   });
 
-  it('普通用户只有当前租户时无切换目标，不渲染', () => {
+  it('多租户开启但只有当前租户时也渲染，并可进入管理后台', async () => {
     const wrapper = mountSwitcher({
       ...baseInfo,
       isSystemAdmin: false,
       tenantId: 1,
       tenants: [{ id: 1, name: '租户一' }],
     });
-    expect(wrapper.find('[data-cy="tenant-switcher"]').exists()).toBe(false);
+    expect(wrapper.find('[data-cy="tenant-switcher"]').exists()).toBe(true);
+    expect(wrapper.find('.tenant-label').text()).toBe('租户一');
+
+    await wrapper.find('.tenant-trigger').trigger('click');
+    const console = wrapper.find('[data-cy="tenant-switch-0"]');
+    expect(console.exists()).toBe(true);
+    expect(console.text()).toContain('系统后台');
   });
 
-  it('普通用户有多个所属租户时可渲染', () => {
+  it('普通用户有多个所属租户时可渲染，并可进入管理后台', async () => {
     const wrapper = mountSwitcher({ ...baseInfo, isSystemAdmin: false });
     expect(wrapper.find('[data-cy="tenant-switcher"]').exists()).toBe(true);
-    expect(wrapper.find('[data-cy="tenant-switch-0"]').exists()).toBe(false);
+
+    await wrapper.find('.tenant-trigger').trigger('click');
+    expect(wrapper.find('[data-cy="tenant-switch-0"]').exists()).toBe(true);
   });
 
   it('渲染当前租户名称', () => {
@@ -87,7 +107,7 @@ describe('TenantSwitcher', () => {
     expect(wrapper.find('.tenant-label').text()).toBe('租户一');
   });
 
-  it('系统管理员在租户内可选择系统后台并刷新', async () => {
+  it('租户内选择系统后台：按查询参数提交并回到首页', async () => {
     const wrapper = mountSwitcher(baseInfo);
     await wrapper.find('.tenant-trigger').trigger('click');
 
@@ -99,7 +119,27 @@ describe('TenantSwitcher', () => {
     await flushPromises();
 
     expect(h.switchTenant).toHaveBeenCalledWith(0);
-    expect(reload).toHaveBeenCalledTimes(1);
+    // 目标租户可能没有当前页面的菜单，切换后统一回首页
+    expect(locationHref).toBe('/');
+  });
+
+  it('切换中显示反馈，且不会重复提交', async () => {
+    let resolveSwitch: (v: unknown) => void = () => {};
+    h.switchTenant.mockReturnValue(new Promise((resolve) => (resolveSwitch = resolve)));
+
+    const wrapper = mountSwitcher(baseInfo);
+    await wrapper.find('.tenant-trigger').trigger('click');
+    await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');
+
+    expect(wrapper.find('.tenant-trigger').attributes('disabled')).toBeDefined();
+    expect(wrapper.text()).toContain('tenant.switching');
+
+    // 进行中再点同一目标不重复提交
+    await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');
+    expect(h.switchTenant).toHaveBeenCalledTimes(1);
+
+    resolveSwitch({ code: 0, data: true });
+    await flushPromises();
   });
 
   it('当前租户不出现在可切换列表里', async () => {

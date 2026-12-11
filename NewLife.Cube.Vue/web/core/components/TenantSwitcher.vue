@@ -2,11 +2,11 @@
 /**
  * TenantSwitcher - 顶部栏租户切换器（对齐 ACE 皮肤右上角租户菜单）
  *
- * 展示当前租户名称；点击展开可切换的租户列表。系统管理员额外提供「系统后台」入口，
+ * 展示当前租户名称；点击展开可切换的租户列表。租户内始终提供「系统后台」入口，
  * 可随时退出当前租户回到管理后台，避免进入租户后看不到管理后台数据。
  *
- * 数据来自 /Auth/Info（userStore.userInfo 的 enableTenant / tenantId / isSystemAdmin / tenants）。
- * 多租户未开启、或无任何可切换目标时不渲染，保持单租户界面的简洁。
+ * 数据来自 /Auth/Info（userStore.userInfo 的 enableTenant / tenantId / tenants）。
+ * 多租户开关打开即渲染（即便只有单个租户），让用户始终能确认当前租户并进入管理后台。
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -25,13 +25,11 @@ const rootRef = ref<HTMLElement | null>(null);
 const info = computed(() => userStore.userInfo as unknown as {
   enableTenant?: boolean;
   tenantId?: number;
-  isSystemAdmin?: boolean;
   tenants?: Array<{ id: number; name?: string; code?: string }>;
 } | null);
 
 const tenants = computed(() => info.value?.tenants ?? []);
 const currentTenantId = computed(() => info.value?.tenantId ?? 0);
-const isSystemAdmin = computed(() => info.value?.isSystemAdmin === true);
 
 /** 当前租户名。租户 0 显示「系统后台」 */
 const currentName = computed(() => {
@@ -40,16 +38,18 @@ const currentName = computed(() => {
   return hit?.name || hit?.code || `#${currentTenantId.value}`;
 });
 
-/** 可切换目标：系统管理员在租户内时补「系统后台（0）」入口，并排除当前租户（点了也不会切换） */
+/** 可切换目标：租户内始终补「管理后台（0）」返回入口，并排除当前租户（点了也不会切换） */
 const switchTargets = computed(() => {
   const list = tenants.value
     .filter((item) => item.id !== currentTenantId.value)
     .map((item) => ({ id: item.id, name: item.name || item.code || `#${item.id}` }));
-  if (isSystemAdmin.value && currentTenantId.value !== 0) list.unshift({ id: 0, name: t('tenant.systemConsole') });
+  // 管理后台入口对所有用户可见：非系统管理员进入后看不到系统菜单，但可查看个人资料与日志
+  if (currentTenantId.value !== 0) list.unshift({ id: 0, name: t('tenant.systemConsole') });
   return list;
 });
 
-const visible = computed(() => info.value?.enableTenant === true && switchTargets.value.length > 0);
+/** 多租户开关打开即显示当前租户，即便只有单个租户：用户需要知道自己在哪个租户，且可据此进入管理后台 */
+const visible = computed(() => info.value?.enableTenant === true);
 
 function toggle(): void {
   if (!visible.value) return;
@@ -60,7 +60,7 @@ function close(): void {
   open.value = false;
 }
 
-/** 切换租户后整页刷新：菜单、数据都按新租户重新下发 */
+/** 切换租户后回首页：目标租户可能没有当前路由的菜单，整页刷新到当前路径会白屏 */
 async function choose(tenantId: number): Promise<void> {
   if (switching.value || tenantId === currentTenantId.value) return;
   switching.value = true;
@@ -68,7 +68,7 @@ async function choose(tenantId: number): Promise<void> {
     const res = await switchTenant(tenantId);
     if (res?.code === 0) {
       close();
-      window.location.reload();
+      window.location.href = '/';
     } else {
       ElMessage.error(res?.message || t('tenant.switchFailed'));
     }
@@ -90,13 +90,21 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside));
 
 <template>
   <div v-if="visible" ref="rootRef" class="tenant-switcher" data-cy="tenant-switcher">
-    <button type="button" class="tenant-trigger" :class="{ active: open }" :title="currentName" @click="toggle">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <button
+      type="button"
+      class="tenant-trigger"
+      :class="{ active: open }"
+      :title="switching ? t('tenant.switching') : currentName"
+      :disabled="switching"
+      @click="toggle"
+    >
+      <span v-if="switching" class="tenant-spinner" aria-hidden="true" />
+      <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 21h18" />
         <path d="M5 21V7l7-4 7 4v14" />
         <path d="M9 21v-6h6v6" />
       </svg>
-      <span class="tenant-label">{{ currentName }}</span>
+      <span class="tenant-label">{{ switching ? t('tenant.switching') : currentName }}</span>
       <svg class="tenant-chevron" :class="{ open }" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <path d="M6 9l6 6 6-6" />
       </svg>
@@ -162,6 +170,22 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside));
   transition: transform 0.15s ease;
   &.open {
     transform: rotate(180deg);
+  }
+}
+
+.tenant-spinner {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tenant-spin 0.7s linear infinite;
+}
+
+@keyframes tenant-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

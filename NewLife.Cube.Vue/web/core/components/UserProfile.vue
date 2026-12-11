@@ -18,8 +18,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import { resolveAssetUrl } from '@newlifex/cube-vue/core/utils/url';
-import { switchTenant, isRequestLayerError } from '../utils/loginApi';
-import { ElMessage } from 'element-plus';
 
 interface Props {
   /** 显示变体 */
@@ -55,53 +53,7 @@ const avatarUrl = computed(() =>
 /** 多租户字段由后端 /Auth/Info 下发，旧版 store 类型未声明，这里按接口形状断言 */
 const tenantUser = computed(() => currentUser.value as unknown as {
   enableTenant?: boolean;
-  tenantId?: number;
-  isSystemAdmin?: boolean;
-  tenants?: Array<{ id: number; name?: string; code?: string }>;
 });
-
-/** 多租户切换：仅系统启用且用户有可切换租户时展示 */
-const tenants = computed(() => tenantUser.value?.tenants ?? []);
-const currentTenantId = computed(() => tenantUser.value?.tenantId ?? 0);
-const isSystemAdmin = computed(() => tenantUser.value?.isSystemAdmin === true);
-
-/** 切换目标：普通用户为所属租户；系统管理员额外提供「系统后台（0）」返回入口 */
-const switchTargets = computed<Array<{ id: number; name?: string; code?: string }>>(() => {
-  const list = tenants.value.map((item) => ({ id: item.id, name: item.name, code: item.code }));
-  if (isSystemAdmin.value && currentTenantId.value !== 0) {
-    list.unshift({ id: 0, name: t('tenant.systemConsole'), code: '' });
-  }
-  return list;
-});
-
-const showTenantSwitch = computed(
-  () =>
-    tenantUser.value?.enableTenant === true &&
-    (switchTargets.value.length > 1 ||
-      (isSystemAdmin.value && currentTenantId.value !== 0)),
-);
-const tenantSwitching = ref(false);
-
-/** 切换租户后整页刷新，菜单与数据随之切换 */
-async function handleSwitchTenant(tenantId: number): Promise<void> {
-  if (tenantId === currentTenantId.value) return;
-  tenantSwitching.value = true;
-  try {
-    const res = await switchTenant(tenantId);
-    if (res?.code === 0) {
-      closeMenu();
-      window.location.reload();
-    } else {
-      ElMessage.error(res?.message || t('tenant.switchFailed'));
-    }
-  } catch (err: unknown) {
-    console.error('Failed to switch tenant:', err);
-    // 业务错误与网络错误已由统一请求层按服务端消息提示，这里只兜底请求层无法提示的异常
-    if (!isRequestLayerError(err)) ElMessage.error(t('tenant.switchFailed'));
-  } finally {
-    tenantSwitching.value = false;
-  }
-}
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value;
@@ -218,25 +170,8 @@ onUnmounted(() => {
         </div>
         <div class="dropdown-divider" />
 
-        <!-- 租户切换 -->
-        <div v-if="showTenantSwitch" class="tenant-switch" data-cy="tenant-switch">
-          <div class="tenant-switch-title">{{ t('tenant.switch') }}</div>
-          <button
-            v-for="item in switchTargets"
-            :key="item.id"
-            type="button"
-            class="tenant-option"
-            :class="{ active: item.id === currentTenantId }"
-            :disabled="tenantSwitching"
-            :data-cy="`tenant-${item.id}`"
-            @click="handleSwitchTenant(item.id)"
-          >
-            {{ item.name || item.code || `#${item.id}` }}
-          </button>
-        </div>
-        <div v-if="showTenantSwitch" class="dropdown-divider" />
-
-        <!-- 我的租户：与租户切换器同一判定（严格 === true），关闭多租户时整项隐藏 -->
+        <!-- 我的租户：与租户切换器同一判定（严格 === true），关闭多租户时整项隐藏。
+             租户切换统一由右上角切换器提供，这里不再重复一份入口 -->
         <button v-if="tenantUser?.enableTenant === true" class="dropdown-item" @click="goTenants">
           <svg
             width="14"
@@ -520,40 +455,6 @@ onUnmounted(() => {
 }
 
 /* ───────── 默认下拉选项 ───────── */
-.tenant-switch {
-  padding: 6px 8px;
-}
-
-.tenant-switch-title {
-  padding: 4px 8px;
-  font-size: 11px;
-  color: var(--el-text-color-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.tenant-option {
-  display: block;
-  width: 100%;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--el-text-color-regular);
-  text-align: left;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.tenant-option:hover {
-  background: var(--el-fill-color-light);
-}
-
-.tenant-option.active {
-  color: var(--el-color-primary);
-  font-weight: 600;
-}
-
 .dropdown-item {
   display: flex;
   align-items: center;

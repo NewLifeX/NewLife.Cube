@@ -118,6 +118,16 @@ $brand-width: 220px;
     display: inline-flex;
   }
 
+  /* 窄屏只保留租户图标：名称与下拉箭头隐藏，避免挤占头像与通知 */
+  .navbar-right :deep(.tenant-label),
+  .navbar-right :deep(.tenant-chevron) {
+    display: none;
+  }
+
+  .navbar-right :deep(.tenant-trigger) {
+    padding: 0 8px;
+  }
+
   .navbar-right {
     gap: 6px;
     padding-right: 10px;

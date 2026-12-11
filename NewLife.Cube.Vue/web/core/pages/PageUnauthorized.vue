@@ -64,15 +64,16 @@ const tenantName = computed<string>(() => {
   return info.tenantName || '';
 });
 
-/** 是否提供切换租户入口。开启多租户且有可切换租户时显示 */
-const canSwitchTenant = computed<boolean>(() => !!userStore.userInfo?.enableTenant && (userStore.userInfo?.tenants?.length ?? 0) > 0);
+/** 是否提供切换租户入口。开启多租户时总可进「我的租户」（含切回系统后台），不再要求已有多个租户 */
+const canSwitchTenant = computed<boolean>(() => userStore.userInfo?.enableTenant === true);
 
 function goLogin() {
   router.replace({ path: loginPageUrl, query: { redirect: normalizeAuthRedirect(route.query.redirect) } });
 }
 
 function goTenants() {
-  router.push('/tenants');
+  // 与路由表一致：真实路径是 /profile/tenants（/tenants 会导致 404）
+  router.push('/profile/tenants').catch(() => {});
 }
 </script>
 

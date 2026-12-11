@@ -1742,6 +1742,7 @@ export default {
   "tenant.noTenants": "你还没有加入任何租户。",
   "tenant.systemConsole": "系统后台",
   "tenant.currentTenant": "当前租户",
+  "tenant.switching": "切换中…",
   "tenant.joinedAt": "加入时间",
   "tenant.code": "编码",
   "route.myTenants": "我的租户",

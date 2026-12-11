@@ -39,7 +39,7 @@ async function mountPage(): Promise<{ wrapper: ReturnType<typeof mount>; router:
     routes: [
       { path: '/unauthorized', name: 'unauthorized', component: PageUnauthorized },
       { path: '/login', name: 'login', component: { template: '<div class="login-page" />' } },
-      { path: '/tenants', name: 'tenants', component: { template: '<div class="tenants-page" />' } },
+      { path: '/profile/tenants', name: 'tenants', component: { template: '<div class="tenants-page" />' } },
     ],
   });
   await router.push('/unauthorized?redirect=%2Fwork-orders%2FWO1');
@@ -120,7 +120,7 @@ describe('PageUnauthorized — 未授权页', () => {
 
     await wrapper.find('[data-cy="unauthorized-switch-tenant"]').trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.path).toBe('/tenants');
+    expect(router.currentRoute.value.path).toBe('/profile/tenants');
 
     wrapper.unmount();
   });
@@ -149,6 +149,16 @@ describe('PageUnauthorized — 未授权页', () => {
     const { wrapper } = await mountPage();
 
     expect(wrapper.find('[data-cy="unauthorized-tenant"]').exists()).toBe(false);
+    // 开启多租户时即使当前在管理后台也提供「我的租户」入口（可切回自己的租户）
+    expect(wrapper.find('[data-cy="unauthorized-switch-tenant"]').exists()).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  it('关闭多租户时不显示切换入口', async () => {
+    h.userInfo = { id: 1, tenantId: 0, enableTenant: false, tenants: [] };
+    const { wrapper } = await mountPage();
+
     expect(wrapper.find('[data-cy="unauthorized-switch-tenant"]').exists()).toBe(false);
 
     wrapper.unmount();
