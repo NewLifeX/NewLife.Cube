@@ -306,7 +306,14 @@ public Boolean EnableTenant { get; set; }
 [Menu(100, true, Mode = MenuModes.Admin | MenuModes.Tenant)] // 两边都显示
 ```
 
-菜单模式校验在授权层执行，URL 直达也会被拦。
+菜单模式在**两处**校验，缺一不可：
+
+| 位置 | 作用 |
+|------|------|
+| 菜单树过滤（`MenuHelper.FilterByTenant`） | 不在导航里显示不匹配的菜单 |
+| 授权层（`EntityAuthorizeAttribute.AuthorizeCore`） | URL 直达时按同一规则拒绝，防止"菜单看不见但直接访问能进" |
+
+授权层的校验只在开启多租户时生效，判定依据是 `MenuHelper.CheckVisible(menu, TenantContext.CurrentId > 0)`：纯 `Admin` 菜单在租户里被拒，纯 `Tenant` 菜单在管理后台被拒。不匹配按无权限处理并写审计日志。
 
 ### 7.3 界面可见性三个开关
 
@@ -416,6 +423,8 @@ finally { TenantContext.Current = old; }
 ### 9.4 配额
 
 `MaxUsers` / `MaxStorage` 目前只是字段，没有内置强制。需要在新增用户、上传文件等处自行判断并给出明确错误提示。
+
+为了让管理员不误判，这两个字段在租户的列表/详情/表单里都标注了「Quota only, not enforced by the framework (0 = unlimited)」。真要启用配额时，建议集中在 `TenantUserController` 添加成员、`TenantJoinHelper` 建号、附件上传三处校验，并统一从 `Tenant.MaxUsers` / `Tenant.MaxStorage` 读取，避免各入口规则不一致。
 
 ---
 
