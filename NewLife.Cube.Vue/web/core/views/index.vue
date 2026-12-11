@@ -22,6 +22,8 @@ import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue'
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
 import { getPagePreset } from '@newlifex/cube-vue/core/engine/pagePreset';
 import { routeToApiPrefix, pickQueryParams } from '@newlifex/cube-vue/core/utils/url';
+import { pickZone } from '@newlifex/cube-vue/core/utils/visual';
+import type { CubeCardItem, CubeChartItem } from '@newlifex/cube-vue/core/engine/types';
 import type { Component } from 'vue';
 
 type SectionRegistry = Record<string, Record<string, () => Promise<{ default: unknown }>>>;
@@ -60,6 +62,13 @@ const headerLoader = registry[route.path.toLowerCase()]?.ListPageHeader;
 const PageHeaderComp: Component = headerLoader
   ? defineAsyncComponent(headerLoader as () => Promise<{ default: Component }>)
   : inject(ListPageHeaderKey, DefaultListPageHeader);
+
+/** 列表上方的可视化声明（zone 为空视为 top） */
+const topCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'top');
+const topCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone<CubeChartItem>(ctx.charts?.value, 'top');
+/** 列表下方的可视化声明（zone 显式声明 bottom） */
+const bottomCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'bottom');
+const bottomCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone<CubeChartItem>(ctx.charts?.value, 'bottom');
 </script>
 
 <template>
@@ -70,12 +79,17 @@ const PageHeaderComp: Component = headerLoader
     </template>
 
     <template #header-extra="{ ctx }">
-      <CardRow :items="ctx.cards?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
-      <ChartBoard :items="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <CardRow :items="topCards(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <ChartBoard :items="topCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
 
     <template #toolbar-extra="{ ctx }">
       <ListChartButton :api="apiPrefix" :items="ctx.charts?.value ?? []" :query="ctx.query?.value ?? {}" />
+    </template>
+
+    <template #below-table="{ ctx }">
+      <CardRow :items="bottomCards(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <ChartBoard :items="bottomCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
   </CubeTable>
 </template>

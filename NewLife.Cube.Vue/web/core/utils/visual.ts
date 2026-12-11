@@ -82,6 +82,14 @@ export function splitCharts(items: CubeChartItem[] | undefined): {
 }
 
 /**
+ * 按区域挑选声明：`zone` 为空视为 top。
+ * 同一份 meta 可同时在列表上方与下方渲染，页面上不必各自维护两套声明。
+ */
+export function pickZone<T extends { zone?: string }>(items: T[] | undefined, zone: 'top' | 'bottom'): T[] {
+  return (items ?? []).filter((item) => ((item.zone ?? 'top') === 'bottom' ? 'bottom' : 'top') === zone);
+}
+
+/**
  * 取数并解包为业务数据。`/stats` 返回对象，`/chart` 返回 option。
  * 后端统一信封 `{ code, data }`，也兼容请求层已解包的形态。
  */

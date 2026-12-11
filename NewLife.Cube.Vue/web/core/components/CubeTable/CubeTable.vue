@@ -37,6 +37,7 @@ const RESERVED_SLOTS = [
   'row-actions',
   'footer',
   'footer-extra',
+  'below-table',
   'form',
 ];
 
@@ -226,6 +227,11 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
       </slot>
     </div>
 
+    <!-- 表格下方的补充区：承接次级指标卡、说明与辅助图表，不占用表格内部空间 -->
+    <div v-if="slots['below-table']" class="ct-below">
+      <slot name="below-table" :ctx="ctx" />
+    </div>
+
     <slot name="form" :ctx="ctx">
       <CubeTableFormDialog :ctx="ctx" />
     </slot>
@@ -240,7 +246,8 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
 .cube-table {
   height: 100%;
   box-sizing: border-box;
-  overflow: hidden;
+  /* 表格下方可能挂补充区，纵向内容超出时整体滚动而不是被裁掉 */
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: 12px;
@@ -248,6 +255,12 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
 
 .ct-share-banner {
   margin-bottom: 12px;
+}
+
+/* 表格下方的补充区：与表格区之间留白，自身不参与表格的 flex 收缩 */
+.ct-below {
+  flex-shrink: 0;
+  margin-top: 16px;
 }
 
 .ct-panel {

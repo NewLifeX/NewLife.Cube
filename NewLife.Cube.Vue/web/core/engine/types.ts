@@ -194,6 +194,8 @@ export interface CubeChartItem {
   dynamic?: boolean;
   /** 跟随列表页搜索条件重取 */
   follow?: string;
+  /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
+  zone?: 'top' | 'bottom' | string;
 }
 
 /** 数字卡片声明（`meta.cards[]`） */
@@ -210,6 +212,8 @@ export interface CubeCardItem {
   refresh?: number;
   /** 静态卡固定值 */
   value?: string;
+  /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
+  zone?: 'top' | 'bottom' | string;
 }
 
 /** 指标卡数据项（`stats` 响应里的值） */

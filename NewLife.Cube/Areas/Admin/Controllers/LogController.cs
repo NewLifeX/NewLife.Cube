@@ -168,7 +168,7 @@ public class LogController : ReadOnlyEntityController<XLog>
         return XLog.Search(category, action, linkid, success, userid, start, end, key, p);
     }
 
-    /// <summary>页面指标卡。审计页先看体量与成功率，再下钻明细</summary>
+    /// <summary>页面指标卡。上方看体量与成功率；下方按类别给出分布摘要，翻完明细后回看结构</summary>
     /// <returns>卡片列表</returns>
     protected override IList<CardItem> GetCardItems() =>
     [
@@ -176,6 +176,11 @@ public class LogController : ReadOnlyEntityController<XLog>
         new() { Key = "users", Title = L.T("Users"), Icon = "user", Color = "#67C23A", Url = "stats/overview", Layout = new() { Span = 6 } },
         new() { Key = "fail", Title = L.T("Failed"), Icon = "circle-close", Color = "#F56C6C", Url = "stats/overview", Layout = new() { Span = 6 } },
         new() { Key = "rate", Title = L.T("Success ratio"), Icon = "histogram", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 } },
+
+        // 下方：类别维度摘要，点卡片即按该类别筛选列表
+        new() { Key = "catUser", Title = L.T("User actions"), Icon = "user", Color = "#409EFF", Url = "stats/category", Link = "/Admin/Log?category=用户", Layout = new() { Span = 8 }, Zone = ChartZones.Bottom },
+        new() { Key = "catSystem", Title = L.T("System actions"), Icon = "setting", Color = "#909399", Url = "stats/category", Link = "/Admin/Log?category=系统", Layout = new() { Span = 8 }, Zone = ChartZones.Bottom },
+        new() { Key = "catOther", Title = L.T("Other actions"), Icon = "more", Color = "#E6A23C", Url = "stats/category", Link = "/Admin/Log", Layout = new() { Span = 8 }, Zone = ChartZones.Bottom },
     ];
 
     /// <summary>页面图表声明。操作 TOP 与分类占比常驻，趋势放弹窗</summary>
@@ -197,6 +202,25 @@ public class LogController : ReadOnlyEntityController<XLog>
         var fail = list.Count(e => !e.Success);
         var users = list.Where(e => !e.UserName.IsNullOrEmpty()).Select(e => e.UserName).Distinct().Count();
         var rate = total > 0 ? Math.Round((total - fail) * 100.0 / total, 1) : 0;
+
+        if (String.Equals(context.Key, "category", StringComparison.OrdinalIgnoreCase))
+        {
+            // 下方卡片：按类别拆分，供列表看完明细后回看结构
+            var byCategory = list
+                .GroupBy(e => e.Category.IsNullOrEmpty() ? "" : e.Category)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var user = byCategory.Where(e => e.Key == "用户").Sum(e => e.Value);
+            var system = byCategory.Where(e => e.Key == "系统").Sum(e => e.Value);
+            var other = total - user - system;
+
+            return new Dictionary<String, Object>
+            {
+                ["catUser"] = new { value = user.ToString("n0") },
+                ["catSystem"] = new { value = system.ToString("n0") },
+                ["catOther"] = new { value = (other < 0 ? 0 : other).ToString("n0") },
+            };
+        }
 
         return new Dictionary<String, Object>
         {

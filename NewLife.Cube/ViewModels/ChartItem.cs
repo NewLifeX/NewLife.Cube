@@ -29,6 +29,16 @@ public static class ChartModes
     public const String Card = "card";
 }
 
+/// <summary>可视化区位置</summary>
+public static class ChartZones
+{
+    /// <summary>列表上方。默认</summary>
+    public const String Top = "top";
+
+    /// <summary>列表下方。用于摘要、说明或次级指标</summary>
+    public const String Bottom = "bottom";
+}
+
 /// <summary>页面图表声明。只描述「有哪些图、长什么样、从哪取数」，不含图表数据</summary>
 public class ChartItem
 {
@@ -55,6 +65,9 @@ public class ChartItem
 
     /// <summary>跟随列表页搜索条件重取。取 "list" 时不传则为不跟随</summary>
     public String Follow { get; set; }
+
+    /// <summary>所在区域。top 显示在列表上方（默认），bottom 显示在列表下方</summary>
+    public String Zone { get; set; }
 
     /// <summary>运行时内部的取数回调，不序列化给前端</summary>
     [JsonIgnore]
@@ -90,6 +103,9 @@ public class CardItem
 
     /// <summary>静态卡固定值，不取数时使用</summary>
     public String Value { get; set; }
+
+    /// <summary>所在区域。top 显示在列表上方（默认），bottom 显示在列表下方</summary>
+    public String Zone { get; set; }
 
     /// <summary>运行时内部的取数回调，不序列化给前端</summary>
     [JsonIgnore]

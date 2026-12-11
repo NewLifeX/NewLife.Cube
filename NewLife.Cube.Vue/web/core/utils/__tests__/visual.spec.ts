@@ -5,6 +5,7 @@ import {
   layoutStyle,
   mergeQuery,
   resolveCardLink,
+  pickZone,
   splitCharts,
   stripQuery,
   unwrapData,
@@ -80,5 +81,21 @@ describe('visual: 响应解包与链接', () => {
     expect(resolveCardLink('/Admin/Order?from={cards.total.value}', values)).toBe('/Admin/Order?from=1,280');
     expect(resolveCardLink('/Admin/Log?id={id}', values, { id: 7 })).toBe('/Admin/Log?id=7');
     expect(resolveCardLink(undefined, values)).toBeUndefined();
+  });
+
+  it('按 zone 分区：未声明视为 top，bottom 单独成组', () => {
+    const items = [
+      { key: 'a' },
+      { key: 'b', zone: 'top' },
+      { key: 'c', zone: 'bottom' },
+    ];
+
+    expect(pickZone(items, 'top').map((e) => e.key)).toEqual(['a', 'b']);
+    expect(pickZone(items, 'bottom').map((e) => e.key)).toEqual(['c']);
+  });
+
+  it('按 zone 分区：空声明返回空数组，不抛异常', () => {
+    expect(pickZone(undefined, 'top')).toEqual([]);
+    expect(pickZone([], 'bottom')).toEqual([]);
   });
 });
