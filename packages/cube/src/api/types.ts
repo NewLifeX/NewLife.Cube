@@ -351,6 +351,13 @@ export interface UserInfo {
   tenantName?: string;
   /** 租户模式。0=未设置，1=管理后台，2=租户 */
   tenantMode?: number;
+  /**
+   * 租户内无权限时是否提示当前租户名（`TenantDeniedTip`）
+   *
+   * 后端 `/Auth/Info` 下发。为 false 时 403 页不显示租户名，但**仍要保留切换入口**，
+   * 否则用户失去换到有权限租户的唯一出口。
+   */
+  tenantDeniedTip?: boolean;
   /** 是否系统管理员。可进入管理后台，可切换任意租户 */
   isSystemAdmin?: boolean;
   /** 当前用户所属有效租户列表（租户切换器数据源） */
