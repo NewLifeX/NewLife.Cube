@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -117,19 +118,20 @@ public class Pager : PageParameter, IExtend
 
     /// <summary>借助字典实例化</summary>
     /// <param name="parameters">请求参数。其中 pageSize 非正数按默认大小处理，超过 <see cref="MaxPageSize"/> 时截断（0 不再表示不分页）</param>
+    /// <remarks>请求可能传 camelCase（前端 pageIndex/pageSize）或 PascalCase（服务端约定），入口统一忽略大小写，避免参数被静默忽略而永远返回第一页。</remarks>
     public Pager(IDictionary<String, String> parameters)
     {
-        if (parameters.TryGetValue(nameof(PageIndex), out var str)) PageIndex = str.ToInt();
-        if (parameters.TryGetValue(nameof(PageSize), out str))
+        if (TryGet(parameters, nameof(PageIndex), out var str)) PageIndex = str.ToInt();
+        if (TryGet(parameters, nameof(PageSize), out str))
         {
             // 外部可直接拼 ?pageSize=0 或极大值。0/负数过去表示“不分页”，等于允许一次拉走整表，
             // 现统一回退到默认大小；内部确需不分页时，构造完成后给 PageSize 赋 0（如删除全部、分片导出）。
             var size = str.ToInt();
             PageSize = size > 0 ? Math.Min(size, MaxPageSize) : Default.PageSize;
         }
-        if (parameters.TryGetValue(nameof(Desc), out str)) Desc = str.ToBoolean();
-        if (parameters.TryGetValue(nameof(StartRow), out str)) StartRow = str.ToLong();
-        if (parameters.TryGetValue(nameof(Sort), out str))
+        if (TryGet(parameters, nameof(Desc), out str)) Desc = str.ToBoolean();
+        if (TryGet(parameters, nameof(StartRow), out str)) StartRow = str.ToLong();
+        if (TryGet(parameters, nameof(Sort), out str))
         {
             // 兼容文档约定的“-字段名”倒序写法；PageParameter.Sort 只接受字段名本身
             if (str != null && str.StartsWith('-'))
@@ -141,7 +143,7 @@ public class Pager : PageParameter, IExtend
                 Sort = str;
         }
         // 复合排序优先级高于 Sort，故放在 Sort 之后赋值（PageParameter.Sort 的 setter 会清空 OrderBy）
-        if (parameters.TryGetValue(_.OrderBy, out str) && IsValidOrderBy(str)) OrderBy = str;
+        if (TryGet(parameters, _.OrderBy, out str) && IsValidOrderBy(str)) OrderBy = str;
 
         // 请求字典来自 WebHelper，大小写取决于调用方，转成有序忽略大小写的副本，避免 p["dtStart"] 这类取值抛异常
         Params = new NullableDictionary<String, String>(StringComparer.OrdinalIgnoreCase);
@@ -153,6 +155,28 @@ public class Pager : PageParameter, IExtend
     #endregion
 
     #region 方法
+    /// <summary>忽略大小写地从请求字典取参数。请求键可能是 camelCase（前端 pageIndex/pageSize）或 PascalCase</summary>
+    /// <param name="parameters">请求参数</param>
+    /// <param name="key">参数名</param>
+    /// <param name="value">取到的值</param>
+    /// <returns>是否取到</returns>
+    private static Boolean TryGet(IDictionary<String, String> parameters, String key, [NotNullWhen(true)] out String? value)
+    {
+        if (parameters.TryGetValue(key, out value)) return true;
+
+        foreach (var item in parameters)
+        {
+            if (key.EqualIgnoreCase(item.Key))
+            {
+                value = item.Value;
+                return true;
+            }
+        }
+
+        value = null;
+        return false;
+    }
+
     /// <summary>校验复合排序表达式是否安全。只允许字段名（可带表别名点号）与 asc/desc，逗号分隔</summary>
     /// <param name="orderBy">排序表达式，如 <c>Name,CreateTime desc</c></param>
     /// <returns>是否可安全交给数据层</returns>

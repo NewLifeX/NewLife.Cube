@@ -44,6 +44,28 @@ public class PagerTests
     }
 
     [Fact]
+    [System.ComponentModel.DisplayName("分页 - 小写 pageIndex/pageSize 同样生效")]
+    public void PageIndexCaseInsensitive()
+    {
+        // 前端/第三方常传 camelCase（?pageIndex=2&pageSize=5），词表按 PascalCase 命名，不得因大小写被静默忽略
+        var p = Create(("pageIndex", "2"), ("pageSize", "5"));
+
+        Assert.Equal(2, p.PageIndex);
+        Assert.Equal(5, p.PageSize);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("分页 - 省略参数即第一页与默认页大小")]
+    public void DefaultWhenOmitted()
+    {
+        // 极简 URL（/api/Admin/User）不带任何分页参数，应落到第一页与默认页大小
+        var p = Create();
+
+        Assert.Equal(1, p.PageIndex);
+        Assert.Equal(20, p.PageSize);
+    }
+
+    [Fact]
     [System.ComponentModel.DisplayName("分页 - orderBy 复合排序被接收且不进入查询条件")]
     public void OrderByAccepted()
     {
