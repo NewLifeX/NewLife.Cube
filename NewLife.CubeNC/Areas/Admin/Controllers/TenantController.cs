@@ -90,6 +90,14 @@ public class TenantController : EntityController<Tenant, TenantModel>
     {
         var rs = base.OnGetFields(kind, model);
 
+        // 配额字段只有存储，框架不强制（TENANT-多租户 §9.4）。
+        // 模型注释只写「上限」，管理员填了会以为真的生效，这里显式说明，避免误判。
+        if (kind is ViewKinds.List or ViewKinds.Detail or ViewKinds.AddForm or ViewKinds.EditForm)
+        {
+            if (rs.GetField("MaxUsers") is { } maxUsers) maxUsers.Description = "Quota only, not enforced by the framework (0 = unlimited)";
+            if (rs.GetField("MaxStorage") is { } maxStorage) maxStorage.Description = "Quota only, not enforced by the framework (0 = unlimited)";
+        }
+
         if (_tenantContext.TenantId > 0 && kind is ViewKinds.AddForm or ViewKinds.EditForm)
         {
             rs.RemoveField("Code", "Type", "Enable", "Level", "RoleIds", "RoleNames", "Expired", "MaxUsers", "MaxStorage",

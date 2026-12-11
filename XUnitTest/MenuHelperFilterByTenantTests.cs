@@ -4,6 +4,7 @@ using System.Linq;
 using NewLife.Cube;
 using NewLife.Cube.Membership;
 using NewLife.Cube.ViewModels;
+using XCode.Membership;
 using Xunit;
 
 namespace XUnitTest;
@@ -96,5 +97,23 @@ public class MenuHelperFilterByTenantTests
 
         Assert.Single(result);
         Assert.Equal(typeof(AdminOnlyController).FullName, result[0].FullName);
+    }
+
+    [Fact(DisplayName = "CheckVisible：纯 Admin 菜单在租户上下文不可见（URL 直达拦截依赖它）")]
+    public void CheckVisible_TenantMode_RejectsAdminOnly()
+    {
+        var admin = new Menu { Name = "admin", FullName = typeof(AdminOnlyController).FullName };
+        var tenant = new Menu { Name = "tenant", FullName = typeof(TenantOnlyController).FullName };
+        var both = new Menu { Name = "both", FullName = typeof(BothController).FullName };
+
+        // 租户里：纯 Admin 不可见，Tenant 与双模式可见
+        Assert.False(MenuHelper.CheckVisible(admin, true));
+        Assert.True(MenuHelper.CheckVisible(tenant, true));
+        Assert.True(MenuHelper.CheckVisible(both, true));
+
+        // 管理后台：纯 Tenant 不可见，Admin 与双模式可见
+        Assert.True(MenuHelper.CheckVisible(admin, false));
+        Assert.False(MenuHelper.CheckVisible(tenant, false));
+        Assert.True(MenuHelper.CheckVisible(both, false));
     }
 }

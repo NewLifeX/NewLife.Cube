@@ -116,6 +116,16 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
         user = ManagerProviderHelper.TryLogin(prv, httpContext);
         if (user == null) return false;
 
+        // 菜单模式校验：MenuModes.Admin 的菜单只在管理后台出现，MenuModes.Tenant 只在租户里出现。
+        // 只在菜单树里过滤挡不住 URL 直达——角色恰好有该菜单权限时，纯 Admin 菜单在租户里会被直接放行。
+        if (menu != null && CubeSetting.Current.EnableTenant && !MenuHelper.CheckVisible(menu, TenantContext.CurrentId > 0))
+        {
+            var msg = $"Access resource [{menu}] denied: menu mode does not match the current tenant context";
+            LogProvider.Provider.WriteLog(L.TLog("Access"), L.TLog("Deny"), false, msg, ip: ctx.GetUserHost());
+            DefaultSpan.Current?.AppendTag(msg);
+            return false;
+        }
+
         // 如果没有指定权限，则只要登录即可
         if (Permissions.All(e => e == PermissionFlags.None)) return true;
 
