@@ -250,7 +250,7 @@ public static class ManagerProviderHelper
     /// <summary>设置租户</summary>
     /// <param name="context"></param>
     /// <param name="userId"></param>
-    /// <returns>选中的租户编号（0=管理后台）。未开启多租户或普通用户无有效租户时返回 -1，调用方据此决定是否落 Cookie</returns>
+    /// <returns>选中的租户编号（0=管理后台）。未开启多租户时返回 -1，调用方据此决定是否落 Cookie</returns>
     public static Int32 ChooseTenant(this HttpContext context, Int32 userId)
     {
         var set = CubeSetting.Current;
@@ -259,47 +259,32 @@ public static class ManagerProviderHelper
         using var span = DefaultTracer.Instance?.NewSpan(nameof(ChooseTenant), new { userId });
 
         /*
-         * 用户登录后的租户选择逻辑：
+         * 用户登录后的租户选择逻辑（普通用户与系统管理员同一口径）：
          *  已选租户且有效
          *      直接进入已选租户
          *  已选管理后台（租户0）
-         *      系统管理员直接进入管理后台
-         *      普通用户强制进入第一个有效租户，无租户则不设置（防止越权看到全部数据）
+         *      进入管理后台（所有已登录用户可进）
          *  未选租户
          *      拥有租户
          *          进入第一个租户
          *      未有租户
-         *          系统管理员进入管理后台，普通用户不设置
+         *          进入管理后台
          */
         // GetTenantId 已按 Cookie（用户显式选择）优先解析，登录与请求解析共用同一口径
         var tenantId = GetTenantId(context);
 
         var tlist = TenantUser.FindAllByUserId(userId).Where(e => e.Enable).ToList();
 
-        // 判断是否系统管理员，管理后台（租户0）仅系统管理员可进入
-        var user = User.FindById(userId);
-        var isAdmin = user != null && user.Roles.Any(e => e.IsSystem);
-
-        // 进入最后一次使用的租户
-        // 选中结果：0=管理后台，>0=租户，-1=普通用户无有效租户（不设置上下文，防止越权看全量）
+        // 选中结果：0=管理后台，>0=租户
         var chosen = -1;
         if (tenantId.GetTenantMode() == TenantMode.Tenant && tlist.Any(e => e.TenantId == tenantId))
             chosen = tenantId; // 有效租户
         else if (tenantId.GetTenantMode() == TenantMode.AdminBackend)
-        {
-            // 管理后台仅系统管理员可进入；普通用户请求管理后台时强制进入第一个有效租户
-            if (isAdmin)
-                chosen = 0; // 系统管理员进入管理后台
-            else if (tlist.Count > 0)
-                chosen = tlist[0].TenantId; // 普通用户进入第一个租户
-        }
+            chosen = 0; // 管理后台对所有已登录用户开放
         else
         {
             // 如果 tenantId > 0 但无效，则重新选择租户
-            if (tlist.Count > 0)
-                chosen = tlist[0].TenantId; // 进入第一个租户
-            else if (isAdmin)
-                chosen = 0; // 系统管理员进入管理后台
+            chosen = tlist.Count > 0 ? tlist[0].TenantId : 0; // 进入第一个租户，没有租户则进管理后台
         }
 
         if (chosen >= 0) SetTenant(context, chosen);
@@ -360,7 +345,7 @@ public static class ManagerProviderHelper
                 return true;
             }
 
-            // 普通用户：必须是所带租户的成员（管理后台 tenantId=0 由 IsMember 拒绝，普通用户进不了管理后台）
+            // 普通用户：必须是所带租户的成员（管理后台 tenantId=0 对所有已登录用户开放，由 IsMember 放行）
             if (!TenantAccessPolicy.IsMember(resolution.TenantId, user))
             {
                 XTrace.WriteLine(L.TLog("Tenant check failed: user [{0}] is not a member of tenant [{1}], access denied", user, resolution.TenantId));
@@ -372,16 +357,19 @@ public static class ManagerProviderHelper
             return true;
         }
 
-        // 无租户标识：管理员本身不属任何租户、无需租户标识（直接进管理后台）；
-        // 普通用户只认登录时写入的租户 Cookie，缺失即拒绝（不静默替用户选租户，否则切换租户无效）。
-        if (user is IUser au && au.Roles.Any(e => e.IsSystem))
+        // 无租户标识：普通用户与管理员同一口径——有有效租户进第一个租户（保持"上次在租户里工作"的连贯），
+        // 没有任何租户才进管理后台。管理后台对所有已登录用户开放。
+        if (user is IUser au)
         {
-            context.SetTenant(0); // 管理员进管理后台，无需租户标识
+            using var scope = EntityFilterScope.SuppressAll();
+            var first = TenantUser.FindAllByUserId(user.Id).FirstOrDefault(e => e.Enable);
+
+            context.SetTenant(first != null ? first.TenantId : 0);
             return true;
         }
 
         context.Items[TenantCheckFailedReasonKey] = "MissingIdentifier";
-        return false; // 普通用户没有任何有效租户标识，拒绝
+        return false; // 非用户对象（异常身份），保持拒绝
     }
 
     /// <summary>是否显式提供了租户信息（请求头/查询参数/Cookie 非空即算，不校验有效性）。用于认证层区分"显式但无效"与"完全无标识"</summary>
@@ -1259,12 +1247,12 @@ public class TenantContextService : ITenantContext
     public ITenant Tenant => TenantContext.Current?.Tenant;
 }
 
-/// <summary>租户成员授权统一授权点（三段式之③"成员授权"，方案§4.2）。管理员豁免；普通用户须有指定租户的有效 TenantUser 绑定。
+/// <summary>租户成员授权统一授权点（三段式之③"成员授权"，方案§4.2）。管理后台（0）对所有已登录用户开放；进入具体租户须有有效 TenantUser 绑定。
 /// 认证层 ValidateTenant 与（未来的）授权过滤器共用此唯一逻辑，语义只有一份</summary>
 public static class TenantAccessPolicy
 {
-    /// <summary>校验用户是否属于指定租户。管理员豁免（可进管理后台及任意租户）；普通用户须有有效 TenantUser 绑定，且不能进管理后台（tenantId=0）</summary>
-    /// <param name="tenantId">租户Id（&gt;0 为租户；0 为管理后台，仅管理员）</param>
+    /// <summary>校验用户是否属于指定租户。管理后台（tenantId=0）对所有已登录用户开放，具体租户须有有效 TenantUser 绑定（系统管理员豁免）</summary>
+    /// <param name="tenantId">租户Id（&gt;0 为租户；0 为管理后台，所有已登录用户可进）</param>
     /// <param name="user">已认证用户</param>
     /// <returns>属于该租户返回true</returns>
     public static Boolean IsMember(Int32 tenantId, IManageUser user)
@@ -1272,8 +1260,8 @@ public static class TenantAccessPolicy
         if (user == null) return false;
         // 系统管理员豁免：可进管理后台（tenantId=0）及任意租户
         if (user is IUser u && u.Roles.Any(e => e.IsSystem)) return true;
-        // 普通用户不能进管理后台（tenantId<=0）
-        if (tenantId <= 0) return false;
+        // 管理后台对所有已登录用户开放：非系统管理员进入后只看到自身权限允许的个人资料、日志等页面
+        if (tenantId <= 0) return true;
 
         // 目标租户可能与当前上下文不同（如切换租户），显式放开租户过滤，保证能读到用户在所有租户下的绑定
         using var scope = EntityFilterScope.SuppressAll();

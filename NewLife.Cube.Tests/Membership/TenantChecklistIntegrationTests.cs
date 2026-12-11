@@ -161,7 +161,7 @@ public class TenantChecklistIntegrationTests
         }
     }
 
-    [Fact(DisplayName = "B7：已绑定用户无标识访问 → 拒绝（严格模式；原 Shadow 回落行为已随兼容期结束移除）")]
+    [Fact(DisplayName = "B7：已绑定用户无标识访问 → 进入第一个绑定租户（不再拒绝）")]
     public void B7_BoundUser_Without_Identifier_Rejected()
     {
         EnableTenant();
@@ -174,11 +174,12 @@ public class TenantChecklistIntegrationTests
             var token = loginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(token));
 
-            // 无任何租户标识访问 → 拒绝（严格模式 fail-closed，不再回落第一个绑定租户）
+            // 无任何租户标识访问 → 进入第一个绑定租户，保持"上次在租户里工作"的连贯
             TenantContext.Current = null!;
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
-            Assert.Null(_fx.Provider.TryLogin(ctx));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx));
+            Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             // 正向对照：带 X-Tenant:t1 → 放行，上下文=t1
             TenantContext.Current = null!;
@@ -481,7 +482,7 @@ public class TenantChecklistIntegrationTests
 
     #region Query 源与刷新令牌（M11/M11e/M10）
 
-    [Fact(DisplayName = "M11/M11e：访问带 Query tenantId → 有效租户放行（上下文=该租户），tenantId=0 普通用户拒绝")]
+    [Fact(DisplayName = "M11/M11e：访问带 Query tenantId → 有效租户放行，tenantId=0 普通用户进入管理后台")]
     public void M11_Access_With_QueryTenantId_Valid_Pass_Zero_Reject()
     {
         EnableTenant();
@@ -503,12 +504,13 @@ public class TenantChecklistIntegrationTests
             Assert.NotNull(current);
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
-            // ?tenantId=0（管理后台）→ 普通用户拒绝（与 M5 同语义）
+            // ?tenantId=0（管理后台）→ 放行，上下文=0（管理后台对所有已登录用户开放）
             TenantContext.Current = null!;
             var ctx0 = _fx.CreateContext();
             ctx0.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx0.Request.QueryString = new QueryString("?tenantId=0");
-            Assert.Null(_fx.Provider.TryLogin(ctx0));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx0));
+            Assert.Equal(0, TenantContext.CurrentId);
         }
         finally
         {
@@ -561,11 +563,12 @@ public class TenantChecklistIntegrationTests
             Assert.NotNull(current);
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
-            // 严格模式：新 access 无标识 → 拒绝；带 X-Tenant:t1 → 放行
+            // 新 access 无标识 → 进入第一个绑定租户（t1），与带 X-Tenant:t1 同一结果
             TenantContext.Current = null!;
             var ctxNoId = _fx.CreateContext();
             ctxNoId.Request.Headers["Authorization"] = $"Bearer {newToken.AccessToken}";
-            Assert.Null(_fx.Provider.TryLogin(ctxNoId));
+            Assert.NotNull(_fx.Provider.TryLogin(ctxNoId));
+            Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             TenantContext.Current = null!;
             var ctxOk = _fx.CreateContext();

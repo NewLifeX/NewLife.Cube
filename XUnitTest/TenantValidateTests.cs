@@ -17,7 +17,7 @@ using Xunit;
 
 namespace XUnitTest;
 
-/// <summary>多租户认证层校验（ValidateTenant）语义测试：普通用户必须携带有效租户，管理员豁免</summary>
+/// <summary>多租户认证层校验（ValidateTenant）语义测试：管理后台对所有已登录用户开放，具体租户要求成员绑定</summary>
 [Collection("SqliteDb")]
 public class TenantValidateTests : IDisposable
 {
@@ -34,18 +34,44 @@ public class TenantValidateTests : IDisposable
 
     public void Dispose() => CubeSetting.Current.EnableTenant = _origin;
 
-    [Fact(DisplayName = "多租户校验：普通用户缺租户标识被拒，管理员豁免")]
+    [Fact(DisplayName = "多租户校验：无租户标识的普通用户进第一个租户，无租户则进管理后台")]
     public void MissingIdentifier()
     {
         var ctx = new DefaultHttpContext();
         var user = CreateUser(false);
 
-        Assert.False(ctx.ValidateTenant(user));
-        Assert.Equal("MissingIdentifier", ctx.Items[ManagerProviderHelper.TenantCheckFailedReasonKey] as String);
+        // 无任何租户：进入管理后台（0），管理后台对所有已登录用户开放
+        Assert.True(ctx.ValidateTenant(user));
+        Assert.Equal(0, TenantContext.CurrentId);
 
-        var admin = CreateUser(true);
-        var ctx2 = new DefaultHttpContext();
-        Assert.True(ctx2.ValidateTenant(admin));
+        // 有一个有效租户：无标识时进入第一个租户，避免Cookie丢失后静默掉回管理后台
+        var tenant = CreateTenant();
+        try
+        {
+            new TenantUser { TenantId = tenant.Id, UserId = user.Id, Enable = true }.Insert();
+
+            TenantContext.Current = null!;
+            var ctx2 = new DefaultHttpContext();
+            Assert.True(ctx2.ValidateTenant(user));
+            Assert.Equal(tenant.Id, TenantContext.CurrentId);
+        }
+        finally
+        {
+            TenantContext.Current = null!;
+            tenant.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "多租户校验：普通用户携带管理后台标识（0）放行")]
+    public void AdminBackendOpenToNormalUser()
+    {
+        var user = CreateUser(false);
+
+        var ctx = new DefaultHttpContext();
+        ctx.Request.Headers["Cookie"] = $"TenantId-{NewLife.Common.SysConfig.Current.Name}=0";
+        Assert.True(ctx.ValidateTenant(user));
+
+        Assert.True(TenantAccessPolicy.IsMember(0, user));
     }
 
     [Fact(DisplayName = "多租户校验：显式租户不存在被拒，非成员被拒，成员放行")]

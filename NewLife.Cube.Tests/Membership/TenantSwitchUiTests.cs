@@ -211,8 +211,8 @@ public class TenantSwitchUiTests
         }
     }
 
-    [Fact(DisplayName = "SwitchTenant：普通用户切换管理后台（0）被拒绝")]
-    public void SwitchTenant_NormalUser_To_Backend_Rejected()
+    [Fact(DisplayName = "SwitchTenant：普通用户也能切换管理后台（0）")]
+    public void SwitchTenant_NormalUser_To_Backend_Succeeds()
     {
         EnableTenant();
         try
@@ -221,7 +221,9 @@ public class TenantSwitchUiTests
             _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
 
-            Assert.Throws<InvalidOperationException>(() => controller.SwitchTenant(0));
+            var res = controller.SwitchTenant(0);
+            Assert.True(res.Data);
+            Assert.Equal(0, TenantContext.CurrentId);
         }
         finally
         {
@@ -348,6 +350,54 @@ public class TenantSwitchUiTests
             Assert.Equal(0, data.GetProperty("tenantId").GetInt32());
             Assert.Equal(1, data.GetProperty("tenantMode").GetInt32()); // AdminBackend
             Assert.True(data.GetProperty("isSystemAdmin").GetBoolean());
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    [Fact(DisplayName = "Info：系统管理员进入租户后 isSystemAdmin 仍为 true（看自有角色，不被租户角色组替代）")]
+    public void Info_Keeps_SystemAdmin_Flag_In_TenantMode()
+    {
+        EnableTenant();
+        try
+        {
+            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            var ctx = _fx.CreateContext();
+            _fx.Provider.Login("admin01", TenantAuthFixture.Password, false);
+            var controller = CreateController(_fx, ctx);
+
+            var result = controller.Info() as ContentResult;
+            Assert.NotNull(result);
+
+            using var doc = JsonDocument.Parse(result!.Content!);
+            var data = doc.RootElement.GetProperty("data");
+            Assert.Equal(_fx.Tenant1.Id, data.GetProperty("tenantId").GetInt32());
+            Assert.True(data.GetProperty("isSystemAdmin").GetBoolean());
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    [Fact(DisplayName = "Tenants：系统管理员进入租户后 isSystemAdmin 仍为 true")]
+    public void Tenants_Keeps_SystemAdmin_Flag_In_TenantMode()
+    {
+        EnableTenant();
+        try
+        {
+            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            var ctx = _fx.CreateContext();
+            _fx.Provider.Login("admin01", TenantAuthFixture.Password, false);
+            var controller = CreateController(_fx, ctx);
+
+            var result = controller.Tenants() as ContentResult;
+            Assert.NotNull(result);
+
+            using var doc = JsonDocument.Parse(result!.Content!);
+            Assert.True(doc.RootElement.GetProperty("data").GetProperty("isSystemAdmin").GetBoolean());
         }
         finally
         {

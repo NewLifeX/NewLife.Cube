@@ -1052,7 +1052,7 @@ public class UserController : EntityController<User, UserModel>
         }
     }
 
-    /// <summary>切换租户。0=管理后台（仅系统管理员），&gt;0=当前用户所属的有效租户</summary>
+    /// <summary>切换租户。0=管理后台（所有已登录用户），&gt;0=当前用户所属的有效租户</summary>
     /// <param name="model"></param>
     /// <returns></returns>
     [HttpPost]
@@ -1066,10 +1066,7 @@ public class UserController : EntityController<User, UserModel>
 
         if (tagTenantId == 0)
         {
-            // 管理后台仅系统管理员可进入
-            if (user.Roles?.Any(e => e.IsSystem) != true)
-                throw new InvalidOperationException("Only system administrators can access the system administration console.");
-
+            // 管理后台对所有已登录用户开放，页面可见性由权限控制
             HttpContext.SaveTenant(0);
 
             return Redirect("/Admin");

@@ -296,7 +296,7 @@ public class TenantAuthReproTests
         }
     }
 
-    [Fact(DisplayName = "严格模式无租户标识：存量用户登录令牌不可用、请求被拒、不建绑定（回归）")]
+    [Fact(DisplayName = "无租户标识：普通用户登录后可用令牌访问，有租户进第一个租户、无租户进管理后台（回归）")]
     public void LegacyUser_LockedOut_When_Tenant_Enabled_Without_XTenant()
     {
         CubeSetting.Current.EnableTenant = true;
@@ -313,32 +313,31 @@ public class TenantAuthReproTests
             var token = loginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(token));
 
-            // ②（P0-1 已修复）无租户信息时 ChooseTenant 不再抛 NRE，仅不设置租户上下文
+            // ②（P0-1 已修复）无租户信息时 ChooseTenant 不再抛 NRE；无租户的普通用户进入管理后台（0）
             loginCtx.ChooseTenant(user.Id);
             Assert.Equal(0, TenantContext.CurrentId);
 
-            // ③ 无Cookie的API请求携带刚颁发的登录令牌，Enforce 严格 fail-closed 拒绝（TryLogin 返回 null）
+            // ③ 无Cookie的API请求携带刚颁发的登录令牌：无租户→管理后台，放行
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
-            Assert.Null(_fx.Provider.TryLogin(ctx));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx));
 
-            // ④ fail-closed：若请求能解析出租户0（管理后台，如浏览器携带 TenantId Cookie=0），
-            //    无租户绑定的普通用户得不到租户上下文，ValidateTenant 拒绝、TryLogin 返回 null（401“没有登录或登录超时”）
+            // ④ 浏览器携带 TenantId Cookie=0（管理后台）同样放行——管理后台对所有已登录用户开放
             var cookieKey = $"TenantId-{SysConfig.Current.Name}";
 
             TenantContext.Current = null!;
             var ctx2 = _fx.CreateContext();
             ctx2.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx2.Request.Headers["Cookie"] = $"{cookieKey}=0";
-            Assert.False(ctx2.ValidateTenant(user));
+            Assert.True(ctx2.ValidateTenant(user));
 
             TenantContext.Current = null!;
             var ctx3 = _fx.CreateContext();
             ctx3.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx3.Request.Headers["Cookie"] = $"{cookieKey}=0";
-            Assert.Null(_fx.Provider.TryLogin(ctx3));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx3));
 
-            // ⑤ 整个登录流程没有为存量用户建立任何租户绑定，用户被彻底锁死
+            // ⑤ 登录流程不会为存量用户自动建立租户绑定
             Assert.Empty(TenantUser.FindAllByUserId(user.Id));
 
             // ⑥ 正向对照：Enforce 下已绑定用户带 X-Tenant:t1 应正常放行——防止 TryLogin 全局损坏导致本测试误绿
@@ -511,7 +510,7 @@ public class TenantAuthExpectationTests
 
     public TenantAuthExpectationTests(TenantAuthFixture fixture) => _fx = fixture;
 
-    [Fact(DisplayName = "期望：开启多租户后，存量用户未传X-Tenant可完成登录但令牌访问被拒（严格 fail-closed）")]
+    [Fact(DisplayName = "期望：开启多租户后，存量用户未传X-Tenant可完成登录，令牌访问进入管理后台")]
     public void Expect_LegacyUser_Login_Without_XTenant_Token_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
@@ -527,10 +526,11 @@ public class TenantAuthExpectationTests
             var token = loginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(token));
 
-            // 严格模式：无租户标识的后续请求携带该令牌访问 → 拒绝（普通用户必须携带租户标识）
+            // 无租户标识的后续请求携带该令牌访问 → 放行；legacy01 没有任何租户，进入管理后台（0）
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
-            Assert.Null(_fx.Provider.TryLogin(ctx));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx));
+            Assert.Equal(0, TenantContext.CurrentId);
         }
         finally
         {
@@ -686,7 +686,7 @@ public class TenantAuthExpectationTests
         }
     }
 
-    [Fact(DisplayName = "期望：普通用户显式请求管理后台（Cookie=0）被拒，稳定拒绝不再回落（M5 修复）")]
+    [Fact(DisplayName = "普通用户显式请求管理后台（Cookie=0）：放行并进入管理后台")]
     public void Expect_NormalUser_With_AdminBackendCookie_Should_Be_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
@@ -704,15 +704,16 @@ public class TenantAuthExpectationTests
             var token = loginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(token));
 
-            // 带令牌 + Cookie=0（管理后台）访问 → 拒绝（普通用户进不了管理后台）。
-            // 修复前：回落 t1 返回 200 且时序不稳定；修复后：显式标识优先校验稳定拒绝。
+            // 带令牌 + Cookie=0（管理后台）访问 → 放行，管理后台对所有已登录用户开放。
+            // 进入后台后只看到权限允许的个人资料、日志等页面；具体租户数据仍要求成员绑定。
             TenantContext.Current = null!;
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["Cookie"] = $"{cookieKey}=0";
-            Assert.Null(_fx.Provider.TryLogin(ctx));
+            Assert.NotNull(_fx.Provider.TryLogin(ctx));
+            Assert.Equal(0, TenantContext.CurrentId);
 
-            // 正向对照：同一令牌带 X-Tenant:t1 → 放行（防止 TryLogin 全局损坏导致误绿）
+            // 正向对照：同一令牌带 X-Tenant:t1 → 放行并进入租户
             TenantContext.Current = null!;
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";

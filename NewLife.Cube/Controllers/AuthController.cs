@@ -200,12 +200,15 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         // 资料 DTO 不含密码字段，避免把凭据（哪怕是空串或哈希）下发给客户端
         var userInfo = new Areas.Admin.Models.UserInfo();
         userInfo.Copy(user);
+
+        // user.Roles 走 GetRoleIds()：租户上下文下按 TenantUser 的角色组替代自有角色组（这是租户内鉴权语义），
+        // 但「是否系统管理员」属于账号固有属性，必须看自有角色，否则系统管理员进入租户后会被误判。
         userInfo.SetPermission(user.Roles);
         userInfo.SetRoleNames(user.Roles);
 
         // 系统管理员放行全部动作：前端据此跳过 menuId#flags 权限串判断。
         // 该字段与是否开启多租户无关，必须无条件下发（角色权限串对系统管理员通常是空的）。
-        userInfo.IsSystemAdmin = user.Roles.Any(e => e.IsSystem);
+        userInfo.IsSystemAdmin = ResolveOwnRoles(user).Any(e => e.IsSystem);
 
         // 多租户信息：当前租户 + 用户可切换租户列表。未开启多租户时全部为空/空列表，前端据此隐藏租户 UI
         var set = CubeSetting.Current;
@@ -217,7 +220,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
             userInfo.TenantId = TenantContext.CurrentId;
             userInfo.TenantMode = (Int32)tc.GetTenantMode();
 
-            // 当前租户名称与可切换租户都要跨租户读取：租户上下文下 Tenant/TenantUser 实现 ITenantScope，
+            // 当前租户名称与可切换租户同样要跨租户读取：Tenant/TenantUser 实现 ITenantScope，
             // 不放开过滤会被裁剪成当前租户，导致切换器只剩一个选项。
             using var scope = EntityFilterScope.SuppressAll();
 
@@ -244,6 +247,19 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         return Json(0, "ok", userInfo);
     }
 
+    /// <summary>取账号自有角色（不受租户角色组替代影响）。租户内自有角色集合被裁剪时退回按编号逐个查找</summary>
+    /// <param name="user">用户</param>
+    /// <returns>自有角色集合</returns>
+    private static IRole[] ResolveOwnRoles(User user)
+    {
+        var ownIds = user.GetOwnRoleIds();
+
+        // Role 实现 ITenantScope，租户上下文下按编号读取会被过滤成当前租户角色，这里必须放开
+        using var scope = EntityFilterScope.SuppressAll();
+
+        return ownIds.Select(e => XCode.Membership.Role.FindById(e)).Where(e => e != null).Cast<IRole>().ToArray();
+    }
+
     /// <summary>获取当前登录用户的租户成员关系。用于个人中心「我的租户」展示，只返回本人数据</summary>
     /// <returns>租户开关、当前租户、是否系统管理员与全部成员关系（含停用关系与停用租户）</returns>
     [HttpGet]
@@ -254,7 +270,8 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         if (ManageProvider.User is not User user) throw new Exception(L.T("The current user is invalid."));
 
         var set = CubeSetting.Current;
-        var isSystem = user.Roles?.Any(e => e.IsSystem) == true;
+        // 系统管理员是账号固有属性，必须看自有角色：租户内 user.Roles 已被租户角色组替代
+        var isSystem = ResolveOwnRoles(user).Any(e => e.IsSystem);
         if (!set.EnableTenant)
             return Json(0, "ok", new
             {
@@ -276,7 +293,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
     }
 
     /// <summary>切换当前租户。多租户开启时，将所选租户写入 Cookie（HttpOnly），下次登录沿用；前端切换成功后刷新页面</summary>
-    /// <param name="tenantId">租户编号。0=管理后台（仅系统管理员），&gt;0=租户</param>
+    /// <param name="tenantId">租户编号。0=管理后台，&gt;0=租户（须为成员）</param>
     /// <returns>切换结果</returns>
     [HttpPost]
     [EntityAuthorize]
@@ -290,13 +307,8 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         if (ManageProvider.User is not User user)
             throw new InvalidOperationException(L.T("The current user is invalid."));
 
-        // 管理后台（0）仅系统管理员可进入
-        if (tenantId == 0)
-        {
-            if (!user.Roles.Any(e => e.IsSystem))
-                throw new InvalidOperationException(L.T("Only system administrators can access the system administration console."));
-        }
-        else
+        // 管理后台（0）对所有已登录用户开放：非系统管理员进入后只看到自身权限允许的个人资料、日志等页面
+        if (tenantId != 0)
         {
             // 普通租户：须存在且启用，且当前用户是成员（系统管理员豁免）
             var tenant = XCode.Membership.Tenant.FindById(tenantId);

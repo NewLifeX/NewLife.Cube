@@ -64,14 +64,11 @@ public class IndexController : ControllerBaseX, IPageDataContext
         var tenantId = Request.Query["TenantId"].ToInt(-1);
         if (tenantId >= 0 && set.EnableTenant)
         {
-            // 管理后台（AdminBackend）仅系统管理员可切换；普通用户仅能切换到其所属的有效租户
+            // 管理后台（AdminBackend）对所有已登录用户开放；具体租户要求是所属有效租户
             if (tenantId.GetTenantMode() == TenantMode.AdminBackend)
             {
-                if (user is IUser iu && iu.Roles.Any(e => e.IsSystem))
-                {
-                    HttpContext.SaveTenant(0);
-                    return Redirect("/Admin");
-                }
+                HttpContext.SaveTenant(0);
+                return Redirect("/Admin");
             }
             else if (TenantAccessPolicy.IsMember(tenantId, user))
             {
