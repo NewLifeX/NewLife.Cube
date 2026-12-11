@@ -11,6 +11,9 @@ import { buildExportUrl } from '../utils';
 
 // ======================== 类型 ========================
 
+/** 默认每页大小。与后端 Pager 默认页大小保持一致，作为「省略参数」的判定基准 */
+export const DEFAULT_PAGE_SIZE = 20;
+
 /** 分页信息 */
 export interface Pagination {
   pageIndex: number;
@@ -331,7 +334,7 @@ export class PageLogic {
       pkField: 'id',
       tableData: [],
       statData: null,
-      pagination: { pageIndex: 1, pageSize: options.defaultPageSize ?? 20, totalCount: 0 },
+      pagination: { pageIndex: 1, pageSize: options.defaultPageSize ?? DEFAULT_PAGE_SIZE, totalCount: 0 },
       chartList: [],
       loading: false,
       formLoading: false,
@@ -471,12 +474,13 @@ export class PageLogic {
 
     try {
       // 后端 Pager.PageIndex 从 1 开始、默认 1；PageSize 默认 20。
-      // 第一页不传 pageIndex，pageSize 恰为 20 不传，交由后端默认值，避免冗余参数
+      // 省略默认值：第一页不传 pageIndex，pageSize 为默认值（<=0 或等于 DEFAULT_PAGE_SIZE）不传，交由后端兜底
       const pageIndex = this.state.pagination.pageIndex;
       const pageSize = this.state.pagination.pageSize;
+      const isDefaultPageSize = pageSize <= 0 || pageSize === DEFAULT_PAGE_SIZE;
       const params: PageParams = {
         ...(pageIndex > 1 ? { pageIndex } : {}),
-        ...(pageSize !== 20 ? { pageSize } : {}),
+        ...(isDefaultPageSize ? {} : { pageSize }),
         ...searchParams,
       };
 

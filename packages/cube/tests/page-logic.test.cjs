@@ -199,6 +199,23 @@ test('loadData: 翻页后下发 pageIndex 与 pageSize', async () => {
   assert.equal(call.params.pageSize, 50);
 });
 
+test('loadData: pageSize 为 0 或负数时按默认值处理，不下发', async () => {
+  const api = createApi({}, { data: [] });
+  const { logic } = createLogic(api);
+
+  logic.setPagination(1, 0);
+  await logic.loadData('/Admin/User');
+
+  const call = api.calls.find((c) => c.name === 'getList');
+  assert.equal('pageSize' in call.params, false);
+
+  logic.setPagination(1, -5);
+  await logic.loadData('/Admin/User');
+
+  const second = api.calls.filter((c) => c.name === 'getList').pop();
+  assert.equal('pageSize' in second.params, false);
+});
+
 test('loadData: 请求失败时 loading 仍复位', async () => {
   const api = createApi({});
   api.page.getList = async () => {
