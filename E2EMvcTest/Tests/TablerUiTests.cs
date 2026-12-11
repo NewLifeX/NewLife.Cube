@@ -915,5 +915,70 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.True(await side.CountAsync() > 0, $"[{testId}] 个人中心没有渲染左侧资料卡");
         Assert.Equal(0, await side.First.Locator("a[href*='/Admin/User/TenantSetting']").CountAsync());
     }
-}
 
+    [Fact(DisplayName = "TC-TABLER-026 Tabler 日期范围支持上一/下一周期翻页")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_026_DateRangeStep()
+    {
+        const String testId = "TC-TABLER-026";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+
+        // 带日期范围查询时，应提供「上一周期 / 下一周期」整体平移入口，
+        // 否则看长周期报表只能反复手填起止日期（共享实现一直有，Tabler 曾缺失）
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/OAuthLog?dtStart=2026-01-01&dtEnd=2026-01-07");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var prev = _page.Locator("[data-role='daterange-prev']");
+        var next = _page.Locator("[data-role='daterange-next']");
+        Assert.True(await prev.CountAsync() > 0, $"[{testId}] 日期范围缺少「上一周期」");
+        Assert.True(await next.CountAsync() > 0, $"[{testId}] 日期范围缺少「下一周期」");
+
+        // 平移长度应等于原区间（7 天）：上一周期的结束日期是 2025-12-31
+        var href = await prev.First.GetAttributeAsync("href");
+        Assert.Contains("dtEnd=2025-12-31", href);
+    }
+
+    [Fact(DisplayName = "TC-TABLER-027 Tabler 列表单元格 class 不含多余字符")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_027_CellClassClean()
+    {
+        const String testId = "TC-TABLER-027";
+
+        await PageHelpers.LoginAsAdminAsync(_page);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Log");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 曾写成 class="@tdClass)"，多一个右括号会让 CSS 类名失配（text-center 等样式不生效）
+        var bad = await _page.Locator("td[class*=')']").CountAsync();
+        Assert.Equal(0, bad);
+    }
+
+    [Fact(DisplayName = "TC-TABLER-028 Tabler 表单分组按 FormGroupClass 布局")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P2")]
+    public async Task TC_TABLER_028_FormGroupClass()
+    {
+        const String testId = "TC-TABLER-028";
+        var name = $"E2E-GRP-{DateTime.Now:HHmmssfff}";
+        DatabaseHelper.SeedParameter(name);
+
+        try
+        {
+            await PageHelpers.LoginAsAdminAsync(_page);
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/Parameter/Edit?Id={DatabaseHelper.GetParameterId(name)}");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            // 普通字段走 FormGroupClass 配置的栅格类（默认 form-group col-xs-12 col-sm-6 col-lg-4），
+            // 说明 Tabler 的 _Form_Group 没有丢掉共享实现里的配置读取
+            var groups = await _page.Locator(".form-group.col-sm-6").CountAsync();
+            Assert.True(groups > 0, $"[{testId}] 表单字段没有按 FormGroupClass 布局");
+        }
+        finally
+        {
+            DatabaseHelper.DeleteParameterByName(name);
+        }
+    }
+}

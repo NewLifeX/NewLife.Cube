@@ -81,7 +81,8 @@
                     else if (df != null && (txt = df.GetText(entity, page)) != null)
                     {
                         var tdClass = df.GetTextClass(entity);
-                        <td class="@tdClass)">@Html.Raw(txt)</td>
+                        var title = df.GetTitle(entity, page);
+                        <td class="@tdClass" title="@title">@Html.Raw(txt)</td>
                     }
                     else
                     {

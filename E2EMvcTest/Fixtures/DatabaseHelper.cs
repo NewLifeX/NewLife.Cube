@@ -450,6 +450,15 @@ public static class DatabaseHelper
         return ExecuteScalar<String>(MembershipConnStr, sql, ("@name", name));
     }
 
+    /// <summary>按名称取参数字典的编号（用于直接打开编辑页）</summary>
+    /// <param name="name">参数名</param>
+    /// <returns>参数编号；不存在返回 0</returns>
+    public static Int32 GetParameterId(String name)
+    {
+        const String sql = "SELECT Id FROM Parameter WHERE Name = @name LIMIT 1";
+        return ExecuteScalar<Int32>(MembershipConnStr, sql, ("@name", name));
+    }
+
     /// <summary>写入或更新一条 Cube 分类的参数字典</summary>
     /// <param name="name">参数名</param>
     /// <param name="value">参数值</param>

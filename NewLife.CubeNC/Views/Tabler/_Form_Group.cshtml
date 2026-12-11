@@ -1,5 +1,6 @@
 ﻿@model EntityField
 @using NewLife;
+@using NewLife.Cube.ViewModels
 @using XCode;
 @using XCode.Configuration;
 @{
@@ -7,11 +8,26 @@
 	var entity = pair.Entity;
 	var field = pair.Field;
 
-	//var set = NewLife.Cube.Setting.Current;
-	//var cls = set.FormGroupClass;
-	//if (cls.IsNullOrEmpty()) { cls = "form-group col-xs-12 col-sm-6 col-lg-4"; }
+	var set = NewLife.Cube.CubeSetting.Current;
+	var cls = set.FormGroupClass;
+	if (cls.IsNullOrEmpty()) { cls = "form-group col-xs-12 col-sm-6 col-lg-4"; }
 }
-@if (field.ItemType.EqualIgnoreCase("json"))
+@* 与共享实现保持等价：html/markdown/json/大文本各走专用分片并占满整行，
+   其余走 _Form_Item 并遵循 FormGroupClass 配置（此前 Tabler 缺 html/markdown 分支，
+   这两类字段会退化成普通文本框） *@
+@if (field.ItemType.EqualIgnoreCase("html"))
+{
+	<div class="form-group col-md-12">
+		@await Html.PartialAsync("_Form_Html", Model)
+	</div>
+}
+else if (field.ItemType.EqualIgnoreCase("markdown"))
+{
+	<div class="form-group col-md-12">
+		@await Html.PartialAsync("_Form_Markdown", Model)
+	</div>
+}
+else if (field.ItemType.EqualIgnoreCase("json"))
 {
 	<div class="form-group col-md-12">
 		@await Html.PartialAsync("_Form_Json", Model)
@@ -25,7 +41,7 @@ else if (field.IsBigText())
 }
 else
 {
-	<div class="col-xs-12 col-sm-6">
+	<div class="@cls">
 		<div class="form-group mb-3 row">
 			@await Html.PartialAsync("_Form_Item", Model)
 		</div>

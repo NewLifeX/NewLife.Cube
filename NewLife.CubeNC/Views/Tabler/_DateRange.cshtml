@@ -7,6 +7,22 @@
 
     var dtStart = p["dtStart"].ToDateTime();
     var dtEnd = p["dtEnd"].ToDateTime();
+
+    // 与共享实现一致：日期范围可整体前后翻页（查看上一/下一同等长度区间）
+    var step = (Int32)(dtEnd - dtStart).TotalDays + 1;
+    var canStep = formatStr == "yyyy-MM-dd" && dtStart.Year > 2000 && dtEnd.Year > 2000;
+    var prevUrl = new System.Text.StringBuilder();
+    var nextUrl = new System.Text.StringBuilder();
+    if (canStep)
+    {
+        var prevStart = dtStart.AddDays(-step).ToString("yyyy-MM-dd");
+        var prevEnd = dtEnd.AddDays(-step).ToString("yyyy-MM-dd");
+        prevUrl = p.GetBaseUrl(true, true, true, ["dtStart", "dtEnd"]).UrlParam("dtStart", prevStart).UrlParam("dtEnd", prevEnd);
+
+        var nextStart = dtStart.AddDays(step).ToString("yyyy-MM-dd");
+        var nextEnd = dtEnd.AddDays(step).ToString("yyyy-MM-dd");
+        nextUrl = p.GetBaseUrl(true, true, true, ["dtStart", "dtEnd"]).UrlParam("dtStart", nextStart).UrlParam("dtEnd", nextEnd);
+    }
 }
 <div class="col">
     <div class=row>
@@ -14,15 +30,29 @@
             <span class="input-icon-addon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
             </span>
-            <input class="form-control" name="dtStart" id="dtStart" value="@p["dtStart"]" autocomplete="off" />
+            <input class="form-control" name="dtStart" id="dtStart" value="@p["dtStart"]" dateformat="@formatStr" autocomplete="off" />
         </div>
         <div class="col-md-6 input-icon mb-2">
-            <input class="form-control" name="dtEnd" id="dtEnd" value="@p["dtEnd"]" autocomplete="off" />
+            <input class="form-control" name="dtEnd" id="dtEnd" value="@p["dtEnd"]" dateformat="@formatStr" autocomplete="off" />
             <span class="input-icon-addon">
                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
             </span>
         </div>
     </div>
+    @if (canStep)
+    {
+        @* 上一/下一周期：整体平移同等长度的时间窗，长周期报表不用反复手填日期 *@
+        <div class="row mt-1">
+            <div class="col">
+                <a href="?@Html.Raw(prevUrl)" class="btn btn-sm btn-outline-secondary" data-role="daterange-prev" title="@L.T("Previous period")">
+                    <i class="ti ti-chevron-left" aria-hidden="true"></i> @L.T("Previous period")
+                </a>
+                <a href="?@Html.Raw(nextUrl)" class="btn btn-sm btn-outline-secondary" data-role="daterange-next" title="@L.T("Next period")">
+                    @L.T("Next period") <i class="ti ti-chevron-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    }
 </div>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
