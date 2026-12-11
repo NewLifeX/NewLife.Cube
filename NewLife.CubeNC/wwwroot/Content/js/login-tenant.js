@@ -20,4 +20,11 @@
     url.searchParams.set('tenant', code);
     window.location.href = url.toString();
   });
+
+  // 片段可能被缓存或局部替换，这里按下拉当前项同步一次文案，避免「正在登录：A」与下拉显示 B 不一致
+  var box = document.querySelector('[data-role="login-tenant"]');
+  var label = box && box.querySelector('.tenant-context-label');
+  var current = select.options[select.selectedIndex];
+  var template = box && box.getAttribute('data-template');
+  if (label && current && template) label.textContent = template.replace('{0}', current.text);
 })();
