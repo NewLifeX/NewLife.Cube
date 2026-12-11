@@ -339,6 +339,9 @@ public class UserInfo
     /// <summary>租户模式。0=未设置，1=管理后台，2=租户</summary>
     public Int32 TenantMode { get; set; }
 
+    /// <summary>租户内无权限时是否提示当前租户名（TenantDeniedTip）。关闭时前端 403 页不显示租户提示</summary>
+    public Boolean TenantDeniedTip { get; set; }
+
     /// <summary>是否系统管理员。可进入管理后台，可切换任意租户</summary>
     public Boolean IsSystemAdmin { get; set; }
 

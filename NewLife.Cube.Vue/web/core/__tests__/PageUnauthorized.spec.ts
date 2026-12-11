@@ -125,6 +125,25 @@ describe('PageUnauthorized — 未授权页', () => {
     wrapper.unmount();
   });
 
+  it('TenantDeniedTip 关闭时不显示租户提示 但仍提供切换入口', async () => {
+    h.userInfo = {
+      id: 2,
+      tenantId: 1,
+      tenantName: '默认租户',
+      enableTenant: true,
+      // 管理员关掉了「租户内无权限提示租户名」开关（与 MVC 授权层同一开关）
+      tenantDeniedTip: false,
+      tenants: [{ id: 1, code: 'Default', name: '默认租户' }],
+    };
+    const { wrapper } = await mountPage();
+
+    expect(wrapper.find('[data-cy="unauthorized-tenant"]').exists()).toBe(false);
+    // 切换入口不依赖该提示开关：用户仍需要一个出口换到有权限的租户
+    expect(wrapper.find('[data-cy="unauthorized-switch-tenant"]').exists()).toBe(true);
+
+    wrapper.unmount();
+  });
+
   it('应该不显示租户提示 当未登录或不在租户上下文', async () => {
     h.userInfo = { id: 1, tenantId: 0, enableTenant: true, tenants: [] };
     const { wrapper } = await mountPage();

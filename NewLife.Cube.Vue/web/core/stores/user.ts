@@ -74,6 +74,8 @@ export interface UserInfo {
   tenantName?: string;
   /** 租户模式。0=未设置，1=管理后台，2=租户 */
   tenantMode?: number;
+  /** 租户内无权限时是否提示当前租户名（TenantDeniedTip）。false 时不显示租户提示 */
+  tenantDeniedTip?: boolean;
   /** 当前用户所属有效租户列表（租户切换器数据源） */
   tenants?: TenantItem[];
 }

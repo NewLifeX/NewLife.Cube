@@ -210,6 +210,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         // 多租户信息：当前租户 + 用户可切换租户列表。未开启多租户时全部为空/空列表，前端据此隐藏租户 UI
         var set = CubeSetting.Current;
         userInfo.EnableTenant = set.EnableTenant;
+        userInfo.TenantDeniedTip = set.TenantDeniedTip;
         if (set.EnableTenant)
         {
             var tc = TenantContext.Current;

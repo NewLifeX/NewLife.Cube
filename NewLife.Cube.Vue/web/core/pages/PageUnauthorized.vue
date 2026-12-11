@@ -14,7 +14,7 @@
     </p>
     <div class="actions">
       <el-button
-        v-if="canSwitchTenant && tenantName"
+        v-if="canSwitchTenant"
         size="large"
         :icon="Switch"
         data-cy="unauthorized-switch-tenant"
@@ -55,10 +55,12 @@ const {
 } = getConfig();
 const loginPageUrl = reLoginParams?.loginPageUrl || '/login';
 
-/** 当前租户名称。仅登录态且处于租户上下文时非空，未登录不透露租户信息 */
+/** 当前租户名称。仅登录态、处于租户上下文、且开启 TenantDeniedTip 时非空 */
 const tenantName = computed<string>(() => {
   const info = userStore.userInfo;
   if (!info?.tenantId) return '';
+  // TenantDeniedTip 关闭时不给租户提示（与 MVC 授权层同一开关）
+  if (info.tenantDeniedTip === false) return '';
   return info.tenantName || '';
 });
 
