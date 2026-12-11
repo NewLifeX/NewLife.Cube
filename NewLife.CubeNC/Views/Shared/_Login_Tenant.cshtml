@@ -15,8 +15,11 @@
 }
 @if (showTenant)
 {
-    <div class="tenant-context" data-role="login-tenant">
-        <span class="tenant-context-text">@String.Format(L.T("Signing in to: {0}"), ctx.TenantName)</span>
+    <div class="tenant-context" data-role="login-tenant" data-template="@L.T("Signing in to: {0}")">
+        <span class="tenant-context-text">
+            <i class="fa fa-building-o" aria-hidden="true"></i>
+            <span class="tenant-context-label">@String.Format(L.T("Signing in to: {0}"), ctx.TenantName)</span>
+        </span>
         @if (showSwitch)
         {
             <span class="tenant-context-switch">
@@ -27,6 +30,7 @@
                         <option value="@item.Code" selected="@(selected ? "selected" : null)">@(item.Name ?? item.Code)</option>
                     }
                 </select>
+                <i class="fa fa-angle-down" aria-hidden="true"></i>
             </span>
         }
     </div>

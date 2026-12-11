@@ -307,36 +307,85 @@ body {
 }
 
 /* ========== 租户上下文（登录前提示与切换） ========== */
+/* 紧凑提示条：与下方用户名/密码框同一套边框、圆角、字号，切换框做成无边框的嵌入式下拉 */
 .tenant-context {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
+    min-height: 40px;
     margin: 0 0 14px;
-    padding: 6px 12px;
+    padding: 0 4px 0 12px;
+    border: 1px solid #dde3ea;
     border-radius: 8px;
-    background: #f2f7fc;
-    color: #4a5a6a;
+    background: #fafbfc;
+    color: #6a6f75;
     font-size: 13px;
+    transition: border-color .2s, box-shadow .2s;
 }
-.tenant-context-text { flex: 1 1 150px; min-width: 0; }
-.tenant-context-switch { flex: 0 0 auto; }
-.tenant-context-switch .form-control { height: 30px; padding: 4px 8px; font-size: 13px; }
-/* 皮肤分栏布局（layui/Tabler）在品牌深色区里使用高对比版本，避免浅色底在深蓝背景上看不清 */
+.tenant-context:hover { border-color: #c6ced8; }
+.tenant-context:focus-within {
+    border-color: #2b7dbc;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(43, 125, 188, .12);
+}
+.tenant-context-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.tenant-context-text > i { color: #a8b3bf; font-size: 15px; }
+.tenant-context-switch { position: relative; flex: 0 0 auto; }
+.tenant-context-switch .form-control {
+    width: auto;
+    max-width: 150px;
+    height: 28px;
+    padding: 0 26px 0 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' aria-hidden='true'%3E%3C/svg%3E") no-repeat;
+    color: #2b7dbc;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+    outline: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+.tenant-context-switch .form-control:hover { background-color: #eef4fb; }
+.tenant-context-switch .form-control:focus { background-color: #eef4fb; }
+.tenant-context-switch > i {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #2b7dbc;
+    font-size: 15px;
+    pointer-events: none;
+}
+/* 分栏皮肤（layui/Tabler）品牌区为深色背景，提示条改用半透明白底保持可读 */
 .login-split .tenant-context {
+    border-color: rgba(255, 255, 255, .28);
     background: rgba(255, 255, 255, .14);
-    color: #fff;
+    color: rgba(255, 255, 255, .85);
 }
-.login-split .tenant-context .form-control {
-    background: rgba(255, 255, 255, .92);
-    color: #262a2e;
-}
+.login-split .tenant-context:hover { border-color: rgba(255, 255, 255, .5); }
+.login-split .tenant-context-text > i,
+.login-split .tenant-context-switch > i { color: rgba(255, 255, 255, .7); }
+.login-split .tenant-context-switch .form-control { color: #fff; }
+.login-split .tenant-context-switch .form-control:hover,
+.login-split .tenant-context-switch .form-control:focus { background-color: rgba(255, 255, 255, .16); }
 .tenant-error { margin: 0 0 12px; font-size: 13px; }
 
 @media (max-width: 480px) {
-    .tenant-context { flex-direction: column; align-items: stretch; }
-    .tenant-context-switch .form-control { width: 100%; }
+    .tenant-context-switch .form-control { max-width: 96px; }
 }
 
 /* ========== 响应式 ========== */
