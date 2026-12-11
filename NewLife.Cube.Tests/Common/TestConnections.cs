@@ -44,12 +44,16 @@ internal static class TestConnections
         if (typeof(DAL).GetField("_dals", StaticFlags)?.GetValue(null) is IDictionary dals) dals.Clear();
 
         // 实体会话缓存：EntitySession<T>.Dal => _Dal ??= DAL.Create(ConnName)
+        // 同时复位架构检查标记：CheckModel 一旦跑过就置 _hasCheckModel=true，
+        // 换库后不再建表，表现为随机的 no such table（升级 XCode 后暴露）
         foreach (var factory in EntityFactory.Entities.Values)
         {
             var session = factory.Session;
             if (session == null) continue;
 
-            session.GetType().GetField("_Dal", InstanceFlags)?.SetValue(session, null);
+            var type = session.GetType();
+            type.GetField("_Dal", InstanceFlags)?.SetValue(session, null);
+            type.GetField("_hasCheckModel", InstanceFlags)?.SetValue(session, false);
         }
     }
 

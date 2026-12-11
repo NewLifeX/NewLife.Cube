@@ -23,7 +23,7 @@
   <ItemGroup>
     <PackageReference Include="NewLife.MySql" Version="1.7.2026.1209-beta0250" />
     <!-- UseLocalNewLifeSource=true 时 XCode 由 Cube 的项目引用传递进来，不能再包引用，否则版本降级 -->
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1210-beta1257" Condition="'$(UseLocalNewLifeSource)' != 'true'" />
+    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1211-beta0413" Condition="'$(UseLocalNewLifeSource)' != 'true'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NewLife.CubeNC\NewLife.CubeNC.csproj" />

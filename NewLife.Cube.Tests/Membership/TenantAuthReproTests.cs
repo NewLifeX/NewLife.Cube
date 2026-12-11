@@ -47,6 +47,9 @@ public class TenantAuthFixture : IDisposable
     /// <summary>用户服务。驱动真实登录管线：UserService.Login -> LoginByPassword -> CompleteLogin</summary>
     public UserService UserService { get; }
 
+    /// <summary>本夹具专用的临时库文件，Dispose 时删除</summary>
+    private readonly String _dbFile;
+
     /// <summary>Http上下文访问器，每个测试请求前由 <see cref="CreateContext"/> 关联当前上下文</summary>
     public HttpContextAccessor Accessor { get; }
 
@@ -76,11 +79,14 @@ public class TenantAuthFixture : IDisposable
 
     public TenantAuthFixture()
     {
-        // 1. SQLite数据库（每次重建，保证干净环境）
+        // 1. SQLite数据库
+        // 用每次唯一的库文件名，而不是「删掉再重建同一个文件」：
+        // 全量套件里其它测试类可能在同一时刻读写该库（xUnit 只保证同一个 Collection 内串行），
+        // 删文件会让它们手里的连接指向已消失的库，表现为随机的 no such table / 数据读不到。
         var dir = Path.Combine(AppContext.BaseDirectory, "Data");
         Directory.CreateDirectory(dir);
-        var dbFile = Path.Combine(dir, "CubeTenantTests.db");
-        if (File.Exists(dbFile)) File.Delete(dbFile);
+        var dbFile = Path.Combine(dir, $"CubeTenantTests_{Guid.NewGuid():N}.db");
+        _dbFile = dbFile;
 
         DAL.AddConnStr("Membership", $"Data Source={dbFile}", null, "SQLite");
         // 与 CubeService.AddCube 一致：Cube/Log 连接映射到 Membership。
@@ -151,6 +157,17 @@ public class TenantAuthFixture : IDisposable
         CubeSetting.Current.EnableTenant = false;
         CubeSetting.Current.TenantQueryPolicy = TenantQueryPolicies.DenyWithEmpty;
         TenantContext.Current = null!;
+
+        // 删除本夹具专用的临时库（连同 SQLite 的 -wal/-shm 附属文件）
+        try
+        {
+            foreach (var suffix in new[] { "", "-wal", "-shm" })
+            {
+                var file = _dbFile + suffix;
+                if (File.Exists(file)) File.Delete(file);
+            }
+        }
+        catch { /* 清理失败不影响测试结论 */ }
     }
 
     /// <summary>初始化角色、用户、租户及绑定关系</summary>
