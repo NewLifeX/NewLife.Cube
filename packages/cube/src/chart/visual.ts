@@ -36,8 +36,13 @@ export interface CubeChartItem {
   /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
   zone?: 'top' | 'bottom' | string;
   /**
-   * 渲染器。缺省用页面默认渲染器（ECharts）。
-   * 只有该图**必须**用别的库才能画时才写，写了就缩小了适用范围。
+   * 图表按钮分组。同组的多张弹窗图合成一个按钮，按钮文案取组名；
+   * 缺省时这些图共用一个默认「图表」按钮。
+   */
+  group?: string;
+  /**
+   * 渲染器。缺省走页面默认渲染器（ECharts）；
+   * 只有该图**必须**用别的库才可能更好时才写，写了就缩小启用范围。
    */
   renderer?: string;
 }
@@ -59,8 +64,13 @@ export interface CubeCardItem {
   /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
   zone?: 'top' | 'bottom' | string;
   /**
-   * 渲染器。缺省用页面默认渲染器（ECharts）。
-   * 只有该卡**必须**用别的库才能画时才写，写了就缩小了适用范围。
+   * 点击卡片时打开的图表标识（同页 `meta.charts[]` 的 key）。
+   * 配上以后卡片本身不跳转，改为弹层展示该图表；同组图表一起展示。
+   */
+  chart?: string;
+  /**
+   * 渲染器。缺省走页面默认渲染器（ECharts）；
+   * 只有该卡片**必须**用别的库才可能更好时才写，写了就缩小启用范围。
    */
   renderer?: string;
 }
