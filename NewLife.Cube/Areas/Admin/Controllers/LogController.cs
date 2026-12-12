@@ -203,6 +203,16 @@ public class LogController : ReadOnlyEntityController<XLog>
         var users = list.Where(e => !e.UserName.IsNullOrEmpty()).Select(e => e.UserName).Distinct().Count();
         var rate = total > 0 ? Math.Round((total - fail) * 100.0 / total, 1) : 0;
 
+        if (String.Equals(context.Key, "summary", StringComparison.OrdinalIgnoreCase))
+        {
+            // 日志专属分组：键名与用户页 overview 区分开，避免两个接口合并时互相覆盖
+            return new Dictionary<String, Object>
+            {
+                ["logs"] = new { value = total.ToString("n0") },
+                ["rate"] = new { value = rate.ToString("0.0") + "%", changeType = rate >= 99 ? "up" : rate >= 95 ? "warning" : "down" },
+            };
+        }
+
         if (String.Equals(context.Key, "category", StringComparison.OrdinalIgnoreCase))
         {
             // 下方卡片：按类别拆分，供列表看完明细后回看结构
@@ -241,10 +251,88 @@ public class LogController : ReadOnlyEntityController<XLog>
 
         return context.Key?.ToLowerInvariant() switch
         {
+            // 声明里指定了 antv（如看板复用本接口）时返回 G2Plot 配置，否则给 ECharts option
+            "actions" when IsRenderer(context, "antv") => BuildTopActionsAntv(list),
             "actions" => BuildTopActions(list),
+            "category" when IsRenderer(context, "chartjs") => BuildCategoryChartJs(list),
             "category" => BuildCategoryPie(list),
+            "trend" when IsRenderer(context, "chartjs") => BuildTrendChartJs(list),
             "trend" => BuildTrend(list),
             _ => null,
+        };
+    }
+
+    /// <summary>请求是否要求指定渲染器的配置。声明写 renderer 时前端会带同名查询参数</summary>
+    /// <param name="context">查询上下文</param>
+    /// <param name="name">渲染器名</param>
+    /// <returns>是否匹配</returns>
+    private static Boolean IsRenderer(ChartContext context, String name) =>
+        String.Equals(context["renderer"], name, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>分类占比的 Chart.js 环形配置</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>Chart.js 配置：type + data + options</returns>
+    private static Object BuildCategoryChartJs(List<XLog> list)
+    {
+        var groups = list
+            // 分类本应是短标签；混进来的长句（历史脏数据/描述文本）会撑爆图例，直接归到"其它"
+            .GroupBy(e => e.Category.IsNullOrEmpty() ? L.T("Unknown") : e.Category.Trim().Length > 12 ? L.T("Others") : e.Category.Trim())
+            .Select(g => new { name = g.Key, value = g.Count() })
+            .OrderByDescending(e => e.value).Take(6).ToList();
+
+        return new
+        {
+            type = "doughnut",
+            data = new
+            {
+                labels = groups.Select(e => e.name).ToArray(),
+                datasets = new Object[] { new { data = groups.Select(e => e.value).ToArray() } },
+            },
+            options = new
+            {
+                plugins = new
+                {
+                    legend = new
+                    {
+                        position = "bottom",
+                        // 分类名可能很长，压缩字号与间距，避免图例把圆环挤小或溢出
+                        labels = new { boxWidth = 10, boxHeight = 10, padding = 8, font = new { size = 11 } },
+                    },
+                },
+                layout = new { padding = new { top = 4, bottom = 4 } },
+            },
+        };
+    }
+
+    /// <summary>按天趋势的 Chart.js 折线配置</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>Chart.js 配置</returns>
+    private static Object BuildTrendChartJs(List<XLog> list)
+    {
+        var days = list
+            .GroupBy(e => e.CreateTime.Date)
+            .OrderBy(e => e.Key)
+            .Select(g => new { Date = g.Key, Total = g.Count(), Fail = g.Count(e => !e.Success) })
+            .ToList();
+
+        return new
+        {
+            type = "line",
+            data = new
+            {
+                labels = days.Select(e => e.Date.ToString("MM-dd")).ToArray(),
+                datasets = new Object[]
+                {
+                    new { label = L.T("Count"), data = days.Select(e => e.Total).ToArray(), borderWidth = 2, tension = 0.35, fill = true },
+                    new { label = L.T("Failed"), data = days.Select(e => e.Fail).ToArray(), borderWidth = 2, tension = 0.35 },
+                },
+            },
+            options = new
+            {
+                interaction = new { mode = "index", intersect = false },
+                plugins = new { legend = new { position = "top" } },
+                scales = new { y = new { beginAtZero = true } },
+            },
         };
     }
 
@@ -259,6 +347,33 @@ public class LogController : ReadOnlyEntityController<XLog>
         if (end.Year < 2000) end = DateTime.Today.AddDays(1);
 
         return XLog.Search(context["category"], context["action"], -1, null, -1, start, end, context.Keyword, new Pager { PageSize = 20000 }).ToList();
+    }
+
+    /// <summary>操作 TOP10 横向柱图（AntV G2Plot 配置）</summary>
+    /// <param name="list">日志列表</param>
+    /// <returns>G2Plot 配置：type + options</returns>
+    private static Object BuildTopActionsAntv(List<XLog> list)
+    {
+        var groups = list
+            .GroupBy(e => e.Action.IsNullOrEmpty() ? L.T("Unknown") : e.Action)
+            .Select(g => new { action = g.Key, value = g.Count() })
+            .OrderByDescending(e => e.value).Take(10).ToList();
+
+        return new
+        {
+            type = "Bar",
+            options = new
+            {
+                data = groups,
+                xField = "value",
+                yField = "action",
+                // 分类已落在 Y 轴上，再按 action 分色会让图例与轴标签重复
+                legend = false,
+                bar = new { style = new { radius = new[] { 0, 4, 4, 0 } } },
+                label = new { position = "right", style = new { fontSize = 11 } },
+                xAxis = new { title = new { text = L.T("Count") } },
+            },
+        };
     }
 
     /// <summary>操作 TOP10 横向柱图</summary>

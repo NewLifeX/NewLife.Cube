@@ -241,7 +241,7 @@
           {
             "name": "tenantId",
             "in": "query",
-            "description": "租户编号。0=管理后台（仅系统管理员），>0=租户",
+            "description": "租户编号。0=管理后台，>0=租户（须为成员）",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": [

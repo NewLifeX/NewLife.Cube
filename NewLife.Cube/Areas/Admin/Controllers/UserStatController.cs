@@ -147,12 +147,12 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
 
         var chart = new
         {
-            title = new { text = L.T("User statistics"), left = "center", top = 8 },
+            // 卡片本身就带标题，图内不再重复；顶部空间全部留给图例
             tooltip = new { trigger = "axis" },
             legend = new
             {
                 type = "scroll",
-                top = 32,
+                top = 8,
                 data = new[] { L.T("Sign-ins"), L.T("OAuth sign-ins"), L.T("Peak online"), L.T("Active"), L.T("Active (7d)"), L.T("Active (30d)"), L.T("New users"), L.T("Registered (7d)"), L.T("Registered (30d)"), L.T("Total"), L.T("Online time") },
                 // 11 条序列同屏必然交叉，默认只勾核心 4 条；其余由图例点选展开。
                 // ECharts 的 selected 未列出的项默认仍是显示，所以必须显式写全
@@ -171,11 +171,14 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
                     [L.T("Online time")] = false,
                 },
             },
-            // 标题与图例都在顶部，grid 需要让出空间，否则会压在一起看不清
-            grid = new { left = "3%", right = "4%", top = 72, bottom = "3%", containLabel = true },
+            // 图例占顶部 48px；grid 再让出空间，否则会压在一起看不清
+            grid = new { left = "3%", right = "4%", top = 56, bottom = "3%", containLabel = true },
             toolbox = new
             {
-                show = true,
+                // 卡片里空间有限，11 条序列的图例已占满顶部；工具条关掉，避免与图例、右轴标题互相压叠
+                show = false,
+                right = 8,
+                top = 4,
                 feature = new
                 {
                     mark = new { show = true },
@@ -189,8 +192,9 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
             yAxis = new Object[]
             {
                 new { type = "value", name = L.T("Users") },
-                new { type = "value", name = L.T("Total"), position = "right" },
-                new { type = "value", name = L.T("Duration"), position = "right", offset = 40, axisLabel = new { formatter = L.T("{value}s") } },
+                // 轴名放到轴末端（nameLocation=end），不与顶部图例抢位置
+                new { type = "value", name = L.T("Total"), position = "right", nameLocation = "end" },
+                new { type = "value", name = L.T("Duration"), position = "right", offset = 40, nameLocation = "end", axisLabel = new { formatter = L.T("{value}s") } },
             },
             series = kpiSeries,
         };

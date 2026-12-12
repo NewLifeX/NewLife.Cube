@@ -282,9 +282,31 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
                         .Where(e => e.RegisterTime.Year > 2000)
                         .GroupBy(e => new DateTime(e.RegisterTime.Year, e.RegisterTime.Month, 1))
                         .OrderBy(e => e.Key)
-                        .Select(e => new { month = e.Key.ToString("yyyy-MM"), count = e.Count() })
+                        .TakeLast(12)
+                        .Select(e => new { month = e.Key.ToString("yyyy-MM"), label = e.Key.ToString("yyyy-MM"), count = e.Count() })
                         .ToList();
                     if (groups.Count == 0) return null;
+
+                    // 声明里指定 antv 时给 G2Plot 配置，供看板等复用方直接换渲染器
+                    if (String.Equals(context["renderer"], "antv", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return new
+                        {
+                            type = "Column",
+                            options = new
+                            {
+                                data = groups,
+                                xField = "label",
+                                yField = "count",
+                                columnWidthRatio = 0.6,
+                                // 12 个月份足够稀疏，标签直立显示；不画图例也不必逐柱标注数值
+                                label = new { position = "top", style = new { fontSize = 11 } },
+                                xAxis = new { title = new { text = L.T("Month") }, label = new { autoRotate = false } },
+                                yAxis = new { title = new { text = L.T("Users") } },
+                                legend = false,
+                            },
+                        };
+                    }
 
                     return new
                     {
