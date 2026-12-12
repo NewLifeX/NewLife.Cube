@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
@@ -14,6 +14,7 @@
     var set = NewLife.Cube.CubeSetting.Current;
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
     res = res.TrimEnd('/');
 
     var name = cfg == null ? "" : cfg.DisplayName;
@@ -29,8 +30,8 @@
     <title>@title</title>
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
-    <link rel="stylesheet" href="@res/adminlte/css/fontawesome-all.min.css" />
-    <link rel="stylesheet" href="@res/adminlte/css/adminlte.min.css" />
+    <link rel="stylesheet" href="@res/adminlte/css/fontawesome-all.min.css?v=@ver" />
+    <link rel="stylesheet" href="@res/adminlte/css/adminlte.min.css?v=@ver" />
 </head>
 <body class="hold-transition sidebar-mini" style="overflow: hidden;">
     @await Html.PartialAsync("_Index_Navbar")
@@ -69,11 +70,11 @@
     <!-- /.content-wrapper -->
 
     <!-- jQuery -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     <!-- Bootstrap 4 -->
-    <script src="@res/adminlte/js/bootstrap.bundle.min.js"></script>
+    <script src="@res/adminlte/js/bootstrap.bundle.min.js?v=@ver"></script>
     <!-- AdminLTE -->
-    <script src="@res/adminlte/js/adminlte.min.js"></script>
+    <script src="@res/adminlte/js/adminlte.min.js?v=@ver"></script>
 
     <script type="text/javascript">
         $(function () {

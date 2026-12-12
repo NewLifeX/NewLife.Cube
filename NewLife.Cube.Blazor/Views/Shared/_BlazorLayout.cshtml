@@ -1,19 +1,22 @@
-﻿<!DOCTYPE html>
+@{
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
+}
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title></title>
     <base href="~/" />
-    <link href="~/Content/css/bootstrap.blazor.bundle.min.css" rel="stylesheet">
+    <link href="~/Content/css/bootstrap.blazor.bundle.min.css?v=@ver" rel="stylesheet">
     <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <link href="~/Content/css/site.css" rel="stylesheet">
+    <link href="~/Content/css/site.css?v=@ver" rel="stylesheet">
 </head>
 <body>
 
     @RenderBody()
 
     <script src="~/_framework/blazor.server.js"></script>
-    <script src="~/Content/js/bootstrap.blazor.bundle.min.js"></script>
+    <script src="~/Content/js/bootstrap.blazor.bundle.min.js?v=@ver"></script>
 </body>
 </html>

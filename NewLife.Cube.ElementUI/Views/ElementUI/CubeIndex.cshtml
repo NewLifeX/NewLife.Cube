@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 
     var user = ViewBag.User as IUser ?? User.Identity as IUser;
@@ -14,6 +14,7 @@
     var set = NewLife.Cube.CubeSetting.Current;
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
     res = res.TrimEnd('/');
 
     var name = cfg == null ? "" : cfg.DisplayName;
@@ -34,8 +35,8 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta charset="utf-8" />
     <title>@title</title>
-    <link href="@res/elementui/css/element.css" rel="stylesheet" />
-    <link href="@res/elementui/css/layout.css" rel="stylesheet" />
+    <link href="@res/elementui/css/element.css?v=@ver" rel="stylesheet" />
+    <link href="@res/elementui/css/layout.css?v=@ver" rel="stylesheet" />
     <style>
         .el-header {
             padding: 0px 0px 0px 0px;
@@ -124,10 +125,10 @@
 
  
 
-    <script src="@res/elementui/js/moment.min.js"></script>
-    <script src="@res/elementui/js/axios.min.js"></script>
-    <script src="@res/elementui/js/vue.min.js"></script>
-    <script src="@res/elementui/js/element.min.js"></script>
+    <script src="@res/elementui/js/moment.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/axios.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/vue.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/element.min.js?v=@ver"></script>
 
     <script>
         //Vue2.0 桌面端组件库: https://element.eleme.cn/#/zh-CN/component/cascader

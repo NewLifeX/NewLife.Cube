@@ -1,4 +1,4 @@
-﻿@model LoginViewModel
+@model LoginViewModel
 @using NewLife;
 @using NewLife.Common;
 @using NewLife.Cube.Web;
@@ -11,6 +11,7 @@
     var set = Model;
     var config = NewLife.Cube.CubeSetting.Current;
     var loginLogo = config.LoginLogo;
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -20,8 +21,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title - @SysConfig.Current.DisplayName</title>
 
-    <link href="@res/elementui/css/element.css" rel="stylesheet" />
-    <link href="@res/elementui/css/layout.css" rel="stylesheet" />
+    <link href="@res/elementui/css/element.css?v=@ver" rel="stylesheet" />
+    <link href="@res/elementui/css/layout.css?v=@ver" rel="stylesheet" />
     <style>
         html { background-color: #f2f2f2; }
         .login-page {
@@ -189,10 +190,10 @@
     </template>
 
     <!-- ElementUI -->
-    <script src="@res/elementui/js/moment.min.js"></script>
-    <script src="@res/elementui/js/axios.min.js"></script>
-    <script src="@res/elementui/js/vue.min.js"></script>
-    <script src="@res/elementui/js/element.min.js"></script>
+    <script src="@res/elementui/js/moment.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/axios.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/vue.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/element.min.js?v=@ver"></script>
     <script>
         var elReturnUrl = '@Html.Raw(set.ReturnUrl)';
 
@@ -377,8 +378,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title - @SysConfig.Current.DisplayName</title>
 
-    <link href="@res/elementui/css/element.css" rel="stylesheet" />
-    <link href="@res/elementui/css/layout.css" rel="stylesheet" />
+    <link href="@res/elementui/css/element.css?v=@ver" rel="stylesheet" />
+    <link href="@res/elementui/css/layout.css?v=@ver" rel="stylesheet" />
     <style>
         html {
             background-color: #f2f2f2;
@@ -456,10 +457,10 @@
     </template>
 
     <!-- ElementUI -->
-    <script src="@res/elementui/js/moment.min.js"></script>
-    <script src="@res/elementui/js/axios.min.js"></script>
-    <script src="@res/elementui/js/vue.min.js"></script>
-    <script src="@res/elementui/js/element.min.js"></script>
+    <script src="@res/elementui/js/moment.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/axios.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/vue.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/element.min.js?v=@ver"></script>
     <script>
         new Vue({
             el: '#app',

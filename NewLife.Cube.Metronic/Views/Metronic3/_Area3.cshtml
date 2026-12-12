@@ -12,14 +12,15 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
-<link href="~/Content/city_picker/city-picker.css" rel="stylesheet" />
+<link href="~/Content/city_picker/city-picker.css?v=@ver" rel="stylesheet" />
 <div class="d-inline-flex align-items-center pr-3">
     <div>
         <input readonly type="text" class="form-control form-control-sm" id="@(prefix)AreaId" value="@areaId" data-toggle="city-picker" placeholder="请选择省/市/区" data-level="district" data-autoPost="false" data-perfix="@prefix">
     </div>
 </div>
-<script src="~/Content/city_picker/city-picker.js"></script>
+<script src="~/Content/city_picker/city-picker.js?v=@ver"></script>
 <script>
     $.fn.citypicker.Constructor.DEFAULTS.dataUrl = '/Cube/AreaChilds?id=';
     $.fn.citypicker.Constructor.DEFAULTS.areaParents = '/Cube/AreaParents?id=';

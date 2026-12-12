@@ -1,4 +1,4 @@
-﻿@using NewLife.Common;
+@using NewLife.Common;
 @using NewLife.Cube.WebMiddleware;
 @using NewLife.Cube.Charts;
 @{
@@ -19,6 +19,8 @@
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
 
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
+
     var pageSetting = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
 }
 <!DOCTYPE html>
@@ -35,10 +37,10 @@
     <!-- 页面内联样式 -->
     @RenderSection("css", required: false)
 
-    <link href="@res/elementui/css/element.css" rel="stylesheet" />
-    <link href="@res/elementui/css/layout.css" rel="stylesheet" />
+    <link href="@res/elementui/css/element.css?v=@ver" rel="stylesheet" />
+    <link href="@res/elementui/css/layout.css?v=@ver" rel="stylesheet" />
     <!-- jQuery -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     <style>
         .main-footer {
             padding: 16px;
@@ -68,10 +70,10 @@
     </div>
 
     <!-- ElementUI -->
-    <script src="@res/elementui/js/moment.min.js"></script>
-    <script src="@res/elementui/js/axios.min.js"></script>
-    <script src="@res/elementui/js/vue.min.js"></script>
-    <script src="@res/elementui/js/element.min.js"></script>
+    <script src="@res/elementui/js/moment.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/axios.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/vue.min.js?v=@ver"></script>
+    <script src="@res/elementui/js/element.min.js?v=@ver"></script>
 
     @RenderSection("scripts", required: false)
 </body>

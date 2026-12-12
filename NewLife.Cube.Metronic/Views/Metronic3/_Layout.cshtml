@@ -1,4 +1,4 @@
-﻿@using NewLife.Common;
+@using NewLife.Common;
 @using NewLife.Cube.WebMiddleware;
 @using NewLife.Cube.Charts;
 @{
@@ -32,19 +32,19 @@
     @*上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！*@
     <title>@title</title>
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon">
-    <script src="~/metronic/plugins/global/plugins.bundle.js"></script>
+    <script src="~/metronic/plugins/global/plugins.bundle.js?v=@ver"></script>
 
     <!-- 页面内联样式 -->
     @RenderSection("css", required: false)
 
     @if (set != null && set.BootstrapSelect)
     {
-        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css">
+        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css?v=@ver">
     }
 
     <!-- Metronic 样式 -->
     <!-- 网页字体 -->
-    <script src="https://cdn.bootcss.com/webfont/1.6.16/webfontloader.js"></script>
+    <script src="https://cdn.bootcss.com/webfont/1.6.16/webfontloader.js?v=@ver"></script>
     <script>
         WebFont.load({
             google: { "families": ["Poppins:300,400,500,600,700", "Roboto:300,400,500,600,700"] },
@@ -54,18 +54,18 @@
         });
     </script>
 
-    <link href="~/metronic/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/metronic/plugins/custom/prismjs/prismjs.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/metronic/css/style.bundle.min.css" rel="stylesheet" type="text/css" />
-    <link href="~/Content/Cube.css" type="text/css" />
+    <link href="~/metronic/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/plugins/custom/prismjs/prismjs.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/css/style.bundle.min.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Cube.css?v=@ver" type="text/css" />
 
-    <link href="@res/artDialog/css/ui-dialog.css" rel="stylesheet" />
+    <link href="@res/artDialog/css/ui-dialog.css?v=@ver" rel="stylesheet" />
 
     <!-- 自定义样式 -->
     <link rel="stylesheet" href="@res/Cube.css?v=@ver">
     @if (charts != null && charts.Length > 0 || charts2 != null && charts2.Length > 0)
     {
-        <script src="@res/echarts.min.js"></script>
+        <script src="@res/echarts.min.js?v=@ver"></script>
     }
 </head>
 <body id="kt_body" class="header-mobile-fixed subheader-enabled aside-enabled aside-fixed aside-secondary-enabled page-loading">
@@ -177,13 +177,13 @@
 
     <!-- Metronic模板脚本 -->
 
-    <script src="~/metronic/plugins/custom/prismjs/prismjs.bundle.js"></script>
-    <script src="~/metronic/js/scripts.bundle.min.js"></script>
+    <script src="~/metronic/plugins/custom/prismjs/prismjs.bundle.js?v=@ver"></script>
+    <script src="~/metronic/js/scripts.bundle.min.js?v=@ver"></script>
 
     <!-- 最早引入基本脚本 [魔方原有脚本，全部移植完成后删除] -->
     @if (set != null && set.BootstrapSelect)
     {
-        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js"></script>
+        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js?v=@ver"></script>
     }
 
     @RenderSection("scripts", required: false)
@@ -389,7 +389,7 @@
     </script>
 
     <!--开关插件-->
-    <script src="@res/bootstrap_switch/bootstrap-switch.min.js"></script>
+    <script src="@res/bootstrap_switch/bootstrap-switch.min.js?v=@ver"></script>
     <script>
         $(function () {
             $("input.chkSwitch").bootstrapSwitch();
@@ -397,8 +397,8 @@
     </script>
 
     @*artDialog*@
-    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
-    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js?v=@ver"></script>
     @*模态窗Ajax删除提示*@
     <script src="@res/Cube.js?v=@ver"></script>
 </body>

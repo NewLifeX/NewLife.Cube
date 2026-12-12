@@ -14,6 +14,7 @@
     var showValue = XCode.Membership.User.FindById(userId)?.ToString();
 
     var set = NewLife.Cube.CubeSetting.Current;
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
@@ -26,8 +27,8 @@
         </div>
     
 </div>
- <link id="bscss" href="@res/bootstrap/css/bootstrap.min.css" rel="stylesheet"> 
-<script src="@res/bootstrap-suggest.js"></script>
+ <link id="bscss" href="@res/bootstrap/css/bootstrap.min.css?v=@ver" rel="stylesheet"> 
+<script src="@res/bootstrap-suggest.js?v=@ver"></script>
 <script type="text/javascript">
     $(function () {
         $("#@(id)_select").bsSuggest({

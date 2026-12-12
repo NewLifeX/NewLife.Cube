@@ -1,4 +1,4 @@
-﻿@using NewLife;
+@using NewLife;
 @using NewLife.Common;
 @using NewLife.Cube.Areas.Admin.Models;
 @model LoginViewModel
@@ -11,6 +11,7 @@
     var loginTip = config.LoginTip;
     var loginBackground = config.LoginBackground;
     var loginLogo = config.LoginLogo;
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
 <!DOCTYPE html>
 <html>
@@ -22,8 +23,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="~/assets/favicon.ico" rel="shortcut icon" type="image/x-icon">
     @*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />*@
-    <link href="~/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/style.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
 </head>
 <body id="kt_body" class="bg-white">
     <div class="d-flex flex-column flex-root">
@@ -311,8 +312,8 @@
             </div>
         </div>
     </div>
-    <script src="~/assets/plugins/global/plugins.bundle.js"></script>
-    <script src="~/assets/js/scripts.bundle.js"></script>
+    <script src="~/assets/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/scripts.bundle.js?v=@ver"></script>
 
     <script>
         var returnUrl = '@Html.Raw(set.ReturnUrl)';

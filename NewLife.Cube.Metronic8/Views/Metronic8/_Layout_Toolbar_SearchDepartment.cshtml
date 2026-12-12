@@ -14,6 +14,7 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
 
 <div class="d-inline-flex align-items-center mx-3" style="position:relative">
@@ -28,7 +29,7 @@
     </div>
 </div>
 
-<script src="~/Content/bootstrap-suggest.js"></script>
+<script src="~/Content/bootstrap-suggest.js?v=@ver"></script>
 <script type="text/javascript">
     $(function () {
         $("#@(id)_select").bsSuggest({

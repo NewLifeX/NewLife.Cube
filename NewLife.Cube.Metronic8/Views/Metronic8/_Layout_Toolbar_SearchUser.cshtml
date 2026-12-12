@@ -14,6 +14,7 @@
     var showValue = XCode.Membership.User.FindById(userId)?.ToString();
 
     var set = NewLife.Cube.CubeSetting.Current;
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
@@ -31,8 +32,8 @@
     </div>
 </div>
 
-<script src="~/metronic/plugins/global/plugins.bundle.js"></script>
-<script src="~/Content/bootstrap-suggest.js"></script>
+<script src="~/metronic/plugins/global/plugins.bundle.js?v=@ver"></script>
+<script src="~/Content/bootstrap-suggest.js?v=@ver"></script>
 <script type="text/javascript">
     $(function () {
         $("#@(id)_select").bsSuggest({

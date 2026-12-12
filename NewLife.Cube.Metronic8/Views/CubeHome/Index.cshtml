@@ -1,4 +1,4 @@
-﻿@using NewLife;
+@using NewLife;
 @using NewLife.Common;
 @using NewLife.Web
 @{
@@ -9,6 +9,8 @@
 
     var page = "/";
     page = page.EnsureEnd("/") + "Admin";
+
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
 <!DOCTYPE html>
 <html>
@@ -16,8 +18,8 @@
     <meta name="viewport" content="width=device-width" />
     <title>@SysConfig.Current.DisplayName</title>
     <meta http-equiv="refresh" content="0;url=@(page)">
-    <link href="~/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/style.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
 </head>
 <body class="bg-body">
     <div class="d-flex flex-column flex-root">
@@ -48,7 +50,7 @@
         </div>
     </div>
 
-    <script src="~/assets/plugins/global/plugins.bundle.js"></script>
-    <script src="~/assets/js/scripts.bundle.js"></script>
+    <script src="~/assets/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/scripts.bundle.js?v=@ver"></script>
 </body>
 </html>

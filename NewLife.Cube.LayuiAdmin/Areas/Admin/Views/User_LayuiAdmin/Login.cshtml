@@ -1,4 +1,4 @@
-﻿@using NewLife;
+@using NewLife;
 @using NewLife.Common;
 @using NewLife.Cube.Areas.Admin.Models;
 @using NewLife.Cube;
@@ -11,6 +11,7 @@
     var config = NewLife.Cube.CubeSetting.Current;
     var loginBackground = config.LoginBackground;
     var loginLogo = config.LoginLogo;
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
 <!DOCTYPE html>
 <html>
@@ -21,8 +22,8 @@
     <meta name="description" content="@SysConfig.Current.Company">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon">
-    <link href="~/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/style.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
 </head>
 <body id="kt_body" class="bg-white">
     <div class="d-flex flex-column flex-root">
@@ -255,8 +256,8 @@
             </div>
         </div>
     </div>
-    <script src="~/assets/plugins/global/plugins.bundle.js"></script>
-    <script src="~/assets/js/scripts.bundle.js"></script>
+    <script src="~/assets/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/scripts.bundle.js?v=@ver"></script>
     <script>
         var laReturnUrl = '@Html.Raw(set.ReturnUrl)';
         var _laFpCh = 'Sms', _laFpCd = 0, _laFpTimer = null;
@@ -418,8 +419,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
-    <link href="~/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/style.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
 </head>
 <body id="kt_body" class="bg-white">
     <div class="d-flex flex-column flex-root">
@@ -541,8 +542,8 @@
 
         </div>
     </div>
-    <script src="~/assets/plugins/global/plugins.bundle.js"></script>
-    <script src="~/assets/js/scripts.bundle.js"></script>
-    <script src="~/assets/js/custom/authentication/sign-in/general.js"></script>
+    <script src="~/assets/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/scripts.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/custom/authentication/sign-in/general.js?v=@ver"></script>
 </body>
 </html>

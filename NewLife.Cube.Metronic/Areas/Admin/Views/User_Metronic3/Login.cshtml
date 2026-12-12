@@ -1,10 +1,11 @@
-﻿@model LoginViewModel
+@model LoginViewModel
 @using NewLife.Common;
 @{
     Layout = null;
     ViewBag.Title = "登录";
 
     var res = Model.ResourceUrl;
+    var ver = typeof(NewLife.Cube.ControllerBaseX).Assembly.GetName().Version;
 }
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -18,11 +19,11 @@
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
     <!-- 自定义样式-->
-    <link href="~/metronic/css/pages/login/login-1.css" rel="stylesheet" type="text/css" />
+    <link href="~/metronic/css/pages/login/login-1.css?v=@ver" rel="stylesheet" type="text/css" />
     <!-- 基本样式 -->
-    <link href="~/metronic/plugins/global/plugins.bundle.css" rel="stylesheet" />
-    <link href="~/metronic/plugins/custom/prismjs/prismjs.bundle.css" rel="stylesheet" />
-    <link href="~/metronic/css/style.bundle.css" rel="stylesheet" />
+    <link href="~/metronic/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" />
+    <link href="~/metronic/plugins/custom/prismjs/prismjs.bundle.css?v=@ver" rel="stylesheet" />
+    <link href="~/metronic/css/style.bundle.css?v=@ver" rel="stylesheet" />
 </head>
 <body id="kt-body" class="header-mobile-fixed subheader-enabled aside-enabled aside-fixed aside-secondary-enabled page-loading">
     <!--布局容器-->
@@ -105,11 +106,11 @@
             }, "font-family": "Poppins"
         };</script>
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="~/metronic/plugins/global/plugins.bundle.js"></script>
-    <script src="~/metronic/plugins/custom/prismjs/prismjs.bundle.js"></script>
-    <script src="~/metronic/js/scripts.bundle.min.js"></script>
+    <script src="~/metronic/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/metronic/plugins/custom/prismjs/prismjs.bundle.js?v=@ver"></script>
+    <script src="~/metronic/js/scripts.bundle.min.js?v=@ver"></script>
 
-    <script src="@res/js/md5.js"></script>
+    <script src="@res/js/md5.js?v=@ver"></script>
 
     <script type="text/javascript">
         function md5_plain(p) {

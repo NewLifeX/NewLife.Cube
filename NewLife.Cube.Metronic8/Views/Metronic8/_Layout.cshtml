@@ -1,4 +1,4 @@
-﻿@using NewLife.Common;
+@using NewLife.Common;
 @using NewLife.Cube.WebMiddleware;
 @using NewLife.Cube.Charts;
 @{
@@ -37,23 +37,23 @@
     <!-- 自定义样式 -->
     @RenderSection("css", required: false)
     <!-- 核心脚本 -->
-    <link href="~/assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="~/assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/plugins/global/plugins.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/style.bundle.css?v=@ver" rel="stylesheet" type="text/css" />
 
     <!-- 全局脚本 -->
-    <script src="~/assets/plugins/global/plugins.bundle.js"></script>
-    <script src="~/assets/js/scripts.bundle.js"></script>
+    <script src="~/assets/plugins/global/plugins.bundle.js?v=@ver"></script>
+    <script src="~/assets/js/scripts.bundle.js?v=@ver"></script>
 
     @if (charts != null && charts.Length > 0 || charts2 != null && charts2.Length > 0)
     {
-        <script src="@res/echarts/echarts.min.js"></script>
+        <script src="@res/echarts/echarts.min.js?v=@ver"></script>
 
         // 图表主题
         var name = set.EChartsTheme;
         if (name.EqualIgnoreCase("Default")) name = "";
         if (!name.IsNullOrEmpty())
         {
-            <script src="@res/echarts/theme/@(name).js"></script>
+            <script src="@res/echarts/theme/@(name).js?v=@ver"></script>
         }
     }
 </head>
@@ -120,7 +120,7 @@
     <div id="div_footer"></div>
     <!----------------------------------------以下为Javascript脚本区域----------------------------------------------------------------->
     <!--魔方自定义脚本-->
-    <script src="~/assets/cube.js"></script>
+    <script src="~/assets/cube.js?v=@ver"></script>
     <!--自定义脚本-->
     @RenderSection("scripts", required: false)
 
