@@ -16,6 +16,8 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
 }
 
 <div class="form-group" style="position:relative">
@@ -30,7 +32,7 @@
     </div>
 </div>
 
-<script src="@res/bootstrap-suggest.js"></script>
+<script src="@res/bootstrap-suggest.js?v=@ver"></script>
 <script type="text/javascript">
     $(function () {
         @if (Model.ConditionFields != null && Model.ConditionFields.Count > 0)

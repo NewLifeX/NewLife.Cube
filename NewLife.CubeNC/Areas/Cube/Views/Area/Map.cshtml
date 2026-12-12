@@ -20,6 +20,8 @@
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
 
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
+
     var provinces = Area.Root.Childs;
     // ECharts 内置文案跟随界面语言，中文用 ZH，其余用内置的 EN
     var echartsLocale = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.EqualIgnoreCase("zh") ? "ZH" : "EN";
@@ -62,18 +64,18 @@
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
-    <script src="@res/echarts/echarts.min.js"></script>
-    <script src="@res/echarts/dataTool.min.js"></script>
-    <script src="@res/echarts/bmap.min.js"></script>
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>*@
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/dataTool.min.js"></script>*@
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-gl@2/dist/echarts-gl.min.js"></script>*@
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-stat@latest/dist/ecStat.min.js"></script>*@
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>*@
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>*@
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
+    <script src="@res/echarts/echarts.min.js?v=@ver"></script>
+    <script src="@res/echarts/dataTool.min.js?v=@ver"></script>
+    <script src="@res/echarts/bmap.min.js?v=@ver"></script>
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js?v=@ver"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/dataTool.min.js?v=@ver"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-gl@2/dist/echarts-gl.min.js?v=@ver"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-stat@latest/dist/ecStat.min.js?v=@ver"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js?v=@ver"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js?v=@ver"></script>*@
     <script type="text/javascript" src="https://api.map.baidu.com/api?v=2.0&ak=1oZMeCCk9B0EzP5CrzaT4S7i6VFH0o2b"></script>
-    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/bmap.min.js"></script>*@
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/bmap.min.js?v=@ver"></script>*@
 
     <style type="text/css">
         .anchorBL {

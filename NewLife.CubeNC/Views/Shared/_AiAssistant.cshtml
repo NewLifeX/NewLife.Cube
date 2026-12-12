@@ -9,6 +9,7 @@
     // 统一由服务端注入端点地址与目标页面标识（data-ai-area / data-ai-controller），前端直接读取，不再自行拼接端点地址。
     var area = ViewContext.RouteData.Values["area"] + "";
     var controller = ViewContext.RouteData.Values["controller"] + "";
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
 }
 @if (set.AISwitch && user != null)
 {
@@ -66,8 +67,8 @@
         </div>
     </div>
     <script>window.CubeAI_MermaidUrl = '@set.GetMermaidUrl()';</script>
-    <script src="~/Content/marked/marked.min.js"></script>
-    <script src="~/js/ai-assistant.js"></script>
+    <script src="~/Content/marked/marked.min.js?v=@ver"></script>
+    <script src="~/js/ai-assistant.js?v=@ver"></script>
     <style>
         /* AI 助手浮窗样式（主题无关），主色/辅色由 CubeSetting 配置 */
         #aiAssistant { --ai-primary: @set.AIPrimaryColor; --ai-secondary: @set.AISecondaryColor; }

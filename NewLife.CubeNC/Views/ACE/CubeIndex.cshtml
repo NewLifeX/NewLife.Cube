@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 
     var User = ViewBag.User;
@@ -12,6 +12,8 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
 
     // 多标签：首页 URL 为空时回退到工作台；关闭后完全回到单 iframe
     var mainUrl = ViewBag.Main as String;
@@ -32,46 +34,46 @@
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
     <!-- bootstrap & fontawesome -->
-    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css?v=@ver" />
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css?v=@ver" />
 
     <!-- page specific plugin styles -->
     <!-- text fonts -->
-    <link rel="stylesheet" href="@res/ace/css/ace-fonts.min.css" />
+    <link rel="stylesheet" href="@res/ace/css/ace-fonts.min.css?v=@ver" />
 
     <!-- ace styles -->
-    <link rel="stylesheet" href="@res/ace/css/ace.min.css" class="ace-main-stylesheet" id="main-ace-style" />
+    <link rel="stylesheet" href="@res/ace/css/ace.min.css?v=@ver" class="ace-main-stylesheet" id="main-ace-style" />
     @*artdialog style*@
-    <link href="@res/artDialog/css/ui-dialog.css" rel="stylesheet" />
+    <link href="@res/artDialog/css/ui-dialog.css?v=@ver" rel="stylesheet" />
 
     <!--[if lte IE 9]>
-        <link rel="stylesheet" href="@res/ace/css/ace-part2.min.css" class="ace-main-stylesheet" />
+        <link rel="stylesheet" href="@res/ace/css/ace-part2.min.css?v=@ver" class="ace-main-stylesheet" />
     <![endif]-->
     <!--[if lte IE 9]>
-        <link rel="stylesheet" href="@res/ace/css/ace-ie.min.css" />
+        <link rel="stylesheet" href="@res/ace/css/ace-ie.min.css?v=@ver" />
     <![endif]-->
     <!-- inline styles related to this page -->
     <!-- 自定义样式 -->
-    <link rel="stylesheet" href="@res/Cube.css" type="text/css" />
+    <link rel="stylesheet" href="@res/Cube.css?v=@ver" type="text/css" />
     <!-- ACE 主题现代化样式 -->
-    <link rel="stylesheet" href="@res/ace-ui.css" type="text/css" />
+    <link rel="stylesheet" href="@res/ace-ui.css?v=@ver" type="text/css" />
     <!-- 菜单搜索 -->
-    <link rel="stylesheet" href="@res/menu-search.css" type="text/css" />
+    <link rel="stylesheet" href="@res/menu-search.css?v=@ver" type="text/css" />
     @if (enableTabs)
     {
         <!-- 多标签 -->
-        <link rel="stylesheet" href="@res/cube-tabs.css" type="text/css" />
+        <link rel="stylesheet" href="@res/cube-tabs.css?v=@ver" type="text/css" />
     }
     <!-- ace settings handler -->
-    <script src="@res/ace/js/ace-extra.min.js"></script>
+    <script src="@res/ace/js/ace-extra.min.js?v=@ver"></script>
 
     <!-- HTML5shiv and Respond.js for IE8 to support HTML5 elements and media queries -->
     <!--[if lte IE 8]>
-    <script src="@res/js/html5shiv.min.js"></script>
-    <script src="@res/js/respond.min.js"></script>
+    <script src="@res/js/html5shiv.min.js?v=@ver"></script>
+    <script src="@res/js/respond.min.js?v=@ver"></script>
     <![endif]-->
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
 </head>
 <body class="skin-3 no-skin" style="overflow: hidden;">
     @await Html.PartialAsync("_Navbar")
@@ -146,23 +148,23 @@
     </div>
     <!-- /.main-container -->
     <!-- basic scripts -->
-    <script src="@res/bootstrap/js/bootstrap.min.js"></script>
-    <script src="@res/js/jquery-ui.custom.min.js"></script>
-    <script src="@res/js/jquery.ui.touch-punch.min.js"></script>
+    <script src="@res/bootstrap/js/bootstrap.min.js?v=@ver"></script>
+    <script src="@res/js/jquery-ui.custom.min.js?v=@ver"></script>
+    <script src="@res/js/jquery.ui.touch-punch.min.js?v=@ver"></script>
 
     <!-- ace scripts -->
-    <script src="@res/ace/js/ace-elements.min.js"></script>
-    <script src="@res/ace/js/ace.min.js"></script>
+    <script src="@res/ace/js/ace-elements.min.js?v=@ver"></script>
+    <script src="@res/ace/js/ace.min.js?v=@ver"></script>
     @*artDialog*@
-    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
-    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js?v=@ver"></script>
 
     <!-- 菜单搜索：纯前端内存过滤，选择后切换 iframe 并定位左侧菜单 -->
-    <script src="@res/js/menu-search.js"></script>
+    <script src="@res/js/menu-search.js?v=@ver"></script>
     @if (enableTabs)
     {
         <!-- 多标签：打开/切换/关闭/刷新/会话恢复 -->
-        <script src="@res/js/cube-tabs.js"></script>
+        <script src="@res/js/cube-tabs.js?v=@ver"></script>
     }
 
     <script type="text/javascript">

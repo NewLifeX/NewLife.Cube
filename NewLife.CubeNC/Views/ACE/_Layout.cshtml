@@ -43,26 +43,26 @@
 
     @if (set != null && set.BootstrapSelect)
     {
-        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css">
+        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css?v=@ver">
     }
 
-    <link rel="stylesheet" href="@res/DateTimePicker/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="@res/DateTimePicker/bootstrap-datetimepicker.min.css?v=@ver">
 
-    <link rel="stylesheet" href="@res/bootstrap_switch/bootstrap-switch.min.css">
+    <link rel="stylesheet" href="@res/bootstrap_switch/bootstrap-switch.min.css?v=@ver">
 
     <!-- 最后引入基本样式 -->
-    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css">
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css?v=@ver">
 
-    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-responsive.min.css">
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-theme.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-responsive.min.css?v=@ver">
 
     <!-- 文本字体 -->
-    <link rel="stylesheet" href="@res/ace/css/ace-fonts.min.css">
+    <link rel="stylesheet" href="@res/ace/css/ace-fonts.min.css?v=@ver">
     <!-- ace 样式 -->
-    <link rel="stylesheet" href="@res/ace/css/ace.min.css" class="ace-main-stylesheet" id="main-ace-style">
+    <link rel="stylesheet" href="@res/ace/css/ace.min.css?v=@ver" class="ace-main-stylesheet" id="main-ace-style">
     @*artdialog style*@
-    <link href="@res/artDialog/css/ui-dialog.css" rel="stylesheet" />
+    <link href="@res/artDialog/css/ui-dialog.css?v=@ver" rel="stylesheet" />
 
     <!-- 自定义样式 -->
     <link rel="stylesheet" href="@res/Cube.css?v=@ver">
@@ -74,17 +74,17 @@
     @RenderSection("css", required: false)
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     @if (charts != null && charts.Count > 0 || charts2 != null && charts2.Count > 0)
     {
-        <script src="@res/echarts/echarts.min.js"></script>
+        <script src="@res/echarts/echarts.min.js?v=@ver"></script>
 
         // 图表主题
         var name = set.EChartsTheme;
         if (name.EqualIgnoreCase("Default")) name = "";
         if (!name.IsNullOrEmpty())
         {
-            <script src="@res/echarts/theme/@(name).js"></script>
+            <script src="@res/echarts/theme/@(name).js?v=@ver"></script>
         }
     }
 </head>
@@ -120,20 +120,20 @@
         }
     </div>
     <!-- 最早引入基本脚本 -->
-    <script src="@res/bootstrap/js/bootstrap.min.js"></script>
+    <script src="@res/bootstrap/js/bootstrap.min.js?v=@ver"></script>
     @if (set != null && set.BootstrapSelect)
     {
-        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js"></script>
+        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js?v=@ver"></script>
     }
 
     @RenderSection("scripts", required: false)
 
     <!--日历控件支持-->
-    <script src="@res/DateTimePicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="@res/DateTimePicker/bootstrap-datetimepicker.min.js?v=@ver"></script>
     @* 日期控件只内置中文词包，非中文界面回退控件自带英文，避免德语界面出现中文月份 *@
     @if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh")
     {
-        <script src="@res/DateTimePicker/bootstrap-datetimepicker.zhCN.js"></script>
+        <script src="@res/DateTimePicker/bootstrap-datetimepicker.zhCN.js?v=@ver"></script>
     }
     <script>
         $(function () {
@@ -245,7 +245,7 @@
     </script>
 
     <!--开关插件-->
-    <script src="@res/bootstrap_switch/bootstrap-switch.min.js"></script>
+    <script src="@res/bootstrap_switch/bootstrap-switch.min.js?v=@ver"></script>
     <script>
         $(function () {
             $("input.chkSwitch").bootstrapSwitch();
@@ -253,8 +253,8 @@
     </script>
 
     @*artDialog*@
-    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
-    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js?v=@ver"></script>
     @*模态窗Ajax删除提示*@
     <script src="@res/Cube.js?v=@ver"></script>
 

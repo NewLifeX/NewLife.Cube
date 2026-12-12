@@ -39,16 +39,16 @@
 
     @if (set != null && set.BootstrapSelect)
     {
-        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css">
+        <link rel="stylesheet" href="@res/bootstrap/css/bootstrap-multiselect.css?v=@ver">
     }
 
-    <link rel="stylesheet" href="@res/DateTimePicker/bootstrap-datetimepicker.min.css">
-    <link rel="stylesheet" href="@res/bootstrap_switch/bootstrap-switch.min.css">
+    <link rel="stylesheet" href="@res/DateTimePicker/bootstrap-datetimepicker.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/bootstrap_switch/bootstrap-switch.min.css?v=@ver">
 
     @* 内容页沿用 Cube 通用组件：Bootstrap 3 栅格/表单/表格 + FontAwesome 图标，layui 只负责外壳 *@
-    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css">
-    <link rel="stylesheet" href="@res/layui/css/layui.css">
+    <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/layui/css/layui.css?v=@ver">
     @* ace-ui.css 提供工作台组件、数据表、表单、分页器等 Cube 内容组件基线；layui_cube.css 在其上做 layui 化覆盖 *@
     <link rel="stylesheet" href="@res/Cube.css?v=@ver">
     <link rel="stylesheet" href="@res/ace-ui.css?v=@ver">
@@ -58,17 +58,17 @@
     @RenderSection("css", required: false)
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     @if (charts != null && charts.Count > 0 || charts2 != null && charts2.Count > 0)
     {
-        <script src="@res/echarts/echarts.min.js"></script>
+        <script src="@res/echarts/echarts.min.js?v=@ver"></script>
 
         // 图表主题
         var name = set.EChartsTheme;
         if (name.EqualIgnoreCase("Default")) name = "";
         if (!name.IsNullOrEmpty())
         {
-            <script src="@res/echarts/theme/@(name).js"></script>
+            <script src="@res/echarts/theme/@(name).js?v=@ver"></script>
         }
     }
 </head>
@@ -92,21 +92,21 @@
     </div>
 
     <!-- 脚本 -->
-    <script src="@res/bootstrap/js/bootstrap.min.js"></script>
+    <script src="@res/bootstrap/js/bootstrap.min.js?v=@ver"></script>
     @if (set != null && set.BootstrapSelect)
     {
-        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js"></script>
+        <script src="@res/bootstrap/js/bootstrap-multiselect.min.js?v=@ver"></script>
     }
-    <script src="@res/layui/layui.js"></script>
-    <script src="@res/layui/layui_cube.js"></script>
+    <script src="@res/layui/layui.js?v=@ver"></script>
+    <script src="@res/layui/layui_cube.js?v=@ver"></script>
 
     @RenderSection("scripts", required: false)
 
-    <script src="@res/DateTimePicker/bootstrap-datetimepicker.min.js"></script>
+    <script src="@res/DateTimePicker/bootstrap-datetimepicker.min.js?v=@ver"></script>
     @* 日期控件只内置中文词包，非中文界面回退控件自带英文，避免德语界面出现中文月份 *@
     @if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh")
     {
-        <script src="@res/DateTimePicker/bootstrap-datetimepicker.zhCN.js"></script>
+        <script src="@res/DateTimePicker/bootstrap-datetimepicker.zhCN.js?v=@ver"></script>
     }
     <script>
         $(function () {
@@ -201,7 +201,7 @@
     </script>
 
     <!--开关插件-->
-    <script src="@res/bootstrap_switch/bootstrap-switch.min.js"></script>
+    <script src="@res/bootstrap_switch/bootstrap-switch.min.js?v=@ver"></script>
     <script>
         $(function () {
             $("input.chkSwitch").bootstrapSwitch();
@@ -209,8 +209,8 @@
     </script>
 
     @*artDialog*@
-    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
-    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js?v=@ver"></script>
     @*模态窗Ajax删除提示*@
     <script src="@res/Cube.js?v=@ver"></script>
 

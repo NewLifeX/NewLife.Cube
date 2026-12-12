@@ -19,6 +19,8 @@
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
 
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
+
     // 问候语
     var hour = DateTime.Now.Hour;
     var greet = hour < 6 ? L.T("It's late") : hour < 12 ? L.T("Good morning") : hour < 14 ? L.T("Good noon") : hour < 18 ? L.T("Good afternoon") : L.T("Good evening");
@@ -41,7 +43,6 @@
             @if (isAdmin)
             {
                 <button type="button" class="btn" id="btn-widget-refresh" title="@L.T("Refresh data")"><i class="fa fa-refresh"></i> @L.T("Refresh")</button>
-                <button type="button" class="btn btn-solid" onclick="window.CubeAI && CubeAI.diagnose()" title="@L.T("AI system diagnosis")"><i class="fa fa-heartbeat"></i> @L.T("AI diagnosis")</button>
             }
             @if (hiddenWidgets.Count > 0)
             {
@@ -193,13 +194,8 @@ if (isAdmin && info.WidgetType == WidgetTypes.Kpi && info.Category.EqualIgnoreCa
     </div>
 </div>
 
-@if (isAdmin)
-{
-    @await Html.PartialAsync("_AiDiagnoseModal")
-}
-
 @section scripts {
-    <script src="@res/js/jquery-ui.custom.min.js"></script>
+    <script src="@res/js/jquery-ui.custom.min.js?v=@ver"></script>
     <script>
         // 关闭所有卡片菜单与恢复面板
         function closeMenus() {

@@ -11,6 +11,12 @@
     var isSplit = String.Equals(skin, "layui", StringComparison.OrdinalIgnoreCase) ||
         String.Equals(skin, "tabler", StringComparison.OrdinalIgnoreCase);
 }
+
+@functions {
+    /// <summary>资源版本号，用于 css/js 的 ?v= 参数。取程序集版本（形如 6.17.9842.42511，每次生成自动递增，
+    /// 文件版本 6.17.yyyy.Mdd 只精确到天，同一天内多次编译不变，无法刷新缓存</summary>
+    static String AssetVersion() => typeof(ControllerBaseX).Assembly.GetName().Version?.ToString() ?? "";
+}
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
@@ -23,21 +29,21 @@
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
     <!-- 基本样式 -->
-    <link href="@res/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="@res/bootstrap/css/bootstrap.min.css?v=@AssetVersion()" rel="stylesheet" />
     <!-- 自定义样式-->
-    <link href="@res/Cube.css" rel="stylesheet" />
+    <link href="@res/Cube.css?v=@AssetVersion()" rel="stylesheet" />
     <!-- 登录页样式（独立 css，避免与 Cube.css 旧 .cube-login 样式冲突） -->
-    <link href="@res/cube-login.css" rel="stylesheet" />
+    <link href="@res/cube-login.css?v=@AssetVersion()" rel="stylesheet" />
     <!-- 图标：FontAwesome（本地） -->
-    <link href="@res/bootstrap/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="@res/bootstrap/css/font-awesome.min.css?v=@AssetVersion()" rel="stylesheet" />
     @* 皮肤级登录页覆盖：Layui/Tabler 采用设计稿的左右分栏品牌区 *@
     @if (String.Equals(skin, "layui", StringComparison.OrdinalIgnoreCase))
     {
-        <link href="@res/layui/css/layui_login.css" rel="stylesheet" />
+        <link href="@res/layui/css/layui_login.css?v=@AssetVersion()" rel="stylesheet" />
     }
     else if (String.Equals(skin, "tabler", StringComparison.OrdinalIgnoreCase))
     {
-        <link href="@res/tabler/css/tabler-login.css" rel="stylesheet" />
+        <link href="@res/tabler/css/tabler-login.css?v=@AssetVersion()" rel="stylesheet" />
     }
 </head>
 <body class="theme-@skinClass">
@@ -119,16 +125,16 @@
     </div>
 
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
-    <script src="@res/bootstrap/js/bootstrap.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@AssetVersion()"></script>
+    <script src="@res/bootstrap/js/bootstrap.min.js?v=@AssetVersion()"></script>
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!--[if lt IE 9]>
       <script src="https://cdn.bootcss.com/html5shiv/3.7.3/html5shiv.min.js"></script>
       <script src="https://cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
     <![endif]-->
-    <script src="@res/js/md5.js"></script>
-    <script src="@res/js/jsencrypt.min.js"></script>
-    <script src="@res/js/login-tenant.js"></script>
+    <script src="@res/js/md5.js?v=@AssetVersion()"></script>
+    <script src="@res/js/jsencrypt.min.js?v=@AssetVersion()"></script>
+    <script src="@res/js/login-tenant.js?v=@AssetVersion()"></script>
 
     <script>
         $(function () {

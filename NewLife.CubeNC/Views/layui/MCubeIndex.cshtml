@@ -12,6 +12,8 @@
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
+
+    var ver = typeof(ControllerBaseX).Assembly.GetName().Version;
 }
 
 <!DOCTYPE html>
@@ -21,11 +23,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <title>@title</title>
 
-    <link rel="stylesheet" href="@res/layui/css/layui.css">
-    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css">
-    <link rel="stylesheet" href="@res/layui/css/layui_main_cube.css">
+    <link rel="stylesheet" href="@res/layui/css/layui.css?v=@ver">
+    <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css?v=@ver">
+    <link rel="stylesheet" href="@res/layui/css/layui_main_cube.css?v=@ver">
     @*artdialog style*@
-    <link href="@res/artDialog/css/ui-dialog.css" rel="stylesheet" />
+    <link href="@res/artDialog/css/ui-dialog.css?v=@ver" rel="stylesheet" />
 </head>
 <body>
     <div class="layui-layout layui-layout-admin cube-layout-admin">
@@ -59,12 +61,12 @@
 
     @* layui 2.8 起自定义模块需显式映射：先注入资源基址，再由 layui_main_cube.js 调用 layui.config/extend *@
     <script>window.CUBE_LAYUI_BASE = '@res/layui/';</script>
-    <script src="@res/layui/layui.js"></script>
-    <script src="@res/layui/layui_main_cube.js"></script>
+    <script src="@res/layui/layui.js?v=@ver"></script>
+    <script src="@res/layui/layui_main_cube.js?v=@ver"></script>
     <!-- JQuery作为一等公民，页面内部随时可能使用 -->
-    <script src="@res/js/jquery-3.6.0.min.js"></script>
+    <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     @*artDialog*@
-    <script src="@res/artDialog/dist/dialog-plus-min.js"></script>
-    <script src="@res/artDialog/dist/dialog.newlife.js"></script>
+    <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>
+    <script src="@res/artDialog/dist/dialog.newlife.js?v=@ver"></script>
 </body>
 </html>
