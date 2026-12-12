@@ -340,36 +340,47 @@ body {
 }
 .tenant-context-text > i { color: #a8b3bf; font-size: 15px; }
 .tenant-context-switch { position: relative; flex: 0 0 auto; }
-.tenant-context-switch .form-control {
-    width: auto;
-    max-width: 150px;
+/* 触发区用普通文本渲染租户名，原生 select 铺满并透明：字体/字号与提示条完全一致，
+   避免各浏览器下 select 强制使用系统 UI 字体与粗体；展开列表仍由系统绘制 */
+.tenant-context-switch .tenant-context-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     height: 28px;
-    padding: 0 26px 0 8px;
-    border: none;
+    padding: 0 4px 0 8px;
     border-radius: 6px;
-    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' aria-hidden='true'%3E%3C/svg%3E") no-repeat;
     color: #2b7dbc;
     font-size: 13px;
-    font-weight: 600;
-    box-shadow: none;
-    outline: none;
-    cursor: pointer;
+    font-weight: 500;
+    line-height: 28px;
+    max-width: 140px;
+    overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+.tenant-context-value > i { font-size: 14px; }
+.tenant-context-switch:hover .tenant-context-value,
+.tenant-context-switch:focus-within .tenant-context-value { background-color: #eef4fb; }
+.tenant-context-switch .form-control {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: transparent;
+    font-size: 13px;
+    opacity: 0;
+    cursor: pointer;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
 }
-.tenant-context-switch .form-control:hover { background-color: #eef4fb; }
-.tenant-context-switch .form-control:focus { background-color: #eef4fb; }
-.tenant-context-switch > i {
-    position: absolute;
-    right: 9px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #2b7dbc;
-    font-size: 15px;
-    pointer-events: none;
-}
+.tenant-context-switch .form-control:focus { outline: none; }
 /* 分栏皮肤（layui/Tabler）品牌区为深色背景，提示条改用半透明白底保持可读 */
 .login-split .tenant-context {
     border-color: rgba(255, 255, 255, .28);
@@ -378,14 +389,14 @@ body {
 }
 .login-split .tenant-context:hover { border-color: rgba(255, 255, 255, .5); }
 .login-split .tenant-context-text > i,
-.login-split .tenant-context-switch > i { color: rgba(255, 255, 255, .7); }
-.login-split .tenant-context-switch .form-control { color: #fff; }
-.login-split .tenant-context-switch .form-control:hover,
-.login-split .tenant-context-switch .form-control:focus { background-color: rgba(255, 255, 255, .16); }
+.login-split .tenant-context-switch .tenant-context-value > i { color: rgba(255, 255, 255, .7); }
+.login-split .tenant-context-switch .tenant-context-value { color: #fff; }
+.login-split .tenant-context-switch:hover .tenant-context-value,
+.login-split .tenant-context-switch:focus-within .tenant-context-value { background-color: rgba(255, 255, 255, .16); }
 .tenant-error { margin: 0 0 12px; font-size: 13px; }
 
 @media (max-width: 480px) {
-    .tenant-context-switch .form-control { max-width: 96px; }
+    .tenant-context-switch .tenant-context-value { max-width: 96px; }
 }
 
 /* ========== 响应式 ========== */
