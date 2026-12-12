@@ -1517,6 +1517,26 @@ export default {
 
   'chart.empty': '暫無數據',
   'chart.loadFailed': '圖表加載失敗',
+
+  'chart.unsupportedRenderer': '不支援的渲染器',
+
+
+  'dashboard.subtitle': '使用者、日誌與執行狀態一覽',
+
+
+  'dashboard.greetMorning': '早安',
+
+
+  'dashboard.greetAfternoon': '下午好',
+
+
+  'dashboard.greetEvening': '晚上好',
+
+
+  'dashboard.greetNight': '夜深了',
+
+
+  'listChart.title': '圖表',
   'objectPage.settings': '設定',
 
   'workbench.memory': '記憶體',

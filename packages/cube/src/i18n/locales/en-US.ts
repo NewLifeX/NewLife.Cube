@@ -1538,6 +1538,26 @@ export default {
 
   'chart.empty': 'No data',
   'chart.loadFailed': 'Failed to load the chart',
+
+  'chart.unsupportedRenderer': 'This renderer is not supported',
+
+
+  'dashboard.subtitle': 'Users, logs and runtime status at a glance',
+
+
+  'dashboard.greetMorning': 'Good morning',
+
+
+  'dashboard.greetAfternoon': 'Good afternoon',
+
+
+  'dashboard.greetEvening': 'Good evening',
+
+
+  'dashboard.greetNight': 'Working late',
+
+
+  'listChart.title': 'Charts',
   'objectPage.settings': 'Settings',
 
   'workbench.memory': 'Memory',

@@ -35,6 +35,11 @@ export interface CubeChartItem {
   follow?: string;
   /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
   zone?: 'top' | 'bottom' | string;
+  /**
+   * 渲染器。缺省用页面默认渲染器（ECharts）。
+   * 只有该图**必须**用别的库才能画时才写，写了就缩小了适用范围。
+   */
+  renderer?: string;
 }
 
 /** 数字卡片声明（`meta.cards[]`） */
@@ -53,6 +58,11 @@ export interface CubeCardItem {
   value?: string;
   /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
   zone?: 'top' | 'bottom' | string;
+  /**
+   * 渲染器。缺省用页面默认渲染器（ECharts）。
+   * 只有该卡**必须**用别的库才能画时才写，写了就缩小了适用范围。
+   */
+  renderer?: string;
 }
 
 /** 指标卡数据项（`stats` 响应里的值） */

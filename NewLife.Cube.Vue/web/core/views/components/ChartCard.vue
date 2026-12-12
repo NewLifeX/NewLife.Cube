@@ -11,6 +11,7 @@ import { Refresh } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import type { CubeChartItem } from '../../engine/types';
 import { chartUrl, layoutStyle, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
+import { resolveRenderer } from './renderers';
 
 const ChartCanvas = defineAsyncComponent(() => import('./ChartCanvas.vue'));
 
@@ -39,6 +40,9 @@ let failures = 0;
 
 const url = computed(() => chartUrl(props.api, props.item));
 const style = computed(() => layoutStyle(props.item.layout));
+/** 按声明选渲染器；未登记的名字返回 null，该卡显示「不支持的渲染器」而不牵连整页 */
+const Renderer = computed(() => resolveRenderer(props.item.renderer));
+const unsupported = computed(() => Renderer.value == null);
 
 function stopTimer() {
   if (timer !== undefined) {
@@ -134,9 +138,10 @@ watch(
       <el-button v-if="item.refresh" text size="small" :icon="Refresh" :title="t('grid.refresh')" @click="load" />
     </header>
     <div class="cv-card__body">
-      <el-empty v-if="failed" :description="t('chart.loadFailed')" :image-size="60" />
+      <el-empty v-if="unsupported" :description="t('chart.unsupportedRenderer')" :image-size="60" />
+      <el-empty v-else-if="failed" :description="t('chart.loadFailed')" :image-size="60" />
       <el-empty v-else-if="visible && !loading && !option" :description="t('chart.empty')" :image-size="60" />
-      <ChartCanvas v-else-if="option" :option="option" />
+      <component :is="Renderer" v-else-if="option" :option="option" />
       <el-skeleton v-else :rows="4" animated />
     </div>
   </section>

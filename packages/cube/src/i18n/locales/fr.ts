@@ -1492,6 +1492,26 @@ export default {
 
   'chart.empty': 'Aucune donnée',
   'chart.loadFailed': 'Échec du chargement du graphique',
+
+  'chart.unsupportedRenderer': 'Ce moteur de rendu n’est pas pris en charge',
+
+
+  'dashboard.subtitle': 'Utilisateurs, journaux et état d’exécution en un coup d’œil',
+
+
+  'dashboard.greetMorning': 'Bonjour',
+
+
+  'dashboard.greetAfternoon': 'Bon après-midi',
+
+
+  'dashboard.greetEvening': 'Bonsoir',
+
+
+  'dashboard.greetNight': 'Travail tardif',
+
+
+  'listChart.title': 'Graphiques',
   'objectPage.settings': 'Paramètres',
 
   'workbench.memory': 'Mémoire',

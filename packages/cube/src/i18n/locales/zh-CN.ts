@@ -1531,6 +1531,26 @@ export default {
 
   'chart.empty': '暂无数据',
   'chart.loadFailed': '图表加载失败',
+
+  'chart.unsupportedRenderer': '不支持的渲染器',
+
+
+  'dashboard.subtitle': '用户、日志与运行状态一览',
+
+
+  'dashboard.greetMorning': '早上好',
+
+
+  'dashboard.greetAfternoon': '下午好',
+
+
+  'dashboard.greetEvening': '晚上好',
+
+
+  'dashboard.greetNight': '夜深了',
+
+
+  'listChart.title': '图表',
   'objectPage.settings': '设置',
 
   'workbench.memory': '内存',

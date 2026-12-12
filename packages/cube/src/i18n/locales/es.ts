@@ -1535,6 +1535,26 @@ export default {
 
   'chart.empty': 'Sin datos',
   'chart.loadFailed': 'No se pudo cargar el gráfico',
+
+  'chart.unsupportedRenderer': 'Este renderizador no es compatible',
+
+
+  'dashboard.subtitle': 'Usuarios, registros y estado de ejecución de un vistazo',
+
+
+  'dashboard.greetMorning': 'Buenos días',
+
+
+  'dashboard.greetAfternoon': 'Buenas tardes',
+
+
+  'dashboard.greetEvening': 'Buenas noches',
+
+
+  'dashboard.greetNight': 'Trabajando tarde',
+
+
+  'listChart.title': 'Gráficos',
   'objectPage.settings': 'Configuración',
 
   // Panel de trabajo (complemento)

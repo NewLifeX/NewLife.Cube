@@ -1351,6 +1351,26 @@ export default {
   'listChart.loadFailed': 'Не удалось загрузить диаграммы',
   'chart.empty': 'Нет данных',
   'chart.loadFailed': 'Не удалось загрузить диаграмму',
+
+  'chart.unsupportedRenderer': 'Этот рендерер не поддерживается',
+
+
+  'dashboard.subtitle': 'Пользователи, журналы и состояние работы',
+
+
+  'dashboard.greetMorning': 'Доброе утро',
+
+
+  'dashboard.greetAfternoon': 'Добрый день',
+
+
+  'dashboard.greetEvening': 'Добрый вечер',
+
+
+  'dashboard.greetNight': 'Поздняя работа',
+
+
+  'listChart.title': 'Графики',
   'objectPage.settings': 'Настройки',
   'workbench.memory': 'Память',
   'workbench.monitorChartLabel': 'График использования CPU и памяти',

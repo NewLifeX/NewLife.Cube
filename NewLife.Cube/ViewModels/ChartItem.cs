@@ -69,6 +69,12 @@ public class ChartItem
     /// <summary>所在区域。top 显示在列表上方（默认），bottom 显示在列表下方</summary>
     public String Zone { get; set; }
 
+    /// <summary>
+    /// 渲染器。缺省用页面默认渲染器（ECharts）。
+    /// 只有该图必须用别的库才能画时才写；写了会缩小接口适用范围。
+    /// </summary>
+    public String Renderer { get; set; }
+
     /// <summary>运行时内部的取数回调，不序列化给前端</summary>
     [JsonIgnore]
     internal Func<ChartContext, Object> Builder { get; set; }
@@ -106,6 +112,12 @@ public class CardItem
 
     /// <summary>所在区域。top 显示在列表上方（默认），bottom 显示在列表下方</summary>
     public String Zone { get; set; }
+
+    /// <summary>
+    /// 渲染器。缺省用页面默认渲染器（ECharts）。
+    /// 只有该卡必须用别的库才能画时才写；写了会缩小接口适用范围。
+    /// </summary>
+    public String Renderer { get; set; }
 
     /// <summary>运行时内部的取数回调，不序列化给前端</summary>
     [JsonIgnore]

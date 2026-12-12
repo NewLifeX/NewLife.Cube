@@ -19,7 +19,7 @@ import {
   MarkAreaComponent,
   VisualMapComponent,
 } from 'echarts/components';
-import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart } from 'echarts/charts';
+import { BarChart, LineChart, PieChart, BoxplotChart, CandlestickChart, ScatterChart, MapChart, GaugeChart } from 'echarts/charts';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { loadChinaGeoJson } from '../../utils/chinaMap';
@@ -43,6 +43,7 @@ use([
   CandlestickChart,
   ScatterChart,
   MapChart,
+  GaugeChart,
   LabelLayout,
   CanvasRenderer,
 ]);

@@ -27,6 +27,12 @@ const routes: RouteRecordRaw[] = [
     name: 'admin-index',
     component: () => import('../views/admin/index/index.vue'),
   },
+  // 用户中心看板：/meta 声明驱动的卡片与多渲染器图表
+  {
+    path: '/Admin/Dashboard',
+    name: 'admin-dashboard',
+    component: () => import('../views/admin/dashboard/index.vue'),
+  },
   // 服务器信息无法用 /meta 表达（会话、缓存、进程模块、程序集）
   {
     path: '/Admin/Index/Main',

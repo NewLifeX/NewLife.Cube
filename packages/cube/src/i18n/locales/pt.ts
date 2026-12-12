@@ -1351,6 +1351,26 @@ export default {
   'listChart.loadFailed': 'Falha ao carregar os gráficos',
   'chart.empty': 'Sem dados',
   'chart.loadFailed': 'Falha ao carregar o gráfico',
+
+  'chart.unsupportedRenderer': 'Este renderizador não é suportado',
+
+
+  'dashboard.subtitle': 'Usuários, registros e status de execução em um relance',
+
+
+  'dashboard.greetMorning': 'Bom dia',
+
+
+  'dashboard.greetAfternoon': 'Boa tarde',
+
+
+  'dashboard.greetEvening': 'Boa noite',
+
+
+  'dashboard.greetNight': 'Trabalhando tarde',
+
+
+  'listChart.title': 'Gráficos',
   'objectPage.settings': 'Configurações',
   'workbench.memory': 'Memória',
   'workbench.monitorChartLabel': 'Gráfico de uso de CPU e memória',

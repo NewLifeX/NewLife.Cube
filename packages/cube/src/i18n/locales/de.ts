@@ -1351,6 +1351,26 @@ export default {
   'listChart.loadFailed': 'Diagramme konnten nicht geladen werden',
   'chart.empty': 'Keine Daten',
   'chart.loadFailed': 'Diagramm konnte nicht geladen werden',
+
+  'chart.unsupportedRenderer': 'Dieser Renderer wird nicht unterstützt',
+
+
+  'dashboard.subtitle': 'Benutzer, Protokolle und Laufzeitstatus auf einen Blick',
+
+
+  'dashboard.greetMorning': 'Guten Morgen',
+
+
+  'dashboard.greetAfternoon': 'Guten Tag',
+
+
+  'dashboard.greetEvening': 'Guten Abend',
+
+
+  'dashboard.greetNight': 'Spät unterwegs',
+
+
+  'listChart.title': 'Diagramme',
   'objectPage.settings': 'Einstellungen',
   'workbench.memory': 'Speicher',
   'workbench.monitorChartLabel': 'Diagramm für CPU- und Speichernutzung',

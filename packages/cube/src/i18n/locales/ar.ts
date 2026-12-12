@@ -1415,6 +1415,26 @@ export default {
 
   'chart.empty': 'لا توجد بيانات',
   'chart.loadFailed': 'تعذر تحميل المخطط',
+
+  'chart.unsupportedRenderer': 'هذا العارض غير مدعوم',
+
+
+  'dashboard.subtitle': 'نظرة عامة على المستخدمين والسجلات وحالة التشغيل',
+
+
+  'dashboard.greetMorning': 'صباح الخير',
+
+
+  'dashboard.greetAfternoon': 'مساء الخير',
+
+
+  'dashboard.greetEvening': 'مساء الخير',
+
+
+  'dashboard.greetNight': 'عمل متأخر',
+
+
+  'listChart.title': 'الرسوم',
   'objectPage.settings': 'الإعدادات',
 
   'workbench.memory': 'الذاكرة',

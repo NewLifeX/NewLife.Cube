@@ -1462,6 +1462,26 @@ export default {
 
   'chart.empty': '데이터 없음',
   'chart.loadFailed': '차트를 불러오지 못했습니다',
+
+  'chart.unsupportedRenderer': '지원하지 않는 렌더러입니다',
+
+
+  'dashboard.subtitle': '사용자·로그·실행 상태 한눈에 보기',
+
+
+  'dashboard.greetMorning': '좋은 아침입니다',
+
+
+  'dashboard.greetAfternoon': '안녕하세요',
+
+
+  'dashboard.greetEvening': '좋은 저녁입니다',
+
+
+  'dashboard.greetNight': '늦은 시간까지 수고 많으십니다',
+
+
+  'listChart.title': '차트',
   'objectPage.settings': '설정',
 
   'workbench.memory': '메모리',

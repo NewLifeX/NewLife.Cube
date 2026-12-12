@@ -34,8 +34,9 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "@newlifex/cube": "workspace:*",
+    "@antv/g2plot": "^2.4.35",
     "@element-plus/icons-vue": "^2.3.1",
+    "@newlifex/cube": "workspace:*",
     "@vueuse/core": "^13.0.0",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",

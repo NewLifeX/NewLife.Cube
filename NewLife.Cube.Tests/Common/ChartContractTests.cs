@@ -218,6 +218,27 @@ public class ChartContractTests
         Assert.StartsWith("span:2020-01-01", controller.LastStart);
     }
 
+    [Fact(DisplayName = "渲染器字段：不写不下发，写了原样下发")]
+    public void ChartItem_Renderer_SerializesOnlyWhenSet()
+    {
+        var plain = new ChartItem { Key = "trend", Title = "趋势" };
+        var html = plain.ToJson();
+        Assert.DoesNotContain("\"renderer\"", html);
+
+        var custom = new ChartItem { Key = "heat", Title = "热力", Renderer = "chartjs" };
+        Assert.Contains("\"chartjs\"", custom.ToJson());
+    }
+
+    [Fact(DisplayName = "数字卡片同样支持渲染器声明")]
+    public void CardItem_Renderer_SerializesOnlyWhenSet()
+    {
+        var plain = new CardItem { Key = "total", Title = "总数" };
+        Assert.DoesNotContain("\"renderer\"", plain.ToJson());
+
+        var custom = new CardItem { Key = "heat", Title = "热力", Renderer = "chartjs" };
+        Assert.Contains("\"chartjs\"", custom.ToJson());
+    }
+
     [Fact(DisplayName = "采样窗口只保留时长内的点，时间升序")]
     public void RunSampler_Append_KeepsWindow()
     {

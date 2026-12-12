@@ -1351,6 +1351,26 @@ export default {
   'listChart.loadFailed': 'グラフの読み込みに失敗しました',
   'chart.empty': 'データなし',
   'chart.loadFailed': 'グラフを読み込めませんでした',
+
+  'chart.unsupportedRenderer': 'サポートされていないレンダラーです',
+
+
+  'dashboard.subtitle': 'ユーザー・ログ・稼働状況の一覧',
+
+
+  'dashboard.greetMorning': 'おはようございます',
+
+
+  'dashboard.greetAfternoon': 'こんにちは',
+
+
+  'dashboard.greetEvening': 'こんばんは',
+
+
+  'dashboard.greetNight': '夜遅くまでお疲れさまです',
+
+
+  'listChart.title': 'グラフ',
   'objectPage.settings': '設定',
   'workbench.memory': 'メモリ',
   'workbench.monitorChartLabel': 'CPU とメモリ使用量のグラフ',
