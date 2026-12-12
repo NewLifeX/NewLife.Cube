@@ -4,12 +4,17 @@
  *
  * 按 `meta.cards` 渲染 4~6 个指标卡：值由后端格式化，环比颜色由后端给出语义（哪边算好）。
  * 同一 `url` 的卡片合并为一次 `stats` 请求；`refresh` 秒轮询。
+ * 卡片声明了 `chart` 时点击打开对应图表弹窗，优先于跳转链接。
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { TrendCharts } from '@element-plus/icons-vue';
 import request from '../../utils/request';
+import { useCardCharts } from '../../composables/useCardCharts';
 import CardIcon from './CardIcon';
-import type { CubeCardItem, CubeCardValue } from '../../engine/types';
+import type { CubeCardItem, CubeCardValue, CubeChartItem } from '../../engine/types';
 import { cardUrl, layoutStyle, mergeQuery, resolveCardLink, stripQuery, unwrapData } from '../../utils/visual';
+
+const ChartDialog = defineAsyncComponent(() => import('./ListChartDialog.vue'));
 
 const props = withDefaults(
   defineProps<{
@@ -18,8 +23,10 @@ const props = withDefaults(
     api?: string;
     /** 页面查询条件 */
     query?: Record<string, unknown>;
+    /** 页面图表声明。卡片声明了 `chart` 时点卡片打开对应图表 */
+    charts?: CubeChartItem[];
   }>(),
-  { items: () => [], api: '', query: undefined },
+  { items: () => [], api: '', query: undefined, charts: () => [] },
 );
 
 const values = ref<Record<string, CubeCardValue>>({});
@@ -31,6 +38,12 @@ let failures = 0;
 let inflight = false;
 
 const visibleCards = computed(() => props.items ?? []);
+/** 卡片点开的图表。`card.chart` 指向 `meta.charts` 里的图表标识 */
+const cardCharts = useCardCharts(
+  () => props.api,
+  () => props.charts,
+  () => props.query,
+);
 /** 卡片按 url 分组：同一组只发一次请求 */
 const groups = computed(() => {
   const map = new Map<string, CubeCardItem[]>();
@@ -91,6 +104,11 @@ function display(item: CubeCardItem): CubeCardValue {
 }
 
 function onClick(item: CubeCardItem) {
+  // 卡片绑定了图表：点开图表弹层看趋势，不跳页面
+  if (cardCharts.hasChart(item)) {
+    void cardCharts.open(item);
+    return;
+  }
   const link = resolveCardLink(item.link ?? display(item).url, values.value);
   if (link) window.location.assign(link);
 }
@@ -125,7 +143,7 @@ watch(
       v-for="item in visibleCards"
       :key="item.key"
       class="cv-cards__item"
-      :class="{ 'is-link': Boolean(item.link || display(item).url) }"
+      :class="{ 'is-link': cardCharts.hasChart(item) || Boolean(item.link || display(item).url) }"
       :style="layoutStyle(item.layout)"
       @click="onClick(item)"
     >
@@ -142,8 +160,18 @@ watch(
           </span>
         </div>
       </div>
+      <!-- 绑定了图表的卡片给出「点开看图表」提示，避免用户不知道卡片可点 -->
+      <el-icon
+        v-if="cardCharts.hasChart(item)"
+        class="cv-cards__chevron"
+        :class="{ 'is-loading': cardCharts.loadingKey.value === item.key }"
+      >
+        <TrendCharts />
+      </el-icon>
     </div>
   </div>
+
+  <ChartDialog v-model:visible="cardCharts.visible.value" :charts="cardCharts.entries.value" />
 </template>
 
 <style scoped>
@@ -182,6 +210,23 @@ watch(
 }
 .cv-cards__main {
   min-width: 0;
+  flex: 1;
+}
+.cv-cards__chevron {
+  flex-shrink: 0;
+  color: var(--el-text-color-placeholder);
+  transition: color 0.2s;
+}
+.cv-cards__item.is-link:hover .cv-cards__chevron {
+  color: var(--el-color-primary);
+}
+.cv-cards__chevron.is-loading {
+  animation: cv-spin 0.8s linear infinite;
+}
+@keyframes cv-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .cv-cards__title {
   font-size: 12px;

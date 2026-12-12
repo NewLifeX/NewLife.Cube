@@ -34,7 +34,12 @@ const PageHeaderComp: Component = headerLoader
       <component :is="PageHeaderComp" />
     </template>
     <template #header-extra="{ ctx }">
-      <CardRow :items="ctx.cards?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <CardRow
+        :items="ctx.cards?.value ?? []"
+        :api="apiPrefix"
+        :query="ctx.query?.value ?? {}"
+        :charts="ctx.charts?.value ?? []"
+      />
       <ChartBoard :items="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
     <template #toolbar-extra="{ ctx }">

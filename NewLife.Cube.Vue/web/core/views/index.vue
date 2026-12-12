@@ -79,7 +79,7 @@ const bottomCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone
     </template>
 
     <template #header-extra="{ ctx }">
-      <CardRow :items="topCards(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <CardRow :items="topCards(ctx)" :charts="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
       <ChartBoard :items="topCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
 
@@ -88,7 +88,7 @@ const bottomCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone
     </template>
 
     <template #below-table="{ ctx }">
-      <CardRow :items="bottomCards(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <CardRow :items="bottomCards(ctx)" :charts="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
       <ChartBoard :items="bottomCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
   </CubeTable>

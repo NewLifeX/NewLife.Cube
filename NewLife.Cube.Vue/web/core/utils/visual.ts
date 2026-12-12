@@ -18,3 +18,4 @@ export {
 } from '@newlifex/cube';
 
 export type { CubeCardValue } from '../engine/types';
+export { groupDialogCharts, type ChartGroup } from '../views/components/listChart.logic';

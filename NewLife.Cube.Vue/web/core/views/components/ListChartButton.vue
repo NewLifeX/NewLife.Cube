@@ -4,6 +4,10 @@
  *
  * 显隐完全由后端 `meta.charts` 决定：存在 `mode: 'dialog'` 的声明才显示按钮，
  * 页面挂载时不再探测 `/charts`（旧实现的额外请求）。点击后按各图自己的地址并发取数。
+ *
+ * 按钮按声明里的 `group` 分组：不同 group 各出一个按钮（文案取组名或图名），
+ * 同组多张图在一个弹窗里并排显示；没有 group 的图共用一个默认按钮。
+ * 页面也可以用 `charts` 只承载指定的几张图。
  */
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -12,6 +16,7 @@ import { DataLine } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import type { CubeChartItem } from '../../engine/types';
 import { chartUrl, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
+import { buildChartEntries, chartButtonLabel, groupDialogCharts, type ChartEntry } from './listChart.logic';
 
 const ChartDialog = defineAsyncComponent(() => import('./ListChartDialog.vue'));
 
@@ -19,52 +24,92 @@ const props = withDefaults(
   defineProps<{
     /** 实体前缀；缺省按当前路由推导，由调用方传入 */
     api?: string;
-    /** 后端图表声明 */
+    /** 后端全部图表声明，按钮按 group 自动切分 */
     items?: CubeChartItem[];
+    /** 只承载指定的图表声明（不再按 group 切分）。用于页面自定义按钮 */
+    charts?: CubeChartItem[];
     /** 页面当前查询条件 */
     query?: Record<string, unknown>;
-    /** 按钮文案 */
+    /** 按钮文案；给出时只渲染一个按钮承载全部弹窗类图表 */
     label?: string;
   }>(),
-  { api: '', items: () => [], query: undefined, label: undefined },
+  { api: '', items: () => [], charts: undefined, query: undefined, label: undefined },
 );
 
 const { t } = useI18n();
-const labelText = computed(() => props.label ?? t('listChart.title'));
-const dialogs = computed(() => props.items.filter((item) => (item.mode ?? 'dialog') === 'dialog'));
-const visible = ref(false);
-const charts = ref<Record<string, unknown>[]>([]);
-const loading = ref(false);
 
-async function open(): Promise<void> {
-  if (!props.api) return;
-  loading.value = true;
+interface ChartButton {
+  key: string;
+  label: string;
+  charts: CubeChartItem[];
+}
+
+/** 按钮列表：显式 charts 时只有一个按钮，否则按 group 切分 */
+const buttons = computed<ChartButton[]>(() => {
+  if (props.charts) {
+    return [
+      {
+        key: 'custom',
+        label: chartButtonLabel(props.charts, t('listChart.title'), props.label),
+        charts: props.charts,
+      },
+    ];
+  }
+  if (props.label) {
+    return [
+      {
+        key: 'default',
+        label: props.label,
+        charts: groupDialogCharts(props.items, t('listChart.title')).flatMap((group) => group.charts),
+      },
+    ];
+  }
+  return groupDialogCharts(props.items, t('listChart.title'));
+});
+
+const visible = ref(false);
+const charts = ref<ChartEntry[]>([]);
+/** 正在取数的按钮分组，让 loading 只作用在被点的那个按钮上 */
+const loadingKey = ref('');
+
+async function open(key: string, declarations: CubeChartItem[]): Promise<void> {
+  if (!props.api || !declarations.length) return;
+  loadingKey.value = key;
   try {
-    const results = await Promise.allSettled(
-      dialogs.value.map(async (item) => {
-        const url = chartUrl(props.api, item);
-        const res = await request.get(stripQuery(url), { params: mergeQuery(props.query, url) });
-        return unwrapData<Record<string, unknown>>(res);
+    const responses = await Promise.all(
+      declarations.map(async (item) => {
+        const url = chartUrl(props.api ?? '', item);
+        try {
+          const res = await request.get(stripQuery(url), { params: mergeQuery(props.query, url) });
+          return unwrapData<Record<string, unknown>>(res);
+        } catch {
+          // 单张图失败不影响其余图表；全部失败时下面统一提示
+          return null;
+        }
       }),
     );
-    charts.value = results
-      .filter((r): r is PromiseFulfilledResult<Record<string, unknown> | null> => r.status === 'fulfilled')
-      .map((r) => r.value)
-      .filter((r): r is Record<string, unknown> => r != null);
+    charts.value = buildChartEntries(declarations, responses);
     if (!charts.value.length) {
       ElMessage.warning(t('listChart.empty'));
       return;
     }
     visible.value = true;
-  } catch (err) {
-    ElMessage.error(err instanceof Error ? err.message : t('listChart.loadFailed'));
   } finally {
-    loading.value = false;
+    loadingKey.value = '';
   }
 }
 </script>
 
 <template>
-  <el-button v-if="dialogs.length" :icon="DataLine" :loading="loading" @click="open">{{ labelText }}</el-button>
+  <el-button
+    v-for="button in buttons"
+    :key="button.key"
+    :icon="DataLine"
+    :loading="loadingKey === button.key"
+    :disabled="loadingKey !== '' && loadingKey !== button.key"
+    @click="open(button.key, button.charts)"
+  >
+    {{ button.label }}
+  </el-button>
   <ChartDialog v-model:visible="visible" :charts="charts" />
 </template>

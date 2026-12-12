@@ -63,42 +63,60 @@
           </div>
 
           <div class="file-list" v-loading="loading.list">
-            <el-table :data="fileList" style="width: 100%">
-              <el-table-column :label="t('fileManager.fileName')" min-width="240">
+            <!-- 文件类型着色：参考 ACE，按扩展名给图标与颜色，扫一眼就能分出图片/压缩包/文档/媒体/代码 -->
+            <div class="file-legend">
+              <span v-for="legend in fileLegend" :key="legend.kind" class="file-legend__item" :style="{ color: legend.color }">
+                <el-icon><component :is="legend.icon" /></el-icon>{{ legend.label }}
+              </span>
+            </div>
+
+            <el-table :data="fileList" style="width: 100%" row-key="path">
+              <el-table-column :label="t('fileManager.fileName')" min-width="260">
                 <template #default="{ row }">
-                  <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row)">
-                    📁 {{ row.name }}
+                  <el-button v-if="row.directory" link type="primary" class="file-name file-name--dir" @click="enterDirectory(row)">
+                    <el-icon class="file-name__icon"><Folder /></el-icon>{{ row.name }}
                   </el-button>
-                  <span v-else>{{ iconOf(row) }} {{ row.name }}</span>
+                  <span v-else class="file-name" :style="{ color: kindOf(row).color }">
+                    <el-icon class="file-name__icon"><component :is="kindOf(row).icon" /></el-icon>{{ row.name }}
+                  </span>
                 </template>
               </el-table-column>
               <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
               <el-table-column prop="modified" :label="t('fileManager.modified')" width="180" />
-              <el-table-column prop="type" :label="t('fileManager.type')" width="100" />
-              <el-table-column :label="t('common.actions')" width="520">
+              <el-table-column :label="t('fileManager.type')" width="120">
                 <template #default="{ row }">
-                  <!-- 只有文件能下载、压缩、解压，且解压只对压缩包开放 -->
-                  <el-button v-if="!row.directory" size="small" @click="handleDownload(row)">
-                    {{ t('fileManager.download') }}
-                  </el-button>
-                  <el-button v-if="canCompress(row)" size="small" @click="handleCompress(row)">
-                    {{ t('fileManager.compress') }}
-                  </el-button>
-                  <el-button v-if="canDecompress(row)" size="small" @click="handleDecompress(row)">
-                    {{ t('fileManager.decompress') }}
-                  </el-button>
-                  <el-button size="small" @click="handleCopy(row, false)">
-                    {{ t('fileManager.copy') }}
-                  </el-button>
-                  <el-button size="small" @click="handleCopy(row, true)">
-                    {{ t('fileManager.move') }}
-                  </el-button>
-                  <el-button size="small" @click="handleRename(row)">
-                    {{ t('fileManager.rename') }}
-                  </el-button>
-                  <el-button size="small" type="danger" @click="handleDelete(row)">
-                    {{ t('button.delete') }}
-                  </el-button>
+                  <el-tag v-if="!row.directory" size="small" :color="kindOf(row).color" class="file-type-tag">
+                    {{ row.type }}
+                  </el-tag>
+                  <span v-else class="file-type-dir">{{ t('fileManager.directory') }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column :label="t('common.actions')" width="440" fixed="right">
+                <template #default="{ row }">
+                  <!-- 图标+小号文字，7 个动作在 440px 内一行排开，不再换行挤压 -->
+                  <span class="file-actions">
+                    <el-button v-if="!row.directory" size="small" link type="primary" :icon="Download" @click="handleDownload(row)">
+                      {{ t('fileManager.download') }}
+                    </el-button>
+                    <el-button v-if="canCompress(row)" size="small" link type="primary" :icon="Files" @click="handleCompress(row)">
+                      {{ t('fileManager.compress') }}
+                    </el-button>
+                    <el-button v-if="canDecompress(row)" size="small" link type="primary" :icon="FolderOpened" @click="handleDecompress(row)">
+                      {{ t('fileManager.decompress') }}
+                    </el-button>
+                    <el-button size="small" link type="primary" :icon="CopyDocument" @click="handleCopy(row, false)">
+                      {{ t('fileManager.copy') }}
+                    </el-button>
+                    <el-button size="small" link type="primary" :icon="Rank" @click="handleCopy(row, true)">
+                      {{ t('fileManager.move') }}
+                    </el-button>
+                    <el-button size="small" link type="primary" :icon="EditPen" @click="handleRename(row)">
+                      {{ t('fileManager.rename') }}
+                    </el-button>
+                    <el-button size="small" link type="danger" :icon="Delete" @click="handleDelete(row)">
+                      {{ t('button.delete') }}
+                    </el-button>
+                  </span>
                 </template>
               </el-table-column>
             </el-table>
@@ -164,11 +182,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessageBox } from 'element-plus'
 import { ElMessage } from 'element-plus'
-import { Plus, Refresh, FolderAdd } from '@element-plus/icons-vue'
+import {
+  Plus,
+  Refresh,
+  FolderAdd,
+  Folder,
+  Download,
+  Files,
+  FolderOpened,
+  CopyDocument,
+  Rank,
+  EditPen,
+  Delete,
+  Picture,
+  Document,
+  Tickets,
+  VideoPlay,
+  Headset,
+} from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { getConfig } from '@newlifex/cube-vue/core/configure'
 
@@ -249,11 +284,63 @@ function canDecompress(row: FileInfo): boolean {
   return !row.directory && ARCHIVE_EXT.includes(extOf(row.name));
 }
 
-function iconOf(row: FileInfo): string {
-  if (ARCHIVE_EXT.includes(extOf(row.name))) return '🗜';
-  if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'ico'].includes(extOf(row.name))) return '🖼';
-  if (['db', 'sqlite', 'bak'].includes(extOf(row.name))) return '🗄';
-  return '📄';
+/** 文件类型分组：图标 + 颜色，参考 ACE 让列表一眼分出图片/压缩包/文档/媒体/代码 */
+interface FileKind {
+  kind: string
+  icon: Component
+  color: string
+  exts: string[]
+}
+
+const FILE_KINDS: FileKind[] = [
+  {
+    kind: 'image',
+    icon: Picture,
+    color: 'var(--el-color-success)',
+    exts: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'ico', 'tif', 'tiff'],
+  },
+  {
+    kind: 'archive',
+    icon: Tickets,
+    color: 'var(--el-color-warning)',
+    exts: [...ARCHIVE_EXT, 'zipx', 'jar'],
+  },
+  {
+    kind: 'document',
+    icon: Document,
+    color: 'var(--el-color-primary)',
+    exts: ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'pdf', 'txt', 'md', 'csv', 'json', 'xml', 'html', 'htm'],
+  },
+  {
+    kind: 'media',
+    icon: VideoPlay,
+    color: 'var(--el-color-info)',
+    exts: ['mp4', 'avi', 'mov', 'mkv', 'flv', 'mp3', 'wav', 'flac', 'ogg'],
+  },
+  {
+    kind: 'code',
+    icon: Headset,
+    color: 'var(--el-color-danger)',
+    exts: ['cs', 'js', 'ts', 'vue', 'css', 'scss', 'sql', 'py', 'java', 'go', 'yml', 'yaml', 'config'],
+  },
+]
+
+const KIND_FALLBACK: Omit<FileKind, 'exts'> = { kind: 'other', icon: Document, color: 'var(--el-text-color-secondary)' }
+
+/** 图例：文件类型 → 界面文案（按钮/图例属界面文案，字段名仍取后端元数据） */
+const fileLegend = computed(() =>
+  FILE_KINDS.map(({ kind, icon, color }) => ({
+    kind,
+    icon,
+    color,
+    label: t(`fileManager.kind.${kind}`),
+  })),
+)
+
+/** 按扩展名归类，未命中归为「其它」 */
+function kindOf(row: FileInfo): Omit<FileKind, 'exts'> {
+  const ext = extOf(row.name)
+  return FILE_KINDS.find((item) => item.exts.includes(ext)) ?? KIND_FALLBACK
 }
 
 /** 面包屑：把当前路径按层级拆开 */
@@ -589,6 +676,59 @@ onMounted(() => {
 
 .file-list {
   margin-top: 12px;
+}
+
+/* 文件类型图例与着色：参考 ACE，让列表一眼分出图片/压缩包/文档/媒体/代码 */
+.file-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.file-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.file-name--dir {
+  gap: 4px;
+}
+
+.file-name__icon {
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.file-type-tag {
+  color: var(--el-color-white);
+  border: none;
+}
+
+.file-type-dir {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.file-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.file-actions .el-button + .el-button {
+  margin-left: 0;
 }
 
 @media (max-width: 900px) {

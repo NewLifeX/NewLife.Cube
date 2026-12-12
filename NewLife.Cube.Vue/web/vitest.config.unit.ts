@@ -47,7 +47,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['core/__tests__/**/*.{spec,test}.ts', 'core/**/*.{spec,test}.ts'],
+    include: ['core/__tests__/**/*.{spec,test}.ts', 'core/**/*.{spec,test}.ts', 'apps/**/*.{spec,test}.ts'],
     // 重要：排除 Playwright 组件测试（*.ct.spec.ts）。
     // 因 include 的 `*.{spec,test}.ts` 会误收 `*.ct.spec.ts`（以 .spec.ts 结尾），
     // 不显式排除会导致 Vitest 尝试加载 @playwright/test 的 test，与 Playwright runner 串扰。

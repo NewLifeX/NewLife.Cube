@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading.system" class="sys-page">
     <!-- 运行监控：指标卡 + 内存曲线，数据由 /Admin/Index/meta 的 cards/charts 声明驱动 -->
-    <CardRow :items="visualCards" api="/api/Admin/Index" :query="{}" />
+    <CardRow :items="visualCards" :charts="visualCharts" api="/api/Admin/Index" :query="{}" />
     <ChartBoard :items="visualCharts" api="/api/Admin/Index" :query="{}" />
 
     <div class="page-header">

@@ -27,7 +27,7 @@
       </div>
     </header>
 
-    <CardRow :items="cards" :api="api" :query="{}" />
+    <CardRow :items="cards" :charts="charts" :api="api" :query="{}" />
     <ChartBoard :items="charts" :api="api" :query="{}" />
 
     <ListChartDialog v-model="dialogVisible" :items="dialogCharts" :api="api" :query="{}" />

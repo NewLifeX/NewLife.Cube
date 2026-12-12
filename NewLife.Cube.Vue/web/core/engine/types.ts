@@ -196,6 +196,8 @@ export interface CubeChartItem {
   follow?: string;
   /** 所在区域：top 列表上方（默认）、bottom 列表下方 */
   zone?: 'top' | 'bottom' | string;
+  /** 按钮分组：同组声明合成一个按钮，按钮文案取组名或图名 */
+  group?: string;
   /** 渲染器。缺省用页面默认渲染器（ECharts）；只有必须换库时才写 */
   renderer?: string;
 }
@@ -210,6 +212,8 @@ export interface CubeCardItem {
   url?: string;
   /** 点击跳转，支持 {id} / {cards.xxx.value} */
   link?: string;
+  /** 点击打开的图表标识（同页 charts 的 key），优先于 link */
+  chart?: string;
   layout?: CubeVisualLayout;
   refresh?: number;
   /** 静态卡固定值 */
