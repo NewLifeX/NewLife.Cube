@@ -8,6 +8,7 @@
 import type { CubeApi, DataField, ApiResponse, PageParams, PageSetting, EntityMeta, ToolbarItem } from '../api';
 import { resolveWidgets, type FieldMapping } from '../field';
 import { buildExportUrl } from '../utils';
+import type { CubeCardItem, CubeChartItem } from '../chart/visual';
 
 // ======================== 类型 ========================
 
@@ -55,6 +56,10 @@ export interface PageState {
   toolbar: ToolbarItem[];
   /** 页面 UI 扩展（meta.ui，核心不解释，透传给 preset 与渲染器） */
   ui: Record<string, unknown>;
+  /** 数字卡片声明（meta.cards）。列表上方/下方的指标卡由它驱动 */
+  cards: CubeCardItem[];
+  /** 图表声明（meta.charts）。弹窗图表与常驻图表卡片由它驱动 */
+  charts: CubeChartItem[];
   /** 当前页面生效的呈现配置（未注册为 null） */
   preset: PagePreset | null;
   /** 是否允许新增（来自 pageSetting 与菜单权限） */
@@ -342,6 +347,8 @@ export class PageLogic {
       entity: null,
       toolbar: [],
       ui: {},
+      cards: [],
+      charts: [],
       preset: null,
       canAdd: true,
       canEdit: true,
@@ -385,6 +392,9 @@ export class PageLogic {
     const entity = pageMeta.entity ?? null;
     const toolbar = pageMeta.toolbar ?? [];
     const ui = pageMeta.ui ?? {};
+    // 可视化声明：/meta 顶层下发，页面据此渲染指标卡与图表；缺省为空数组
+    const cards = (pageMeta as { cards?: CubeCardItem[] }).cards ?? [];
+    const charts = (pageMeta as { charts?: CubeChartItem[] }).charts ?? [];
 
     // 主键：优先实体标识下发的主键，其次列表字段的 primaryKey（列表可隐藏主键列）
     const pk = listData.find((f) => f.primaryKey);
@@ -457,6 +467,8 @@ export class PageLogic {
       entity,
       toolbar,
       ui,
+      cards,
+      charts,
       preset,
       canAdd,
       canEdit,

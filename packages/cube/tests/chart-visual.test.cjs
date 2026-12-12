@@ -27,6 +27,18 @@ test('chartUrl: 绝对地址与绝对路径原样返回', () => {
   assert.equal(chartUrl('Admin/User', { key: 'a', url: '/api/other/chart/a' }), '/api/other/chart/a');
 });
 
+test('chartUrl: 声明 renderer 时带上 renderer 查询参数', () => {
+  assert.equal(chartUrl('Admin/User', { key: 'a', renderer: 'antv' }), 'Admin/User/chart/a?renderer=antv');
+});
+
+test('chartUrl: url 已有查询串时用 & 追加 renderer', () => {
+  assert.equal(chartUrl('Admin/User', { key: 'a', url: 'chart/a?x=1', renderer: 'chartjs' }), 'Admin/User/chart/a?x=1&renderer=chartjs');
+});
+
+test('chartUrl: 未声明 renderer 时不加参数', () => {
+  assert.equal(chartUrl('Admin/User', { key: 'a' }), 'Admin/User/chart/a');
+});
+
 test('cardUrl: 缺省按 stats/{key} 推导', () => {
   assert.equal(cardUrl('Admin/User', { key: 'total' }), 'Admin/User/stats/total');
 });

@@ -88,7 +88,11 @@ function resolveUrl(url: string | undefined, fallback: string, segment: string):
 
 /** 图表取数地址 */
 export function chartUrl(apiPrefix: string, item: CubeChartItem): string {
-  return resolveUrl(item.url, `${apiPrefix}/chart/${item.key}`, 'chart');
+  const url = resolveUrl(item.url, `${apiPrefix}/chart/${item.key}`, 'chart');
+  // 声明了渲染器就带上：后端按它返回对应库的配置（同一接口可被不同渲染器复用）
+  if (!item.renderer) return url;
+  const param = `renderer=${encodeURIComponent(item.renderer)}`;
+  return url.includes('?') ? `${url}&${param}` : `${url}?${param}`;
 }
 
 /** 数字卡片取数地址 */

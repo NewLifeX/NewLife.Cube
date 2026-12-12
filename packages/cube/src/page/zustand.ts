@@ -82,6 +82,8 @@ export function createPageStore(
       entity: null,
       toolbar: [],
       ui: {},
+      cards: [],
+      charts: [],
       preset: null,
       canAdd: true,
       canEdit: true,

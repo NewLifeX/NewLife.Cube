@@ -16,6 +16,7 @@ import { ref, reactive, type Ref } from 'vue';
 import type { CubeApi, ApiResponse, PageSetting, EntityMeta, ToolbarItem } from '../api';
 import { PageLogic, type PagePreset, type Pagination } from './index';
 import type { FieldMapping } from '../field';
+import type { CubeCardItem, CubeChartItem } from '../chart/visual';
 
 export interface PiniaPageLogic {
   listFields: Ref<FieldMapping[]>;
@@ -37,6 +38,10 @@ export interface PiniaPageLogic {
   toolbar: Ref<ToolbarItem[]>;
   /** 页面 UI 扩展（meta.ui） */
   ui: Ref<Record<string, unknown>>;
+  /** 数字卡片声明（meta.cards） */
+  cards: Ref<CubeCardItem[]>;
+  /** 图表声明（meta.charts） */
+  charts: Ref<CubeChartItem[]>;
   /** 页面呈现配置 */
   preset: Ref<PagePreset | null>;
   canAdd: Ref<boolean>;
@@ -96,6 +101,9 @@ export function usePageLogic(
   const entity = ref<EntityMeta | null>(null);
   const toolbar = ref<ToolbarItem[]>([]);
   const ui = ref<Record<string, unknown>>({});
+  // 可视化声明：/meta 顶层下发，Vue 侧列表页与 React 侧共用同一份状态结构
+  const cards = ref<CubeCardItem[]>([]);
+  const charts = ref<CubeChartItem[]>([]);
   const preset = ref<PagePreset | null>(null);
   const canAdd = ref(true);
   const canEdit = ref(true);
@@ -123,6 +131,8 @@ export function usePageLogic(
       if (partial.entity !== undefined) entity.value = partial.entity;
       if (partial.toolbar !== undefined) toolbar.value = partial.toolbar;
       if (partial.ui !== undefined) ui.value = partial.ui;
+      if (partial.cards !== undefined) cards.value = partial.cards;
+      if (partial.charts !== undefined) charts.value = partial.charts;
       if (partial.preset !== undefined) preset.value = partial.preset;
       if (partial.canAdd !== undefined) canAdd.value = partial.canAdd;
       if (partial.canEdit !== undefined) canEdit.value = partial.canEdit;
@@ -154,6 +164,8 @@ export function usePageLogic(
     entity,
     toolbar,
     ui,
+    cards,
+    charts,
     preset,
     canAdd,
     canEdit,

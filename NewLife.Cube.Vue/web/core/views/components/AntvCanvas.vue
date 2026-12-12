@@ -12,7 +12,7 @@
  * 只按需引入看板用到的图型，未用到的类型不会打进产物。
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Area, Column, Gauge, Line } from '@antv/g2plot';
+import { Area, Bar, Column, Gauge, Line } from '@antv/g2plot';
 
 /** G2Plot 配置声明：type 为图型名，options 透传给对应构造函数 */
 interface AntvConfig {
@@ -70,6 +70,7 @@ let plot: PlotInstance | null = null;
 /** 图型名 → 构造器。各图型的 options 类型互不相同，这里按结构存储后转型调用 */
 const PLOTS: Record<string, new (el: HTMLElement, options: never) => PlotInstance> = {
   area: Area,
+  bar: Bar,
   column: Column,
   gauge: Gauge,
   line: Line,
