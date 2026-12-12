@@ -100,7 +100,7 @@ public class UserStatChartDataTests : IDisposable
     private static JsonElement ToJson(Object obj)
         => JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(obj)).RootElement;
 
-    [Fact(DisplayName = "OnGetCharts_有数据_返回3个图表")]
+    [Fact(DisplayName = "OnGetCharts_有数据_返回4个图表")]
     public void OnGetCharts_HasData_Returns3Charts()
     {
         var ctrl = new TestUserStatController();
@@ -108,7 +108,7 @@ public class UserStatChartDataTests : IDisposable
 
         var rs = ctrl.TestOnGetCharts(list);
 
-        Assert.Equal(3, rs.Length);
+        Assert.Equal(4, rs.Length);
 
         // 主折线图
         var chart = ToJson(rs[0]!);
@@ -135,6 +135,12 @@ public class UserStatChartDataTests : IDisposable
         var candleData = candle.GetProperty("series")[0].GetProperty("data");
         Assert.Equal(5, candleData.GetArrayLength());
         Assert.Equal(4, candleData[0].GetArrayLength());
+
+        // 卡片点开的关注趋势：新增/活跃两条线，与卡片 Chart 标识对应
+        var focus = ToJson(rs[3]!);
+        Assert.Equal("category", focus.GetProperty("xAxis").GetProperty("type").GetString());
+        Assert.Equal(2, focus.GetProperty("series").GetArrayLength());
+        Assert.Equal(5, focus.GetProperty("xAxis").GetProperty("data").GetArrayLength());
     }
 
     [Fact(DisplayName = "OnGetCharts_有数据_主折线含三Y轴与系列名")]

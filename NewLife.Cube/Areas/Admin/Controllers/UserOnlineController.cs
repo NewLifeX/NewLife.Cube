@@ -21,12 +21,10 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
 
         //ListFields.TraceUrl("TraceId");
 
-        {
-            var df = ListFields.GetField("Name") as ListField;
-            //df.DisplayName = "跟踪";
-            df.Url = "/Admin/User?id={UserId}";
-            df.DataVisible = e => (e as UserOnline).UserId > 0;
-        }
+        // 用户名直接展示，不再生成指向用户详情的链接：
+        // 追踪入口统一挂在 TraceId 列（星尘 TraceUrl），之前两列都带「追踪」字样，
+        // 用户会以为其中一个点不动。要看用户详情可从用户管理进入
+        if (ListFields.GetField("Name") is ListField nameField) nameField.Url = null;
 
         // 客户端：平台与版本合成一列，AppId 单独展示，避免与操作系统的「平台」混淆
         var cf = ListFields.AddListField("ClientName", null, "Platform");

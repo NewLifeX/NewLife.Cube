@@ -45,7 +45,10 @@ public class SystemInfoTests
         Assert.Contains("\"code\":0", json.Replace(" ", ""));
         Assert.Contains("IsServerGC", json);
         Assert.Contains("serverTime", json);
-        Assert.Contains("memory", json);
+        // 内存按分项下发（前端拼单位与合计），不再是一整串英文拼装的 memory 文本
+        Assert.Contains("totalMemory", json);
+        Assert.Contains("availableMemory", json);
+        Assert.Contains("workingSet", json);
         Assert.Contains("openTime", json);
         Assert.Contains(AppContext.BaseDirectory.Replace("\\", "\\\\"), json.Replace("\\\\", "\\\\"));
     }

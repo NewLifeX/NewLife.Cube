@@ -239,6 +239,29 @@ public class ChartContractTests
         Assert.Contains("\"chartjs\"", custom.ToJson());
     }
 
+    [Fact(DisplayName = "图表按钮分组：group 不写不下发，写了原样下发")]
+    public void ChartItem_Group_SerializesOnlyWhenSet()
+    {
+        var plain = new ChartItem { Key = "trend", Title = "趋势" };
+        Assert.Null(plain.Group);
+
+        var grouped = new ChartItem { Key = "roles", Title = "角色分布", Group = "结构分布" };
+        Assert.Equal("结构分布", grouped.Group);
+        // 序列化带上组名，前端据此把同组图表合成一个按钮
+        Assert.Contains("结构分布", grouped.ToJson());
+    }
+
+    [Fact(DisplayName = "卡片可绑定图表标识：点卡片打开同页图表")]
+    public void CardItem_Chart_SerializesOnlyWhenSet()
+    {
+        var plain = new CardItem { Key = "news", Title = "今日新增" };
+        Assert.Null(plain.Chart);
+
+        var linked = new CardItem { Key = "news", Title = "今日新增", Chart = "news" };
+        Assert.Equal("news", linked.Chart);
+        Assert.Contains("\"news\"", linked.ToJson());
+    }
+
     [Fact(DisplayName = "采样窗口只保留时长内的点，时间升序")]
     public void RunSampler_Append_KeepsWindow()
     {

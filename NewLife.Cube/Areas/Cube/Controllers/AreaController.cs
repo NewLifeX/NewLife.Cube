@@ -98,12 +98,12 @@ public class AreaController : EntityController<Area, AreaModel>
         return Area.Search(parentid, level, idstart, idend, enable, p["q"], start, end, p);
     }
 
-    /// <summary>页面图表声明。地区页以类型分布为主，柱状图与饼图各一张</summary>
+    /// <summary>页面图表声明。地区页以类型分布为主，柱状图与饼图放图表按钮，地图单独一个按钮</summary>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "kind", Title = L.T("Area count by kind"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Builder = ctx => OnGetCharts(null)[0] },
-        new() { Key = "ratio", Title = L.T("Area ratio by kind"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Builder = ctx => OnGetCharts(null)[1] },
+        new() { Key = "kind", Title = L.T("Area count by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Builder = ctx => OnGetCharts(null)[0] },
+        new() { Key = "ratio", Title = L.T("Area ratio by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Builder = ctx => OnGetCharts(null)[1] },
         new() { Key = "map", Title = L.T("Area distribution on map"), Mode = ChartModes.Dialog, Builder = ctx => OnGetCharts(null)[2] },
     ];
 

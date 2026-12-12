@@ -31,23 +31,30 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         return SearchByDate(start, end, p["Q"], p);
     }
 
-    /// <summary>页面图表声明。主折线与箱线常驻卡片，K线放弹窗</summary>
+    /// <summary>
+    /// 页面图表声明。全部走图表按钮弹窗，卡片点击后打开对应明细图，
+    /// 列表上方不再常驻大图（原来主折线与箱线图把列表挤到屏幕下方）。
+    /// </summary>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "trend", Title = L.T("User statistics"), Mode = ChartModes.Card, Layout = new() { Span = 24, Height = 360 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
-        new() { Key = "box", Title = L.T("User box plot (demo only)"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 300 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "logins", Title = L.T("User statistics"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "news", Title = L.T("New users"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "actives", Title = L.T("Active users"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "box", Title = L.T("User box plot (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
         new() { Key = "candle", Title = L.T("User candlestick (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
     ];
 
-    /// <summary>页面指标卡声明。统计页进入即看数据，先给顶部 KPI 再给趋势图</summary>
+    /// <summary>
+    /// 页面指标卡声明。点击卡片打开对应图表：登录/新增/活跃各看趋势，峰值打开箱线图。
+    /// </summary>
     /// <returns>卡片列表</returns>
     protected override IList<CardItem> GetCardItems() =>
     [
-        new() { Key = "logins", Title = L.T("Sign-ins (30d)"), Icon = "data-line", Color = "#409EFF", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
-        new() { Key = "actives", Title = L.T("Active (30d)"), Icon = "user", Color = "#67C23A", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
-        new() { Key = "news", Title = L.T("New users (30d)"), Icon = "plus", Color = "#E6A23C", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
-        new() { Key = "peak", Title = L.T("Peak online (30d)"), Icon = "histogram", Color = "#909399", Url = "stats/kpi", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "logins", Title = L.T("Sign-ins (30d)"), Icon = "data-line", Color = "#409EFF", Url = "stats/kpi", Chart = "logins", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "actives", Title = L.T("Active (30d)"), Icon = "user", Color = "#67C23A", Url = "stats/kpi", Chart = "actives", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "news", Title = L.T("New users (30d)"), Icon = "plus", Color = "#E6A23C", Url = "stats/kpi", Chart = "news", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "peak", Title = L.T("Peak online (30d)"), Icon = "histogram", Color = "#909399", Url = "stats/kpi", Chart = "box", Layout = new() { Span = 6 }, Refresh = 300 },
     ];
 
     /// <summary>顶部指标卡取数：近 30 天累计与峰值</summary>
@@ -80,11 +87,13 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         var data = LoadChartData(context);
         if (data.Count == 0) return null;
 
-        var index = context.Key switch
+        var index = context.Key?.ToLowerInvariant() switch
         {
-            "trend" => 0,
+            "trend" or "logins" or "peak" => 0,
             "box" => 1,
             "candle" => 2,
+            // 卡片点开的单指标趋势：新增与活跃两条线同屏，便于对照
+            "actives" or "news" => 3,
             _ => -1,
         };
         if (index < 0) return null;
@@ -237,6 +246,28 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
             },
         };
 
-        return [chart, box, candle];
+        return [chart, box, candle, BuildFocusChart(list)];
+    }
+
+    /// <summary>卡片点开的关注趋势：新增用户与活跃用户两条线同屏，对照增长与活跃度</summary>
+    /// <param name="list">按日期升序的统计列表</param>
+    /// <returns>ECharts option</returns>
+    private static Object BuildFocusChart(List<UserStat> list)
+    {
+        var dates = list.Select(e => e.Date.ToString("MM-dd")).ToArray();
+
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            legend = new { type = "scroll", top = 0, data = new[] { L.T("New users"), L.T("Active") } },
+            grid = new { left = "3%", right = "4%", top = 36, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = dates, boundaryGap = false },
+            yAxis = new { type = "value", minInterval = 1, splitLine = new { lineStyle = new { type = "dashed", opacity = 0.4 } } },
+            series = new Object[]
+            {
+                new { name = L.T("New users"), type = "line", smooth = true, symbolSize = 4, areaStyle = new { opacity = 0.15 }, data = list.Select(e => e.News).ToArray() },
+                new { name = L.T("Active"), type = "line", smooth = true, symbolSize = 4, data = list.Select(e => e.Actives).ToArray() },
+            },
+        };
     }
 }

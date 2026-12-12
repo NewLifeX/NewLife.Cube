@@ -271,15 +271,27 @@ public class IndexController : ControllerBaseX, IPageDataContext
                 ?? process.ProcessName,
 
             version = ver,
+            runtimeVersion = Environment.Version + "",
             os = mi.OSName,
             osVersion = mi.OSVersion,
             machineId = mi.UUID,
             machineProduct = mi.Product,
-            cpu = mi.Processor + " " + Environment.ProcessorCount + L.T(" cores, usage ") + mi.CpuRate.ToString("p0") + mi.Temperature + " ℃",
+            machineUser = Environment.UserName + "/" + Environment.MachineName,
+            // 处理器、温度属于可选数据：前端按需拼单位，不在这里拼英文长句
+            processor = mi.Processor,
+            processorCount = Environment.ProcessorCount,
+            cpuRate = mi.CpuRate,
+            temperature = mi.Temperature,
             openTime = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"dd\.hh\:mm\:ss"),
             serverTime = DateTime.Now,
-            memory = L.T("Physical: ") + (mi.AvailableMemory / 1024 / 1024).ToString("n0") + "M/" + (mi.Memory / 1024 / 1024).ToString("n0") + "M" + L.T("    Working/Committed: ") + (process.WorkingSet64 / 1024 / 1024).ToString("n0") + "M/@" + (process.PrivateMemorySize64 / 1024 / 1024).ToString("n0") + "M   GC: " + (GC.GetTotalMemory(false) / 1024 / 1024).ToString("n0") + "M",
-            processTime = process.TotalProcessorTime.TotalSeconds.ToString("N2") + L.T("s since ") + process.StartTime.ToLocalTime().ToFullString(),
+            // 内存分项下发原始 MB，由前端按当前语言拼单位与合计，避免页面出现英文长串
+            availableMemory = mi.AvailableMemory / 1024 / 1024,
+            totalMemory = mi.Memory / 1024 / 1024,
+            workingSet = process.WorkingSet64 / 1024 / 1024,
+            privateMemory = process.PrivateMemorySize64 / 1024 / 1024,
+            gcMemory = GC.GetTotalMemory(false) / 1024 / 1024,
+            processSeconds = process.TotalProcessorTime.TotalSeconds,
+            startedAt = process.StartTime.ToLocalTime().ToFullString(),
             gc = gc,
             //startTime = ApplicationManager.Load().StartTime.ToLocalTime().ToFullString()
         };

@@ -70,6 +70,12 @@ public class ChartItem
     public String Zone { get; set; }
 
     /// <summary>
+    /// 独立的按钮分组。只在同页需要多个图表按钮时使用：同组声明合成一个按钮，按钮文案取组内第一张图标题。
+    /// 为空时与其它弹窗类图表共用一个「图表」按钮。
+    /// </summary>
+    public String Group { get; set; }
+
+    /// <summary>
     /// 渲染器。缺省用页面默认渲染器（ECharts）。
     /// 只有该图必须用别的库才能画时才写；写了会缩小接口适用范围。
     /// </summary>
@@ -100,6 +106,12 @@ public class CardItem
 
     /// <summary>点击跳转地址，支持 {id} 与 {cards.xxx.value} 占位符</summary>
     public String Link { get; set; }
+
+    /// <summary>
+    /// 点击打开的图表标识（同页 GetChartItems 的 Key）。
+    /// 设置后点击卡片弹出该图表，优先于 Link，用于「卡片点开看趋势」的场景。
+    /// </summary>
+    public String Chart { get; set; }
 
     /// <summary>布局。24 栅格</summary>
     public ChartLayout Layout { get; set; }

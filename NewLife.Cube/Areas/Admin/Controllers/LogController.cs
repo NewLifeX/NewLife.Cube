@@ -187,8 +187,10 @@ public class LogController : ReadOnlyEntityController<XLog>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "actions", Title = L.T("Top actions"), Mode = ChartModes.Card, Layout = new() { Span = 14, Height = 300 }, Refresh = 60 },
-        new() { Key = "category", Title = L.T("Category ratio"), Mode = ChartModes.Card, Layout = new() { Span = 10, Height = 300 }, Refresh = 60 },
+        // 操作 Top10 与分类占比曾以常驻卡片放在列表上方，把审计日志列表挤出首屏，
+        // 现在统一收进「操作与分类」按钮，点开才看图
+        new() { Key = "actions", Title = L.T("Top actions"), Mode = ChartModes.Dialog, Group = L.T("Actions and categories") },
+        new() { Key = "category", Title = L.T("Category ratio"), Mode = ChartModes.Dialog, Group = L.T("Actions and categories") },
         new() { Key = "trend", Title = L.T("Log trend"), Mode = ChartModes.Dialog },
     ];
 

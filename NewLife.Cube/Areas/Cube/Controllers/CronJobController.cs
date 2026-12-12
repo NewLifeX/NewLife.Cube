@@ -140,12 +140,12 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
         };
     }
 
-    /// <summary>页面图表声明。作业页以「什么时候跑」为核心，启用分布与未来执行集中度各一张</summary>
+    /// <summary>页面图表声明。作业页以「什么时候跑」为核心，启用分布与未来执行集中度各一张，都放图表按钮</summary>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "enable", Title = L.T("Enabled ratio"), Mode = ChartModes.Card, Layout = new() { Span = 8 }, Builder = _ => OnGetCharts(CronJob.FindAll())[0] },
-        new() { Key = "next", Title = L.T("Next run in 24 hours"), Mode = ChartModes.Card, Layout = new() { Span = 16 }, Builder = _ => OnGetCharts(CronJob.FindAll())[1] },
+        new() { Key = "enable", Title = L.T("Enabled ratio"), Mode = ChartModes.Dialog, Builder = _ => OnGetCharts(CronJob.FindAll())[0] },
+        new() { Key = "next", Title = L.T("Next run in 24 hours"), Mode = ChartModes.Dialog, Builder = _ => OnGetCharts(CronJob.FindAll())[1] },
     ];
 
     /// <summary>构建图表数据。定时作业以「什么时候跑」为核心，用启用状态与未来 24 小时分布来表达</summary>

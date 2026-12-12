@@ -18,29 +18,18 @@ public class AttachmentController : EntityController<Attachment, AttachmentModel
         ListFields.RemoveField("Hash", "Url", "Source", "UpdateUserId", "UpdateIP", "Remark");
         ListFields.RemoveCreateField();
 
+        // 分类/键/扩展名原本指向地区页做「同类筛选」，跳过去只会看到无关的地区列表，
+        // 且带链接的列在界面上会额外多出一份纯文本单元格。这里改为普通展示，
+        // 需要按它们筛选时走搜索区的对应条件（字段本身就是搜索项）
+        foreach (var name in new[] { "Category", "Key", "Extension" })
         {
-            var df = ListFields.GetField("Category") as ListField;
-            df.Url = "/Cube/Area?category={Category}";
-        }
-        {
-            var df = ListFields.GetField("Key") as ListField;
-            df.Url = "/Cube/Area?category={Category}&key={Key}";
-        }
-        {
-            var df = ListFields.GetField("Extension") as ListField;
-            df.Url = "/Cube/Area?ext={Extension}";
+            var df = ListFields.GetField(name) as ListField;
+            if (df != null) df.Url = null;
         }
 
         {
             var df = ListFields.GetField("Storage") as ListField;
-            df.GetValue = e => (e as Attachment).StorageName;
-        }
-
-        {
-            var df = ListFields.AddListField("Info", null, "Title");
-            df.DisplayName = "Info page";
-            df.Url = "{Url}";
-            df.DataVisible = e => !(e as Attachment).Url.IsNullOrEmpty();
+            if (df != null) df.GetValue = e => (e as Attachment).StorageName;
         }
 
         {
@@ -51,11 +40,16 @@ public class AttachmentController : EntityController<Attachment, AttachmentModel
             df.GetValue = e => AttachmentProvider.Provider.GetUrl((e as Attachment).FilePath) + "";
         }
 
+        // 下载地址与 ViewHelper.GetAttachmentUrl 同口径：/cube/file?id={Id}{Extension}。
+        // 之前写成 /cube/file/{Id}{Extension}，路由不匹配，点了没有响应
         {
             var df = ListFields.AddListField("down", null, "Title");
             df.DisplayName = "Download";
-            df.Url = "/cube/file/{Id}{Extension}";
-            df.Target = "blank";
+            df.Url = "/cube/file?id={Id}{Extension}";
+            df.Target = "_blank";
+            // 无链接时框架会用显示名兜底成纯文本，导致旁边多出一份不可点的「下载」，
+            // 这里统一用字段名，保证空值时单元格彻底留空
+            df.Text = "down";
         }
 
         {

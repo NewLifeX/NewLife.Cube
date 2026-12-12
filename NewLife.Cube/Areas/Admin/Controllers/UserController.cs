@@ -214,23 +214,31 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         base.OnActionExecuting(filterContext);
     }
 
-    /// <summary>页面指标卡片声明。用户页顶部四个数字卡，点击进入对应视角</summary>
+    /// <summary>
+    /// 页面指标卡片声明。用户页顶部四个数字卡，点击打开对应图表。
+    /// 「用户增长」「活跃用户」各自带一张图表，点卡片即看明细曲线，不占用列表空间。
+    /// </summary>
     /// <returns>卡片列表</returns>
     protected override IList<CardItem> GetCardItems() =>
     [
         new() { Key = "total", Title = L.T("Total users"), Icon = "user", Color = "#409EFF", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 120 },
         new() { Key = "online", Title = L.T("Online users"), Icon = "connection", Color = "#67C23A", Url = "stats/overview", Link = "/Admin/UserOnline", Layout = new() { Span = 6 }, Refresh = 60 },
-        new() { Key = "news", Title = L.T("New users today"), Icon = "user-filled", Color = "#E6A23C", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 300 },
-        new() { Key = "actives", Title = L.T("Active users today"), Icon = "histogram", Color = "#909399", Url = "stats/overview", Layout = new() { Span = 6 }, Refresh = 120 },
+        new() { Key = "news", Title = L.T("New users today"), Icon = "user-filled", Color = "#E6A23C", Url = "stats/overview", Chart = "news", Layout = new() { Span = 6 }, Refresh = 300 },
+        new() { Key = "actives", Title = L.T("Active users today"), Icon = "histogram", Color = "#909399", Url = "stats/overview", Chart = "actives", Layout = new() { Span = 6 }, Refresh = 120 },
     ];
 
-    /// <summary>页面图表声明。用户页以「增长与活跃」为核心，趋势常驻、结构分布放弹窗</summary>
+    /// <summary>
+    /// 页面图表声明。用户页以「增长与活跃」为核心，全部走图表按钮弹窗，不在列表上方常驻。
+    /// 按 group 分成两个按钮：增长与活跃（登录/新增/活跃趋势）、结构分布（角色/月度增长）。
+    /// </summary>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "logins", Title = L.T("Login trend (30 days)"), Mode = ChartModes.Card, Layout = new() { Span = 24, Height = 280 }, Refresh = 300, Builder = ctx => OnGetChart(ctx) },
-        new() { Key = "roles", Title = L.T("Users by role"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
-        new() { Key = "growth", Title = L.T("User growth by month"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "logins", Title = L.T("Login trend (30 days)"), Mode = ChartModes.Dialog, Group = L.T("Growth & activity"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "roles", Title = L.T("Users by role"), Mode = ChartModes.Dialog, Group = L.T("Structure"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "growth", Title = L.T("User growth by month"), Mode = ChartModes.Dialog, Group = L.T("Structure"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "news", Title = L.T("New users trend"), Mode = ChartModes.Dialog, Group = L.T("Growth & activity"), Builder = ctx => OnGetChart(ctx) },
+        new() { Key = "actives", Title = L.T("Active users trend"), Mode = ChartModes.Dialog, Group = L.T("Growth & activity"), Builder = ctx => OnGetChart(ctx) },
     ];
 
     /// <summary>一组数字卡片的数据</summary>
@@ -317,9 +325,36 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
                         series = new Object[] { new { name = L.T("New users"), type = "bar", barMaxWidth = 36, data = groups.Select(e => e.count).ToArray() } },
                     };
                 }
+            case "news":
+                return BuildUserTrend(static e => e.News);
+            case "actives":
+                return BuildUserTrend(static e => e.Actives);
             default:
                 return BuildLoginTrend();
         }
+    }
+
+    /// <summary>单指标近 30 天趋势。卡片点开的明细图，只保留一条曲线，避免与主趋势图重复</summary>
+    /// <param name="selector">从每日统计里取指标值</param>
+    /// <returns>ECharts option；无数据返回 null</returns>
+    private static Object BuildUserTrend(Func<UserStat, Int32> selector)
+    {
+        var start = DateTime.Today.AddDays(-30);
+        var list = UserStat.SearchByDate(start, DateTime.Today, null, new Pager { RetrieveTotalCount = false, PageSize = 1000 })
+            .OrderBy(e => e.Date).ToList();
+        if (list.Count == 0) return null;
+
+        return new
+        {
+            tooltip = new { trigger = "axis" },
+            grid = new { left = "3%", right = "4%", top = 24, bottom = "3%", containLabel = true },
+            xAxis = new { type = "category", data = list.Select(e => e.Date.ToString("MM-dd")).ToArray(), boundaryGap = false },
+            yAxis = new { type = "value", minInterval = 1, splitLine = new { lineStyle = new { type = "dashed", opacity = 0.4 } } },
+            series = new Object[]
+            {
+                new { type = "line", smooth = true, symbolSize = 4, areaStyle = new { opacity = 0.18 }, data = list.Select(selector).ToArray() },
+            },
+        };
     }
 
     private static Object BuildLoginTrend()
@@ -1022,10 +1057,17 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         // 注册可能来自某个租户的入口，需要在本次注册内以该租户身份落库。
         // 租户上下文的唯一正主是 DataScopeMiddleware，这里属局部覆盖：用完必须还原，避免泄漏到后续逻辑
         var oldTenant = TenantContext.Current;
+        IDisposable? registerScope = null;
         try
         {
             tenantId = ResolveRegisterTenantId();
-            if (tenantId > 0) TenantContext.Current = new TenantContext { TenantId = tenantId };
+            // 注册重定向到目标租户：上下文与过滤器作用域必须同时切换。
+            // 只改上下文而过滤器默认不生效，写入路径的租户归属校验会被跳过
+            if (tenantId > 0)
+            {
+                TenantContext.Current = new TenantContext { TenantId = tenantId };
+                registerScope = XCode.Membership.FilterScope.EnterTenant(tenantId);
+            }
 
             //if (String.IsNullOrEmpty(email)) throw new ArgumentNullException("email", "邮箱地址不能为空！");
             if (String.IsNullOrEmpty(username)) throw new ArgumentNullException("username", L.T("Username is required."));
@@ -1114,6 +1156,7 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         }
         finally
         {
+            registerScope?.Dispose();
             TenantContext.Current = oldTenant;
         }
 
