@@ -765,7 +765,6 @@ export default {
   'serverInfo.name': 'الاسم',
   'serverInfo.value': 'القيمة',
   'serverInfo.companyName': 'الشركة',
-  'serverInfo.title': 'العنوان',
   'serverInfo.assemblies': 'التجميعات',
 
   'security.title': 'مركز الأمان',
@@ -1468,6 +1467,9 @@ export default {
   'Structure': 'التوزيع الهيكلي',
   'Stats trend': 'اتجاه الإحصاءات',
   'Actions and categories': 'الإجراءات والفئات',
+  'Memory trend': 'اتجاه الذاكرة',
+  'Thread trend': 'اتجاه الخيوط',
+  'Runtime charts': 'مخططات التشغيل',
 
 
   'dashboard.subtitle': 'نظرة عامة على المستخدمين والسجلات وحالة التشغيل',
@@ -1485,7 +1487,6 @@ export default {
   'dashboard.greetNight': 'عمل متأخر',
 
 
-  'listChart.title': 'الرسوم',
   'objectPage.settings': 'الإعدادات',
 
   'workbench.memory': 'الذاكرة',

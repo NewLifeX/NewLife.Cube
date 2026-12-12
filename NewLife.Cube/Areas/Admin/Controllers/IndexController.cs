@@ -54,8 +54,10 @@ public class IndexController : ControllerBaseX, IPageDataContext
     {
         ["charts"] = new List<ChartItem>
         {
-            new() { Key = "memory", Title = L.T("Memory usage"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 240 }, Refresh = 15, Builder = _ => BuildMemoryChart() },
-            new() { Key = "threads", Title = L.T("Threads"), Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 240 }, Refresh = 15, Builder = _ => BuildThreadChart() },
+            // 两张曲线图原先常驻为卡片，和上面「内存使用情况」「运行时间」指标卡重名重义，
+            // 现在还占掉首屏，故收进「运行曲线」按钮，点开才看
+            new() { Key = "memoryTrend", Title = L.T("Memory trend"), Mode = ChartModes.Dialog, Group = L.T("Runtime charts"), Builder = _ => BuildMemoryChart() },
+            new() { Key = "threadTrend", Title = L.T("Thread trend"), Mode = ChartModes.Dialog, Group = L.T("Runtime charts"), Builder = _ => BuildThreadChart() },
         },
         ["cards"] = new List<CardItem>
         {
@@ -794,8 +796,8 @@ public class IndexController : ControllerBaseX, IPageDataContext
     [HttpGet("/api/[area]/[controller]/chart/{key}")]
     public Object VisualChart(String key) => key.ToLowerInvariant() switch
     {
-        "memory" => BuildMemoryChart(),
-        "threads" => BuildThreadChart(),
+        "memorytrend" or "memory" => BuildMemoryChart(),
+        "threadtrend" or "threads" => BuildThreadChart(),
         _ => throw new XException("Chart [{0}] not found.", key),
     };
 

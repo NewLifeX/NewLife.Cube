@@ -47,9 +47,6 @@ public class AttachmentController : EntityController<Attachment, AttachmentModel
             df.DisplayName = "Download";
             df.Url = "/cube/file?id={Id}{Extension}";
             df.Target = "_blank";
-            // 无链接时框架会用显示名兜底成纯文本，导致旁边多出一份不可点的「下载」，
-            // 这里统一用字段名，保证空值时单元格彻底留空
-            df.Text = "down";
         }
 
         {

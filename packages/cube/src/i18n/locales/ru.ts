@@ -741,7 +741,6 @@ export default {
   'serverInfo.name': 'Имя',
   'serverInfo.value': 'Значение',
   'serverInfo.companyName': 'Компания',
-  'serverInfo.title': 'Заголовок',
   'serverInfo.assemblies': 'Сборки',
   'security.title': 'Центр безопасности',
   'security.mail': 'Эл. почта',
@@ -1404,6 +1403,9 @@ export default {
   'Structure': 'Структура',
   'Stats trend': 'Тренд статистики',
   'Actions and categories': 'Действия и категории',
+  'Memory trend': 'Динамика памяти',
+  'Thread trend': 'Динамика потоков',
+  'Runtime charts': 'Графики выполнения',
 
 
   'dashboard.subtitle': 'Пользователи, журналы и состояние работы',
@@ -1421,7 +1423,6 @@ export default {
   'dashboard.greetNight': 'Поздняя работа',
 
 
-  'listChart.title': 'Графики',
   'objectPage.settings': 'Настройки',
   'workbench.memory': 'Память',
   'workbench.monitorChartLabel': 'График использования CPU и памяти',

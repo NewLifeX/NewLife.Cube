@@ -872,7 +872,6 @@ export default {
   'serverInfo.name': 'Name',
   'serverInfo.value': 'Value',
   'serverInfo.companyName': 'Company',
-  'serverInfo.title': 'Title',
   'serverInfo.assemblies': 'Assemblies',
 
   // Security center
@@ -1591,6 +1590,9 @@ export default {
   'Structure': 'Structure',
   'Stats trend': 'Stats trend',
   'Actions and categories': 'Actions and categories',
+  'Memory trend': 'Memory trend',
+  'Thread trend': 'Thread trend',
+  'Runtime charts': 'Runtime charts',
 
 
   'dashboard.subtitle': 'Users, logs and runtime status at a glance',
@@ -1608,7 +1610,6 @@ export default {
   'dashboard.greetNight': 'Working late',
 
 
-  'listChart.title': 'Charts',
   'objectPage.settings': 'Settings',
 
   'workbench.memory': 'Memory',

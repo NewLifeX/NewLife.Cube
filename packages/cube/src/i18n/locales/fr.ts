@@ -811,7 +811,6 @@ export default {
   'serverInfo.name': 'Nom',
   'serverInfo.value': 'Valeur',
   'serverInfo.companyName': 'Entreprise',
-  'serverInfo.title': 'Titre',
   'serverInfo.assemblies': 'Assemblys',
 
   // Centre de sécurité
@@ -1545,6 +1544,9 @@ export default {
   'Structure': 'Structure',
   'Stats trend': 'Tendance statistique',
   'Actions and categories': 'Actions et catégories',
+  'Memory trend': 'Évolution mémoire',
+  'Thread trend': 'Évolution threads',
+  'Runtime charts': 'Courbes d\'exécution',
 
 
   'dashboard.subtitle': 'Utilisateurs, journaux et état d’exécution en un coup d’œil',
@@ -1562,7 +1564,6 @@ export default {
   'dashboard.greetNight': 'Travail tardif',
 
 
-  'listChart.title': 'Graphiques',
   'objectPage.settings': 'Paramètres',
 
   'workbench.memory': 'Mémoire',

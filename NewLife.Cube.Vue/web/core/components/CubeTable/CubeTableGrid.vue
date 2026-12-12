@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 /**
  * CubeTable 表格区（内置默认实现）
  *
@@ -578,7 +578,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
           <!-- 结论类布尔列（如日志成功/失败）：后端给了 success/danger 样式标记，按文字呈现而不是开关，
                审计时一眼能看出结论；可切换的 Enable 列不走这里 -->
           <span
-            v-if="column.control === 'boolean' && conclusionText(scope.row, column)"
+            v-else-if="column.control === 'boolean' && conclusionText(scope.row, column)"
             :class="`ctg-state ctg-state-${classOf(scope.row, column)}`"
           >
             {{ conclusionText(scope.row, column) }}

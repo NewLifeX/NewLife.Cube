@@ -807,7 +807,6 @@ export default {
   'serverInfo.name': 'Nombre',
   'serverInfo.value': 'Valor',
   'serverInfo.companyName': 'Empresa',
-  'serverInfo.title': 'Título',
   'serverInfo.assemblies': 'Ensamblados',
 
   // Centro de seguridad
@@ -1588,6 +1587,9 @@ export default {
   'Structure': 'Estructura',
   'Stats trend': 'Tendencia estadística',
   'Actions and categories': 'Acciones y categorías',
+  'Memory trend': 'Tendencia de memoria',
+  'Thread trend': 'Tendencia de hilos',
+  'Runtime charts': 'Curvas de ejecución',
 
 
   'dashboard.subtitle': 'Usuarios, registros y estado de ejecución de un vistazo',
@@ -1605,7 +1607,6 @@ export default {
   'dashboard.greetNight': 'Trabajando tarde',
 
 
-  'listChart.title': 'Gráficos',
   'objectPage.settings': 'Configuración',
 
   // Panel de trabajo (complemento)

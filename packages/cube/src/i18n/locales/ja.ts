@@ -741,7 +741,6 @@ export default {
   'serverInfo.name': '名前',
   'serverInfo.value': '値',
   'serverInfo.companyName': '会社',
-  'serverInfo.title': 'タイトル',
   'serverInfo.assemblies': 'アセンブリ',
   'security.title': 'セキュリティセンター',
   'security.mail': 'メールアドレス',
@@ -1404,6 +1403,9 @@ export default {
   'Structure': '構造分布',
   'Stats trend': '統計トレンド',
   'Actions and categories': '操作と分類',
+  'Memory trend': 'メモリ推移',
+  'Thread trend': 'スレッド推移',
+  'Runtime charts': '実行曲線',
 
 
   'dashboard.subtitle': 'ユーザー・ログ・稼働状況の一覧',
@@ -1421,7 +1423,6 @@ export default {
   'dashboard.greetNight': '夜遅くまでお疲れさまです',
 
 
-  'listChart.title': 'グラフ',
   'objectPage.settings': '設定',
   'workbench.memory': 'メモリ',
   'workbench.monitorChartLabel': 'CPU とメモリ使用量のグラフ',

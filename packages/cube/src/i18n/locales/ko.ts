@@ -807,7 +807,6 @@ export default {
   'serverInfo.name': '이름',
   'serverInfo.value': '값',
   'serverInfo.companyName': '회사',
-  'serverInfo.title': '제목',
   'serverInfo.assemblies': '어셈블리',
 
   // 보안 센터
@@ -1515,6 +1514,9 @@ export default {
   'Structure': '구조 분포',
   'Stats trend': '통계 추세',
   'Actions and categories': '작업 및 분류',
+  'Memory trend': '메모리 추이',
+  'Thread trend': '스레드 추이',
+  'Runtime charts': '실행 곡선',
 
 
   'dashboard.subtitle': '사용자·로그·실행 상태 한눈에 보기',
@@ -1532,7 +1534,6 @@ export default {
   'dashboard.greetNight': '늦은 시간까지 수고 많으십니다',
 
 
-  'listChart.title': '차트',
   'objectPage.settings': '설정',
 
   'workbench.memory': '메모리',

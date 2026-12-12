@@ -13,6 +13,7 @@ import { defineComponent, h, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import ElementPlus, { ElMessage } from 'element-plus';
+import type { FieldMeta } from '../../../types/field';
 import CubeTableGrid from '../CubeTableGrid.vue';
 import { useUserStore } from '../../../stores/user';
 import { clearFieldRenderers, registerFieldRenderer } from '../../../engine/fieldRenderers';
@@ -618,5 +619,69 @@ describe('CubeTableGrid 滚动模型', () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
     const wrapper = await mountGrid(ctx, { props: { height: 360 } });
     expect(wrapper.findComponent({ name: 'ElTable' }).props('height')).toBe(360);
+  });
+});
+
+describe('CubeTableGrid 链接列单元格', () => {
+  const linkField: FieldMeta = {
+    name: 'Down',
+    displayName: '下载',
+    typeName: 'String',
+    url: '/cube/file?id={Id}',
+    target: '_blank',
+  };
+  const traceField: FieldMeta = {
+    name: 'TraceId',
+    displayName: '追踪',
+    typeName: 'String',
+    url: 'http://star.example/trace?id={TraceId}',
+    text: '追踪',
+    target: '_blank',
+  };
+
+  it('应该只渲染一份链接文字 当链接列同时有 url 和 text 时', async () => {
+    // 回归：单元格分支里曾用 v-if 打断 v-else-if 链，导致链接后又多渲染一份纯文本
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.id, traceField],
+      list: [{ Id: 1, TraceId: 'abc123' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const links = wrapper.findAll('tbody a');
+    expect(links).toHaveLength(1);
+    expect(links[0].text()).toBe('追踪');
+
+    // 该单元格里不得再出现第二份纯文本（el-link 自身内部的 span 除外）
+    const cell = links[0].element.closest('td')!;
+    const plain = [...cell.querySelectorAll('span')].filter(
+      (n) => n.textContent?.trim() === '追踪' && !n.closest('a'),
+    );
+    expect(plain).toHaveLength(0);
+  });
+
+  it('应该可以点击跳转 当链接列有 url 且该行有值时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.id, linkField],
+      list: [{ Id: 7 }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const link = wrapper.find('tbody a');
+
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toBe('/cube/file?id=7');
+    expect(link.attributes('target')).toBe('_blank');
+    // 没写 text 时回退显示名，且只出现一次
+    expect(link.text()).toBe('下载');
+  });
+
+  it('应该保留布尔结论列的图标状态 当同一行还有链接列时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.id, linkField, FIELDS.enable],
+      list: [{ Id: 9, Enable: true }],
+    });
+    const wrapper = await mountGrid(ctx);
+    // 链接列不受布尔分支影响
+    expect(wrapper.findAll('tbody a')).toHaveLength(1);
+    // 布尔列仍按开关渲染
+    expect(wrapper.findAll('tbody .el-switch').length).toBeGreaterThan(0);
   });
 });

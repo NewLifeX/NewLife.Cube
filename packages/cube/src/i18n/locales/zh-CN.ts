@@ -868,7 +868,6 @@ export default {
   'serverInfo.name': '名称',
   'serverInfo.value': '值',
   'serverInfo.companyName': '公司',
-  'serverInfo.title': '标题',
   'serverInfo.assemblies': '程序集',
 
   // 安全中心
@@ -1584,6 +1583,9 @@ export default {
   'Structure': '结构分布',
   'Stats trend': '统计趋势',
   'Actions and categories': '操作与分类',
+  'Memory trend': '内存趋势',
+  'Thread trend': '线程趋势',
+  'Runtime charts': '运行曲线',
 
 
   'dashboard.subtitle': '用户、日志与运行状态一览',
@@ -1601,7 +1603,6 @@ export default {
   'dashboard.greetNight': '夜深了',
 
 
-  'listChart.title': '图表',
   'objectPage.settings': '设置',
 
   'workbench.memory': '内存',

@@ -741,7 +741,6 @@ export default {
   'serverInfo.name': 'Name',
   'serverInfo.value': 'Wert',
   'serverInfo.companyName': 'Unternehmen',
-  'serverInfo.title': 'Titel',
   'serverInfo.assemblies': 'Assemblys',
   'security.title': 'Sicherheitscenter',
   'security.mail': 'E-Mail',
@@ -1404,6 +1403,9 @@ export default {
   'Structure': 'Struktur',
   'Stats trend': 'Statistiktrend',
   'Actions and categories': 'Aktionen und Kategorien',
+  'Memory trend': 'Speicherverlauf',
+  'Thread trend': 'Thread-Verlauf',
+  'Runtime charts': 'Laufzeitkurven',
 
 
   'dashboard.subtitle': 'Benutzer, Protokolle und Laufzeitstatus auf einen Blick',
@@ -1421,7 +1423,6 @@ export default {
   'dashboard.greetNight': 'Spät unterwegs',
 
 
-  'listChart.title': 'Diagramme',
   'objectPage.settings': 'Einstellungen',
   'workbench.memory': 'Speicher',
   'workbench.monitorChartLabel': 'Diagramm für CPU- und Speichernutzung',

@@ -8,7 +8,10 @@
   <div v-loading="loading" class="server-page">
     <div class="page-header">
       <h1>{{ t('serverInfo.title') }}</h1>
-      <el-button :loading="loading" @click="load">{{ t('serverInfo.retry') }}</el-button>
+      <div class="page-header__actions">
+        <ListChartButton v-if="model" api="Admin/Index" :items="model.visual?.charts ?? []" />
+        <el-button :loading="loading" @click="load">{{ t('serverInfo.retry') }}</el-button>
+      </div>
     </div>
 
     <el-alert v-if="denied" :title="t('serverInfo.noPermission')" type="warning" show-icon :closable="false" />
@@ -82,6 +85,7 @@ import {
 import { loadServerPage, readHttpStatus, type ServerPageModel } from './serverInfo.logic';
 import CardRow from '@newlifex/cube-vue/core/views/components/CardRow.vue';
 import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue';
+import ListChartButton from '@newlifex/cube-vue/core/views/components/ListChartButton.vue';
 
 const { t } = useI18n();
 const loading = ref(false);
@@ -294,6 +298,12 @@ onMounted(() => {
   margin: 0;
   font-size: 22px;
   color: var(--el-text-color-primary);
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* 概览分块：宽屏多列、手机单列，保证一屏看完主要信息 */
