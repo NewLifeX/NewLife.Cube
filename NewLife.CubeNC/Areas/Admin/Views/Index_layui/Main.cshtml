@@ -112,10 +112,6 @@
                                             <td>
                                                 <div class="layui-table-cell laytable-cell-1-0-1" data-id="1-0-1">
                                                     &nbsp;
-                                                    @if (this.Has((PermissionFlags)16))
-                                                    {
-                                                        <a style="cursor: pointer;" data-action="action" data-href="@Url.Action("Restart")" data-confirm="@L.T("Only restart the ASP.NET Core application domain, not the operating system!")<br/>@L.T("Confirm restart?")">@L.T("Restart application")</a>
-                                                    }
                                                     &nbsp;&nbsp;&nbsp;&nbsp;@req.GetRawUrl()
                                                 </div>
                                             </td>

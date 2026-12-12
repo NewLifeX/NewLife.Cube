@@ -494,64 +494,6 @@ public class IndexController : ControllerBaseX, IPageDataContext
     }
     #endregion
 
-    #region AI 诊断
-    /// <summary>AI 系统诊断。根据服务器运行指标生成健康诊断报告（SSE 流式输出）</summary>
-    /// <returns>SSE 流式响应，逐段输出诊断报告</returns>
-    [DisplayName("AI 系统诊断")]
-    [EntityAuthorize(PermissionFlags.Detail)]
-    [HttpGet]
-    public async Task<ActionResult> AiDiagnose()
-    {
-        var set = CubeSetting.Current;
-        if (!set.AISwitch) return Json(500, L.T("AI is not enabled. Please enable it in system settings."));
-
-        var mi = MachineInfo.Current ?? new MachineInfo();
-        var process = Process.GetCurrentProcess();
-
-        // 查询过去 24h 错误数
-        var now = DateTime.Now;
-        var start = now.AddHours(-24);
-        var errorCount = XCode.Membership.Log.FindCountByCreateTime(start, now);
-
-        var sysInfo = new
-        {
-            cpu = $"{mi.CpuRate:P0}",
-            temperature = mi.Temperature,
-            memoryAvailable = $"{mi.AvailableMemory / 1024 / 1024:N0}M",
-            memoryTotal = $"{mi.Memory / 1024 / 1024:N0}M",
-            workingSet = $"{process.WorkingSet64 / 1024 / 1024:N0}M",
-            openTime = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"dd\.hh\:mm\:ss"),
-            errorCount24h = errorCount,
-            os = mi.OSName,
-            machineName = Environment.MachineName,
-        }.ToJson();
-
-        // SSE 方式输出
-        Response.Headers["Content-Type"] = "text/event-stream; charset=utf-8";
-        Response.Headers["Cache-Control"] = "no-cache";
-        Response.Headers["X-Accel-Buffering"] = "no";
-
-        // 发送元数据事件
-        var metaJson = new { type = "meta", model = set.AIModel, thinking = false }.ToJson();
-        await Response.WriteAsync($"data: {metaJson}\n\n", HttpContext.RequestAborted);
-        await Response.Body.FlushAsync(HttpContext.RequestAborted);
-
-        await foreach (var chunk in _ai.DiagnoseSystemStreamAsync(sysInfo, HttpContext.RequestAborted))
-        {
-            if (chunk.IsNullOrEmpty()) continue;
-            var eventJson = new { type = "text", content = chunk }.ToJson();
-            await Response.WriteAsync($"data: {eventJson}\n\n", HttpContext.RequestAborted);
-            await Response.Body.FlushAsync(HttpContext.RequestAborted);
-        }
-
-        // 发送结束事件
-        await Response.WriteAsync($"data: {{\"type\":\"done\"}}\n\n", HttpContext.RequestAborted);
-        await Response.Body.FlushAsync(HttpContext.RequestAborted);
-
-        return new EmptyResult();
-    }
-    #endregion
-
     /// <summary>服务器变量列表</summary>
     /// <returns>服务器变量与当前请求信息 JSON</returns>
     [DisplayName("服务器变量列表")]

@@ -76,54 +76,6 @@ public class AIService : IAIService
     public Task<String> ChatAsync(String prompt, String data, CancellationToken cancellationToken = default)
         => ChatInternalAsync(prompt, data, null, cancellationToken);
 
-    /// <summary>系统健康诊断（流式输出）。逐块返回生成内容</summary>
-    public async IAsyncEnumerable<String> DiagnoseSystemStreamAsync(String sysInfoJson, [EnumeratorCancellation] CancellationToken cancellationToken = default)
-    {
-        if (!_setting.AISwitch)
-        {
-            yield return L.T("AI is not enabled. Turn on AISwitch in system settings.");
-            yield break;
-        }
-
-        var error = default(String);
-        IChatClient? client = null;
-
-        try
-        {
-            client = GetClient();
-            WriteLog("DiagnoseSystemStream started", sysInfoJson[..Math.Min(sysInfoJson.Length, 200)]);
-        }
-        catch (Exception ex)
-        {
-            WriteLog("DiagnoseSystemStream failed", ex.ToString());
-            error = $"\n\n---\n>  " + L.T("AI call failed: {0}", ex.Message);
-        }
-
-        if (error != null)
-        {
-            yield return error;
-            yield break;
-        }
-
-        // 与 ChatInternalAsync 一致：提示词 + 数据拼接到一次对话
-        var content = BuildDiagnosePrompt();
-        if (!sysInfoJson.IsNullOrEmpty())
-            content = $"{content}\n\n" + L.T("Data:") + $"\n{sysInfoJson}";
-
-        await foreach (var chunk in client!.GetStreamingResponseAsync(content, _fastOptions, cancellationToken))
-        {
-            if (chunk?.Text != null)
-                yield return chunk.Text;
-        }
-
-        WriteLog("DiagnoseSystemStream completed", "");
-    }
-
-    /// <summary>构建系统诊断提示词</summary>
-    private static String BuildDiagnosePrompt() => L.T(@"You are a system operations expert. Based on the following runtime metrics, produce a health diagnosis report:
-Cover bottlenecks, whether capacity should be expanded, and any risks worth attention.
-Output the diagnosis report directly without extra explanation.");
-
     /// <summary>内部 AI 对话，支持自定义选项</summary>
     private async Task<String> ChatInternalAsync(String prompt, String data, ChatOptions? options, CancellationToken cancellationToken)
     {

@@ -45,12 +45,6 @@ public class AIJobsTests
 
             return Task.FromResult(Result);
         }
-
-        public async IAsyncEnumerable<String> DiagnoseSystemStreamAsync(String sysInfoJson, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            await Task.CompletedTask;
-            yield break;
-        }
     }
     #endregion
 

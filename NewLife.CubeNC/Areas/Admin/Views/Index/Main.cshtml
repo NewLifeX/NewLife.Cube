@@ -25,9 +25,6 @@
     //var req = NewLife.Web.HttpContext.Current.Request;
     var conn = httpContext.Connection;
 
-    // 重启权限在Index，而不是Main
-    var menu = ViewBag.Menu as IMenu;
-    menu = menu?.Parent.Childs.FirstOrDefault(e => e.Name == "Index");
     var mi = MachineInfo.Current ?? new MachineInfo();
 
     // GC设置
@@ -39,7 +36,6 @@
             <tr>
                 <th colspan="4">
                     @L.T("Server information")
-                    <button type="button" class="btn btn-info btn-sm" style="margin-left:16px;" onclick="CubeAI.diagnose()">@L.T("AI diagnosis")</button>
                 </th>
             </tr>
         </thead>
@@ -52,10 +48,6 @@
                     @*据说此功能已被干掉*@
                     @*@HttpRuntime.AppDomainAppVirtualPath*@
                     &nbsp;
-                    @if (this.Has(menu, (PermissionFlags)16))
-                    {
-                        <a style="cursor: pointer;" data-action="action" data-href="@Url.Action("Restart")" data-confirm="@L.T("Only restart this application process, not the operating system!")<br/>@L.T("Confirm restart?")">@L.T("Restart application")</a>
-                    }
                     &nbsp;&nbsp;&nbsp;&nbsp;@req.GetRawUrl()
                 </td>
                 <td class="name">
@@ -164,10 +156,7 @@
                     @String.Format(L.T("Physical: {0:n0}M / {1:n0}M"), mi.AvailableMemory / 1024 / 1024, mi.Memory / 1024 / 1024)
                     @String.Format(L.T("Working set/Private: {0:n0}M / {1:n0}M"), process.WorkingSet64 / 1024 / 1024, process.PrivateMemorySize64 / 1024 / 1024)
                     @String.Format(L.T("GC: {0:n0}M"), GC.GetTotalMemory(false) / 1024 / 1024)
-                    @if (this.Has(menu, (PermissionFlags)32))
-                    {
-                        <a href="@Url.Action("MemoryFree")" title="@L.T("Click to free process memory")">@L.T("Free memory")</a>
-                    }
+                    <a href="@Url.Action("MemoryFree")" title="@L.T("Click to free process memory")">@L.T("Free memory")</a>
                 </td>
                 <td class="name">
                     @L.T("Process time:")
@@ -226,6 +215,3 @@
         </tbody>
     </table>
 </div>
-
-@* AI 诊断弹窗（流式输出） *@
-@await Html.PartialAsync("_AiDiagnoseModal")

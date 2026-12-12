@@ -14,10 +14,4 @@ public interface IAIService
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>模型回复文本</returns>
     Task<String> ChatAsync(String prompt, String data, CancellationToken cancellationToken = default);
-
-    /// <summary>系统健康诊断（流式输出）。逐块返回生成内容</summary>
-    /// <param name="sysInfoJson">系统指标 JSON</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>流式文本块的异步枚举</returns>
-    IAsyncEnumerable<String> DiagnoseSystemStreamAsync(String sysInfoJson, CancellationToken cancellationToken = default);
 }
