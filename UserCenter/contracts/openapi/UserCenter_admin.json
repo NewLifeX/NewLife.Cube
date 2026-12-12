@@ -2607,22 +2607,6 @@
         }
       }
     },
-    "/api/Admin/Index/AiDiagnose": {
-      "get": {
-        "tags": [
-          "Index"
-        ],
-        "summary": "AI 系统诊断。根据服务器运行指标生成健康诊断报告（SSE 流式输出）",
-        "responses": {
-          "200": {
-            "description": "SSE 流式响应，逐段输出诊断报告",
-            "content": {
-              "application/json": { }
-            }
-          }
-        }
-      }
-    },
     "/api/Admin/Index/ServerVarList": {
       "get": {
         "tags": [
@@ -13663,6 +13647,7 @@
             "format": "int32"
           },
           "parent": {
+            "description": "父级",
             "$ref": "#/components/schemas/Area"
           },
           "parentPath": {
@@ -13802,7 +13787,7 @@
             "description": "备注"
           }
         },
-        "description": "地区。行政区划数据，最高支持四级地址，9位数字"
+        "description": "地区。行政区划数据"
       },
       "AuthCategory": {
         "enum": [
@@ -14464,7 +14449,7 @@
       },
       "DataScopes": {
         "type": "integer",
-        "description": "\n取值：0=全部；1=本部门及下级；2=本部门；3=仅本人；4=自定义；-1=默认"
+        "description": "数据范围。角色的数据权限范围\r\n\n取值：0=全部；1=本部门及下级；2=本部门；3=仅本人；4=自定义；-1=默认"
       },
       "Department": {
         "type": "object",
@@ -14506,6 +14491,7 @@
             "format": "int32"
           },
           "parent": {
+            "description": "父级",
             "$ref": "#/components/schemas/Department"
           },
           "parentName": {
@@ -14692,6 +14678,7 @@
             "description": "备注"
           },
           "tenant": {
+            "description": "租户",
             "$ref": "#/components/schemas/Tenant"
           },
           "tenantName": {
@@ -14702,6 +14689,7 @@
             "description": "租户"
           },
           "manager": {
+            "description": "管理者",
             "$ref": "#/components/schemas/User"
           },
           "managerName": {
@@ -14712,7 +14700,7 @@
             "description": "管理者"
           }
         },
-        "description": "部门。组织机构，多级树状结构，支持多租户"
+        "description": "部门。组织机构，多级树状结构"
       },
       "DepartmentModel": {
         "type": "object",
@@ -14736,6 +14724,7 @@
             "format": "int32"
           },
           "type": {
+            "description": "类型。1公司/2部门/3小组/4虚拟",
             "$ref": "#/components/schemas/DepartmentTypes"
           },
           "code": {
@@ -14916,7 +14905,7 @@
       },
       "DepartmentTypes": {
         "type": "integer",
-        "description": "\n取值：1=公司；2=部门；3=小组；4=虚拟"
+        "description": "部门类型\r\n\n取值：1=公司；2=部门；3=小组；4=虚拟"
       },
       "FieldError": {
         "type": "object",
@@ -14964,6 +14953,7 @@
             "description": "名称"
           },
           "type": {
+            "description": "类型。1系统/2普通/3租户",
             "$ref": "#/components/schemas/RoleTypes"
           },
           "enable": {
@@ -14984,6 +14974,7 @@
             "format": "int32"
           },
           "dataScope": {
+            "description": "数据范围。控制用户可访问的数据范围，0全部/1本部门及下级/2本部门/3仅本人/4自定义",
             "$ref": "#/components/schemas/DataScopes"
           },
           "dataDepartmentIds": {
@@ -15230,7 +15221,7 @@
       },
       "LogMaskModes": {
         "type": "integer",
-        "description": "\n取值：0=Off；1=PasswordOnly Passwords only；2=Partial Partial masking；3=Full"
+        "description": "日志脱敏模式。按严格程度递增，数值越大越严格\r\n\n取值：0=Off；1=PasswordOnly Passwords only；2=Partial Partial masking；3=Full"
       },
       "LovListDataRequest": {
         "type": "object",
@@ -15468,6 +15459,7 @@
             "description": "显示名"
           },
           "type": {
+            "description": "类型。1目录/2菜单/3功能",
             "$ref": "#/components/schemas/MenuTypes"
           },
           "fullName": {
@@ -15522,6 +15514,7 @@
             "description": "新窗口。新窗口打开链接"
           },
           "dataScope": {
+            "description": "数据范围。该菜单的数据权限，-1使用角色默认/0全部/1本部门及下级/2本部门/3仅本人/4自定义",
             "$ref": "#/components/schemas/DataScopes"
           },
           "dataDepartmentIds": {
@@ -15654,15 +15647,15 @@
       },
       "MenuTypes": {
         "type": "integer",
-        "description": "\n取值：1=目录；2=菜单；3=功能"
+        "description": "菜单类型\r\n\n取值：1=目录；2=菜单；3=功能"
       },
       "Migration": {
         "type": "integer",
-        "description": "\n取值：0=Off；1=ReadOnly Read-only；2=On Enabled；3=Full"
+        "description": "反向工程\r\n\n取值：0=Off；1=ReadOnly Read-only；2=On Enabled；3=Full"
       },
       "NameFormats": {
         "type": "integer",
-        "description": "\n取值：0=Default；1=None；2=Upper Uppercase；3=Lower Lowercase；4=Underline Underscore；5=Exact Exact"
+        "description": "名称格式化\r\n\n取值：0=Default；1=None；2=Upper Uppercase；3=Lower Lowercase；4=Underline Underscore；5=Exact Exact"
       },
       "NotificationRequest": {
         "type": "object",
@@ -16105,7 +16098,7 @@
       },
       "ParameterKinds": {
         "type": "integer",
-        "description": "\n取值：0=Normal 普通；3=Boolean 布尔型；9=Int 整数；14=Double 浮点数；16=DateTime 时间日期；18=String 字符串；21=List 列表；22=Hash 哈希"
+        "description": "参数数据类型\r\n\n取值：0=Normal 普通；3=Boolean 布尔型；9=Int 整数；14=Double 浮点数；16=DateTime 时间日期；18=String 字符串；21=List 列表；22=Hash 哈希"
       },
       "ParameterModel": {
         "type": "object",
@@ -16154,6 +16147,7 @@
             "description": "长数值"
           },
           "kind": {
+            "description": "种类。0普通，21列表，22名值",
             "$ref": "#/components/schemas/ParameterKinds"
           },
           "enable": {
@@ -16548,6 +16542,7 @@
             "description": "备注"
           },
           "tenant": {
+            "description": "租户",
             "$ref": "#/components/schemas/Tenant"
           },
           "tenantName": {
@@ -16558,7 +16553,7 @@
             "description": "租户"
           }
         },
-        "description": "角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限"
+        "description": "角色"
       },
       "RoleModel": {
         "type": "object",
@@ -16577,6 +16572,7 @@
             "description": "名称"
           },
           "type": {
+            "description": "类型。1系统/2普通/3租户",
             "$ref": "#/components/schemas/RoleTypes"
           },
           "enable": {
@@ -16597,6 +16593,7 @@
             "format": "int32"
           },
           "dataScope": {
+            "description": "数据范围。控制用户可访问的数据范围，0全部/1本部门及下级/2本部门/3仅本人/4自定义",
             "$ref": "#/components/schemas/DataScopes"
           },
           "dataDepartmentIds": {
@@ -16764,7 +16761,7 @@
       },
       "RoleTypes": {
         "type": "integer",
-        "description": "\n取值：1=系统；2=普通；3=租户"
+        "description": "角色类型\r\n\n取值：1=系统；2=普通；3=租户"
       },
       "Setting": {
         "type": "object",
@@ -16850,7 +16847,7 @@
       },
       "SexKinds": {
         "type": "integer",
-        "description": "\n取值：0=未知；1=男；2=女"
+        "description": "性别\r\n\n取值：0=未知；1=男；2=女"
       },
       "ShareRevokeRequest": {
         "type": "object",
@@ -17328,6 +17325,7 @@
             "description": "描述"
           },
           "manager": {
+            "description": "管理者",
             "$ref": "#/components/schemas/User"
           },
           "managerName": {
@@ -17368,6 +17366,7 @@
             "description": "名称。显示名称"
           },
           "type": {
+            "description": "类型。1免费/2个人/3企业/4旗舰",
             "$ref": "#/components/schemas/TenantTypes"
           },
           "enable": {
@@ -17466,7 +17465,7 @@
       },
       "TenantTypes": {
         "type": "integer",
-        "description": "\n取值：1=免费；2=个人；3=企业；4=旗舰"
+        "description": "租户类型\r\n\n取值：1=免费；2=个人；3=企业；4=旗舰"
       },
       "TenantUserModel": {
         "type": "object",
@@ -17895,6 +17894,7 @@
             "description": "备注"
           },
           "area": {
+            "description": "地区",
             "$ref": "#/components/schemas/Area"
           },
           "areaPath": {
@@ -17905,6 +17905,7 @@
             "description": "地区"
           },
           "role": {
+            "description": "角色",
             "$ref": "#/components/schemas/Role"
           },
           "roleName": {
@@ -17915,6 +17916,7 @@
             "description": "角色"
           },
           "department": {
+            "description": "部门",
             "$ref": "#/components/schemas/Department"
           },
           "departmentName": {
@@ -17925,7 +17927,7 @@
             "description": "部门"
           }
         },
-        "description": "用户。用户帐号信息，以身份验证为中心，拥有多种角色，可加入多个租户"
+        "description": "管理员"
       },
       "UserConnectModel": {
         "type": "object",
@@ -18105,6 +18107,7 @@
             "description": "昵称"
           },
           "sex": {
+            "description": "性别。未知、男、女",
             "$ref": "#/components/schemas/SexKinds"
           },
           "mail": {
@@ -18683,15 +18686,15 @@
         "properties": {
           "debug": {
             "type": "boolean",
-            "description": "Debug mode. Writes database debug logs such as connection, migration and schema diagnostics; enabled by default"
+            "description": "调试模式。输出数据库调试日志，包括连接、迁移与结构检查等诊断信息，默认开启"
           },
           "showSQL": {
             "type": "boolean",
-            "description": "SQL logging. Writes executed SQL statements to the log; enabled by default. Turn it off in production when log volume is too high"
+            "description": "SQL日志。把执行的SQL语句写入日志，默认开启；日志量过大时可在生产环境关闭"
           },
           "sqlPath": {
             "type": "string",
-            "description": "SQL log directory. Writes SQL logs to a separate directory; empty by default so they go to the current log. In production, use a dedicated SqlLog directory outside the site"
+            "description": "SQL日志目录。SQL日志输出到单独目录，默认空表示写入当前日志。生产环境建议放到站点外的SqlLog目录"
           },
           "traceSQLTime": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18699,7 +18702,7 @@
               "integer",
               "string"
             ],
-            "description": "Slow SQL threshold (ms). SQL statements slower than this are logged; 0 disables slow SQL logging; default 1000",
+            "description": "慢SQL阈值（毫秒）。执行时间超过该值的SQL写入日志，0表示不记录慢SQL，默认1000",
             "format": "int32"
           },
           "sqlMaxLength": {
@@ -18708,20 +18711,20 @@
               "integer",
               "string"
             ],
-            "description": "Maximum SQL length (chars). SQL longer than this is truncated in logs; 0 disables truncation; default 4096",
+            "description": "SQL最大长度（字符）。日志中单条SQL超过该长度将被截断，0表示不截断，默认4096",
             "format": "int32"
           },
           "logMaskMode": {
-            "description": "Log masking mode. Increasing strictness: Off (no masking, local debugging only), PasswordOnly (passwords only), Partial (passwords fully masked, keep the head and tail of secrets and tokens), Full (all credentials masked, default)",
+            "description": "日志脱敏模式。按严格程度递增：Off 原样记录凭据（仅限本地调试），PasswordOnly 只掩口令，Partial 口令全掩、密钥与令牌保留头尾，Full 全部凭据掩码（默认）",
             "$ref": "#/components/schemas/LogMaskModes"
           },
           "maskSqlLog": {
             "type": "boolean",
-            "description": "SQL log masking. Masks passwords, secrets and tokens in SQL logs and exceptions according to the masking mode; enabled by default"
+            "description": "SQL日志脱敏。按脱敏模式掩码SQL日志与异常中的口令、密钥和令牌，默认开启"
           },
           "useParameter": {
             "type": "boolean",
-            "description": "Parameterized CRUD. Executes insert, update and delete with parameterized SQL to avoid injection risks; disabled by default"
+            "description": "参数化增删改查。使用参数化SQL执行增删改，避免拼接SQL带来的注入风险，默认关闭"
           },
           "commandTimeout": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18729,7 +18732,7 @@
               "integer",
               "string"
             ],
-            "description": "Command timeout (s). Timeout for SQL command execution; 0 means unlimited; default 0",
+            "description": "命令超时（秒）。SQL命令执行超时时间，0表示不限制，默认0",
             "format": "int32"
           },
           "retryOnFailure": {
@@ -18738,7 +18741,7 @@
               "integer",
               "string"
             ],
-            "description": "Failure retry count. Automatic retries after a command timeout; 0 means no retry; default 0",
+            "description": "失败重试次数。命令超时后自动重试的次数，0表示不重试，默认0",
             "format": "int32"
           },
           "fullCountFloor": {
@@ -18747,7 +18750,7 @@
               "integer",
               "string"
             ],
-            "description": "Exact count row limit (rows). Runs count(*) only when the fast row estimate is below this value; each table adapts it from measured duration; 0 disables exact counting; default 1000000. Changing it resets the learned state on next access",
+            "description": "精确计数行数上限（行）。快速统计行数低于该值时才执行 count(*) 精确统计；每张表按实测耗时自动调整；0 表示不做精确统计；默认100万。修改后各表在下次访问时重置学习状态",
             "format": "int32"
           },
           "batchSize": {
@@ -18756,7 +18759,7 @@
               "integer",
               "string"
             ],
-            "description": "Batch size (rows). Rows per batch for extract, delete, backup and restore; default 5000",
+            "description": "批大小（行）。抽取、删除、备份、恢复等批量操作每批处理的行数，默认5000",
             "format": "int32"
           },
           "batchInterval": {
@@ -18765,31 +18768,31 @@
               "integer",
               "string"
             ],
-            "description": "Batch interval (ms). Pause between batches during bulk operations such as batch delete; default 100",
+            "description": "批操作间隙（毫秒）。批量删除等操作在批次之间的暂停时间，默认100",
             "format": "int32"
           },
           "migration": {
-            "description": "Schema migration mode. Off: disabled; ReadOnly: check only; On: create missing tables and columns; Full: also alter and drop; default On",
+            "description": "反向工程模式。Off 关闭；ReadOnly 只检查不执行；On 创建缺失的表和字段；Full 还可以修改和删除；默认 On",
             "$ref": "#/components/schemas/Migration"
           },
           "checkComment": {
             "type": "boolean",
-            "description": "Check comments. Synchronizes table and column comments during migration; enabled by default"
+            "description": "检查注释。迁移时同步表与字段注释，默认开启"
           },
           "checkAddIndex": {
             "type": "boolean",
-            "description": "Check added indexes. Creates indexes added to the model during migration; enabled by default"
+            "description": "检查添加索引。迁移时创建模型中新增的索引，默认开启"
           },
           "checkDeleteIndex": {
             "type": "boolean",
-            "description": "Check removed indexes. Drops indexes removed from the model during migration; enabled by default"
+            "description": "检查删除索引。迁移时删除模型中已移除的索引，默认开启"
           },
           "checkDuplicateIndex": {
             "type": "boolean",
-            "description": "Check duplicate indexes. Removes indexes with the same definition but different names during migration; enabled by default"
+            "description": "检查索引重复。迁移时清理定义相同但名称不同的索引，默认开启"
           },
           "nameFormat": {
-            "description": "Table and column name case. Default: database decides; None: keep model casing; Upper: uppercase; Lower: lowercase; Underline: underscore-separated",
+            "description": "表名与字段名大小写。Default 由数据库决定；None 与模型保持一致；Upper 全大写；Lower 全小写；Underline 下划线分隔",
             "$ref": "#/components/schemas/NameFormats"
           },
           "dataCacheExpire": {
@@ -18798,7 +18801,7 @@
               "integer",
               "string"
             ],
-            "description": "Query cache expiration (s). Caches query results by SQL; 0 disables caching; default 0",
+            "description": "数据层缓存过期（秒）。按SQL缓存查询结果，0表示不缓存，默认0",
             "format": "int32"
           },
           "entityCacheExpire": {
@@ -18807,7 +18810,7 @@
               "integer",
               "string"
             ],
-            "description": "Entity cache expiration (s). Caches the whole entity list; default 10",
+            "description": "实体缓存过期（秒）。整表缓存实体列表，默认10",
             "format": "int32"
           },
           "singleCacheExpire": {
@@ -18816,7 +18819,7 @@
               "integer",
               "string"
             ],
-            "description": "Single object cache expiration (s). Caches entities by primary key; default 10",
+            "description": "单对象缓存过期（秒）。按主键缓存实体，默认10",
             "format": "int32"
           },
           "extendExpire": {
@@ -18825,7 +18828,7 @@
               "integer",
               "string"
             ],
-            "description": "Extended property expiration (s). Caches the Extends property; default 10",
+            "description": "扩展属性过期（秒）。缓存扩展属性Extends，默认10",
             "format": "int32"
           },
           "fieldCacheExpire": {
@@ -18834,7 +18837,7 @@
               "integer",
               "string"
             ],
-            "description": "Field cache expiration (s). Caches grouped values of category fields; default 3600",
+            "description": "字段缓存过期（秒）。缓存表中分类型字段的分组数据，默认3600",
             "format": "int32"
           },
           "cacheStatPeriod": {
@@ -18843,7 +18846,7 @@
               "integer",
               "string"
             ],
-            "description": "Cache statistics period (s). Periodically logs statistics of all caches for performance analysis; 0 disables; default 3600",
+            "description": "缓存统计周期（秒）。定期在日志中输出各缓存的统计数据，用于分析性能问题，0表示不输出，默认3600",
             "format": "int32"
           },
           "isNew": {
