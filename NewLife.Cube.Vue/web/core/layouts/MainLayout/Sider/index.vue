@@ -1,136 +1,54 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
+import { filterVisibleMenuTree } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import SideMenuItem from './SideMenuItem.vue';
 
-const { t } = useI18n();
-const menuStore = useMenuStore();
+const props = withDefaults(defineProps<{ defaultExpandedId?: string | null }>(), {
+  defaultExpandedId: null,
+});
 
-const parentMenu = computed(() => menuStore.activeMenu?.parentMenu);
-const secondLevelMenus = computed(() => parentMenu.value?.children || []);
+const menuStore = useMenuStore();
+const { treeMenus, activeMenu } = storeToRefs(menuStore);
+
+/**
+ * 最前面第一组菜单（按菜单树展示顺序取第一个可见分组）。
+ * 首页不属于任何菜单节点，没有激活链路可跟随，故由父布局下发「默认展开第一组」，对齐 ACE。
+ */
+const firstGroupId = computed(() => {
+  const group = filterVisibleMenuTree(treeMenus.value ?? []).find((m) => (m.children?.length ?? 0) > 0);
+  return group ? String(group.id) : null;
+});
+
+/** 分组默认展开状态：仅首页下发的分组默认为展开，用户手动折叠/展开后由子项自身状态接管 */
+function expandedFor(id: string): boolean {
+  return props.defaultExpandedId != null && id === firstGroupId.value;
+}
 </script>
 
 <template>
-  <aside class="sider">
-    <!-- 顶部标题区 -->
-    <div class="sider-header">
-      <div class="sider-header-icon">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="3" y="3" width="7" height="7" rx="1.2" />
-          <rect x="14" y="3" width="7" height="7" rx="1.2" />
-          <rect x="3" y="14" width="7" height="7" rx="1.2" />
-          <rect x="14" y="14" width="7" height="7" rx="1.2" />
-        </svg>
-      </div>
-      <span class="sider-header-title">
-        {{ parentMenu?.title || parentMenu?.name || t('menu.navigation') }}
-      </span>
+  <nav class="sider-nav">
+    <div class="sider-nav-inner">
+      <SideMenuItem
+        v-for="menu in filterVisibleMenuTree(treeMenus ?? [])"
+        :key="menu.id"
+        :menu="menu"
+        :depth="0"
+        :activeMenu="activeMenu"
+        :default-expanded="expandedFor(String(menu.id))"
+      />
     </div>
-
-    <!-- 分割线 -->
-    <div class="sider-divider" />
-
-    <!-- 菜单树 -->
-    <nav class="sider-nav">
-      <div class="sider-nav-inner">
-        <SideMenuItem
-          v-for="menu in secondLevelMenus"
-          :key="menu.id"
-          :menu="menu"
-          :depth="0"
-          :activeMenu="menuStore.activeMenu"
-        />
-      </div>
-    </nav>
-
-    <!-- 底部 -->
-    <div class="sider-footer">
-      <button class="sider-collapse-btn" :title="t('layout.collapseMenu')">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M10 3L5 8L10 13" />
-        </svg>
-      </button>
-    </div>
-  </aside>
+  </nav>
 </template>
 
 <style lang="scss" scoped>
-.sider {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  background: var(--el-bg-color-overlay);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-right: 1px solid var(--el-border-color-lighter);
-  box-shadow: 1px 0 12px color-mix(in srgb, var(--el-text-color-primary) 2%, transparent);
-}
-
-// ---- 顶部标题 ----
-.sider-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 20px 16px 12px;
-  flex-shrink: 0;
-}
-
-.sider-header-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--el-color-primary-light-9) 0%, var(--el-color-primary-light-8) 100%);
-  color: var(--el-color-primary);
-  flex-shrink: 0;
-}
-
-.sider-header-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--el-text-color-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  letter-spacing: -0.01em;
-}
-
-// ---- 分割线 ----
-.sider-divider {
-  height: 1px;
-  margin: 0 16px;
-  background: linear-gradient(to right, transparent 0%, var(--el-border-color-light) 20%, var(--el-border-color-light) 80%, transparent 100%);
-  flex-shrink: 0;
-}
-
-// ---- 菜单导航 ----
 .sider-nav {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 8px 0;
+  padding: 6px 0 10px;
 
   scrollbar-width: thin;
   scrollbar-color: var(--el-border-color) transparent;
@@ -144,47 +62,10 @@ const secondLevelMenus = computed(() => parentMenu.value?.children || []);
   &::-webkit-scrollbar-thumb {
     background: var(--el-border-color);
     border-radius: 4px;
+
     &:hover {
       background: var(--el-border-color-dark, var(--el-border-color));
     }
-  }
-}
-
-.sider-nav-inner {
-  padding-bottom: 8px;
-}
-
-// ---- 底部 ----
-.sider-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px 12px;
-  flex-shrink: 0;
-  border-top: 1px solid var(--el-border-color-lighter);
-}
-
-.sider-collapse-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 10px;
-  background: var(--el-bg-color-overlay);
-  color: var(--el-text-color-secondary);
-  cursor: pointer;
-  transition: all 0.18s ease;
-
-  &:hover {
-    background: var(--el-bg-color);
-    color: var(--el-text-color-placeholder);
-    border-color: var(--el-border-color);
-  }
-
-  &:active {
-    background: var(--el-fill-color-light);
   }
 }
 </style>

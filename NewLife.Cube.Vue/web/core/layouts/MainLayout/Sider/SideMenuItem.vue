@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import type { Component } from 'vue';
 import { type TreeMenuItem } from '@newlifex/cube-vue/core/stores/menu';
 import { isChildMenu, renderMenuTitle, hasChildren } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import { openMenuTab } from '@newlifex/cube-vue/core/utils/menuTab';
+import { resolveMenuIcon } from '@newlifex/cube-vue/core/utils/menuIcon';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
 
 const props = withDefaults(
@@ -10,12 +12,24 @@ const props = withDefaults(
     menu: TreeMenuItem;
     depth?: number;
     activeMenu?: TreeMenuItem;
+    /** 是否默认展开（首页默认展开最前面第一组，对齐 ACE） */
+    defaultExpanded?: boolean;
   }>(),
-  { depth: 0 },
+  { depth: 0, defaultExpanded: false },
 );
 
+/** 组图标：无图标或 fa- 字体图标时用文件夹图标兜底，保证一级菜单视觉一致 */
+function groupIcon(menu: TreeMenuItem): Component | null {
+  return resolveMenuIcon(menu.icon) ?? resolveMenuIcon('FolderOpened');
+}
+
+/** 叶子图标：同样兜底，避免部分菜单缺图标时文字左移 */
+function leafIcon(menu: TreeMenuItem): Component | null {
+  return resolveMenuIcon(menu.icon) ?? resolveMenuIcon('Document');
+}
+
 const menuStore = useMenuStore();
-const isExpanded = ref(false);
+const isExpanded = ref(props.defaultExpanded);
 
 const hasChildrenMenu = computed(() => hasChildren(props.menu));
 
@@ -33,7 +47,7 @@ const isAncestorOfActive = computed(() => {
   return false;
 });
 
-// 自动展开 activeMenu 的祖先链路
+// 自动展开 activeMenu 的祖先链路（首页默认展开见 defaultExpanded）
 watch(
   () => props.activeMenu,
   (newActive) => {
@@ -68,6 +82,7 @@ const handleClick = () => {
       :class="[
         'menu-row',
         {
+          'menu-row--group': hasChildrenMenu && depth === 0,
           'menu-row--active': isActive,
           'menu-row--ancestor': isAncestorOfActive && isExpanded,
         },
@@ -93,9 +108,12 @@ const handleClick = () => {
       </span>
       <span v-else class="menu-row-arrow-placeholder" />
 
-      <!-- 图标 -->
-      <span v-if="menu.icon" class="menu-row-icon">
-        <i :class="menu.icon"></i>
+      <!-- 图标：一级用文件夹兜底，叶子用文档兜底 -->
+      <span v-if="depth === 0" class="menu-row-icon">
+        <el-icon :size="17"><component :is="groupIcon(menu)" /></el-icon>
+      </span>
+      <span v-else class="menu-row-icon">
+        <el-icon :size="15"><component :is="leafIcon(menu)" /></el-icon>
       </span>
 
       <!-- 标题 -->
@@ -127,47 +145,47 @@ const handleClick = () => {
 </template>
 
 <style lang="scss" scoped>
+/* ACE 风格侧栏：一级为大标题行，二级为圆角子项 */
 .menu-row {
   display: flex;
   align-items: center;
+  gap: 8px;
   height: 40px;
   padding-right: 12px;
   cursor: pointer;
   user-select: none;
   position: relative;
+  border-radius: 0 8px 8px 0;
+  margin: 1px 10px 1px 0;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-  border-radius: 0 10px 10px 0;
-  margin: 1px 8px 1px 0;
+    background-color 0.16s ease,
+    color 0.16s ease;
 
-  // 左侧激活指示条
   &::before {
     content: '';
     position: absolute;
     left: 0;
     top: 50%;
-    transform: translateY(-50%);
     width: 3px;
     height: 0;
+    transform: translateY(-50%);
     background: linear-gradient(180deg, var(--el-color-primary) 0%, var(--el-color-primary-dark-2) 100%);
     border-radius: 0 3px 3px 0;
     transition: height 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  &:hover {
-    background: var(--el-fill-color);
-  }
-
-  // 激活态（叶子节点）
-  &--active {
-    background: linear-gradient(90deg, var(--el-color-primary-light-9) 0%, color-mix(in srgb, var(--el-color-primary-light-9) 40%, transparent) 100%);
-    color: var(--el-color-primary);
+  &--group {
+    height: 42px;
+    margin-top: 8px;
     font-weight: 600;
 
-    &::before {
-      height: 24px;
+    &:first-child {
+      margin-top: 2px;
     }
+  }
+
+  &:hover {
+    background: var(--el-color-primary-light-9);
 
     .menu-row-title {
       color: var(--el-color-primary);
@@ -177,11 +195,31 @@ const handleClick = () => {
     }
   }
 
-  // 展开的祖先节点
+  /* 叶子激活态 */
+  &--active {
+    background: linear-gradient(90deg, var(--el-color-primary-light-9) 0%, color-mix(in srgb, var(--el-color-primary-light-9) 35%, transparent) 100%);
+    font-weight: 600;
+
+    &::before {
+      height: 22px;
+    }
+
+    .menu-row-title,
+    .menu-row-icon,
+    .menu-row-arrow {
+      color: var(--el-color-primary);
+    }
+  }
+
+  /* 展开的祖先分组 */
   &--ancestor {
+    background: color-mix(in srgb, var(--el-color-primary-light-9) 55%, transparent);
+
     .menu-row-title {
-      color: var(--el-color-primary-dark-2);
-      font-weight: 600;
+      color: var(--el-color-primary);
+    }
+    .menu-row-icon {
+      color: var(--el-color-primary);
     }
   }
 }
@@ -190,16 +228,17 @@ const handleClick = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin-right: 2px;
-  color: var(--el-text-color-secondary);
-  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  color: var(--el-text-color-placeholder);
+  transition:
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.16s ease;
   flex-shrink: 0;
 
   &--expanded {
     transform: rotate(90deg);
-    color: var(--el-text-color-placeholder);
   }
 
   .arrow-svg {
@@ -208,48 +247,62 @@ const handleClick = () => {
 }
 
 .menu-row-arrow-placeholder {
-  width: 20px;
-  height: 20px;
-  margin-right: 2px;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
   flex-shrink: 0;
 }
 
 .menu-row-icon {
   display: flex;
   align-items: center;
-  margin-right: 8px;
-  font-size: 16px;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   color: var(--el-text-color-secondary);
   flex-shrink: 0;
-  transition: color 0.15s ease;
+  transition: color 0.16s ease;
 }
 
 .menu-row-title {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   color: var(--el-text-color-regular);
+  line-height: 1.45;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.4;
-  flex: 1;
-  transition: color 0.15s ease;
+  transition: color 0.16s ease;
+}
+
+.menu-row--group .menu-row-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--el-text-color-secondary);
+}
+
+.menu-row--group:hover .menu-row-title,
+.menu-row--ancestor .menu-row-title {
+  color: var(--el-color-primary);
 }
 
 .menu-row-badge {
   font-size: 11px;
+  font-weight: 500;
   color: var(--el-text-color-placeholder);
   background: var(--el-fill-color-lighter);
   padding: 1px 7px;
   border-radius: 10px;
-  margin-left: 8px;
+  margin-left: 6px;
   flex-shrink: 0;
-  font-weight: 500;
   transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    background 0.16s ease,
+    color 0.16s ease;
 }
 
-// 子菜单展开动画
+/* 子菜单：二级用左侧引导线，层级更清楚 */
 .menu-children {
   display: grid;
   grid-template-rows: 0fr;
@@ -262,5 +315,16 @@ const handleClick = () => {
 
 .menu-children-inner {
   overflow: hidden;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 25px;
+    top: 0;
+    bottom: 4px;
+    width: 1px;
+    background: var(--el-border-color-lighter);
+  }
 }
 </style>
