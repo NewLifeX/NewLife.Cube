@@ -41,6 +41,10 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         new() { Key = "logins", Title = L.T("User statistics"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
         new() { Key = "news", Title = L.T("New users"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
         new() { Key = "actives", Title = L.T("Active users"), Mode = ChartModes.Dialog, Group = L.T("Stats trend"), Builder = ctx => OnGetChart(ctx) },
+        // peak 是 logins 的兼容别名（OnGetChart 里两者都取 index 0）。必须显式声明，
+        // 否则 /chart/peak 在声明表里查不到会抛「Chart [peak] not found」；
+        // 但它不进「统计趋势」分组，避免在同一个弹窗里和 logins 重复出图
+        new() { Key = "peak", Title = L.T("Peak online trend"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
         new() { Key = "box", Title = L.T("User box plot (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
         new() { Key = "candle", Title = L.T("User candlestick (demo only)"), Mode = ChartModes.Dialog, Builder = ctx => OnGetChart(ctx) },
     ];
