@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -162,6 +163,35 @@ public class DataFieldLocalizationTests
             // 每条描述都要有简体中文译文，缺译文时界面会回退英文
             Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
             foreach (var item in descs) Assert.True(ContainsCjk(CubeLocalization.T(item!)), item);
+        }
+        finally
+        {
+            Localization.Culture = prev;
+        }
+    }
+
+    [Fact(DisplayName = "魔方设置下拉选项 - 简体中文下均已翻译")]
+    public void CubeSettingFields_OptionsLocalized()
+    {
+        var prev = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
+
+            var fields = typeof(CubeSetting).GetProperties()
+                .Select(e => new DataField { Name = e.Name })
+                .ToList();
+            CubeSettingFields.Apply(fields);
+
+            foreach (var field in fields.Where(e => e.DataSource != null))
+            {
+                var ds = field.DataSource!(null!);
+                foreach (DictionaryEntry item in ds)
+                {
+                    var text = item.Value + "";
+                    Assert.True(ContainsCjk(text), $"{field.Name}={item.Key} 缺少中文译文：{text}");
+                }
+            }
         }
         finally
         {
