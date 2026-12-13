@@ -15,7 +15,7 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 /// **数据全部复用各业务页已有接口**（§4.3 跨页面复用）：
 /// 用户指标取 `Admin/User/stats/overview`，登录趋势取 `Admin/User/chart/logins`，
 /// 角色分布取 `Admin/User/chart/roles`，用户增长取 `Admin/User/chart/growth`，
-/// 访问统计取 `Admin/UserStat/chart/trend`，日志指标与图表取 `Admin/Log/...`。
+/// 访问统计取 `Admin/UserStat/chart/logins`，日志指标与图表取 `Admin/Log/...`。
 /// 因此本页除运行状态（内存）外**不新增任何取数逻辑**，业务口径改动只需改原页面。
 /// </remarks>
 [AdminArea]
@@ -43,8 +43,8 @@ public class DashboardController : ControllerBaseX
         {
             // 复用 Admin/User/chart/logins：30 天登录趋势，双轴折线
             new() { Key = "login", Title = L.T("Login trend (30 days)"), Url = "/api/Admin/User/chart/logins", Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 320 }, Refresh = 300 },
-            // 复用 Admin/UserStat/chart/trend：登录/注册/活跃统计
-            new() { Key = "stat", Title = L.T("User statistics"), Url = "/api/Admin/UserStat/chart/trend", Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 320 }, Refresh = 300 },
+            // 复用 Admin/UserStat/chart/logins：key 与其 GetChartItems 声明的 logins 一致，改名会返回 Chart [key] not found
+            new() { Key = "stat", Title = L.T("User statistics"), Url = "/api/Admin/UserStat/chart/logins", Mode = ChartModes.Card, Layout = new() { Span = 12, Height = 320 }, Refresh = 300 },
             // 复用 Admin/User/chart/roles：角色分布环形
             new() { Key = "roles", Title = L.T("Users by role"), Url = "/api/Admin/User/chart/roles", Mode = ChartModes.Card, Layout = new() { Span = 8, Height = 300 }, Refresh = 300 },
             // 复用 Admin/Log/chart/actions；本页显式换成 AntV 渲染，验证同一接口可被不同库绘制
