@@ -53,6 +53,8 @@ export type {
   SiteFeatures,
   SiteAiFeature,
   TenantItem,
+  TenantMembership,
+  TenantMembershipResult,
   ChallengeResult,
   CaptchaResult,
   ResetPasswordModel,
