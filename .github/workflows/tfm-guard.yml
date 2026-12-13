@@ -9,7 +9,6 @@ on:
       - 'NewLife.Cube/NewLife.Cube.csproj'
       - 'NewLife.CubeNC/NewLife.CubeNC.csproj'
       - 'NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj'
-      - 'Directory.Build.props'
       - '.github/workflows/tfm-guard.yml'
   pull_request:
     branches: [ '*' ]
@@ -17,7 +16,6 @@ on:
       - 'NewLife.Cube/NewLife.Cube.csproj'
       - 'NewLife.CubeNC/NewLife.CubeNC.csproj'
       - 'NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj'
-      - 'Directory.Build.props'
       - '.github/workflows/tfm-guard.yml'
   workflow_dispatch:
 
