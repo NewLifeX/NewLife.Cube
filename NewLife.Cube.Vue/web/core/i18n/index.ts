@@ -130,6 +130,21 @@ function getLanguage(): CubeLocale {
   return getUrlLanguage() ?? getStoredLanguage() ?? getBrowserLanguage();
 }
 
+/** 侧栏标题文案（框架词表由 @newlifex/cube 随包带来，此键仅在本仓库承担界面文案） */
+const SIDEBAR_MESSAGES: Record<CubeLocale, { 'menu.sidebarTitle': string }> = {
+  'zh-CN': { 'menu.sidebarTitle': '导航菜单' },
+  'zh-TW': { 'menu.sidebarTitle': '導航選單' },
+  'en-US': { 'menu.sidebarTitle': 'Navigation' },
+  'es-ES': { 'menu.sidebarTitle': 'Navegación' },
+  'de-DE': { 'menu.sidebarTitle': 'Navigation' },
+  'ja-JP': { 'menu.sidebarTitle': 'ナビゲーション' },
+  'fr-FR': { 'menu.sidebarTitle': 'Navigation' },
+  'pt-BR': { 'menu.sidebarTitle': 'Navegação' },
+  'ru-RU': { 'menu.sidebarTitle': 'Навигация' },
+  'ko-KR': { 'menu.sidebarTitle': '탐색 메뉴' },
+  'ar-SA': { 'menu.sidebarTitle': 'التنقل' },
+};
+
 // 创建 i18n 实例
 const i18n = createI18n({
   legacy: false, // 使用组合式 API
@@ -150,6 +165,11 @@ const i18n = createI18n({
   },
   silentTranslationWarn: true,
 });
+
+// 合并本仓库新增的界面文案（以字面量键登记，无需改动上游词表包）
+for (const [locale, messages] of Object.entries(SIDEBAR_MESSAGES)) {
+  i18n.global.mergeLocaleMessage(locale, messages);
+}
 
 // 初始化页面语言属性，保证首屏 <html lang>/<html dir> 与当前语言一致
 if (typeof document !== 'undefined') {
