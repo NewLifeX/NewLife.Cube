@@ -1586,6 +1586,7 @@ export default {
   'Memory trend': '内存趋势',
   'Thread trend': '线程趋势',
   'Runtime charts': '运行曲线',
+  'Peak online trend': '最高在线趋势',
 
 
   'dashboard.subtitle': '用户、日志与运行状态一览',
@@ -1839,6 +1840,11 @@ export default {
   'fileManager.kind.media': '音视频',
   'fileManager.kind.code': '代码',
   'fileManager.kind.other': '其它',
+  'fileManager.filterByType': '按类型筛选',
+  'fileManager.kind.all': '全部',
+  'fileManager.currentDirectoryCount': '本目录共 {count} 项',
+  'fileManager.emptyDirectory': '当前目录没有文件',
+  'fileManager.emptyFiltered': '当前目录没有该类型的文件',
   'userMenu.workbench': '工作台',
   'tenantMember.title': '租户「{name}」的成员',
   'tenantMember.subtitle': '搜索用户加入当前租户，并同时分配角色。租户管理员不能被停用或移除。',
