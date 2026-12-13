@@ -14,6 +14,8 @@
     <Deterministic>false</Deterministic>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>1701;1702;NU5104;NETSDK1138;CS7035</NoWarn>
+    <!-- 关闭 NuGet 审计：restore 查询漏洞库在网络慢时会导致长时间超时 -->
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Entity\**" />

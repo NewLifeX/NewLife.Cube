@@ -12,6 +12,8 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <!-- 严格 AOT 姿态：关闭 STJ 反射序列化，验证全链路依赖源生成 -->
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- 关闭 NuGet 审计：restore 查询漏洞库在网络慢时会导致长时间超时 -->
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 
   <ItemGroup>

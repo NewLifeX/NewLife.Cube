@@ -10,6 +10,8 @@
     <AssemblyTitle>魔方 Web 指令集冒烟</AssemblyTitle>
     <Description>在目标架构上启动 Kestrel 并完成一次 HTTP 往返，验证 ASP.NET Core 宿主与魔方程序集可用；供 CI 指令集矩阵在 QEMU 容器内执行。</Description>
     <IsPackable>false</IsPackable>
+    <!-- 关闭 NuGet 审计：restore 查询漏洞库在网络慢时会导致长时间超时 -->
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 
   <ItemGroup>
