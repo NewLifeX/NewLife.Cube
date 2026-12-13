@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 /**
  * 单张图表卡片
  *
@@ -127,6 +127,18 @@ watch(
     visible.value = false;
     option.value = null;
     observe();
+  },
+);
+
+// api 前缀可能晚于组件挂载才就绪（首屏 meta 未返回时为空）。
+// 之前只在 load() 里判空直接 return，之后再也不会重试，
+// 表现为「首次进页面图表空白，刷新整页才有数据」。
+watch(
+  () => props.api,
+  (api) => {
+    if (!api) return;
+    failures = 0;
+    void load();
   },
 );
 </script>
