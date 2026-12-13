@@ -1613,6 +1613,9 @@
 "All scenarios": "全部场景"
 "Deny with empty result": "返回空集"
 "Throw an error": "抛出异常"
+"Existing users only": "仅已有用户"
+"Create missing users": "自动创建缺失用户"
+"Require user consent": "需用户同意"
 
 # 导入/租户/验证码补充文案
 "Tenant [{0}] still has {1} member(s); remove them before deleting.": "租户[{0}]还有{1}个成员，请先移除后再删除。"
