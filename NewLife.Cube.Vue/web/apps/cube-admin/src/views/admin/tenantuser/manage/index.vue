@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import UserSearchSelect from '@newlifex/cube-vue/core/components/UserSearchSelect.vue';
+import type { TenantMemberRow } from '@newlifex/cube-vue/core/utils/tenantMember';
 import { useTenantMembers } from './useTenantMembers';
 
 const { t } = useI18n();
@@ -56,22 +57,22 @@ onMounted(() => load());
       <el-table-column prop="roleNames" :label="t('tenantMember.roles')" min-width="160" />
       <el-table-column :label="t('tenantMember.status')" width="120">
         <template #default="{ row }">
-          <el-tag :type="row.enable ? 'success' : 'info'">
-            {{ row.enable ? t('tenantMember.enable') : t('tenantMember.disable') }}
+          <el-tag :type="(row as TenantMemberRow).enable ? 'success' : 'info'">
+            {{ (row as TenantMemberRow).enable ? t('tenantMember.enable') : t('tenantMember.disable') }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="joinedAt" :label="t('tenantMember.joined')" width="180" />
       <el-table-column :label="t('common.actions')" width="180">
         <template #default="{ row }">
-          <el-button v-if="guardOf(row) !== 'admin' || !row.enable" link type="primary" @click="toggleMember(row)">
-            {{ row.enable ? t('tenantMember.disable') : t('tenantMember.enable') }}
+          <el-button v-if="guardOf(row as TenantMemberRow) !== 'admin' || !(row as TenantMemberRow).enable" link type="primary" @click="toggleMember(row as TenantMemberRow)">
+            {{ (row as TenantMemberRow).enable ? t('tenantMember.disable') : t('tenantMember.enable') }}
           </el-button>
-          <el-button v-if="!guardOf(row)" link type="danger" @click="removeMember(row)">
+          <el-button v-if="!guardOf(row as TenantMemberRow)" link type="danger" @click="removeMember(row as TenantMemberRow)">
             {{ t('tenantMember.remove') }}
           </el-button>
-          <span v-if="guardOf(row) === 'admin'" class="muted">{{ t('tenantMember.admin') }}</span>
-          <span v-else-if="guardOf(row) === 'self'" class="muted">{{ t('tenantMember.self') }}</span>
+          <span v-if="guardOf(row as TenantMemberRow) === 'admin'" class="muted">{{ t('tenantMember.admin') }}</span>
+          <span v-else-if="guardOf(row as TenantMemberRow) === 'self'" class="muted">{{ t('tenantMember.self') }}</span>
         </template>
       </el-table-column>
       <template #empty>

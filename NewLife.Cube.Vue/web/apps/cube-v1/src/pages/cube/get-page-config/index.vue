@@ -73,7 +73,7 @@
           </el-table-column>
           <el-table-column :label="t('common.actions')" width="120">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="loadHistory(scope.row)">
+              <el-button type="primary" size="small" @click="loadHistory(scope.row as QueryHistoryItem)">
                 {{ t('getPageConfig.queryAgain') }}
               </el-button>
             </template>

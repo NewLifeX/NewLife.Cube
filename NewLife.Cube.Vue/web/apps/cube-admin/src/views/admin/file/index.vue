@@ -66,10 +66,10 @@
             <el-table :data="fileList" style="width: 100%">
               <el-table-column :label="t('fileManager.fileName')" min-width="240">
                 <template #default="{ row }">
-                  <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row)">
+                  <el-button v-if="row.directory" link type="primary" @click="enterDirectory(row as FileInfo)">
                     📁 {{ row.name }}
                   </el-button>
-                  <span v-else>{{ iconOf(row) }} {{ row.name }}</span>
+                  <span v-else>{{ iconOf(row as FileInfo) }} {{ row.name }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
@@ -78,25 +78,25 @@
               <el-table-column :label="t('common.actions')" width="520">
                 <template #default="{ row }">
                   <!-- 只有文件能下载、压缩、解压，且解压只对压缩包开放 -->
-                  <el-button v-if="!row.directory" size="small" @click="handleDownload(row)">
+                  <el-button v-if="!row.directory" size="small" @click="handleDownload(row as FileInfo)">
                     {{ t('fileManager.download') }}
                   </el-button>
-                  <el-button v-if="canCompress(row)" size="small" @click="handleCompress(row)">
+                  <el-button v-if="canCompress(row as FileInfo)" size="small" @click="handleCompress(row as FileInfo)">
                     {{ t('fileManager.compress') }}
                   </el-button>
-                  <el-button v-if="canDecompress(row)" size="small" @click="handleDecompress(row)">
+                  <el-button v-if="canDecompress(row as FileInfo)" size="small" @click="handleDecompress(row as FileInfo)">
                     {{ t('fileManager.decompress') }}
                   </el-button>
-                  <el-button size="small" @click="handleCopy(row, false)">
+                  <el-button size="small" @click="handleCopy(row as FileInfo, false)">
                     {{ t('fileManager.copy') }}
                   </el-button>
-                  <el-button size="small" @click="handleCopy(row, true)">
+                  <el-button size="small" @click="handleCopy(row as FileInfo, true)">
                     {{ t('fileManager.move') }}
                   </el-button>
-                  <el-button size="small" @click="handleRename(row)">
+                  <el-button size="small" @click="handleRename(row as FileInfo)">
                     {{ t('fileManager.rename') }}
                   </el-button>
-                  <el-button size="small" type="danger" @click="handleDelete(row)">
+                  <el-button size="small" type="danger" @click="handleDelete(row as FileInfo)">
                     {{ t('button.delete') }}
                   </el-button>
                 </template>
