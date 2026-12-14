@@ -68,6 +68,22 @@ const actionWidthOf = (wrapper: Awaited<ReturnType<typeof mountGrid>>) => {
   return column?.props('width');
 };
 
+/** 取「操作」列的最小宽，防止 auto 布局把右固定列压回单行自然宽度 */
+const actionMinWidthOf = (wrapper: Awaited<ReturnType<typeof mountGrid>>) => {
+  const column = wrapper
+    .findAllComponents({ name: 'ElTableColumn' })
+    .find((c) => c.props('label') === '操作');
+  return column?.props('minWidth');
+};
+
+/** 取操作列的列级 CSS 类，验证右固定列不会漏过宽度约束 */
+const actionClassNameOf = (wrapper: Awaited<ReturnType<typeof mountGrid>>) => {
+  const column = wrapper
+    .findAllComponents({ name: 'ElTableColumn' })
+    .find((c) => c.props('label') === '操作');
+  return column?.props('className');
+};
+
 describe('CubeTableGrid 列渲染', () => {
   it('应该按元数据渲染列头与行数据 当列表有数据时', async () => {
     const ctx = makeFakeCtx({
@@ -197,6 +213,7 @@ describe('CubeTableGrid 列渲染', () => {
     const wrapper = await mountGrid(ctx);
     expect(wrapper.find('.el-image').exists()).toBe(true);
     expect(wrapper.text()).toContain('查看文件');
+    expect(wrapper.text()).not.toContain('/cube/image/a.png');
   });
 
   it('应该原样显示 Json 摘要 当列是 json 且短于截断长度时', async () => {
@@ -450,8 +467,15 @@ describe('CubeTableGrid 勾选列与操作列', () => {
   it('应该按动作文案自适应列宽 当未显式指定 actionWidth 时', async () => {
     // 内置两键（编辑/删除）按中文文案估算出 152（旧固定 168 会把「删除」裁成只剩图标，
     // 而固定 56/单元又放不下英文的 Delete / 德文的 Löschen）
-    const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
-    expect(actionWidthOf(await mountGrid(ctx))).toBe(152);
+    const ctx = makeFakeCtx({
+      listFields: [{ ...FIELDS.name, minWidth: 120, maxWidth: 160 }],
+      list: [{ Name: 'a' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    expect(actionWidthOf(wrapper)).toBe(152);
+    expect(actionMinWidthOf(wrapper)).toBe(152);
+    expect(actionClassNameOf(wrapper)).toBe('ctg-action-column');
+    expect(wrapper.findComponent({ name: 'ElTable' }).props('tableLayout')).toBe('auto');
   });
 
   it('应该让页面显式列宽当作下限 当传入更宽的 actionWidth 时', async () => {
