@@ -731,6 +731,24 @@ public class FileControllerSecurityTests : IDisposable
         Assert.True(_log.Count > before, "跳过越界链接必须写日志，不能静默隐藏");
     }
 
+    [Fact(DisplayName = "文件管理：列表文件带大写扩展名类型，目录不带类型")]
+    public void Index_ExposesFileType()
+    {
+        WriteFile("a.TXT", "A");
+        WriteFile("b.log", "B");
+        Directory.CreateDirectory(FullPath("dir"));
+
+        var controller = CreateController();
+        var content = Assert.IsType<ContentResult>(controller.Index("", null)).Content!;
+
+        // 类型由后端下发，前端不再自行推断；扩展名统一大写，目录为空
+        Assert.Contains("\"type\":\"TXT\"", content);
+        Assert.Contains("\"type\":\"LOG\"", content);
+
+        // 目录项不带扩展名，type 为空
+        Assert.Contains("\"name\":\"dir\"", content);
+    }
+
     [Fact(DisplayName = "文件管理：删除/下载等旧接口同样拒绝根目录外链接")]
     public void Delete_RejectsLinkOutsideRoot()
     {

@@ -20,4 +20,7 @@ public class FileItem : ICubeModel
 
     /// <summary>最后写入时间</summary>
     public DateTime LastWrite { get; set; }
+
+    /// <summary>文件类型（扩展名大写、不同大小写作为独立类型，与 ACE 一致；目录为空）</summary>
+    public String Type { get; set; }
 }

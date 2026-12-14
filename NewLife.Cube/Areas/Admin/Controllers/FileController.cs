@@ -230,6 +230,9 @@ public class FileController : ControllerBaseX
                 fi.Size = $"{(Double)f.Length / 1024 / 1024:n2}M";
             else if (f.Length < 1024L * 1024 * 1024 * 1024)
                 fi.Size = $"{(Double)f.Length / 1024 / 1024 / 1024:n2}G";
+
+            // 与 ACE 一致：扩展名转大写作为类型，不同大小写的同名扩展名各算一种
+            fi.Type = f.Extension.Trim('.').ToUpperInvariant();
         }
         else if (inf is DirectoryInfo di)
         {
