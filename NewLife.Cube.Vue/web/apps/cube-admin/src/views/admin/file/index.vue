@@ -443,19 +443,19 @@ function navigate(path: string) {
   queryForm.r = path;
   activeKind.value = 'all';
   void getFileList();
+  void getDirectoryTree();
 }
 
 function onTreeClick(node: DirNode) {
   navigate(node.path);
 }
 
-/** 拉取目录树：只展开根目录一层，避免大目录一次拉爆；当前目录的加载状态与列表共用 */
-async function getDirectoryTree(path = currentPath.value) {
+/** 拉取目录树：只展开两层，避免大目录一次拉爆 */
+async function getDirectoryTree() {
   loading.tree = true;
   try {
-    // 目录树一次只看根目录：传当前路径会把子目录当成根节点，层级越点越错
     const data = await request.get('/Admin/File', {
-      params: { sort: 'name' },
+      params: { r: path || undefined, sort: 'name' },
     });
     const body = data as { data?: unknown };
     const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>;
@@ -518,10 +518,9 @@ const getFileList = async () => {
   }
 }
 
-// 刷新文件列表：目录树与列表同步刷新，增删目录后树也保持一致
+// 刷新文件列表
 const refreshFileList = () => {
   getFileList()
-  getDirectoryTree()
 }
 
 // 上传文件
