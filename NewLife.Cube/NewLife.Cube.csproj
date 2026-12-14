@@ -146,7 +146,7 @@
     <ProjectReference Include="$(NewLifeSourceRoot)\NewLife.XCode\XCode\XCode.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalNewLifeSource)' != 'true'">
-    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1213-beta0002" />
+    <PackageReference Include="NewLife.XCode" Version="12.4.2026.1214-beta0001" />
   </ItemGroup>
 
   <ItemGroup>
