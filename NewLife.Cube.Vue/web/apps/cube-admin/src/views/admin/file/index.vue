@@ -63,31 +63,71 @@
           </div>
 
           <div class="file-list" v-loading="loading.list">
-            <!-- 文件类型着色：参考 ACE，按扩展名给图标与颜色，扫一眼就能分出图片/压缩包/文档/媒体/代码 -->
-            <div class="file-legend">
-              <span v-for="legend in fileLegend" :key="legend.kind" class="file-legend__item" :style="{ color: legend.color }">
-                <el-icon><component :is="legend.icon" /></el-icon>{{ legend.label }}
-              </span>
+            <!-- 工具条：类型图例与 ACE 一致地做成可点选筛选项，点击只过滤当前列表，不改变目录 -->
+            <div class="file-toolbar">
+              <div class="file-filter" role="group" :aria-label="t('fileManager.filterByType')">
+                <button
+                  type="button"
+                  class="file-chip"
+                  :class="{ 'is-active': activeKind === 'all' }"
+                  @click="activeKind = 'all'"
+                >
+                  {{ t('fileManager.kind.all') }}
+                  <span class="file-chip__count">{{ fileCount }}</span>
+                </button>
+                <button
+                  v-for="item in kindsWithCount.kinds"
+                  :key="item.kind"
+                  type="button"
+                  class="file-chip"
+                  :class="{ 'is-active': activeKind === item.kind }"
+                  :style="{ '--chip-color': item.color }"
+                  @click="activeKind = activeKind === item.kind ? 'all' : item.kind"
+                >
+                  <el-icon><component :is="item.icon" /></el-icon>
+                  {{ t(`fileManager.kind.${item.kind}`) }}
+                  <span class="file-chip__count">{{ item.count }}</span>
+                </button>
+              </div>
+              <span class="file-summary">{{ t('fileManager.currentDirectoryCount', { count: fileList.length }) }}</span>
             </div>
 
-            <el-table :data="fileList" style="width: 100%" row-key="path">
-              <el-table-column :label="t('fileManager.fileName')" min-width="260">
+            <el-table :data="visibleFiles" key="kind-table" :row-key="rowKeyOf" style="width: 100%" class="file-table">
+              <el-table-column :label="t('fileManager.fileName')" min-width="320">
                 <template #default="{ row }">
-                  <el-button v-if="row.directory" link type="primary" class="file-name file-name--dir" @click="enterDirectory(row)">
-                    <el-icon class="file-name__icon"><Folder /></el-icon>{{ row.name }}
-                  </el-button>
-                  <span v-else class="file-name" :style="{ color: kindOf(row).color }">
-                    <el-icon class="file-name__icon"><component :is="kindOf(row).icon" /></el-icon>{{ row.name }}
+                  <!-- 目录用实心文件夹图标进入；文件按类型着色，名称过长省略，悬停显示全名 -->
+                  <button
+                    v-if="row.type === 'dir'"
+                    type="button"
+                    class="file-name file-name--dir"
+                    :title="row.name"
+                    @click="enterDirectory(row)"
+                  >
+                    <span class="file-kind-icon file-kind-icon--dir" v-html="FOLDER_FILLED_SVG" />
+                    <span class="file-name__text">{{ row.name }}</span>
+                    <el-icon class="file-name__go"><ArrowRight /></el-icon>
+                  </button>
+                  <span v-else class="file-name" :title="row.name" :style="{ '--kind-color': kindOf(row).color }">
+                    <el-icon class="file-kind-icon"><component :is="kindOf(row).icon" /></el-icon>
+                    <span class="file-name__text">{{ row.name }}</span>
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column prop="size" :label="t('fileManager.size')" width="110" />
-              <el-table-column prop="modified" :label="t('fileManager.modified')" width="180" />
+              <el-table-column prop="size" :label="t('fileManager.size')" width="110">
+                <template #default="{ row }">
+                  <span class="file-size">{{ row.size || '—' }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="modified" :label="t('fileManager.modified')" width="180">
+                <template #default="{ row }">
+                  <span class="file-time">{{ formatTime(row.modified) }}</span>
+                </template>
+              </el-table-column>
               <el-table-column :label="t('fileManager.type')" width="120">
                 <template #default="{ row }">
-                  <el-tag v-if="!row.directory" size="small" :color="kindOf(row).color" class="file-type-tag">
-                    {{ row.type }}
-                  </el-tag>
+                  <span v-if="row.type !== 'dir'" class="file-type" :style="{ '--kind-color': kindOf(row).color }">
+                    {{ row.type || t('fileManager.kind.other') }}
+                  </span>
                   <span v-else class="file-type-dir">{{ t('fileManager.directory') }}</span>
                 </template>
               </el-table-column>
@@ -95,10 +135,10 @@
                 <template #default="{ row }">
                   <!-- 图标+小号文字，7 个动作在 440px 内一行排开，不再换行挤压 -->
                   <span class="file-actions">
-                    <el-button v-if="!row.directory" size="small" link type="primary" :icon="Download" @click="handleDownload(row)">
+                    <el-button v-if="row.type !== 'dir'" size="small" link type="primary" :icon="Download" @click="handleDownload(row)">
                       {{ t('fileManager.download') }}
                     </el-button>
-                    <el-button v-if="canCompress(row)" size="small" link type="primary" :icon="Files" @click="handleCompress(row)">
+                    <el-button v-if="canCompress(row)" size="small" link type="primary" :icon="SetUp" @click="handleCompress(row)">
                       {{ t('fileManager.compress') }}
                     </el-button>
                     <el-button v-if="canDecompress(row)" size="small" link type="primary" :icon="FolderOpened" @click="handleDecompress(row)">
@@ -119,6 +159,12 @@
                   </span>
                 </template>
               </el-table-column>
+              <template #empty>
+                <el-empty
+                  :description="activeKind === 'all' ? t('fileManager.emptyDirectory') : t('fileManager.emptyFiltered')"
+                  :image-size="80"
+                />
+              </template>
             </el-table>
           </div>
         </section>
@@ -190,9 +236,8 @@ import {
   Plus,
   Refresh,
   FolderAdd,
-  Folder,
+  ArrowRight,
   Download,
-  Files,
   FolderOpened,
   CopyDocument,
   Rank,
@@ -203,9 +248,14 @@ import {
   Tickets,
   VideoPlay,
   Headset,
+  SetUp,
 } from '@element-plus/icons-vue'
 import { request } from '@newlifex/cube-vue/core/utils/request'
 import { getConfig } from '@newlifex/cube-vue/core/configure'
+
+/** Element Plus 的 Folder 是描边图标，目录行用内联 SVG 的实心文件夹更接近 ACE 的辨识度 */
+const FOLDER_FILLED_SVG =
+  '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M880 298.4H521L403.7 186.2a8.15 8.15 0 0 0-5.5-2.2H144c-17.7 0-32 14.3-32 32v592c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V330.4c0-17.7-14.3-32-32-32z"/></svg>'
 
 // 文件信息接口
 interface FileInfo {
@@ -327,20 +377,53 @@ const FILE_KINDS: FileKind[] = [
 
 const KIND_FALLBACK: Omit<FileKind, 'exts'> = { kind: 'other', icon: Document, color: 'var(--el-text-color-secondary)' }
 
-/** 图例：文件类型 → 界面文案（按钮/图例属界面文案，字段名仍取后端元数据） */
-const fileLegend = computed(() =>
-  FILE_KINDS.map(({ kind, icon, color }) => ({
-    kind,
-    icon,
-    color,
-    label: t(`fileManager.kind.${kind}`),
-  })),
-)
-
 /** 按扩展名归类，未命中归为「其它」 */
 function kindOf(row: FileInfo): Omit<FileKind, 'exts'> {
+  if (row.type === 'dir') return FILE_KINDS[0]
   const ext = extOf(row.name)
   return FILE_KINDS.find((item) => item.exts.includes(ext)) ?? KIND_FALLBACK
+}
+
+/** 当前类型筛选，all 表示不过滤 */
+const activeKind = ref('all')
+
+/** 筛选条：只列出当前目录里实际出现的文件类型，并带上数量 */
+const kindsWithCount = computed(() => {
+  const counts = new Map<string, number>()
+  let total = 0
+  for (const item of fileList.value) {
+    if (item.type === 'dir') continue
+    total++
+    const kind = kindOf(item).kind
+    counts.set(kind, (counts.get(kind) ?? 0) + 1)
+  }
+  return { total, kinds: FILE_KINDS.filter((item) => counts.has(item.kind)).map((item) => ({ ...item, count: counts.get(item.kind) ?? 0 })) }
+})
+
+/** 表格数据：目录始终显示，文件按选中类型过滤 */
+const visibleFiles = computed(() => {
+  const kind = activeKind.value
+  return kind === 'all' ? fileList.value : fileList.value.filter((item) => item.type === 'dir' || kindOf(item).kind === kind)
+})
+
+/**
+ * 行主键：类型筛选会增减行，Element Plus 按主键复用行状态；
+ * 只用路径时，文件行换成目录行（或反之）会沿用旧的单元格渲染，导致目录显示成文件图标。
+ */
+function rowKeyOf(row: FileInfo): string {
+  return `${row.type}:${row.path}`
+}
+
+/** 「全部」数量只统计文件，避免与类型 chip 数量口径不一致（目录始终显示，不计入筛选） */
+const fileCount = computed(() => kindsWithCount.value.total)
+
+/** 后端时间为 ISO 字符串时转成本地可读格式，无法解析时原样显示 */
+function formatTime(value: string): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
 /** 面包屑：把当前路径按层级拆开 */
@@ -358,20 +441,21 @@ const breadcrumbs = computed(() => {
 function navigate(path: string) {
   currentPath.value = path;
   queryForm.r = path;
+  activeKind.value = 'all';
   void getFileList();
-  void getDirectoryTree();
 }
 
 function onTreeClick(node: DirNode) {
   navigate(node.path);
 }
 
-/** 拉取目录树：只展开两层，避免大目录一次拉爆 */
+/** 拉取目录树：只展开根目录一层，避免大目录一次拉爆；当前目录的加载状态与列表共用 */
 async function getDirectoryTree(path = currentPath.value) {
   loading.tree = true;
   try {
+    // 目录树一次只看根目录：传当前路径会把子目录当成根节点，层级越点越错
     const data = await request.get('/Admin/File', {
-      params: { r: path || undefined, sort: 'name' },
+      params: { sort: 'name' },
     });
     const body = data as { data?: unknown };
     const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>;
@@ -410,19 +494,18 @@ const getFileList = async () => {
       }
     })
 
-    // 后端返回 FileItem（name/fullName/directory/size/lastWrite），统一映射为表格字段
+    // 后端返回 FileItem（name/fullName/directory/size/lastWrite/type），统一映射为表格字段
     const body = data as { data?: unknown }
     const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>
     fileList.value = items.map((item) => {
       const name = String(item.name ?? '')
       const fullName = String(item.fullName ?? item.raw ?? '')
       const directory = item.directory === true
-      const ext = name.includes('.') ? name.split('.').pop()?.toUpperCase() || '' : ''
       return {
         name,
         size: String(item.size ?? ''),
         modified: String(item.lastWrite ?? ''),
-        type: directory ? t('fileManager.directory') : ext,
+        type: directory ? 'dir' : String(item.type ?? ''),
         path: fullName,
         FullName: fullName,
         Directory: directory,
@@ -435,9 +518,10 @@ const getFileList = async () => {
   }
 }
 
-// 刷新文件列表
+// 刷新文件列表：目录树与列表同步刷新，增删目录后树也保持一致
 const refreshFileList = () => {
   getFileList()
+  getDirectoryTree()
 }
 
 // 上传文件
@@ -678,41 +762,141 @@ onMounted(() => {
   margin-top: 12px;
 }
 
-/* 文件类型图例与着色：参考 ACE，让列表一眼分出图片/压缩包/文档/媒体/代码 */
-.file-legend {
+/* 文件类型筛选条：参考 ACE 的按类型视图，做成可点选 chip，扫一眼就能分出图片/压缩包/文档/媒体/代码 */
+.file-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 8px;
-  font-size: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
 }
 
-.file-legend__item {
+.file-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.file-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--chip-color, var(--el-text-color-regular));
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.file-chip:hover {
+  border-color: var(--chip-color, var(--el-color-primary));
+  background: color-mix(in srgb, var(--chip-color, var(--el-color-primary)) 8%, transparent);
+}
+
+.file-chip.is-active {
+  border-color: var(--chip-color, var(--el-color-primary));
+  background: color-mix(in srgb, var(--chip-color, var(--el-color-primary)) 14%, transparent);
+  font-weight: 500;
+}
+
+.file-chip__count {
+  color: var(--el-text-color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-summary {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.file-kind-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--kind-color);
+}
+
+.file-kind-icon--dir {
+  width: 20px;
+  height: 20px;
+  color: var(--el-color-primary);
+}
+
+.file-kind-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .file-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
+  max-width: 100%;
   vertical-align: middle;
 }
 
 .file-name--dir {
-  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--el-text-color-primary);
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-name__go {
+  flex-shrink: 0;
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.file-name--dir:hover .file-name__go {
+  color: var(--el-color-primary);
+  opacity: 1;
+}
+
+.file-name--dir:hover .file-name__text {
+  color: var(--el-color-primary);
+  text-decoration: underline;
 }
 
 .file-name__icon {
   flex-shrink: 0;
-  font-size: 15px;
+  color: var(--kind-color);
+  font-size: 18px;
 }
 
-.file-type-tag {
-  color: var(--el-color-white);
-  border: none;
+.file-name__text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-size,
+.file-time {
+  color: var(--el-text-color-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-type {
+  color: var(--kind-color);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .file-type-dir {
