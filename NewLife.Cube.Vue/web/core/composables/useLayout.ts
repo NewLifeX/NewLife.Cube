@@ -3,6 +3,7 @@ import i18n from '../i18n';
 import TopMenuLayout from '../layouts/TopMenu/index.vue';
 import CyberLayout from '../layouts/CyberLayout/index.vue';
 import MainLayout from '../layouts/MainLayout/index.vue';
+import ConsoleLayout from '../layouts/ConsoleLayout/index.vue';
 
 /**
  * 布局选项描述
@@ -53,6 +54,17 @@ export const BUILT_IN_LAYOUTS: LayoutOption[] = [
       return i18n.global.t('layout.mixDesc');
     },
     component: markRaw(MainLayout),
+  },
+  {
+    id: 'console',
+    get label() {
+      return i18n.global.t('layout.console');
+    },
+    icon: '▤',
+    get description() {
+      return i18n.global.t('layout.consoleDesc');
+    },
+    component: markRaw(ConsoleLayout),
   },
 ];
 
