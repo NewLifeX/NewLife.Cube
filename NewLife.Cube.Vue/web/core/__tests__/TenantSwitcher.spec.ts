@@ -132,7 +132,7 @@ describe('TenantSwitcher', () => {
     await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');
 
     expect(wrapper.find('.tenant-trigger').attributes('disabled')).toBeDefined();
-    expect(wrapper.text()).toContain('tenant.switching');
+    expect(wrapper.text()).toContain(testI18n.global.t('tenant.switching'));
 
     // 进行中再点同一目标不重复提交
     await wrapper.find('[data-cy="tenant-switch-2"]').trigger('click');

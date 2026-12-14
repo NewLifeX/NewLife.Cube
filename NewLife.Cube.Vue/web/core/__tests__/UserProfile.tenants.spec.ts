@@ -24,7 +24,7 @@ vi.mock('../utils/request', () => ({
   site: {},
 }));
 
-let originalLocation: Location;
+const originalLocation: Location = window.location;
 
 const mountProfile = (info: Record<string, unknown> | null) => {
   const pinia = createPinia();
