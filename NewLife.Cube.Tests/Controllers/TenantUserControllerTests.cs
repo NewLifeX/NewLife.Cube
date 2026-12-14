@@ -76,13 +76,13 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
     {
         _origin = CubeSetting.Current.EnableTenant;
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null;
+        using var __tenant_78 = FilterScope.EnterTenant(0);
     }
 
     /// <summary>还原多租户开关与上下文，清理本用例创建的数据</summary>
     public void Dispose()
     {
-        TenantContext.Current = null;
+        using var __tenant_84 = FilterScope.EnterTenant(0);
         CubeSetting.Current.EnableTenant = _origin;
         NewLife.Web.HttpContext.Configure(new HttpContextAccessor());
 
@@ -204,7 +204,7 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
         var a = AddMember(t1.Id, _salt + 4, 7);
         AddMember(t2.Id, _salt + 5, 7);
 
-        TenantContext.Current = new TenantContext { TenantId = t1.Id };
+        using var __tenant_206 = FilterScope.EnterTenant(t1.Id);
         var controller = Create();
 
         var list = controller.CallSearch(Pg(("departmentId", "7"))).ToList();
@@ -459,7 +459,7 @@ public class TenantUserControllerTests : IClassFixture<TenantUserDbFixture>, IDi
         var t1 = CreateTenant();
         var t2 = CreateTenant();
 
-        TenantContext.Current = new TenantContext { TenantId = t1.Id };
+        using var __tenant_461 = FilterScope.EnterTenant(t1.Id);
 
         // 表单带其他租户
         Assert.Throws<NoPermissionException>(() => Create().CallValid(new TenantUser { TenantId = t2.Id, UserId = _salt + 80 }, DataObjectMethodType.Insert, true));

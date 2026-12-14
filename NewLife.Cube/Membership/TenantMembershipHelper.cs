@@ -17,7 +17,7 @@ public static class TenantMembershipHelper
 
         // TenantUser/Tenant/Role 均实现 ITenantScope；在租户上下文中直接查询会被裁剪成当前租户，
         // 这里显式放开，确保“我的租户”能看到全部绑定。作用域仅限本次读取。
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
 
         var current = TenantContext.CurrentId;
         var isSystem = User.FindById(userId)?.Roles?.Any(e => e.IsSystem) == true;

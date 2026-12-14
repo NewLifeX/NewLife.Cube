@@ -102,7 +102,7 @@ public class RememberLoginTests
         UserToken.RevokeByTokenId(utId);
 
         // 吊销后携带同一令牌访问被拒（LoadUser 校验 UserToken.Enable=false）
-        TenantContext.Current = null!;
+        using var __tenant_104 = FilterScope.EnterTenant(0);
         var ctx2 = _fx.CreateContext();
         ctx2.Request.Headers["Authorization"] = $"Bearer {token}";
         Assert.Null(_fx.Provider.TryLogin(ctx2));

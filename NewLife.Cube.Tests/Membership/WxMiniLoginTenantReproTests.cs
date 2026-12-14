@@ -33,7 +33,7 @@ public class WxMiniLoginTenantReproTests
     {
         CubeSetting.Current.EnableTenant = true;
         CubeSetting.Current.AutoRegister = true;
-        TenantContext.Current = null!;
+        using var __tenant_35 = FilterScope.EnterTenant(0);
         _fx.Provider.Current = null;
         try
         {
@@ -57,7 +57,7 @@ public class WxMiniLoginTenantReproTests
             Assert.Equal(tenantRoleId, tu.RoleId);
 
             // 同一微信用户再登录：仍只有这一条绑定
-            TenantContext.Current = null!;
+            using var __tenant_59 = FilterScope.EnterTenant(0);
             _fx.Provider.Current = null;
             var second = Login(controller);
             Assert.False(String.IsNullOrEmpty(second.Data?.AccessToken));
@@ -65,7 +65,7 @@ public class WxMiniLoginTenantReproTests
 
             // 已有租户的用户，换到别的小程序租户后再登录，不自动加入别家租户
             MoveWxConfig(_fx.Tenant2.Id);
-            TenantContext.Current = null!;
+            using var __tenant_67 = FilterScope.EnterTenant(0);
             _fx.Provider.Current = null;
             var other = Login(controller);
             Assert.False(String.IsNullOrEmpty(other.Data?.AccessToken));
@@ -75,7 +75,7 @@ public class WxMiniLoginTenantReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_77 = FilterScope.EnterTenant(0);
             _fx.Provider.Current = null;
         }
     }

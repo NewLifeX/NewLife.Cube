@@ -361,7 +361,7 @@ public static class ManagerProviderHelper
         // 没有任何租户才进管理后台。管理后台对所有已登录用户开放。
         if (user is IUser au)
         {
-            using var scope = EntityFilterScope.SuppressAll();
+            using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
             var first = TenantUser.FindAllByUserId(user.Id).FirstOrDefault(e => e.Enable);
 
             context.SetTenant(first != null ? first.TenantId : 0);
@@ -1264,7 +1264,7 @@ public static class TenantAccessPolicy
         if (tenantId <= 0) return true;
 
         // 目标租户可能与当前上下文不同（如切换租户），显式放开租户过滤，保证能读到用户在所有租户下的绑定
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var tu = TenantUser.FindByTenantIdAndUserId(tenantId, user.Id);
 
         return tu != null && tu.Enable;

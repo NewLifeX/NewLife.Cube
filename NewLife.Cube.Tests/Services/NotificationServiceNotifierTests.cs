@@ -163,7 +163,7 @@ public class NotificationServiceNotifierTests
     {
         var bizId = NewBizId();
         var old = TenantContext.Current;
-        TenantContext.Current = null!;
+        using var __tenant_165 = FilterScope.EnterTenant(0);
         try
         {
             var request = new NotificationRequest

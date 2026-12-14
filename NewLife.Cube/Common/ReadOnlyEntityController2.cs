@@ -118,10 +118,21 @@ public partial class ReadOnlyEntityController<TEntity>
     /// <summary>搜索数据，支持数据权限</summary>
     /// <param name="p"></param>
     /// <returns></returns>
-    protected virtual IEnumerable<TEntity> SearchData(Pager p)
+    protected virtual IEnumerable<TEntity> SearchData(Pager p) => SearchData(p, true, true);
+
+    /// <summary>搜索数据，可选择是否应用租户与数据权限过滤</summary>
+    /// <param name="p">分页与搜索参数</param>
+    /// <param name="applyTenant">是否应用租户过滤</param>
+    /// <param name="applyDataPermission">是否应用行级数据权限过滤</param>
+    /// <returns></returns>
+    /// <remarks>
+    /// 控制器内需要跨租户或跨用户的查询（如全局统计、数据修复）显式传 false，
+    /// 而不是依赖实体层的隐式过滤开关。
+    /// </remarks>
+    protected virtual IEnumerable<TEntity> SearchData(Pager p, Boolean applyTenant, Boolean applyDataPermission)
     {
         // 数据权限
-        var builder = CreateWhere();
+        var builder = CreateWhere(applyTenant, applyDataPermission);
         if (builder != null)
         {
             builder.Data2 ??= p.Items;
@@ -244,11 +255,17 @@ public partial class ReadOnlyEntityController<TEntity>
 
     /// <summary>创建查询条件构造器，主要用于数据权限</summary>
     /// <returns></returns>
-    protected virtual WhereBuilder CreateWhere()
+    protected virtual WhereBuilder CreateWhere() => CreateWhere(true, true);
+
+    /// <summary>创建查询条件构造器，可选择是否应用租户与数据权限过滤</summary>
+    /// <param name="applyTenant">是否应用租户过滤</param>
+    /// <param name="applyDataPermission">是否应用行级数据权限过滤</param>
+    /// <returns></returns>
+    protected virtual WhereBuilder CreateWhere(Boolean applyTenant, Boolean applyDataPermission)
     {
         var exp = "";
         var att = GetType().GetCustomAttribute<DataPermissionAttribute>();
-        if (att != null)
+        if (applyDataPermission && att != null)
         {
             // 已登录用户判断系统角色，未登录时不判断
             var user = HttpContext.Items["CurrentUser"] as IUser;
@@ -259,7 +276,7 @@ public partial class ReadOnlyEntityController<TEntity>
 
         // 多租户
         var set = CubeSetting.Current;
-        if (set.EnableTenant && IsTenantSource)
+        if (applyTenant && set.EnableTenant && IsTenantSource)
         {
             var ctxTenant = TenantContext.Current;
 

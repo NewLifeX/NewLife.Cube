@@ -16,7 +16,7 @@ public static class TenantMenuGrantHelper
     {
         try
         {
-            using var scope = EntityFilterScope.SuppressAll();
+            using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
 
             var role = Role.FindByTenantIdAndName(0, TenantMenuGrant.RoleName);
             if (role == null)

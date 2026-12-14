@@ -147,6 +147,12 @@ public class TenantAuthFixture : IDisposable
         UserService = new UserService(new PasswordService(), new TestCacheProvider(), null!, null!, null!, new TenantContextService(), null!);
 
         Seed();
+
+        // 逐用例隔离：清理上一个用例残留的租户上下文与过滤器作用域。
+        // 同一 fixture 下用例串行执行，任何用例把上下文切到某租户后都会泄漏到下一个用例
+        FilterScope.ExitAll().Dispose();
+        TenantContext.Current = null;
+        DataScopeContext.Current = null;
     }
 
     public void Dispose()
@@ -156,7 +162,7 @@ public class TenantAuthFixture : IDisposable
         // 且全量套件在本夹具存在时已通过
         CubeSetting.Current.EnableTenant = false;
         CubeSetting.Current.TenantQueryPolicy = TenantQueryPolicies.DenyWithEmpty;
-        TenantContext.Current = null!;
+        using var __tenant_158 = FilterScope.EnterTenant(0);
 
         // 删除本夹具专用的临时库（连同 SQLite 的 -wal/-shm 附属文件）
         try
@@ -267,7 +273,7 @@ public class TenantAuthReproTests
     public void LegacyUser_Login_And_Auth_When_Tenant_Disabled()
     {
         CubeSetting.Current.EnableTenant = false;
-        TenantContext.Current = null!;
+        using var __tenant_269 = FilterScope.EnterTenant(0);
         try
         {
             // 登录：AuthController.Login -> UserService.LoginByPassword -> ManageProvider2.Login
@@ -292,7 +298,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_294 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -300,7 +306,7 @@ public class TenantAuthReproTests
     public void LegacyUser_LockedOut_When_Tenant_Enabled_Without_XTenant()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_302 = FilterScope.EnterTenant(0);
         try
         {
             // ① 本测试走 ManageProvider2.Login + 手工 ChooseTenant 链（令牌已发、缺陷出现在其后）。
@@ -325,13 +331,13 @@ public class TenantAuthReproTests
             // ④ 浏览器携带 TenantId Cookie=0（管理后台）同样放行——管理后台对所有已登录用户开放
             var cookieKey = $"TenantId-{SysConfig.Current.Name}";
 
-            TenantContext.Current = null!;
+            using var __tenant_327 = FilterScope.EnterTenant(0);
             var ctx2 = _fx.CreateContext();
             ctx2.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx2.Request.Headers["Cookie"] = $"{cookieKey}=0";
             Assert.True(ctx2.ValidateTenant(user));
 
-            TenantContext.Current = null!;
+            using var __tenant_333 = FilterScope.EnterTenant(0);
             var ctx3 = _fx.CreateContext();
             ctx3.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx3.Request.Headers["Cookie"] = $"{cookieKey}=0";
@@ -341,14 +347,14 @@ public class TenantAuthReproTests
             Assert.Empty(TenantUser.FindAllByUserId(user.Id));
 
             // ⑥ 正向对照：Enforce 下已绑定用户带 X-Tenant:t1 应正常放行——防止 TryLogin 全局损坏导致本测试误绿
-            TenantContext.Current = null!;
+            using var __tenant_343 = FilterScope.EnterTenant(0);
             var okLoginCtx = _fx.CreateContext();
             okLoginCtx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
             var okUser = _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
             Assert.NotNull(okUser);
             var okToken = okLoginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(okToken));
-            TenantContext.Current = null!;
+            using var __tenant_350 = FilterScope.EnterTenant(0);
             var okCtx = _fx.CreateContext();
             okCtx.Request.Headers["Authorization"] = $"Bearer {okToken}";
             okCtx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -359,7 +365,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_361 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -368,7 +374,7 @@ public class TenantAuthReproTests
     {
         // 多租户尚未开启时正常登录，取得旧令牌（存量用户的常态）
         CubeSetting.Current.EnableTenant = false;
-        TenantContext.Current = null!;
+        using var __tenant_370 = FilterScope.EnterTenant(0);
 
         var loginCtx = _fx.CreateContext();
         var user = _fx.Provider.Login("legacy01", TenantAuthFixture.Password, false);
@@ -393,7 +399,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_395 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -401,7 +407,7 @@ public class TenantAuthReproTests
     public void Login_Issues_Token_Once()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_403 = FilterScope.EnterTenant(0);
         try
         {
             var before = UserToken.FindAllByUserId(_fx.BoundUser.Id);
@@ -420,7 +426,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_422 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -428,7 +434,7 @@ public class TenantAuthReproTests
     public void Admin_Not_Affected_When_Tenant_Enabled()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_430 = FilterScope.EnterTenant(0);
         try
         {
             // 说明：完全无Cookie的管理员请求同样会命中 GetTenantId 的 NRE（P0-1），
@@ -459,7 +465,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_461 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -467,7 +473,7 @@ public class TenantAuthReproTests
     public void BoundUser_With_XTenant_Works()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_469 = FilterScope.EnterTenant(0);
         try
         {
             var loginCtx = _fx.CreateContext();
@@ -493,7 +499,7 @@ public class TenantAuthReproTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_495 = FilterScope.EnterTenant(0);
         }
     }
 }
@@ -514,7 +520,7 @@ public class TenantAuthExpectationTests
     public void Expect_LegacyUser_Login_Without_XTenant_Token_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_516 = FilterScope.EnterTenant(0);
         try
         {
             // 登录凭据校验本身不拦（无显式租户标识不属于"显式无效"），登录成功并颁发令牌
@@ -535,7 +541,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_537 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -543,7 +549,7 @@ public class TenantAuthExpectationTests
     public void Expect_Admin_Login_Without_Cookie_Should_Succeed()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_545 = FilterScope.EnterTenant(0);
         try
         {
             var loginCtx = _fx.CreateContext();
@@ -566,7 +572,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_568 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -574,7 +580,7 @@ public class TenantAuthExpectationTests
     public void Expect_Admin_NoIdentifier_Should_Succeed()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_576 = FilterScope.EnterTenant(0);
         try
         {
             var loginCtx = _fx.CreateContext();
@@ -598,7 +604,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_600 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -606,7 +612,7 @@ public class TenantAuthExpectationTests
     public void LegacyUser_Can_SelfRecover_By_Relogin_With_XTenant()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_608 = FilterScope.EnterTenant(0);
         try
         {
             // legacy02 无任何绑定（存量状态），携带 X-Tenant 走真实登录管线
@@ -625,12 +631,12 @@ public class TenantAuthExpectationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 重新选择租户后进入已绑定的租户（旧令牌无法自救，见 Repro 测试）
-            TenantContext.Current = null!;
+            using var __tenant_627 = FilterScope.EnterTenant(0);
             loginCtx.ChooseTenant(_fx.LegacyUser2.Id);
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             // 后续请求携带令牌与 X-Tenant 正常通过认证
-            TenantContext.Current = null!;
+            using var __tenant_632 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -642,7 +648,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_644 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -650,7 +656,7 @@ public class TenantAuthExpectationTests
     public void Expect_NonMember_With_OtherXTenant_Should_Be_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_652 = FilterScope.EnterTenant(0);
         try
         {
             // tenant01 绑定 t1，带 X-Tenant:t1 登录拿令牌
@@ -664,14 +670,14 @@ public class TenantAuthExpectationTests
 
             // 带令牌 + X-Tenant:t2（存在且启用，但用户非成员）访问 → 拒绝。
             // 修复前：ChooseTenant 回落 t1 返回 200（静默换租户）；修复后：显式标识优先校验，非成员拒绝。
-            TenantContext.Current = null!;
+            using var __tenant_666 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-Tenant"] = TenantAuthFixture.OtherTenantCode;
             Assert.Null(_fx.Provider.TryLogin(ctx));
 
             // 正向对照：同一令牌带自己租户 X-Tenant:t1 → 放行（防止 TryLogin 全局损坏导致误绿）
-            TenantContext.Current = null!;
+            using var __tenant_673 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -682,7 +688,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_684 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -690,7 +696,7 @@ public class TenantAuthExpectationTests
     public void Expect_NormalUser_With_AdminBackendCookie_Should_Be_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_692 = FilterScope.EnterTenant(0);
         try
         {
             var cookieKey = $"TenantId-{SysConfig.Current.Name}";
@@ -706,7 +712,7 @@ public class TenantAuthExpectationTests
 
             // 带令牌 + Cookie=0（管理后台）访问 → 放行，管理后台对所有已登录用户开放。
             // 进入后台后只看到权限允许的个人资料、日志等页面；具体租户数据仍要求成员绑定。
-            TenantContext.Current = null!;
+            using var __tenant_708 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["Cookie"] = $"{cookieKey}=0";
@@ -714,7 +720,7 @@ public class TenantAuthExpectationTests
             Assert.Equal(0, TenantContext.CurrentId);
 
             // 正向对照：同一令牌带 X-Tenant:t1 → 放行并进入租户
-            TenantContext.Current = null!;
+            using var __tenant_716 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -725,7 +731,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_727 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -733,7 +739,7 @@ public class TenantAuthExpectationTests
     public void Expect_Admin_With_XTenant_Stays_In_Tenant()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_735 = FilterScope.EnterTenant(0);
         try
         {
             // admin01 无标识登录拿令牌（管理员回落管理后台 0）
@@ -745,7 +751,7 @@ public class TenantAuthExpectationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 带令牌 + X-Tenant:t1 → 管理员豁免成员校验，但上下文用所带租户 t1（修复前落 0 看全量）
-            TenantContext.Current = null!;
+            using var __tenant_747 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -756,7 +762,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_758 = FilterScope.EnterTenant(0);
         }
     }
 
@@ -764,7 +770,7 @@ public class TenantAuthExpectationTests
     public void Expect_Invalid_XTenant_Should_Be_Rejected()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_766 = FilterScope.EnterTenant(0);
         try
         {
             // tenant01 绑定 t1，带 X-Tenant:t1 登录拿令牌（令牌本身可用，隔离"无效标识"这一变量）
@@ -777,14 +783,14 @@ public class TenantAuthExpectationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 带令牌 + X-Tenant:t9（不存在）→ 认证层显式标识兜底拒绝
-            TenantContext.Current = null!;
+            using var __tenant_779 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-Tenant"] = "t9";
             Assert.Null(_fx.Provider.TryLogin(ctx));
 
             // 正向对照：同一令牌带自己租户 X-Tenant:t1 → 放行（防止 TryLogin 全局损坏导致误绿）
-            TenantContext.Current = null!;
+            using var __tenant_786 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -795,7 +801,7 @@ public class TenantAuthExpectationTests
         finally
         {
             CubeSetting.Current.EnableTenant = false;
-            TenantContext.Current = null!;
+            using var __tenant_797 = FilterScope.EnterTenant(0);
         }
     }
 }

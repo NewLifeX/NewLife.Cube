@@ -104,7 +104,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     private static IEnumerable<Role> AllowedRoles(Int32 tenantId)
     {
         // 全局角色（TenantId=0）在租户上下文下会被租户过滤器裁掉，必须显式放开
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var globals = Role.FindAllWithCache().Where(e => e.TenantId == 0).ToList();
         var tid = tenantId > 0 ? tenantId : TenantContext.CurrentId;
         if (tid <= 0) return globals;
@@ -123,7 +123,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     {
         var ids = TenantMemberRules.ResolveAllowedRoleIds(roleIds, FindGlobalRoleId);
         // 必须从缓存按 TenantId 判断：租户上下文下 Role.FindById 会被租户过滤器裁剪，查不到全局角色
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var globals = new HashSet<Int32>(Role.FindAllWithCache().Where(e => e.TenantId == 0).Select(e => e.Id));
         return TenantMemberRules.FilterGlobalRoles(ids, id => globals.Contains(id));
     }
@@ -133,7 +133,7 @@ public class TenantUserController : EntityController<TenantUser, TenantUserModel
     /// <returns>角色编号；不存在返回 0</returns>
     private static Int32 FindGlobalRoleId(String name)
     {
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         return Role.FindAllWithCache().FirstOrDefault(e => e.TenantId == 0 && e.Name.EqualIgnoreCase(name))?.Id ?? 0;
     }
 

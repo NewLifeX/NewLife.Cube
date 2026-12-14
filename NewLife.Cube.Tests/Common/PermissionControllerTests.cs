@@ -109,7 +109,7 @@ public class PermissionControllerTests
     public void Role_Insert_FillsTenantId()
     {
         var previous = TenantContext.Current;
-        TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        using var __tenant_111 = FilterScope.EnterTenant(_fx.Tenant1.Id);
         try
         {
             var ctx = Setup(_fx.AdminUser);

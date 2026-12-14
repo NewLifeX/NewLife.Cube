@@ -56,7 +56,7 @@ public static class TenantJoinHelper
     {
         if (tenantId <= 0 || key.IsNullOrEmpty()) return null;
 
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var pending = TenantUser.FindByTenantIdAndInviteKey(tenantId, key);
         if (pending != null) return pending;
 
@@ -108,7 +108,7 @@ public static class TenantJoinHelper
         if (keys.Count == 0) return 0;
 
         var count = 0;
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var all = TenantUser.FindAllPending();
         foreach (var key in keys)
         {
@@ -127,7 +127,7 @@ public static class TenantJoinHelper
                 item.Enable = true;
                 if (item.RoleId <= 0 && item.RoleIds.IsNullOrEmpty()) item.RoleId = ManagerProviderHelper.ResolveTenantRole(item.TenantId);
                 // 成员关系表带租户过滤，登录流程里租户上下文可能还没建立，必须显式关闭过滤
-                using (EntityFilterScope.SuppressAll())
+                using (FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope))
                     item.Save();
                 count++;
 

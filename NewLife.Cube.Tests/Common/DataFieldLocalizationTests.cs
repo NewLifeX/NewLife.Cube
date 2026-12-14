@@ -181,7 +181,7 @@ public class DataFieldLocalizationTests
             var fields = typeof(CubeSetting).GetProperties()
                 .Select(e => new DataField { Name = e.Name })
                 .ToList();
-            CubeSettingFields.Apply(fields);
+            NewLife.Cube.CubeSettingFields.Apply(fields);
 
             foreach (var field in fields.Where(e => e.DataSource != null))
             {

@@ -83,7 +83,7 @@ public class SwaggerRegistrationTests
     {
         var priorTenant = TenantContext.Current;
         var tenantId = _fixture.Tenant1.Id;
-        TenantContext.Current = new TenantContext { TenantId = tenantId };
+        using var __tenant_85 = FilterScope.EnterTenant(tenantId);
         OAuthConfig? oauth = null;
         try
         {

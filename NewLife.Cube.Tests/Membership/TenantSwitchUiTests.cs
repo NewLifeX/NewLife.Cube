@@ -33,14 +33,14 @@ public class TenantSwitchUiTests
     private static void EnableTenant()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_35 = FilterScope.EnterTenant(0);
     }
 
     /// <summary>恢复进程级状态</summary>
     private static void Restore()
     {
         CubeSetting.Current.EnableTenant = false;
-        TenantContext.Current = null!;
+        using var __tenant_42 = FilterScope.EnterTenant(0);
     }
 
     /// <summary>构造认证控制器。SwitchTenant/Info 不依赖短信/邮件/MFA 等能力，依赖以 null 占位</summary>
@@ -302,7 +302,7 @@ public class TenantSwitchUiTests
         EnableTenant();
         try
         {
-            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            using var __tenant_304 = FilterScope.EnterTenant(_fx.Tenant1.Id);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
@@ -336,7 +336,7 @@ public class TenantSwitchUiTests
         EnableTenant();
         try
         {
-            TenantContext.Current = new TenantContext { TenantId = 0 };
+            using var __tenant_338 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("admin01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
@@ -363,7 +363,7 @@ public class TenantSwitchUiTests
         EnableTenant();
         try
         {
-            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            using var __tenant_365 = FilterScope.EnterTenant(_fx.Tenant1.Id);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("admin01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
@@ -388,7 +388,7 @@ public class TenantSwitchUiTests
         EnableTenant();
         try
         {
-            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            using var __tenant_390 = FilterScope.EnterTenant(_fx.Tenant1.Id);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("admin01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
@@ -435,7 +435,7 @@ public class TenantSwitchUiTests
         {
             extra.Insert();
 
-            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            using var __tenant_437 = FilterScope.EnterTenant(_fx.Tenant1.Id);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);
@@ -464,7 +464,7 @@ public class TenantSwitchUiTests
         {
             extra.Insert();
 
-            TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+            using var __tenant_466 = FilterScope.EnterTenant(_fx.Tenant1.Id);
             var ctx = _fx.CreateContext();
             _fx.Provider.Login("tenant01", TenantAuthFixture.Password, false);
             var controller = CreateController(_fx, ctx);

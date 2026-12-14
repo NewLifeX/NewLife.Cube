@@ -36,14 +36,14 @@ public class TenantChecklistIntegrationTests
     private static void EnableTenant()
     {
         CubeSetting.Current.EnableTenant = true;
-        TenantContext.Current = null!;
+        using var __tenant_38 = FilterScope.EnterTenant(0);
     }
 
     /// <summary>恢复进程级状态（与 fixture.Dispose 一致）</summary>
     private static void Restore()
     {
         CubeSetting.Current.EnableTenant = false;
-        TenantContext.Current = null!;
+        using var __tenant_45 = FilterScope.EnterTenant(0);
     }
 
     /// <summary>直接建库内无绑定用户。模拟多租户开启前创建的历史账号——严格模式不允许无标识注册，无法经注册管线准备存量用户</summary>
@@ -141,7 +141,7 @@ public class TenantChecklistIntegrationTests
             Assert.Equal(1, TenantUser.FindAllByUserId(user.Id).Count(e => e.Enable)); // 仅 t1
 
             // 带 X-Tenant:t2 登录 → 规则B 收紧：登录成功但拒绝自动绑定
-            TenantContext.Current = null!;
+            using var __tenant_143 = FilterScope.EnterTenant(0);
             var loginCtx = _fx.CreateContext();
             loginCtx.Request.Headers["X-Tenant"] = TenantAuthFixture.OtherTenantCode;
             var result = Login(loginCtx, username);
@@ -175,14 +175,14 @@ public class TenantChecklistIntegrationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 无任何租户标识访问 → 进入第一个绑定租户，保持"上次在租户里工作"的连贯
-            TenantContext.Current = null!;
+            using var __tenant_177 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             Assert.NotNull(_fx.Provider.TryLogin(ctx));
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             // 正向对照：带 X-Tenant:t1 → 放行，上下文=t1
-            TenantContext.Current = null!;
+            using var __tenant_184 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -307,7 +307,7 @@ public class TenantChecklistIntegrationTests
             Assert.Empty(TenantUser.FindAllByUserId(user.Id));
 
             // 带 X-App-Id 登录 → 自动绑定配置租户
-            TenantContext.Current = null!;
+            using var __tenant_309 = FilterScope.EnterTenant(0);
             var loginCtx = _fx.CreateContext();
             loginCtx.Request.Headers["X-App-Id"] = "app-it-t1";
             var result = Login(loginCtx, username);
@@ -338,7 +338,7 @@ public class TenantChecklistIntegrationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 带令牌 + X-App-Id 访问 → 放行，上下文=配置租户 t1
-            TenantContext.Current = null!;
+            using var __tenant_340 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-App-Id"] = "app-it-t1";
@@ -346,22 +346,29 @@ public class TenantChecklistIntegrationTests
             Assert.NotNull(current);
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
-            // 非成员：legacy01（无绑定）登录拿令牌
-            TenantContext.Current = null!;
+            // 非成员：legacy01（无绑定）登录拿令牌。
+            // 上一步访问已把上下文切到 t1，生产中每个请求都从中间件重新解析，这里先回到无作用域再登录
+            FilterScope.ExitAll().Dispose();
+            TenantContext.Current = null;
+            using var __tenant_349 = FilterScope.EnterTenant(0);
             var loginCtx2 = _fx.CreateContext();
             Assert.True(Login(loginCtx2, "legacy01").IsSuccess);
             var token2 = loginCtx2.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(token2));
 
             // 带令牌 + X-App-Id 访问 → 非成员拒绝（显式标识优先校验）
-            TenantContext.Current = null!;
+            // 生产环境 Web 请求同时处于数据权限作用域（系统身份），调用方为普通用户时按本人过滤；这里显式还原同一条件
+            using var __ds_356 = FilterScope.EnterDataScope(new XCode.Membership.DataScopeContext { UserId = 0, DataScope = XCode.Membership.DataScopes.全部 });
+            using var __tenant_356 = FilterScope.EnterTenant(0);
             var ctx2 = _fx.CreateContext();
             ctx2.Request.Headers["Authorization"] = $"Bearer {token2}";
             ctx2.Request.Headers["X-App-Id"] = "app-it-t1";
             Assert.Null(_fx.Provider.TryLogin(ctx2));
 
+            // 数据权限作用域内换回普通用户视角，确保与上一步处于同一作用域层级
+            using var __ds_362 = FilterScope.EnterDataScope(new XCode.Membership.DataScopeContext { UserId = 0, DataScope = XCode.Membership.DataScopes.仅本人 });
             // 正向对照：同一 legacy01 令牌带 X-Tenant:t1 也拒绝（无绑定非成员），避免"TryLogin 全局损坏"误绿
-            TenantContext.Current = null!;
+            using var __tenant_363 = FilterScope.EnterTenant(0);
             var ctx2b = _fx.CreateContext();
             ctx2b.Request.Headers["Authorization"] = $"Bearer {token2}";
             ctx2b.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -388,21 +395,21 @@ public class TenantChecklistIntegrationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // 带"配置合法但租户未设置"的 X-App-Id 访问 → 拒绝（显式标识但解析无效）
-            TenantContext.Current = null!;
+            using var __tenant_390 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.Headers["X-App-Id"] = "app-it-notenant";
             Assert.Null(_fx.Provider.TryLogin(ctx));
 
             // 对照：未配置的 X-App-Id 同样拒绝——区分"配置合法无租户"与"未配置"
-            TenantContext.Current = null!;
+            using var __tenant_397 = FilterScope.EnterTenant(0);
             var ctxNoCfg = _fx.CreateContext();
             ctxNoCfg.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxNoCfg.Request.Headers["X-App-Id"] = "app-not-exist";
             Assert.Null(_fx.Provider.TryLogin(ctxNoCfg));
 
             // 正向对照：同一令牌带 X-Tenant:t1 → 放行（防止 TryLogin 全局损坏导致误绿）
-            TenantContext.Current = null!;
+            using var __tenant_404 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {token}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -451,7 +458,7 @@ public class TenantChecklistIntegrationTests
             Assert.Empty(TenantUser.FindAllByUserId(user.Id));
 
             // 带 X-Tenant:t1 重新登录 → 自动绑定（规则B 自救）
-            TenantContext.Current = null!;
+            using var __tenant_453 = FilterScope.EnterTenant(0);
             var loginCtx = _fx.CreateContext();
             loginCtx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
             var result = Login(loginCtx, username);
@@ -464,7 +471,7 @@ public class TenantChecklistIntegrationTests
             // 新令牌 + X-Tenant:t1 访问 → 通过
             var newToken = loginCtx.Items["jwtToken"] as String;
             Assert.False(String.IsNullOrEmpty(newToken));
-            TenantContext.Current = null!;
+            using var __tenant_466 = FilterScope.EnterTenant(0);
             var ctxNew = _fx.CreateContext();
             ctxNew.Request.Headers["Authorization"] = $"Bearer {newToken}";
             ctxNew.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -496,7 +503,7 @@ public class TenantChecklistIntegrationTests
             Assert.False(String.IsNullOrEmpty(token));
 
             // ?tenantId={t1.Id} → 放行，上下文=t1
-            TenantContext.Current = null!;
+            using var __tenant_498 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx.Request.QueryString = new QueryString($"?tenantId={_fx.Tenant1.Id}");
@@ -505,7 +512,7 @@ public class TenantChecklistIntegrationTests
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             // ?tenantId=0（管理后台）→ 放行，上下文=0（管理后台对所有已登录用户开放）
-            TenantContext.Current = null!;
+            using var __tenant_507 = FilterScope.EnterTenant(0);
             var ctx0 = _fx.CreateContext();
             ctx0.Request.Headers["Authorization"] = $"Bearer {token}";
             ctx0.Request.QueryString = new QueryString("?tenantId=0");
@@ -537,7 +544,7 @@ public class TenantChecklistIntegrationTests
             // 刷新：旧 UserToken 吊销（旋转），新 access 颁发
             var user = User.FindByName("tenant01");
             Assert.NotNull(user);
-            TenantContext.Current = null!;
+            using var __tenant_539 = FilterScope.EnterTenant(0);
             var refreshCtx = _fx.CreateContext();
             var newToken = refreshCtx.RefreshToken(user, refresh);
             Assert.NotNull(newToken);
@@ -548,14 +555,14 @@ public class TenantChecklistIntegrationTests
             Assert.False(oldUt.Enable); // 旧刷新令牌已吊销
 
             // 旧 access（jti 指向同一 UserToken）随之失效
-            TenantContext.Current = null!;
+            using var __tenant_550 = FilterScope.EnterTenant(0);
             var ctxOldAccess = _fx.CreateContext();
             ctxOldAccess.Request.Headers["Authorization"] = $"Bearer {oldAccess}";
             ctxOldAccess.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
             Assert.Null(_fx.Provider.TryLogin(ctxOldAccess));
 
             // 新 access + X-Tenant:t1 访问 → 通过
-            TenantContext.Current = null!;
+            using var __tenant_557 = FilterScope.EnterTenant(0);
             var ctx = _fx.CreateContext();
             ctx.Request.Headers["Authorization"] = $"Bearer {newToken.AccessToken}";
             ctx.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;
@@ -564,13 +571,13 @@ public class TenantChecklistIntegrationTests
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
             // 新 access 无标识 → 进入第一个绑定租户（t1），与带 X-Tenant:t1 同一结果
-            TenantContext.Current = null!;
+            using var __tenant_566 = FilterScope.EnterTenant(0);
             var ctxNoId = _fx.CreateContext();
             ctxNoId.Request.Headers["Authorization"] = $"Bearer {newToken.AccessToken}";
             Assert.NotNull(_fx.Provider.TryLogin(ctxNoId));
             Assert.Equal(_fx.Tenant1.Id, TenantContext.CurrentId);
 
-            TenantContext.Current = null!;
+            using var __tenant_572 = FilterScope.EnterTenant(0);
             var ctxOk = _fx.CreateContext();
             ctxOk.Request.Headers["Authorization"] = $"Bearer {newToken.AccessToken}";
             ctxOk.Request.Headers["X-Tenant"] = TenantAuthFixture.TenantCode;

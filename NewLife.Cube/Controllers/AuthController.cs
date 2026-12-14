@@ -222,7 +222,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
 
             // 当前租户名称与可切换租户同样要跨租户读取：Tenant/TenantUser 实现 ITenantScope，
             // 不放开过滤会被裁剪成当前租户，导致切换器只剩一个选项。
-            using var scope = EntityFilterScope.SuppressAll();
+            using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
 
             if (userInfo.TenantId > 0)
             {
@@ -254,8 +254,9 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
     {
         var ownIds = user.GetOwnRoleIds();
 
-        // Role 实现 ITenantScope，租户上下文下按编号读取会被过滤成当前租户角色，这里必须放开
-        using var scope = EntityFilterScope.SuppressAll();
+        // Role 实现 ITenantScope，租户上下文下按编号读取会被裁剪成当前租户角色；
+        // 这里只需要跨租户读取，数据权限过滤器保持开启，交给账号本身的可见范围约束
+        using var scope = FilterScope.Exit(FilterKinds.Tenant);
 
         return ownIds.Select(e => XCode.Membership.Role.FindById(e)).Where(e => e != null).Cast<IRole>().ToArray();
     }

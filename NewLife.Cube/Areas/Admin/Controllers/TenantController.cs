@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 ﻿using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -100,7 +100,7 @@ public class TenantController : EntityController<Tenant, TenantModel>
     /// <returns>只包含全局角色</returns>
     private static IEnumerable<Role> AllowedRoles(String roleIds)
     {
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         var ids = TenantMemberRules.ResolveAllowedRoleIds(roleIds, FindRoleIdByName);
         var globals = Role.FindAllWithCache().Where(e => e.TenantId == 0).ToList();
         var set = new HashSet<Int32>(TenantMemberRules.FilterGlobalRoles(ids, id => globals.Any(e => e.Id == id)));
@@ -110,7 +110,7 @@ public class TenantController : EntityController<Tenant, TenantModel>
 
     private static Int32 FindRoleIdByName(String name)
     {
-        using var scope = EntityFilterScope.SuppressAll();
+        using var scope = FilterScope.Exit(FilterKinds.Tenant, FilterKinds.DataScope);
         return Role.FindAllWithCache().FirstOrDefault(e => e.TenantId == 0 && e.Name.EqualIgnoreCase(name))?.Id ?? 0;
     }
 

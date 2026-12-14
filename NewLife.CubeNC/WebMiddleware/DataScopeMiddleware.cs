@@ -19,7 +19,6 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
     public async Task Invoke(HttpContext ctx)
     {
         // 找到租户，并设置上下文。该上下文将全局影响魔方和XCode
-        var dataScopeChanged = false;
         // 保存进入时的租户上下文，finally 无条件恢复，防止 AsyncLocal 跨请求/后台任务泄漏
         var oldTenant = TenantContext.Current;
 
@@ -48,6 +47,10 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
                 // 中间件若在此拦截会依赖 ManageProvider.User 加载时机，误拒刚登录的管理员。
             }
 
+            // 1.1 未解析出租户标识时进入"宿主"（TenantId=0）：管理后台与匿名请求可见全部租户数据。
+            // 否则未解析到租户标识的请求会停留在无租户上下文，与"进入宿主"语义不一致，也让审计字段无归属。
+            if (set.EnableTenant && TenantContext.Current == null) ctx.SetTenant(0);
+
             // 请求内快照租户信息。TenantContext 是 AsyncLocal，finally 会还原；
             // 外层埋点等中间件在请求结束后只能读 HttpContext.Items。
             if (set.EnableTenant && _tenantContext.Mode != TenantMode.None)
@@ -57,25 +60,20 @@ public class DataScopeMiddleware(RequestDelegate next, ITenantContext tenantCont
                 if (tenant != null) ctx.Items["TenantName"] = tenant.Name;
             }
 
-            // 2. 宿主数据权限声明：实体层以"系统身份"运行，数据权限统一由接口层负责。
-            // XCode 数据权限拦截器会在上下文缺失时以 ManageProvider.User 兜底创建，
-            // 若此处不注入，请求内一切业务代码（SSO/服务/自定义 Action）都会被隐式收窄；
-            // 而实体层同时服务 Web、服务层与算法层等消费方，不承担 Web 展示层的数据隔离职责。
-            // 页面行级过滤由 DataPermissionAttribute 特性经 SearchData/FindData 管道显式执行。
-            // 外部已显式设置上下文时尊重之（测试或嵌入式宿主）。
-            if (DataScopeContext.Current == null)
-            {
-                DataScopeContext.Current = CreateHostScope(ManageProvider.User);
-                dataScopeChanged = true;
-            }
+            // 2. 显式开启过滤作用域。租户过滤与数据权限过滤只在 Web 请求边界生效，
+            // 后台任务/服务默认不进入作用域，全量可见；需要按租户处理时显式 FilterScope.EnterTenant。
+            // 这里租户身份已由上一步写入上下文，只用 EnterTenantFilter 打开开关，避免重复覆盖身份；
+            // 数据权限统一由接口层控制器特性（DataPermissionAttribute）执行，实体层以系统身份运行。
+            using var tenantScope = FilterScope.EnterTenantFilter();
+            using var dataScope = FilterScope.EnterDataScope(CreateHostScope(ManageProvider.User));
 
             await _next.Invoke(ctx);
         }
         finally
         {
-            // 无条件恢复租户上下文（无论本请求是否设置过），防止 AsyncLocal 值泄漏到下一个请求/后台任务
+            // 无条件恢复租户上下文（无论本请求是否设置过），防止 AsyncLocal 值泄漏到下一个请求/后台任务。
+            // 作用域由 using 自动还原；这里再兜底一次，避免异常路径遗留
             TenantContext.Current = oldTenant;
-            if (dataScopeChanged) DataScopeContext.Current = null;
         }
     }
 

@@ -76,7 +76,7 @@ public class TenantRoleAuthTests
             $"&pf{menu.Id}_{(Int32)PermissionFlags.Delete}=true");
 
         var oldTenant = TenantContext.Current;
-        TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        using var __tenant_78 = FilterScope.EnterTenant(_fx.Tenant1.Id);
         NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {
@@ -119,7 +119,7 @@ public class TenantRoleAuthTests
             $"&pf{menu.Id}_{(Int32)PermissionFlags.Delete}=true");
 
         var oldTenant = TenantContext.Current;
-        TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        using var __tenant_121 = FilterScope.EnterTenant(_fx.Tenant1.Id);
         NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {
@@ -171,7 +171,7 @@ public class TenantRoleAuthTests
         ctx.Request.ContentType = "application/json";
 
         var oldTenant = TenantContext.Current;
-        TenantContext.Current = new TenantContext { TenantId = _fx.Tenant1.Id };
+        using var __tenant_173 = FilterScope.EnterTenant(_fx.Tenant1.Id);
         NewLife.Web.HttpContext.Configure(new HttpContextAccessor { HttpContext = ctx });
         try
         {

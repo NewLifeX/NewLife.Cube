@@ -13,6 +13,12 @@ namespace NewLife.Cube
         /// <summary>数据权限表达式，用于构造查询条件，如 linkid in {#SiteIds} or CreateUserId={$user.Id}</summary>
         public String Expression { get; set; }
 
+        /// <summary>是否忽略租户过滤。为 true 时本次控制器内查询不追加租户条件（跨租户维护/全局统计）</summary>
+        public Boolean IgnoreTenant { get; set; }
+
+        /// <summary>是否忽略数据权限过滤。为 true 时本次控制器内查询不追加行级条件（仅系统角色可用的场景请改用 SystemRoles）</summary>
+        public Boolean IgnoreDataPermission { get; set; }
+
         /// <summary>数据权限过滤器</summary>
         /// <param name="systemRoles"></param>
         /// <param name="expression"></param>
