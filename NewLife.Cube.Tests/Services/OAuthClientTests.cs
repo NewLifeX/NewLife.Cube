@@ -77,6 +77,23 @@ public class OAuthClientTests
         Assert.Contains("demo.example.com", Uri.UnescapeDataString(url));
     }
 
+    [Fact(DisplayName = "OAuth客户端_多地址服务端只使用第一个地址")]
+    public void Authorize_MultipleServers_UsesFirst()
+    {
+        var client = new OAuthClient
+        {
+            Server = "https://sso.newlifex.com/sso,http://sso2.newlifex.com/sso",
+            Key = "NewLife.Cube",
+            Secret = "test-secret",
+            AuthUrl = "authorize?response_type={response_type}&client_id={key}&redirect_uri={redirect}&state={state}&scope={scope}",
+        };
+
+        var url = client.Authorize("http://localhost:8080/Sso/LoginInfo/NewLife", "state-123");
+
+        Assert.StartsWith("https://sso.newlifex.com/sso/authorize?", url, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("sso2.newlifex.com", url, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact(DisplayName = "OAuth客户端_未知服务商无配置时拒绝创建")]
     public void Create_UnknownProvider_Throws()
     {

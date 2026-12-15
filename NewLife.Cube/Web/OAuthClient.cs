@@ -30,10 +30,20 @@ public class OAuthClient
     public String Name { get; set; }
 
     /// <summary>验证服务器地址</summary>
-    public String Server { get; set; }
+    public String Server
+    {
+        get => _server;
+        set => _server = NormalizeServer(value);
+    }
+    private String _server;
 
     /// <summary>令牌服务地址。可以不同于验证地址的内网直达地址</summary>
-    public String AccessServer { get; set; }
+    public String AccessServer
+    {
+        get => _accessServer;
+        set => _accessServer = NormalizeServer(value);
+    }
+    private String _accessServer;
 
     /// <summary>应用Key</summary>
     public String Key { get; set; }
@@ -456,6 +466,14 @@ public class OAuthClient
     #endregion
 
     #region 辅助
+    private static String NormalizeServer(String value)
+    {
+        if (value.IsNullOrEmpty()) return value;
+
+        var parts = value.Split(',', ';').Select(e => e.Trim()).Where(e => !e.IsNullOrEmpty()).ToArray();
+        return parts.Length <= 1 ? value : parts[0];
+    }
+
     /// <summary>替换地址模版参数</summary>
     /// <param name="name"></param>
     /// <param name="url"></param>
@@ -468,10 +486,8 @@ public class OAuthClient
             var isInternal = !name.EqualIgnoreCase(nameof(Authorize), nameof(Logout));
 
             // 授权以外的连接，使用令牌服务地址
-            if (!AccessServer.IsNullOrEmpty() && isInternal)
-                url = AccessServer.EnsureEnd("/") + url.TrimStart('/');
-            else
-                url = Server.EnsureEnd("/") + url.TrimStart('/');
+            var server = !AccessServer.IsNullOrEmpty() && isInternal ? AccessServer : Server;
+            url = server.EnsureEnd("/") + url.TrimStart('/');
         }
 
         url = url
