@@ -591,16 +591,16 @@ public static class ManagerProviderHelper
         {
             var config = OAuthConfig.FindByAppId(appId);
             if (config == null)
-                return $"应用{nameof(OAuthConfig.AppId)}未配置";
+                return L.T("Application {0} is not configured", nameof(OAuthConfig.AppId));
 
             // 应用已配置但租户未设置：拒绝注册，须先为应用设置租户
             if (config.TenantId <= 0)
-                return $"应用[{appId}]未配置租户，无法注册";
+                return L.T("Tenant [{0}] is not configured for application [{1}]; cannot register.", config.Id, appId);
 
             // 校验配置所属租户有效
             var tenant = Tenant.FindById(config.TenantId);
             if (tenant == null || !tenant.Enable)
-                return $"租户[{config.TenantId}]不存在或已禁用";
+                return L.T("Tenant [{0}] does not exist or is disabled.", config.TenantId);
 
             context.SetTenant(config.TenantId);
             return null;
@@ -612,7 +612,7 @@ public static class ManagerProviderHelper
         {
             var tenantId = ResolveTenantByCode(tenantStr);
             if (tenantId < 0)
-                return $"租户[{tenantStr}]不存在或已禁用";
+                return L.T("Tenant [{0}] does not exist or is disabled.", tenantStr);
 
             context.SetTenant(tenantId);
             return null;
@@ -623,7 +623,7 @@ public static class ManagerProviderHelper
         if (TenantContext.Current.GetTenantMode() == TenantMode.Tenant) return null;
 
         // 注册必须携带租户信息，否则拒绝注册
-        return "多租户模式下，注册必须携带X-App-Id或X-Tenant租户信息";
+        return L.T("In multi-tenant mode, registration must include X-App-Id or X-Tenant.");
     }
 
     /// <summary>从当前请求的 JWT 中提取 jti（UserToken.Id），用于多设备模式精确吊销</summary>

@@ -51,7 +51,7 @@ public class AttachmentCleanJob : CubeJobBase<AttachmentCleanArgument>
 
         // 构建清理条件，未配置任何条件时为空表达式
         var exp = BuildWhere(argument.MaxDays, argument.LongDays, argument.MinDownloads, DateTime.Now);
-        if (exp.IsEmpty) return Task.FromResult("未配置有效的清理参数，跳过");
+        if (exp.IsEmpty) return Task.FromResult(L.T("No valid cleanup parameters configured; skipped."));
 
         // 分批删除，避免一次性删除过多导致数据库IO跟不上
         var rs = 0;
@@ -67,7 +67,7 @@ public class AttachmentCleanJob : CubeJobBase<AttachmentCleanArgument>
         span?.AppendTag(L.TLog("Cleaned up {0} attachments", rs));
         XTrace.WriteLine(L.TLog("Cleaned up {0} attachments", rs));
 
-        return Task.FromResult($"清理附件 {rs} 个");
+        return Task.FromResult(L.T("Cleaned up {0} attachments", rs));
     }
 
     /// <summary>构建清理条件。长时间无下载、或更长时间下载较少的附件都在清理范围之内</summary>

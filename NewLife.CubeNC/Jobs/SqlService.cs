@@ -42,6 +42,6 @@ public class SqlService : CubeJobBase<SqlJobArgument>
         using var span = _tracer?.NewSpan("RunSql", argument);
 
         var rs = DAL.Create(connName).Execute(sql);
-        return Task.FromResult("返回：" + rs);
+        return Task.FromResult(L.T("Returned: {0}", rs));
     }
 }

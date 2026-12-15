@@ -11,7 +11,7 @@ public class CubeHomeController : ControllerBaseX
     /// <returns></returns>
     public ActionResult Index()
     {
-        ViewBag.Message = "主页面";
+        ViewBag.Message = L.T("Home");
 
         return View();
     }

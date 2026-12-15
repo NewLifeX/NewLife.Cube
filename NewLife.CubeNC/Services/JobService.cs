@@ -372,7 +372,7 @@ internal class MyJob : IDisposable
             message = ex.ToString();
         }
         sw.Stop();
-        message += $" 耗时 {sw.Elapsed}";
+        message += " " + L.T("Elapsed: {0}", sw.Elapsed);
 
         job.WriteLog(job.Name, success, message);
 

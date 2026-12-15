@@ -694,7 +694,7 @@ public class UserController : EntityController<User, UserModel>
         if (cur == null) return RedirectToAction("Login");
 
         var user = XCode.Membership.User.FindByKeyForEdit(cur.Id);
-        if (user == null) throw new Exception("Invalid user id!");
+        if (user == null) throw new Exception(L.T("Invalid user id."));
 
         var data = PersonalDataExport.Build(user);
         var json = NewLife.Serialization.JsonHelper.ToJson(data, true);
@@ -720,7 +720,7 @@ public class UserController : EntityController<User, UserModel>
         if (id > 0 && id != user.Id) throw new Exception("Not allowed to view another user's profile");
 
         user = XCode.Membership.User.FindByKeyForEdit(user.Id);
-        if (user == null) throw new Exception("Invalid user id!");
+        if (user == null) throw new Exception(L.T("Invalid user id."));
 
         //user.Password = null;
         user["Password"] = null;
@@ -853,7 +853,7 @@ public class UserController : EntityController<User, UserModel>
         if (user == null) return RedirectToAction("Login");
 
         user = XCode.Membership.User.FindByKeyForEdit(user.Id);
-        if (user == null) throw new Exception("Invalid user id!");
+        if (user == null) throw new Exception(L.T("Invalid user id."));
 
         // 第三方绑定
         var ucs = UserConnect.FindAllByUserId(user.Id);

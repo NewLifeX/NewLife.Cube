@@ -520,7 +520,7 @@ public static class HtmlExtensions
         var type = list?.FirstOrDefault()?.GetType() ?? typeof(T);
         var fact = type.AsFactory();
         var uk = fact?.Unique;
-        if (uk == null) throw new InvalidDataException($"实体类[{type.FullName}]缺少唯一主键，无法使用下拉！");
+        if (uk == null) throw new InvalidDataException(L.T("Entity [{0}] has no unique primary key; the drop-down cannot be used.", type.FullName));
 
         var master = fact.Master;
         var data = new SelectList(list, uk.Name, master?.Name, selectedValue + "");

@@ -78,7 +78,10 @@ public class RunTimeMiddleware
             {
                 ctx.Response.StatusCode = rule.BlockCode;
                 ctx.Response.ContentType = "text/html; charset=utf-8";
-                await ctx.Response.WriteAsync(rule.BlockContent);
+                // 默认拦截页是中文固定文案，按当前请求语言重新输出，避免英文界面出现中文页
+                var content = rule.BlockContent;
+                if (!content.IsNullOrEmpty()) content = L.T("<h1>Access denied</h1><p>Your request carries a security risk and has been blocked by the system.</p>");
+                await ctx.Response.WriteAsync(content);
                 await ctx.Response.CompleteAsync();
             }
             else

@@ -177,7 +177,7 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
             WriteLog(L.TLog("Clear data"), true, L.TLog("Deleted {0} rows", count));
 
             if (Request.IsAjaxRequest())
-                return JsonRefresh($"共删除{count}行数据");
+                return JsonRefresh(L.T("Deleted {0} rows", count));
             else if (!url.IsNullOrEmpty())
                 return Redirect(url);
             else
