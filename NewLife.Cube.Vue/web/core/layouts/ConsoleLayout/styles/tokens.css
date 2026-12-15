@@ -1,0 +1,224 @@
+/**
+ * ConsoleLayout — 高密度控制台的三档尺寸 Token
+ *
+ * 设计原则（遵循 core/cube-density.css 的声明/读取分层）：
+ *   1) 档位直接覆盖官方 Element Plus token 与 Cube 布局契约变量；
+ *   2) 尺寸全部落在 Element Plus 官方 token 上，不新增布局私有变量；
+ *   3) 官方写死、已由 cube-density.css 提成契约变量的位置
+ *      （--cube-button-* / --cube-table-* / --cube-select-* / --cube-form-item-*），
+ *      本文件只按档位赋值，读取规则仍在 cube-density.css；
+ *   4) 布局壳读 Cube 的 --cube-layout-*，其值同样由上面的官方 token 派生；
+ *   5) 品牌色与语义色交给 Cube 主题系统（core/themes）负责，本文件不覆盖颜色，
+ *      避免布局与主题切换互相压制。
+ *
+ * 作用域：`html.console-layout-active`（布局挂载时加、卸载时移除）。
+ *     浮层会被 Teleport 到 body，只有 html 级才能一起缩放；
+ *   - 切回其它布局时移除 class，尺寸自动还原，互不污染。
+ */
+
+html.console-layout-active {
+  /* ==========================================================
+     1. 官方 token 重算 —— 全站尺寸的唯一出口
+     ========================================================== */
+
+  /* 控件高：28 / 32 / 36
+     small / large 变体必须与基准相等，否则 el-config-provider 切档后
+     输入框读 -small(24) / -large(44)，与读契约变量的按钮同排不齐。 */
+  --el-component-size: 28px;
+  --el-component-size-small: var(--el-component-size);
+  --el-component-size-large: var(--el-component-size);
+
+  /* 字号：12 / 13 / 14（small / extra-small 拉平，避免表格切到 small 时小一号） */
+  --el-font-size-base: 12px;
+  --el-font-size-small: var(--el-font-size-base);
+  --el-font-size-extra-small: var(--el-font-size-base);
+  --el-font-size-medium: calc(var(--el-font-size-base) + 1px);
+  --el-font-size-large: calc(var(--el-font-size-base) + 2px);
+
+  /* 卡片内边距：10 / 14 / 18（内容区留白、表单行距都由它派生） */
+  --el-card-padding: 10px;
+
+  /* 菜单行高：一级 30 / 34 / 38，二级 = 一级 − 1（与 EP 默认比例一致） */
+  --el-menu-item-height: calc(var(--el-component-size) + 2px);
+  --el-menu-sub-item-height: calc(var(--el-menu-item-height) - 1px);
+
+  /* 分页按钮：三档统一跟随控件高（EP 默认 24 / 32 / 40 会与行高错位） */
+  --el-pagination-button-height: var(--el-component-size);
+  --el-pagination-button-width: var(--el-component-size);
+  --el-pagination-button-height-small: var(--el-component-size);
+  --el-pagination-button-width-small: var(--el-component-size);
+  --el-pagination-button-height-large: var(--el-component-size);
+  --el-pagination-button-width-large: var(--el-component-size);
+
+  /* 圆角与动效：沿用官方 token 名，只重算数值 */
+  --el-border-radius-base: 4px;
+  --el-border-radius-small: 2px;
+  --el-transition-duration: 200ms;
+  --el-transition-duration-fast: 120ms;
+
+  /* ==========================================================
+     2. Cube 布局契约变量 —— 值由官方 token 派生
+     ========================================================== */
+  --cube-layout-sidebar-width: 145px;
+  --cube-layout-sidebar-collapsed-width: 52px;
+  --cube-layout-sidebar-bg: var(--el-bg-color);
+  --cube-layout-sidebar-border-color: var(--el-border-color);
+
+  /* 顶栏 = 控件高 + 8 → 36 / 40 / 44 */
+  --cube-layout-nav-height: calc(var(--el-component-size) + 8px);
+  --cube-layout-nav-bg: var(--el-bg-color);
+  --cube-layout-nav-border-color: var(--el-border-color);
+  --cube-layout-nav-padding-x: calc(var(--el-card-padding) + 2px);
+  --cube-layout-nav-search-bg: var(--el-bg-color-page);
+  --cube-layout-nav-search-border-color: transparent;
+  --cube-layout-nav-search-border-radius: var(--el-border-radius-base);
+
+  --cube-layout-menu-item-color: var(--el-text-color-regular);
+  --cube-layout-menu-item-hover-bg: var(--el-fill-color-light);
+  --cube-layout-menu-item-active-bg: var(--el-color-primary-light-9);
+  --cube-layout-menu-item-active-color: var(--el-color-primary);
+  --cube-layout-menu-item-active-border-color: var(--el-color-primary);
+  --cube-layout-menu-icon-color: var(--el-text-color-secondary);
+  --cube-layout-menu-icon-active-color: var(--el-color-primary);
+  --cube-layout-menu-arrow-color: var(--el-text-color-placeholder);
+  --cube-layout-menu-ancestor-color: var(--el-color-primary);
+
+  --cube-layout-breadcrumb-font-size: var(--el-font-size-base);
+  --cube-layout-breadcrumb-item-color: var(--el-text-color-secondary);
+  --cube-layout-breadcrumb-separator-color: var(--el-text-color-placeholder);
+  --cube-layout-breadcrumb-current-color: var(--el-text-color-primary);
+
+  --cube-layout-content-bg: var(--el-bg-color-page);
+  /* 内容区留白：上下 = 卡片内边距，左右再宽 2px */
+  --cube-layout-content-padding: var(--el-card-padding) calc(var(--el-card-padding) + 2px);
+
+  --cube-layout-tabsview-bg: var(--el-bg-color);
+  --cube-layout-tabsview-border-color: var(--el-border-color);
+
+  --cube-layout-transition-duration: var(--el-transition-duration);
+  --cube-layout-transition-timing: var(--el-transition-function-ease-in-out-bezier);
+
+  /* ==========================================================
+     3. Cube 组件尺寸契约 —— 给 cube-density.css 的读取层赋值
+     ========================================================== */
+
+  /* 按钮高：三档统一跟随控件高 */
+  --cube-button-height: var(--el-component-size);
+  --cube-button-height-small: var(--el-component-size);
+  --cube-button-height-large: var(--el-component-size);
+
+  /* 表格：表头 = 控件高 + 4；行高 = 控件高 + 8 + 4×档位；
+     纵向内边距 = 控件高 / 4 − 3，使「操作列放 28px 按钮」的行也落回规格值；
+     small / large 变体必须与基准同值，否则 el-config-provider 换档时
+     表格自身的 --small / --large 会再叠加一次缩放。 */
+  --cube-table-header-height: calc(var(--el-component-size) + 4px);
+  --cube-table-row-height: 36px;
+  --cube-table-cell-padding-y: calc(var(--el-component-size) / 4 - 3px);
+  --cube-table-cell-padding-y-small: var(--cube-table-cell-padding-y);
+  --cube-table-cell-padding-y-large: var(--cube-table-cell-padding-y);
+  --cube-table-cell-line-height: 1.6;
+  --cube-table-cell-media-size: calc(var(--el-component-size) - 4px);
+
+  /* 下拉框本体 / 开关：统一跟随控件高 */
+  --cube-select-height: var(--el-component-size);
+  --cube-select-height-small: var(--el-component-size);
+  --cube-select-height-large: var(--el-component-size);
+  --cube-select-padding-y: calc((var(--el-component-size) - 24px) / 2);
+  --cube-select-padding-y-large: var(--cube-select-padding-y);
+  --cube-switch-height: var(--el-component-size);
+  --cube-switch-height-large: var(--el-component-size);
+
+  /* 下拉选项行高：跟随控件高（EP 写死 34px，紧凑档会显得比按钮松） */
+  --cube-select-option-height: var(--el-component-size);
+
+  /* 表单项行距：与内容区留白同源（12 / 16 / 20） */
+  --cube-form-item-gap: calc(var(--el-card-padding) + 2px);
+  --cube-form-item-gap-large: var(--cube-form-item-gap);
+}
+
+/* ============================================================
+   三档档位：只切索引，所有官方 token 与 Cube 契约变量自动重算
+   ============================================================ */
+html.console-layout-active[data-density='medium'] {
+  --el-component-size: 32px;
+  --el-component-size-small: var(--el-component-size);
+  --el-component-size-large: var(--el-component-size);
+  --el-font-size-base: 13px;
+  --el-font-size-small: var(--el-font-size-base);
+  --el-font-size-extra-small: var(--el-font-size-base);
+  --el-font-size-medium: calc(var(--el-font-size-base) + 1px);
+  --el-font-size-large: calc(var(--el-font-size-base) + 2px);
+  --el-card-padding: 14px;
+  --el-menu-item-height: calc(var(--el-component-size) + 2px);
+  --el-menu-sub-item-height: calc(var(--el-menu-item-height) - 1px);
+  --el-pagination-button-height: var(--el-component-size);
+  --el-pagination-button-width: var(--el-component-size);
+  --el-pagination-button-height-small: var(--el-component-size);
+  --el-pagination-button-width-small: var(--el-component-size);
+  --el-pagination-button-height-large: var(--el-component-size);
+  --el-pagination-button-width-large: var(--el-component-size);
+  --cube-button-height: var(--el-component-size);
+  --cube-button-height-small: var(--el-component-size);
+  --cube-button-height-large: var(--el-component-size);
+  --cube-layout-nav-height: calc(var(--el-component-size) + 8px);
+  --cube-layout-nav-padding-x: calc(var(--el-card-padding) + 2px);
+  --cube-layout-content-padding: var(--el-card-padding) calc(var(--el-card-padding) + 2px);
+  --cube-table-header-height: calc(var(--el-component-size) + 4px);
+  --cube-table-row-height: 44px;
+  --cube-table-cell-padding-y: calc(var(--el-component-size) / 4 - 3px);
+  --cube-table-cell-padding-y-small: var(--cube-table-cell-padding-y);
+  --cube-table-cell-padding-y-large: var(--cube-table-cell-padding-y);
+  --cube-table-cell-media-size: calc(var(--el-component-size) - 4px);
+  --cube-select-height: var(--el-component-size);
+  --cube-select-height-small: var(--el-component-size);
+  --cube-select-height-large: var(--el-component-size);
+  --cube-select-padding-y: calc((var(--el-component-size) - 24px) / 2);
+  --cube-select-padding-y-large: var(--cube-select-padding-y);
+  --cube-switch-height: var(--el-component-size);
+  --cube-switch-height-large: var(--el-component-size);
+  --cube-select-option-height: var(--el-component-size);
+  --cube-form-item-gap: calc(var(--el-card-padding) + 2px);
+  --cube-form-item-gap-large: var(--cube-form-item-gap);
+}
+
+html.console-layout-active[data-density='loose'] {
+  --el-component-size: 36px;
+  --el-component-size-small: var(--el-component-size);
+  --el-component-size-large: var(--el-component-size);
+  --el-font-size-base: 14px;
+  --el-font-size-small: var(--el-font-size-base);
+  --el-font-size-extra-small: var(--el-font-size-base);
+  --el-font-size-medium: calc(var(--el-font-size-base) + 1px);
+  --el-font-size-large: calc(var(--el-font-size-base) + 2px);
+  --el-card-padding: 18px;
+  --el-menu-item-height: calc(var(--el-component-size) + 2px);
+  --el-menu-sub-item-height: calc(var(--el-menu-item-height) - 1px);
+  --el-pagination-button-height: var(--el-component-size);
+  --el-pagination-button-width: var(--el-component-size);
+  --el-pagination-button-height-small: var(--el-component-size);
+  --el-pagination-button-width-small: var(--el-component-size);
+  --el-pagination-button-height-large: var(--el-component-size);
+  --el-pagination-button-width-large: var(--el-component-size);
+  --cube-button-height: var(--el-component-size);
+  --cube-button-height-small: var(--el-component-size);
+  --cube-button-height-large: var(--el-component-size);
+  --cube-layout-nav-height: calc(var(--el-component-size) + 8px);
+  --cube-layout-nav-padding-x: calc(var(--el-card-padding) + 2px);
+  --cube-layout-content-padding: var(--el-card-padding) calc(var(--el-card-padding) + 2px);
+  --cube-table-header-height: calc(var(--el-component-size) + 4px);
+  --cube-table-row-height: 48px;
+  --cube-table-cell-padding-y: calc(var(--el-component-size) / 4 - 3px);
+  --cube-table-cell-padding-y-small: var(--cube-table-cell-padding-y);
+  --cube-table-cell-padding-y-large: var(--cube-table-cell-padding-y);
+  --cube-table-cell-media-size: calc(var(--el-component-size) - 4px);
+  --cube-select-height: var(--el-component-size);
+  --cube-select-height-small: var(--el-component-size);
+  --cube-select-height-large: var(--el-component-size);
+  --cube-select-padding-y: calc((var(--el-component-size) - 24px) / 2);
+  --cube-select-padding-y-large: var(--cube-select-padding-y);
+  --cube-switch-height: var(--el-component-size);
+  --cube-switch-height-large: var(--el-component-size);
+  --cube-select-option-height: var(--el-component-size);
+  --cube-form-item-gap: calc(var(--el-card-padding) + 2px);
+  --cube-form-item-gap-large: var(--cube-form-item-gap);
+}

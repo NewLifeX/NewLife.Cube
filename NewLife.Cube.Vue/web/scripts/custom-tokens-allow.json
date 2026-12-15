@@ -33,6 +33,7 @@
     "--cube-table-cell-media-size",
     "--ctg-min-width",
     "--ctg-max-width",
+    "--ctg-action-width",
 
     "--cube-select-option-height",
     "--cube-select-height",

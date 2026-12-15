@@ -200,7 +200,7 @@ onMounted(load);
             <el-switch
               :model-value="row.enable"
               :disabled="saving"
-              @update:model-value="(value: string | number | boolean) => toggleEnable(row, Boolean(value))"
+              @update:model-value="(value: string | number | boolean) => toggleEnable(row as WidgetItem, Boolean(value))"
             />
           </template>
         </el-table-column>
@@ -211,14 +211,14 @@ onMounted(load);
               :icon="ArrowUp"
               :aria-label="t('widgetAdmin.moveUp')"
               :disabled="saving"
-              @click="moveItem(row, -1)"
+              @click="moveItem(row as WidgetItem, -1)"
             />
             <el-button
               link
               :icon="ArrowDown"
               :aria-label="t('widgetAdmin.moveDown')"
               :disabled="saving"
-              @click="moveItem(row, 1)"
+              @click="moveItem(row as WidgetItem, 1)"
             />
           </template>
         </el-table-column>

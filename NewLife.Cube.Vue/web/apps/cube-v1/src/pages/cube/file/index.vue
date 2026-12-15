@@ -37,13 +37,13 @@
         <el-table-column prop="uploadTime" :label="t('cubeFile.uploadTime')" width="160" />
         <el-table-column :label="t('common.actions')" width="200">
           <template #default="scope">
-            <el-button type="primary" size="small" @click="previewFile(scope.row)">
+            <el-button type="primary" size="small" @click="previewFile(scope.row as FileData)">
               {{ t('cubeFile.preview') }}
             </el-button>
-            <el-button type="success" size="small" @click="downloadFile(scope.row)">
+            <el-button type="success" size="small" @click="downloadFile(scope.row as FileData)">
               {{ t('cubeFile.download') }}
             </el-button>
-            <el-button type="info" size="small" @click="copyFileUrl(scope.row)">
+            <el-button type="info" size="small" @click="copyFileUrl(scope.row as FileData)">
               {{ t('cubeFile.copyLink') }}
             </el-button>
           </template>

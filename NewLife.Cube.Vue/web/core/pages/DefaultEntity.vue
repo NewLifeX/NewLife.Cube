@@ -34,9 +34,14 @@ const injectedDefaultListPageComponent = inject(DefaultListPageKey);
 const injectedPageNotFoundComponent = inject(PageNotFoundKey, FrameworkPageNotFound);
 const sectionRegistry = inject(PageSectionRegistryKey, {} as SectionRegistry);
 
-const matchedMenu = computed<FlatMenuItem | undefined>(() =>
-  menuStore.flatMenus?.find((item) => item.path === route.path),
-);
+const matchedMenu = computed<FlatMenuItem | undefined>(() => {
+  // 菜单接口已加载但动态菜单路由尚未解析时，不要让 catch-all
+  // 提前把对象控制器当作列表页挂载；否则会触发 /charts 等列表接口。
+  const resolved = router.resolve(route.fullPath);
+  if (resolved.name === 'DefaultEntity') return undefined;
+
+  return menuStore.flatMenus?.find((item) => item.path === route.path);
+});
 
 const resolvedDefaultListPageComponent = computed(() => {
   const loader = sectionRegistry[route.path]?.DefaultListPage;

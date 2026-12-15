@@ -196,3 +196,20 @@ setLayout('main-layout');
 | --- | --- |
 | [references/css-token-spec.md](references/css-token-spec.md) | CSS Token 完整表、三层架构、命名规范、示例对照 |
 | [references/layout-implementation-guide.md](references/layout-implementation-guide.md) | 布局实现完整流程、框架组件清单、菜单对接、踩坑记录、验证清单 |
+| [references/layout-acceptance-checklist.md](references/layout-acceptance-checklist.md) | 新增布局验收清单、走查矩阵、截图与自动门禁 |
+
+## 布局验收门禁
+
+新增或修改布局后，必须运行：
+
+```powershell
+pnpm check:layout -- <layout-id>
+```
+
+示例：
+
+```powershell
+pnpm check:layout -- console
+```
+
+验收脚本至少检查注册、入口文件、插槽契约、菜单 Store、框架组件、响应式、国际化、硬编码色值和非官方 CSS 自定义变量。脚本通过不代表视觉验收通过；仍需按 [布局验收清单](references/layout-acceptance-checklist.md) 做浏览器截图走查。

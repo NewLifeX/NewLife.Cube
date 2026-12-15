@@ -455,7 +455,7 @@ async function getDirectoryTree() {
   loading.tree = true;
   try {
     const data = await request.get('/Admin/File', {
-      params: { r: path || undefined, sort: 'name' },
+      params: { r: queryForm.r || undefined, sort: 'name' },
     });
     const body = data as { data?: unknown };
     const items = (Array.isArray(body?.data) ? body.data : Array.isArray(data) ? data : []) as Array<Record<string, unknown>>;

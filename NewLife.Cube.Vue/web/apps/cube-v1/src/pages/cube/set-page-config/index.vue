@@ -67,7 +67,7 @@
           <el-table-column prop="saveTime" :label="t('setPageConfig.saveTime')" width="160" />
           <el-table-column :label="t('common.actions')" width="120">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="loadHistory(scope.row)">
+              <el-button type="primary" size="small" @click="loadHistory(scope.row as HistoryItem)">
                 {{ t('setPageConfig.load') }}
               </el-button>
             </template>

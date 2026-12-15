@@ -143,7 +143,7 @@
           <el-table-column prop="timestamp" :label="t('ssoAccessToken.obtainedAt')" width="160" />
           <el-table-column :label="t('common.actions')" width="120">
             <template #default="scope">
-              <el-button type="primary" size="small" @click="useToken(scope.row)">
+              <el-button type="primary" size="small" @click="useToken(scope.row as TokenHistoryItem)">
                 {{ t('ssoAccessToken.use') }}
               </el-button>
             </template>

@@ -8,7 +8,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
-import type { DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
+import type { DbColumnView, DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
 import { useDbAdmin } from './useDbAdmin';
 
 const { t } = useI18n();
@@ -67,7 +67,7 @@ onMounted(() => loadDatabases());
               <el-tooltip :content="row.connStr || '-'" placement="top" :show-after="300">
                 <span class="conn-text">{{ row.connStr || '-' }}</span>
               </el-tooltip>
-              <el-link v-if="row.connStr" type="primary" class="conn-more" @click="showConnection(row)">
+              <el-link v-if="row.connStr" type="primary" class="conn-more" @click="showConnection(row as DbItemView)">
                 {{ t('db.connectionDetail') }}
               </el-link>
             </div>
@@ -159,10 +159,10 @@ onMounted(() => loadDatabases());
               <template #default="{ row }">{{ row.length || '' }}</template>
             </el-table-column>
             <el-table-column :label="t('db.precision')" width="110" align="center">
-              <template #default="{ row }">{{ precisionText(row) }}</template>
+              <template #default="{ row }">{{ precisionText(row as DbColumnView) }}</template>
             </el-table-column>
             <el-table-column :label="t('db.keyFlag')" width="70" align="center">
-              <template #default="{ row }">{{ columnFlag(row) }}</template>
+              <template #default="{ row }">{{ columnFlag(row as DbColumnView) }}</template>
             </el-table-column>
             <el-table-column :label="t('db.nullable')" width="70" align="center">
               <template #default="{ row }">{{ row.nullable ? '' : 'N' }}</template>

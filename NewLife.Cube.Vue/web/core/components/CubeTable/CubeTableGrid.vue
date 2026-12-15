@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 /**
  * CubeTable 表格区（内置默认实现）
  *
@@ -480,6 +480,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
     :table-layout="hasWidthRange ? 'auto' : 'fixed'"
+    :style="{ '--ctg-action-width': resolvedActionWidth + 'px' }"
     border
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
@@ -655,7 +656,16 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
       </el-table-column>
     </template>
 
-    <el-table-column v-if="flags.rowActions" :label="t('common.actions')" :width="resolvedActionWidth" fixed="right" align="center">
+    <el-table-column
+      v-if="flags.rowActions"
+      :label="t('common.actions')"
+      :width="resolvedActionWidth"
+      :min-width="resolvedActionWidth"
+      class-name="ctg-action-column"
+      label-class-name="ctg-action-column"
+      fixed="right"
+      align="center"
+    >
       <!-- 页面整列替换：只直显前 3 个，其余进「更多」；列宽由上面的探针实测撑开 -->
       <template v-if="hasActionSlot" #default="scope">
         <CubeTableSlotActions :nodes="actionNodesOf(scope.row, scope.$index)" />
@@ -779,6 +789,15 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+/* auto 布局可能把右固定列的内部宽度压到单元格自然宽度；
+   操作列同时约束 width/min-width，保持自适应列继续工作而不裁切行操作。 */
+.ctg :deep(.ctg-action-column) {
+  width: var(--ctg-action-width) !important;
+  min-width: var(--ctg-action-width) !important;
+}
+.ctg :deep(colgroup col:last-child) {
+  width: var(--ctg-action-width) !important;
 }
 /* 按钮间距统一由 flex gap 提供：取消 el-button 默认 margin-left，避免双倍间距
    把「删除」顶出列宽（与工具栏 .cta 同一口径） */

@@ -103,8 +103,13 @@ const data = computed(() => {
   return props.dataSet.data;
 });
 
-const handleSortChange = ({ prop, order }: { prop: string; order: string }) => {
-  query({ sortField: prop, sortOrder: order });
+type SortOrder = 'ascending' | 'descending' | null;
+
+const handleSortChange = ({ prop, order }: { prop: string | null; order: SortOrder }) => {
+  const sortParams: { sortField?: string; sortOrder?: SortOrder } = {};
+  if (prop) sortParams.sortField = prop;
+  if (order) sortParams.sortOrder = order;
+  query(sortParams);
 };
 
 const handleFilterChange = (filters: Record<string, unknown>) => {
