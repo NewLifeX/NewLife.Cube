@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
+using NewLife;
 using NewLife.Cube.AI;
 using NewLife.Cube.Entity;
 using NewLife.Cube.ViewModels;
@@ -383,20 +384,22 @@ public class IndexController : ControllerBaseX, IPageDataContext
             foreach (var item in QuickLinkWidget.GetRecent(user.Id))
             {
                 var menu = ManageProvider.Menu?.FindByUrl(item.Url);
-                if (menu == null || !menu.Visible || menu.Url.IsNullOrEmpty() || menu.Url.StartsWith("~/")) continue;
-                if (!urls.Add(menu.Url)) continue;
+                if (menu == null || !menu.Visible || menu.Url.IsNullOrEmpty()) continue;
+                var menuUrl = MenuTree.NormalizeUrl(menu.Url);
+                if (!urls.Add(menuUrl)) continue;
 
-                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = menu.Url, Icon = menu.Icon });
+                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = menuUrl, Icon = menu.Icon });
             }
         }
         if (links.Count < 8)
         {
-            foreach (var menu in XCode.Membership.Menu.FindAllWithCache().Where(e => e.Visible && !e.Url.IsNullOrEmpty() && !e.Url.StartsWith("~/") && !e.Url.EqualIgnoreCase("/Admin/Index/Dashboard")).OrderByDescending(e => e.UpdateTime).ThenByDescending(e => e.Id))
+            foreach (var menu in XCode.Membership.Menu.FindAllWithCache().Where(e => e.Visible && !e.Url.IsNullOrEmpty() && !e.Url.EqualIgnoreCase("/Admin/Index/Dashboard")).OrderByDescending(e => e.UpdateTime).ThenByDescending(e => e.Id))
             {
                 if (links.Count >= 8) break;
-                if (!urls.Add(menu.Url)) continue;
+                var menuUrl = MenuTree.NormalizeUrl(menu.Url);
+                if (!urls.Add(menuUrl)) continue;
 
-                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = menu.Url, Icon = menu.Icon });
+                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = menuUrl, Icon = menu.Icon });
             }
         }
 
@@ -759,7 +762,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                                 Name = menu.Name,
                                 DisplayName = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu),
                                 FullName = menu.FullName,
-                                Url = menu.Url,
+                                Url = MenuTree.NormalizeUrl(menu.Url),
                                 Icon = menu.Icon,
                                 Visible = menu.Visible,
                                 Searchable = NewLife.Cube.Membership.MenuHelper.IsSearchable(menu),

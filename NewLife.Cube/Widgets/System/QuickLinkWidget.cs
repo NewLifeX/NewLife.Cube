@@ -1,4 +1,5 @@
 using NewLife.Caching;
+using NewLife.Cube.ViewModels;
 using NewLife.Serialization;
 using XCode.Membership;
 
@@ -71,7 +72,7 @@ public class QuickLinkWidget : IWidget
 
         try
         {
-            var url = menu.Url;
+            var url = MenuTree.NormalizeUrl(menu.Url);
             var name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu);
             var icon = menu.Icon;
 

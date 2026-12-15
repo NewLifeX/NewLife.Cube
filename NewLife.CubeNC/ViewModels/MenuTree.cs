@@ -1,3 +1,5 @@
+using NewLife;
+
 namespace NewLife.Cube.ViewModels;
 
 /// <summary>菜单树</summary>
@@ -47,6 +49,21 @@ public class MenuTree
 
     /// <summary>子菜单</summary>
     public IList<MenuTree> Children { get => GetChildren?.Invoke(this) ?? null; set { } }
+
+    /// <summary>规范化菜单地址，兼容历史数据中的 ~/ 前缀</summary>
+    /// <param name="url">菜单地址</param>
+    /// <returns>前端可直接使用的站内路径；站外地址及无效地址原样返回</returns>
+    public static String NormalizeUrl(String url)
+    {
+        if (url.IsNullOrEmpty()) return url;
+        if (url.StartsWith("~", StringComparison.Ordinal))
+        {
+            if (url.Length == 1) return "/";
+            if (url[1] == '/') return "/" + url[2..];
+        }
+
+        return url;
+    }
 
     /// <summary>
     /// 获取子菜单的方法

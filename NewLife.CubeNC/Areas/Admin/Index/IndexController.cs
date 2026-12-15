@@ -483,7 +483,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
                                 DisplayName = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu),
                                 Remark = menu.Remark,
                                 FullName = menu.FullName,
-                                Url = menu.Url,
+                                Url = MenuTree.NormalizeUrl(menu.Url),
                                 Icon = menu.Icon,
                                 Visible = menu.Visible,
                                 Searchable = menu.IsSearchable(),
