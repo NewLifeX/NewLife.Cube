@@ -142,29 +142,30 @@ function onFormKeydown(e: KeyboardEvent): void {
   gap: 16px;
 }
 
-/* 输入框组 */
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .input-label {
+  color: var(--el-text-color-regular);
   font-size: 13px;
   font-weight: 500;
-  color: var(--el-text-color-regular);
-  letter-spacing: 0.3px;
 }
 
-/* ── el-input 样式覆盖 ── */
+/* 表单的内部控制统一由登录页外壳排版，覆盖 ElInput 的默认投影。 */
 .login-form :deep(.el-input__wrapper) {
-  background: var(--el-color-primary-light-9);
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 13px;
   border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  height: 48px;
-  padding: 0 16px;
+  border-radius: 10px;
+  background-color: var(--el-fill-color-blank);
   box-shadow: none !important;
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .login-form :deep(.el-input__wrapper:hover) {
@@ -172,14 +173,13 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
-  background: var(--el-bg-color-overlay);
   border-color: var(--el-color-primary);
   box-shadow: 0 0 0 3px var(--el-color-primary-light-8) !important;
 }
 
 .login-form :deep(.el-input__prefix-inner) {
   color: var(--el-text-color-placeholder);
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .login-form :deep(.el-input__wrapper.is-focus .el-input__prefix-inner) {
@@ -194,54 +194,65 @@ function onFormKeydown(e: KeyboardEvent): void {
   color: var(--el-text-color-placeholder);
 }
 
-/* 错误状态 */
 .login-form :deep(.el-input.is-error .el-input__wrapper) {
-  border-color: var(--el-color-danger) !important;
+  border-color: var(--el-color-danger);
   box-shadow: 0 0 0 3px var(--el-color-danger-light-8) !important;
 }
 
-.input-error {
-  font-size: 12px;
-  color: var(--el-color-danger);
+.login-form :deep(.el-checkbox__label) {
+  color: var(--el-text-color-regular);
+  font-size: 13px;
 }
 
-/* ==================== 登录按钮 ==================== */
+.input-error {
+  color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .login-btn {
-  width: 100%;
-  height: 48px;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
-  color: var(--el-color-white);
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: box-shadow 0.3s ease, transform 0.15s ease;
   display: flex;
+  position: relative;
   align-items: center;
   justify-content: center;
-  position: relative;
-  overflow: hidden;
-  letter-spacing: 0.3px;
-  box-shadow: 0 4px 12px var(--el-color-primary-light-7);
+  width: 100%;
+  min-height: 46px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--el-color-primary);
+  color: var(--el-color-white);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
-.login-btn:hover {
-  box-shadow: 0 8px 24px var(--el-color-primary-light-5);
+.login-btn:hover:not(:disabled) {
+  background: var(--el-color-primary-light-3);
+  box-shadow: 0 6px 18px var(--el-color-primary-light-7);
   transform: translateY(-1px);
 }
 
-.login-btn:active {
+.login-btn:active:not(:disabled) {
   transform: translateY(0);
 }
 
 .login-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.8;
+  opacity: 0.6;
 }
 
-/* Loading 状态：隐藏文字，显示 spinner */
+.login-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
+}
+
 .login-btn.loading .login-btn-text {
   opacity: 0;
 }
@@ -254,7 +265,6 @@ function onFormKeydown(e: KeyboardEvent): void {
   border: 2px solid var(--el-color-white);
   border-top-color: transparent;
   border-radius: 50%;
-  opacity: 0.5;
   animation: btn-spin 0.7s linear infinite;
 }
 
@@ -265,6 +275,12 @@ function onFormKeydown(e: KeyboardEvent): void {
 @keyframes btn-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-btn {
+    transition: none;
   }
 }
 </style>

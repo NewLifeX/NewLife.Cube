@@ -10,7 +10,7 @@
   3. 密码登录成功后写入 token 并跳回 redirect 页面
   4. OAuth 跳转 URL 统一为 /Sso/Login/{name}?source=front-end&redirect_uri={redirect}
   5. 当 login.password === false 且 oauth.length === 1 时自动跳转
-  6. Canvas 粒子动画系统，颜色从 --el-color-primary 动态读取，随主题切换实时变化
+  6. 品牌区与登录区采用响应式双栏布局，视觉样式跟随 Element Plus 主题 token
   7. 登录前即可切换语言，偏好仅存浏览器，服务端文案随 Accept-Language 刷新
 
   依赖：
@@ -22,12 +22,8 @@
 -->
 <template>
   <div class="login-page">
-    <!-- 背景层：渐变或自定义背景图 -->
     <div class="bg-layer" :style="backgroundStyle"></div>
-    <!-- 装饰性辉光 -->
     <div class="bg-glow"></div>
-    <!-- 粒子画布 -->
-    <canvas ref="particleCanvas" class="particle-canvas"></canvas>
 
     <!-- 语言切换：登录前也允许选择，偏好仅保存在浏览器；站点锁定或关闭入口时不显示 -->
     <LanguageSwitch
@@ -36,33 +32,54 @@
       @change="reloadSiteConfig"
     />
 
-    <!-- 登录主容器 -->
-    <div class="login-wrapper" v-loading="loading">
-      <div class="login-card">
-        <!-- 品牌区：Logo + 系统名称 -->
-        <div class="brand">
-          <img v-if="logoSrc" :src="logoSrc" class="brand-logo" alt="logo" />
-          <!-- 默认魔方 Logo（使用 CSS 变量，随主题变色） -->
-          <svg
-            v-else
-            class="brand-logo brand-logo--default"
-            viewBox="0 0 56 56"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect x="8" y="8" width="40" height="40" rx="10" class="logo-bg" />
-            <rect x="8" y="8" width="40" height="40" rx="10" class="logo-border" stroke-width="2" />
-            <line x1="8" y1="21.5" x2="48" y2="21.5" class="logo-line" stroke-width="1.5" />
-            <line x1="8" y1="34.5" x2="48" y2="34.5" class="logo-line" stroke-width="1.5" />
-            <line x1="21.5" y1="8" x2="21.5" y2="48" class="logo-line" stroke-width="1.5" />
-            <line x1="34.5" y1="8" x2="34.5" y2="48" class="logo-line" stroke-width="1.5" />
-            <rect x="21.5" y="21.5" width="13" height="13" rx="3" class="logo-core" />
-          </svg>
-          <h1 class="brand-name">{{ systemName }}</h1>
-          <p v-if="siteConfig?.loginTip" class="brand-hint">
-            {{ siteConfig.loginTip }}
-          </p>
+    <main class="login-wrapper" v-loading="loading">
+      <div class="login-card" :class="{ 'has-custom-background': !!siteConfig?.loginBackground }">
+        <section class="login-brand-panel">
+          <div class="brand">
+            <img v-if="logoSrc" :src="logoSrc" class="brand-logo" alt="logo" />
+            <!-- 默认魔方 Logo（使用 CSS 变量，随主题变色） -->
+            <svg
+              v-else
+              class="brand-logo brand-logo--default"
+              viewBox="0 0 56 56"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect x="8" y="8" width="40" height="40" rx="12" class="logo-bg" />
+              <rect x="8" y="8" width="40" height="40" rx="12" class="logo-border" stroke-width="1.5" />
+              <line x1="8" y1="21.5" x2="48" y2="21.5" class="logo-line" stroke-width="1.5" />
+              <line x1="8" y1="34.5" x2="48" y2="34.5" class="logo-line" stroke-width="1.5" />
+              <line x1="21.5" y1="8" x2="21.5" y2="48" class="logo-line" stroke-width="1.5" />
+              <line x1="34.5" y1="8" x2="34.5" y2="48" class="logo-line" stroke-width="1.5" />
+              <rect x="21.5" y="21.5" width="13" height="13" rx="3" class="logo-core" />
+            </svg>
+            <div class="brand-copy">
+              <span class="brand-eyebrow">{{ t('login.workspaceBadge') }}</span>
+              <p class="brand-name">{{ systemName }}</p>
+              <p v-if="siteConfig?.loginTip" class="brand-hint">
+                {{ siteConfig.loginTip }}
+              </p>
+            </div>
+          </div>
 
+          <div class="brand-showcase" aria-hidden="true">
+            <div class="showcase-orbit showcase-orbit--outer"></div>
+            <div class="showcase-orbit showcase-orbit--inner"></div>
+            <div class="showcase-cube">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span class="showcase-dot showcase-dot--one"></span>
+            <span class="showcase-dot showcase-dot--two"></span>
+            <span class="showcase-dot showcase-dot--three"></span>
+          </div>
+          <p class="brand-footnote">{{ t('login.brandTagline') }}</p>
+        </section>
+
+        <section class="login-form-panel" aria-labelledby="login-form-heading">
           <!-- 租户提示：登录前明确告知当前在哪个租户下，避免"登进去了才发现进错租户" -->
           <div v-if="showTenantBanner" class="tenant-context" data-cy="login-tenant-context">
             <span class="tenant-context-text">{{ t('login.tenantBanner', { name: currentTenantName }) }}</span>
@@ -77,157 +94,183 @@
               <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code || String(item.id)" :value="item.id" />
             </el-select>
           </div>
-        </div>
 
-        <!-- 登录/注册页签：未开放注册时只剩登录，不画页签 -->
-        <div v-if="showRegister" class="login-tabs">
-          <button
-            type="button"
-            class="login-tab"
-            :class="{ active: activeTab === 'login' }"
-            data-tab="Login"
-            @click="switchTab('login')"
-          >
-            {{ t('login.tabLogin') }}
-          </button>
-          <button
-            v-if="showRegister"
-            type="button"
-            class="login-tab"
-            :class="{ active: activeTab === 'register' }"
-            data-tab="Register"
-            @click="switchTab('register')"
-          >
-            {{ t('login.tabRegister') }}
-          </button>
-        </div>
+          <header class="login-heading">
+            <span class="heading-eyebrow">{{ t('login.welcomeEyebrow') }}</span>
+            <h1 id="login-form-heading">{{ activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading') }}</h1>
+            <p>{{ t('login.formDescription') }}</p>
+          </header>
 
-        <!-- 注册成功待激活提示（开启邮箱/手机验证时注册后进入） -->
-        <div v-if="pendingActivation" class="pending-card">
-          <div class="pending-icon">✉</div>
-          <div class="pending-title">{{ t('login.pendingTitle') }}</div>
-          <div class="pending-desc">
-            {{ t('login.pendingDesc', {
-              channel: pendingActivation.channels?.includes('mail') ? t('login.channelMail') : t('login.channelSms'),
-              targets: pendingActivation.targets?.join(', ') ?? '',
-            }) }}
-          </div>
-          <div class="pending-actions">
-            <button type="button" class="login-btn pending-btn" @click="backToLogin">{{ t('login.backToLogin') }}</button>
+          <!-- 登录/注册页签：未开放注册时只剩登录，不画页签 -->
+          <div v-if="showRegister" class="login-tabs">
             <button
-              v-if="pendingActivation.targets?.length"
               type="button"
-              class="link-btn"
-              @click="resendPending"
+              class="login-tab"
+              :class="{ active: activeTab === 'login' }"
+              data-tab="Login"
+              @click="switchTab('login')"
             >
-              {{ t('login.resend') }}
+              {{ t('login.tabLogin') }}
+            </button>
+            <button
+              v-if="showRegister"
+              type="button"
+              class="login-tab"
+              :class="{ active: activeTab === 'register' }"
+              data-tab="Register"
+              @click="switchTab('register')"
+            >
+              {{ t('login.tabRegister') }}
             </button>
           </div>
-        </div>
 
-        <!-- 登录 -->
-        <template v-else-if="activeTab === 'login'">
-          <!-- MFA 二步验证：账密通过后要求输入 Authenticator 动态码 -->
-          <div v-if="mfaToken" class="login-form mfa-panel" data-cy="mfa-panel">
-            <div class="mfa-hint">{{ t('login.mfaRequired') }}</div>
-            <div class="input-group">
-              <label class="input-label" for="login-mfa-code">{{ t('login.mfaCode') }}</label>
-              <el-input
-                id="login-mfa-code"
-                v-model="mfaCode"
-                data-cy="mfa-code"
-                :placeholder="t('login.mfaCodePlaceholder')"
-                maxlength="6"
-                size="large"
-                @keyup.enter="handleMfaVerify"
-              />
+          <!-- 注册成功待激活提示（开启邮箱/手机验证时注册后进入） -->
+          <div v-if="pendingActivation" class="pending-card">
+            <div class="pending-icon">✉</div>
+            <div class="pending-title">{{ t('login.pendingTitle') }}</div>
+            <div class="pending-desc">
+              {{ t('login.pendingDesc', {
+                channel: pendingActivation.channels?.includes('mail') ? t('login.channelMail') : t('login.channelSms'),
+                targets: pendingActivation.targets?.join(', ') ?? '',
+              }) }}
             </div>
-            <button type="button" class="login-btn" :disabled="mfaSubmitting" @click="handleMfaVerify">
-              <span class="login-btn-text">{{ mfaSubmitting ? t('login.verifying') : t('login.verify') }}</span>
-            </button>
-            <a class="forgot-link" @click="switchLoginMode(loginMode)">{{ t('login.backToLogin') }}</a>
+            <div class="pending-actions">
+              <button type="button" class="login-btn pending-btn" @click="backToLogin">{{ t('login.backToLogin') }}</button>
+              <button
+                v-if="pendingActivation.targets?.length"
+                type="button"
+                class="link-btn"
+                @click="resendPending"
+              >
+                {{ t('login.resend') }}
+              </button>
+            </div>
           </div>
 
-          <template v-else>
-            <!-- 登录方式切换：密码 / 短信 / 邮箱 -->
-            <div v-if="showModeSwitch" class="login-modes" data-cy="login-modes">
-              <button
-                type="button"
-                class="login-mode-btn"
-                :class="{ active: loginMode === 'password' }"
-                data-cy="login-mode-password"
-                @click="switchLoginMode('password')"
-              >
-                {{ t('login.passwordLogin') }}
-              </button>
-              <button
-                v-if="loginConfig?.login?.sms"
-                type="button"
-                class="login-mode-btn"
-                :class="{ active: loginMode === 'sms' }"
-                data-cy="login-mode-sms"
-                @click="switchLoginMode('sms')"
-              >
-                {{ t('login.smsLogin') }}
-              </button>
-              <button
-                v-if="loginConfig?.login?.mail"
-                type="button"
-                class="login-mode-btn"
-                :class="{ active: loginMode === 'mail' }"
-                data-cy="login-mode-mail"
-                @click="switchLoginMode('mail')"
-              >
-                {{ t('login.mailLogin') }}
-              </button>
-            </div>
-
-            <!-- 密码登录表单（抽为独立展示组件，loginConfig 通过 prop 传入） -->
-            <LoginForm
-              v-if="loginMode === 'password' && showPasswordForm"
-              :login-config="loginConfig ?? undefined"
-              :submitting="submitting"
-              :remember-enabled="config.auth.tokenRefresh?.enabled === true"
-              @submit="handleLogin"
-            />
-
-            <!-- 短信/邮箱验证码登录 -->
-            <form
-              v-else-if="showCodeLogin && codeModeAvailable"
-              class="login-form"
-              data-cy="code-login-form"
-              @submit.prevent="handleCodeLogin"
-            >
+          <!-- 登录 -->
+          <template v-else-if="activeTab === 'login'">
+            <!-- MFA 二步验证：账密通过后要求输入 Authenticator 动态码 -->
+            <div v-if="mfaToken" class="login-form mfa-panel" data-cy="mfa-panel">
+              <div class="mfa-hint">{{ t('login.mfaRequired') }}</div>
               <div class="input-group">
-                <label class="input-label" for="login-code-account">
-                  {{ loginMode === 'sms' ? t('security.mobile') : t('security.mail') }}
-                </label>
+                <label class="input-label" for="login-mfa-code">{{ t('login.mfaCode') }}</label>
                 <el-input
-                  id="login-code-account"
-                  v-model="codeForm.account"
-                  data-cy="code-account"
-                  :placeholder="loginMode === 'sms' ? t('security.accountPlaceholderMobile') : t('security.accountPlaceholderMail')"
+                  id="login-mfa-code"
+                  v-model="mfaCode"
+                  data-cy="mfa-code"
+                  :placeholder="t('login.mfaCodePlaceholder')"
+                  maxlength="6"
                   size="large"
+                  @keyup.enter="handleMfaVerify"
                 />
               </div>
-              <div class="input-group">
-                <label class="input-label" for="login-code-value">{{ t('security.code') }}</label>
-                <div class="code-row">
-                  <el-input
-                    id="login-code-value"
-                    v-model="codeForm.code"
-                    data-cy="code-value"
-                    :placeholder="t('security.codePlaceholder')"
-                    maxlength="6"
-                    size="large"
-                    @keyup.enter="handleCodeLogin"
-                  />
-                  <el-button :disabled="codeSending" size="large" @click="sendLoginCode">
-                    {{ codeSending ? t('security.sending') : t('security.sendCode') }}
-                  </el-button>
-                </div>
+              <button type="button" class="login-btn" :disabled="mfaSubmitting" @click="handleMfaVerify">
+                <span class="login-btn-text">{{ mfaSubmitting ? t('login.verifying') : t('login.verify') }}</span>
+              </button>
+              <a class="forgot-link" @click="switchLoginMode(loginMode)">{{ t('login.backToLogin') }}</a>
+            </div>
+
+            <template v-else>
+              <!-- 登录方式切换：密码 / 短信 / 邮箱 -->
+              <div v-if="showModeSwitch" class="login-modes" data-cy="login-modes">
+                <button
+                  type="button"
+                  class="login-mode-btn"
+                  :class="{ active: loginMode === 'password' }"
+                  data-cy="login-mode-password"
+                  @click="switchLoginMode('password')"
+                >
+                  {{ t('login.passwordLogin') }}
+                </button>
+                <button
+                  v-if="loginConfig?.login?.sms"
+                  type="button"
+                  class="login-mode-btn"
+                  :class="{ active: loginMode === 'sms' }"
+                  data-cy="login-mode-sms"
+                  @click="switchLoginMode('sms')"
+                >
+                  {{ t('login.smsLogin') }}
+                </button>
+                <button
+                  v-if="loginConfig?.login?.mail"
+                  type="button"
+                  class="login-mode-btn"
+                  :class="{ active: loginMode === 'mail' }"
+                  data-cy="login-mode-mail"
+                  @click="switchLoginMode('mail')"
+                >
+                  {{ t('login.mailLogin') }}
+                </button>
               </div>
-              <div v-if="captcha" class="captcha-row">
+
+              <!-- 密码登录表单（抽为独立展示组件，loginConfig 通过 prop 传入） -->
+              <LoginForm
+                v-if="loginMode === 'password' && showPasswordForm"
+                :login-config="loginConfig ?? undefined"
+                :submitting="submitting"
+                :remember-enabled="config.auth.tokenRefresh?.enabled === true"
+                @submit="handleLogin"
+              />
+
+              <!-- 短信/邮箱验证码登录 -->
+              <form
+                v-else-if="showCodeLogin && codeModeAvailable"
+                class="login-form"
+                data-cy="code-login-form"
+                @submit.prevent="handleCodeLogin"
+              >
+                <div class="input-group">
+                  <label class="input-label" for="login-code-account">
+                    {{ loginMode === 'sms' ? t('security.mobile') : t('security.mail') }}
+                  </label>
+                  <el-input
+                    id="login-code-account"
+                    v-model="codeForm.account"
+                    data-cy="code-account"
+                    :placeholder="loginMode === 'sms' ? t('security.accountPlaceholderMobile') : t('security.accountPlaceholderMail')"
+                    size="large"
+                  />
+                </div>
+                <div class="input-group">
+                  <label class="input-label" for="login-code-value">{{ t('security.code') }}</label>
+                  <div class="code-row">
+                    <el-input
+                      id="login-code-value"
+                      v-model="codeForm.code"
+                      data-cy="code-value"
+                      :placeholder="t('security.codePlaceholder')"
+                      maxlength="6"
+                      size="large"
+                      @keyup.enter="handleCodeLogin"
+                    />
+                    <el-button :disabled="codeSending" size="large" @click="sendLoginCode">
+                      {{ codeSending ? t('security.sending') : t('security.sendCode') }}
+                    </el-button>
+                  </div>
+                </div>
+                <div v-if="captcha" class="captcha-row">
+                  <el-input
+                    v-model="captchaCode"
+                    data-cy="captcha-code"
+                    :placeholder="t('login.captchaPlaceholder')"
+                    size="large"
+                  />
+                  <img
+                    v-if="captchaImageSrc"
+                    :src="captchaImageSrc"
+                    class="captcha-image"
+                    :alt="t('login.captcha')"
+                    @click="loadCaptcha"
+                  />
+                </div>
+                <button type="submit" class="login-btn" :disabled="submitting">
+                  <span class="login-btn-text">{{ submitting ? t('login.submitting') : t('login.tabLogin') }}</span>
+                </button>
+              </form>
+
+              <!-- 密码登录需要图片验证码：登录接口返回 -6 后展示 -->
+              <div v-if="loginMode === 'password' && showPasswordForm && captcha" class="captcha-row">
                 <el-input
                   v-model="captchaCode"
                   data-cy="captcha-code"
@@ -242,102 +285,87 @@
                   @click="loadCaptcha"
                 />
               </div>
-              <button type="submit" class="login-btn" :disabled="submitting">
-                <span class="login-btn-text">{{ submitting ? t('login.submitting') : t('login.tabLogin') }}</span>
-              </button>
-            </form>
 
-            <!-- 密码登录需要图片验证码：登录接口返回 -6 后展示 -->
-            <div v-if="loginMode === 'password' && showPasswordForm && captcha" class="captcha-row">
-              <el-input
-                v-model="captchaCode"
-                data-cy="captcha-code"
-                :placeholder="t('login.captchaPlaceholder')"
-                size="large"
-              />
-              <img
-                v-if="captchaImageSrc"
-                :src="captchaImageSrc"
-                class="captcha-image"
-                :alt="t('login.captcha')"
-                @click="loadCaptcha"
-              />
-            </div>
-
-            <!-- 忘记密码入口：走验证码重置，仅当站点开启短信/邮件通道时展示 -->
-            <div v-if="loginMode === 'password' && showPasswordForm && showForgotPassword" class="forgot-row">
-              <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
-            </div>
-
-            <!-- 未激活账号：重发激活入口 -->
-            <div v-if="notActivated" class="resend-row">
-              <span class="resend-text">{{ t('login.notActivated') }}</span>
-              <a class="resend-link" @click="openResend">{{ t('login.resendActivation') }}</a>
-            </div>
-
-            <!-- OAuth / SSO 第三方登录入口 -->
-            <div v-if="oauthProviders.length > 0" class="oauth-section">
-              <div v-if="showPasswordForm || showCodeLogin" class="oauth-divider">
-                <div class="divider-line"></div>
-                <span class="divider-text">{{ t('login.otherMethods') }}</span>
-                <div class="divider-line"></div>
+              <!-- 忘记密码入口：走验证码重置，仅当站点开启短信/邮件通道时展示 -->
+              <div v-if="loginMode === 'password' && showPasswordForm && showForgotPassword" class="forgot-row">
+                <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
               </div>
-              <div class="oauth-buttons">
-                <button
-                  v-for="item in oauthProviders"
-                  :key="item.name"
-                  type="button"
-                  class="oauth-btn"
-                  :data-cy="`oauth-${item.name}`"
-                  @click="handleOAuth(item.name)"
-                >
-                  <img
-                    v-if="item.logo"
-                    :src="resolveLogo(item.logo)"
-                    class="oauth-logo"
-                    :alt="item.nickName || item.name"
-                  />
-                  <span class="oauth-name">{{ item.nickName || item.name }}</span>
-                </button>
+
+              <!-- 未激活账号：重发激活入口 -->
+              <div v-if="notActivated" class="resend-row">
+                <span class="resend-text">{{ t('login.notActivated') }}</span>
+                <a class="resend-link" @click="openResend">{{ t('login.resendActivation') }}</a>
               </div>
-            </div>
+
+              <!-- OAuth / SSO 第三方登录入口 -->
+              <div v-if="oauthProviders.length > 0" class="oauth-section">
+                <div v-if="showPasswordForm || showCodeLogin" class="oauth-divider">
+                  <div class="divider-line"></div>
+                  <span class="divider-text">{{ t('login.otherMethods') }}</span>
+                  <div class="divider-line"></div>
+                </div>
+                <div class="oauth-buttons">
+                  <button
+                    v-for="item in oauthProviders"
+                    :key="item.name"
+                    type="button"
+                    class="oauth-btn"
+                    :data-cy="`oauth-${item.name}`"
+                    :title="oauthLabel(item)"
+                    @click="handleOAuth(item.name)"
+                  >
+                    <span class="oauth-icon" aria-hidden="true">
+                      <img
+                        v-if="item.logo && !failedOAuthLogos.includes(item.name)"
+                        :src="resolveLogo(item.logo)"
+                        class="oauth-logo"
+                        alt=""
+                        @error="markOAuthLogoFailed(item.name)"
+                      />
+                      <span v-else class="oauth-fallback">{{ oauthLabel(item).slice(0, 1).toUpperCase() }}</span>
+                    </span>
+                    <span class="oauth-name">{{ oauthLabel(item) }}</span>
+                  </button>
+                </div>
+              </div>
+            </template>
           </template>
-        </template>
 
-        <!-- 注册 -->
-        <RegisterForm
-          v-else
-          :login-config="loginConfig ?? undefined"
-          :submitting="submitting"
-          :oauth-token="oauthToken || undefined"
-          :oauth="oauthPending ?? undefined"
-          @submit="handleRegister"
-          @send-code="handleSendCode"
-        />
+          <!-- 注册 -->
+          <RegisterForm
+            v-else
+            :login-config="loginConfig ?? undefined"
+            :submitting="submitting"
+            :oauth-token="oauthToken || undefined"
+            :oauth="oauthPending ?? undefined"
+            @submit="handleRegister"
+            @send-code="handleSendCode"
+          />
 
-        <!-- 配置加载失败提示 -->
-        <div v-if="configError" class="config-error">
-          {{ configError }}
-        </div>
-
-        <!-- 底部版权信息 -->
-        <footer v-if="siteConfig?.copyright || siteConfig?.registration" class="login-footer">
-          <div
-            v-if="sanitizedCopyright"
-            class="footer-copy"
-            v-html="sanitizedCopyright"
-          ></div>
-          <div v-if="siteConfig?.registration" class="footer-registration">
-            {{ siteConfig.registration }}
+          <!-- 配置加载失败提示 -->
+          <div v-if="configError" class="config-error">
+            {{ configError }}
           </div>
-        </footer>
+
+          <!-- 底部版权信息 -->
+          <footer v-if="siteConfig?.copyright || siteConfig?.registration" class="login-footer">
+            <div
+              v-if="sanitizedCopyright"
+              class="footer-copy"
+              v-html="sanitizedCopyright"
+            ></div>
+            <div v-if="siteConfig?.registration" class="footer-registration">
+              {{ siteConfig.registration }}
+            </div>
+          </footer>
+        </section>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox, ElOption, ElSelect } from 'element-plus';
@@ -419,10 +447,10 @@ const loginConfig = ref<LoginConfig | null>(null);
 const siteConfig = computed(() => siteStore.config);
 /** 配置加载错误信息 */
 const configError = ref<string>('');
-/** 粒子画布引用 */
-const particleCanvas = ref<HTMLCanvasElement | null>(null);
 /** 当前 Tab：login / register */
 const activeTab = ref<'login' | 'register'>('login');
+/** 记录图标加载失败的提供商，回退为仅显示文字。 */
+const failedOAuthLogos = ref<string[]>([]);
 /** 注册成功待激活信息（开启邮箱/手机验证时） */
 const pendingActivation = ref<LoginResult | null>(null);
 /** 登录时账号未激活（展示重发激活入口） */
@@ -497,6 +525,15 @@ const oauthProviders = computed<OAuthProvider[]>(() => {
 const systemName = computed<string>(() => {
   return siteConfig.value?.name || t('login.defaultSystemName');
 });
+
+/** 提供商显示名优先取昵称，为空时回退标识。 */
+function oauthLabel(item: OAuthProvider): string {
+  return item.nickName?.trim() || item.name;
+}
+
+function markOAuthLogoFailed(name: string): void {
+  if (!failedOAuthLogos.value.includes(name)) failedOAuthLogos.value.push(name);
+}
 
 /** 登录页 Logo 地址。服务端未配置时兜底前端 config.base.logo，与导航栏 LogoBrand 口径一致 */
 const logoSrc = computed<string>(() => {
@@ -929,270 +966,6 @@ async function doResend(channel: 'mail' | 'sms', account: string): Promise<void>
   }
 }
 
-// ── 粒子系统（Canvas）────────────────────────────────────────────────
-// 颜色从 --el-color-primary 动态读取，随主题切换实时变化
-
-/** 粒子动画帧 ID */
-let particleAnimId: number | null = null;
-/** 主题变化观察器 */
-let themeObserver: MutationObserver | null = null;
-/** 鼠标位置 */
-let mouseX = -1000;
-let mouseY = -1000;
-/** 粒子颜色列表（从 CSS 变量动态生成） */
-let particleColors: string[] = [];
-/** 粒子连线颜色 */
-let connectionColor = 'rgba(34, 197, 94, 0.3)';
-/** 粒子数组 */
-let particles: Particle[] = [];
-/** 事件处理函数引用（用于清理） */
-let mouseMoveHandler: ((e: MouseEvent) => void) | null = null;
-let mouseOutHandler: (() => void) | null = null;
-let resizeHandler: (() => void) | null = null;
-let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-
-/** 粒子结构 */
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  color: string;
-  baseAlpha: number;
-  alpha: number;
-}
-
-/**
- * 解析 CSS 颜色值为 RGB 分量
- * 支持 hex (#22c55e) 和 rgb(34, 197, 94) 两种格式
- */
-function parseColor(color: string): { r: number; g: number; b: number } {
-  color = color.trim();
-  // Hex: #22c55e
-  const hex = color.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
-  if (hex) {
-    return { r: parseInt(hex[1], 16), g: parseInt(hex[2], 16), b: parseInt(hex[3], 16) };
-  }
-  // RGB: rgb(34, 197, 94)
-  const rgb = color.match(/rgb\((\d+)[,\s]+(\d+)[,\s]+(\d+)\)/);
-  if (rgb) {
-    return { r: +rgb[1], g: +rgb[2], b: +rgb[3] };
-  }
-  // Fallback: forest green
-  return { r: 34, g: 197, b: 94 };
-}
-
-/**
- * 从 CSS 变量读取主题色并更新粒子颜色
- * 监听 --el-color-primary 的变化，重新生成粒子配色
- */
-function updateParticleColors(): void {
-  const style = getComputedStyle(document.documentElement);
-  const primary = style.getPropertyValue('--el-color-primary').trim();
-  const { r, g, b } = parseColor(primary);
-
-  particleColors = [
-    `rgba(${r}, ${g}, ${b}, 0.25)`,
-    `rgba(${r}, ${g}, ${b}, 0.20)`,
-    `rgba(${r}, ${g}, ${b}, 0.15)`,
-    `rgba(${r}, ${g}, ${b}, 0.12)`,
-  ];
-  connectionColor = `rgba(${r}, ${g}, ${b}, 0.3)`;
-
-  // 更新已有粒子的颜色
-  for (const p of particles) {
-    p.color = particleColors[Math.floor(Math.random() * particleColors.length)];
-  }
-}
-
-/**
- * 创建单个粒子
- */
-function createParticle(canvasWidth: number, canvasHeight: number): Particle {
-  const p: Particle = {
-    x: Math.random() * canvasWidth,
-    y: Math.random() * canvasHeight,
-    vx: (Math.random() - 0.5) * 0.4,
-    vy: (Math.random() - 0.5) * 0.4,
-    radius: Math.random() * 2 + 0.5,
-    color:
-      particleColors[Math.floor(Math.random() * particleColors.length)] ||
-      'rgba(34, 197, 94, 0.25)',
-    baseAlpha: Math.random() * 0.3 + 0.15,
-    alpha: 0,
-  };
-  p.alpha = p.baseAlpha;
-  return p;
-}
-
-/**
- * 初始化粒子系统
- * 在桌面端启用，移动端和 prefers-reduced-motion 下跳过
- */
-function initParticleSystem(): void {
-  const canvas = particleCanvas.value;
-  if (!canvas) return;
-
-  // 移动端不启用粒子
-  if (window.innerWidth <= 640) return;
-
-  // 无障碍：用户偏好减少动画时跳过
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const ctx = canvas.getContext('2d')!;
-  if (!ctx) return;
-
-  // 读取主题色
-  updateParticleColors();
-
-  // 设置画布尺寸
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  // 创建粒子
-  const count = Math.min(Math.floor((canvas.width * canvas.height) / 20000), 60);
-  particles = [];
-  for (let i = 0; i < count; i++) {
-    particles.push(createParticle(canvas.width, canvas.height));
-  }
-
-  // 绘制粒子连线
-  function drawConnections(): void {
-    const maxDist = 130;
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const dx = particles[i].x - particles[j].x;
-        const dy = particles[i].y - particles[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.08;
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.beginPath();
-          ctx.moveTo(particles[i].x, particles[i].y);
-          ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = connectionColor;
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-    }
-  }
-
-  // 动画循环
-  function animate(): void {
-    if (!canvas) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawConnections();
-
-    for (const p of particles) {
-      // 更新位置
-      p.x += p.vx;
-      p.y += p.vy;
-
-      // 边界反弹
-      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-      // 鼠标互动：粒子被鼠标排斥
-      const dx = p.x - mouseX;
-      const dy = p.y - mouseY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 120) {
-        const force = (120 - dist) / 120;
-        p.x += (dx / dist) * force * 1.5;
-        p.y += (dy / dist) * force * 1.5;
-        p.alpha = Math.min(p.baseAlpha + force * 0.3, 0.6);
-      } else {
-        p.alpha += (p.baseAlpha - p.alpha) * 0.05;
-      }
-
-      // 绘制粒子
-      ctx.save();
-      ctx.globalAlpha = p.alpha;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(0.1, p.radius), 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    particleAnimId = requestAnimationFrame(animate);
-  }
-
-  // 事件监听
-  mouseMoveHandler = (e: MouseEvent) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  };
-  mouseOutHandler = () => {
-    mouseX = -1000;
-    mouseY = -1000;
-  };
-  resizeHandler = () => {
-    if (resizeTimer) clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const newCount = Math.min(Math.floor((canvas.width * canvas.height) / 20000), 60);
-      particles = [];
-      for (let i = 0; i < newCount; i++) {
-        particles.push(createParticle(canvas.width, canvas.height));
-      }
-    }, 200);
-  };
-
-  window.addEventListener('mousemove', mouseMoveHandler);
-  window.addEventListener('mouseout', mouseOutHandler);
-  window.addEventListener('resize', resizeHandler);
-
-  // 主题变化观察：当 data-theme 或 class 变化时重新读取颜色
-  themeObserver = new MutationObserver(() => {
-    updateParticleColors();
-  });
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme', 'class'],
-  });
-
-  // 启动动画
-  animate();
-}
-
-/**
- * 销毁粒子系统，清理所有资源
- */
-function destroyParticleSystem(): void {
-  if (particleAnimId !== null) {
-    cancelAnimationFrame(particleAnimId);
-    particleAnimId = null;
-  }
-  if (themeObserver) {
-    themeObserver.disconnect();
-    themeObserver = null;
-  }
-  if (mouseMoveHandler) {
-    window.removeEventListener('mousemove', mouseMoveHandler);
-    mouseMoveHandler = null;
-  }
-  if (mouseOutHandler) {
-    window.removeEventListener('mouseout', mouseOutHandler);
-    mouseOutHandler = null;
-  }
-  if (resizeHandler) {
-    window.removeEventListener('resize', resizeHandler);
-    resizeHandler = null;
-  }
-  if (resizeTimer) {
-    clearTimeout(resizeTimer);
-    resizeTimer = null;
-  }
-  particles = [];
-}
-
 // ── 生命周期 ────────────────────────────────────────────────────────
 
 /**
@@ -1209,9 +982,6 @@ async function reloadSiteConfig(): Promise<void> {
 }
 
 onMounted(async () => {
-  // 初始化粒子动画
-  initParticleSystem();
-
   // OAuth 回跳未绑定：后端重定向到 /register?oauthToken=xxx，进入注册页并拉取预填信息
   const token = typeof route.query.oauthToken === 'string' ? route.query.oauthToken : '';
   if (token) {
@@ -1259,10 +1029,6 @@ onMounted(async () => {
   loading.value = false;
 });
 
-onUnmounted(() => {
-  destroyParticleSystem();
-});
-
 /** 切换登录页租户：只更新本地选择并重新拉取登录配置，未登录因此不刷新页面 */
 async function handleTenantSwitch(tenantId: number | null) {
   if (tenantId == null) return;
@@ -1285,139 +1051,154 @@ async function handleTenantSwitch(tenantId: number | null) {
 </script>
 
 <style scoped>
-/* ==================== 页面容器 ==================== */
+/* 登录页采用独立的双栏外壳，配色继承所在站点主题；服务端上传的品牌资源优先。 */
 .login-page {
   position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  background: var(--el-bg-color-page);
 }
 
 .login-language {
   position: absolute;
-  top: 20px;
-  right: 24px;
+  inset-block-start: 24px;
+  inset-inline-end: 32px;
   z-index: 20;
-  padding: 6px 12px;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 999px;
-  color: var(--el-text-color-primary);
+  color: var(--el-text-color-regular);
   background: var(--el-bg-color-overlay);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+  box-shadow: var(--el-box-shadow-lighter);
 }
 
-/* ==================== 背景层 ==================== */
-/* 极淡主题色渐变，营造氛围但不喧宾夺主 */
-.bg-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(
-    180deg,
-    var(--el-color-primary-light-9) 0%,
-    var(--el-bg-color) 40%,
-    var(--el-bg-color) 60%,
-    var(--el-color-primary-light-9) 100%
-  );
+.login-language:hover {
+  border-color: var(--el-color-primary-light-5);
+  color: var(--el-text-color-primary);
 }
 
-/* 装饰性辉光：角落淡色光斑 */
+.login-language :deep(.el-dropdown-link) {
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bg-layer,
 .bg-glow {
   position: fixed;
   inset: 0;
+  pointer-events: none;
+}
+
+.bg-layer {
+  z-index: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--el-color-primary-light-8) 72%, var(--el-bg-color-page)) 0%,
+    var(--el-bg-color-page) 48%,
+    color-mix(in srgb, var(--el-color-primary-light-9) 80%, var(--el-bg-color-page)) 100%
+  );
+}
+
+.bg-layer[style*='background-image'] {
+  background-size: cover;
+  background-position: center;
+}
+
+.bg-glow {
   z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 15% 20%, var(--el-color-primary-light-9) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, var(--el-color-primary-light-9) 0%, transparent 40%);
+  background-image:
+    radial-gradient(ellipse at 9% 18%, var(--el-color-primary-light-7) 0%, transparent 43%),
+    radial-gradient(ellipse at 95% 88%, var(--el-color-primary-light-8) 0%, transparent 44%);
+  opacity: 0.7;
 }
 
-/* 粒子画布 */
-.particle-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* ==================== 主布局 ==================== */
 .login-wrapper {
   position: relative;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 24px;
+  width: min(100% - 48px, 1080px);
+  margin-inline: auto;
+  padding-block: 64px 32px;
 }
 
-/* ==================== 登录卡片 ==================== */
 .login-card {
-  width: 420px;
-  max-width: 100%;
-  min-width: 0;
-  background: var(--el-bg-color-overlay);
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 24px;
-  box-shadow: var(--el-box-shadow-light);
-  padding: 40px 36px 32px;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  min-width: 0;
   overflow: hidden;
-  animation: card-appear 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition:
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 28px;
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--el-box-shadow);
+  animation: login-appear 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.login-card:hover {
-  border-color: var(--el-color-primary-light-7);
-  box-shadow: 0 12px 40px var(--el-color-primary-light-8);
+.login-card.has-custom-background {
+  box-shadow: var(--el-box-shadow-dark);
 }
 
-/* 卡片顶部主题色装饰条 */
-.login-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
-  opacity: 0.8;
-}
-
-@keyframes card-appear {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ==================== 品牌区 ==================== */
-.brand {
+.login-brand-panel {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 32px;
+  justify-content: space-between;
+  gap: 32px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 46px 42px 36px;
+  border-inline-end: 1px solid var(--el-color-primary-light-8);
+  background:
+    radial-gradient(circle at 105% 22%, var(--el-color-primary-light-7), transparent 55%),
+    linear-gradient(145deg, var(--el-color-primary-light-9), var(--el-fill-color-light));
 }
 
-/* Logo（图片或默认 SVG） */
+.login-brand-panel::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-5));
+}
+
+.brand,
+.brand-copy {
+  min-width: 0;
+}
+
+.brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .brand-logo {
   width: 56px;
   height: 56px;
-  margin-bottom: 16px;
+  margin-bottom: 22px;
+  border-radius: 16px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 12px var(--el-color-primary-light-7));
+  box-shadow: var(--el-box-shadow-lighter);
 }
 
-/* 默认魔方 Logo — 使用 CSS 变量随主题变色 */
+.brand-logo--default {
+  background: var(--el-color-primary-light-9);
+  box-shadow: none;
+}
+
 .brand-logo--default .logo-bg {
   fill: var(--el-color-primary);
-  opacity: 0.15;
+  opacity: 0.1;
 }
 
 .brand-logo--default .logo-border {
@@ -1427,117 +1208,404 @@ async function handleTenantSwitch(tenantId: number | null) {
 
 .brand-logo--default .logo-line {
   stroke: var(--el-color-primary);
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .brand-logo--default .logo-core {
   fill: var(--el-color-primary);
 }
 
-/* 系统名称 */
+.brand-eyebrow,
+.heading-eyebrow {
+  display: block;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+}
+
 .brand-name {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
   color: var(--el-text-color-primary);
-  letter-spacing: -0.5px;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
 }
 
-/* 登录提示 */
 .brand-hint {
-  margin: 8px 0 0;
-  font-size: 15px;
+  max-width: 38ch;
+  margin: 14px 0 0;
   color: var(--el-text-color-regular);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
-/* 当前租户提示：明确告知登录进入的租户，可按开关提供切换 */
+.brand-showcase {
+  position: relative;
+  align-self: center;
+  width: min(100%, 272px);
+  aspect-ratio: 1.5;
+  color: var(--el-color-primary);
+}
+
+.showcase-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid var(--el-color-primary-light-5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-17deg);
+}
+
+.showcase-orbit--outer {
+  width: 87%;
+  aspect-ratio: 1.7;
+}
+
+.showcase-orbit--inner {
+  width: 65%;
+  aspect-ratio: 1.7;
+  border-color: var(--el-color-primary-light-7);
+  transform: translate(-50%, -50%) rotate(32deg);
+}
+
+.showcase-cube {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, 35px);
+  gap: 11px;
+  padding: 18px;
+  border: 1px solid var(--el-color-primary-light-5);
+  border-radius: 25px;
+  background: color-mix(in srgb, var(--el-bg-color-overlay) 86%, transparent);
+  box-shadow: var(--el-box-shadow);
+  transform: translate(-50%, -50%) rotate(-9deg);
+}
+
+.showcase-cube span {
+  height: 35px;
+  border-radius: 10px;
+  background: var(--el-color-primary-light-7);
+}
+
+.showcase-cube span:nth-child(2),
+.showcase-cube span:nth-child(3) {
+  background: var(--el-color-primary);
+}
+
+.showcase-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--el-color-primary);
+}
+
+.showcase-dot--one {
+  top: 16%;
+  right: 13%;
+  width: 12px;
+  height: 12px;
+}
+
+.showcase-dot--two {
+  bottom: 15%;
+  left: 10%;
+  width: 8px;
+  height: 8px;
+  opacity: 0.55;
+}
+
+.showcase-dot--three {
+  right: 20%;
+  bottom: 25%;
+  width: 5px;
+  height: 5px;
+  opacity: 0.32;
+}
+
+.brand-footnote {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.login-form-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  min-width: 0;
+  width: 100%;
+  max-width: 516px;
+  margin-inline: auto;
+  padding: 42px 46px 32px;
+}
+
+.login-heading {
+  margin-bottom: 2px;
+}
+
+.login-heading h1 {
+  margin: 6px 0 10px;
+  color: var(--el-text-color-primary);
+  font-size: clamp(25px, 2.4vw, 30px);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.login-heading p {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
 .tenant-context {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: var(--el-fill-color-light);
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--el-color-primary-light-8);
+  border-radius: 12px;
+  background: var(--el-color-primary-light-9);
   color: var(--el-text-color-regular);
   font-size: 13px;
 }
 
 .tenant-context-text {
-  white-space: nowrap;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .tenant-context-switch {
+  flex-shrink: 0;
   width: 160px;
 }
 
-/* ==================== 登录/注册 Tab ==================== */
-.login-tabs {
+.login-tabs,
+.login-modes {
   display: flex;
   gap: 4px;
-  margin-bottom: 24px;
   padding: 4px;
-  background: var(--el-fill-color-light);
   border-radius: 12px;
+  background: var(--el-fill-color-light);
+}
+
+.login-tab,
+.login-mode-btn {
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .login-tab {
   flex: 1;
-  height: 38px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
   font-weight: 500;
-  cursor: pointer;
-  transition: all 0.25s ease;
 }
 
-.login-tab.active {
-  background: var(--el-bg-color-overlay);
-  color: var(--el-color-primary);
-  box-shadow: var(--el-box-shadow-light);
+.login-mode-btn {
+  flex: 1;
+  padding-inline: 8px;
 }
 
-.login-tab:hover:not(.active) {
+.login-tab:hover:not(.active),
+.login-mode-btn:hover:not(.active) {
   color: var(--el-text-color-primary);
 }
 
-/* ==================== 待激活提示 ==================== */
+.login-tab.active,
+.login-mode-btn.active {
+  background: var(--el-bg-color-overlay);
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+  box-shadow: var(--el-box-shadow-lighter);
+}
+
+.login-tabs:focus-within,
+.login-modes:focus-within {
+  box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
+}
+
+.login-tab:focus-visible,
+.login-mode-btn:focus-visible,
+.login-btn:focus-visible,
+.pending-btn:focus-visible,
+.link-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.input-label {
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.login-form :deep(.el-input__wrapper),
+.captcha-row :deep(.el-input__wrapper) {
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 13px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-form :deep(.el-input__wrapper:hover),
+.captcha-row :deep(.el-input__wrapper:hover) {
+  border-color: var(--el-color-primary-light-5);
+}
+
+.login-form :deep(.el-input__wrapper.is-focus),
+.captcha-row :deep(.el-input__wrapper.is-focus) {
+  border-color: var(--el-color-primary);
+  box-shadow: 0 0 0 3px var(--el-color-primary-light-8);
+}
+
+.login-form :deep(.el-input__prefix-inner) {
+  color: var(--el-text-color-placeholder);
+  transition: color 0.15s ease;
+}
+
+.login-form :deep(.el-input__wrapper.is-focus .el-input__prefix-inner) {
+  color: var(--el-color-primary);
+}
+
+.login-form :deep(.el-input__inner) {
+  color: var(--el-text-color-primary);
+}
+
+.login-form :deep(.el-input__inner::placeholder) {
+  color: var(--el-text-color-placeholder);
+}
+
+.login-form :deep(.el-input.is-error .el-input__wrapper) {
+  border-color: var(--el-color-danger);
+  box-shadow: 0 0 0 3px var(--el-color-danger-light-8);
+}
+
+.input-error {
+  color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.login-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--el-color-primary);
+  color: var(--el-color-white);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.login-btn:hover:not(:disabled) {
+  background: var(--el-color-primary-light-3);
+  box-shadow: 0 6px 18px var(--el-color-primary-light-7);
+  transform: translateY(-1px);
+}
+
+.login-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.login-btn.loading .login-btn-text {
+  opacity: 0;
+}
+
+.login-btn-spinner {
+  display: none;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--el-color-white);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+}
+
+.login-btn.loading .login-btn-spinner {
+  display: block;
+}
+
 .pending-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 10px;
+  padding-block: 8px;
   text-align: center;
-  gap: 12px;
-  padding: 16px 0 4px;
 }
 
 .pending-icon {
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
+  font-size: 26px;
 }
 
 .pending-title {
   font-size: 18px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
 }
 
 .pending-desc {
-  font-size: 14px;
-  line-height: 1.7;
   color: var(--el-text-color-regular);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .pending-desc strong {
@@ -1551,258 +1619,219 @@ async function handleTenantSwitch(tenantId: number | null) {
   align-items: center;
   gap: 10px;
   width: 100%;
-  margin-top: 8px;
-}
-
-.pending-btn {
-  width: 100%;
-  height: 44px;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.pending-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px var(--el-color-primary-light-5);
+  margin-top: 4px;
 }
 
 .link-btn {
-  border: none;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--el-color-primary);
+  font: inherit;
   font-size: 13px;
   cursor: pointer;
-  padding: 4px 8px;
 }
 
 .link-btn:hover {
   text-decoration: underline;
 }
 
-/* ==================== 未激活重发 ==================== */
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+  font-size: 13px;
+}
+
+.forgot-link,
+.resend-link {
+  color: var(--el-color-primary);
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.forgot-link:hover,
+.resend-link:hover {
+  text-decoration: underline;
+}
+
 .resend-row {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 14px;
   font-size: 13px;
+  line-height: 1.6;
 }
 
 .resend-text {
   color: var(--el-text-color-secondary);
 }
 
-.resend-link {
-  color: var(--el-color-primary);
-  cursor: pointer;
-}
-
-.resend-link:hover {
-  text-decoration: underline;
-}
-
-/* ==================== 忘记密码 ==================== */
-.forgot-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-  font-size: 13px;
-}
-
-.forgot-link {
-  color: var(--el-color-primary);
-  cursor: pointer;
-}
-
-.forgot-link:hover {
-  text-decoration: underline;
-}
-
-/* ==================== 登录方式 / 验证码 / MFA ==================== */
-.login-modes {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--el-fill-color-light);
-}
-
-.login-mode-btn {
-  flex: 1;
-  height: 34px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.login-mode-btn.active {
-  background: var(--el-bg-color-overlay);
-  color: var(--el-color-primary);
-  font-weight: 600;
-  box-shadow: 0 1px 4px var(--el-box-shadow-light);
-}
-
-.code-row {
-  display: flex;
-  gap: 8px;
-}
-
-.code-row .el-input {
-  flex: 1;
-}
-
+.code-row,
 .captcha-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+  gap: 8px;
 }
 
+.code-row .el-input,
 .captcha-row .el-input {
   flex: 1;
+  min-width: 0;
 }
 
 .captcha-image {
-  width: 132px;
-  height: 48px;
-  object-fit: contain;
-  border-radius: 8px;
+  width: 128px;
+  height: 46px;
   border: 1px solid var(--el-border-color);
+  border-radius: 10px;
+  object-fit: contain;
   cursor: pointer;
-  background: var(--el-bg-color-overlay);
-}
-
-.mfa-panel {
-  gap: 14px;
 }
 
 .mfa-hint {
-  font-size: 13px;
-  line-height: 1.6;
   color: var(--el-text-color-regular);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
-/* ==================== OAuth 区域 ==================== */
 .oauth-section {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
-/* 分割线 */
 .oauth-divider {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 8px 0 4px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .divider-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--el-border-color), transparent);
+  background: var(--el-border-color-lighter);
 }
 
 .divider-text {
-  font-size: 13px;
-  color: var(--el-text-color-placeholder);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
   white-space: nowrap;
 }
 
-/* OAuth 按钮组 */
 .oauth-buttons {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px 4px;
+  padding: 6px 0 2px;
 }
 
 .oauth-btn {
-  flex: 1;
-  height: 48px;
-  background: var(--el-color-primary-light-9);
-  border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-  color: var(--el-text-color-regular);
+  gap: 7px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .oauth-btn:hover {
-  background: var(--el-bg-color-overlay);
-  border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--el-color-primary-light-8);
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
 }
 
-.oauth-btn:active {
-  transform: translateY(0);
+.oauth-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.oauth-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 14px;
+  background: var(--el-bg-color-overlay);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.oauth-btn:hover .oauth-icon {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  box-shadow: var(--el-box-shadow-lighter);
 }
 
 .oauth-logo {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
 }
 
-.oauth-name {
-  font-size: 13px;
-  font-weight: 500;
+.oauth-fallback {
+  color: var(--el-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
 }
 
-/* ==================== 配置错误 ==================== */
+.oauth-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
 .config-error {
-  margin-top: 16px;
-  padding: 12px 16px;
-  background: var(--el-color-danger-light-9);
+  padding: 10px 14px;
   border: 1px solid var(--el-color-danger-light-7);
-  border-radius: 8px;
+  border-radius: 10px;
+  background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
   font-size: 13px;
+  line-height: 1.6;
   text-align: center;
 }
 
-/* ==================== 底部版权 ==================== */
+.login-form :deep(.el-checkbox__label) {
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+}
+
 .login-footer {
-  text-align: center;
-  margin-top: 28px;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid var(--el-border-color-lighter);
-  max-width: 100%;
+  text-align: center;
 }
 
 .footer-copy {
   max-width: 100%;
-  font-size: 12px;
   color: var(--el-text-color-secondary);
+  font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-/* 版权 HTML 来自后端配置：图片与表格不得撑破登录卡片 */
+/* 版权 HTML 来自后端配置：图片与表格不得撑破表单区。 */
 .footer-copy :deep(img) {
   max-width: 100%;
-  max-height: 240px;
+  max-height: 160px;
   object-fit: contain;
 }
+
 .footer-copy :deep(table) {
   max-width: 100%;
 }
@@ -1813,40 +1842,144 @@ async function handleTenantSwitch(tenantId: number | null) {
 }
 
 .footer-registration {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
   margin-top: 4px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
-/* ==================== 响应式 ==================== */
-@media (max-width: 640px) {
+@keyframes login-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .login-wrapper {
+    width: min(100% - 32px, 560px);
+    padding-block: 64px 24px;
+  }
+
   .login-card {
-    width: 100%;
-    padding: 32px 24px 24px;
-    border-radius: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 22px;
+  }
+
+  .login-brand-panel {
+    gap: 20px;
+    padding: 30px 32px 24px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--el-color-primary-light-8);
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+    border-radius: 12px;
   }
 
   .brand-name {
-    font-size: 20px;
+    font-size: 26px;
   }
 
-  .particle-canvas {
+  .brand-hint {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .brand-showcase,
+  .brand-footnote {
     display: none;
   }
 
-  .login-wrapper {
-    padding: 16px;
+  .login-form-panel {
+    max-width: 516px;
+    padding: 28px 32px;
   }
 }
 
-/* ==================== 无障碍：减少动画 ==================== */
+@media (max-width: 520px) {
+  .oauth-buttons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .login-page {
+    display: block;
+  }
+
+  .login-language {
+    position: fixed;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+  }
+
+  .login-wrapper {
+    width: 100%;
+    padding: 56px 12px 16px;
+  }
+
+  .login-card {
+    border-radius: 18px;
+  }
+
+  .login-brand-panel {
+    padding: 24px 22px 20px;
+  }
+
+  .login-form-panel {
+    gap: 18px;
+    padding: 24px 22px;
+  }
+
+  .login-heading h1 {
+    font-size: 24px;
+  }
+
+  .tenant-context {
+    flex-wrap: wrap;
+  }
+
+  .tenant-context-switch {
+    width: 100%;
+  }
+
+  .captcha-row {
+    flex-wrap: wrap;
+  }
+
+  .captcha-image {
+    margin-inline: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .login-card {
     animation: none;
   }
 
-  .particle-canvas {
-    display: none;
+  .login-tab,
+  .login-mode-btn,
+  .login-btn,
+  .oauth-btn,
+  .oauth-icon {
+    transition: none;
   }
 }
 </style>

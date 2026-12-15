@@ -415,11 +415,11 @@ function onFormKeydown(e: KeyboardEvent): void {
 
 .code-btn {
   flex-shrink: 0;
-  height: 48px;
+  height: 46px;
   padding: 0 14px;
   border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  background: var(--el-color-primary-light-9);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
   color: var(--el-color-primary);
   font-size: 13px;
   cursor: pointer;
@@ -435,11 +435,12 @@ function onFormKeydown(e: KeyboardEvent): void {
 
 /* ── el-input 样式覆盖 ── */
 .login-form :deep(.el-input__wrapper) {
-  background: var(--el-color-primary-light-9);
+  background: var(--el-fill-color-blank);
   border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  height: 48px;
-  padding: 0 16px;
+  border-radius: 10px;
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 13px;
   box-shadow: none !important;
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -449,7 +450,6 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
-  background: var(--el-bg-color-overlay);
   border-color: var(--el-color-primary);
   box-shadow: 0 0 0 3px var(--el-color-primary-light-8) !important;
 }
@@ -513,10 +513,10 @@ function onFormKeydown(e: KeyboardEvent): void {
 .login-btn {
   position: relative;
   width: 100%;
-  height: 48px;
+  min-height: 46px;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
+  border-radius: 10px;
+  background: var(--el-color-primary);
   color: var(--el-color-white);
   font-size: 16px;
   font-weight: 600;

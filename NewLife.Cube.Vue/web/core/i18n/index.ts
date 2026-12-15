@@ -130,19 +130,106 @@ function getLanguage(): CubeLocale {
   return getUrlLanguage() ?? getStoredLanguage() ?? getBrowserLanguage();
 }
 
-/** 侧栏标题文案（框架词表由 @newlifex/cube 随包带来，此键仅在本仓库承担界面文案） */
-const SIDEBAR_MESSAGES: Record<CubeLocale, { 'menu.sidebarTitle': string }> = {
-  'zh-CN': { 'menu.sidebarTitle': '导航菜单' },
-  'zh-TW': { 'menu.sidebarTitle': '導航選單' },
-  'en-US': { 'menu.sidebarTitle': 'Navigation' },
-  'es-ES': { 'menu.sidebarTitle': 'Navegación' },
-  'de-DE': { 'menu.sidebarTitle': 'Navigation' },
-  'ja-JP': { 'menu.sidebarTitle': 'ナビゲーション' },
-  'fr-FR': { 'menu.sidebarTitle': 'Navigation' },
-  'pt-BR': { 'menu.sidebarTitle': 'Navegação' },
-  'ru-RU': { 'menu.sidebarTitle': 'Навигация' },
-  'ko-KR': { 'menu.sidebarTitle': '탐색 메뉴' },
-  'ar-SA': { 'menu.sidebarTitle': 'التنقل' },
+/** 侧栏与登录页文案（框架词表由 @newlifex/cube 随包带来，此键仅在本仓库承担界面文案） */
+const SIDEBAR_MESSAGES: Record<
+  CubeLocale,
+  {
+    'menu.sidebarTitle': string;
+    'login.workspaceBadge': string;
+    'login.brandTagline': string;
+    'login.welcomeEyebrow': string;
+    'login.formHeading': string;
+    'login.formDescription': string;
+  }
+> = {
+  'zh-CN': {
+    'menu.sidebarTitle': '导航菜单',
+    'login.workspaceBadge': '协同工作空间',
+    'login.brandTagline': '井然有序，从容协作',
+    'login.welcomeEyebrow': '欢迎使用',
+    'login.formHeading': '登录工作空间',
+    'login.formDescription': '请选择适合您的方式，验证身份后继续',
+  },
+  'zh-TW': {
+    'menu.sidebarTitle': '導航選單',
+    'login.workspaceBadge': '協同工作空間',
+    'login.brandTagline': '井然有序，從容協作',
+    'login.welcomeEyebrow': '歡迎使用',
+    'login.formHeading': '登入工作空間',
+    'login.formDescription': '請選擇適合您的方式，驗證身分後繼續',
+  },
+  'en-US': {
+    'menu.sidebarTitle': 'Navigation',
+    'login.workspaceBadge': 'Collaboration workspace',
+    'login.brandTagline': 'A clear place for focused work',
+    'login.welcomeEyebrow': 'Welcome',
+    'login.formHeading': 'Sign in to your workspace',
+    'login.formDescription': 'Choose a sign-in method to verify your identity and continue.',
+  },
+  'es-ES': {
+    'menu.sidebarTitle': 'Navegación',
+    'login.workspaceBadge': 'Espacio de colaboración',
+    'login.brandTagline': 'Un espacio claro para trabajar con foco',
+    'login.welcomeEyebrow': 'Te damos la bienvenida',
+    'login.formHeading': 'Inicia sesión en tu espacio',
+    'login.formDescription': 'Elige una forma de acceso para verificar tu identidad y continuar.',
+  },
+  'de-DE': {
+    'menu.sidebarTitle': 'Navigation',
+    'login.workspaceBadge': 'Gemeinsamer Arbeitsbereich',
+    'login.brandTagline': 'Ein klarer Platz für konzentriertes Arbeiten',
+    'login.welcomeEyebrow': 'Willkommen',
+    'login.formHeading': 'Im Arbeitsbereich anmelden',
+    'login.formDescription': 'Wählen Sie eine Anmeldemethode, um Ihre Identität zu bestätigen.',
+  },
+  'ja-JP': {
+    'menu.sidebarTitle': 'ナビゲーション',
+    'login.workspaceBadge': 'コラボレーションワークスペース',
+    'login.brandTagline': '心地よく、集中できる場所',
+    'login.welcomeEyebrow': 'ようこそ',
+    'login.formHeading': 'ワークスペースにサインイン',
+    'login.formDescription': 'サインイン方法を選択して、本人確認後に続けてください。',
+  },
+  'fr-FR': {
+    'menu.sidebarTitle': 'Navigation',
+    'login.workspaceBadge': 'Espace de collaboration',
+    'login.brandTagline': 'Un espace clair pour travailler sereinement',
+    'login.welcomeEyebrow': 'Bienvenue',
+    'login.formHeading': 'Connectez-vous à votre espace',
+    'login.formDescription': 'Choisissez une méthode de connexion pour vérifier votre identité.',
+  },
+  'pt-BR': {
+    'menu.sidebarTitle': 'Navegação',
+    'login.workspaceBadge': 'Espaço de colaboração',
+    'login.brandTagline': 'Um lugar claro para trabalhar com foco',
+    'login.welcomeEyebrow': 'Boas-vindas',
+    'login.formHeading': 'Entre no seu espaço',
+    'login.formDescription': 'Escolha uma forma de acesso para verificar sua identidade e continuar.',
+  },
+  'ru-RU': {
+    'menu.sidebarTitle': 'Навигация',
+    'login.workspaceBadge': 'Рабочее пространство',
+    'login.brandTagline': 'Ясное пространство для спокойной работы',
+    'login.welcomeEyebrow': 'Добро пожаловать',
+    'login.formHeading': 'Вход в рабочее пространство',
+    'login.formDescription': 'Выберите способ входа, чтобы подтвердить свою личность.',
+  },
+  'ko-KR': {
+    'menu.sidebarTitle': '탐색 메뉴',
+    'login.workspaceBadge': '협업 워크스페이스',
+    'login.brandTagline': '집중할 수 있는 깔끔한 작업 공간',
+    'login.welcomeEyebrow': '환영합니다',
+    'login.formHeading': '워크스페이스 로그인',
+    'login.formDescription': '인증 방법을 선택하여 본인 확인 후 계속하세요.',
+  },
+  'ar-SA': {
+    'menu.sidebarTitle': 'التنقل',
+    'login.workspaceBadge': 'مساحة عمل تعاونية',
+    'login.brandTagline': 'مساحة واضحة للعمل بتركيز',
+    'login.welcomeEyebrow': 'مرحباً بك',
+    'login.formHeading': 'تسجيل الدخول إلى مساحة العمل',
+    'login.formDescription': 'اختر طريقة لتأكيد هويتك والمتابعة.',
+  },
 };
 
 // 创建 i18n 实例
