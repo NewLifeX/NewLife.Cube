@@ -12,15 +12,9 @@
     dic[L.T("Stardust settings")] = WithLang("/Admin/Star");
     dic[L.T("Data middleware")] = WithLang("/Admin/XCode");
     dic[L.T("Cube settings")] = WithLang("/Admin/Cube");
-
-    {
-        var dic2 = new Dictionary<String, Object>();
-        dic[L.T("More settings")] = dic2;
-
-        dic2[L.T("SMS settings")] = WithLang("/Admin/SmsConfig?nav=1");
-        dic2[L.T("Email settings")] = WithLang("/Admin/MailConfig?nav=1");
-        dic2[L.T("OAuth settings")] = WithLang("/Admin/OAuthConfig?nav=1");
-    }
+    dic[L.T("SMS settings")] = WithLang("/Admin/SmsConfig?nav=1");
+    dic[L.T("Email settings")] = WithLang("/Admin/MailConfig?nav=1");
+    dic[L.T("OAuth settings")] = WithLang("/Admin/OAuthConfig?nav=1");
 }
 <div class="cube-settings-nav">
     <style>
@@ -29,62 +23,14 @@
         .cube-settings-nav .cs-tab { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid transparent; border-radius: 6px; color: var(--cube-text, #3a3f44); text-decoration: none; font-size: 13px; }
         .cube-settings-nav .cs-tab:hover { background: #f2f6fa; color: var(--cube-primary-dark, #1f5f8e); text-decoration: none; }
         .cube-settings-nav .cs-tab.on { border-color: var(--cube-border, #e4e6e9); background: #fff; color: var(--cube-primary-dark, #1f5f8e); font-weight: 600; box-shadow: 0 1px 2px rgba(43,125,188,.12); }
-        .cube-settings-nav .cs-more { position: relative; }
-        .cube-settings-nav .cs-more > .cs-tab { cursor: pointer; }
-        .cube-settings-nav .cs-more .cs-menu { display: none; position: absolute; top: 100%; left: 0; z-index: 20; min-width: 150px; margin-top: 4px; padding: 4px; border: 1px solid var(--cube-border, #e4e6e9); border-radius: 8px; background: #fff; box-shadow: 0 6px 20px rgba(43,125,188,.10); }
-        .cube-settings-nav .cs-more.open .cs-menu { display: block; }
-        .cube-settings-nav .cs-more .cs-menu a { display: block; padding: 6px 10px; border-radius: 4px; color: var(--cube-text, #3a3f44); text-decoration: none; font-size: 13px; }
-        .cube-settings-nav .cs-more .cs-menu a:hover { background: var(--cube-primary-light, #e8f1f9); color: var(--cube-primary-dark, #1f5f8e); }
     </style>
     <nav class="cs-inner" role="tablist" aria-label="@L.T("Settings")">
-        @{
-            var singles = new List<KeyValuePair<String, Object>>();
-            var lists = new List<KeyValuePair<String, Object>>();
-            foreach (var item in dic)
-            {
-                if (item.Value is IDictionary<String, Object> childs) lists.AddRange(childs);
-                else singles.Add(item);
-            }
-        }
-        @foreach (var item in singles)
+        @foreach (var item in dic)
         {
             var url = item.Value + "";
             var p2 = url.IndexOf('?');
             var v = p2 > 0 ? url.Substring(0, p2) : url;
             <a href="@url" class="cs-tab @(path.EqualIgnoreCase(v) ? "on" : "")" role="tab" aria-selected="@(path.EqualIgnoreCase(v) ? "true" : "false")">@item.Key</a>
         }
-        @if (lists.Count > 0)
-        {
-            <div class="cs-more" id="csMore">
-                <a href="javascript:void(0);" class="cs-tab" data-cs-more="1" aria-haspopup="true" aria-expanded="false">@L.T("More settings") <span class="caret"></span></a>
-                <div class="cs-menu">
-                    @foreach (var elm in lists)
-                    {
-                        var url = elm.Value + "";
-                        var p2 = url.IndexOf('?');
-                        var v = p2 > 0 ? url.Substring(0, p2) : url;
-                        <a href="@url" class="@(path.EqualIgnoreCase(v) ? "on" : "")">@elm.Key</a>
-                    }
-                </div>
-            </div>
-        }
     </nav>
-    <script type="text/javascript">
-        (function () {
-            var more = document.getElementById('csMore');
-            if (!more) return;
-            var toggle = more.querySelector('[data-cs-more]');
-            toggle.addEventListener('click', function (e) {
-                e.preventDefault();
-                var open = more.classList.toggle('open');
-                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-            document.addEventListener('click', function (e) {
-                if (!more.contains(e.target)) {
-                    more.classList.remove('open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-        })();
-    </script>
 </div>
