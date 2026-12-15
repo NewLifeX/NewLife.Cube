@@ -1725,4 +1725,14 @@ export default {
   'tenantMember.user': 'Benutzer',
   'tenantMember.status': 'Status',
   'tenantMember.joined': 'Joined',
+
+
+  'grid.listLoadRetry': 'Liste konnte nicht geladen werden ({reason}). Frühere Ergebnisse bleiben erhalten; ein neuer Versuch wiederholt Ihre zuletzt gesendete Abfrage.',
+  'grid.retryList': 'Liste erneut laden',
+  'grid.statUnavailable': 'Diese Statistik ist nicht verfügbar',
+  'grid.statScope': 'Ergebnisse der letzten erfolgreichen Abfrage; die neue Liste ist noch nicht zurück',
+  'density.label': 'Dichte · {0}',
+  'density.compact': 'Kompakt',
+  'density.medium': 'Mittel',
+  'density.comfortable': 'Komfortabel',
 };

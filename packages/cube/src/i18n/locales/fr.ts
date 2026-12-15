@@ -1880,4 +1880,14 @@ export default {
   'tenantMember.user': 'Utilisateur',
   'tenantMember.status': 'Statut',
   'tenantMember.joined': 'Joined',
+
+
+  'grid.listLoadRetry': 'Impossible de charger la liste ({reason}). Les résultats précédents sont conservés ; réessayer relance la dernière requête envoyée.',
+  'grid.retryList': 'Recharger la liste',
+  'grid.statUnavailable': 'Cette statistique est indisponible',
+  'grid.statScope': 'Résultats de la dernière requête réussie ; la nouvelle liste n’est pas encore revenue',
+  'density.label': 'Densité · {0}',
+  'density.compact': 'Compacte',
+  'density.medium': 'Moyenne',
+  'density.comfortable': 'Confortable',
 };

@@ -1801,4 +1801,14 @@ export default {
   'tenantMember.user': 'المستخدم',
   'tenantMember.status': 'الحالة',
   'tenantMember.joined': 'Joined',
+
+
+  'grid.listLoadRetry': 'تعذر تحميل القائمة ({reason}). تبقى النتائج السابقة؛ تعيد المحاولة استخدام آخر استعلام مرسل.',
+  'grid.retryList': 'إعادة تحميل القائمة',
+  'grid.statUnavailable': 'هذه الإحصائية غير متاحة',
+  'grid.statScope': 'نتائج آخر استعلام ناجح؛ لم تعد القائمة الجديدة بعد',
+  'density.label': 'كثافة الواجهة · {0}',
+  'density.compact': 'مضغوط',
+  'density.medium': 'متوسط',
+  'density.comfortable': 'مريح',
 };

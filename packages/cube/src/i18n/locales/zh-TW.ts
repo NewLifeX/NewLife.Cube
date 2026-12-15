@@ -1849,4 +1849,14 @@ export default {
   'tenantMember.user': '使用者',
   'tenantMember.status': '狀態',
   'tenantMember.joined': '加入時間',
+
+
+  'grid.listLoadRetry': '清單載入失敗（{reason}）。保留先前的結果，重試會沿用目前篩選條件。',
+  'grid.retryList': '重新載入清單',
+  'grid.statUnavailable': '此統計無法使用',
+  'grid.statScope': '最近一次成功查詢的結果；新清單尚未返回',
+  'density.label': '版面密度 · {0}',
+  'density.compact': '緊湊',
+  'density.medium': '適中',
+  'density.comfortable': '寬鬆',
 };

@@ -1725,4 +1725,14 @@ export default {
   'tenantMember.user': 'Пользователь',
   'tenantMember.status': 'Статус',
   'tenantMember.joined': 'Joined',
+
+
+  'grid.listLoadRetry': 'Не удалось загрузить список ({reason}). Прежние результаты сохранены, повторная попытка использует последний отправленный запрос.',
+  'grid.retryList': 'Повторить загрузку списка',
+  'grid.statUnavailable': 'Эта статистика недоступна',
+  'grid.statScope': 'Результаты последнего успешного запроса; новый список ещё не получен',
+  'density.label': 'Плотность · {0}',
+  'density.compact': 'Компактная',
+  'density.medium': 'Средняя',
+  'density.comfortable': 'Просторная',
 };

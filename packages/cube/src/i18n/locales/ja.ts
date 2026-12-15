@@ -1725,4 +1725,14 @@ export default {
   'tenantMember.user': 'ユーザー',
   'tenantMember.status': '状態',
   'tenantMember.joined': 'Joined',
+
+
+  'grid.listLoadRetry': '一覧の読み込みに失敗しました（{reason}）。以前の結果を保持し、再試行は最後に送信した検索条件を使用します。',
+  'grid.retryList': '一覧を再読み込み',
+  'grid.statUnavailable': 'この統計は利用できません',
+  'grid.statScope': '最後に成功した検索の結果。新しい一覧はまだ返っていません',
+  'density.label': '表示密度・{0}',
+  'density.compact': 'コンパクト',
+  'density.medium': '標準',
+  'density.comfortable': 'ゆったり',
 };
