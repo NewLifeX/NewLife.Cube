@@ -21,6 +21,7 @@ import CubeTableColumnSetting from './CubeTableColumnSetting.vue';
 import CubeTableGrid from './CubeTableGrid.vue';
 import CubeTablePagination from './CubeTablePagination.vue';
 import CubeTableFormDialog from './CubeTableFormDialog.vue';
+import { density } from './useCubeDisplayDensity';
 
 /** 本组件自己消费的插槽；其余（default / append 等）原样转给表格区 */
 const RESERVED_SLOTS = [
@@ -158,6 +159,7 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
           advanced: showAdvanced,
         }"
         :metrics="metrics"
+        :density="density"
         :show-refresh="showRefresh"
         :show-column-setting="columnsSetting"
       >

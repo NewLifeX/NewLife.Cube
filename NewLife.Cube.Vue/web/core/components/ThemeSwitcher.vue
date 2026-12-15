@@ -2,13 +2,16 @@
 import { useTheme, THEME_OPTIONS, type ThemeFamily } from '../composables/useTheme';
 import { useI18n } from 'vue-i18n';
 import SwitcherDropdown from './SwitcherDropdown.vue';
+import SwitcherDropdownDensity from './SwitcherDropdownDensity.vue';
 
 interface Props {
+  /** 是否显示个人密度选择器，仅需主题切换的宿主可关闭。 */
+  showDensity?: boolean;
   /** 自定义选择回调，不传则使用默认切换逻辑 */
   onChange?: (themeFamily: ThemeFamily) => void;
 }
 
-const props = withDefaults(defineProps<Props>(), {});
+const props = withDefaults(defineProps<Props>(), { showDensity: true });
 
 const { currentTheme, switchTheme } = useTheme();
 const { t } = useI18n();
@@ -24,6 +27,7 @@ const handleSelect = (id: string) => {
 </script>
 
 <template>
+  <SwitcherDropdownDensity v-if="showDensity" />
   <SwitcherDropdown
     :model-value="currentTheme.family"
     :options="THEME_OPTIONS"

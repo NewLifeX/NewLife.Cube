@@ -28,6 +28,48 @@
      不要为了密度功能顺带把那个文件点亮。
    ============================================================ */
 
+/* 列表选择用三档覆盖，不更改表单等其它控件。 */
+:root[data-cube-density='compact'], [data-cube-density='compact'] {
+  --cube-density-index: 0;
+  --cube-density-row-height: 44px;
+  --cube-density-panel-radius: 12px;
+  --cube-density-toolbar-height: 44px;
+  --cube-density-top-gap: 1px;
+}
+:root {
+  --cube-density-index: 0;
+  --cube-density-row-height: var(--cube-table-row-height, 58px);
+  --cube-density-toolbar-height: 56px;
+  --cube-density-top-gap: 8px;
+}
+:root[data-cube-density='medium'], [data-cube-density='medium'] {
+  --cube-density-index: 1;
+  --cube-density-toolbar-height: 56px;
+  --cube-density-row-height: var(--cube-table-row-height, 58px);
+  --cube-density-top-gap: 8px;
+}
+:root[data-cube-density='comfortable'], [data-cube-density='comfortable'] {
+  --cube-density-index: 2;
+  --cube-density-row-height: 72px;
+  --cube-density-toolbar-height: 56px;
+  --cube-density-top-gap: 12px;
+  --cube-density-panel-radius: 8px;
+}
+.cube-table .ct-panel { border-radius: var(--cube-density-panel-radius, 8px); }
+.cube-table .ctt {
+  min-height: var(--cube-density-toolbar-height);
+  padding-top: var(--cube-density-top-gap);
+  padding-bottom: var(--cube-density-top-gap);
+}
+/* 独立指标行沿用空间档，不改变系统组件尺寸。 */
+.cube-table .ctm {
+  min-height: var(--cube-density-toolbar-height);
+  padding-top: var(--cube-density-top-gap);
+  padding-bottom: var(--cube-density-top-gap);
+}
+.cube-table .ctt .el-button:not(.is-link):not(.is-text) {
+  height: var(--el-component-size, 32px);
+}
 /* ── 1. 契约变量默认值 ─────────────────────────────────────── */
 
 :root {

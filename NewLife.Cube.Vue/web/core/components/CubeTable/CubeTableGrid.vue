@@ -475,6 +475,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :tree-props="treeMode ? { children: 'children' } : undefined"
     :default-expand-all="treeMode ? (treeExpandAll ?? true) : false"
     :row-class-name="rowClassName"
+    :row-style="{ height: 'var(--cube-density-row-height)' }"
     :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"

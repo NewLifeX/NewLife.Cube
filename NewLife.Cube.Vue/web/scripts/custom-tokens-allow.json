@@ -15,6 +15,10 @@
     "--ai-secondary",
 
     "--cube-density-index",
+    "--cube-density-row-height",
+    "--cube-density-panel-radius",
+    "--cube-density-toolbar-height",
+    "--cube-density-top-gap",
 
     "--cube-button-height",
     "--cube-button-height-small",
