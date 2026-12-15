@@ -11,8 +11,8 @@
     var hiddenWidgets = ViewBag.HiddenWidgets as IList<WidgetAttribute> ?? new List<WidgetAttribute>();
     var isAdmin = ViewBag.IsAdmin as Boolean? ?? false;
     var user = ManageProvider.User;
-    // 系统名称取自 SysConfig，不硬编码
-    var sysName = SysConfig.Current.DisplayName;
+    // 系统名称按当前语言选择，英文用 Name，其它语言翻译 DisplayName
+    var sysName = CubeLocalization.GetSystemName();
 
     var set = NewLife.Cube.CubeSetting.Current;
     var res = set.ResourceUrl;

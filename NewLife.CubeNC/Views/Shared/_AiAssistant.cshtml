@@ -51,10 +51,10 @@
                     <div class="ai-bubble">@L.T("Hi, I am the Cube AI assistant 👋 I can analyze the current data, fill in forms and check system status. Try a shortcut below or just ask your question.")</div>
                 </div>
                 <div class="ai-quick" id="aiQuickActions">
-                    <button type="button" class="ai-chip" data-prompt="分析当前列表数据">@L.T("📊 Analyze current data")</button>
-                    <button type="button" class="ai-chip" data-prompt="帮我填写当前表单">@L.T("📝 Fill the form for me")</button>
-                    <button type="button" class="ai-chip" data-prompt="分析当前记录">@L.T("🔍 Analyze current record")</button>
-                    <button type="button" class="ai-chip" data-prompt="检查系统运行状态">@L.T("🩺 System diagnosis")</button>
+                    <button type="button" class="ai-chip" data-prompt-kind="list" data-prompt="@L.T("Analyze the current list data")">@L.T("📊 Analyze current data")</button>
+                    <button type="button" class="ai-chip" data-prompt-kind="form" data-prompt="@L.T("Fill the current form for me")">@L.T("📝 Fill the form for me")</button>
+                    <button type="button" class="ai-chip" data-prompt-kind="record" data-prompt="@L.T("Analyze the current record")">@L.T("🔍 Analyze current record")</button>
+                    <button type="button" class="ai-chip" data-prompt-kind="status" data-prompt="@L.T("Check system status")">@L.T("🩺 System diagnosis")</button>
                 </div>
             </div>
             <div class="ai-panel-footer">
@@ -67,6 +67,27 @@
         </div>
     </div>
     <script>window.CubeAI_MermaidUrl = '@set.GetMermaidUrl()';</script>
+    <script>
+        window.CubeAI_i18n = {
+            analyzingChart: @Json.Serialize(L.T("Analyzing the chart...")),
+            viewSource: @Json.Serialize(L.T("View source")),
+            calling: @Json.Serialize(L.T("Calling")),
+            done: @Json.Serialize(L.T("Done")),
+            failed: @Json.Serialize(L.T("Failed")),
+            fillFailed: @Json.Serialize(L.T("AI failed to generate usable form values. Please check and try again.")),
+            filled: @Json.Serialize(L.T("AI filled {0} fields ({1}). Please review and click Save.")),
+            skipped: @Json.Serialize(L.T("Skipped: {0}")),
+            toolInterrupted: @Json.Serialize(L.T("Tool call interrupted (the current AI provider may not support function calling)")),
+            aiCallFailed: @Json.Serialize(L.T("AI call failed")),
+            requestFailed: @Json.Serialize(L.T("Request failed")),
+            aiDisabled: @Json.Serialize(L.T("Please confirm that the AI service is enabled (turn on AISwitch in System settings).")),
+            cleared: @Json.Serialize(L.T("Conversation cleared. How can I help you?")),
+            analyzePage: @Json.Serialize(L.T("Analyze the current page content")),
+            analyzeList: @Json.Serialize(L.T("Analyze the current list data")),
+            analyzeRecord: @Json.Serialize(L.T("Analyze the current record")),
+            fillForm: @Json.Serialize(L.T("Fill the current form for me"))
+        };
+    </script>
     <script src="~/Content/marked/marked.min.js?v=@ver"></script>
     <script src="~/js/ai-assistant.js?v=@ver"></script>
     <style>

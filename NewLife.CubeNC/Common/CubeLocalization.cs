@@ -163,6 +163,8 @@ public static class CubeLocalization
         // 未锁定语言时交还给请求语言来源（?lang → Cookie → Accept-Language）。
         return app.Use((context, next) =>
         {
+            SyncRequestCookie(context);
+
             var forced = GetForcedLanguage();
             if (forced != null)
             {
@@ -184,6 +186,22 @@ public static class CubeLocalization
     #endregion
 
     #region 语言来源
+    /// <summary>把请求中的显式语言同步到 Cookie，供后续 iframe 和新请求使用</summary>
+    /// <param name="context">HTTP 上下文</param>
+    public static void SyncRequestCookie(HttpContext context)
+    {
+        var queryLang = NormalizeCulture(context.Request.Query["lang"].ToString());
+        if (queryLang == null || GetForcedLanguage() != null) return;
+
+        context.Response.Cookies.Append(".AspNet.Culture", $"c={queryLang}|uic={queryLang}", new CookieOptions
+        {
+            Path = "/",
+            MaxAge = TimeSpan.FromDays(365),
+            SameSite = SameSiteMode.Lax,
+            IsEssential = true
+        });
+    }
+
     /// <summary>把语言来源的结果归一化到受支持语言</summary>
     /// <param name="result">原始结果</param>
     /// <returns>归一化后的结果；候选都不受支持时返回 null</returns>

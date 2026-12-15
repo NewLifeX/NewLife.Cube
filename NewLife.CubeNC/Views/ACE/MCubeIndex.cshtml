@@ -6,7 +6,7 @@
 
     var title = ViewBag.Title + "";
     if (title != "" && !title.EndsWith(" - ")) { title += " - "; }
-    title += cfg.DisplayName;
+    title += NewLife.Cube.CubeLocalization.GetSystemName();
 
     var set = NewLife.Cube.CubeSetting.Current;
     var res = set.ResourceUrl;

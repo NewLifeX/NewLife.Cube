@@ -10,14 +10,14 @@
 
     var title = ViewBag.Title + "";
     if (title != "" && !title.EndsWith(" - ")) { title += " - "; }
-    title += cfg.DisplayName;
+    title += NewLife.Cube.CubeLocalization.GetSystemName();
 
     var set = NewLife.Cube.CubeSetting.Current;
     var res = set.ResourceUrl;
     if (String.IsNullOrEmpty(res)) res = "/Content";
     res = res.TrimEnd('/');
 
-    var name = cfg == null ? "" : cfg.DisplayName;
+    var name = NewLife.Cube.CubeLocalization.GetSystemName();
 
     var myAsms = IndexController.GetMyAssemblies().OrderBy(e => e.Name).OrderByDescending(e => e.Compile).ToArray();
     // 组件词表在模块初始化时注册；本页只反射元数据，需先触发一次，L.T 才能取到译文

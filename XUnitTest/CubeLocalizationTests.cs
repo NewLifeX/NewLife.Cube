@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NewLife;
+using NewLife.Common;
 using NewLife.Cube;
 using NewLife.Cube.ViewModels;
 using Xunit;
@@ -261,6 +262,47 @@ public class CubeLocalizationTests
         {
             Localization.Culture = prev;
         }
+    }
+
+    [Fact(DisplayName = "系统名 - 英文取Name，其它语言取翻译后的DisplayName")]
+    public void SystemNameByCulture()
+    {
+        var prev = Localization.Culture;
+        var prevName = SysConfig.Current.Name;
+        var prevDisplay = SysConfig.Current.DisplayName;
+        try
+        {
+            SysConfig.Current.Name = "Cube EN";
+            SysConfig.Current.DisplayName = "魔方平台";
+
+            Localization.Culture = CultureInfo.GetCultureInfo("en-US");
+            Assert.Equal("Cube EN", CubeLocalization.GetSystemName());
+
+            Localization.Culture = CultureInfo.GetCultureInfo("de-DE");
+            Assert.Equal("Cube-Plattform", CubeLocalization.GetSystemName());
+
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
+            Assert.Equal("魔方平台", CubeLocalization.GetSystemName());
+        }
+        finally
+        {
+            SysConfig.Current.Name = prevName;
+            SysConfig.Current.DisplayName = prevDisplay;
+            Localization.Culture = prev;
+        }
+    }
+
+    [Fact(DisplayName = "语言Cookie - 显式?lang与旧Cookie不一致时同步新语言")]
+    public void ExplicitQueryLanguageSyncsCookie()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.QueryString = new QueryString("?lang=en-US");
+
+        CubeLocalization.SyncRequestCookie(context);
+
+        Assert.Contains(".AspNet.Culture=c%3Den-US%7Cuic%3Den-US", context.Response.Headers.SetCookie.ToString());
+        Assert.Contains("path=/", context.Response.Headers.SetCookie.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("max-age=31536000", context.Response.Headers.SetCookie.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
     private static Boolean ContainsCjk(String text)

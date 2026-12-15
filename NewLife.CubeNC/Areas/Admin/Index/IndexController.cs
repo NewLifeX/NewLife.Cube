@@ -156,9 +156,9 @@ public class IndexController : ControllerBaseX, IPageDataContext
     public ActionResult SaveOrder(String[] order)
     {
         var user = _provider.Current as IUser;
-        if (user == null) return Json(401, "未登录");
+        if (user == null) return Json(401, L.T("Please sign in again"));
 
-        if (order == null || order.Length == 0) return Json(0, null, "无排序数据");
+        if (order == null || order.Length == 0) return Json(0, null, L.T("No data"));
 
         // 按显示顺序生成排序值，合并进用户布局（保留隐藏状态）
         var layout = _widgetManager.GetLayout(user.Id);
@@ -172,7 +172,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
 
         _widgetManager.SaveLayout(user.Id, layout);
 
-        return Json(0, null, "排序已保存");
+        return Json(0, null, L.T("Sorting saved"));
     }
 
     /// <summary>隐藏或恢复工作台组件（用户级布局，恢复后回到原排序位置）</summary>
@@ -185,12 +185,12 @@ public class IndexController : ControllerBaseX, IPageDataContext
     public ActionResult HideWidget(String name, Boolean hide)
     {
         var user = _provider.Current as IUser;
-        if (user == null) return Json(401, "未登录");
-        if (name.IsNullOrEmpty()) return Json(500, null, "缺少组件名");
+        if (user == null) return Json(401, L.T("Please sign in again"));
+        if (name.IsNullOrEmpty()) return Json(500, null, L.T("Missing widget name"));
 
         _widgetManager.SetHidden(user.Id, name, hide);
 
-        return Json(0, null, hide ? "已隐藏" : "已恢复");
+        return Json(0, null, hide ? L.T("Hidden") : L.T("Restored"));
     }
 
     /// <summary>重置用户工作台布局为默认（删除布局配置，恢复出厂排序与显示）</summary>
@@ -201,11 +201,11 @@ public class IndexController : ControllerBaseX, IPageDataContext
     public ActionResult ResetLayout()
     {
         var user = _provider.Current as IUser;
-        if (user == null) return Json(401, "未登录");
+        if (user == null) return Json(401, L.T("Please sign in again"));
 
         _widgetManager.ResetLayout(user.Id);
 
-        return Json(0, null, "布局已重置");
+        return Json(0, null, L.T("Layout reset"));
     }
 
     /// <summary>监控数据。工作台性能曲线轮询接口，返回CPU/内存快照</summary>

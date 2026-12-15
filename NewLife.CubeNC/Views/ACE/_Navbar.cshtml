@@ -9,7 +9,7 @@
         roleNames = user.Roles == null ? "" : user.Roles.Join();
     }
     var cfg = ViewBag.Config as SysConfig;
-    var name = cfg == null ? "" : cfg.DisplayName;
+    var name = NewLife.Cube.CubeLocalization.GetSystemName();
 
     // 模块菜单
     var module = Context.Request.Query["module"].ToString();
@@ -316,6 +316,10 @@
             }
             var url = new URL(window.location.href);
             if (lang) { url.searchParams.set('lang', lang); } else { url.searchParams.delete('lang'); }
+            // 旧多标签 iframe 不会因为 Cookie 变化自动刷新，切换语言后统一重载所有已打开页面
+            document.querySelectorAll('.cube-tab-pane iframe, #main').forEach(function (frame) {
+                try { frame.contentWindow.location.reload(); } catch (e) { frame.src = frame.src; }
+            });
             window.location.href = url.toString();
         });
     });

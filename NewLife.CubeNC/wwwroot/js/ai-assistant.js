@@ -7,6 +7,8 @@
     'use strict';
 
     var CubeAI = window.CubeAI || {};
+    var aiText = window.CubeAI_i18n || {};
+    function T(key, fallback) { return aiText[key] || fallback || key; }
 
     /* ================= Markdown 渲染（marked 库，未加载时回退轻量渲染） ================= */
     /** HTML 转义，防止 AI 输出的 raw HTML 注入（XSS） */
@@ -301,7 +303,7 @@
                     resolve(window.mermaid);
                 } catch (e) { _mermaidLoading = null; reject(e); }
             };
-            s.onerror = function () { _mermaidLoading = null; reject(new Error('mermaid 加载失败: ' + url)); };
+            s.onerror = function () { _mermaidLoading = null; reject(new Error('mermaid load failed: ' + url)); };
             document.head.appendChild(s);
         });
         return _mermaidLoading;
@@ -342,7 +344,7 @@
         var raw = (codeEl.textContent || '').replace(/\n+$/, '');
         var holder = document.createElement('div');
         holder.className = 'ai-mermaid';
-        holder.textContent = '⏳ 图表渲染中...';
+        holder.textContent = T('analyzingChart', '⏳ Analyzing the chart...');
         pre.parentNode.replaceChild(holder, pre);
 
         resolveRenderableMermaidCode(mermaid, sanitizeMermaidCode(raw)).then(function (renderable) {
@@ -367,7 +369,7 @@
                 // 源码切换：<details> 展开查看原始 mermaid 源码
                 var details = document.createElement('details');
                 var summary = document.createElement('summary');
-                summary.textContent = '查看源码';
+                summary.textContent = T('viewSource', 'View source');
                 details.appendChild(summary);
                 var src = document.createElement('pre');
                 src.textContent = raw;
@@ -455,12 +457,12 @@
         div.className = 'ai-tool';
         div.setAttribute('data-tool-id', id);
         if (type === 'start') {
-            div.innerHTML = '<span>🔧 正在调用 <b>' + name + '</b>...</span>';
+            div.innerHTML = '<span>🔧 ' + T('calling', 'Calling') + ' <b>' + name + '</b>...</span>';
         } else if (type === 'done') {
-            div.innerHTML = '<span>✅ <b>' + name + '</b> 完成</span>';
+            div.innerHTML = '<span>✅ <b>' + name + '</b> ' + T('done', 'Done') + '</span>';
             div.classList.add('ai-tool-done');
         } else {
-            div.innerHTML = '<span>❌ <b>' + name + '</b> 失败</span>';
+            div.innerHTML = '<span>❌ <b>' + name + '</b> ' + T('failed', 'Failed') + '</span>';
             div.classList.add('ai-tool-error');
         }
         // 若已存在同名工具卡片则更新，否则追加
@@ -579,11 +581,11 @@
 
     function showFillNotice(count, names, skipped) {
         if (count <= 0) {
-            appendAssistantNotice('AI 未能生成可用的表单值' + (skipped.length ? '（跳过：' + skipped.join('、') + '）' : '') + '，请检查后重试。');
+            appendAssistantNotice(T('fillFailed', 'AI failed to generate usable form values. Please check and try again.'));
             return;
         }
-        var hint = 'AI 已预填 <b>' + count + '</b> 个字段（' + names.join('、') + '），请检查后点击保存提交。';
-        if (skipped.length) hint += '<br><small>跳过：' + skipped.join('、') + '</small>';
+        var hint = T('filled', 'AI filled {0} fields ({1}). Please review and click Save.').replace('{0}', '<b>' + count + '</b>').replace('{1}', names.join(', '));
+        if (skipped.length) hint += '<br><small>' + T('skipped', 'Skipped: {0}').replace('{0}', skipped.join(', ')) + '</small>';
         appendAssistantNotice(hint);
     }
 
@@ -720,7 +722,7 @@
                         var pending = document.querySelectorAll('.ai-tool:not(.ai-tool-done):not(.ai-tool-error)');
                         for (var i = 0; i < pending.length; i++) {
                             pending[i].classList.add('ai-tool-error');
-                            pending[i].innerHTML = '<span>⚠️ 工具调用中断（当前 AI 服务商可能不支持函数调用）</span>';
+                            pending[i].innerHTML = '<span>⚠️ ' + T('toolInterrupted', 'Tool call interrupted (the current AI provider may not support function calling)') + '</span>';
                         }
                         // AI 回复结束后渲染 Mermaid 图表（流式期间保持源码展示，避免逐字重渲染）
                         renderMermaidBlocks(bubble);
@@ -750,7 +752,7 @@
                             handleRunJs(json);
                         } else if (json.type === 'error') {
                             if (isFirst) { bubble.innerHTML = ''; isFirst = false; }
-                            bubble.innerHTML = '<span style="color:#c62828">⚠️ ' + (json.message || 'AI 调用失败') + '</span>';
+                            bubble.innerHTML = '<span style="color:#c62828">⚠️ ' + (json.message || T('aiCallFailed', 'AI call failed')) + '</span>';
                         }
                         // message_start / message_done / thinking_delta / heartbeat 规范事件无需处理，忽略
                     }
@@ -760,7 +762,7 @@
             return processChunk();
         }).catch(function (err) {
             streaming = false;
-            bubble.innerHTML = '<span style="color:#c62828">⚠️ ' + (err.message || '请求失败') + '</span><br><small>请确认 AI 服务已启用（系统设置中开启 AISwitch）</small>';
+            bubble.innerHTML = '<span style="color:#c62828">⚠️ ' + (err.message || T('requestFailed', 'Request failed')) + '</span><br><small>' + T('aiDisabled', 'Please confirm that the AI service is enabled (turn on AISwitch in System settings).') + '</small>';
         });
     }
 
@@ -898,7 +900,7 @@
                 // 清空会话后快捷指令永久丢失。只移除消息气泡并插入欢迎语，保留快捷指令容器
                 var msgs = box.querySelectorAll('.ai-msg');
                 for (var i = 0; i < msgs.length; i++) msgs[i].remove();
-                box.insertAdjacentHTML('afterbegin', '<div class="ai-msg ai-msg-assistant"><div class="ai-bubble">会话已清空，有什么可以帮你？</div></div>');
+                box.insertAdjacentHTML('afterbegin', '<div class="ai-msg ai-msg-assistant"><div class="ai-bubble">' + T('cleared', 'Conversation cleared. How can I help you?') + '</div></div>');
                 var quick = getEl('aiQuickActions');
                 if (quick) quick.style.display = '';
                 refreshQuickActions();
@@ -952,17 +954,17 @@
         var chips = quick.querySelectorAll('.ai-chip');
         for (var i = 0; i < chips.length; i++) {
             var c = chips[i];
-            var prompt = c.getAttribute('data-prompt') || '';
+            var action = c.getAttribute('data-prompt-kind') || '';
             var show = true;
-            if (prompt === '分析当前列表数据') {
+            if (action === 'list') {
                 // 实体列表页或非实体页（无 #aiPage，按页面分析处理）；表单/详情页隐藏
                 show = (ctx.page === 'list' || ctx.page === '');
                 // 非实体页面：提示词改为"分析当前页面"，引导 LLM 调用 get_page_context 分析页面内容
-                c.setAttribute('data-prompt', ctx.page === '' ? '分析当前页面内容' : '分析当前列表数据');
-            } else if (prompt === '帮我填写当前表单') {
+                c.setAttribute('data-prompt', ctx.page === '' ? T('analyzePage', 'Analyze the current page content') : T('analyzeList', 'Analyze the current list data'));
+            } else if (action === 'form') {
                 // 实体表单页，或含表单控件的非实体配置页（如魔方设置）——均为可填表单
                 show = (ctx.page === 'form' || (ctx.page === '' && hasForm));
-            } else if (prompt === '分析当前记录') {
+            } else if (action === 'record') {
                 // 详情页恒显示；编辑表单页显示（有当前记录）；新增表单与列表页隐藏
                 show = (ctx.page === 'detail' || (ctx.page === 'form' && ctx.mode === 'edit'));
             }

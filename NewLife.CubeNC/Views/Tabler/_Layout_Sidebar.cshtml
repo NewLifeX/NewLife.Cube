@@ -3,7 +3,7 @@
 @{
     var cfg = ViewBag.Config as SysConfig;
     if (cfg == null) cfg = SysConfig.Current;
-    var name = cfg == null ? "" : cfg.DisplayName;
+    var name = NewLife.Cube.CubeLocalization.GetSystemName();
 }
 <aside class="navbar navbar-vertical navbar-expand-lg">
     <div class="container-fluid">
