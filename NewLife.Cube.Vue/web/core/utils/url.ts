@@ -66,6 +66,7 @@ export function isExternalUrl(url: string): boolean {
  *   /EMS/EnergyReport → /EMS/EnergyReport
  *
  * 站外地址（http(s)://、//）原样返回，不做路径风格转换。
+ * 历史菜单中的 `~/` 前缀按站点根路径处理。
  *
  * @param url 后端返回的原始 URL
  * @param style 路由命名风格，默认 pascal
@@ -76,7 +77,10 @@ export function normalizeMenuUrl(url: string, style: RouteNamingStyle = 'pascal'
   if (isExternalUrl(url)) return url;
 
   // 分离路径和查询参数
-  const [path, query] = url.split('?');
+  const [rawPath, query] = url.split('?');
+
+  // 兼容历史菜单中的 ASP.NET 应用根路径前缀 ~/
+  const path = rawPath.startsWith('~/') ? rawPath.slice(2) : rawPath;
 
   // 转换路径段
   const normalizedPath = path

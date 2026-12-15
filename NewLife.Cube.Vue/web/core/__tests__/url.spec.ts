@@ -88,6 +88,12 @@ describe('菜单地址：站外识别与命名风格转换', () => {
     expect(normalizeMenuUrl('/Admin/User', 'kebab')).toBe('/admin/user');
     expect(normalizeMenuUrl('/EMS/EnergyReport', 'pascal')).toBe('/EMS/EnergyReport');
   });
+
+  it('历史菜单的 ~/ 前缀转为站点根路径', () => {
+    expect(normalizeMenuUrl('~/Admin/User', 'kebab')).toBe('/admin/user');
+    expect(normalizeMenuUrl('~/Admin/User', 'pascal')).toBe('/Admin/User');
+    expect(normalizeMenuUrl('~/Admin/User?tab=list', 'kebab')).toBe('/admin/user?tab=list');
+  });
 });
 
 describe('resolveKey（字段名大小写容错）', () => {
