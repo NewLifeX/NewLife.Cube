@@ -289,7 +289,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
         var ver = att?.FrameworkDisplayName ?? att?.FrameworkName;
         var data = new
         {
-            page = "服务器信息",
+            page = L.T("Server information"),
             application = process.ProcessName,
             applicationTitle = Environment.CommandLine,
             version = ver,
@@ -297,11 +297,11 @@ public class IndexController : ControllerBaseX, IPageDataContext
             osVersion = mi.OSVersion,
             machineId = mi.UUID,
             machineProduct = mi.Product,
-            cpu = mi.Processor + Environment.ProcessorCount + "核心 使用率" + mi.CpuRate.ToString("p0") + mi.Temperature + " ℃",
+            cpu = mi.Processor + Environment.ProcessorCount + L.T(" cores, usage ") + mi.CpuRate.ToString("p0") + mi.Temperature + " ℃",
             openTime = TimeSpan.FromMilliseconds(Environment.TickCount64).ToString(@"dd\.hh\:mm\:ss"),
             serverTime = DateTime.Now,
-            memory = "物理：" + (mi.AvailableMemory / 1024 / 1024).ToString("n0") + "M/" + (mi.Memory / 1024 / 1024).ToString("n0") + "M    工作/提交: " + (process.WorkingSet64 / 1024 / 1024).ToString("n0") + "M/@" + (process.PrivateMemorySize64 / 1024 / 1024).ToString("n0") + "M   GC: " + (GC.GetTotalMemory(false) / 1024 / 1024).ToString("n0") + "M",
-            processTime = process.TotalProcessorTime.TotalSeconds.ToString("N2") + "秒 启动于" + process.StartTime.ToLocalTime().ToFullString(),
+            memory = L.T("Physical: ") + (mi.AvailableMemory / 1024 / 1024).ToString("n0") + "M/" + (mi.Memory / 1024 / 1024).ToString("n0") + "M" + L.T("    Working/Committed: ") + (process.WorkingSet64 / 1024 / 1024).ToString("n0") + "M/@" + (process.PrivateMemorySize64 / 1024 / 1024).ToString("n0") + "M   GC: " + (GC.GetTotalMemory(false) / 1024 / 1024).ToString("n0") + "M",
+            processTime = process.TotalProcessorTime.TotalSeconds.ToString("N2") + L.T("s since ") + process.StartTime.ToLocalTime().ToFullString(),
         }.ToJson();
         return Task.FromResult(data);
     }

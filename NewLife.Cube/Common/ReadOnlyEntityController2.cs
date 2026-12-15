@@ -540,8 +540,8 @@ public partial class ReadOnlyEntityController<TEntity>
     {
         var tb = Factory.Table.DataTable;
         var name = L.T(Factory.EntityType.GetDisplayName() ?? tb.DisplayName ?? Factory.EntityType.Name);
-        // 系统名称取系统设置里的配置，空值时兜底为默认名称
-        var sysName = SysConfig?.DisplayName;
+        // 系统名称按当前语言选择，空值时兜底为默认名称
+        var sysName = CubeLocalization.GetSystemName();
         if (sysName.IsNullOrEmpty()) sysName = L.T("Cube admin console");
 
         var sb = Pool.StringBuilder.Get();

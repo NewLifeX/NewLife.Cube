@@ -475,7 +475,7 @@ public class FileController : ControllerBaseX
             //System.IO.File.WriteAllBytes(dest, file.OpenReadStream().ReadBytes(-1));
             await SaveUploadedFileAsync(dest, file);
 
-            var msg = $"上传[{file.FileName}]，共[{file.Length}]字节！";
+            var msg = L.T("Uploaded [{0}], total [{1:n0}] bytes!", file.FileName, file.Length);
             base.WriteLog("Upload", true, msg);
 
             return JsonRefresh(msg, 2);

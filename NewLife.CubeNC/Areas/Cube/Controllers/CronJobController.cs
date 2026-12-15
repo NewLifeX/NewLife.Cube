@@ -143,6 +143,6 @@ public class CronJobController : EntityController<CronJob, CronJobModel>
             JobService.Wake(entity.Id, -1);
         }
 
-        return JsonRefresh($"已安排执行！");
+        return JsonRefresh(L.T("Execution scheduled."));
     }
 }

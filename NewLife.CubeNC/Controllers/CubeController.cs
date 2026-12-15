@@ -54,7 +54,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
             // 1) 接受 json -> 返回 Json 封装的401
             if (accept.Contains("json"))
             {
-                context.Result = Json(401, "未授权");
+                context.Result = Json(401, L.T("Unauthorized"));
                 return;
             }
             // 2) 接受二进制下载或HTML -> 返回HTTP 401状态码
@@ -307,7 +307,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     public ActionResult AreaInfo(Int32 id = 0)
     {
         var r = id <= 0 ? AreaX.Root : AreaX.FindByID(id);
-        if (r == null) return Json(500, null, "找不到地区");
+        if (r == null) return Json(500, null, L.T("Region not found."));
 
         return Json(0, null, new
         {
@@ -330,7 +330,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         AreaController.InitAreaData();
 
         var r = id <= 0 ? AreaX.Root : AreaX.FindByID(id);
-        if (r == null) return Json(500, null, "找不到地区");
+        if (r == null) return Json(500, null, L.T("Region not found."));
 
         if (r.Id == 0)
             return Json(0, null, r.Childs.Where(e => e.Enable).Select(e => new { e.Id, e.Name, e.FullName, BigArea = e.GetBig() }).ToArray());
@@ -345,7 +345,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     public ActionResult AreaParents(Int32 id = 0, Boolean isContainSelf = false)
     {
         var r = id <= 0 ? AreaX.Root : AreaX.FindByID(id);
-        if (r == null) return Json(500, null, "找不到地区");
+        if (r == null) return Json(500, null, L.T("Region not found."));
 
         var list = new List<Object>();
         foreach (var e in r.GetAllParents())
@@ -368,7 +368,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     public ActionResult AreaAllParents(Int32 id = 0)
     {
         var r = id <= 0 ? AreaX.Root : AreaX.FindByID(id);
-        if (r == null) return Json(500, null, "找不到地区");
+        if (r == null) return Json(500, null, L.T("Region not found."));
 
         var rs = new List<AreaX>();
         foreach (var item in r.GetAllParents())
@@ -493,12 +493,12 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     public ActionResult SaveLayout(Int32 userid, String category, String name, String value)
     {
         if (!category.EqualIgnoreCase("LayoutSetting"))
-            return Json(203, "非授权操作，不允许保存系统布局以外的信息");
+            return Json(203, L.T("This operation is not authorized; only system layout settings can be saved."));
 
         // 防水平越权：仅允许保存当前登录用户自己的布局；系统管理员可代用户设置
         var cur = ManageProvider.User;
         if (cur == null || userid != cur.Id && !cur.Roles.Any(e => e.IsSystem))
-            return Json(403, "仅能保存自己的布局设置");
+            return Json(403, L.T("You can only save your own layout settings."));
 
         var para = Parameter.GetOrAdd(userid, category, name);
         para.SetItem("Value", value);
@@ -516,14 +516,14 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     /// <returns></returns>
     public async Task<ActionResult> Image(String id)
     {
-        if (id.IsNullOrEmpty()) return NotFound("非法附件编号");
+        if (id.IsNullOrEmpty()) return NotFound(L.T("Invalid attachment id."));
 
         // 去掉仅用于装饰的后缀名
         var p = id.IndexOf('.');
         if (p > 0) id = id[..p];
 
         var att = Attachment.FindById(id.ToLong());
-        if (att == null) return NotFound("找不到附件信息");
+        if (att == null) return NotFound(L.T("Attachment info not found."));
 
         // 细粒度附件访问权限校验
         var denied = CheckAttachmentAccess(att);
@@ -533,7 +533,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         if (!att.IsLocalStorage())
         {
             var url = AttachmentProvider.Provider.GetUrl(att.FilePath);
-            if (url.IsNullOrEmpty()) return NotFound("找不到附件文件");
+            if (url.IsNullOrEmpty()) return NotFound(L.T("Attachment file not found."));
             return Redirect(url);
         }
 
@@ -548,14 +548,14 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath))
         {
             var url = att.Source;
-            if (url.IsNullOrEmpty()) return NotFound("找不到附件文件");
+            if (url.IsNullOrEmpty()) return NotFound(L.T("Attachment file not found."));
 
             var rs = await att.Fetch(url);
-            if (!rs) return NotFound("附件远程抓取失败");
+            if (!rs) return NotFound(L.T("Failed to fetch remote attachment."));
 
             filePath = att.GetFilePath();
         }
-        if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath)) return NotFound("附件文件不存在");
+        if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath)) return NotFound(L.T("Attachment file does not exist."));
 
         // 设置文件哈希相关响应头
         Response.SetFileHashHeaders(att.Hash);
@@ -573,14 +573,14 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
     /// <returns></returns>
     public async Task<ActionResult> File(String id)
     {
-        if (id.IsNullOrEmpty()) return NotFound("非法附件编号");
+        if (id.IsNullOrEmpty()) return NotFound(L.T("Invalid attachment id."));
 
         // 去掉仅用于装饰的后缀名
         var p = id.IndexOf('.');
         if (p > 0) id = id[..p];
 
         var att = Attachment.FindById(id.ToLong());
-        if (att == null) return NotFound("找不到附件信息");
+        if (att == null) return NotFound(L.T("Attachment info not found."));
 
         // 细粒度附件访问权限校验
         var denied = CheckAttachmentAccess(att);
@@ -590,7 +590,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         if (!att.IsLocalStorage())
         {
             var url = AttachmentProvider.Provider.GetUrl(att.FilePath);
-            if (url.IsNullOrEmpty()) return NotFound("找不到附件文件");
+            if (url.IsNullOrEmpty()) return NotFound(L.T("Attachment file not found."));
             return Redirect(url);
         }
 
@@ -605,14 +605,14 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath))
         {
             var url = att.Source;
-            if (url.IsNullOrEmpty()) return NotFound("找不到附件文件");
+            if (url.IsNullOrEmpty()) return NotFound(L.T("Attachment file not found."));
 
             var rs = await att.Fetch(url);
-            if (!rs) return NotFound("附件远程抓取失败");
+            if (!rs) return NotFound(L.T("Failed to fetch remote attachment."));
 
             filePath = att.GetFilePath();
         }
-        if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath)) return NotFound("附件文件不存在");
+        if (filePath.IsNullOrEmpty() || !System.IO.File.Exists(filePath)) return NotFound(L.T("Attachment file does not exist."));
 
         // 设置文件哈希相关响应头
         Response.SetFileHashHeaders(att.Hash);

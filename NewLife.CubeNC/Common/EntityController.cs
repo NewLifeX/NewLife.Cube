@@ -24,13 +24,13 @@ public partial class EntityController<TEntity, TModel>
     [DisplayName("删除{type}")]
     public virtual ActionResult Delete(String id)
     {
-        var act = "删除";
+        var act = "Delete";
         var entity = FindData(id);
         try
         {
             act = ProcessDelete(entity);
 
-            if (Request.IsAjaxRequest()) return JsonRefresh($"{act}成功！");
+            if (Request.IsAjaxRequest()) return JsonRefresh(L.T("{0} succeeded!", act));
         }
         catch (Exception ex)
         {
@@ -39,7 +39,7 @@ public partial class EntityController<TEntity, TModel>
             WriteLog("Delete", false, err);
 
             if (Request.IsAjaxRequest())
-                return JsonRefresh($"{act}失败！{err}");
+                return JsonRefresh(L.T("{0} failed!", act) + err);
 
             throw;
         }
@@ -135,7 +135,7 @@ public partial class EntityController<TEntity, TModel>
 
             WriteLog("Add", false, err);
 
-            ViewBag.StatusMessage = SysConfig.Develop ? ("添加失败！" + err) : "添加失败！";
+            ViewBag.StatusMessage = SysConfig.Develop ? (L.T("Add failed!") + err) : L.T("Add failed!");
 
             // 添加失败，Id清零，否则会显示保存按钮
             entity[Factory.Unique.Name] = 0;
@@ -244,7 +244,7 @@ public partial class EntityController<TEntity, TModel>
         {
             WriteLog("Edit", false, err);
 
-            ViewBag.StatusMessage = SysConfig.Develop ? ("保存失败！" + err) : "保存失败！";
+            ViewBag.StatusMessage = SysConfig.Develop ? (L.T("Save failed!") + err) : L.T("Save failed!");
 
             if (IsJsonRequest) return Json(500, ViewBag.StatusMessage);
         }
@@ -275,7 +275,7 @@ public partial class EntityController<TEntity, TModel>
     public virtual ActionResult EnableSelect(String keys, String reason)
     {
         var count = EnableOrDisableSelect(true, reason);
-        return JsonRefresh($"共启用[{count}]个");
+        return JsonRefresh(L.T("Enabled {0} items", count));
     }
 
     /// <summary>批量禁用</summary>
@@ -286,7 +286,7 @@ public partial class EntityController<TEntity, TModel>
     public virtual ActionResult DisableSelect(String keys, String reason)
     {
         var count = EnableOrDisableSelect(false, reason);
-        return JsonRefresh($"共禁用[{count}]个");
+        return JsonRefresh(L.T("Disabled {0} items", count));
     }
     #endregion
 
@@ -457,7 +457,7 @@ public partial class EntityController<TEntity, TModel>
             tran.Commit();
         }
 
-        return JsonRefresh($"共删除{total}行数据，成功{success}行");
+        return JsonRefresh(L.T("Deleted {0} rows, {1} succeeded", total, success));
     }
 
     /// <summary>删除全部</summary>
@@ -515,7 +515,7 @@ public partial class EntityController<TEntity, TModel>
         }
 
         if (Request.IsAjaxRequest())
-            return JsonRefresh($"共删除{total}行数据，成功{success}行");
+            return JsonRefresh(L.T("Deleted {0} rows, {1} succeeded", total, success));
         else if (!url.IsNullOrEmpty())
             return Redirect(url);
         else

@@ -104,13 +104,13 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
     public ActionResult Kick(Int32 id)
     {
         var online = UserOnline.FindById(id);
-        if (online == null) return Json(1, "Online record not found");
+        if (online == null) return Json(1, L.T("The online record does not exist."));
 
         // 数据权限校验：非系统管理员只能强制下线自己的在线记录，防止越权踢人并吊销他人全部令牌
         var user = ManageProvider.User;
-        if (user == null) return Json(403, "请先登录");
+        if (user == null) return Json(403, L.T("Please sign in first."));
         if (!user.Roles.Any(e => e.IsSystem) && online.UserId != user.Id)
-            return Json(403, "仅能强制下线自己的在线记录");
+            return Json(403, L.T("You can only force offline your own online record."));
 
         // 1. 吊销该用户所有令牌（API/JWT 即时失效）
         var count = UserToken.RevokeByUser(online.UserId);
@@ -120,14 +120,14 @@ public class UserOnlineController : EntityController<UserOnline, UserOnlineModel
             SessionProvider.Instance.RemoveSession(online.SessionId);
 
         // 3. 标记记录为已强制下线，不删除（保留审计数据）
-        online.Status = "已强制下线";
+        online.Status = L.T("Forced offline");
         online.SaveAsync(3_000);
 
         // 4. 审计日志
         LogProvider.Provider.WriteLog(L.TLog("User online"), L.TLog("Force offline"), true,
             L.TLog("User [{0}] was forced offline and {1} tokens were revoked", online.Name, count), online.UserId, online.Name);
 
-        return Json(0, $"已强制下线，吊销{count}个令牌");
+        return Json(0, L.T("Forced offline; revoked {0} tokens.", count));
     }
     #endregion
 }

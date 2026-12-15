@@ -155,7 +155,7 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
             if (filterContext.HttpContext.Request.IsAjaxRequest())
             {
                 filterContext.HttpContext.Response.StatusCode = 401;
-                filterContext.Result = new JsonResult(new { code = 401, message = "没有登录或登录超时！" });
+                filterContext.Result = new JsonResult(new { code = 401, message = L.T("Not signed in or the session has expired!") });
             }
             else
             {

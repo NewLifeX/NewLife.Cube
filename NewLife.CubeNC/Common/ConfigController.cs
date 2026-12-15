@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.AI.Models;
 using NewLife.AI.Tools;
 using NewLife.Collections;
@@ -105,7 +105,7 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
         }
 
         var name = L.T(typeof(TConfig).GetDisplayName() ?? typeof(TConfig).Name);
-        return new { entity = name, description = "系统配置，可按分类查看各项设置项", mode, fields }.ToJson();
+        return new { entity = name, description = L.T("System configuration, grouped by category"), mode, fields }.ToJson();
     }
     #endregion
 
@@ -119,8 +119,8 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
         var dic = AiFormHelper.ParseFieldValues(values);
         if (dic == null || dic.Count == 0)
         {
-            var err = new { kind = "fill_form", count = 0, message = "未收到有效的字段值字典" }.ToJson();
-            return new ToolResult(ToolContent.ForUser(err), ToolContent.ForLlm("[fill_form 参数错误] 未收到有效的字段值字典。请先调用 get_form_schema 获取字段结构，再以 {\"字段名\":值} 形式传入 values 参数。"))
+            var err = new { kind = "fill_form", count = 0, message = L.T("No valid field value dictionary received.") }.ToJson();
+            return new ToolResult(ToolContent.ForUser(err), ToolContent.ForLlm(L.T("[fill_form argument error] No valid field value dictionary received. Call get_form_schema to inspect the fields, then pass values as a JSON object mapping field names to values.")))
             {
                 IsError = true
             };
@@ -160,7 +160,7 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
         }
 
         var user = new { kind = "fill_form", values = rs, count = rs.Count, skipped, errors }.ToJson();
-        var llm = $"已生成 {rs.Count} 个配置字段值（跳过 {skipped.Count} 个，失败 {errors.Count} 个），已预填到表单，请提示用户检查后提交。";
+        var llm = L.T("Generated {0} configuration field values ({1} skipped, {2} failed) and pre-filled the form. Please ask the user to review and submit.", rs.Count, skipped.Count, errors.Count);
         return new ToolResult(ToolContent.ForUser(user), ToolContent.ForLlm(llm));
     }
 
@@ -170,22 +170,22 @@ public class ConfigController<TConfig> : ObjectController<TConfig>, IFormAiConte
     public virtual String BuildFormSystemPrompt(AiChatRequest req)
     {
         var sysName = CubeLocalization.GetSystemName();
-        if (sysName.IsNullOrEmpty()) sysName = "魔方后台管理系统";
+        if (sysName.IsNullOrEmpty()) sysName = L.T("Cube admin console");
 
         var sb = Pool.StringBuilder.Get();
-        sb.AppendLine($"你是{sysName}的 AI 助手，正在协助管理员操作当前页面。");
+        sb.AppendLine(L.T("You are the AI assistant of {0}, helping an administrator work on the current page.", sysName));
         sb.AppendLine();
-        sb.AppendLine("当前页面为系统配置表单页（如魔方设置），可协助查看与填写配置项。");
+        sb.AppendLine(L.T("The current page is a system configuration form (such as Cube settings); you can help review and fill in configuration items."));
         sb.AppendLine();
-        sb.AppendLine("可用工具：get_form_schema / fill_form / get_page_context / get_system_info / run_js（详细说明见函数定义，按需调用）");
+        sb.AppendLine(L.T("Available tools: get_form_schema / fill_form / get_page_context / get_system_info / run_js (see the function definitions; call them when needed)"));
         sb.AppendLine();
-        sb.AppendLine("规则：");
-        sb.AppendLine("1. 使用简体中文回答，语言简洁专业");
-        sb.AppendLine("2. 用户要求新建/填写/补全配置时，先调用 get_form_schema 了解配置项，再调用 fill_form 生成值（对值为空的可填字段生成合理值；对已有值的字段保持原值或按用户要求调整；不要编造或修改敏感配置如 ApiKey/Secret/Token），最后提示用户检查后提交");
-        sb.AppendLine("3. 用户询问当前页面内容/配置现状时，调用 get_page_context 获取页面上下文，再给出分析与结论");
-        sb.AppendLine("4. 用户询问系统状态/诊断时，调用 get_system_info");
-        sb.AppendLine("5. 用户要求读取或操作当前页面元素时，可调用 run_js 执行 JavaScript；修改页面内容或提交表单等写操作前，先向用户说明将执行的操作");
-        sb.AppendLine("6. 不要编造数据；信息不足时主动询问用户澄清");
+        sb.AppendLine(L.T("Rules:"));
+        sb.AppendLine(L.T("1. Answer in the same language as the user's question, concisely and professionally"));
+        sb.AppendLine(L.T("2. When the user asks to create, fill in or complete configuration, call get_form_schema first to inspect the fields, then call fill_form to generate values (invent reasonable values for empty writable fields, keep existing values or adjust as requested, never fabricate or modify sensitive values such as ApiKey/Secret/Token); finally ask the user to review before submitting"));
+        sb.AppendLine(L.T("3. When the user asks about the current page or configuration state, call get_page_context to collect the page context, then give your analysis and conclusion"));
+        sb.AppendLine(L.T("4. When the user asks about system status or diagnostics, call get_system_info"));
+        sb.AppendLine(L.T("5. When the user asks to read or operate elements of the current page, you may call run_js; explain any write operation before running it"));
+        sb.AppendLine(L.T("6. Never invent data; ask the user for clarification when information is insufficient"));
 
         return sb.Return(true);
     }

@@ -508,7 +508,7 @@ public class UserController : EntityController<User, UserModel>
 
         // 默认登录提示，没有新用户之前
         if (model.LoginTip.IsNullOrEmpty() && XCode.Membership.User.Meta.Count <= 1)
-            model.LoginTip = "首个注册登录用户成为管理员，默认用户admin/admin，推荐第三方登录";
+            model.LoginTip = L.T("The first registered user becomes the administrator. The default account is admin/admin; third-party sign-in is recommended.");
 
         if (model.ResourceUrl.IsNullOrEmpty()) model.ResourceUrl = "/Content";
         model.ResourceUrl = model.ResourceUrl.TrimEnd('/');
@@ -566,7 +566,7 @@ public class UserController : EntityController<User, UserModel>
             }
 
             // 如果我们进行到这一步时某个地方出错，则重新显示表单
-            ModelState.AddModelError("username", "提供的用户名或密码不正确。");
+            ModelState.AddModelError("username", L.T("Incorrect username or password!"));
         }
         catch (Exception ex)
         {
@@ -599,7 +599,7 @@ public class UserController : EntityController<User, UserModel>
             return Json(new
             {
                 code = 500,
-                message = "已登录，无需获取密钥"
+                message = L.T("Already signed in; no key is needed.")
             });
         }
         try
@@ -699,7 +699,7 @@ public class UserController : EntityController<User, UserModel>
         var data = PersonalDataExport.Build(user);
         var json = NewLife.Serialization.JsonHelper.ToJson(data, true);
         var bytes = Encoding.UTF8.GetBytes(json);
-        var fileName = $"{user.Name}-个人数据-{DateTime.Now:yyyyMMdd}.json";
+        var fileName = $"{user.Name}-{L.T("Personal data")}-{DateTime.Now:yyyyMMdd}.json";
 
         return File(bytes, "application/json; charset=utf-8", fileName);
     }
@@ -889,7 +889,7 @@ public class UserController : EntityController<User, UserModel>
             var result = _userService.Register(registerModel, HttpContext);
             if (result == null || !result.IsSuccess || result.Data == null)
             {
-                var msg = result?.Message ?? "注册失败";
+                var msg = result?.Message ?? L.T("Registration failed. Please try again later.");
                 if (IsJsonRequest) return Json(500, msg);
 
                 throw new ArgumentException(msg, nameof(registerModel));
@@ -966,7 +966,7 @@ public class UserController : EntityController<User, UserModel>
         LogProvider.Provider.WriteLog(L.TLog("User"), L.TLog("Revoke tokens"), true,
             L.TLog("Revoked {0} tokens of user [{1}]", count, user.Name), id, user.Name);
 
-        if (IsJsonRequest) return Json(0, $"已吊销 {count} 个令牌");
+        if (IsJsonRequest) return Json(0, L.T("Revoked {0} tokens.", count));
 
         return RedirectToAction("Edit", new { id });
     }

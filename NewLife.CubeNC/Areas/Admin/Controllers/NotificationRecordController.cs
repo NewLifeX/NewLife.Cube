@@ -235,7 +235,7 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
         var (userId, admin, name) = GetCurrentUser();
         var count = NotificationRecord.MarkAllRead(userId, name, admin);
 
-        return Json(0, $"已读{count}条");
+        return Json(0, L.T("Marked {0} as read", count));
     }
 
     /// <summary>批量标记站内信已读</summary>

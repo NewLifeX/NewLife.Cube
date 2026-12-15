@@ -76,9 +76,9 @@ public class AccessRuleController : EntityController<AccessRule, AccessRuleModel
             if (data is not AccessRule rule || !rule.IsAutoBlock) return "-";
             if (rule.ExpireTime.Year <= 2000) return "-";
 
-            var text = rule.ExpireTime <= DateTime.Now ? "已过期" : rule.ExpireTime.ToString("MM-dd HH:mm");
+            var text = rule.ExpireTime <= DateTime.Now ? L.T("Expired") : rule.ExpireTime.ToString("MM-dd HH:mm");
 
-            return $"<a href=\"/Admin/AccessRule/Unblock?id={rule.Id}\" data-action=\"action\" data-confirm=\"确认解除对 {rule.IP} 的封禁？\">{text}</a>";
+            return $"<a href=\"/Admin/AccessRule/Unblock?id={rule.Id}\" data-action=\"action\" data-confirm=\"{L.T("Confirm unblocking {0}?", rule.IP)}\">{text}</a>";
         }
     }
 }

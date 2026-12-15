@@ -49,14 +49,14 @@
                 <div class="brand-logo">
                     @if (!Model.Logo.IsNullOrEmpty())
                     {
-                        <img src="@Model.Logo" alt="@Model.DisplayName" />
+                        <img src="@Model.Logo" alt="@CubeLocalization.GetSystemName()" />
                     }
                     else
                     {
                         <i class="fa fa-cloud"></i>
                     }
                 </div>
-                <h1>@Model.DisplayName</h1>
+                <h1>@CubeLocalization.GetSystemName()</h1>
                 <p>@L.T("Sign in to access the management console")</p>
             </div>
 
