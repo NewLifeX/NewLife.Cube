@@ -89,6 +89,15 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
 
             // 区域外控制器只有显式声明权限位时才需要菜单承载授权；仅登录不建菜单
             create = MenuHelper.NeedPermissionMenu(ctrl.ControllerTypeInfo);
+
+            // 仅登录的区域外控制器不需要查菜单；菜单只用于承载细粒度权限
+            if (!create)
+            {
+                if (AuthorizeCore(filterContext.HttpContext, null, out var loginUser)) return;
+
+                HandleUnauthorizedRequest(filterContext, null, loginUser);
+                return;
+            }
         }
 
         //using var span = DefaultTracer.Instance?.NewSpan(nameof(OnAuthorization));
