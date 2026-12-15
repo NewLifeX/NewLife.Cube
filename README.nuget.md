@@ -181,6 +181,7 @@ Default login: `admin/admin`; the first user becomes administrator.
 - XCode tutorial: <https://newlifex.com/xcode>
 - Core library tutorial: <https://newlifex.com/core>
 - Requirements, feature list and architecture (Chinese): [`Doc/`](https://github.com/NewLifeX/NewLife.Cube/blob/master/Doc/)
+- Multi-tenancy (tenant roles, default roles, tenant visibility switches): [`Doc/TENANT-多租户.md`](https://github.com/NewLifeX/NewLife.Cube/blob/master/Doc/TENANT-多租户.md)
 
 ## Contributing
 
