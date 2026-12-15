@@ -7,7 +7,8 @@
  *
  * 本文件只补两件 CubeTable 不该内置的事：
  *   - 页头（标题可由 `ListPageHeader` Section 覆盖，默认 `ListPageHeader.vue`）；
- *   - 「图表」（`charts` 是魔方后台专属能力，放统计行右侧与「设置列」「刷新」同组）。
+ *   - 「图表」按钮（`charts` 是魔方后台专属能力，放工具栏右侧、高级菜单左侧）；
+ *   - 数字卡片默认以紧凑小卡片放工具栏操作按钮之后（`layout.toolbar` 可覆盖）。
  */
 import { defineAsyncComponent, inject } from 'vue';
 import { useRoute } from 'vue-router';
@@ -65,6 +66,11 @@ const PageHeaderComp: Component = headerLoader
 
 /** 列表上方的可视化声明（zone 为空视为 top） */
 const topCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'top');
+/** 工具栏内联小卡片：默认启用，layout.toolbar 显式为 false 时仍按 zone 放上/下方 */
+const toolbarCards = (ctx: { cards?: { value?: CubeCardItem[] } }) =>
+  topCards(ctx).filter((item) => item.layout?.toolbar !== false);
+const cardBoard = (ctx: { cards?: { value?: CubeCardItem[] } }) =>
+  topCards(ctx).filter((item) => item.layout?.toolbar === false);
 const topCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone<CubeChartItem>(ctx.charts?.value, 'top');
 /** 列表下方的可视化声明（zone 显式声明 bottom） */
 const bottomCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'bottom');
@@ -79,8 +85,18 @@ const bottomCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) => pickZone
     </template>
 
     <template #header-extra="{ ctx }">
-      <CardRow :items="topCards(ctx)" :charts="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <CardRow :items="cardBoard(ctx)" :charts="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
       <ChartBoard :items="topCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+    </template>
+
+    <template #inline-cards="{ ctx }">
+      <CardRow
+        compact
+        :items="toolbarCards(ctx)"
+        :charts="ctx.charts?.value ?? []"
+        :api="apiPrefix"
+        :query="ctx.query?.value ?? {}"
+      />
     </template>
 
     <template #toolbar-extra="{ ctx }">

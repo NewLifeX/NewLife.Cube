@@ -243,8 +243,10 @@ const ctx = useCubeEngine({
 1. 列、条件、表单默认由 `meta` 元数据生成（MES 是页面各写一遍 `columns` / `formFields`）；
    要自己写列就用 `#default`。
 2. 取数失败就地说明在表格空态里，不再顶部弹错误条（`ElMessage` 由引擎统一提示）。
-3. 「图表」这类后台专属能力不属于组件：由页面经 `#toolbar-extra` 挂到工具栏右侧，与高级菜单、「设置列」「刷新」同组
-   （共用 `core/views/components/ListChartButton.vue`；操作区第一位留给业务按钮）。
+3. 「图表」这类后台专属能力不属于组件：由页面经 `#toolbar-extra` 挂到工具栏右侧，位于高级菜单左侧、
+   「设置列」「刷新」同组（共用 `core/views/components/ListChartButton.vue`；操作区第一位留给业务按钮）。
+   数字卡片默认经 `#inline-cards` 以紧凑小卡片挂在操作按钮之后、图表按钮之前；配置 `layout.toolbar: false`
+   可回退到上方/下方大卡片区。
 
 ---
 

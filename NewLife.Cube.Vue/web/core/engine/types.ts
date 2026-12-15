@@ -177,6 +177,8 @@ export interface CubeVisualLayout {
   span?: number;
   /** 高度（px） */
   height?: number;
+  /** 是否允许渲染在工具栏（小卡片），默认 true；显式 false 时按 zone 留在上方/下方 */
+  toolbar?: boolean;
 }
 
 /** 图表声明（`meta.charts[]`） */

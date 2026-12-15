@@ -25,8 +25,10 @@ const props = withDefaults(
     query?: Record<string, unknown>;
     /** 页面图表声明。卡片声明了 `chart` 时点卡片打开对应图表 */
     charts?: CubeChartItem[];
+    /** 紧凑模式：放在工具栏一行内的小卡片 */
+    compact?: boolean;
   }>(),
-  { items: () => [], api: '', query: undefined, charts: () => [] },
+  { items: () => [], api: '', query: undefined, charts: () => [], compact: false },
 );
 
 const values = ref<Record<string, CubeCardValue>>({});
@@ -138,7 +140,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="visibleCards.length" class="cv-cards">
+  <div v-if="visibleCards.length" class="cv-cards" :class="{ 'cv-cards--compact': compact }">
     <div
       v-for="item in visibleCards"
       :key="item.key"
@@ -180,6 +182,44 @@ watch(
   grid-template-columns: repeat(24, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
+}
+.cv-cards--compact {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+.cv-cards--compact > * {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+.cv-cards--compact .cv-cards__item {
+  flex: 0 0 auto;
+  min-width: 132px;
+  padding: 6px 10px;
+  gap: 8px;
+  border-radius: 6px;
+}
+.cv-cards--compact .cv-cards__icon {
+  width: 28px;
+  height: 28px;
+}
+.cv-cards--compact .cv-cards__title {
+  font-size: 11px;
+  line-height: 15px;
+}
+.cv-cards--compact .cv-cards__value {
+  margin-top: 1px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.cv-cards--compact .cv-cards__change {
+  margin-left: 4px;
+  font-size: 11px;
 }
 .cv-cards__item {
   min-width: 0;

@@ -75,6 +75,35 @@ describe('CubeTableToolbar 结构', () => {
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
   });
 
+  it('应该把工具插槽排在高级菜单左侧、设置列排在高级菜单右侧', () => {
+    const { wrapper } = mountToolbar({
+      slots: {
+        'toolbar-extra': '<button class="chart">图表</button>',
+        'column-setting': '<button class="cols">设置列</button>',
+      },
+    });
+
+    const controls = wrapper.find('.ctt-controls').element;
+    const chart = controls.querySelector('.chart');
+    const advanced = controls.querySelector('[data-role="advanced"]');
+    const cols = controls.querySelector('.cols');
+    expect(chart).not.toBeNull();
+    expect(advanced).not.toBeNull();
+    expect(cols).not.toBeNull();
+    expect(chart!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(advanced!.compareDocumentPosition(cols!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('应该把内联卡片主题插槽渲染在操作按钮之后、右侧控件之前', () => {
+    const { wrapper } = mountToolbar({
+      slots: { 'inline-cards': '<span class="inline-card">指标卡</span>' },
+    });
+
+    expect(wrapper.find('.ctt-actions .cta-left').exists()).toBe(true);
+    expect(wrapper.find('.ctt-actions .inline-card').exists()).toBe(true);
+    expect(wrapper.find('.ctt-controls .inline-card').exists()).toBe(false);
+  });
+
   it('应该整行不渲染 当没有任何操作、指标与控制时', () => {
     const { wrapper } = mountToolbar({
       flags: { add: false, advanced: false },

@@ -17,6 +17,9 @@ public class ChartLayout
 
     /// <summary>高度（px）。缺省由前端按卡片类型决定</summary>
     public Int32 Height { get; set; }
+
+    /// <summary>数字卡片是否渲染在工具栏（小卡片）。默认 true；显式 false 时按 Zone 留在上方/下方</summary>
+    public Boolean Toolbar { get; set; } = true;
 }
 
 /// <summary>图表形态</summary>

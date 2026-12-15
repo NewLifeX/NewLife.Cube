@@ -29,6 +29,7 @@ const RESERVED_SLOTS = [
   'header-extra',
   'actions',
   'actions-extra',
+  'inline-cards',
   'search',
   'search-bar',
   'search-advanced',
@@ -168,6 +169,9 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
         </template>
         <template v-if="slots['actions-extra']" #actions-extra="scope">
           <slot name="actions-extra" v-bind="scope" />
+        </template>
+        <template v-if="slots['inline-cards']" #inline-cards="scope">
+          <slot name="inline-cards" v-bind="scope" />
         </template>
         <template v-if="slots.metrics" #metrics="scope">
           <slot name="metrics" v-bind="scope" />

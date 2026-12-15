@@ -35,12 +35,21 @@ const PageHeaderComp: Component = headerLoader
     </template>
     <template #header-extra="{ ctx }">
       <CardRow
-        :items="ctx.cards?.value ?? []"
+        :items="(ctx.cards?.value ?? []).filter((item) => item.layout?.toolbar === false)"
         :api="apiPrefix"
         :query="ctx.query?.value ?? {}"
         :charts="ctx.charts?.value ?? []"
       />
       <ChartBoard :items="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+    </template>
+    <template #inline-cards="{ ctx }">
+      <CardRow
+        compact
+        :items="(ctx.cards?.value ?? []).filter((item) => item.layout?.toolbar !== false)"
+        :api="apiPrefix"
+        :query="ctx.query?.value ?? {}"
+        :charts="ctx.charts?.value ?? []"
+      />
     </template>
     <template #toolbar-extra="{ ctx }">
       <ListChartButton :api="apiPrefix" :items="ctx.charts?.value ?? []" :query="ctx.query?.value ?? {}" />

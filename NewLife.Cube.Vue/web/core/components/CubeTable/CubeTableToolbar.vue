@@ -3,7 +3,7 @@
  * 合并后的表格工具栏
  *
  * 一行承载三块：左侧操作（新增/业务/批量条）、中间指标、右侧视图控制
- * （业务追加控件、高级菜单、图表、设置列、刷新）。
+ * （业务追加控件、图表等工具、高级菜单、设置列、刷新）。
  * 取代原先「操作栏 + 指标行」两层横条，表格因此上移一层。
  */
 import { computed, useSlots } from 'vue';
@@ -71,6 +71,7 @@ const visible = computed(
       slots.actions ||
         slots['actions-extra'] ||
         slots['toolbar-extra'] ||
+    slots['inline-cards'] ||
         slots['column-setting'],
     ) ||
     resolvedFlags.value.add ||
@@ -87,6 +88,7 @@ const visible = computed(
           <slot name="actions" v-bind="scope" />
         </template>
       </CubeTableActions>
+      <slot name="inline-cards" :ctx="ctx" />
     </div>
 
     <CubeTableMetricList v-if="hasMetrics" :ctx="ctx" :metrics="metrics">
@@ -97,13 +99,13 @@ const visible = computed(
 
     <div class="ctt-controls">
       <slot name="actions-extra" :ctx="ctx" />
+      <slot name="toolbar-extra" :ctx="ctx" />
       <CubeTableAdvancedMenu
         v-if="resolvedFlags.advanced"
         :ctx="ctx"
         :actions="actions"
         :flags="resolvedFlags"
       />
-      <slot name="toolbar-extra" :ctx="ctx" />
       <slot name="column-setting" />
       <!-- 矩形图标钮（非 circle），与「高级」等同尺寸同圆角 -->
       <el-button
@@ -135,6 +137,7 @@ const visible = computed(
   gap: 8px;
   flex-wrap: wrap;
   min-width: 0;
+  flex: 0 1 auto;
 }
 .ctt-controls {
   display: flex;
