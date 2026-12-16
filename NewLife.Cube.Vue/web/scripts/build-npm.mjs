@@ -56,9 +56,9 @@ function createExports(files) {
 
 /** 写出可直接交给 npm pack 或 npm publish 的独立包。 */
 function writeManifest(directory, files, exports) {
-  const { name, description, type, dependencies, peerDependencies, engines } = manifest;
+  const { name, description, type, repository, dependencies, peerDependencies, engines } = manifest;
   const artifact = {
-    name, version, description, type, files, exports,
+    name, version, description, type, repository, files, exports,
     dependencies: { ...dependencies, '@newlifex/cube': cubeVersion },
     peerDependencies: { ...peerDependencies, vite: '^6.0.0' },
     engines,
