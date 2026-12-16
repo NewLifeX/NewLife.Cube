@@ -1,9 +1,10 @@
 // npm 稳定版发布守卫：本地包版本必须高于 npm latest，避免在旧提交打标签把 latest 降级。
-// 用法：node scripts/npm-release-guard.mjs <npm-latest>
+// 用法：node scripts/npm-release-guard.mjs <npm-latest> [仓库相对 package.json 路径]
 // 输出：skip=true|false，供 publish-npm.yml 写入 GITHUB_OUTPUT。
 import { readFileSync } from 'node:fs';
 
-const pkg = JSON.parse(readFileSync(new URL('../packages/cube/package.json', import.meta.url), 'utf8'));
+const manifest = process.argv[3] || 'packages/cube/package.json';
+const pkg = JSON.parse(readFileSync(new URL(`../${manifest}`, import.meta.url), 'utf8'));
 const latest = process.argv[2] || '';
 
 function parse(version) {

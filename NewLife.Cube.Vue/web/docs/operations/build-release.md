@@ -23,6 +23,24 @@ pnpm build
 也可先执行 `pnpm build:npm`，再将 `dist/npm` 交给 npm 发布。
 构建读取 `CUBE_VUE_VERSION` 和 `CUBE_JS_VERSION` 作为 Vue 包版本及公共逻辑包版本的可选覆盖。
 
+### 自动发布
+
+`publish-npm-vue.yml` 在 GitHub `master` 上收到 Vue 源码、基础包或工作区依赖的相关变更时，
+发布带时间戳的 `@newlifex/cube-vue@beta`。推送 `v*` 标签时，按 `web/package.json` 的版本发布
+`latest`，只有高于 npm 当前稳定标签的版本才会发布。也可在 Actions 手动运行，`master` 发布
+`beta`，其他引用发布 `latest`。
+
+Vue 包使用已在 npmjs.org 上可安装的基础包版本。预发布使用同一基础版本、同一份基础包源码的
+正式版或 beta，稳定版依赖 `packages/cube/package.json` 中的正式版本。两个包在同一次推送中
+发版时，Vue 流水线会等待对应的基础包出现在 npm。npmjs.org 发布成功后，流水线再尝试分发到
+GitHub Packages。
+
+首次发布需要由 npm 组织维护者创建 `@newlifex/cube-vue`。可以先打包一个依赖已发布基础包的
+beta 版本，用 `npm stage publish ./dist/npm --access public --tag beta` 暂存并在 npm 上审批。
+在包的 Settings 添加 Trusted Publisher，组织填 `NewLifeX`，仓库填 `NewLife.Cube`，工作流名填
+`publish-npm-vue.yml`，允许 `npm publish`，然后在有效期内从 `master` 跑一次该工作流。
+如果已有可发布此包的仓库 `NPM_TOKEN`，流水线会在 OIDC 发布失败时尝试用它发布。
+
 宿主通过包导出导入 Vite 插件、Vue 组件和工具函数。将旧 Vite 配置中指向包目录的
 `@newlifex/cube-vue` 路径别名移除，使包管理器按 `package.json` 的 `exports` 解析。
 宿主入口继续加载 `@newlifex/cube-vue/core/global.css`，该入口包含预编译组件的样式。

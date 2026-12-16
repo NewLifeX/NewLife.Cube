@@ -1,0 +1,116 @@
+name: publish-npm-vue
+
+on:
+  push:
+    tags: [ 'v*' ]
+    branches: [ master ]
+    paths:
+      - 'NewLife.Cube.Vue/web/**'
+      - 'packages/cube/**'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - 'scripts/cube-vue-npm-release.mjs'
+      - 'scripts/npm-release-guard.mjs'
+      - '.github/workflows/publish-npm-vue.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-npm-vue-${{ github.ref == 'refs/heads/master' && 'beta' || 'latest' }}
+
+jobs:
+  build-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    env:
+      DIST_TAG: ${{ github.ref == 'refs/heads/master' && 'beta' || 'latest' }}
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        # 用基础包的 npm gitHead 核对已发布版本对应的源码。
+        fetch-depth: 0
+        persist-credentials: false
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    - name: Plan Vue npm release
+      id: plan
+      run: node scripts/cube-vue-npm-release.mjs "$DIST_TAG"
+
+    - uses: pnpm/action-setup@v6
+      if: steps.plan.outputs.skip == 'false'
+      with:
+        version: 9.15.0
+
+    - name: Install
+      if: steps.plan.outputs.skip == 'false'
+      run: pnpm install --frozen-lockfile
+
+    - name: Test Vue
+      if: steps.plan.outputs.skip == 'false'
+      run: pnpm --filter @newlifex/cube-vue run test:unit
+
+    - name: Build and pack Vue npm package
+      if: steps.plan.outputs.skip == 'false'
+      env:
+        CUBE_VUE_VERSION: ${{ steps.plan.outputs.version }}
+        CUBE_JS_VERSION: ${{ steps.plan.outputs.cube-version }}
+      run: pnpm --filter @newlifex/cube-vue run pack:npm
+
+    - name: Publish to npmjs.org
+      id: publish-oidc
+      if: steps.plan.outputs.skip == 'false'
+      continue-on-error: true
+      working-directory: NewLife.Cube.Vue/web/dist/npm
+      run: npm publish --provenance --access public --tag "$DIST_TAG"
+
+    - name: Publish to npmjs.org (NPM_TOKEN fallback)
+      id: publish-token
+      if: steps.publish-oidc.outcome == 'failure' && env.HAS_NPM_TOKEN == 'true'
+      continue-on-error: true
+      working-directory: NewLife.Cube.Vue/web/dist/npm
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: |
+        printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/.npmrc.vue"
+        NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc.vue" npm publish --access public --tag "$DIST_TAG"
+
+    - name: Report publish failure
+      if: steps.publish-oidc.outcome == 'failure' && steps.publish-token.outcome != 'success'
+      run: |
+        echo "::error::请在 @newlifex/cube-vue 的 npm Settings 将 Trusted Publisher 设为 NewLifeX/NewLife.Cube 的 publish-npm-vue.yml。首次创建包及暂存审批见 web/docs/operations/build-release.md。"
+        exit 1
+
+    - name: Verify public npm version
+      if: steps.plan.outputs.skip == 'false'
+      env:
+        VERSION: ${{ steps.plan.outputs.version }}
+      run: |
+        for attempt in {1..6}; do
+          PUBLISHED=$(npm view "@newlifex/cube-vue@$DIST_TAG" version --prefer-online --fetch-retries=0 || true)
+          if [ "$PUBLISHED" = "$VERSION" ]; then
+            exit 0
+          fi
+          if [ "$attempt" -lt 6 ]; then sleep 10; fi
+        done
+        echo "::error::npmjs 尚无法安装 @newlifex/cube-vue@$VERSION，请检查 npm 发布结果或暂存审批状态。"
+        exit 1
+
+    - name: Publish to GitHub Packages
+      if: steps.plan.outputs.skip == 'false'
+      continue-on-error: true
+      working-directory: NewLife.Cube.Vue/web/dist/npm
+      env:
+        NODE_AUTH_TOKEN: ${{ github.token }}
+      run: |
+        printf '%s\n' '@newlifex:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/.npmrc.vue-github"
+        NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/.npmrc.vue-github" npm publish --registry=https://npm.pkg.github.com --access public --tag "$DIST_TAG"
