@@ -33,6 +33,12 @@ public class ImportContext : IExtend
     /// <summary>字段列表</summary>
     public FieldItem[] Fields { get; set; }
 
+    /// <summary>当前工作表名称</summary>
+    public String Sheet { get; set; }
+
+    /// <summary>当前批次中已确认未变更的行数</summary>
+    internal Int32 Unchanged { get; set; }
+
     /// <summary>数据表已有总行数。用于批判导入时使用哪一种策略</summary>
     public Int64? TotalCount { get; set; }
 

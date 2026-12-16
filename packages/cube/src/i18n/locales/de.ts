@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': '{total} Zeilen gelesen, {success} geschrieben, {failed} fehlgeschlagen, {notWritten} nicht geschrieben.',
+  'engine.importUnchanged': '{unchanged} Zeilen sind unverändert.',
+  'grid.importRow': 'Zeile {row}',
+  'grid.importBatch': 'Stapelverarbeitungsfehler',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -282,7 +287,7 @@ export default {
   'engine.notFileStream': 'Die Exportantwort ist kein Dateistream',
   'engine.importFailed': 'Import fehlgeschlagen',
   'engine.importSuccess': 'Importiert',
-  'engine.importNothing': '{message}, es wurden keine Daten importiert. Bitte prüfen Sie, ob die Kopfzeile der Tabelle zur Importvorlage passt',
+  'engine.importNothing': 'Es wurden keine Daten importiert.',
   'response.invalidData': 'Ungültige Antwortdaten',
   'response.operationFailed': 'Vorgang fehlgeschlagen',
   'response.networkErrorRetry': 'Netzwerkanforderung fehlgeschlagen, bitte versuchen Sie es später erneut',

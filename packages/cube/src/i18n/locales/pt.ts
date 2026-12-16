@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'Linhas lidas: {total}. Gravadas: {success}. Com falha: {failed}. Não gravadas: {notWritten}.',
+  'engine.importUnchanged': '{unchanged} linhas permaneceram inalteradas.',
+  'grid.importRow': 'Linha {row}',
+  'grid.importBatch': 'Erro de lote',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -282,7 +287,7 @@ export default {
   'engine.notFileStream': 'A resposta da exportação não é um fluxo de arquivo',
   'engine.importFailed': 'Falha na importação',
   'engine.importSuccess': 'Importado',
-  'engine.importNothing': '{message}, nenhum dado foi importado. Verifique se o cabeçalho da tabela corresponde ao modelo de importação',
+  'engine.importNothing': 'Nenhum dado foi importado.',
   'response.invalidData': 'Dados de resposta inválidos',
   'response.operationFailed': 'Falha na operação',
   'response.networkErrorRetry': 'Falha na requisição de rede, tente novamente mais tarde',

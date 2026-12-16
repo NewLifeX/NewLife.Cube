@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'Прочитано строк: {total}. Записано: {success}. С ошибками: {failed}. Не записано: {notWritten}.',
+  'engine.importUnchanged': 'Строк без изменений: {unchanged}.',
+  'grid.importRow': 'Строка {row}',
+  'grid.importBatch': 'Ошибка пакета',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -282,7 +287,7 @@ export default {
   'engine.notFileStream': 'Ответ экспорта не является файловым потоком',
   'engine.importFailed': 'Ошибка импорта',
   'engine.importSuccess': 'Импортировано',
-  'engine.importNothing': '{message}, данные не импортированы. Проверьте, совпадает ли заголовок таблицы с шаблоном импорта',
+  'engine.importNothing': 'Данные не импортированы.',
   'response.invalidData': 'Недопустимые данные ответа',
   'response.operationFailed': 'Операция не выполнена',
   'response.networkErrorRetry': 'Ошибка сетевого запроса, повторите позже',

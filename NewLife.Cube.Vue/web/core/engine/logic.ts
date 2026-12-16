@@ -235,18 +235,32 @@ export function isZeroRowImport(
   return patterns.some((p) => p.test(message));
 }
 
-/** 从 `ApiResponse` 形态的导入响应中解析结果（`code===0` 视为成功） */
+/** 从 ApiResponse 读取导入结果，优先采用报告中的实际写入行数。 */
 export function parseImportResult(res: unknown): ImportResult {
   const body = (res ?? {}) as { code?: number; message?: string; data?: unknown };
   const message = typeof body.message === 'string' ? body.message : undefined;
-  const rows = message ? extractImportRows(message) : null;
+  const report = body.data as Record<string, unknown> | null | undefined;
+  const success = importCount(report?.success);
+  const total = importCount(report?.total);
+  const counts = success == null || total == null ? undefined : {
+    total,
+    success,
+    failed: importCount(report?.failed) ?? 0,
+    notWritten: importCount(report?.notWritten) ?? Math.max(0, total - success),
+    unchanged: importCount(report?.unchanged) ?? 0,
+  };
   return {
     ok: body.code === undefined || body.code === 0,
     message,
-    rows,
+    rows: success ?? (message ? extractImportRows(message) ?? (isZeroRowImport(message) ? 0 : null) : null),
+    counts,
     failures: readImportFailures(res),
     raw: res,
   };
+}
+
+function importCount(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 }
 
 /** 从导入响应里取出失败行。结构化列表优先，多行文案退化为逐行原因 */
@@ -278,14 +292,21 @@ function toImportFailure(item: unknown): ImportFailureRow | null {
   const record = item as Record<string, unknown>;
   const message = String(record.message ?? record.error ?? record.reason ?? '').trim();
   if (!message) return null;
-  const row = Number(record.row ?? record.line ?? record.index);
-  return Number.isFinite(row) && row > 0 ? { row, message } : { message };
+  const index = record.row ?? record.line ?? record.index;
+  const row = index == null || index === '' ? NaN : Number(index);
+  return {
+    row: Number.isSafeInteger(row) && row > 0 ? row : undefined,
+    batch: Number.isSafeInteger(row) && row <= 0 ? true : undefined,
+    sheet: typeof record.sheet === 'string' ? record.sheet : undefined,
+    column: typeof record.column === 'string' ? record.column : undefined,
+    message,
+  };
 }
 
-/** 失败明细值得单独弹出：有行号，或不止一行原因 */
+/** 批次错误、可定位的行或多条原因单独展示 */
 export function shouldShowImportDetail(failures?: ImportFailureRow[] | null): boolean {
   if (!failures?.length) return false;
-  return failures.length > 1 || failures.some((item) => item.row != null);
+  return failures.length > 1 || failures.some((item) => item.batch || item.row != null);
 }
 
 /** 解析文案里的落库行数：优先「成功[N]行」，其次「共N行」；解析不出返回 null */

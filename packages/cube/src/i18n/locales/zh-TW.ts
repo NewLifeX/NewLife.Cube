@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': '已讀取 {total} 列，成功寫入 {success} 列，失敗 {failed} 列，未寫入 {notWritten} 列。',
+  'engine.importUnchanged': '其中 {unchanged} 列未變更。',
+  'grid.importRow': '第 {row} 列',
+  'grid.importBatch': '批次錯誤',
+  'grid.importDetailSeparator': '：',
   'menu.home': '首頁',
   'button.cancel': '取消',
   'button.save': '儲存',
@@ -289,7 +294,7 @@ export default {
   'engine.notFileStream': '匯出回應不是檔案串流',
   'engine.importFailed': '匯入失敗',
   'engine.importSuccess': '匯入成功',
-  'engine.importNothing': '{message}，未匯入任何資料，請檢查表頭是否與匯入範本一致',
+  'engine.importNothing': '未匯入任何資料。',
 
   // 回應處理
   'response.invalidData': '無效的回應資料',

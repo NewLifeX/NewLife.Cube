@@ -468,10 +468,15 @@ public partial class EntityController<TEntity, TModel>
             throw new ApiException(Models.CubeCode.ParamError.ToInt(), L.T("Failed to parse the import file. Check the file format and column types."));
         }
 
-        var msg = L.T("Imported [{0}], {1} rows.", name, rs);
+        var report = LastImportReport;
+        var msg = rs == 0 && report != null
+            ? report.Unchanged > 0 && report.Unchanged == report.Total
+                ? L.T("Read {1} data rows from [{0}]. Existing records are unchanged.", name, report.Total)
+                : L.T("Read {1} data rows from [{0}]. No records were written.", name, report.Total)
+            : L.T("Imported [{0}], {1} rows.", name, rs);
         WriteLog(nameof(Import), true, msg);
 
-        return Json(0, msg, LastImportReport);
+        return Json(0, msg, report);
     }
     #endregion
 }

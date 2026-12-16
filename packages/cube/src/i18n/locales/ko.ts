@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': '읽은 행 {total}개, 저장 성공 {success}개, 실패 {failed}개, 미저장 {notWritten}개.',
+  'engine.importUnchanged': '이 중 {unchanged}개 행은 변경되지 않았습니다.',
+  'grid.importRow': '{row}행',
+  'grid.importBatch': '일괄 처리 오류',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -292,7 +297,7 @@ export default {
   'engine.notFileStream': '내보내기 응답이 파일 스트림이 아닙니다',
   'engine.importFailed': '가져오기에 실패했습니다',
   'engine.importSuccess': '가져오기 완료',
-  'engine.importNothing': '{message}, 가져온 데이터가 없습니다. 표 헤더가 가져오기 템플릿과 일치하는지 확인하세요.',
+  'engine.importNothing': '가져온 데이터가 없습니다.',
 
   // 응답 처리
   'response.invalidData': '응답 데이터가 올바르지 않습니다',

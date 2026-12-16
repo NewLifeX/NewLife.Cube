@@ -58,15 +58,18 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
 
         try
         {
+            using var trans = factory.Session.CreateTrans();
+            context.Unchanged = 0;
             var rs = OnImport(factory, list, context);
+            trans.Commit();
             report.Success += rs;
+            report.Unchanged += context.Unchanged;
             return rs;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not ApiException and not NoPermissionException)
         {
-            var msg = ex.GetTrue().Message;
-            WriteLog(L.T("Import batch"), false, msg);
-            report.AddError(0, L.T("Batch save failed: {0}", msg), context?.Name);
+            WriteLog(L.T("Import batch"), false, ex.GetTrue().Message);
+            report.AddError(0, L.T("Could not save this batch. Check that the data satisfies the import requirements or contact support."), context.Sheet ?? context.Name, null, list.Count);
             return 0;
         }
         finally
@@ -319,7 +322,35 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
     {
         if (list == null || list.Count == 0) return 0;
 
-        return factory.Merge(list, null, context.Fields);
+        // 扩展列在上下文中保留空字段占位，但合并只接收实体字段。
+        var fields = context.Fields?.Where(field => field != null).ToArray();
+        return factory.Merge(list, null, fields);
+    }
+
+    /// <summary>按已提供的主键或指定业务键合并表格行，并记录确认未变更的行数。</summary>
+    protected Int32 MergeImportByKey(IEntityFactory factory, IList<IEntity> list, ImportContext context, String businessKeyName)
+    {
+        var fields = context.Fields.Where(field => field != null).ToArray();
+        var businessKey = fields.First(field => field.Name == businessKeyName);
+        var primaryKey = fields.FirstOrDefault(field => field == factory.Unique);
+        var option = new BatchOption { FullInsert = true };
+        var result = 0;
+        foreach (var source in list)
+        {
+            var existing = primaryKey != null && source[primaryKey.Name].ToLong() > 0
+                ? factory.FindByKey(source[primaryKey.Name])
+                : factory.Find(businessKey.Equal(source[businessKey.Name]));
+            var entity = existing ?? factory.Create();
+            foreach (var field in fields)
+                entity.SetItem(field.Name, source[field.Name]);
+            if (existing == null)
+                result += new[] { entity }.BatchInsert(option);
+            else if (entity.HasDirty)
+                result += entity.Update();
+            else
+                context.Unchanged++;
+        }
+        return result;
     }
 
     /// <summary>导入数据默认保存</summary>
@@ -396,6 +427,64 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         }
     }
 
+    /// <summary>固定表头导入所需的字段名。启用后同时拒绝无法识别的列；默认允许部分字段与扩展列。</summary>
+    /// <param name="factory">本次导入的实体工厂</param>
+    /// <returns>必需列的字段名</returns>
+    protected virtual String[] GetRequiredImportColumns(IEntityFactory factory) => [];
+
+    private static Dictionary<String, FieldItem> BuildImportColumnMap(IEntityFactory factory)
+    {
+        var columns = new Dictionary<String, FieldItem>(StringComparer.OrdinalIgnoreCase);
+        foreach (var field in factory.Fields)
+            columns.TryAdd(field.Name, field);
+
+        foreach (var field in factory.Fields)
+        {
+            if (!field.ColumnName.IsNullOrWhiteSpace()) columns.TryAdd(field.ColumnName, field);
+            if (!field.DisplayName.IsNullOrWhiteSpace()) columns.TryAdd(field.DisplayName, field);
+            var meta = new DataField(field);
+            meta.Localize();
+            if (!meta.DisplayName.IsNullOrWhiteSpace()) columns.TryAdd(meta.DisplayName, field);
+        }
+
+        return columns;
+    }
+
+    private static FieldItem[] MatchImportColumns(String[] headers, Dictionary<String, FieldItem> columns)
+        => Array.ConvertAll(headers, header => columns.GetValueOrDefault(header));
+
+    private static void ValidateImportColumns(IEntityFactory factory, String[] requiredColumns, String[] headers, FieldItem[] fields, String name)
+    {
+        var missing = requiredColumns
+            .Where(column => !fields.Any(field => field?.Name.EqualIgnoreCase(column) == true))
+            .Select(column =>
+            {
+                var field = factory.Fields.FirstOrDefault(f => f.Name.EqualIgnoreCase(column));
+                if (field == null) return column;
+                var meta = new DataField(field);
+                meta.Localize();
+                return meta.DisplayName.IsNullOrWhiteSpace() || meta.DisplayName.EqualIgnoreCase(column)
+                    ? column
+                    : $"{meta.DisplayName} ({column})";
+            }).ToArray();
+
+        // 计算字段也可能随 MVC 模板导出，维持其原有的扩展列映射方式。
+        var extra = headers.Where((header, i) => fields[i] == null && !header.IsNullOrWhiteSpace()
+            && (requiredColumns.Length == 0 || !factory.AllFields.Any(field => header.EqualIgnoreCase(field.Name, field.DisplayName))))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var duplicates = fields.Select((field, i) => (Field: field, Header: headers[i]))
+            .Where(item => item.Field != null).GroupBy(item => item.Field)
+            .Where(group => group.Count() > 1).SelectMany(group => group.Select(item => item.Header)).ToArray();
+        var messages = new List<String>();
+        if (missing.Length > 0) messages.Add(L.T("Missing required columns: {0}.", String.Join(", ", missing)));
+        if (extra.Length > 0) messages.Add(L.T("Unrecognized columns: {0}.", String.Join(", ", extra)));
+        if (duplicates.Length > 0) messages.Add(L.T("Columns mapped to the same field: {0}.", String.Join(", ", duplicates)));
+
+        if (messages.Count > 0)
+            throw new ApiException(CubeCode.ParamError.ToInt(),
+                L.T("Import headers in [{0}] do not match. {1}", name, String.Join(" ", messages)));
+    }
+
     /// <summary>导入Excel</summary>
     /// <param name="name">文件名</param>
     /// <param name="stream">数据流。可能来自上传文件，也可能来自解压缩文件</param>
@@ -406,120 +495,22 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
     {
         using var span = DefaultTracer.Instance?.NewSpan(nameof(ImportExcel), new { name, entity = factory?.EntityType.FullName });
 
-        using var reader = new ExcelReader(stream, Encoding.UTF8);
+        using var reader = new NewLife.Office.Excel.ExcelReader(stream, Encoding.UTF8);
 
-        var report = GetImportReport();
-        var headers = new List<String>();
-        var fields = new List<FieldItem>();
-        var list = new List<IEntity>();
-        var total = 0;
-        var blank = 0;
-        var result = 0;
-        var batchSize = XCodeSetting.Current.BatchSize;
-        if (batchSize <= 0) batchSize = 10_000;
         var context = new ImportContext { Name = name, Stream = stream, Page = page };
         context["_reader"] = reader;
-
-        // 流式读取Excel数据，一边解析一边处理，避免一次性加载占用大量内存
-        foreach (var row in reader.ReadRows())
+        context.Sheet = reader.Sheets?.FirstOrDefault();
+        if (context.Sheet == null)
         {
-            if (fields.Count == 0)
-            {
-                // 读取标题行，找到对应字段
-                foreach (var item in row)
-                {
-                    headers.Add(item + "");
-
-                    // 找到对应字段，可能为空
-                    var field = factory.Fields.FirstOrDefault(e => (item + "").EqualIgnoreCase(e.Name, e.DisplayName));
-                    fields.Add(field);
-                }
-
-                // 如果没有找到任何字段，说明该行不是标题行，需要检查下一行。该行可能是注释说明行
-                if (!fields.Any(e => e != null))
-                {
-                    blank++;
-                    headers.Clear();
-                    fields.Clear();
-                }
-                else
-                {
-                    // 表头与字段映射信息写入到日志
-                    var sb = Pool.StringBuilder.Get();
-                    for (var i = 0; i < headers.Count && i < fields.Count; i++)
-                    {
-                        if (sb.Length > 0) sb.Append(",");
-                        sb.AppendFormat("{0}=>{1}", headers[i], fields[i]?.Name);
-                    }
-                    var map = sb.Return(true);
-                    WriteLog(L.T("Import Excel"), true, L.T("Header-to-field mapping [{0}]: {1}", headers.Count, map));
-                    span?.AppendTag(map);
-                }
-
-                context.Headers = headers.ToArray();
-                context.Fields = fields.ToArray();
-            }
-            else
-            {
-                // 如果该行所有列都为空，则直接跳过，且不计入数据总行数
-                if (row.All(e => e == null || e.ToString().IsNullOrWhiteSpace()))
-                {
-                    blank++;
-                    continue;
-                }
-                total++;
-                report.Total = total;
-
-                // 实例化实体对象，读取一行，逐个字段赋值
-                var entity = factory.Create() as TEntity;
-                try
-                {
-                    for (var i = 0; i < row.Length && i < fields.Count; i++)
-                    {
-                        var field = fields[i];
-                        if (field != null)
-                        {
-                            // Excel导入的日期，可能是数字格式，例如 20251101
-                            var value = row[i];
-                            if (value is Int32 n && n > 19700101 && field.Type == typeof(DateTime))
-                            {
-                                var dt = n.ToString().ToDateTime();
-                                if (dt.Year > 1970) value = dt;
-                            }
-
-                            entity.SetItem(field.Name, value.ChangeType(field.Type));
-                        }
-                        else
-                            entity[headers[i]] = row[i];
-                    }
-                }
-                catch (Exception ex)
-                {
-                    report.AddError(total, ex.GetTrue().Message, name);
-                    continue;
-                }
-
-                if ((entity as IEntity).HasDirty) list.Add(entity);
-
-                // 如果足够一批，先保存一批
-                if (list.Count >= batchSize)
-                {
-                    result += SaveImportBatch(factory, list, context, report);
-                    span?.Value = result;
-                }
-            }
+            GetImportReport();
+            return 0;
         }
 
-        // 保存数据
-        if (list.Count > 0)
-        {
-            result += SaveImportBatch(factory, list, context, report);
-        }
-
-        var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded, {3} invalid.", name, total, result, blank);
-        WriteLog(L.T("Import Excel"), true, msg);
+        // ReadRows 不保留稀疏行号；工作表快照提供行对应的实际坐标。
+        var sheet = reader.ReadWorksheet(context.Sheet);
+        var rows = sheet.Rows.Select((row, index) => ((sheet.ActualRowNumbers?[index] ?? index) + 1, row));
+        var result = ImportTable(factory, context, rows, L.T("Import Excel"));
         span?.Value = result;
-
         return result;
     }
 
@@ -532,112 +523,150 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
     protected virtual Int32 ImportCsv(String name, Stream stream, IEntityFactory factory, Pager page)
     {
         using var span = DefaultTracer.Instance?.NewSpan(nameof(ImportCsv), new { name, entity = factory?.EntityType.FullName });
-
         using var reader = new CsvFile(stream, true);
-
-        var report = GetImportReport();
-        var headers = new List<String>();
-        var fields = new List<FieldItem>();
-        var list = new List<IEntity>();
-        var total = 0;
-        var blank = 0;
-        var result = 0;
-        var batchSize = XCodeSetting.Current.BatchSize;
-        if (batchSize <= 0) batchSize = 10_000;
         var context = new ImportContext { Name = name, Stream = stream, Page = page };
         context["_reader"] = reader;
-
-        // 流式读取数据，一边解析一边处理，避免一次性加载占用大量内存
-        foreach (var row in reader.ReadAll())
-        {
-            if (fields.Count == 0)
-            {
-                // 读取标题行，找到对应字段
-                foreach (var item in row)
-                {
-                    headers.Add(item + "");
-
-                    // 找到对应字段，可能为空
-                    var field = factory.Fields.FirstOrDefault(e => (item + "").EqualIgnoreCase(e.Name, e.DisplayName));
-                    fields.Add(field);
-                }
-
-                // 如果没有找到任何字段，说明该行不是标题行，需要检查下一行。该行可能是注释说明行
-                if (!fields.Any(e => e != null))
-                {
-                    blank++;
-                    headers.Clear();
-                    fields.Clear();
-                }
-                else
-                {
-                    // 表头与字段映射信息写入到日志
-                    var sb = Pool.StringBuilder.Get();
-                    for (var i = 0; i < headers.Count && i < fields.Count; i++)
-                    {
-                        if (sb.Length > 0) sb.Append(",");
-                        sb.AppendFormat("{0}=>{1}", headers[i], fields[i]?.Name);
-                    }
-                    var map = sb.Return(true);
-                    WriteLog(L.T("Import CSV"), true, L.T("Header-to-field mapping [{0}]: {1}", headers.Count, map));
-                    span?.AppendTag(map);
-                }
-
-                context.Headers = headers.ToArray();
-                context.Fields = fields.ToArray();
-            }
-            else
-            {
-                // 如果该行所有列都为空，则直接跳过，且不计入数据总行数
-                if (row.All(e => e.IsNullOrWhiteSpace()))
-                {
-                    blank++;
-                    continue;
-                }
-                total++;
-                report.Total = total;
-
-                // 实例化实体对象，读取一行，逐个字段赋值
-                var entity = factory.Create() as TEntity;
-                try
-                {
-                    for (var i = 0; i < row.Length && i < fields.Count; i++)
-                    {
-                        var field = fields[i];
-                        if (field != null)
-                            entity.SetItem(field.Name, row[i].ChangeType(field.Type));
-                        else
-                            entity[headers[i]] = row[i];
-                    }
-                }
-                catch (Exception ex)
-                {
-                    report.AddError(total, ex.GetTrue().Message, name);
-                    continue;
-                }
-
-                if ((entity as IEntity).HasDirty) list.Add(entity);
-
-                // 如果足够一批，先保存一批
-                if (list.Count >= batchSize)
-                {
-                    result += SaveImportBatch(factory, list, context, report);
-                    span?.Value = result;
-                }
-            }
-        }
-
-        // 保存数据
-        if (list.Count > 0)
-        {
-            result += SaveImportBatch(factory, list, context, report);
-        }
-
-        var msg = L.T("Imported [{0}]: {1} rows total, {2} succeeded, {3} invalid.", name, total, result, blank);
-        WriteLog(L.T("Import CSV"), true, msg);
+        var result = ImportTable(factory, context, reader.ReadAll().Select((row, index) => (index + 1, (Object[])row)), L.T("Import CSV"));
         span?.Value = result;
-
         return result;
+    }
+
+    private Int32 ImportTable(IEntityFactory factory, ImportContext context, IEnumerable<(Int32 Number, Object[] Cells)> rows, String action)
+    {
+        var report = GetImportReport();
+        var columns = BuildImportColumnMap(factory);
+        var required = GetRequiredImportColumns(factory);
+        String[] firstHeaders = null;
+        var list = new List<IEntity>();
+        var result = 0;
+        var total = 0;
+        var batchSize = XCodeSetting.Current.BatchSize;
+        if (batchSize <= 0) batchSize = 10_000;
+
+        foreach (var (number, row) in rows)
+        {
+            if (row.All(cell => (cell + "").IsNullOrWhiteSpace())) continue;
+            if (context.Fields == null)
+            {
+                var headers = Array.ConvertAll(row, item => (item + "").Trim());
+                var labels = headers.Where(header => !header.IsNullOrWhiteSpace()).ToArray();
+                if (labels.Length == 1 && labels[0].StartsWithIgnoreCase("说明：", "说明:", "Note:", "Instructions:")) continue;
+
+                firstHeaders ??= headers;
+                var fields = MatchImportColumns(headers, columns);
+                if (required.Length > 0)
+                    ValidateImportColumns(factory, required, headers, fields, context.Name);
+                else if (!fields.Any(field => field != null))
+                    continue;
+
+                context.Headers = headers;
+                context.Fields = fields;
+                var map = String.Join(",", headers.Select((header, i) => $"{header}=>{fields[i]?.Name}"));
+                WriteLog(action, true, L.T("Header-to-field mapping [{0}]: {1}", headers.Length, map));
+                continue;
+            }
+
+            total++;
+            report.Total++;
+            var entity = ReadImportRow(factory, context, row, number, required, report);
+            if (entity?.HasDirty != true) continue;
+
+            list.Add(entity);
+            if (list.Count >= batchSize)
+                result += SaveImportBatch(factory, list, context, report);
+        }
+
+        if (context.Fields == null && (firstHeaders != null || required.Length > 0))
+        {
+            firstHeaders ??= [];
+            ValidateImportColumns(factory, required, firstHeaders, MatchImportColumns(firstHeaders, columns), context.Name);
+        }
+
+        if (list.Count > 0)
+            result += SaveImportBatch(factory, list, context, report);
+        WriteLog(action, true, L.T("Imported [{0}]: {1} rows total, {2} succeeded.", context.Name, total, result));
+        return result;
+    }
+
+    private IEntity ReadImportRow(IEntityFactory factory, ImportContext context, Object[] row, Int32 number, String[] required, ImportReport report)
+    {
+        var entity = factory.Create();
+        var source = context.Sheet ?? context.Name;
+        for (var i = 0; i < context.Fields.Length; i++)
+        {
+            var field = context.Fields[i];
+            var header = context.Headers[i];
+            var value = i < row.Length ? row[i] : null;
+            var blank = (value + "").IsNullOrWhiteSpace();
+            if (field != null && blank && required.Contains(field.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                report.AddError(number, L.T("A value is required."), source, header);
+                return null;
+            }
+            if (i >= row.Length || header.IsNullOrWhiteSpace()) continue;
+
+            try
+            {
+                if (field == null)
+                {
+                    entity[header] = value;
+                    continue;
+                }
+
+                Object converted;
+                if (required.Length > 0 && !blank && field.Type == typeof(Boolean))
+                {
+                    var text = (value + "").Trim();
+                    if (text.EqualIgnoreCase("true", "1", "yes", "y", "on", "是"))
+                        converted = true;
+                    else if (text.EqualIgnoreCase("false", "0", "no", "n", "off", "否"))
+                        converted = false;
+                    else
+                    {
+                        report.AddError(number, L.T("The value is not a valid boolean."), source, header);
+                        return null;
+                    }
+                }
+                else if (required.Length > 0 && !blank && field.Type.IsEnum)
+                {
+                    var text = (value + "").Trim();
+                    var labels = EnumLocalization.GetDescriptions(field.Type);
+                    if (Enum.TryParse(field.Type, text, true, out var parsed) && Enum.IsDefined(field.Type, parsed))
+                        converted = parsed;
+                    else if (labels.Any(label => text.EqualIgnoreCase(label.Value)))
+                        converted = Enum.ToObject(field.Type, labels.First(label => text.EqualIgnoreCase(label.Value)).Key);
+                    else
+                    {
+                        report.AddError(number, L.T("Choose a valid value for this column."), source, header);
+                        return null;
+                    }
+                }
+                else if (!blank && field.Type == typeof(DateTime) && (value + "").Length == 8 && (value + "").ToInt() > 19700101)
+                {
+                    converted = (value + "").ToDateTime();
+                    if (required.Length > 0 && (DateTime)converted == DateTime.MinValue)
+                        throw new FormatException();
+                }
+                else if (required.Length > 0 && !blank && field.Type != typeof(String))
+                    converted = Convert.ChangeType(value + "", field.Type);
+                else
+                    converted = value.ChangeType(field.Type);
+
+                if (required.Length > 0 && field.Type == typeof(String) && field.Length > 0 && converted is String textValue && textValue.Length > field.Length)
+                {
+                    report.AddError(number, L.T("The value must be at most {0} characters.", field.Length), source, header);
+                    return null;
+                }
+                entity.SetItem(field.Name, converted);
+            }
+            catch (Exception ex)
+            {
+                WriteLog(L.T("Import row"), false, ex.GetTrue().Message);
+                report.AddError(number, L.T("Check the value and format for this column."), source, header);
+                return null;
+            }
+        }
+        return entity;
     }
 
     /// <summary>导入Json</summary>
@@ -673,14 +702,15 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             // 非对象元素（如标量）无法映射字段，跳过，且不计入数据总行数
             if (data == null)
             {
+                report.Invalid++;
                 blank++;
                 continue;
             }
             total++;
-            report.Total = total;
+            report.Total++;
 
             // 实例化实体对象，读取一行，逐个字段赋值
-            var entity = factory.Create() as TEntity;
+            var entity = factory.Create();
             try
             {
                 foreach (var elm in data)
@@ -694,7 +724,8 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
             }
             catch (Exception ex)
             {
-                report.AddError(total, ex.GetTrue().Message, name);
+                WriteLog(L.T("Import row"), false, ex.GetTrue().Message);
+                report.AddError(total + blank, L.T("Check the values and formats in this row."), name);
                 continue;
             }
 
@@ -800,6 +831,7 @@ public partial class EntityController<TEntity, TModel> : ReadOnlyEntityControlle
         foreach (var entity in factory.Read(stream))
         {
             total++;
+            report.Total++;
             list.Add(entity);
 
             if (list.Count >= batchSize)

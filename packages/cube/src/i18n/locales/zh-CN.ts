@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': '已读取 {total} 行，成功写入 {success} 行，失败 {failed} 行，未写入 {notWritten} 行。',
+  'engine.importUnchanged': '其中 {unchanged} 行未变更。',
+  'grid.importRow': '第 {row} 行',
+  'grid.importBatch': '批次错误',
+  'grid.importDetailSeparator': '：',
   // 通用
 
   // 菜单
@@ -304,7 +309,7 @@ export default {
   'engine.notFileStream': '导出响应不是文件流',
   'engine.importFailed': '导入失败',
   'engine.importSuccess': '导入成功',
-  'engine.importNothing': '{message}，未导入任何数据，请检查表头是否与导入模板一致',
+  'engine.importNothing': '未导入任何数据。',
 
   // 响应处理
   'response.invalidData': '无效的响应数据',

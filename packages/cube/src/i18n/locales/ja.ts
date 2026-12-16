@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': '読み取り {total} 行、書き込み成功 {success} 行、失敗 {failed} 行、未書き込み {notWritten} 行。',
+  'engine.importUnchanged': 'うち {unchanged} 行は変更されていません。',
+  'grid.importRow': '{row} 行目',
+  'grid.importBatch': 'バッチエラー',
+  'grid.importDetailSeparator': '：',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -282,7 +287,7 @@ export default {
   'engine.notFileStream': 'エクスポートの応答がファイルストリームではありません',
   'engine.importFailed': 'インポートに失敗しました',
   'engine.importSuccess': 'インポートしました',
-  'engine.importNothing': '{message}。データはインポートされませんでした。テーブルのヘッダーがインポートテンプレートと一致しているか確認してください',
+  'engine.importNothing': 'データはインポートされませんでした。',
   'response.invalidData': '応答データが無効です',
   'response.operationFailed': '操作に失敗しました',
   'response.networkErrorRetry': 'ネットワークリクエストに失敗しました。しばらくしてから再度お試しください',

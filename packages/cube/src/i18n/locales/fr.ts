@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'Lignes lues : {total}. Enregistrées : {success}. En échec : {failed}. Non enregistrées : {notWritten}.',
+  'engine.importUnchanged': '{unchanged} lignes sont restées inchangées.',
+  'grid.importRow': 'Ligne {row}',
+  'grid.importBatch': 'Erreur de lot',
+  'grid.importDetailSeparator': ' : ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -296,7 +301,7 @@ export default {
   'engine.notFileStream': 'La réponse d\'exportation n\'est pas un flux de fichier',
   'engine.importFailed': 'Échec de l\'importation',
   'engine.importSuccess': 'Importé',
-  'engine.importNothing': '{message}, aucune donnée importée. Vérifiez que l\'en-tête du tableau correspond au modèle d\'importation',
+  'engine.importNothing': 'Aucune donnée importée.',
 
   // Traitement des réponses
   'response.invalidData': 'Données de réponse invalides',
