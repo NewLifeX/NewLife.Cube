@@ -205,6 +205,9 @@ public class LogController : ReadOnlyEntityController<XLog>
         var users = list.Where(e => !e.UserName.IsNullOrEmpty()).Select(e => e.UserName).Distinct().Count();
         var rate = total > 0 ? Math.Round((total - fail) * 100.0 / total, 1) : 0;
 
+        if (String.Equals(context.Key, "overview", StringComparison.OrdinalIgnoreCase))
+            return BuildOverviewStats(total, users, fail, rate);
+
         if (String.Equals(context.Key, "summary", StringComparison.OrdinalIgnoreCase))
         {
             // 日志专属分组：键名与用户页 overview 区分开，避免两个接口合并时互相覆盖
@@ -249,9 +252,11 @@ public class LogController : ReadOnlyEntityController<XLog>
     protected override Object OnGetChart(ChartContext context)
     {
         var list = LoadChartLogs(context);
-        if (list.Count == 0) return null;
+        var declared = GetChartItems().Any(e => e.Key.EqualIgnoreCase(context.Key));
+        if (!declared) return null;
 
-        return context.Key?.ToLowerInvariant() switch
+        // 空数据仍返回合法选项，由前端显示「暂无图表数据」，不能与未知图表混为同一响应。
+        var option = context.Key?.ToLowerInvariant() switch
         {
             // 声明里指定了 antv（如看板复用本接口）时返回 G2Plot 配置，否则给 ECharts option
             "actions" when IsRenderer(context, "antv") => BuildTopActionsAntv(list),
@@ -262,7 +267,22 @@ public class LogController : ReadOnlyEntityController<XLog>
             "trend" => BuildTrend(list),
             _ => null,
         };
+        return list.Count == 0 || option == null ? new { series = Array.Empty<Object>(), title = new { text = L.T("No chart data") } } : option;
     }
+    /// <summary>审计日志顶部指标卡，与卡片声明的 stats/overview 对应</summary>
+    /// <param name="total">日志总数</param>
+    /// <param name="users">用户数</param>
+    /// <param name="fail">失败数</param>
+    /// <param name="rate">成功率</param>
+    /// <returns>指标字典</returns>
+    private static Dictionary<String, Object> BuildOverviewStats(Int32 total, Int32 users, Int32 fail, Double rate) =>
+        new()
+        {
+            ["total"] = new { value = total.ToString("n0") },
+            ["users"] = new { value = users.ToString("n0") },
+            ["fail"] = new { value = fail.ToString("n0"), changeType = fail > 0 ? "down" : "up" },
+            ["rate"] = new { value = rate.ToString("0.0") + "%", changeType = rate >= 99 ? "up" : rate >= 95 ? "warning" : "down" },
+        };
 
     /// <summary>请求是否要求指定渲染器的配置。声明写 renderer 时前端会带同名查询参数</summary>
     /// <param name="context">查询上下文</param>
