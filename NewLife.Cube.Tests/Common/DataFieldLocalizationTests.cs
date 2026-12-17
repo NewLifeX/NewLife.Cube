@@ -183,7 +183,8 @@ public class DataFieldLocalizationTests
                 .ToList();
             NewLife.Cube.CubeSettingFields.Apply(fields);
 
-            foreach (var field in fields.Where(e => e.DataSource != null))
+            // AIProvider 的下拉项来自 NewLife.AI 注册表，保留各家官方名称，不属于本地化枚举文案
+            foreach (var field in fields.Where(e => e.DataSource != null && e.Name != nameof(CubeSetting.AIProvider)))
             {
                 var ds = field.DataSource!(null!);
                 foreach (DictionaryEntry item in ds)
