@@ -68,6 +68,8 @@ public class AIService : IAIService
     private static IChatClient CreateClient(String provider, String apiKey, String model, String endpoint)
     {
         if (provider.IsNullOrEmpty()) provider = "NewLifeAI";
+        // 展示名兼容：旧配置或手工配置写成 NewLife 时映射到注册表编码 NewLifeAI
+        if (provider.EqualIgnoreCase("NewLife")) provider = "NewLifeAI";
 
         return AiClientRegistry.Default.CreateClient(provider, apiKey, model, endpoint);
     }

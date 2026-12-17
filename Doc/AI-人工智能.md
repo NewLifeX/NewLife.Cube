@@ -20,7 +20,7 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 | 配置 | 默认值 | 说明 |
 |------|--------|------|
 | `AISwitch` | `false` | AI 总开关。关闭时所有 AI 端点返回"AI 未启用" |
-| `AIProvider` | `NewLifeAI` | 服务商。支持 NewLife / Ollama / DeepSeek / DashScope / OpenAI 等 |
+| `AIProvider` | `NewLifeAI` | 服务商。支持 新生命AI / Ollama / DeepSeek / DashScope / OpenAI 等（编码为 `NewLifeAI`） |
 | `AIEndpoint` | `https://ai.newlifex.com` | 服务地址 |
 | `AIApiKey` | `sk-CubeAI2026` | API 密钥 |
 | `AIModel` | `newlife-flash` | 默认模型 |

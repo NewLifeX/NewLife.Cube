@@ -437,23 +437,23 @@ public class CubeSetting : Config<CubeSetting>
     [Category("AI")]
     public Boolean AISwitch { get; set; }
 
-    /// <summary>AI 服务商。支持 NewLife / Ollama / DeepSeek / DashScope / OpenAI 等，默认NewLife</summary>
-    [Description("AI provider. Supports NewLife, Ollama, DeepSeek, DashScope, OpenAI and others; default NewLife")]
+    /// <summary>AI 服务商编码。如 NewLifeAI / Ollama / DeepSeek / DashScope / OpenAI 等，默认 NewLifeAI</summary>
+    [Description("AI provider code. Supports NewLifeAI, Ollama, DeepSeek, DashScope, OpenAI and others; default NewLifeAI")]
     [Category("AI")]
     public String AIProvider { get; set; } = "NewLifeAI";
 
-    /// <summary>AI 服务地址。NewLife 默认 https://ai.newlifex.com</summary>
-    [Description("AI endpoint. Defaults to https://ai.newlifex.com for NewLife")]
+    /// <summary>AI 服务地址。新生命AI 默认 https://ai.newlifex.com</summary>
+    [Description("AI endpoint. Defaults to https://ai.newlifex.com for 新生命AI")]
     [Category("AI")]
     public String AIEndpoint { get; set; } = "https://ai.newlifex.com";
 
-    /// <summary>AI API 密钥。NewLife 默认 sk-CubeAI2026</summary>
-    [Description("AI API key. Defaults to sk-CubeAI2026 for NewLife")]
+    /// <summary>AI API 密钥。新生命AI 默认 sk-CubeAI2026</summary>
+    [Description("AI API key. Defaults to sk-CubeAI2026 for 新生命AI")]
     [Category("AI")]
     public String AIApiKey { get; set; } = "sk-CubeAI2026";
 
-    /// <summary>AI 默认模型。NewLife 默认 newlife-flash</summary>
-    [Description("AI default model. Defaults to newlife-flash for NewLife")]
+    /// <summary>AI 默认模型。新生命AI 默认 newlife-flash</summary>
+    [Description("AI default model. Defaults to newlife-flash for 新生命AI")]
     [Category("AI")]
     public String AIModel { get; set; } = "newlife-flash";
 

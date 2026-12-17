@@ -58,6 +58,21 @@ public class AIServiceContractTests
         Assert.NotNull(service.Client);
     }
 
+    [Fact(DisplayName = "AI 服务：NewLife 展示名兼容映射到 NewLifeAI 编码")]
+    public void Client_NewLifeAlias_MapsToNewLifeAI()
+    {
+        var setting = new CubeSetting
+        {
+            AIProvider = "NewLife",
+            AIModel = "test-model",
+            AIEndpoint = "https://ai.example.com/v1",
+            AIApiKey = "test-key",
+        };
+        var service = new AIService(setting);
+
+        Assert.NotNull(service.Client);
+    }
+
     [Fact(DisplayName = "AI 服务：配置变更后重建客户端")]
     public void Client_ConfigChanged_Rebuilds()
     {

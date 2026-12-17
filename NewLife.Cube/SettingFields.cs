@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using NewLife.AI.Clients;
 using NewLife.Cube.ViewModels;
 
 namespace NewLife.Cube;
@@ -89,6 +90,20 @@ public static class CubeSettingFields
             ["1"] = T("Internet"),
             ["2"] = T("Internet with recent failures"),
             ["3"] = T("Banned"),
+        });
+
+        // AI 服务商：数据源来自 NewLife.AI 注册表，保存服务商编码（如 NewLifeAI），界面显示官方名称
+        Set(fields, nameof(CubeSetting.AIProvider), () =>
+        {
+            var map = new Dictionary<String, String>();
+            foreach (var item in AiClientRegistry.Default.Descriptors.Values
+                .OrderBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(e => e.Code, StringComparer.OrdinalIgnoreCase))
+            {
+                if (!item.Code.IsNullOrEmpty())
+                    map[item.Code] = item.DisplayName.IsNullOrEmpty() ? item.Code : item.DisplayName;
+            }
+            return map;
         });
 
         // 附件存储类型
