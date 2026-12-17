@@ -128,13 +128,7 @@ export function handleApiResponse<T = unknown>(
   // 2. 处理 message 字段（可能为 null 或空字符串）
   const message = (responseObj.message as string) || null;
 
-  // 3. 处理 traceId 字段（可能为 null、空字符串或不存在）
-  const traceId = responseObj.traceId as string;
-  if (traceId && traceId.trim() !== '') {
-    console.log('TraceId:', traceId);
-  }
-
-  // 4. 处理 page 字段（可能为 null、空对象或不存在）
+  // 3. 处理 page 字段（可能为 null、空对象或不存在）
   let pageInfo: ApiResponse['page'] = null;
   if (responseObj.page && typeof responseObj.page === 'object') {
     const page = responseObj.page as Record<string, unknown>;

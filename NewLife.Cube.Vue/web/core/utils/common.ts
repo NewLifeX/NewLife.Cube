@@ -55,11 +55,6 @@ export function getResponse(
       traceId?: string | null;
     };
 
-    // 只输出 traceId 到控制台，不处理业务逻辑
-    if (apiResponse.traceId) {
-      console.log('TraceId:', apiResponse.traceId);
-    }
-
     // 不在这里处理成功/失败逻辑，让 API 包装器来处理
     return response;
   }

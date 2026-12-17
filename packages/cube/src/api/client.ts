@@ -253,11 +253,6 @@ export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
         return JSON.stringify(response.data);
       }
 
-      // 跟踪编号日志（原 cube-vue 逻辑）
-      if (res.traceId) {
-        console.log('TraceId:', res.traceId);
-      }
-
       // 响应钩子（responseInterceptor）
       if (onResponseHook) {
         onResponseHook(response);
