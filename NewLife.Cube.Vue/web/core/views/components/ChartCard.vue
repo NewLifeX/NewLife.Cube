@@ -11,6 +11,7 @@ import { Refresh } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import type { CubeChartItem } from '../../engine/types';
 import { chartUrl, layoutStyle, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
+import { localizeChartData, translateChartDeclaration } from './listChart.logic';
 import { resolveRenderer } from './renderers';
 
 const ChartCanvas = defineAsyncComponent(() => import('./ChartCanvas.vue'));
@@ -38,6 +39,9 @@ let timer: number | undefined;
 let inflight = false;
 let failures = 0;
 
+const title = computed(() => translateChartDeclaration(props.item, (key) => t(key)).title || props.item.key);
+// 在展示前翻译：后端声明和 option 共用同一批界面词条，且可能已经按请求语言返回。
+const chartOption = computed(() => localizeChartData(option.value, (key) => t(key)));
 const url = computed(() => chartUrl(props.api, props.item));
 const params = computed<Record<string, unknown>>(() => mergeQuery(props.item.follow === 'list' && props.query ? { ...props.query } : undefined, url.value));
 const style = computed(() => layoutStyle(props.item.layout));
@@ -155,14 +159,14 @@ watch(
 <template>
   <section ref="root" class="cv-card" :style="style">
     <header class="cv-card__head">
-      <span class="cv-card__title">{{ item.title || item.key }}</span>
+      <span class="cv-card__title">{{ title }}</span>
       <el-button v-if="item.refresh" text size="small" :icon="Refresh" :title="t('grid.refresh')" @click="load" />
     </header>
     <div class="cv-card__body">
       <el-empty v-if="unsupported" :description="t('chart.unsupportedRenderer')" :image-size="60" />
       <el-empty v-else-if="failed" :description="t('chart.loadFailed')" :image-size="60" />
       <el-empty v-else-if="visible && !loading && !option" :description="t('chart.empty')" :image-size="60" />
-      <component :is="Renderer" v-else-if="option" :option="option" />
+      <component :is="Renderer" v-else-if="chartOption" :option="chartOption" />
       <el-skeleton v-else :rows="4" animated />
     </div>
   </section>

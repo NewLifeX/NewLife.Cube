@@ -12,6 +12,7 @@
  * 运行：pnpm test:unit core/views/components/ChartCard.spec.ts
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { messages } from '@newlifex/cube/i18n';
 import { mount, flushPromises } from '@vue/test-utils';
 import { ref, nextTick } from 'vue';
 import ElementPlus from 'element-plus';
@@ -24,6 +25,7 @@ vi.mock('../../utils/request', () => ({
 }));
 
 const ITEM = { key: 'logins', title: '登录趋势', mode: 'dialog' as const };
+const CHART_COPY = Object.fromEntries(['New users trend', 'New users', 'Active', 'Users'].map((key) => [key, messages['zh-CN'][key] ?? key]));
 
 async function mountCard(api: string) {
   const wrapper = mount(ChartCard, {
@@ -36,6 +38,7 @@ async function mountCard(api: string) {
   });
   await nextTick();
   await flushPromises();
+  await nextTick();
   return wrapper;
 }
 
@@ -81,6 +84,27 @@ describe('ChartCard 首次渲染', () => {
     await flushPromises();
     expect(requestStub).toHaveBeenCalledTimes(2);
     expect((requestStub.mock.calls[1][1] as { params: unknown; }).params).toMatchObject({ category: '系统', tenantId: '7' });
+  });
+
+  it('应该翻译图表卡片标题与已按其他语言返回的图例文字', async () => {
+    const copy = CHART_COPY as Record<string, string>;
+    const translate = (key: string) => copy[key] ?? key;
+    requestStub.mockResolvedValueOnce({
+      code: 0,
+      data: { legend: { data: ['New users', 'Active'] }, yAxis: { name: 'Users' }, series: [{ name: 'New users', type: 'line', data: [1] }] },
+    });
+    Object.assign(testI18n.global, { t: translate });
+    const wrapper = mount(ChartCard, {
+      props: { item: { key: 'news', title: 'New users trend', mode: 'dialog' }, api: '/api/Admin/User' },
+      global: {
+        plugins: [ElementPlus, testI18n],
+        stubs: { ChartCanvas: { name: 'ChartCanvas', props: ['option'], template: '<div class="chart-probe" :data-option="JSON.stringify(option)" />' } },
+      },
+    });
+    await nextTick();
+    await flushPromises();
+    expect(wrapper.find('.cv-card__title').text()).toBe(translate('New users trend'));
+    expect(requestStub).toHaveBeenCalledTimes(1);
   });
 
   it('应该展示加载失败与暂无数据的区别', async () => {

@@ -16,7 +16,14 @@ import { DataLine } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import type { CubeChartItem } from '../../engine/types';
 import { chartUrl, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
-import { buildChartEntries, chartButtonLabel, groupDialogCharts, type ChartEntry } from './listChart.logic';
+import {
+  buildChartEntries,
+  chartButtonLabel,
+  groupDialogCharts,
+  localizeChartData,
+  translateChartDeclaration,
+  type ChartEntry,
+} from './listChart.logic';
 
 const ChartDialog = defineAsyncComponent(() => import('./ListChartDialog.vue'));
 
@@ -46,12 +53,15 @@ interface ChartButton {
 
 /** 按钮列表：显式 charts 时只有一个按钮，否则按 group 切分 */
 const buttons = computed<ChartButton[]>(() => {
+  const translate = (key: string) => t(key);
+  const items = props.items.map((item) => translateChartDeclaration(item, translate));
   if (props.charts) {
+    const charts = props.charts.map((item) => translateChartDeclaration(item, translate));
     return [
       {
         key: 'custom',
-        label: chartButtonLabel(props.charts, t('listChart.title'), props.label),
-        charts: props.charts,
+        label: chartButtonLabel(charts, t('listChart.title'), props.label),
+        charts,
       },
     ];
   }
@@ -60,11 +70,11 @@ const buttons = computed<ChartButton[]>(() => {
       {
         key: 'default',
         label: props.label,
-        charts: groupDialogCharts(props.items, t('listChart.title')).flatMap((group) => group.charts),
+        charts: groupDialogCharts(items, t('listChart.title')).flatMap((group) => group.charts),
       },
     ];
   }
-  return groupDialogCharts(props.items, t('listChart.title'));
+  return groupDialogCharts(items, t('listChart.title'));
 });
 
 const visible = ref(false);
@@ -97,9 +107,10 @@ async function open(key: string, declarations: CubeChartItem[]): Promise<void> {
       ElMessage.error(error?.response?.data?.message || error?.message || t('listChart.loadFailed'));
       return;
     }
+    const localized = declarations.map((item) => translateChartDeclaration(item, (key) => t(key)));
     charts.value = buildChartEntries(
-      declarations,
-      responses.map((res) => res.ok ? res.data : null),
+      localized,
+      responses.map((res) => res.ok ? localizeChartData(res.data, (key) => t(key)) : null),
     );
     if (!charts.value.length) {
       ElMessage.warning(t('listChart.empty'));

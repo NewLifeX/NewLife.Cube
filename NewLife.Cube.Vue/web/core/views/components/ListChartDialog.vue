@@ -9,7 +9,7 @@
  */
 import { computed, defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { ChartEntry } from './listChart.logic';
+import { localizeChartData, type ChartEntry } from './listChart.logic';
 
 const ChartCanvas = defineAsyncComponent(() => import('./ChartCanvas.vue'));
 
@@ -28,6 +28,10 @@ const { t } = useI18n();
 
 /** 单张图整行；多张两列排布 */
 const single = computed(() => props.charts.length <= 1);
+const charts = computed(() => props.charts.map((item) => ({
+  ...item,
+  option: localizeChartData(item.option, (key) => t(key)) ?? {},
+})));
 
 function close() {
   emit('update:visible', false);
@@ -44,7 +48,7 @@ function close() {
   >
     <div v-if="props.charts.length === 0" class="chart-empty">{{ t(props.failed ? 'listChart.loadFailed' : 'listChart.empty') }}</div>
     <div v-else class="chart-grid" :class="{ 'chart-grid--single': single }">
-      <section v-for="item in props.charts" :key="item.key" class="chart-panel">
+      <section v-for="item in charts" :key="item.key" class="chart-panel">
         <h4 v-if="!single" class="chart-panel__title">{{ item.title || item.key }}</h4>
         <div class="chart-panel__canvas">
           <ChartCanvas :option="item.option" />

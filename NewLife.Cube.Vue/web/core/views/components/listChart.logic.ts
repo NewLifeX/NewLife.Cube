@@ -84,6 +84,72 @@ export function groupDialogCharts<T extends ChartDeclaration>(
   }));
 }
 
+/** 图表声明与选项里的标题共用后端词表，只翻译命中的键，不把用户自定义标题当词条。 */
+export function translateChartDeclaration<T extends { title?: string; group?: string }>(
+  item: T,
+  translate: (key: string) => string,
+): T {
+  const title = item.title ? translate(item.title) : item.title;
+  const group = item.group ? translate(item.group) : item.group;
+  return title === item.title && group === item.group ? item : { ...item, ...(title !== item.title && { title }), ...(group !== item.group && { group }) };
+}
+
+/** option 自带的坐标轴名和图例名也来自后端，且是相同英文键；仅转换展示文字。 */
+export function localizeChartOption(
+  option: Record<string, unknown>,
+  translate: (key: string) => string,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...option };
+  const name = (value: unknown) => (typeof value === 'string' ? translate(value) : value);
+  if (Array.isArray(option.yAxis)) {
+    const items: unknown[] = [];
+    for (const entry of option.yAxis) items.push(entry && typeof entry === 'object' ? localizeTitle(entry as { name?: string; }, name) : name(entry));
+    result.yAxis = items;
+  } else if (option.yAxis && typeof option.yAxis === 'object') {
+    result.yAxis = localizeTitle(option.yAxis as { name?: string; }, name);
+  }
+  if (Array.isArray(option.series)) {
+    const items: unknown[] = [];
+    for (const entry of option.series) items.push(entry && typeof entry === 'object' ? localizeTitle(entry as { name?: string; }, name) : entry);
+    result.series = items;
+  }
+  const legend = option.legend as { data?: unknown[]; } | undefined;
+  if (legend && typeof legend === 'object' && Array.isArray(legend.data)) {
+    result.legend = { ...legend, data: localizeList(legend.data, name) };
+  }
+  return result;
+}
+
+function localizeList(values: unknown[], map: (value: unknown) => unknown): unknown[] {
+  const result: unknown[] = [];
+  for (const value of values) result.push(map(value));
+  return result;
+}
+
+function localizeTitle(value: { name?: string; }, map: (value: unknown) => unknown) {
+  return typeof value.name === 'string' ? { ...value, name: map(value.name) } : value;
+}
+
+export function localizeChartData(data: unknown, translate: (key: string) => string): Record<string, unknown> | null {
+  if (!hasOption(data)) return null;
+  const localized = localizeChartOption(data, translate);
+  const options = data.options as { xAxis?: { title?: { text?: unknown; }; }; yAxis?: { title?: { text?: unknown; }; }; } | undefined;
+  if (!options) return localized;
+  const text = (value: unknown) => (typeof value === 'string' ? translate(value) : value);
+  const title = (value: { title?: { text?: unknown; }; }): { title?: { text?: unknown; }; } => ({
+    ...value,
+    title: { ...value.title, text: text(value.title?.text) },
+  });
+  return {
+    ...localized,
+    options: {
+      ...options,
+      xAxis: options.xAxis && title(options.xAxis),
+      yAxis: options.yAxis && title(options.yAxis),
+    },
+  };
+}
+
 /** 按声明顺序拼装弹窗条目，过滤掉无数据的图 */
 export function buildChartEntries(
   charts: ChartDeclaration[],
