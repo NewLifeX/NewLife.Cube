@@ -641,6 +641,14 @@ describe('CubeEngine 纯工厂', () => {
 1. **数据层选型**：引擎数据层用 `DataSet`（对齐 `TODO.md` P0），元数据/LOV 用 `usePageApi`。`DataSet` 现仅被 `CbTable.vue` 以**类型**引用（非实例化），引擎是其首个规模化落地场景，边界清晰。
 2. **删除端点契约**：`usePageApi.remove` 为 `?id=` 查询式，与 `index.vue` 当前可用的路径式 `DELETE /{id}` 不一致。引擎经 `DataSet` 传输统一用**路径式**，避免回归；若后端确为查询式，再单独验证切换。
 3. **表单弹窗纳入上下文**：弹窗开关/校验/提交反馈由 `CubeTableFormDialog` 声明式绑定 `ctx.dialogVisible/formModel/submitForm`，弹窗位于 `CubeTable` 组件树内（在 `provide` 之下），可直接消费 `ctx`，不再需要命令式 `openListFormDialog` 的 `Teleport` 取数补偿。
+### CubeTable 扩展契约
+
+- 列表恢复以已发送的查询作为快照。重试仍用上次查询，不提交搜索框里尚未发送的新输入；旧列表回包不能清掉新请求的加载或错误状态。`listFailed` 用于可重新拉取的失败，`retryList` 只重试当前列表，不重放写操作。
+- 推荐列和个人列布局分开保存。个人布局可在工具栏提示当前状态并重置到推荐值；关联列跳转只传业务键，不拼实体查询表达式。
+- 未完成的表单输入保存在当前标签页的 `sessionStorage`。键由页面来源、接口前缀、编辑 ID 和新增/编辑模式组成。只恢复当前可见且可编辑的白名单字段，单项损坏跳过；退出会话或标签页即失效，不替代草稿业务记录，也不自动保存服务端。
+- `CubeTableFormDialog` 写入草案后调用原有 `ctx.submitForm`。保存得到成功结果且提交时内容未被改写，才清理该修订并发出 `draftSaved`（`CubeTable` 的同名事件）；保存失败、抛错或仍有新输入时保留草案。取消按钮在已确认放弃修改后丢弃当前作用域并发出 `draftDiscarded`。详情加载或同一表单保存未结束时，引擎拒绝重复提交及会改数据的操作；不同实体表单互不阻塞。外部直接关闭表单不清草稿。宿主监听 `draftRestored` 可从事件取得恢复的 `{ revision, values }`。
+- 每次提交都会写入当时输入并生成修订身份；成功时只清理仍与本次提交对应的修订。输入在请求期间由用户改写时保留最后一次输入，取消也只清理当前打开的表单作用域。自定义 `ctx.submitForm` 必须保留“失败返回 `false` 或抛错、确认成功才返回 `true`”的原有约定，否则无法判断是否可丢弃输入。
+
 4. **Section 覆盖废除的兼容（最大新增风险）**：存量业务应用靠 `ListSearchBar` 等 Section 文件定制。P3 用“兼容桥”（`index.vue` 按路由 meta 选择 `CubeTable`/旧布局）避免一次性破坏；P4–P6 逐步迁移并删除旧机制。过渡期间两套并存，需 e2e 双覆盖。
 5. **校验来源**：`FieldMeta` 新增 `required`（来自 `DataField.required`），表单渲染（`CubeTableFormDialog`）据此显示必填与前端校验；后端 `fieldErrors` 仍由 `usePageApi.onFieldError` 兜底。
 6. **i18n / 主题**：字段标签来自服务端 `meta`，引擎不翻译（既有约束）；组件层渲染，引擎不持有任何 `--el-*` / 布局类 token（符合 [ADR 0003](../decisions/0003-element-plus-tailwind-design-system.md) 与 [UI 规范](../standards/ui-spec.md)）。

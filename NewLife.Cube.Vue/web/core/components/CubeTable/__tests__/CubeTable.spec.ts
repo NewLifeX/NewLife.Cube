@@ -12,9 +12,11 @@ import { nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import CubeTable from '../CubeTable.vue';
+import { readDraft, removeDraft, removeSavedDraft, writeDraft } from '../../../utils/formDraft';
 import { CubeEngineKey } from '../../../engine/useCubeEngine';
 import { FIELDS, makeFakeCtx } from './fakeCtx';
 import { testI18n } from '../../../__tests__/helpers/i18n';
+import { ElMessageBox } from 'element-plus';
 
 const downloadStubs = vi.hoisted(() => ({ saveBlob: vi.fn() }));
 vi.mock('../downloadFile', () => ({
@@ -363,6 +365,111 @@ describe('CubeTable 导出下载落地', () => {
     expect(downloadStubs.saveBlob).toHaveBeenCalledWith(blob, '设备_20261019.xlsx');
     expect(ctx.pendingBlob.value).toBeNull();
     expect(wrapper.exists()).toBe(true);
+  });
+});
+
+describe('CubeTable 表单草稿与提交', () => {
+  it('保存未完成时保留修订，重新打开表单可恢复输入', async () => {
+    sessionStorage.clear();
+    const ctx = makeFakeCtx({ formFields: [FIELDS.name], formMode: 'add' });
+    ctx.submitForm = vi.fn(async () => false);
+    const wrapper = mount(CubeTable, { props: { context: ctx }, global: { plugins: [ElementPlus, testI18n] } });
+    const draftPart = wrapper.findComponent({ name: 'CubeTableFormDialog' });
+    const scope = draftPart.props('draftScope');
+    expect(scope).toBeTruthy();
+    expect(sessionStorage.getItem(`cube-form-draft:${scope}`)).toBeNull();
+    ctx.formModel.Name = '未提交的新任务';
+    ctx.dialogVisible.value = true;
+    await nextTick();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('保存'));
+    const save = [...document.querySelectorAll<HTMLButtonElement>('.el-dialog button')].find(button => button.textContent?.trim() === '保存');
+    expect(save).toBeTruthy();
+    save!.click();
+    expect(readDraft(sessionStorage, String(scope))?.values.Name).toBe('未提交的新任务');
+    ctx.dialogVisible.value = false;
+    const beforeReopen = readDraft(sessionStorage, String(scope));
+    ctx.formModel.Name = '';
+    await nextTick();
+    ctx.dialogVisible.value = true;
+    await nextTick();
+    expect(ctx.formFields.value.map(field => field.name)).toContain('Name');
+    expect(ctx.dialogVisible.value).toBe(true);
+    expect(ctx.formMode.value).toBe('add');
+    expect(beforeReopen).not.toBeNull();
+    expect(readDraft(sessionStorage, String(scope))).toEqual(beforeReopen);
+    expect(ctx.formModel.Name).toBe('未提交的新任务');
+    expect(ctx.submitForm).toHaveBeenCalled();
+    expect(wrapper.emitted('draftRestored')).toBeTruthy();
+    expect(wrapper.emitted('draftRestored')![0]![0]).toMatchObject({ values: { Name: '未提交的新任务' } });
+    ctx.formModel.Name = '';
+    ctx.dialogVisible.value = false;
+    ctx.dialogVisible.value = true;
+    await nextTick();
+    expect(readDraft(sessionStorage, String(scope))?.values.Name).toBe('未提交的新任务');
+    const rev = readDraft(sessionStorage, String(scope))!.revision;
+    ctx.dialogVisible.value = false;
+    await nextTick();
+    ctx.formModel.Name = '更晚的已编辑草稿';
+    ctx.dialogVisible.value = true;
+    await nextTick();
+    expect(removeSavedDraft(sessionStorage, String(scope), rev)).toBe(true);
+    expect(removeSavedDraft(sessionStorage, String(scope), 'replaced')).toBe(false);
+    ctx.dialogVisible.value = false;
+    sessionStorage.clear();
+  });
+});
+
+describe('CubeTable 表单草稿清理', () => {
+  it('异步保存失败保留新修订，取消经确认后清理当前草稿', async () => {
+    sessionStorage.clear();
+    const ctx = makeFakeCtx({ formFields: [FIELDS.name], list: [] });
+    let resolveSave: ((ok: boolean) => void) | undefined;
+    const save = vi.fn(() => new Promise<boolean>(resolve => { ctx.dialogVisible.value = false; resolveSave = resolve; }));
+    ctx.submitForm = save;
+    const wrapper = mount(CubeTable, { props: { context: ctx }, global: { plugins: [ElementPlus, testI18n] } });
+    try {
+      const dialog = wrapper.findComponent({ name: 'CubeTableFormDialog' });
+      const active = () => wrapper.findAllComponents({ name: 'CubeTableFormDialog' }).at(-1)!;
+      const scope = dialog.props('draftScope') as string;
+      expect(scope).toBeTruthy();
+      const elButton = (name: string) => dialog.findAllComponents({ name: 'ElButton' }).find(item => item.text() === name)!;
+
+      ctx.formModel.Name = '尚未提交';
+      ctx.dialogVisible.value = true;
+      await nextTick();
+      await elButton('保存').trigger('click');
+      await vi.waitFor(() => expect(resolveSave).toBeDefined());
+      ctx.submitting.value = false;
+      writeDraft(sessionStorage, scope, { Name: '保存中又写入的新草案' });
+      const newer = readDraft(sessionStorage, scope)!;
+      expect(ctx.dialogVisible.value).toBe(false);
+      resolveSave!(false);
+      await Promise.resolve();
+      await nextTick();
+      expect(dialog.emitted('approvedSaved')).toBeFalsy();
+      expect(readDraft(sessionStorage, scope)).toEqual(newer);
+      ctx.dialogVisible.value = true;
+      await nextTick();
+      await nextTick();
+      expect(ctx.formModel.Name).toBe('保存中又写入的新草案');
+      expect(active().props('draftScope')).toBe(scope);
+      await nextTick();
+      await vi.waitFor(() => expect(active().findAllComponents({name:'ElButton'}).length).toBe(2));
+      await nextTick();
+      const current = active();
+      const prompt = vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never);
+      expect(readDraft(sessionStorage, scope)?.values.Name).toBe('保存中又写入的新草案');
+      await current.findAllComponents({ name: 'ElButton' }).find(item => item.text() === '取消')!.trigger('click');
+      await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(readDraft(sessionStorage, scope)).toBeNull());
+      expect(current.emitted('discarded')).toBeTruthy();
+      expect(wrapper.emitted('draftDiscarded')).toBeTruthy();
+      expect(save).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.restoreAllMocks();
+      wrapper.unmount();
+      sessionStorage.clear();
+    }
   });
 });
 

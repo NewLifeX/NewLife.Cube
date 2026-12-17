@@ -8,12 +8,13 @@
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
  * props / 插槽命名沿用 MES ListPage，业务页两边平移时不用改称呼。
  */
-import { computed, inject, useSlots } from 'vue';
+import { computed, inject, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 import type { PagePreset } from '../../engine/pagePreset';
 import { resolveRelation } from '../../engine/relationNavigation';
 import { CubeEngineKey, useCubeEngine } from '../../engine/useCubeEngine';
+import { readDraft, draftPayload, formDraftScope, type FormDraft } from '../../utils/formDraft';
 import { useCubeTableActions } from './useCubeTableActions';
 import { useCubeTableColumns } from './useCubeTableColumns';
 import type { CubeEngineContext } from '../../engine/types';
@@ -69,6 +70,7 @@ const props = withDefaults(defineProps<CubeTableProps>(), {
   extraRowActions: () => [],
 });
 
+const emit = defineEmits<{ draftRestored: [draft: FormDraft]; draftDiscarded: []; draftSaved: []; }>();
 const injected = inject(CubeEngineKey, null);
 const { t } = useI18n();
 const ctx: CubeEngineContext =
@@ -102,6 +104,17 @@ const columns = useCubeTableColumns(() => ctx.listFields.value, {
   recommendation: () => ctx.preset?.value?.columns?.recommendation,
   resetToRecommended: true,
 });
+const formKey = computed(() => formDraftScope({ namespace: globalThis.location?.origin || 'local', collection: ctx.apiPrefix.value, key: ctx.formId.value, mode: ctx.formMode.value }));
+watch(() => ctx.dialogVisible.value, open => {
+  if (!open || ctx.formMode.value === 'view' || ctx.formLoading.value) return;
+  let draft: FormDraft | null;
+  try { draft = readDraft(sessionStorage, formKey.value); } catch { return; }
+  if (!draft) return;
+  const restored = draftPayload(draft, ctx.formFields.value);
+  if (!Object.keys(restored).length) return;
+  Object.assign(ctx.formModel, restored);
+  emit('draftRestored', draft);
+}, { flush: 'sync' });
 const columnsChanged = computed(() => props.columnsSetting && Boolean(ctx.preset?.value?.columns?.recommendation) && !columns.recommended());
 
 /** 转发给表格区的插槽名（业务自写列即 `#default`，与 MES 同一机制） */
@@ -276,7 +289,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     </div>
 
     <slot name="form" :ctx="ctx">
-      <CubeTableFormDialog :ctx="ctx">
+      <CubeTableFormDialog :ctx="ctx" :draft-scope="formKey" @discarded="emit('draftDiscarded')" @approved-saved="emit('draftSaved')">
       <template v-if="slots['form-footer']" #form-footer="scope"><slot name="form-footer" v-bind="scope" /></template>
     </CubeTableFormDialog>
     </slot>

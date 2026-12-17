@@ -12,20 +12,39 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import FormContent from '../../views/components/FormContent.vue';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
-import { confirmDiscardUnsaved, formSnapshot, isFormDirty } from '../../utils/formLeave';
+import { confirmDiscardUnsaved } from '../../utils/formLeave';
 import { resolveKey } from '../../utils/url';
 import { dialogShapeFor } from './cubeTable.logic';
+import { readDraft, removeSavedDraft, removeDraft, writeDraft, type FormDraft } from '../../utils/formDraft';
 import type { CubeEngineContext } from '../../engine/types';
 
-const props = defineProps<{ ctx: CubeEngineContext }>();
+const props = defineProps<{ ctx: CubeEngineContext; draftScope?: string }>();
+const emit = defineEmits<{ discarded: []; approvedSaved: [] }>();
 const { t } = useI18n();
 
 /** FormContent 暴露的校验入口 */
 const formRef = ref<{ validate?: () => boolean } | null>(null);
+    // 保存请求未返回时关闭弹窗不会清草稿；只有点击取消才丢弃当前草稿。
 
-function submit(): void {
+async function submit(): Promise<void> {
   if (formRef.value?.validate && !formRef.value.validate()) return;
-  props.ctx.submitForm();
+  const scope = props.draftScope;
+  let attempted: FormDraft | undefined;
+  try {
+    if (scope) {
+      const current = readDraft(sessionStorage, scope);
+      const submitted = writeDraft(sessionStorage, scope, { ...props.ctx.formModel });
+      attempted = current?.revision === submitted.revision && Object.keys(current.values).length === Object.keys(submitted.values).length ? current : submitted;
+    }
+  } catch { /* 会话存储不可用时仍允许用户正常提交表单 */ }
+  let succeeded = false;
+  saving.value = true;
+  try { succeeded = await props.ctx.submitForm(); } catch { /* 引擎向上抛错时仍保留当前输入。 */ }
+  saving.value = false;
+  if (succeeded) {
+    if (scope && attempted && readDraft(sessionStorage, scope)?.revision === attempted.revision) removeSavedDraft(sessionStorage, scope, attempted.revision);
+    if (scope) emit('approvedSaved');
+  }
 }
 
 /**
@@ -76,21 +95,23 @@ const shape = computed(() => {
 /** 骨架行数：字段多时不必等量渲染，8 行足够表示「在加载」 */
 const skeletonRows = computed(() => Math.min(props.ctx.formFields.value.length || 4, 8));
 
-const savedSnap = ref('');
-watch([dialogVisible, formLoading], () => {
-  if (dialogVisible.value && !formLoading.value) savedSnap.value = formSnapshot(props.ctx.formModel);
-});
+const saving = ref(false);
 
 async function beforeClose(done: () => void): Promise<void> {
-  if (submitting.value || readonly.value || !isFormDirty(props.ctx.formModel, savedSnap.value)) {
+  if (submitting.value || readonly.value) {
     done();
     return;
   }
   if (await confirmDiscardUnsaved()) done();
 }
 
-async function requestClose(): Promise<void> {
-  await beforeClose(() => props.ctx.closeDialog());
+async function onCancel(): Promise<void> {
+  if (submitting.value || saving.value || readonly.value) return;
+  if (!(await confirmDiscardUnsaved())) return;
+  const scope = props.draftScope;
+  if (scope) removeDraft(sessionStorage, scope);
+  emit('discarded');
+  props.ctx.closeDialog();
 }
 
 function onModelInput(value: Record<string, unknown>): void {
@@ -125,12 +146,13 @@ function onModelInput(value: Record<string, unknown>): void {
 
     <template #footer>
       <slot name="form-footer" :ctx="ctx" />
-      <el-button @click="requestClose">{{ t('button.cancel') }}</el-button>
+      <el-button @click="onCancel">{{ t('button.cancel') }}</el-button>
       <el-button v-if="readonly" type="primary" @click="ctx.closeDialog()">{{ t('button.close') }}</el-button>
       <el-button
         v-else
         type="primary"
         :loading="submitting"
+        :disabled="formLoading"
         @click="submit"
       >
         {{ t('button.save') }}
