@@ -14,6 +14,7 @@ import {
 } from './cubeTable.logic';
 import { mergeColumnVisibility, parseColumnFixed, parseColumnVisibility, type ColumnPin } from '../../engine/logic';
 import type { FieldMeta } from '../../types/field';
+import { cleanFixedColumns as cleanFixed, mergeColumnRecommendation, readColumnPreferences, resetColumnPreferences, type ColumnRecommendation, type ColumnPreferences } from './columnPreferences';
 
 /** 存储介质注入点（默认 localStorage；单测传内存实现） */
 export interface ColumnStorageLike {
@@ -30,6 +31,10 @@ export interface UseCubeTableColumnsOptions {
   storageKey?: string;
   /** 存储介质 */
   storage?: ColumnStorageLike;
+  /** 页面推荐方案（不是用户已保存设置）；由宿主 preset 显式提供。 */
+  recommendation?: () => ColumnRecommendation | undefined;
+  /** 使用独立的差异存储，推荐改变时保留可兼容的个人设置。 */
+  resetToRecommended?: boolean;
 }
 
 export function useCubeTableColumns(
@@ -48,6 +53,8 @@ export function useCubeTableColumns(
   const storageKey = computed(() => options.storageKey || defaultColumnsStorageKey(options.prefix()));
   const orderStorageKey = computed(() => `${storageKey.value}:order`);
   const fixedStorageKey = computed(() => `${storageKey.value}:fixed`);
+  const recommendationKey = computed(() => `${storageKey.value}:recommendation`);
+  const tracksRecommendation = computed(() => Boolean(options.recommendation?.() && options.resetToRecommended));
   const visibility = ref<Record<string, boolean>>({});
   const order = ref<string[]>([]);
   const fixed = ref<Record<string, ColumnPin>>({});
@@ -59,6 +66,7 @@ export function useCubeTableColumns(
   function load(): void {
     const storage = readStorage();
     let saved: Record<string, boolean> | null = null;
+    const normalized: Record<string, boolean> = {};
     let savedOrder: string[] | null = null;
     let savedFixed: Record<string, ColumnPin> | null = null;
     try {
@@ -71,15 +79,32 @@ export function useCubeTableColumns(
       savedOrder = null;
       savedFixed = null;
     }
-    visibility.value = mergeColumnVisibility(baseItems.value, saved);
-    order.value = mergeColumnOrder(baseItems.value.map((item) => item.key), savedOrder);
-    fixed.value = savedFixed ?? {};
+    const recommended = options.recommendation?.();
+    let preferences: ColumnPreferences = {};
+    try {
+      preferences = readColumnPreferences(storage ? storage.getItem(recommendationKey.value) : null);
+    } catch {
+      // 存储禁用时仍应用业务推荐，不保留损坏的个人差异。
+    }
+    const preferred = recommended && options.resetToRecommended
+      ? mergeColumnRecommendation(recommended, preferences) : null;
+    for (const item of baseItems.value) if (typeof saved?.[item.key] === 'boolean') normalized[item.key] = saved[item.key];
+    visibility.value = mergeColumnVisibility(baseItems.value, preferred?.visible ?? (saved ? normalized : null));
+    order.value = mergeColumnOrder(baseItems.value.map((item) => item.key), preferred?.order ?? savedOrder);
+    fixed.value = preferred ? preferred.fixed ?? {} : savedFixed ?? {};
   }
 
   function persist(): void {
     const storage = readStorage();
     if (!storage) return;
     try {
+      if (tracksRecommendation.value) {
+        storage.setItem(recommendationKey.value, JSON.stringify({
+          schema: `${options.recommendation?.()?.owner ?? ''}@${options.recommendation?.()?.version ?? ''}`,
+          visible: visibility.value, order: order.value, fixed: fixed.value,
+        }));
+        return;
+      }
       storage.setItem(storageKey.value, JSON.stringify(visibility.value));
       storage.setItem(orderStorageKey.value, JSON.stringify(order.value));
       storage.setItem(fixedStorageKey.value, JSON.stringify(fixed.value));
@@ -89,6 +114,7 @@ export function useCubeTableColumns(
   }
 
   function setVisible(key: string, visible: boolean): void {
+    if (typeof visible !== 'boolean') return;
     visibility.value = { ...visibility.value, [key]: visible };
     persist();
   }
@@ -104,10 +130,26 @@ export function useCubeTableColumns(
   }
 
   function reset(): void {
-    visibility.value = mergeColumnVisibility(baseItems.value, null);
-    order.value = baseItems.value.map((item) => item.key);
-    fixed.value = {};
+    const recommended = options.recommendation?.();
+    const defaults = recommended && options.resetToRecommended ? mergeColumnRecommendation(recommended, resetColumnPreferences(recommended)) : null;
+    visibility.value = mergeColumnVisibility(baseItems.value, defaults?.visible ?? null);
+    const keys = baseItems.value.map((item) => item.key);
+    order.value = defaults ? mergeColumnOrder(keys, defaults.order) : keys;
+    fixed.value = defaults ? { ...defaults.fixed } : {};
     persist();
+  }
+  function recommended(): boolean {
+    const item = options.recommendation?.();
+    if (!item || !tracksRecommendation.value) return true;
+    const applied = mergeColumnRecommendation(item, {});
+    const pinned = mergeColumnOrder(baseItems.value.map((key) => key.key), applied.order);
+    const expectedVisible = mergeColumnVisibility(baseItems.value, applied.visible);
+    const expectedPinned = cleanFixed(applied.fixed);
+    const pinnedKeys = Object.keys(fixed.value).filter(key => fixed.value[key]);
+    return baseItems.value.every(item => visibility.value[item.key] === expectedVisible[item.key])
+      && JSON.stringify(order.value) === JSON.stringify(pinned)
+      && pinnedKeys.length === Object.keys(expectedPinned).length
+      && pinnedKeys.every(key => fixed.value[key] === expectedPinned[key]);
   }
 
   if (options.enabled) {
@@ -118,5 +160,6 @@ export function useCubeTableColumns(
     watch(baseItems, load, { flush: 'sync' });
   }
 
-  return { items, visibility, order, fixed, setVisible, setOrder, setFixed, reset, storageKey, orderStorageKey, fixedStorageKey };
+  return { items, visibility, order, fixed, setVisible, setOrder, setFixed, reset, recommended, recommendationKey, storageKey, orderStorageKey, fixedStorageKey };
+
 }

@@ -8,6 +8,7 @@
 import { ArrowDown, ArrowUp, Setting } from '@element-plus/icons-vue';
 import { useI18n } from 'vue-i18n';
 
+defineOptions({ name: 'CubeTableColumnSetting' });
 const { t } = useI18n();
 
 const props = withDefaults(
