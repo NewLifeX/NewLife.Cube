@@ -18,7 +18,7 @@ import ElementPlus from 'element-plus';
 import ChartCard from './ChartCard.vue';
 import { testI18n } from '../../__tests__/helpers/i18n';
 
-const requestStub = vi.hoisted(() => vi.fn(async (..._args: unknown[]): Promise<unknown> => ({ data: { series: [] } })));
+const requestStub = vi.hoisted(() => vi.fn(async (..._args: unknown[]): Promise<unknown> => ({ code: 0, data: { code: 0, message: 'Chart [trend] not found.' } })));
 vi.mock('../../utils/request', () => ({
   default: { get: (...args: unknown[]) => requestStub(...args) },
 }));
@@ -41,7 +41,8 @@ async function mountCard(api: string) {
 
 describe('ChartCard 首次渲染', () => {
   beforeEach(() => {
-    requestStub.mockClear();
+    requestStub.mockReset();
+    requestStub.mockResolvedValue({ code: 0, data: { series: [] } });
   });
 
   it('应该不发请求 当 api 前缀还没就绪时', async () => {
@@ -65,5 +66,35 @@ describe('ChartCard 首次渲染', () => {
   it('应该只发一次请求 当 api 已就绪时', async () => {
     await mountCard('/api/Admin/UserStat');
     expect(requestStub).toHaveBeenCalledTimes(1);
+    expect(await requestStub.mock.results[0].value).toMatchObject({ code: 0, data: { series: [] } });
+  });
+
+  it('应该携带初始筛选并在查询改变后重新取图', async () => {
+    const wrapper = mount(ChartCard, {
+      props: { item: { ...ITEM, follow: 'list', url: 'chart/logins?tenantId=7' }, api: '/api/Admin/UserStat', query: { category: '用户' } },
+      global: { plugins: [ElementPlus, testI18n], stubs: { ChartCanvas: true } },
+    });
+    await flushPromises();
+    expect((requestStub.mock.calls[0][1] as { params: unknown; }).params).toEqual({ category: '用户', tenantId: '7' });
+
+    await wrapper.setProps({ query: { category: '系统' } });
+    await flushPromises();
+    expect(requestStub).toHaveBeenCalledTimes(2);
+    expect((requestStub.mock.calls[1][1] as { params: unknown; }).params).toMatchObject({ category: '系统', tenantId: '7' });
+  });
+
+  it('应该展示加载失败与暂无数据的区别', async () => {
+    requestStub.mockRejectedValueOnce(new Error('offline'));
+    const wrapper = mount(ChartCard, {
+      props: { item: { ...ITEM, refresh: 10 }, api: '/api/Admin/UserStat' },
+      global: { plugins: [ElementPlus, testI18n], stubs: { ChartCanvas: true } },
+    });
+    await flushPromises();
+    expect(wrapper.text()).toContain(testI18n.global.t('chart.loadFailed'));
+
+    requestStub.mockResolvedValueOnce({ code: 0, data: null });
+    await wrapper.find('button').trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain(testI18n.global.t('chart.empty'));
   });
 });

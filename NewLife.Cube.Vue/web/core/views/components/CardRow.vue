@@ -7,6 +7,7 @@
  * 卡片声明了 `chart` 时点击打开对应图表弹窗，优先于跳转链接。
  */
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { TrendCharts } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import { useCardCharts } from '../../composables/useCardCharts';
@@ -31,13 +32,17 @@ const props = withDefaults(
   { items: () => [], api: '', query: undefined, charts: () => [], compact: false },
 );
 
+const { t } = useI18n();
 const values = ref<Record<string, CubeCardValue>>({});
 const loading = ref(false);
-const failed = ref(false);
+const initial = ref(Boolean(props.api));
+const failed = ref<boolean | null>(null);
 
 let timer: number | undefined;
 let failures = 0;
 let inflight = false;
+let pending = false;
+let latest = 0;
 
 const visibleCards = computed(() => props.items ?? []);
 /** 卡片点开的图表。`card.chart` 指向 `meta.charts` 里的图表标识 */
@@ -76,27 +81,48 @@ function scheduleNext() {
 }
 
 async function load(): Promise<void> {
-  if (inflight || groups.value.length === 0) return;
+  if (groups.value.length === 0) return;
+  if (inflight) {
+    pending = true;
+    return;
+  }
   inflight = true;
+  initial.value = true;
   loading.value = true;
+  const requestId = ++latest;
   try {
-    const responses = await Promise.all(
-      groups.value.map((url) => request.get(stripQuery(url), { params: mergeQuery(props.query, url) })),
+    const urls = groups.value;
+    const query = JSON.parse(JSON.stringify(props.query ?? {})) as Record<string, unknown>;
+    const results = await Promise.allSettled(
+      urls.map((url) => request.get(stripQuery(url), { params: mergeQuery(query, url) })),
     );
+    if (requestId !== latest) return;
     const merged: Record<string, CubeCardValue> = {};
-    for (const res of responses) {
-      Object.assign(merged, unwrapData<Record<string, CubeCardValue>>(res) ?? {});
+    let ok = false;
+    for (const res of results) {
+      if (res.status !== 'fulfilled') continue;
+      ok = true;
+      const row = unwrapData<Record<string, CubeCardValue>>(res.value);
+      if (row && typeof row === 'object' && !Array.isArray(row)) Object.assign(merged, row);
     }
-    values.value = merged;
-    failed.value = false;
-    failures = 0;
-  } catch {
-    failed.value = true;
-    failures++;
+    if (ok) {
+      values.value = merged;
+      failed.value = null;
+      failures = 0;
+    } else {
+      failed.value = true;
+      failures++;
+    }
   } finally {
     loading.value = false;
+    initial.value = false;
     inflight = false;
-    scheduleNext();
+    if (pending) {
+      pending = false;
+      void load();
+    } else {
+      scheduleNext();
+    }
   }
 }
 
@@ -137,6 +163,13 @@ watch(
   () => groups.value.join('|'),
   () => void load(),
 );
+const queryText = computed(() => JSON.stringify(props.query ?? {}));
+watch(queryText, () => {
+  values.value = {};
+  failed.value = null;
+  initial.value = Boolean(props.api);
+  void load();
+}, { flush: 'post' });
 </script>
 
 <template>
@@ -147,7 +180,11 @@ watch(
       class="cv-cards__item"
       :class="{ 'is-link': cardCharts.hasChart(item) || Boolean(item.link || display(item).url) }"
       :style="layoutStyle(item.layout)"
+      :role="cardCharts.hasChart(item) || Boolean(item.link || display(item).url) ? 'button' : undefined"
+      :tabindex="cardCharts.hasChart(item) || Boolean(item.link || display(item).url) ? 0 : undefined"
+      :title="failed ? t('chart.loadFailed') : item.title"
       @click="onClick(item)"
+      @keydown.enter.self="onClick(item)"
     >
       <div class="cv-cards__icon" :style="{ backgroundColor: item.color || 'var(--el-color-primary)' }">
         <el-icon v-if="item.icon" :size="18"><CardIcon :name="item.icon" /></el-icon>
@@ -155,8 +192,12 @@ watch(
       <div class="cv-cards__main">
         <div class="cv-cards__title">{{ item.title || item.key }}</div>
         <div class="cv-cards__value">
-          <el-skeleton v-if="loading && display(item).value == null" :rows="0" animated style="width: 60px" />
-          <template v-else>{{ display(item).value ?? '-' }}</template>
+          <template v-if="display(item).value != null">{{ display(item).value }}</template>
+          <span v-else-if="failed" class="cv-cards__value--error" role="alert">
+            <el-button link type="primary" :title="t('chart.loadFailed')" :loading="loading" @click.stop="load">{{ t('grid.retryList') }}</el-button>
+          </span>
+          <el-skeleton v-else-if="(loading || initial) && item.value == null" :rows="0" animated style="width: 60px" />
+          <template v-else>0</template>
           <span v-if="display(item).change" class="cv-cards__change" :class="display(item).changeType">
             {{ display(item).change }}
           </span>
@@ -173,7 +214,11 @@ watch(
     </div>
   </div>
 
-  <ChartDialog v-model:visible="cardCharts.visible.value" :charts="cardCharts.entries.value" />
+  <ChartDialog
+    v-model:visible="cardCharts.visible.value"
+    :charts="cardCharts.entries.value"
+    :failed="cardCharts.failed.value === true"
+  />
 </template>
 
 <style scoped>
@@ -281,6 +326,10 @@ watch(
   font-weight: 600;
   line-height: 24px;
   color: var(--el-text-color-primary);
+}
+.cv-cards__value--error {
+  font-size: 12px;
+  font-weight: 400;
 }
 .cv-cards__change {
   margin-left: 6px;

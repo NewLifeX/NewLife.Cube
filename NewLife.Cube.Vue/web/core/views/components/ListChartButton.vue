@@ -71,31 +71,43 @@ const visible = ref(false);
 const charts = ref<ChartEntry[]>([]);
 /** 正在取数的按钮分组，让 loading 只作用在被点的那个按钮上 */
 const loadingKey = ref('');
+let latest = 0;
+
+type ChartResult = { ok: true; data: unknown; } | { ok: false; error: unknown; };
 
 async function open(key: string, declarations: CubeChartItem[]): Promise<void> {
   if (!props.api || !declarations.length) return;
+  const requestId = ++latest;
   loadingKey.value = key;
   try {
     const responses = await Promise.all(
-      declarations.map(async (item) => {
+      declarations.map(async (item): Promise<ChartResult> => {
         const url = chartUrl(props.api ?? '', item);
         try {
           const res = await request.get(stripQuery(url), { params: mergeQuery(props.query, url) });
-          return unwrapData<Record<string, unknown>>(res);
-        } catch {
-          // 单张图失败不影响其余图表；全部失败时下面统一提示
-          return null;
+          return { ok: true, data: unwrapData<Record<string, unknown>>(res) };
+        } catch (error) {
+          return { ok: false, error };
         }
       }),
     );
-    charts.value = buildChartEntries(declarations, responses);
+    if (requestId !== latest) return;
+    if (responses.every((res) => !res.ok)) {
+      const error = responses[0].error as { message?: string; response?: { data?: { message?: string; }; }; };
+      ElMessage.error(error?.response?.data?.message || error?.message || t('listChart.loadFailed'));
+      return;
+    }
+    charts.value = buildChartEntries(
+      declarations,
+      responses.map((res) => res.ok ? res.data : null),
+    );
     if (!charts.value.length) {
       ElMessage.warning(t('listChart.empty'));
       return;
     }
     visible.value = true;
   } finally {
-    loadingKey.value = '';
+    if (requestId === latest) loadingKey.value = '';
   }
 }
 </script>

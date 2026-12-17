@@ -6,7 +6,7 @@
  *
  * 这里只负责「取哪张图的声明、并发取数、给弹窗拼条目」，组件层只管展示。
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import request from '../utils/request';
 import type { CubeCardItem, CubeChartItem } from '../engine/types';
 import { chartUrl, mergeQuery, stripQuery, unwrapData } from '../utils/visual';
@@ -20,6 +20,8 @@ export function useCardCharts(
   const visible = ref(false);
   const entries = ref<ChartEntry[]>([]);
   const loadingKey = ref('');
+  const failed = ref<boolean | null>(null);
+  let latest = 0;
 
   /** 有绑定图表的卡片：卡片 key → 图表声明 */
   const byKey = computed(() => {
@@ -41,24 +43,33 @@ export function useCardCharts(
     const items = card.chart ? lookupItems(card.chart) : [];
     if (!items.length) return false;
 
+    const requestId = ++latest;
     loadingKey.value = card.key;
+    failed.value = null;
     try {
       const responses = await Promise.all(
         items.map(async (item) => {
           const url = chartUrl(api(), item);
           try {
             const res = await request.get(stripQuery(url), { params: mergeQuery(query(), url) });
-            return unwrapData<Record<string, unknown>>(res);
-          } catch {
-            return null;
+            return { ok: true as const, data: unwrapData<Record<string, unknown>>(res) };
+          } catch (error) {
+            return { ok: false as const, error };
           }
         }),
       );
-      entries.value = buildChartEntries(items, responses);
+      if (requestId !== latest) return true;
+      if (responses.every((res) => !res.ok)) {
+        failed.value = true;
+        entries.value = [];
+        visible.value = true;
+        return true;
+      }
+      entries.value = buildChartEntries(items, responses.map((res) => res.ok ? res.data : null));
       visible.value = true;
       return true;
     } finally {
-      loadingKey.value = '';
+      if (requestId === latest) loadingKey.value = '';
     }
   }
 
@@ -74,5 +85,12 @@ export function useCardCharts(
     return all.filter((item) => item.group === main.group);
   }
 
-  return { visible, entries, loadingKey, hasChart, open };
+  watch(visible, (shown) => {
+    if (shown) return;
+    latest++;
+    loadingKey.value = '';
+    failed.value = null;
+  });
+
+  return { visible, entries, loadingKey, failed, hasChart, open };
 }

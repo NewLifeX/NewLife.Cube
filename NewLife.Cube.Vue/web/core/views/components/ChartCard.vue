@@ -39,6 +39,7 @@ let inflight = false;
 let failures = 0;
 
 const url = computed(() => chartUrl(props.api, props.item));
+const params = computed<Record<string, unknown>>(() => mergeQuery(props.item.follow === 'list' && props.query ? { ...props.query } : undefined, url.value));
 const style = computed(() => layoutStyle(props.item.layout));
 /** 按声明选渲染器；未登记的名字返回 null，该卡显示「不支持的渲染器」而不牵连整页 */
 const Renderer = computed(() => resolveRenderer(props.item.renderer));
@@ -65,9 +66,7 @@ async function load(): Promise<void> {
   inflight = true;
   loading.value = true;
   try {
-    const base = props.item.follow === 'list' ? props.query : undefined;
-    const params = mergeQuery(base, url.value);
-    const res = await request.get(stripQuery(url.value), { params });
+    const res = await request.get(stripQuery(url.value), { params: params.value });
     option.value = unwrapData<Record<string, unknown>>(res);
     failed.value = false;
     failures = 0;
@@ -124,9 +123,19 @@ watch(
   () => props.item.key,
   () => {
     failures = 0;
+    failed.value = false;
     visible.value = false;
     option.value = null;
     observe();
+  },
+);
+const paramsKey = computed(() => JSON.stringify(Object.entries(params.value).sort(([a], [b]) => a.localeCompare(b))));
+watch(
+  [url, paramsKey],
+  () => {
+    if (!visible.value || inflight) return;
+    failed.value = false;
+    void load();
   },
 );
 

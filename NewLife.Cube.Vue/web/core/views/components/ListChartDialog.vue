@@ -17,8 +17,9 @@ const props = withDefaults(
   defineProps<{
     visible?: boolean;
     charts?: ChartEntry[];
+    failed?: boolean;
   }>(),
-  { visible: false, charts: () => [] },
+  { visible: false, charts: () => [], failed: false },
 );
 
 const emit = defineEmits<{ (e: 'update:visible', value: boolean): void }>();
@@ -41,7 +42,7 @@ function close() {
     destroy-on-close
     @update:model-value="(v: boolean) => emit('update:visible', v)"
   >
-    <div v-if="props.charts.length === 0" class="chart-empty">{{ t('listChart.empty') }}</div>
+    <div v-if="props.charts.length === 0" class="chart-empty">{{ t(props.failed ? 'listChart.loadFailed' : 'listChart.empty') }}</div>
     <div v-else class="chart-grid" :class="{ 'chart-grid--single': single }">
       <section v-for="item in props.charts" :key="item.key" class="chart-panel">
         <h4 v-if="!single" class="chart-panel__title">{{ item.title || item.key }}</h4>
