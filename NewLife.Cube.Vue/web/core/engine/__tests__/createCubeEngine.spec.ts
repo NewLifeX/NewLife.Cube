@@ -95,8 +95,8 @@ function makeNotify() {
   return { success: vi.fn(), warning: vi.fn(), error: vi.fn(), info: vi.fn() };
 }
 
-function makeDeps(overrides: Partial<CubeEngineDeps> & { http?: ReturnType<typeof makeHttp> } = {}) {
-  const http = overrides.http ?? makeHttp();
+function makeDeps(overrides: Partial<CubeEngineDeps> = {}) {
+  const http = (overrides.http ?? makeHttp()) as ReturnType<typeof makeHttp>;
   const getPage = overrides.getPage ?? vi.fn(async () => META);
   const notify = overrides.notify ?? makeNotify();
   // 除以上三项默认值外，其余可选依赖（getDetail / importFile / exportFile /
@@ -625,4 +625,40 @@ describe('createCubeEngine 导入导出', () => {
     const listCall = [...http.calls].reverse().find((call) => call.url.endsWith('/shared'));
     expect(listCall?.params).toEqual({ pageIndex: 1, pageSize: 20 });
   });
+
+  it('取消的列表不算失败，重试发原查询和原页码，且保留旧统计', async () => {
+    const responses: Array<{ resolve: (value: any) => void; reject: (reason: unknown) => void }> = [];
+    const request = (config: RecordedCall): Promise<any> => {
+      if (config.url !== TYPE) return Promise.resolve({ code: 0, data: null, stat: { Total: 1 } });
+      return new Promise((resolve, reject) => { responses.push({ resolve, reject }); });
+    };
+    const { deps, notify, http } = makeDeps({ http: makeHttp() });
+    deps.http = ((config: RecordedCall) => request(config)) as unknown as CubeEngineDeps['http'];
+    const ctx = createCubeEngine({ apiPrefix: TYPE, fields: { listFields: META.list, searchFields: META.search } }, deps);
+    const first = ctx.init();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(responses.length).toBe(1);
+    responses[0].reject({ code: 'ERR_CANCELED' });
+    await first;
+    expect(ctx.listFailed!.value).toBe(false);
+    const firstCall = responses.length;
+    const pending = ctx.search();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const sent = [...http.calls].reverse().find(call => call.method === 'post')?.data;
+    expect(responses.length).toBe(firstCall + 1);
+    responses[firstCall].reject(new Error('暂不可用'));
+    await pending;
+    expect(ctx.listFailed!.value).toBe(true);
+    expect(notify.error).toHaveBeenCalledTimes(1);
+    const before = responses.length;
+    const retrying = ctx.retryList!();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(responses.length).toBe(before + 1);
+    const retryCall = [...http.calls].reverse().find(call => call.method === 'post')?.data;
+    expect(retryCall).toEqual(sent);
+    responses[before].resolve({ code: 1, message: '统计暂不可用' });
+    await retrying;
+    expect(ctx.listFailed!.value).toBe(true);
+  });
+
 });

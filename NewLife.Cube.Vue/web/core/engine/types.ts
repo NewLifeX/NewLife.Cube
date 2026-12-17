@@ -505,6 +505,8 @@ export interface CubeEngineContext {
   charts: ComputedRef<CubeChartItem[]>;
   /** 页面数字卡片声明（meta.cards） */
   cards: ComputedRef<CubeCardItem[]>;
+  /** 最近成功返回的查询条件；可用于联动统计，失败不覆盖旧范围。 */
+  listQuery?: ComputedRef<Readonly<Record<string, unknown>>>;
   /** 当前列表查询条件（与列表/导出同一口径），图表取数时携带 */
   query: ComputedRef<Record<string, unknown>>;
   /** 当前页面生效的呈现配置。缺省为 null */
@@ -540,7 +542,11 @@ export interface CubeEngineContext {
   /** 切换实体后重初始化（同组件实例复用） */
   reload: (options?: { routePath?: string; apiPrefix?: string; shareToken?: string; shareQuery?: Record<string, unknown> }) => Promise<void>;
   /** 失败重试 */
-  retry: () => Promise<void>;
+  retry: (mode?: 'full') => Promise<void>;
+  /** 列表最近一次请求失败；其他操作失败不遮住已加载行。 */
+  listFailed?: ComputedRef<boolean>;
+  /** 重试列表，不重置搜索/表单草稿。 */
+  retryList?: () => Promise<void>;
   /** 按当前条件查询（回第 1 页由调用方决定，搜索区调用时内部已处理） */
   search: () => Promise<void>;
   /** 关键字变化并查询 */

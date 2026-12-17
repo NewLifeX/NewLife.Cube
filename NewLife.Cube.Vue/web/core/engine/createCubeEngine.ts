@@ -123,6 +123,7 @@ function readListResponse(res: unknown): {
   total: number;
   stat: Record<string, unknown> | null;
 } {
+  if (res && typeof res === 'object' && !Array.isArray(res) && Number((res as { code?: unknown }).code ?? 0) !== 0) throw new Error(String((res as { message?: unknown }).message ?? ''));
   if (Array.isArray(res)) {
     return { rows: res as Record<string, unknown>[], total: res.length, stat: null };
   }
@@ -208,6 +209,7 @@ export function createCubeEngine(
    * 与 `@newlifex/cube` 的 `PageResult` 对齐。
    */
   const listRows = ref<Record<string, unknown>[]>([]);
+  const lastQuery = ref<Readonly<Record<string, unknown>>>({});
   const totalRef = ref(0);
   /** 后端 `stat` 汇总行（`Pager.RetrieveState` 产出，如访问统计的合计），无则 null */
   const statRow = ref<Record<string, unknown> | null>(null);
@@ -220,6 +222,7 @@ export function createCubeEngine(
   const sharing = computed(() => shareToken.value.length > 0);
   /** 分享创建时锁定的查询条件。接收者不能改，也不该自己重填，只按它取数 */
   let lockedQuery: Record<string, unknown> = {};
+  let latestRequest = 0;
 
   const list = computed(() => listRows.value);
   const total = computed(() => totalRef.value);
@@ -250,8 +253,18 @@ export function createCubeEngine(
     });
   }
 
+  const listFailed = ref(false);
+  let lastSent: { query: Record<string, unknown>; page: number; size: number; share: boolean } | null = null;
+  const retryList = async () => {
+    if (!lastSent) return load();
+    pageIndex.value = lastSent.page;
+    sizePerPage.value = lastSent.size;
+    await load();
+  };
+
   /** 统一包裹取数：维护 loading、收敛错误、避免未捕获 rejection */
-  async function runLoad(action: () => Promise<unknown>): Promise<void> {
+  async function runLoad(action: (requestVersion: number) => Promise<void> = async () => {}): Promise<void> {
+    const requestVersion = ++latestRequest;
     if (!type.value) {
       error.value = t('engine.missingRoutePath');
       return;
@@ -259,33 +272,42 @@ export function createCubeEngine(
     loading.value = true;
     error.value = null;
     try {
-      await action();
+      await action(requestVersion);
     } catch (err) {
+      if (latestRequest !== requestVersion) return;
+      listFailed.value = false;
+      if (String((err as { code?: string })?.code) === 'ERR_CANCELED') return;
+      listFailed.value = true;
       error.value = extractMessage(err) ?? t('engine.requestFailed');
       // 失败必须出声：否则用户只看到一片空表格，分不清「没数据」还是「没取到」
       console.error(t('engine.listLoadFailed'), err);
       deps.notify?.error?.(error.value);
     } finally {
-      loading.value = false;
+      if (requestVersion === latestRequest) loading.value = false;
     }
   }
 
   const load = () =>
-    runLoad(async () => {
+    runLoad(async (requestVersion) => {
       const shared = shareToken.value.length > 0;
+      const query = shared ? { ...lockedQuery } : { ...currentQuery() };
+      const attempt = { query, page: pageIndex.value, size: sizePerPage.value, share: shared };
+      lastSent = attempt;
       const res = await deps.http({
         url: shared ? `${type.value}/shared` : type.value,
         method: 'get',
         headers: shared ? { 'X-Share': shareToken.value } : undefined,
-        params: shared
-          ? { ...lockedQuery, pageIndex: pageIndex.value, pageSize: sizePerPage.value }
-          : {
-              ...currentQuery(),
-              pageIndex: pageIndex.value,
-              pageSize: sizePerPage.value,
-            },
+        params: { ...query, pageIndex: attempt.page, pageSize: attempt.size },
       });
+      if (latestRequest !== requestVersion) return;
       const next = readListResponse(res);
+      listFailed.value = false;
+      lastQuery.value = attempt.query;
+      if (attempt.page < pageIndex.value) {
+        pageIndex.value = attempt.page;
+        await load();
+        return;
+      }
       listRows.value = next.rows;
       totalRef.value = next.total;
       statRow.value = next.stat;
@@ -815,6 +837,9 @@ export function createCubeEngine(
     charts: computed(() => charts.value),
     cards: computed(() => cards.value),
     query: computed(() => currentQuery()),
+    listQuery: computed(() => lastQuery.value),
+    listFailed: computed(() => listFailed.value),
+    retryList,
     preset: pagePreset,
     listFields,
     searchFields,
