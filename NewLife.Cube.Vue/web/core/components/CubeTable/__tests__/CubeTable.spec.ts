@@ -8,7 +8,7 @@
  */
 import './domShims';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import CubeTable from '../CubeTable.vue';
@@ -268,6 +268,61 @@ describe('CubeTable 插槽转发', () => {
 });
 
 describe('CubeTable 失败态与设置列', () => {
+  it('已有表格先渲染，列表失败时出现重试入口且只调用列表重试', async () => {
+    const load = vi.fn(async () => {});
+    const ctx = baseCtx({ error: '服务暂不可用' }, { listFailed: ref(true), retry: vi.fn(async () => {}), retryList: load });
+    Object.assign(ctx, { total: ref(0), list: ref([]) });
+    const wrapper = mount(CubeTable, { props: { context: ctx }, global: { plugins: [ElementPlus, testI18n] } });
+    await nextTick();
+    expect(wrapper.find('[data-role=retry-list]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('服务暂不可用');
+    await wrapper.findComponent(CubeTable).find('[data-role=retry-list]').trigger('click');
+    expect(load).toHaveBeenCalled();
+    expect(ctx.retry).not.toHaveBeenCalled();
+    expect(ctx.listFailed!.value).toBe(true);
+  });
+
+  it('个人列布局和业务工具按钮同时可见', async () => {
+    const ctx = baseCtx({ preset: { columns: { recommendation: { owner: 'factory', version: '1', visible: { Count: false } } } } });
+    const wrapper = mount({ template: '<CubeTable :context="ctx"><template #actions-extra><span class="business-tools">导出方案</span></template></CubeTable>', components: { CubeTable }, setup: () => ({ ctx }) }, { global: { plugins: [ElementPlus, testI18n] } });
+    await nextTick(); await nextTick();
+    wrapper.findComponent(CubeTable).findComponent({ name: 'CubeTableColumnSetting' }).vm.$emit('set', 'Name', false);
+    await nextTick();
+    expect(wrapper.text()).toContain('导出方案');
+    expect(wrapper.find('.cte-view-recommendation').exists()).toBe(true);
+    const table = wrapper.findComponent(CubeTable);
+    expect(table.findAll('th').map(th => th.text())).not.toContain('数量');
+  });
+
+  it('关联入口只携带业务键，无关联不出链接并可返回原分页查询', async () => {
+    const relation = { id: 'process', title: '查看工艺', route: '/process', context: (row: Record<string, unknown>) => ({ CardId: row.Id }) };
+    const ctx = baseCtx({ list: [{ Id: 12, Name: '泵体' }, { Id: null, Name: '暂无工艺' }], preset: { relations: [relation] } });
+    const { createMemoryHistory, createRouter } = await import('vue-router');
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/process', component: { template: '<div>工艺详情</div>' } }, { path: '/:pathMatch(.*)*', component: { template: '<div />' } }] });
+    await router.push('/test/list?page=2'); await router.isReady();
+    const wrapper = mount(CubeTable, { props: { context: ctx }, global: { plugins: [ElementPlus, testI18n, router] } });
+    await nextTick();
+    const links = wrapper.findAll('[data-role=relation-link]');
+    expect(links.length).toBeGreaterThan(0);
+    expect(links[0].attributes('href')).toContain('/process?CardId=12');
+    expect(wrapper.findAll('a[href*="CardId=null"]').length).toBe(0);
+    await links[0].trigger('click');
+    await new Promise(resolve => setTimeout(resolve, 5));
+    expect(router.currentRoute.value.fullPath).toBe('/process?CardId=12');
+    router.back();
+    await new Promise(resolve => setTimeout(resolve, 5));
+    expect(router.currentRoute.value.fullPath).toContain('/test/list?page=2');
+  });
+
+  it('带错误但尚未加载列表显示空态，不以底部分页推断有数据', async () => {
+    const ctx = makeFakeCtx({ list: [] });
+    Object.assign(ctx, { error: ref('保存失败'), listFailed: ref(false) });
+    const wrapper = mount(CubeTable, { props: { context: ctx }, global: { plugins: [ElementPlus, testI18n] } });
+    await nextTick();
+    expect(wrapper.find('[data-role=retry-list]').exists()).toBe(false);
+    expect(wrapper.find('.ctg-empty').exists()).toBe(true);
+  });
+
   it('应该把失败原因就地显示在空表格里 当引擎置错时', async () => {
     const { wrapper } = await mountHost({
       props: { context: baseCtx({ error: '接口 500', list: [] }) },

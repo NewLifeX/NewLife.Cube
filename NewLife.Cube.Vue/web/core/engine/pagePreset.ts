@@ -95,8 +95,22 @@ export interface ToolbarPreset {
   remove?: string[];
 }
 
+/** 关联入口：业务将当前对象标识映射到已有业务页面；目标页负责数据与访问校验。 */
+export type RelationDefinition = {
+  /** 页面内唯一且稳定的标识。 */
+  id: string;
+  /** 行操作名称。 */
+  title: string;
+  /** 只返回目标对象逻辑键，不返回整行或凭据；空对象表示无关联。 */
+  context: (row: Record<string, unknown>) => Record<string, unknown>;
+  /** 同应用的站内路由；关联键作为查询参数传入。 */
+  route: string;
+};
+
 /** 页面呈现配置 */
 export interface PagePreset {
+  /** 当前行的关联入口；业务仍负责业务字段、权限和页内渲染。 */
+  relations?: RelationDefinition[];
   /** 推荐列设置；用户操作另存，恢复推荐不会重置行数据或筛选。 */
   columns?: { recommendation?: ColumnRecommendation; storageKey?: string };
     /** 页面设置覆盖 */

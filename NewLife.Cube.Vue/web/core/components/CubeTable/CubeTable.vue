@@ -10,6 +10,9 @@
  */
 import { computed, inject, useSlots } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { RouterLink, useRoute } from 'vue-router';
+import type { PagePreset } from '../../engine/pagePreset';
+import { resolveRelation } from '../../engine/relationNavigation';
 import { CubeEngineKey, useCubeEngine } from '../../engine/useCubeEngine';
 import { useCubeTableActions } from './useCubeTableActions';
 import { useCubeTableColumns } from './useCubeTableColumns';
@@ -84,6 +87,12 @@ const actions = useCubeTableActions(ctx, {
   importAccept: () => props.importAccept,
 });
 actions.bindBlobDownload();
+
+let route: ReturnType<typeof useRoute> | undefined;
+try { route = useRoute(); } catch { /* 隔离宿主可复用组件，不强求 Router。 */ }
+const pendingRelations = computed(() => ctx.preset?.value?.relations ?? []);
+const relationLink = (relation: NonNullable<PagePreset['relations']>[number], row: Record<string, unknown>) => resolveRelation(relation, row)?.to ?? '';
+const returnTo = computed(() => route?.fullPath?.startsWith('/') && !route.fullPath.startsWith('//') ? route.fullPath : '');
 
 const columns = useCubeTableColumns(() => ctx.listFields.value, {
   prefix: () => ctx.apiPrefix.value,
@@ -225,8 +234,13 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
               <span class="ctg-empty">{{ t('grid.listLoadRetry', { reason: ctx.error.value ?? t('engine.requestFailed') }) }}</span>
             </template>
             <template v-if="!ctx.loading.value && !ctx.error.value" #empty><span class="ctg-empty">{{ t('grid.empty') }}</span></template>
-            <template v-if="slots['row-actions']" #row-actions="scope">
-              <slot name="row-actions" v-bind="scope" :ctx="ctx" />
+            <template v-if="slots['row-actions'] || pendingRelations.length > 0" #row-actions="scope">
+              <slot name="row-actions" v-bind="scope" :ctx="ctx" :return-to="returnTo" />
+              <template v-if="!slots['row-actions']">
+                <span v-for="relation in pendingRelations" :key="relation.id">
+                  <RouterLink v-if="relationLink(relation, scope.row)" :to="relationLink(relation, scope.row)" data-role="relation-link">{{ relation.title }}</RouterLink>
+                </span>
+              </template>
             </template>
           </CubeTableGrid>
         </slot>
