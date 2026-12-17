@@ -659,6 +659,64 @@ describe('createCubeEngine 导入导出', () => {
     responses[before].resolve({ code: 1, message: '统计暂不可用' });
     await retrying;
     expect(ctx.listFailed!.value).toBe(true);
+    expect(ctx.loading.value).toBe(false);
+  });
+
+  it('失败重试不覆盖尚未发送的新草稿，旧查询迟到不覆盖新数据状态', async () => {
+    const responses: Array<{ resolve: (value: any) => void; reject: (reason: unknown) => void }> = [];
+    const request = (config: RecordedCall): Promise<any> => {
+      if (config.url !== TYPE) return Promise.resolve({ code: 0, data: null });
+      return new Promise((resolve, reject) => { responses.push({ resolve, reject }); });
+    };
+    const { deps } = makeDeps({ http: makeHttp() });
+    deps.http = ((config: RecordedCall) => request(config)) as unknown as CubeEngineDeps['http'];
+    const ctx = createCubeEngine({ apiPrefix: TYPE, fields: { listFields: META.list, searchFields: META.search } }, deps);
+    const first = ctx.init();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    ctx.keyword.value = '已输入但尚未查询';
+    responses[0].reject(new Error('失败'));
+    await first;
+    const retry = ctx.retryList!();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(ctx.loading.value).toBe(true);
+    expect(responses[1]).toBeDefined();
+    responses[1].resolve({ code: 0, data: [{ Id: 2 }], stat: { Total: 2 } });
+    await retry;
+    expect(ctx.keyword.value).toBe('已输入但尚未查询');
+    expect(ctx.listQuery?.value).not.toHaveProperty('q');
+    expect(ctx.stat.value).toEqual({ Total: 2 });
+  });
+
+  it('表单详情回包过期不得覆盖另一条记录，保存期间不重复写入', async () => {
+    const details: Array<{ resolve: (value: Record<string, unknown>) => void }> = [];
+    const writes: Array<{ resolve: () => void }> = [];
+    const getDetail = vi.fn(() => new Promise<Record<string, unknown>>(resolve => details.push({ resolve })));
+    const { deps, http } = makeDeps({ getDetail });
+    deps.http = ((config: RecordedCall) => {
+      http.calls.push(config);
+      if (config.method === 'post' || config.method === 'put') {
+        return new Promise<void>(resolve => writes.push({ resolve }));
+      }
+      return Promise.resolve({ data: [], stat: {} });
+    }) as unknown as CubeEngineDeps['http'];
+    const ctx = createCubeEngine({ apiPrefix: TYPE }, deps);
+    const older = ctx.openEdit({ id: 1 });
+    const latest = ctx.openEdit({ id: 2 });
+    details[1].resolve({ id: 2, name: '新记录' });
+    await latest;
+    details[0].resolve({ id: 1, name: '旧记录' });
+    await older;
+    expect(ctx.formId.value).toBe(2);
+    expect(ctx.formModel.name).toBe('新记录');
+
+    const save = ctx.submitForm();
+    const duplicate = ctx.submitForm();
+    expect(await duplicate).toBe(false);
+    expect(await ctx.remove({ id: 2 })).toBe(false);
+    expect(await ctx.developAction('Clear')).toBe(false);
+    writes[0].resolve();
+    expect(await save).toBe(true);
+    expect(http.calls.filter(call => call.method === 'put' || call.method === 'post' && call.url === TYPE)).toHaveLength(1);
   });
 
 });

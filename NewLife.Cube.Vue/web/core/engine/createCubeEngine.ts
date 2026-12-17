@@ -223,6 +223,7 @@ export function createCubeEngine(
   /** 分享创建时锁定的查询条件。接收者不能改，也不该自己重填，只按它取数 */
   let lockedQuery: Record<string, unknown> = {};
   let latestRequest = 0;
+  let runLoadVersion = -1;
 
   const list = computed(() => listRows.value);
   const total = computed(() => totalRef.value);
@@ -255,16 +256,12 @@ export function createCubeEngine(
 
   const listFailed = ref(false);
   let lastSent: { query: Record<string, unknown>; page: number; size: number; share: boolean } | null = null;
-  const retryList = async () => {
-    if (!lastSent) return load();
-    pageIndex.value = lastSent.page;
-    sizePerPage.value = lastSent.size;
-    await load();
-  };
+  const retryList = () => load();
 
   /** 统一包裹取数：维护 loading、收敛错误、避免未捕获 rejection */
-  async function runLoad(action: (requestVersion: number) => Promise<void> = async () => {}): Promise<void> {
-    const requestVersion = ++latestRequest;
+  async function runLoad(action: (requestVersion: number) => Promise<void>, current: boolean): Promise<void> {
+    const requestVersion = current ? runLoadVersion : ++latestRequest;
+    runLoadVersion = requestVersion;
     if (!type.value) {
       error.value = t('engine.missingRoutePath');
       return;
@@ -305,13 +302,13 @@ export function createCubeEngine(
       lastQuery.value = attempt.query;
       if (attempt.page < pageIndex.value) {
         pageIndex.value = attempt.page;
-        await load();
+        await runLoad(async version => { if (version === latestRequest) await load(); }, true);
         return;
       }
       listRows.value = next.rows;
       totalRef.value = next.total;
       statRow.value = next.stat;
-    });
+    }, false);
 
   /** 分享页的元数据走匿名接口，请求头带 X-Share，避免 /meta 因未登录失败 */
   async function readSharedMeta(): Promise<CubePageMeta | null> {
@@ -407,6 +404,7 @@ export function createCubeEngine(
   }
 
   async function init(): Promise<void> {
+    runLoadVersion = ++latestRequest;
     error.value = null;
     metaMissing.value = false;
     try {
@@ -416,10 +414,13 @@ export function createCubeEngine(
       schemaReady.value = true;
       // 没有实体元数据的控制器没有列表可查，直接停在说明状态
       if (metaMissing.value) return;
-      if (options.autoQuery !== false) await load();
+      if (options.autoQuery !== false) await runLoad(async version => { if (version === latestRequest) await load(); }, true);
     } catch (err) {
+      if (latestRequest !== runLoadVersion && runLoadVersion >= 0) return;
       schemaReady.value = false;
       error.value = extractMessage(err) ?? t('engine.initFailed');
+    } finally {
+      if (runLoadVersion < 0 || latestRequest === runLoadVersion) loading.value = false;
     }
   }
 
@@ -528,7 +529,7 @@ export function createCubeEngine(
     try {
       const raw = deps.getDetail ? await deps.getDetail(type.value, id) : await fetchDetail(type.value, id);
       // 详情回包期间若弹窗已被关掉（用户手快），就不要再把值灌回一个已关闭的模型
-      if (!dialogVisible.value || formMode.value !== mode) return;
+      if (!dialogVisible.value || formMode.value !== mode || formId.value !== id) return;
       // 详情回包对布尔字段会同时带 camelCase/PascalCase 两个键（如 visible + Visible）。
       // 必须先清洗再灌入表单：否则 FormContent 按字段名命中 PascalCase 键回写，
       // 提交时 cleanRowForUpdate 又会丢弃 PascalCase 键，用户改的值被旧 camelCase 键覆盖
@@ -548,6 +549,9 @@ export function createCubeEngine(
     dialogVisible.value = false;
   }
 
+  const formOperations = new Set<string>();
+  const formOperation = () => [formMode.value, formId.value ?? '__new'].join(':');
+
   async function submitForm(): Promise<boolean> {
     if (formMode.value === 'view') {
       closeDialog();
@@ -558,6 +562,9 @@ export function createCubeEngine(
       deps.notify?.warning?.(t('engine.required', { field: missing.displayName ?? missing.name }));
       return false;
     }
+    const operation = formOperation();
+    if (formOperations.has(operation) || formLoading.value) return false;
+    formOperations.add(operation);
     const isEdit = formId.value !== null;
     submitting.value = true;
     error.value = null;
@@ -583,6 +590,7 @@ export function createCubeEngine(
       error.value = extractMessage(err) ?? t('engine.saveFailed');
       return false;
     } finally {
+      formOperations.delete(operation);
       submitting.value = false;
     }
   }
@@ -592,6 +600,7 @@ export function createCubeEngine(
       deps.notify?.error?.(t('engine.rowMissingKeyShort', { key: idKey.value }));
       return false;
     }
+    if (formLoading.value || formOperations.size) return false;
     submitting.value = true;
     try {
       await deps.http({ url: `${type.value}/${encodeURIComponent(String(resolveRowId(row, idKey.value)))}`, method: 'delete' });
@@ -618,6 +627,7 @@ export function createCubeEngine(
       else deps.notify?.error?.(t('engine.selectMissingKey'));
       return false;
     }
+    if (formLoading.value || formOperations.size) return false;
     submitting.value = true;
     try {
       if (deps.deleteSelect && !options.batchDeleteSequential) {
@@ -647,6 +657,7 @@ export function createCubeEngine(
       return false;
     }
 
+    if (formLoading.value || formOperations.size) return false;
     submitting.value = true;
     try {
       const params = buildQueryParams({
@@ -713,6 +724,7 @@ export function createCubeEngine(
 
   /** 开发工具：备份/备份并下载/恢复/清空表。后端仍会再次校验开发模式与系统管理员身份 */
   async function developAction(act: DevelopAction): Promise<boolean> {
+    if (formLoading.value || formOperations.size) return false;
     submitting.value = true;
     try {
       if (act === 'BackupAndExport') {
