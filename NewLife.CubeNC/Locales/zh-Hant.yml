@@ -455,7 +455,6 @@
 "OAuth callback registration": "OAuth 回跳註冊"
 "Close account": "關閉帳號"
 "[CloseAccount] handler {0} failed to clean up (user {1}): {2}": "[CloseAccount] 處理常式 {0} 清理失敗（使用者 {1}）：{2}"
-"API prefix middleware loaded prefixes: {0}": "API 前綴中介層已載入前綴：{0}"
 "Rule: {0}": "規則：{0}"
 "Redirect: {0}": "重新導向：{0}"
 "[{0}] error [{1}] {2}": "[{0}] 錯誤 [{1}] {2}"

@@ -469,23 +469,23 @@ public class CubeSetting : Config<CubeSetting>
     [Category("AI")]
     public Boolean AISwitch { get; set; }
 
-    /// <summary>AI 服务商。支持 NewLife / Ollama / DeepSeek / DashScope / OpenAI 等，默认NewLife</summary>
-    [Description("AI provider. Supports NewLife, Ollama, DeepSeek, DashScope, OpenAI and others; default NewLife")]
+    /// <summary>AI 服务商编码。如 NewLifeAI / Ollama / DeepSeek / DashScope / OpenAI 等，默认 NewLifeAI</summary>
+    [Description("AI provider code. Supports NewLifeAI, Ollama, DeepSeek, DashScope, OpenAI and others; default NewLifeAI")]
     [Category("AI")]
     public String AIProvider { get; set; } = "NewLifeAI";
 
-    /// <summary>AI 服务地址。NewLife 默认 https://ai.newlifex.com</summary>
-    [Description("AI endpoint. Defaults to https://ai.newlifex.com for NewLife")]
+    /// <summary>AI 服务地址。NewLifeAI 默认 https://ai.newlifex.com</summary>
+    [Description("AI endpoint. Defaults to https://ai.newlifex.com for NewLifeAI")]
     [Category("AI")]
     public String AIEndpoint { get; set; } = "https://ai.newlifex.com";
 
-    /// <summary>AI API 密钥。NewLife 默认 sk-CubeAI2026</summary>
-    [Description("AI API key. Defaults to sk-CubeAI2026 for NewLife")]
+    /// <summary>AI API 密钥。NewLifeAI 默认 sk-CubeAI2026</summary>
+    [Description("AI API key. Defaults to sk-CubeAI2026 for NewLifeAI")]
     [Category("AI")]
     public String AIApiKey { get; set; } = "sk-CubeAI2026";
 
-    /// <summary>AI 默认模型。NewLife 默认 newlife-flash</summary>
-    [Description("AI default model. Defaults to newlife-flash for NewLife")]
+    /// <summary>AI 默认模型。NewLifeAI 默认 newlife-flash</summary>
+    [Description("AI default model. Defaults to newlife-flash for NewLifeAI")]
     [Category("AI")]
     public String AIModel { get; set; } = "newlife-flash";
 
@@ -690,13 +690,6 @@ public class CubeSetting : Config<CubeSetting>
     [Description("Maximum backup rows. Maximum rows a page may back up, default 10_000_000")]
     [Category("System")]
     public Int32 MaxBackup { get; set; } = 10_000_000;
-    #endregion
-
-    #region API前缀
-    /// <summary>API前缀。多个前缀用逗号或分号分隔，如 /api,/api/v1。请求路径命中前缀时自动去掉前缀并转发到真实路由</summary>
-    [Description("API prefixes. Comma- or semicolon-separated prefixes such as /api,/api/v1; matching requests are forwarded to the real route without the prefix")]
-    [Category("API prefix")]
-    public String ApiPrefixes { get; set; }
     #endregion
 
     #region 方法

@@ -455,7 +455,6 @@
 "OAuth callback registration": "OAuth回跳注册"
 "Close account": "注销账号"
 "[CloseAccount] handler {0} failed to clean up (user {1}): {2}": "[CloseAccount] 处理器 {0} 清理失败（用户 {1}）：{2}"
-"API prefix middleware loaded prefixes: {0}": "API 前缀中间件已加载前缀：{0}"
 "Rule: {0}": "规则：{0}"
 "Redirect: {0}": "跳转：{0}"
 "[{0}] error [{1}] {2}": "[{0}]的错误[{1}] {2}"
