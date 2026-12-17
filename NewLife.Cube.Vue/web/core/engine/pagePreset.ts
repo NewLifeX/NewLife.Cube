@@ -15,6 +15,7 @@
 import type { FieldMeta } from '../types/field';
 import type { CubeGridFlags, CubeRowAction } from '../components/CubeTable/types';
 import type { NormalizedPageFields, PageSetting } from './types';
+import type { ColumnRecommendation } from '../components/CubeTable/columnPreferences';
 
 /** 单字段呈现补丁 */
 export interface FieldPresetPatch {
@@ -96,7 +97,9 @@ export interface ToolbarPreset {
 
 /** 页面呈现配置 */
 export interface PagePreset {
-  /** 页面设置覆盖 */
+  /** 推荐列设置；用户操作另存，恢复推荐不会重置行数据或筛选。 */
+  columns?: { recommendation?: ColumnRecommendation; storageKey?: string };
+    /** 页面设置覆盖 */
   setting?: Partial<PageSetting>;
   /**
    * 表格区开关覆盖（勾选列 / 操作列宽等）。

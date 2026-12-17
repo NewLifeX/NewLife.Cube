@@ -1885,6 +1885,7 @@ export default {
 
   'grid.listLoadRetry': 'Could not load the list ({reason}). Existing results remain; retry repeats the last submitted query.',
   'grid.retryList': 'Retry list',
+  'grid.personalColumns': 'Personal column layout',
   'grid.statUnavailable': 'This statistic is unavailable',
   'grid.statScope': 'Results from the last successful query; the new list has not returned yet',
   'density.label': 'Layout density · {0}',

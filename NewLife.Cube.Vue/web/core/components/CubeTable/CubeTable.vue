@@ -88,8 +88,11 @@ actions.bindBlobDownload();
 const columns = useCubeTableColumns(() => ctx.listFields.value, {
   prefix: () => ctx.apiPrefix.value,
   enabled: props.columnsSetting,
-  storageKey: props.columnsStorageKey,
+  storageKey: props.columnsStorageKey ?? ctx.preset?.value?.columns?.storageKey,
+  recommendation: () => ctx.preset?.value?.columns?.recommendation,
+  resetToRecommended: true,
 });
+const columnsChanged = computed(() => props.columnsSetting && Boolean(ctx.preset?.value?.columns?.recommendation) && !columns.recommended());
 
 /** 转发给表格区的插槽名（业务自写列即 `#default`，与 MES 同一机制） */
 const gridSlotNames = computed(() => Object.keys(slots).filter((name) => !RESERVED_SLOTS.includes(name)));
@@ -108,6 +111,8 @@ const mergedRowActions = computed(() => [
  * 此时不渲染工具栏/表格/分页——否则是一张空表加一排点了就报错的按钮，与 MVC 侧「没有这个页面」等价。
  */
 const metaMissing = computed(() => ctx.metaMissing?.value === true);
+const listState = computed<'loading' | 'error' | 'ready' | 'empty'>(() => ctx.loading.value ? 'loading' : (ctx.listFailed?.value ?? Boolean(ctx.error.value)) ? 'error' : ctx.list.value.length ? 'ready' : 'empty');
+function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 </script>
 
 <template>
@@ -167,14 +172,18 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
         <template v-if="slots.actions" #actions="scope">
           <slot name="actions" v-bind="scope" />
         </template>
-        <template v-if="slots['actions-extra']" #actions-extra="scope">
-          <slot name="actions-extra" v-bind="scope" />
-        </template>
         <template v-if="slots['inline-cards']" #inline-cards="scope">
           <slot name="inline-cards" v-bind="scope" />
         </template>
         <template v-if="slots.metrics" #metrics="scope">
           <slot name="metrics" v-bind="scope" />
+        </template>
+        <template v-if="columnsChanged" #actions-extra>
+          <span class="cte-view-recommendation" role="status">{{ t('grid.personalColumns') }}</span>
+          <slot v-if="slots['actions-extra']" name="actions-extra" :ctx="ctx" />
+        </template>
+        <template v-else #actions-extra="scope">
+          <slot v-if="slots['actions-extra']" name="actions-extra" v-bind="scope" />
         </template>
         <template v-if="slots['toolbar-extra']" #toolbar-extra="scope">
           <slot name="toolbar-extra" v-bind="scope" />
@@ -212,6 +221,10 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
                 :reset-column-visibility="columns.reset"
               />
             </template>
+            <template v-if="listState === 'error' && ctx.list.value.length === 0" #empty>
+              <span class="ctg-empty">{{ t('grid.listLoadRetry', { reason: ctx.error.value ?? t('engine.requestFailed') }) }}</span>
+            </template>
+            <template v-if="!ctx.loading.value && !ctx.error.value" #empty><span class="ctg-empty">{{ t('grid.empty') }}</span></template>
             <template v-if="slots['row-actions']" #row-actions="scope">
               <slot name="row-actions" v-bind="scope" :ctx="ctx" />
             </template>
@@ -269,6 +282,7 @@ const metaMissing = computed(() => ctx.metaMissing?.value === true);
   margin-top: 16px;
 }
 
+.cte-view-recommendation { color: var(--el-text-color-secondary); white-space: nowrap; }
 .ct-panel {
   flex: 1;
   min-height: 0;
