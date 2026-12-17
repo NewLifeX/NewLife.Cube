@@ -12,7 +12,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 
-const GALLERY = process.env.CT_BASE_URL || 'http://127.0.0.1:5190/';
+const GALLERY = process.env.CT_BASE_URL || `http://127.0.0.1:${process.env.CT_PORT || 5190}/`;
 
 declare global {
   interface Window {

@@ -243,10 +243,9 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
             <template v-if="slots['row-actions'] || pendingRelations.length > 0" #row-actions="scope">
               <slot name="row-actions" v-bind="scope" :ctx="ctx" :return-to="returnTo" />
               <template v-if="!slots['row-actions']">
-                            <span v-for="relation in pendingRelations" :key="relation.id">
+                <span v-for="relation in pendingRelations" :key="relation.id">
                   <RouterLink v-if="relationLink(relation, scope.row)" :to="relationLink(relation, scope.row)" data-role="relation-link">{{ relation.title }}</RouterLink>
                 </span>
-                <slot name="row-actions-extra" v-bind="scope" :ctx="ctx" />
               </template>
             </template>
           </CubeTableGrid>
