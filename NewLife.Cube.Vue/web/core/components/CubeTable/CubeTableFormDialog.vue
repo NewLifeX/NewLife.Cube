@@ -124,6 +124,7 @@ function onModelInput(value: Record<string, unknown>): void {
     />
 
     <template #footer>
+      <slot name="form-footer" :ctx="ctx" />
       <el-button @click="requestClose">{{ t('button.cancel') }}</el-button>
       <el-button v-if="readonly" type="primary" @click="ctx.closeDialog()">{{ t('button.close') }}</el-button>
       <el-button

@@ -1879,6 +1879,7 @@ export default {
   'grid.listLoadRetry': '列表加载失败（{reason}）。已有结果保留，重试沿用上次提交的查询。',
   'grid.retryList': '重试加载列表',
   'grid.personalColumns': '个人列布局',
+  'grid.statStale': '列表加载失败，统计仍为上次成功结果',
   'grid.statUnavailable': '该统计暂不可用',
   'grid.statScope': '最近一次成功查询的结果；新列表尚未返回',
   'density.label': '界面密度 · {0}',

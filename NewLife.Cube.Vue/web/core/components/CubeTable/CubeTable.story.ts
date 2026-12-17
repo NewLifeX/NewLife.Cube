@@ -13,6 +13,7 @@ import { defineComponent, h, markRaw, type VNodeChild } from 'vue';
 import { ElButton } from 'element-plus';
 import { Cpu, DocumentCopy, Edit, FolderAdd, SwitchButton, VideoPlay, View, Warning } from '@element-plus/icons-vue';
 import CubeTable from './CubeTable.vue';
+import StandardListStory from '../../views/components/StandardListStory.vue';
 import { createCubeEngine } from '../../engine/createCubeEngine';
 import type { CubeEngineContext, CubeEngineDeps, CubePageMeta } from '../../engine/types';
 import type { CubeRowAction, CubeTableMetric } from './types';
@@ -303,6 +304,7 @@ const slotIcon = slotActionsStory((ctx) => [
 ]);
 
 export const stories = [
+  { id: 'CubeTable/Guide', component: StandardListStory },
   // 测试状态：搜索栏 + 合并工具栏（操作 + 指标 + 视图控制）+ 主面板（表格 + 分页）；3 行数据、6 个搜索条件但未展开
   { id: 'CubeTable/Default', component: CubeTable, props: { context: engine() } },
 

@@ -13,15 +13,16 @@ const props = withDefaults(
   defineProps<{
     ctx: CubeEngineContext;
     metrics?: CubeTableMetric[];
+    rows?: Record<string, unknown>[];
     /** 显式覆盖当前个人密度，不修改偏好。 */
     density?: CubeDisplayDensity;
   }>(),
-  { metrics: () => [], density: undefined },
+  { metrics: () => [], rows: () => [], density: undefined },
 );
 </script>
 
 <template>
-  <div class="ctm-metrics" :data-density="props.density ?? density">
+  <div v-if="$slots.metrics || metrics.length || rows.length" class="ctm-metrics" :data-density="props.density ?? density">
     <slot name="metrics" :ctx="ctx" :metrics="props.metrics">
       <template v-for="(item, index) in props.metrics" :key="item.label">
         <div v-if="index > 0" class="ctm-divider"></div>

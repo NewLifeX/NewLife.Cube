@@ -25,6 +25,9 @@ const props = withDefaults(
     flags?: CubeToolbarFlags;
     /** 统计指标（中间区域） */
     metrics?: CubeTableMetric[];
+    density?: import('./useCubeDisplayDensity').CubeDisplayDensity;
+    /** 无指标且无数据时不占位，保留整体工具栏。 */
+    rows?: Record<string, unknown>[];
     /** 是否显示刷新按钮 */
     showRefresh?: boolean;
     /** 是否显示「设置列」入口（内容由宿主经 `#column-setting` 提供） */
@@ -33,6 +36,7 @@ const props = withDefaults(
   {
     flags: () => ({}),
     metrics: () => [],
+    rows: () => [],
     showRefresh: true,
     showColumnSetting: false,
   },
@@ -91,7 +95,7 @@ const visible = computed(
       <slot name="inline-cards" :ctx="ctx" />
     </div>
 
-    <CubeTableMetricList v-if="hasMetrics" :ctx="ctx" :metrics="metrics">
+    <CubeTableMetricList v-if="hasMetrics" :ctx="ctx" :metrics="metrics" :density="density" :rows="rows">
       <template v-if="slots.metrics" #metrics="scope">
         <slot name="metrics" v-bind="scope" />
       </template>

@@ -646,6 +646,9 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             </el-tag>
           </span>
 
+          <slot v-if="column.key === 'Name'" name="col-Name" :row="scope.row" :value="raw(scope.row, column)" :column="column" :index="scope.$index">
+            <span :title="text(scope.row, column)">{{ text(scope.row, column) }}</span>
+          </slot>
           <span v-else-if="classOf(scope.row, column)" :class="`ctg-state ctg-state-${classOf(scope.row, column)}`" :title="text(scope.row, column) || undefined">
             {{ text(scope.row, column) }}
           </span>

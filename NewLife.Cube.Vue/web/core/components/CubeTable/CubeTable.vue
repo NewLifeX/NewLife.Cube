@@ -37,6 +37,7 @@ const RESERVED_SLOTS = [
   'search-bar',
   'search-advanced',
   'metrics',
+  'metrics-extra',
   'toolbar-extra',
   'table',
   'row-actions',
@@ -175,6 +176,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         }"
         :metrics="metrics"
         :density="density"
+        :rows="ctx.list.value"
         :show-refresh="showRefresh"
         :show-column-setting="columnsSetting"
       >
@@ -210,6 +212,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         </template>
       </CubeTableToolbar>
 
+      <div v-if="slots['metrics-extra']" class="ctm-context">
+        <slot name="metrics-extra" :ctx="ctx" />
+      </div>
+
       <div class="ct-table-wrap">
         <slot name="table" :ctx="ctx" :data="ctx.list.value" :loading="ctx.loading.value">
           <CubeTableGrid
@@ -237,9 +243,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
             <template v-if="slots['row-actions'] || pendingRelations.length > 0" #row-actions="scope">
               <slot name="row-actions" v-bind="scope" :ctx="ctx" :return-to="returnTo" />
               <template v-if="!slots['row-actions']">
-                <span v-for="relation in pendingRelations" :key="relation.id">
+                            <span v-for="relation in pendingRelations" :key="relation.id">
                   <RouterLink v-if="relationLink(relation, scope.row)" :to="relationLink(relation, scope.row)" data-role="relation-link">{{ relation.title }}</RouterLink>
                 </span>
+                <slot name="row-actions-extra" v-bind="scope" :ctx="ctx" />
               </template>
             </template>
           </CubeTableGrid>
@@ -266,7 +273,9 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     </div>
 
     <slot name="form" :ctx="ctx">
-      <CubeTableFormDialog :ctx="ctx" />
+      <CubeTableFormDialog :ctx="ctx">
+      <template v-if="slots['form-footer']" #form-footer="scope"><slot name="form-footer" v-bind="scope" /></template>
+    </CubeTableFormDialog>
     </slot>
   </div>
 </template>
