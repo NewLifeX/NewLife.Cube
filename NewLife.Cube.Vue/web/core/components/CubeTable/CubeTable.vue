@@ -138,6 +138,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     <slot name="header" :ctx="ctx" />
     <slot name="header-extra" :ctx="ctx" />
 
+    <div v-if="ctx.listFailed?.value" class="ct-load-state" role="alert">
+      <span>{{ t('grid.listLoadRetry', { reason: ctx.error.value ?? t('engine.requestFailed') }) }}</span>
+      <el-button link type="primary" data-role="retry-list" @click.stop="retryList">{{ t('grid.retryList') }}</el-button>
+    </div>
     <el-alert
       v-if="ctx.sharing.value"
       class="ct-share-banner"
