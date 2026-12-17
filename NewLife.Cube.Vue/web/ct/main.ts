@@ -2,6 +2,7 @@ import { createApp, h, reactive, type App } from 'vue';
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
 import i18n, { setLanguage } from '../core/i18n';
+import { initDensity } from '../core/components/CubeTable/useCubeDisplayDensity';
 import { stories } from './stories';
 
 // 组件内部用 `useI18n()` 取文案（如 CubeTable 的按钮与表头），未安装会在 setup 抛
@@ -10,6 +11,7 @@ import { stories } from './stories';
 // CubeTable 是双轨取词（useI18n() 走 app 插件实例、cubeTable.logic.ts 走 i18n.global
 // 硬单例）：setLanguage 治单例轨、下方 app.use(i18n) 治插件轨，两处都要钉才齐。
 setLanguage('zh-CN');
+initDensity();
 
 const registry = new Map<string, { component: unknown; props?: Record<string, unknown> }>();
 for (const s of stories) registry.set(s.id, s);

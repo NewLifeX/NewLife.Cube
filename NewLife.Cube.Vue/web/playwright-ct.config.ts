@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // 复用已验证可启动的 vite（独立端口 5190 + lov-api 桩），用系统 Chrome 渲染，toHaveScreenshot 做像素级回归。
 // CT_FRESH=1 时强制换新端口 + 不复用既有 server（绕过本机可能存在的陈旧 vite 占用 5190 导致源码改不动的假象）
 const fresh = process.env.CT_FRESH === '1';
-const port = fresh ? 5193 : 5190;
+const port = Number(process.env.CT_PORT) || (fresh ? 5193 : 5190);
 
 export default defineConfig({
   testDir: './core/components',
