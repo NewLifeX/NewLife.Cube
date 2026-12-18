@@ -23,15 +23,15 @@
 
 - **UI 薄壳**：模板直接消费传入的 `lovMeta` 渲染搜索栏/表格/分页，**自身不 fetch 元数据**（调用方须先 `fetchLovMeta` 拿到 `LovListMeta` 再传入 —— 独立使用时注意此契约）。
 - **数据加载**：`dialogVisible` 变 `true` 时 `watch` 触发 `fetchListData()`（与真实交互一致），按 `listConfig` 决定直连或后端代理。
-- **左侧勾选列**：多选 = 复选框（`reserve-selection` 跨页保留），单选 = radio（一眼区分交互模式）。
+- **左侧勾选列**：多选 = 复选框（由 `selectedValues` 跨页保留），单选 = radio（一眼区分交互模式）。
 - **底部 footer**：左 `.lst-selected-count`（已选统计），右 取消/确定（多选才显示「确定」）。
 
 ### 3. 流程（Flow）
 
 - **用户操作流程（多选）**：打开弹窗 → 加载数据 → 勾选（可跨页）→ 查看「已选 N 项」→（可选搜索/翻页）→ 确定 emit / 取消关闭。
 - **用户操作流程（单选）**：打开弹窗 → 加载数据 → 点 radio 选中当前行 → 立即 emit 并关闭。
-- **回显流程**：传入 `modelValue` → 打开弹窗 → `restoreSelection` 按 `getRowKey` 重放勾选/高亮 → 翻页时 `reserve-selection` 保留跨页选择。
-- **关键数据流**：`lovMeta`(prop) + `modelValue`(prop) → `selectedValues`(权威集合) → 勾选 `onSelectionChange`（非重放时）→ `confirm` emit 副本；搜索/翻页 → `fetchListData` → 表格刷新。
+- **回显流程**：打开弹窗时从 `modelValue` 初始化 `selectedValues`。加载列表后，`restoreSelection` 按行键恢复当前页的勾选。
+- **关键数据流**：用户触发 `select` 或 `select-all` 时，将当前页的勾选状态合并到 `selectedValues`。`confirm` 提交全部已选值。
 - **状态机**：`closed → (dialogVisible true) → loading → data-ready → selecting → { multi: confirmed | single: auto-confirm } → closed`。标注：loading 态 UI=加载中；data-ready UI=表格+勾选列；selecting UI=可勾选/翻页/搜索。
 
 ### 4. 功能验证列表（Verification Checklist）
@@ -46,6 +46,7 @@
 | V4 | 多选回显（FR5/F7） | `LovSelectTable/MultiEcho` | 直接查看 | 「已选 2 项」+ 两行勾选 | ☐ |
 | V5 | 分页+跨页统计（FR4/F5） | `LovSelectTable/PagedMultiSelection` | 第1页勾1→翻第2页勾2 | 「已选 3 项」（跨页累计） | ☐ |
 | V6 | 跨页回显统计(BUG C2/C3)（FR5/F7） | `LovSelectTable/PagedMultiEcho`(modelValue=[1,2,21,22]) | 打开→翻第2页→翻回 | 「已选 4 项」始终不变、每页命中行高亮（修复前被裁成 2 项） | ☐ |
+| V7 | 跨页取消勾选（FR2/FR5/FR6/FR7） | `LovSelectTable/PagedMultiDeselect`，前两页各预选 5 项 | 首页取消首行→翻页查看勾选→确认 | 「已选 9 项」，第二页 5 项仍勾选，确认提交对应的 9 个值 | ☐ |
 
 ### 5. 数据契约（Data Contract）
 
@@ -83,12 +84,12 @@
 | # | 功能 | 说明 |
 |---|---|---|
 | F1 | 弹窗表格渲染 | 按 `tableColumns` 渲染，单选高亮当前行 |
-| F2 | 左侧勾选列 | 多选=复选框（跨页 reserve）；单选=radio 直接选中并关闭 |
+| F2 | 左侧勾选列 | 多选=复选框（保留跨页已选值）；单选=radio 直接选中并关闭 |
 | F3 | 搜索栏 | `searchFields`：input / select / lov（嵌套 `LovSelect`）/ datepicker |
 | F4 | 分页 | `listConfig.pageable` → `el-pagination`（total/sizes/prev/pager/next/jumper） |
 | F5 | 已选统计 | 底部「已选 N 项」（多选=选中数；单选=0/1 项） |
 | F6 | 确定/取消 | 取消关闭弹窗；多选「确定」emit `confirm(string[])` |
-| F7 | 回显高亮 | 单选高亮已选行；多选勾选已选行（跨页 reserve-selection 保留） |
+| F7 | 回显高亮 | 单选高亮已选行；多选按当前页行键恢复勾选 |
 | F8 | 批量翻译 | `refLovCode` 列经 `fetchBatchLabel` 翻译 + `translateCache` |
 
 **功能 ↔ Story ↔ 测试 一一对应**
@@ -98,10 +99,11 @@ Vitest 覆盖逻辑层（`LovSelectTable.spec.ts`）；CT 覆盖 UI 渲染与交
 | 功能 | Story（LovSelectTable.story.ts） | Vitest（LovSelectTable.spec.ts） | CT 截图/断言（LovSelectTable.ct.spec.ts） |
 |---|---|---|---|
 | F1 弹窗表格(单) | `LovSelectTable/SingleOpen` | 覆盖（fetchListData、rowKey） | `单选-打开弹窗` |
-| F2/F6 弹窗表格(多) | `LovSelectTable/MultiOpen` | 覆盖（selection-change、confirmMulti） | `多选-打开弹窗（含确定按钮）` |
+| F2/F6 弹窗表格(多) | `LovSelectTable/MultiOpen` | 覆盖（复选框、确认提交） | `多选-打开弹窗（含确定按钮）` |
 | F7 单选回显高亮 | `LovSelectTable/SingleEcho` | 覆盖（currentValue 高亮） | `单选-回显已选高亮` |
 | F5/F7 多选回显 | `LovSelectTable/MultiEcho` | 覆盖（restoreSelection、已选 2 项） | `多选-回显已选高亮` |
 | F4/F5 分页+跨页统计 | `LovSelectTable/PagedMultiSelection` | — | `多选-翻页跨页选中统计正常`（第1页选1→翻页选2→断言「已选 3 项」→截图） |
+| F2/F5/F6 跨页取消勾选 | `LovSelectTable/PagedMultiDeselect` | 单行和表头取消勾选后，确认提交仍包含未加载页的选择 | `多选-取消单行勾选保留未加载页的选择`（10 项减至 9 项，核对翻页回显与提交值） |
 | 回显/翻页/已选统计（BUG 修复·C2/C3） | `LovSelectTable/PagedMultiEcho` | 覆盖（跨页 modelValue 打开后「已选 N 项」与集合不被当前页勾选裁剪） | `多选-跨页回显已选统计正确`（打开→翻第2页→翻回，统计与勾选保持） |
 
 ### 9. 视觉基线说明（Visual Baselines）
@@ -147,7 +149,9 @@ pnpm ct:server            # 起 gallery(dev server, 5190, HMR)，随后按「验
 
 > 陈旧 vite 占 5190 时，先结束残留 node；或脚本内 baseUrl 切 `http://127.0.0.1:5193/?story=...` 并加 `CT_FRESH=1` 起新 server。
 
-### 12. 问题可能原因分析（回显 / 翻页 / 已选统计）
+### 12. 历史问题分析（回显 / 翻页 / 已选统计）
+
+跨页取消勾选涉及下述历史修复中的手动勾选路径。表格只能保留已经加载过的选中行，打开编辑弹窗时，未加载页的预选值只存在于 `selectedValues`。现由 `selectedValues` 管理跨页状态，单行和表头操作均只更新当前页行键。
 
 > 结论先行：**用户反馈的 6 个现象（回显、翻页回显、已选、翻页后已选不正确、翻页后勾选才更新、点击回显时已选不正确）根因同源**——多选模式下 `selectedValues`（已选集合，也是底部「已选 N 项」的权威来源）在 `restoreSelection` 用 `toggleRowSelection` 重放勾选时，被 `el-table` 的 `@selection-change`（`onSelectionChange`）以"本次重放命中的当前页行"覆盖，导致跨页/回显的选中项被裁剪丢失。
 >

@@ -111,3 +111,39 @@ test('多选-跨页回显已选统计正确', async ({ page }) => {
   await page.waitForTimeout(200);
   await expect(page.locator('.el-dialog')).toHaveScreenshot();
 });
+
+test('多选-取消单行勾选保留未加载页的选择', async ({ page }) => {
+  await openStory(page, 'LovSelectTable/PagedMultiDeselect');
+  const count = page.locator('.lst-selected-count');
+  const rows = page.locator('.el-table__body .el-table__row');
+  const checkbox = (row: number) => rows.nth(row).getByRole('checkbox');
+  const confirmed = await page.evaluateHandle(() => {
+    const result: { values?: string[] } = {};
+    window.setStoryProps({
+      onConfirm: (values: string[]) => {
+        result.values = values;
+      },
+    });
+    return result;
+  });
+
+  await expect(count).toHaveText('已选 10 项');
+  await expect(checkbox(0)).toBeChecked();
+  await rows.first().locator('.el-checkbox').click();
+  await expect(count).toHaveText('已选 9 项');
+
+  await page.locator('.el-pagination .btn-next').click();
+  await expect(rows.first().getByRole('cell', { name: '11', exact: true })).toBeVisible();
+  await expect(rows.locator('input:checked')).toHaveCount(5);
+  await expect(count).toHaveText('已选 9 项');
+
+  await page.locator('.el-pagination .btn-prev').click();
+  await expect(rows.first().getByRole('cell', { name: '1', exact: true })).toBeVisible();
+  await expect(checkbox(0)).not.toBeChecked();
+  await expect(rows.locator('input:checked')).toHaveCount(4);
+
+  await page.getByRole('button', { name: '确认', exact: true }).click();
+  await expect.poll(() => confirmed.jsonValue()).toEqual({
+    values: ['2', '3', '4', '5', '11', '12', '13', '14', '15'],
+  });
+});

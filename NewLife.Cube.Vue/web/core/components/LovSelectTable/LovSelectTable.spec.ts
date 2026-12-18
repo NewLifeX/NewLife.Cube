@@ -313,4 +313,35 @@ describe('LovSelectTable', () => {
     expect(document.querySelectorAll('.lst-row--selected').length).toBe(2);
     wrapper.unmount();
   });
+
+  it.each([
+    ['取消首行', '.el-table__body .el-checkbox input', ['2', '3', '4', '5', '6']],
+    ['取消本页全选', '.el-table__header .el-checkbox input', ['3', '4', '5', '6']],
+  ])('%s后确认会保留未加载页的选择', async (_action, checkboxSelector, expectedValues) => {
+    const modelValue = ['1', '2', '3', '4', '5', '6'];
+    const wrapper = mount(LovSelectTable, {
+      props: { ...baseProps(true, modelValue), lovCode: 'List.Paged.Role', pageSize: 2 },
+      global: { plugins: [ElementPlus, testI18n] },
+      attachTo: document.body,
+    });
+    const dialog = () => Array.from(document.querySelectorAll('.el-dialog')).at(-1)!;
+
+    try {
+      await openDialog(wrapper, true, modelValue);
+      const checkbox = dialog().querySelector<HTMLInputElement>(checkboxSelector)!;
+      expect(checkbox.checked).toBe(true);
+      checkbox.click();
+      // Element Plus 对表头全选做防抖，等待已选统计更新后再提交。
+      await vi.waitFor(() => {
+        expect(dialog().querySelector('.lst-selected-count')?.textContent?.trim()).toBe(
+          `已选 ${expectedValues.length} 项`,
+        );
+      }, { timeout: 500 });
+
+      dialog().querySelector<HTMLButtonElement>('.lst-footer-buttons .el-button--primary')!.click();
+      expect(wrapper.emitted('confirm')).toEqual([[expectedValues]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

@@ -57,6 +57,13 @@ export const stories = [
   // 注：组件 pageSize 有 props 契约默认 10（LovSelectTable.vue），mock 的「每页 20」不成立。
   { id: 'LovSelectTable/PagedMultiEcho', component: LovSelectTable, props: { ...pagedBase, multiple: true, modelValue: [1, 2, 11, 12] } },
 
+  // 测试状态：编辑已有选择，第 1、2 页各有 5 项已选，取消首行后保留未加载页的选择。
+  {
+    id: 'LovSelectTable/PagedMultiDeselect',
+    component: LovSelectTable,
+    props: { ...pagedBase, multiple: true, modelValue: [1, 2, 3, 4, 5, 11, 12, 13, 14, 15] },
+  },
+
   // 测试状态：多选 + 分页（23 条/2 页）+ 跨页选中，底部「已选 N 项」统计（翻页左下角统计要正常）
   { id: 'LovSelectTable/PagedMultiSelection', component: LovSelectTable, props: { ...pagedBase, multiple: true } },
 ];
