@@ -52,8 +52,8 @@
         <Column Name="NickName" DataType="String" Description="昵称" />
         <Column Name="DeviceId" DataType="String" Description="设备标识。企业微信用于唯一标识设备，重装后改变" />
         <Column Name="Avatar" DataType="String" ShowIn="Auto,-List,-Search" Length="200" Description="头像" />
-        <Column Name="AccessToken" DataType="String" ItemType="password" ShowIn="Auto,-List,-Search" Length="500" Description="访问令牌" />
-        <Column Name="RefreshToken" DataType="String" ItemType="password" ShowIn="Auto,-List,-Search" Length="500" Description="刷新令牌" />
+        <Column Name="AccessToken" DataType="String" ShowIn="Add,Edit,Detail,-List,-Search" Length="500" Description="访问令牌" />
+        <Column Name="RefreshToken" DataType="String" ShowIn="Add,Edit,Detail,-List,-Search" Length="500" Description="刷新令牌" />
         <Column Name="Expire" DataType="DateTime" Description="过期时间" />
         <Column Name="Enable" DataType="Boolean" Description="启用" />
         <Column Name="CreateUserId" DataType="Int32" Description="创建用户" Category="扩展" />
@@ -85,8 +85,8 @@
         <Column Name="Scope" DataType="String" Description="授权域" />
         <Column Name="State" DataType="String" Length="500" Description="状态数据" />
         <Column Name="Source" DataType="String" Description="来源" />
-        <Column Name="AccessToken" DataType="String" ItemType="password" Length="2000" Description="访问令牌" />
-        <Column Name="RefreshToken" DataType="String" ItemType="password" Length="2000" Description="刷新令牌" />
+        <Column Name="AccessToken" DataType="String" ItemType="password" ShowIn="List,Detail" Length="2000" Description="访问令牌" />
+        <Column Name="RefreshToken" DataType="String" ItemType="password" ShowIn="List,Detail" Length="2000" Description="刷新令牌" />
         <Column Name="TraceId" DataType="String" Length="200" Description="追踪。链路追踪，用于APM性能追踪定位，还原该事件的调用链" Category="扩展" />
         <Column Name="Remark" DataType="String" Length="2000" Description="详细信息" />
         <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />

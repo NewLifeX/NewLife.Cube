@@ -104,7 +104,7 @@ public partial class UserConnect : IEntity<UserConnectModel>
     [DisplayName("访问令牌")]
     [Description("访问令牌")]
     [DataObjectField(false, false, true, 500)]
-    [BindColumn("AccessToken", "访问令牌", "", ItemType = "password", ShowIn = "Auto,-List,-Search")]
+    [BindColumn("AccessToken", "访问令牌", "", ShowIn = "Add,Edit,Detail,-List,-Search")]
     public String AccessToken { get => _AccessToken; set { if (OnPropertyChanging("AccessToken", value)) { _AccessToken = value; OnPropertyChanged("AccessToken"); } } }
 
     private String _RefreshToken;
@@ -112,7 +112,7 @@ public partial class UserConnect : IEntity<UserConnectModel>
     [DisplayName("刷新令牌")]
     [Description("刷新令牌")]
     [DataObjectField(false, false, true, 500)]
-    [BindColumn("RefreshToken", "刷新令牌", "", ItemType = "password", ShowIn = "Auto,-List,-Search")]
+    [BindColumn("RefreshToken", "刷新令牌", "", ShowIn = "Add,Edit,Detail,-List,-Search")]
     public String RefreshToken { get => _RefreshToken; set { if (OnPropertyChanging("RefreshToken", value)) { _RefreshToken = value; OnPropertyChanged("RefreshToken"); } } }
 
     private DateTime _Expire;
@@ -258,25 +258,25 @@ public partial class UserConnect : IEntity<UserConnectModel>
             switch (name)
             {
                 case "Id": _Id = value.ToInt(); break;
-                case "Provider": _Provider = Convert.ToString(value); break;
+                case "Provider": _Provider = value?.ToString() ?? ""; break;
                 case "UserId": _UserId = value.ToInt(); break;
-                case "OpenId": _OpenId = Convert.ToString(value); break;
-                case "UnionId": _UnionId = Convert.ToString(value); break;
+                case "OpenId": _OpenId = value?.ToString() ?? ""; break;
+                case "UnionId": _UnionId = value?.ToString() ?? ""; break;
                 case "LinkId": _LinkId = value.ToLong(); break;
-                case "NickName": _NickName = Convert.ToString(value); break;
-                case "DeviceId": _DeviceId = Convert.ToString(value); break;
-                case "Avatar": _Avatar = Convert.ToString(value); break;
-                case "AccessToken": _AccessToken = Convert.ToString(value); break;
-                case "RefreshToken": _RefreshToken = Convert.ToString(value); break;
+                case "NickName": _NickName = value?.ToString() ?? ""; break;
+                case "DeviceId": _DeviceId = value?.ToString() ?? ""; break;
+                case "Avatar": _Avatar = value?.ToString() ?? ""; break;
+                case "AccessToken": _AccessToken = value?.ToString() ?? ""; break;
+                case "RefreshToken": _RefreshToken = value?.ToString() ?? ""; break;
                 case "Expire": _Expire = value.ToDateTime(); break;
                 case "Enable": _Enable = value.ToBoolean(); break;
                 case "CreateUserId": _CreateUserId = value.ToInt(); break;
-                case "CreateIP": _CreateIP = Convert.ToString(value); break;
+                case "CreateIP": _CreateIP = value?.ToString() ?? ""; break;
                 case "CreateTime": _CreateTime = value.ToDateTime(); break;
                 case "UpdateUserId": _UpdateUserId = value.ToInt(); break;
-                case "UpdateIP": _UpdateIP = Convert.ToString(value); break;
+                case "UpdateIP": _UpdateIP = value?.ToString() ?? ""; break;
                 case "UpdateTime": _UpdateTime = value.ToDateTime(); break;
-                case "Remark": _Remark = Convert.ToString(value); break;
+                case "Remark": _Remark = value?.ToString() ?? ""; break;
                 default: base[name] = value; break;
             }
         }

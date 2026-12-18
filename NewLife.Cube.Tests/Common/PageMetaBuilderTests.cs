@@ -279,6 +279,44 @@ public class PageMetaBuilderTests
         Assert.False(DataField.IsPasswordName(""));
     }
 
+    [Fact(DisplayName = "用户链接令牌由模型控制列表隐藏，编辑与详情保留原值")]
+    public void UserConnect_TokensReadableInEditAndDetail()
+    {
+        var controller = new Areas.Admin.Controllers.UserConnectController();
+        controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
+        var meta = controller.Meta();
+        using var doc = System.Text.Json.JsonDocument.Parse(NewLife.Serialization.JsonHelper.ToJson(meta.Data));
+        var root = doc.RootElement;
+        var form = root.GetProperty("form").EnumerateArray().Select(e => e.GetProperty("name").GetString()).ToArray();
+        var details = root.GetProperty("detail").EnumerateArray().Select(e => e.GetProperty("name").GetString()).ToArray();
+        Assert.Contains("AccessToken", form);
+        Assert.Contains("RefreshToken", form);
+        Assert.Contains("AccessToken", details);
+        Assert.Contains("RefreshToken", details);
+        Assert.DoesNotContain(root.GetProperty("list").EnumerateArray(), e => e.TryGetProperty("name", out var n) && n.GetString() is "AccessToken" or "RefreshToken");
+        Assert.DoesNotContain(root.GetProperty("search").EnumerateArray(), e => e.TryGetProperty("name", out var n) && n.GetString() is "AccessToken" or "RefreshToken");
+        Assert.False(new DataField(NewLife.Cube.Entity.UserConnect.Meta.AllFields.First(e => e.Name == "AccessToken")).IsWriteOnly);
+
+        var row = new NewLife.Cube.Entity.UserConnect { Id = 7, Provider = "Demo", AccessToken = "at-original", RefreshToken = "rt-original" };
+        row["Id"] = 7;
+        foreach (var name in new[] { "AccessToken", "RefreshToken" })
+        {
+            var value = row[name];
+            var field = new DataField(NewLife.Cube.Entity.UserConnect.Meta.AllFields.First(e => e.Name == name));
+            Assert.False(field.IsWriteOnly);
+            Assert.Equal(value, field.FormatValue(value));
+        }
+    }
+
+    [Fact(DisplayName = "只写的应用密钥仍由运行时投影隐藏，不因详情配置而泄露")]
+    public void App_SecretRemainsHiddenFromProjection()
+    {
+        var fields = NewLife.Cube.Entity.App.Meta.AllFields.Where(e => e.Name == "Secret").Select(e => new DataField(e)).ToList();
+        Assert.NotEmpty(fields);
+        Assert.True(fields[0].IsWriteOnly);
+        Assert.Empty(PageMetaBuilder.BuildFields(fields, e => e.IsWriteOnly));
+    }
+
     [Fact(DisplayName = "已构建字段输出一致时省略 add/detail")]
     public void SameFields_BuiltDictionaries()
     {

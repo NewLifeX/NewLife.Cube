@@ -16,11 +16,8 @@ public class UserConnectController : EntityController<UserConnect, UserConnectMo
 {
     static UserConnectController()
     {
-        ListFields.RemoveField("AccessToken", "RefreshToken", "Avatar", "UpdateUserId");
+        ListFields.RemoveField("Avatar", "UpdateUserId");
         ListFields.RemoveCreateField();
-        // 第三方令牌只写不读：从读取视图的字段集合移除，接口回包按字段集合投影，令牌不会下发
-        EditFormFields.RemoveField("AccessToken", "RefreshToken");
-        DetailFields.RemoveField("AccessToken", "RefreshToken");
 
         // 提供者列，增加查询
         {
