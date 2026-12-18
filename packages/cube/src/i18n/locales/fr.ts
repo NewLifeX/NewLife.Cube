@@ -1896,6 +1896,8 @@ export default {
 
   'grid.listLoadRetry': 'Impossible de charger la liste ({reason}). Les résultats précédents sont conservés ; réessayer relance la dernière requête envoyée.',
   'grid.retryList': 'Recharger la liste',
+  'grid.personalColumns': 'Disposition personnelle des colonnes',
+  'grid.statStale': 'Échec du chargement de la liste ; les statistiques affichent encore le dernier résultat réussi',
   'grid.statUnavailable': 'Cette statistique est indisponible',
   'grid.statScope': 'Résultats de la dernière requête réussie ; la nouvelle liste n’est pas encore revenue',
   'density.label': 'Densité · {0}',

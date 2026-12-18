@@ -1864,6 +1864,8 @@ export default {
 
   'grid.listLoadRetry': '목록을 불러오지 못했습니다({reason}). 이전 결과는 유지되며 다시 시도할 때 마지막으로 보낸 검색 조건을 사용합니다.',
   'grid.retryList': '목록 다시 불러오기',
+  'grid.personalColumns': '개인 열 레이아웃',
+  'grid.statStale': '목록을 불러오지 못해 통계는 마지막으로 성공한 결과를 유지합니다',
   'grid.statUnavailable': '이 통계를 사용할 수 없습니다',
   'grid.statScope': '마지막으로 성공한 검색의 결과, 새 목록은 아직 반환되지 않았습니다',
   'density.label': '화면 밀도 · {0}',

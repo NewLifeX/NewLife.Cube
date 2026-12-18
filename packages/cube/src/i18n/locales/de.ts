@@ -1741,6 +1741,8 @@ export default {
 
   'grid.listLoadRetry': 'Liste konnte nicht geladen werden ({reason}). Frühere Ergebnisse bleiben erhalten; ein neuer Versuch wiederholt Ihre zuletzt gesendete Abfrage.',
   'grid.retryList': 'Liste erneut laden',
+  'grid.personalColumns': 'Persönliches Spaltenlayout',
+  'grid.statStale': 'Liste konnte nicht geladen werden; die Statistik zeigt weiterhin das letzte erfolgreiche Ergebnis',
   'grid.statUnavailable': 'Diese Statistik ist nicht verfügbar',
   'grid.statScope': 'Ergebnisse der letzten erfolgreichen Abfrage; die neue Liste ist noch nicht zurück',
   'density.label': 'Dichte · {0}',

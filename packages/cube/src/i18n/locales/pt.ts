@@ -1741,6 +1741,8 @@ export default {
 
   'grid.listLoadRetry': 'Falha ao carregar a lista ({reason}). Resultados anteriores são mantidos; tentar novamente repete a última consulta enviada.',
   'grid.retryList': 'Carregar a lista novamente',
+  'grid.personalColumns': 'Layout pessoal das colunas',
+  'grid.statStale': 'Falha ao carregar a lista; as estatísticas continuam mostrando o último resultado bem-sucedido',
   'grid.statUnavailable': 'Esta estatística está indisponível',
   'grid.statScope': 'Resultados da última consulta bem-sucedida; a nova lista ainda não retornou',
   'density.label': 'Densidade · {0}',
