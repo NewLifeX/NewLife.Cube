@@ -86,10 +86,16 @@
 
     String StatusName(NotificationRecord item) => item.Handled ? L.T("Handled") : item.Read ? L.T("Read") : L.T("Unread");
 }
-<div class="cube-msg-center" id="cubeMsgCenter">
+@if (!Context.Request.IsAjaxRequest())
+{
+<div class="profile-wrap acct-layout cube-msg-layout">
+    @await Html.PartialAsync("_User_AccountNav")
+    <div class="acct-main acct-msg-main cube-msg-center" id="cubeMsgCenter">
     <style>
         /* 参考 ACE-补充设计稿 #screen-notify 消息中心：分类页签 + 筛选 + 批量操作 + 表格 */
-        .cube-msg-center { color: #3a3f44; font-size: 13px; }
+        .cube-msg-layout { max-width: 1280px; min-width: 0; margin-left: auto; margin-right: auto; }
+        .cube-msg-layout .profile-tabs { margin-bottom: 12px; overflow-x: auto; }
+        .cube-msg-center { min-width: 0; width: auto; max-width: none; color: #3a3f44; font-size: 13px; white-space: normal; }
         .cube-msg-center .cm-card { background: #fff; border: 1px solid #e4e6e9; border-radius: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden; }
         .cube-msg-center .cm-hd { display: flex; align-items: baseline; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #eef1f4; }
         .cube-msg-center .cm-hd h3 { margin: 0; color: #262a2e; font-size: 15px; font-weight: 700; }
@@ -297,7 +303,7 @@
         </div>
 
         <div class="cm-foot">
-            @await Html.PartialAsync("_List_Pager")
+            @await Html.PartialAsync(NewLife.Cube.ThemeHelper.GetTheme().EqualIgnoreCase("layui", "tabler") ? "_List_Pager" : "/Views/Shared/_List_Pager.cshtml")
         </div>
     </div>
 
@@ -444,4 +450,6 @@
             updateSelection();
         })();
     </script>
+    </div>
 </div>
+}

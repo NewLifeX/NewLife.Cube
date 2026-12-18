@@ -78,6 +78,48 @@ public sealed class NotificationCenterTests : IAsyncLifetime
         }
     }
 
+    [Fact(DisplayName = "TC-NOTI-003 个人通知记录保留资料导航并可返回资料")]
+    [Trait("Category", "Notification")]
+    [Trait("Priority", "P1")]
+    public async Task TC_NOTI_003_PersonalNotificationKeepsAccountNavigation()
+    {
+        const String testId = "TC-NOTI-003";
+        await _page.GotoAsync(AppFixture.BaseUrl + "/Admin/User/Info", new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+        System.IO.Directory.CreateDirectory(AppFixture.ScreenshotDir);
+        var accountNav = _page.Locator(".profile-wrap.acct-layout > .acct-side");
+        var accountLink = accountNav.Locator("a[href='/Admin/User/Info']");
+        await accountNav.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+        await accountNav.ScreenshotAsync(new LocatorScreenshotOptions { Path = AppFixture.ScreenshotDir + "/account-nav-before.png" });
+        var navBox = await accountNav.BoundingBoxAsync();
+        var contentBox = await _page.Locator(".acct-main").BoundingBoxAsync();
+        Assert.NotNull(navBox);
+        Assert.NotNull(contentBox);
+
+        await accountNav.Locator("a[href*='/Admin/NotificationRecord']").ClickAsync();
+        await _page.WaitForURLAsync(url => url.Contains("/Admin/NotificationRecord", StringComparison.OrdinalIgnoreCase));
+        await _page.ScreenshotAsync(new PageScreenshotOptions { Path = AppFixture.ScreenshotDir + "/inbox-full.png" });
+        await _page.Locator(".acct-main.cube-msg-center").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+        await accountNav.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+        await accountNav.ScreenshotAsync(new LocatorScreenshotOptions { Path = AppFixture.ScreenshotDir + "/account-nav-inbox.png" });
+        Assert.True(await _page.Locator(".acct-main.cube-msg-center").IsVisibleAsync(), $"[{testId}] 消息中心不在资料页签的右侧内容区。");
+        var active = accountNav.Locator(".profile-links a.active");
+        Assert.Equal(1, await active.CountAsync());
+        Assert.Equal("通知记录", (await active.InnerTextAsync()).Trim());
+        Assert.Contains("channel=InApp", _page.Url, StringComparison.OrdinalIgnoreCase);
+
+        var inboxNavBox = await accountNav.BoundingBoxAsync();
+        var inboxBox = await _page.Locator(".acct-main").BoundingBoxAsync();
+        Assert.NotNull(inboxNavBox);
+        Assert.NotNull(inboxBox);
+        Assert.True(navBox!.X + navBox.Width <= contentBox!.X + 1, $"[{testId}] 用户信息页两栏重叠。");
+        Assert.True(inboxNavBox!.X + inboxNavBox.Width <= inboxBox!.X + 1, $"[{testId}] 通知页资料导航和消息内容重叠。");
+
+        await accountLink.ClickAsync();
+        await _page.WaitForURLAsync(url => url.Contains("/Admin/User/Info", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(0, await _page.Locator(".cube-msg-center").CountAsync());
+    }
+
     /// <summary>轮询等待条件成立，超时返回 false</summary>
     /// <param name="condition">判定条件</param>
     /// <param name="timeout">超时时间</param>
