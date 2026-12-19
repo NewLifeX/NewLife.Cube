@@ -173,7 +173,7 @@ export function resolveUserCard(ui?: Record<string, unknown> | null): UserCardCo
         title: rel.title ? String(rel.title) : base?.title,
         icon: rel.icon ? String(rel.icon) : base?.icon,
         entity,
-        query: { ...(base?.query ?? {}), ...(queryTemplate(rel.query) ?? {}) },
+        query: { ...base?.query, ...queryTemplate(rel.query) },
         sort: rel.sort ? String(rel.sort) : base?.sort,
         desc: typeof rel.desc === 'boolean' ? rel.desc : base?.desc,
         columns: stringList(rel.columns) ?? base?.columns,

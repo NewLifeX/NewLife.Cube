@@ -269,7 +269,7 @@ export function buildUserNavModel(input: UserNavInput): UserNavModel | null {
     labelKey: route.labelKey,
     icon: route.icon,
     path: normalizeMenuUrl(route.path, style),
-    query: { ...(route.fixedQuery ?? {}), [route.key === 'basic' ? 'Id' : 'userId']: String(targetId) },
+    query: { ...route.fixedQuery, [route.key === 'basic' ? 'Id' : 'userId']: String(targetId) },
     active: route.key === activeKey,
   }));
   return { kind: 'user', targetId, items };
