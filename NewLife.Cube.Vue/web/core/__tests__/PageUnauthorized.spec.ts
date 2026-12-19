@@ -14,6 +14,9 @@ import ElementPlus from 'element-plus';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import PageUnauthorized from '../pages/PageUnauthorized.vue';
 import { testI18n } from './helpers/i18n';
+import { statusMessages } from '../pages/statusPage.messages';
+
+testI18n.global.mergeLocaleMessage('zh-CN', statusMessages['zh-CN']);
 
 // configure 桩：可变 reLoginParams 驱动「默认登录页 / 自定义登录页」两分支
 const h = vi.hoisted(() => ({
@@ -33,16 +36,19 @@ vi.mock('../stores/user', () => ({
   useUserStore: () => ({ userInfo: h.userInfo }),
 }));
 
-async function mountPage(): Promise<{ wrapper: ReturnType<typeof mount>; router: Router }> {
+async function mountPage(
+  query = '?redirect=%2Fwork-orders%2FWO1',
+): Promise<{ wrapper: ReturnType<typeof mount>; router: Router }> {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
+      { path: '/', name: 'home', component: { template: '<div class="home-page" />' } },
       { path: '/unauthorized', name: 'unauthorized', component: PageUnauthorized },
       { path: '/login', name: 'login', component: { template: '<div class="login-page" />' } },
       { path: '/profile/tenants', name: 'tenants', component: { template: '<div class="tenants-page" />' } },
     ],
   });
-  await router.push('/unauthorized?redirect=%2Fwork-orders%2FWO1');
+  await router.push(`/unauthorized${query}`);
   await router.isReady();
   const wrapper = mount(PageUnauthorized, { global: { plugins: [ElementPlus, testI18n, router] } });
   await flushPromises();
@@ -162,5 +168,42 @@ describe('PageUnauthorized — 未授权页', () => {
     expect(wrapper.find('[data-cy="unauthorized-switch-tenant"]').exists()).toBe(false);
 
     wrapper.unmount();
+  });
+
+  it('403 模式应展示无权限文案、所需权限与返回工作台出口', async () => {
+    const { wrapper, router } = await mountPage('?status=403&permission=AuditLog%3AView');
+
+    expect(wrapper.find('.status-code').text()).toBe('403');
+    expect(wrapper.find('.title').text()).toBe('你没有访问这个页面的权限');
+    expect(wrapper.find('.desc').text()).toContain('当前账号缺少访问该页面的权限');
+    expect(wrapper.find('[data-cy="forbidden-permission"]').text()).toContain('AuditLog:View');
+    expect(wrapper.find('[data-cy="unauthorized-login"]').exists()).toBe(false);
+    expect(wrapper.find('[data-cy="forbidden-home"]').text()).toBe('返回工作台');
+
+    await wrapper.find('[data-cy="forbidden-home"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/');
+
+    wrapper.unmount();
+  });
+
+  it('有真实错误编号时可复制并反馈，无编号时不显示复制块', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const { wrapper } = await mountPage('?traceId=TRACE-7F3C92A1');
+
+    const copy = wrapper.find('[data-testid="state-copy-code"]');
+    expect(copy.exists()).toBe(true);
+    expect(wrapper.text()).toContain('TRACE-7F3C92A1');
+    await copy.trigger('click');
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith('TRACE-7F3C92A1');
+    expect(wrapper.find('.state-copy-state').text()).toBe('已复制错误编号');
+
+    wrapper.unmount();
+
+    const plain = await mountPage();
+    expect(plain.wrapper.find('[data-testid="state-copy-code"]').exists()).toBe(false);
+    plain.wrapper.unmount();
   });
 });
