@@ -1,0 +1,36 @@
+// 工作台语义色调：图标、标签与快捷入口共用同一套 --wb-tone-* 变量。
+// 只从 Element Plus 语义色派生，主题切换时自动跟随。
+.wb-tone-blue {
+  --wb-tone-color: var(--el-color-primary);
+  --wb-tone-soft: var(--el-color-primary-light-9);
+}
+
+.wb-tone-green {
+  --wb-tone-color: var(--el-color-success);
+  --wb-tone-soft: var(--el-color-success-light-9);
+}
+
+.wb-tone-cyan {
+  --wb-tone-color: var(--el-color-info);
+  --wb-tone-soft: var(--el-color-info-light-9);
+}
+
+.wb-tone-orange {
+  --wb-tone-color: var(--el-color-warning);
+  --wb-tone-soft: var(--el-color-warning-light-9);
+}
+
+.wb-tone-red {
+  --wb-tone-color: var(--el-color-danger);
+  --wb-tone-soft: var(--el-color-danger-light-9);
+}
+
+.wb-tone-purple {
+  --wb-tone-color: color-mix(in srgb, var(--el-color-primary) 55%, var(--el-color-danger));
+  --wb-tone-soft: color-mix(in srgb, var(--wb-tone-color) 13%, transparent);
+}
+
+.wb-tone-grey {
+  --wb-tone-color: var(--el-text-color-secondary);
+  --wb-tone-soft: var(--el-fill-color);
+}

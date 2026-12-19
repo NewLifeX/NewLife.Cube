@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildWidgetLayout, mergeWidgetsWithLayout, moveWidget } from '../pages/workbench/layout';
+import {
+  arrangeWidgetsForDesign,
+  buildWidgetLayout,
+  hasWidgetSort,
+  mergeWidgetsWithLayout,
+  moveWidget,
+} from '../pages/workbench/layout';
 import type { WorkbenchWidget } from '../types/workbench';
 
 const widget = (name: string): WorkbenchWidget => ({
@@ -66,5 +72,39 @@ describe('moveWidget', () => {
     const source = [widget('A'), widget('B')];
     moveWidget(source, 'B', 'A');
     expect(source.map((item) => item.name)).toEqual(['A', 'B']);
+  });
+});
+
+describe('arrangeWidgetsForDesign', () => {
+  it('无自定义布局时把内置部件排成设计稿的两行节奏', () => {
+    const source = ['QuickLink', 'Profile', 'Monitor', 'LoginLog', 'SysInfo'].map(widget);
+    expect(arrangeWidgetsForDesign(source).map((item) => item.name)).toEqual([
+      'Monitor',
+      'SysInfo',
+      'LoginLog',
+      'Profile',
+      'QuickLink',
+    ]);
+  });
+
+  it('未知业务部件保持后端顺序并排在已知部件之后', () => {
+    const source = ['BizB', 'QuickLink', 'BizA', 'Monitor'].map(widget);
+    expect(arrangeWidgetsForDesign(source).map((item) => item.name)).toEqual(['Monitor', 'QuickLink', 'BizB', 'BizA']);
+  });
+
+  it('不修改入参数组', () => {
+    const source = [widget('QuickLink'), widget('Monitor')];
+    arrangeWidgetsForDesign(source);
+    expect(source.map((item) => item.name)).toEqual(['QuickLink', 'Monitor']);
+  });
+});
+
+describe('hasWidgetSort', () => {
+  it('只有有效 sort 才算自定义排序', () => {
+    expect(hasWidgetSort(undefined)).toBe(false);
+    expect(hasWidgetSort({})).toBe(false);
+    expect(hasWidgetSort({ A: { hide: true } })).toBe(false);
+    expect(hasWidgetSort({ A: { sort: Number.NaN } })).toBe(false);
+    expect(hasWidgetSort({ A: { sort: 0, hide: false } })).toBe(true);
   });
 });
