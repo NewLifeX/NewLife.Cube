@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
-import { User, Lock } from '@element-plus/icons-vue';
+import { ArrowRight, User, Lock } from '@element-plus/icons-vue';
 import type { LoginConfig } from '@newlifex/cube';
 import { getRememberLogin, setRememberLogin } from '../utils/tokenRefresh';
 
@@ -102,7 +102,11 @@ function onFormKeydown(e: KeyboardEvent): void {
 
     <!-- 密码 -->
     <div class="input-group">
-      <label class="input-label" for="login-password">{{ t('register.password') }}</label>
+      <div class="input-label-row">
+        <label class="input-label" for="login-password">{{ t('register.password') }}</label>
+        <!-- 登录页把「忘记密码」入口放在密码标签右侧，与设计稿一致 -->
+        <slot name="password-extra" />
+      </div>
       <el-input
         id="login-password"
         data-cy="password"
@@ -118,9 +122,11 @@ function onFormKeydown(e: KeyboardEvent): void {
       <span v-if="errors.password" class="input-error">{{ errors.password }}</span>
     </div>
 
-    <el-checkbox v-if="rememberEnabled" :model-value="remember" @update:model-value="updateRemember">
-      {{ t('login.rememberMe') }}
-    </el-checkbox>
+    <div v-if="rememberEnabled" class="login-options">
+      <el-checkbox :model-value="remember" @update:model-value="updateRemember">
+        {{ t('login.rememberMe') }}
+      </el-checkbox>
+    </div>
 
     <!-- 登录按钮 -->
     <button
@@ -130,6 +136,7 @@ function onFormKeydown(e: KeyboardEvent): void {
       :disabled="submitting"
     >
       <span class="login-btn-text">{{ t('login.tabLogin') }}</span>
+      <el-icon class="login-btn-arrow" aria-hidden="true"><ArrowRight /></el-icon>
       <span class="login-btn-spinner"></span>
     </button>
   </form>
@@ -139,7 +146,7 @@ function onFormKeydown(e: KeyboardEvent): void {
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .input-group {
@@ -148,18 +155,27 @@ function onFormKeydown(e: KeyboardEvent): void {
   gap: 7px;
 }
 
+.input-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
 .input-label {
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 /* 表单的内部控制统一由登录页外壳排版，覆盖 ElInput 的默认投影。 */
 .login-form :deep(.el-input__wrapper) {
-  height: 46px;
-  min-height: 46px;
-  padding-inline: 13px;
-  border: 1px solid var(--el-border-color);
+  height: 43px;
+  min-height: 43px;
+  padding-inline: 12px;
+  border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
   background-color: var(--el-fill-color-blank);
   box-shadow: none !important;
@@ -169,12 +185,12 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__wrapper:hover) {
-  border-color: var(--el-color-primary-light-5);
+  border-color: var(--el-border-color-darker);
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
   border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px var(--el-color-primary-light-8) !important;
+  box-shadow: 0 0 0 3px var(--wb-focus-ring, var(--el-color-primary-light-8)) !important;
 }
 
 .login-form :deep(.el-input__prefix-inner) {
@@ -187,6 +203,7 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__inner) {
+  font-size: 13.5px;
   color: var(--el-text-color-primary);
 }
 
@@ -199,9 +216,20 @@ function onFormKeydown(e: KeyboardEvent): void {
   box-shadow: 0 0 0 3px var(--el-color-danger-light-8) !important;
 }
 
+.login-options {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+.login-form :deep(.el-checkbox) {
+  height: auto;
+}
+
 .login-form :deep(.el-checkbox__label) {
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .input-error {
@@ -210,37 +238,36 @@ function onFormKeydown(e: KeyboardEvent): void {
   line-height: 1.5;
 }
 
+/* 主按钮：43px 高度；深色主题主色为浅色，前景改用深墨色保证对比度。 */
 .login-btn {
-  display: flex;
   position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   width: 100%;
-  min-height: 46px;
+  min-height: 43px;
   padding: 0 18px;
-  border: none;
+  border: 0;
   border-radius: 10px;
   background: var(--el-color-primary);
   color: var(--el-color-white);
-  font-size: 14px;
-  font-weight: 600;
   font-family: inherit;
-  letter-spacing: 0.02em;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark .login-btn {
+  color: var(--el-color-black);
 }
 
 .login-btn:hover:not(:disabled) {
   background: var(--el-color-primary-light-3);
-  box-shadow: 0 6px 18px var(--el-color-primary-light-7);
-  transform: translateY(-1px);
-}
-
-.login-btn:active:not(:disabled) {
-  transform: translateY(0);
+  box-shadow: var(--wb-shadow-btn, var(--el-box-shadow-lighter));
 }
 
 .login-btn:disabled {
@@ -253,16 +280,26 @@ function onFormKeydown(e: KeyboardEvent): void {
   outline-offset: 3px;
 }
 
-.login-btn.loading .login-btn-text {
+.login-btn-text,
+.login-btn-arrow {
+  transition: opacity 0.15s ease;
+}
+
+.login-btn-arrow {
+  font-size: 15px;
+}
+
+.login-btn.loading .login-btn-text,
+.login-btn.loading .login-btn-arrow {
   opacity: 0;
 }
 
 .login-btn-spinner {
   display: none;
   position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--el-color-white);
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
   animation: btn-spin 0.7s linear infinite;
@@ -279,8 +316,14 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-btn {
+  .login-btn,
+  .login-form :deep(.el-input__wrapper),
+  .login-form :deep(.el-input__prefix-inner) {
     transition: none;
+  }
+
+  .login-btn-spinner {
+    animation: none;
   }
 }
 </style>

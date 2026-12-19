@@ -8,15 +8,12 @@
   激活成功后跳转登录页。
 -->
 <template>
-  <div class="activate-page">
-    <div class="activate-card">
-      <!-- 品牌区 -->
-      <div class="brand">
-        <div class="brand-icon">🔑</div>
-        <h1 class="brand-name">{{ t('activate.title') }}</h1>
-        <p class="brand-hint">{{ t('activate.hint') }}</p>
-      </div>
-
+  <AuthShell
+    :title="t('activate.title')"
+    :description="t('activate.hint')"
+    :eyebrow="t('login.welcomeEyebrow')"
+    heading-id="activate-heading"
+  >
       <!-- 结果态 -->
       <div v-if="done" class="result-box">
         <div class="result-icon">✓</div>
@@ -99,8 +96,7 @@
         <!-- 返回登录 -->
         <button type="button" class="link-btn" @click="goLogin">{{ t('activate.backLogin') }}</button>
       </form>
-    </div>
-  </div>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
@@ -109,10 +105,13 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { activateByLink, activateByCode, sendCode } from '../utils/loginApi';
+import AuthShell from './login/AuthShell.vue';
+import { useSiteStore } from '../stores/site';
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const siteStore = useSiteStore();
 
 /** 是否已完成激活 */
 const done = ref<boolean>(false);
@@ -237,6 +236,9 @@ async function handleSubmit(): Promise<void> {
 }
 
 onMounted(() => {
+  // 认证壳层共享站点品牌；失败时保持默认名称，不阻塞激活流程
+  if (!siteStore.config) void siteStore.load();
+
   const token = route.query.token as string | undefined;
   const account = route.query.account as string | undefined;
 
@@ -255,62 +257,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.activate-page {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--el-bg-color);
-  padding: 20px;
-}
-
-.activate-card {
-  width: 420px;
-  max-width: 100%;
-  background: var(--el-bg-color-overlay);
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 24px;
-  box-shadow: var(--el-box-shadow-light);
-  padding: 40px 36px 32px;
-}
-
-.brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 28px;
-}
-
-.brand-icon {
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  border-radius: 50%;
-  background: var(--el-color-primary-light-9);
-  margin-bottom: 12px;
-}
-
-.brand-name {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--el-text-color-primary);
-}
-
-.brand-hint {
-  margin: 8px 0 0;
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-}
-
 .activate-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .channel-row {
@@ -320,52 +270,83 @@ onMounted(() => {
 
 .channel-btn {
   flex: 1;
-  height: 40px;
-  border: 1px solid var(--el-border-color);
+  height: 38px;
+  border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
-  background: transparent;
+  background: var(--el-fill-color-blank);
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.channel-btn:hover {
+  border-color: var(--el-border-color-darker);
+  color: var(--el-text-color-primary);
 }
 
 .channel-btn.active {
   border-color: var(--el-color-primary);
-  color: var(--el-color-primary);
   background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
+.channel-btn:focus-visible,
+.code-btn:focus-visible,
+.primary-btn:focus-visible,
+.link-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .input-label {
-  font-size: 13px;
-  font-weight: 500;
   color: var(--el-text-color-regular);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .activate-form :deep(.el-input__wrapper) {
-  background: var(--el-color-primary-light-9);
-  border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  height: 48px;
-  padding: 0 16px;
+  height: 43px;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--el-border-color-dark);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
   box-shadow: none !important;
-  transition: all 0.25s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.activate-form :deep(.el-input__wrapper:hover) {
+  border-color: var(--el-border-color-darker);
 }
 
 .activate-form :deep(.el-input__wrapper.is-focus) {
-  background: var(--el-bg-color-overlay);
   border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px var(--el-color-primary-light-8) !important;
+  box-shadow: 0 0 0 3px var(--wb-focus-ring, var(--el-color-primary-light-8)) !important;
 }
 
 .activate-form :deep(.el-input.is-error .el-input__wrapper) {
   border-color: var(--el-color-danger) !important;
+  box-shadow: 0 0 0 3px var(--el-color-danger-light-8) !important;
+}
+
+.activate-form :deep(.el-input__inner) {
+  font-size: 13.5px;
+  color: var(--el-text-color-primary);
+}
+
+.activate-form :deep(.el-input__inner::placeholder) {
+  color: var(--el-text-color-placeholder);
 }
 
 .code-row {
@@ -376,19 +357,27 @@ onMounted(() => {
 
 .code-row .el-input {
   flex: 1;
+  min-width: 0;
 }
 
 .code-btn {
   flex-shrink: 0;
-  height: 48px;
+  height: 43px;
   padding: 0 14px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 12px;
-  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-border-color-dark);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
   color: var(--el-color-primary);
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 12.5px;
   cursor: pointer;
   white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-btn:hover:not(:disabled) {
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
 }
 
 .code-btn:disabled {
@@ -397,41 +386,53 @@ onMounted(() => {
 }
 
 .input-error {
-  font-size: 12px;
   color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
+/* 主按钮：与登录按钮同规格；深色主题主色为浅色，用深墨色前景。 */
 .primary-btn {
   width: 100%;
-  height: 46px;
+  height: 43px;
+  padding: 0 18px;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
+  border-radius: 10px;
+  background: var(--el-color-primary);
   color: var(--el-color-white);
-  font-size: 15px;
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 4px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark .primary-btn {
+  color: var(--el-color-black);
 }
 
 .primary-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-3);
+  box-shadow: var(--wb-shadow-btn, var(--el-box-shadow-lighter));
 }
 
 .primary-btn:disabled {
-  opacity: 0.7;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 .link-btn {
+  align-self: center;
+  padding: 4px 8px;
   border: none;
+  border-radius: 6px;
   background: transparent;
   color: var(--el-color-primary);
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 12.5px;
   cursor: pointer;
-  align-self: center;
 }
 
 .link-btn:hover {
@@ -449,27 +450,27 @@ onMounted(() => {
 }
 
 .result-icon {
-  width: 56px;
-  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--el-color-success-light-9);
   color: var(--el-color-success);
+  font-size: 28px;
 }
 
 .result-title {
+  color: var(--el-text-color-primary);
   font-size: 18px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
 }
 
 .result-desc {
+  color: var(--el-text-color-regular);
   font-size: 14px;
   line-height: 1.7;
-  color: var(--el-text-color-regular);
 }
 
 .link-error {
@@ -481,7 +482,23 @@ onMounted(() => {
 
 .fallback-tip {
   margin: 0;
-  font-size: 13px;
   color: var(--el-text-color-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .code-btn {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel-btn,
+  .code-btn,
+  .primary-btn,
+  .activate-form :deep(.el-input__wrapper) {
+    transition: none;
+  }
 }
 </style>

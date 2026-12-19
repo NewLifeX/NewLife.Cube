@@ -1,8 +1,9 @@
 <!--
-  登录页 SFC — 品牌级沉浸式登录界面
+  登录页 SFC — Vue 设计稿 47 / 53 对开认证页
 
-  设计参考：cube-vue-login-design/login-forest-green.html
-  核心理念：使用 Element Plus CSS 变量驱动全部配色，自动适配多主题（cyber/forest/aurora/industrial）与黑白模式。
+  设计参考：Doc/UI设计/设计稿/Vue（Vue-设计稿.html 的登录画面）
+  核心理念：AuthShell 统一认证壳层；配色全部来自 --el-* / --wb-* 主题令牌，
+  自动适配六套主题与深浅色，不改变布局与控件位置。
 
   功能：
   1. onMounted 并行加载站点配置（共享 store：/Cube/Site）与 /Auth/LoginConfig（透传 ?tenant=），分别获取站点品牌/语言与登录能力
@@ -10,8 +11,10 @@
   3. 密码登录成功后写入 token 并跳回 redirect 页面
   4. OAuth 跳转 URL 统一为 /Sso/Login/{name}?source=front-end&redirect_uri={redirect}
   5. 当 login.password === false 且 oauth.length === 1 时自动跳转
-  6. 品牌区与登录区采用响应式双栏布局，视觉样式跟随 Element Plus 主题 token
+  6. 品牌区与登录区采用响应式 47 / 53 双栏布局，≤992px 收为单列
   7. 登录前即可切换语言，偏好仅存浏览器，服务端文案随 Accept-Language 刷新
+  8. 登录背景从 /api/Cube/Vue/LoginBackground 读取（仅 HTTPS 或站内地址），失败回退内置山水
+  9. 忘记密码、账号激活页共用 AuthShell 登录壳层
 
   依赖：
   - core/configure 的 getConfig() 获取 baseUrl
@@ -21,85 +24,32 @@
   - @newlifex/cube 的类型定义
 -->
 <template>
-  <div class="login-page">
-    <div class="bg-layer" :style="backgroundStyle"></div>
-    <div class="bg-glow"></div>
-
-    <!-- 语言切换：登录前也允许选择，偏好仅保存在浏览器；站点锁定或关闭入口时不显示 -->
-    <LanguageSwitch
-      v-if="!siteConfig?.language?.locked && siteConfig?.language?.allowSwitch !== false"
-      class="login-language"
-      @change="reloadSiteConfig"
-    />
-
-    <main class="login-wrapper" v-loading="loading">
-      <div class="login-card" :class="{ 'has-custom-background': !!siteConfig?.loginBackground }">
-        <section class="login-brand-panel">
-          <div class="brand">
-            <img v-if="logoSrc" :src="logoSrc" class="brand-logo" alt="logo" />
-            <!-- 默认魔方 Logo（使用 CSS 变量，随主题变色） -->
-            <svg
-              v-else
-              class="brand-logo brand-logo--default"
-              viewBox="0 0 56 56"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <rect x="8" y="8" width="40" height="40" rx="12" class="logo-bg" />
-              <rect x="8" y="8" width="40" height="40" rx="12" class="logo-border" stroke-width="1.5" />
-              <line x1="8" y1="21.5" x2="48" y2="21.5" class="logo-line" stroke-width="1.5" />
-              <line x1="8" y1="34.5" x2="48" y2="34.5" class="logo-line" stroke-width="1.5" />
-              <line x1="21.5" y1="8" x2="21.5" y2="48" class="logo-line" stroke-width="1.5" />
-              <line x1="34.5" y1="8" x2="34.5" y2="48" class="logo-line" stroke-width="1.5" />
-              <rect x="21.5" y="21.5" width="13" height="13" rx="3" class="logo-core" />
-            </svg>
-            <div class="brand-copy">
-              <span class="brand-eyebrow">{{ t('login.workspaceBadge') }}</span>
-              <p class="brand-name">{{ systemName }}</p>
-              <p v-if="siteConfig?.loginTip" class="brand-hint">
-                {{ siteConfig.loginTip }}
-              </p>
-            </div>
-          </div>
-
-          <div class="brand-showcase" aria-hidden="true">
-            <div class="showcase-orbit showcase-orbit--outer"></div>
-            <div class="showcase-orbit showcase-orbit--inner"></div>
-            <div class="showcase-cube">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-            <span class="showcase-dot showcase-dot--one"></span>
-            <span class="showcase-dot showcase-dot--two"></span>
-            <span class="showcase-dot showcase-dot--three"></span>
-          </div>
-          <p class="brand-footnote">{{ t('login.brandTagline') }}</p>
-        </section>
-
-        <section class="login-form-panel" aria-labelledby="login-form-heading">
-          <!-- 租户提示：登录前明确告知当前在哪个租户下，避免"登进去了才发现进错租户" -->
-          <div v-if="showTenantBanner" class="tenant-context" data-cy="login-tenant-context">
-            <span class="tenant-context-text">{{ t('login.tenantBanner', { name: currentTenantName }) }}</span>
-            <el-select
-              v-if="showTenantSwitch && tenantOptions.length > 0"
-              :model-value="currentTenantId ?? undefined"
-              class="tenant-context-switch"
-              size="small"
-              data-cy="login-tenant-switch"
-              @update:model-value="handleTenantSwitch"
-            >
-              <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code || String(item.id)" :value="item.id" />
-            </el-select>
-          </div>
-
-          <header class="login-heading">
-            <span class="heading-eyebrow">{{ t('login.welcomeEyebrow') }}</span>
-            <h1 id="login-form-heading">{{ activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading') }}</h1>
-            <p>{{ t('login.formDescription') }}</p>
-          </header>
+  <AuthShell
+    :title="activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading')"
+    :description="t('login.formDescription')"
+    :eyebrow="t('login.welcomeEyebrow')"
+    :brand-description="siteStore.config?.loginTip || ''"
+    heading-id="login-form-heading"
+    :background-image="backgroundImage"
+    :loading="loading"
+    @language-change="reloadSiteConfig"
+  >
+    <template #top>
+      <!-- 租户提示：登录前明确告知当前在哪个租户下，避免"登进去了才发现进错租户" -->
+      <div v-if="showTenantBanner" class="tenant-context" data-cy="login-tenant-context">
+        <span class="tenant-context-text">{{ t('login.tenantBanner', { name: currentTenantName }) }}</span>
+        <el-select
+          v-if="showTenantSwitch && tenantOptions.length > 0"
+          :model-value="currentTenantId ?? undefined"
+          class="tenant-context-switch"
+          size="small"
+          data-cy="login-tenant-switch"
+          @update:model-value="handleTenantSwitch"
+        >
+          <el-option v-for="item in tenantOptions" :key="item.id" :label="item.name || item.code || String(item.id)" :value="item.id" />
+        </el-select>
+      </div>
+    </template>
 
           <!-- 登录/注册页签：未开放注册时只剩登录，不画页签 -->
           <div v-if="showRegister" class="login-tabs">
@@ -211,7 +161,11 @@
                 :submitting="submitting"
                 :remember-enabled="config.auth.tokenRefresh?.enabled === true"
                 @submit="handleLogin"
-              />
+              >
+                <template v-if="showForgotPassword" #password-extra>
+                  <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
+                </template>
+              </LoginForm>
 
               <!-- 短信/邮箱验证码登录 -->
               <form
@@ -286,11 +240,6 @@
                 />
               </div>
 
-              <!-- 忘记密码入口：走验证码重置，仅当站点开启短信/邮件通道时展示 -->
-              <div v-if="loginMode === 'password' && showPasswordForm && showForgotPassword" class="forgot-row">
-                <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
-              </div>
-
               <!-- 未激活账号：重发激活入口 -->
               <div v-if="notActivated" class="resend-row">
                 <span class="resend-text">{{ t('login.notActivated') }}</span>
@@ -312,6 +261,7 @@
                     class="oauth-btn"
                     :data-cy="`oauth-${item.name}`"
                     :title="oauthLabel(item)"
+                    :aria-label="oauthLabel(item)"
                     @click="handleOAuth(item.name)"
                   >
                     <span class="oauth-icon" aria-hidden="true">
@@ -347,21 +297,7 @@
             {{ configError }}
           </div>
 
-          <!-- 底部版权信息 -->
-          <footer v-if="siteConfig?.copyright || siteConfig?.registration" class="login-footer">
-            <div
-              v-if="sanitizedCopyright"
-              class="footer-copy"
-              v-html="sanitizedCopyright"
-            ></div>
-            <div v-if="siteConfig?.registration" class="footer-registration">
-              {{ siteConfig.registration }}
-            </div>
-          </footer>
-        </section>
-      </div>
-    </main>
-  </div>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
@@ -383,10 +319,10 @@ import {
   sendCode,
   sendActivateCode,
 } from '../utils/loginApi';
-import { sanitizeHtml } from '../utils/sanitize';
 import LoginForm from './LoginForm.vue';
 import RegisterForm from './RegisterForm.vue';
-import LanguageSwitch from '../components/LanguageSwitch.vue';
+import AuthShell from './login/AuthShell.vue';
+import { fetchLoginBackground, sanitizeLoginBackground } from './login/loginBackground';
 import { useSiteStore } from '../stores/site';
 import type { LoginConfig, LoginResult, OAuthPendingInfo, OAuthProvider } from '@newlifex/cube';
 
@@ -395,7 +331,7 @@ const route = useRoute();
 const router = useRouter();
 const config = getConfig();
 const siteStore = useSiteStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 /** 租户标识：登录链接可通过 ?tenant={id|code|name} 指定，未指定时由服务端按当前上下文解析 */
 const tenant = computed<string | undefined>(() => {
@@ -443,8 +379,6 @@ const loading = ref<boolean>(true);
 const submitting = ref<boolean>(false);
 /** 后端返回的登录配置 */
 const loginConfig = ref<LoginConfig | null>(null);
-/** 站点配置（品牌、语言、功能开关），由共享 store 统一缓存并写入标题/图标 */
-const siteConfig = computed(() => siteStore.config);
 /** 配置加载错误信息 */
 const configError = ref<string>('');
 /** 当前 Tab：login / register */
@@ -493,9 +427,6 @@ const codeModeAvailable = computed<boolean>(() =>
     : loginConfig.value?.login?.mail === true,
 );
 
-/** 版权 HTML 清洗后再渲染，避免站点配置被注入脚本 */
-const sanitizedCopyright = computed<string>(() => sanitizeHtml(siteConfig.value?.copyright || ''));
-
 /** 图片验证码地址：兼容 SVG 文本、data URI 与普通 URL */
 const captchaImageSrc = computed<string>(() => {
   const image = captcha.value?.image ?? '';
@@ -521,11 +452,6 @@ const oauthProviders = computed<OAuthProvider[]>(() => {
   return loginConfig.value?.oauth ?? [];
 });
 
-/** 系统名称 */
-const systemName = computed<string>(() => {
-  return siteConfig.value?.name || t('login.defaultSystemName');
-});
-
 /** 提供商显示名优先取昵称，为空时回退标识。 */
 function oauthLabel(item: OAuthProvider): string {
   return item.nickName?.trim() || item.name;
@@ -535,24 +461,28 @@ function markOAuthLogoFailed(name: string): void {
   if (!failedOAuthLogos.value.includes(name)) failedOAuthLogos.value.push(name);
 }
 
-/** 登录页 Logo 地址。服务端未配置时兜底前端 config.base.logo，与导航栏 LogoBrand 口径一致 */
-const logoSrc = computed<string>(() => {
-  const logo = siteConfig.value?.logo || config.base.logo;
-  if (!logo) return '';
-  return resolveLogo(logo);
+/**
+ * Vue 皮肤登录背景（`GET /api/Cube/Vue/LoginBackground`）
+ *
+ * 只接受 HTTPS 或站内绝对路径；请求失败、接口未安装或地址非法时为空，
+ * 由 AuthShell 回退内置山水渐变。旧站点配置里的 loginBackground 作为兼容兜底，
+ * 同样经过安全校验。
+ */
+const vueSkinBackground = ref('');
+const backgroundImage = computed<string>(() => {
+  return (
+    sanitizeLoginBackground(vueSkinBackground.value) ||
+    sanitizeLoginBackground(siteStore.config?.loginBackground)
+  );
 });
 
-/** 背景样式（支持自定义背景图） */
-const backgroundStyle = computed<Record<string, string>>(() => {
-  const style: Record<string, string> = {};
-  const bg = siteConfig.value?.loginBackground;
-  if (bg) {
-    style.backgroundImage = `url(${resolveLogo(bg)})`;
-    style.backgroundSize = 'cover';
-    style.backgroundPosition = 'center';
-  }
-  return style;
-});
+/** 读取 Vue 皮肤登录背景；不阻塞登录表单显示，失败时静默回退内置背景 */
+async function loadVueSkinBackground(): Promise<void> {
+  vueSkinBackground.value = await fetchLoginBackground({
+    baseUrl: String(config.request?.baseUrl || ''),
+    locale: locale.value,
+  });
+}
 
 // 密码强度校验逻辑已抽到 LoginForm.vue（通过 prop 传入 loginConfig），本容器不再持有。
 
@@ -976,12 +906,16 @@ async function doResend(channel: 'mail' | 'sms', account: string): Promise<void>
 async function reloadSiteConfig(): Promise<void> {
   try {
     await siteStore.load(tenant.value, true);
+    await loadVueSkinBackground();
   } catch {
     // 站点配置是可选增强，失败不阻塞登录页
   }
 }
 
 onMounted(async () => {
+  // 背景读取不阻塞登录表单；失败或非法时回退内置山水背景
+  void loadVueSkinBackground();
+
   // OAuth 回跳未绑定：后端重定向到 /register?oauthToken=xxx，进入注册页并拉取预填信息
   const token = typeof route.query.oauthToken === 'string' ? route.query.oauthToken : '';
   if (token) {
@@ -1051,324 +985,7 @@ async function handleTenantSwitch(tenantId: number | null) {
 </script>
 
 <style scoped>
-/* 登录页采用独立的双栏外壳，配色继承所在站点主题；服务端上传的品牌资源优先。 */
-.login-page {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  color: var(--el-text-color-primary);
-  background: var(--el-bg-color-page);
-}
-
-.login-language {
-  position: absolute;
-  inset-block-start: 24px;
-  inset-inline-end: 32px;
-  z-index: 20;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 999px;
-  color: var(--el-text-color-regular);
-  background: var(--el-bg-color-overlay);
-  box-shadow: var(--el-box-shadow-lighter);
-}
-
-.login-language:hover {
-  border-color: var(--el-color-primary-light-5);
-  color: var(--el-text-color-primary);
-}
-
-.login-language :deep(.el-dropdown-link) {
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.bg-layer,
-.bg-glow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-.bg-layer {
-  z-index: 0;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--el-color-primary-light-8) 72%, var(--el-bg-color-page)) 0%,
-    var(--el-bg-color-page) 48%,
-    color-mix(in srgb, var(--el-color-primary-light-9) 80%, var(--el-bg-color-page)) 100%
-  );
-}
-
-.bg-layer[style*='background-image'] {
-  background-size: cover;
-  background-position: center;
-}
-
-.bg-glow {
-  z-index: 1;
-  background-image:
-    radial-gradient(ellipse at 9% 18%, var(--el-color-primary-light-7) 0%, transparent 43%),
-    radial-gradient(ellipse at 95% 88%, var(--el-color-primary-light-8) 0%, transparent 44%);
-  opacity: 0.7;
-}
-
-.login-wrapper {
-  position: relative;
-  z-index: 10;
-  width: min(100% - 48px, 1080px);
-  margin-inline: auto;
-  padding-block: 64px 32px;
-}
-
-.login-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 28px;
-  background: var(--el-bg-color-overlay);
-  box-shadow: var(--el-box-shadow);
-  animation: login-appear 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.login-card.has-custom-background {
-  box-shadow: var(--el-box-shadow-dark);
-}
-
-.login-brand-panel {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  min-width: 0;
-  overflow: hidden;
-  padding: 46px 42px 36px;
-  border-inline-end: 1px solid var(--el-color-primary-light-8);
-  background:
-    radial-gradient(circle at 105% 22%, var(--el-color-primary-light-7), transparent 55%),
-    linear-gradient(145deg, var(--el-color-primary-light-9), var(--el-fill-color-light));
-}
-
-.login-brand-panel::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-5));
-}
-
-.brand,
-.brand-copy {
-  min-width: 0;
-}
-
-.brand {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.brand-logo {
-  width: 56px;
-  height: 56px;
-  margin-bottom: 22px;
-  border-radius: 16px;
-  object-fit: contain;
-  box-shadow: var(--el-box-shadow-lighter);
-}
-
-.brand-logo--default {
-  background: var(--el-color-primary-light-9);
-  box-shadow: none;
-}
-
-.brand-logo--default .logo-bg {
-  fill: var(--el-color-primary);
-  opacity: 0.1;
-}
-
-.brand-logo--default .logo-border {
-  stroke: var(--el-color-primary);
-  fill: none;
-}
-
-.brand-logo--default .logo-line {
-  stroke: var(--el-color-primary);
-  opacity: 0.5;
-}
-
-.brand-logo--default .logo-core {
-  fill: var(--el-color-primary);
-}
-
-.brand-eyebrow,
-.heading-eyebrow {
-  display: block;
-  color: var(--el-color-primary);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.09em;
-}
-
-.brand-name {
-  margin: 0;
-  color: var(--el-text-color-primary);
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
-}
-
-.brand-hint {
-  max-width: 38ch;
-  margin: 14px 0 0;
-  color: var(--el-text-color-regular);
-  font-size: 15px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.brand-showcase {
-  position: relative;
-  align-self: center;
-  width: min(100%, 272px);
-  aspect-ratio: 1.5;
-  color: var(--el-color-primary);
-}
-
-.showcase-orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border: 1px solid var(--el-color-primary-light-5);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(-17deg);
-}
-
-.showcase-orbit--outer {
-  width: 87%;
-  aspect-ratio: 1.7;
-}
-
-.showcase-orbit--inner {
-  width: 65%;
-  aspect-ratio: 1.7;
-  border-color: var(--el-color-primary-light-7);
-  transform: translate(-50%, -50%) rotate(32deg);
-}
-
-.showcase-cube {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(2, 35px);
-  gap: 11px;
-  padding: 18px;
-  border: 1px solid var(--el-color-primary-light-5);
-  border-radius: 25px;
-  background: color-mix(in srgb, var(--el-bg-color-overlay) 86%, transparent);
-  box-shadow: var(--el-box-shadow);
-  transform: translate(-50%, -50%) rotate(-9deg);
-}
-
-.showcase-cube span {
-  height: 35px;
-  border-radius: 10px;
-  background: var(--el-color-primary-light-7);
-}
-
-.showcase-cube span:nth-child(2),
-.showcase-cube span:nth-child(3) {
-  background: var(--el-color-primary);
-}
-
-.showcase-dot {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--el-color-primary);
-}
-
-.showcase-dot--one {
-  top: 16%;
-  right: 13%;
-  width: 12px;
-  height: 12px;
-}
-
-.showcase-dot--two {
-  bottom: 15%;
-  left: 10%;
-  width: 8px;
-  height: 8px;
-  opacity: 0.55;
-}
-
-.showcase-dot--three {
-  right: 20%;
-  bottom: 25%;
-  width: 5px;
-  height: 5px;
-  opacity: 0.32;
-}
-
-.brand-footnote {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.login-form-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 22px;
-  min-width: 0;
-  width: 100%;
-  max-width: 516px;
-  margin-inline: auto;
-  padding: 42px 46px 32px;
-}
-
-.login-heading {
-  margin-bottom: 2px;
-}
-
-.login-heading h1 {
-  margin: 6px 0 10px;
-  color: var(--el-text-color-primary);
-  font-size: clamp(25px, 2.4vw, 30px);
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
-
-.login-heading p {
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
-  line-height: 1.7;
-}
+/* 登录主体内容；页面外壳（品牌山水区、表单卡片、页脚）由 AuthShell 提供。 */
 
 .tenant-context {
   display: flex;
@@ -1376,16 +993,17 @@ async function handleTenantSwitch(tenantId: number | null) {
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  padding: 10px 12px;
+  margin-bottom: 16px;
+  padding: 9px 12px;
   border: 1px solid var(--el-color-primary-light-8);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--el-color-primary-light-9);
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .tenant-context-text {
-  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -1394,44 +1012,90 @@ async function handleTenantSwitch(tenantId: number | null) {
   width: 160px;
 }
 
-.login-tabs,
+/* 登录 / 注册页签：下划线式，与设计稿一致 */
+.login-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid var(--el-border-color);
+}
+
+.login-tab {
+  position: relative;
+  flex: none;
+  padding: 0 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.login-tab:hover:not(.active) {
+  color: var(--el-text-color-primary);
+}
+
+.login-tab.active {
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+
+.login-tab.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--el-color-primary);
+}
+
+.login-tab:focus-visible,
+.login-mode-btn:focus-visible,
+.login-btn:focus-visible,
+.link-btn:focus-visible,
+.forgot-link:focus-visible,
+.resend-link:focus-visible,
+.oauth-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
+}
+
+/* 登录方式切换：密码 / 短信 / 邮箱 */
 .login-modes {
   display: flex;
   gap: 4px;
+  margin-bottom: 14px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--el-fill-color-light);
 }
 
-.login-tab,
 .login-mode-btn {
-  height: 36px;
+  flex: 1;
+  height: 32px;
+  padding-inline: 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--el-text-color-secondary);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.4;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.login-tab {
-  flex: 1;
-  font-weight: 500;
-}
-
-.login-mode-btn {
-  flex: 1;
-  padding-inline: 8px;
-}
-
-.login-tab:hover:not(.active),
 .login-mode-btn:hover:not(.active) {
   color: var(--el-text-color-primary);
 }
 
-.login-tab.active,
 .login-mode-btn.active {
   background: var(--el-bg-color-overlay);
   color: var(--el-text-color-primary);
@@ -1439,24 +1103,10 @@ async function handleTenantSwitch(tenantId: number | null) {
   box-shadow: var(--el-box-shadow-lighter);
 }
 
-.login-tabs:focus-within,
-.login-modes:focus-within {
-  box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
-}
-
-.login-tab:focus-visible,
-.login-mode-btn:focus-visible,
-.login-btn:focus-visible,
-.pending-btn:focus-visible,
-.link-btn:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 3px;
-}
-
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .input-group {
@@ -1467,31 +1117,33 @@ async function handleTenantSwitch(tenantId: number | null) {
 
 .input-label {
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.5;
 }
 
+/* 表单输入：43px 高度、10px 圆角，与设计稿比例一致（LoginForm 内同样适用）。 */
 .login-form :deep(.el-input__wrapper),
 .captcha-row :deep(.el-input__wrapper) {
-  height: 46px;
-  min-height: 46px;
-  padding-inline: 13px;
-  border: 1px solid var(--el-border-color);
+  height: 43px;
+  min-height: 43px;
+  padding-inline: 12px;
+  border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
-  background: var(--el-fill-color-blank);
+  background-color: var(--el-fill-color-blank);
   box-shadow: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .login-form :deep(.el-input__wrapper:hover),
 .captcha-row :deep(.el-input__wrapper:hover) {
-  border-color: var(--el-color-primary-light-5);
+  border-color: var(--el-border-color-darker);
 }
 
 .login-form :deep(.el-input__wrapper.is-focus),
 .captcha-row :deep(.el-input__wrapper.is-focus) {
   border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px var(--el-color-primary-light-8);
+  box-shadow: 0 0 0 3px var(--wb-focus-ring, var(--el-color-primary-light-8));
 }
 
 .login-form :deep(.el-input__prefix-inner) {
@@ -1504,6 +1156,7 @@ async function handleTenantSwitch(tenantId: number | null) {
 }
 
 .login-form :deep(.el-input__inner) {
+  font-size: 13.5px;
   color: var(--el-text-color-primary);
 }
 
@@ -1522,34 +1175,36 @@ async function handleTenantSwitch(tenantId: number | null) {
   line-height: 1.5;
 }
 
+/* 主按钮：43px 高度；深色主题主色为浅色，前景改用深墨色保证对比度。 */
 .login-btn {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   width: 100%;
-  min-height: 46px;
+  min-height: 43px;
   padding: 0 18px;
   border: 0;
   border-radius: 10px;
   background: var(--el-color-primary);
   color: var(--el-color-white);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark .login-btn {
+  color: var(--el-color-black);
 }
 
 .login-btn:hover:not(:disabled) {
   background: var(--el-color-primary-light-3);
-  box-shadow: 0 6px 18px var(--el-color-primary-light-7);
-  transform: translateY(-1px);
-}
-
-.login-btn:active:not(:disabled) {
-  transform: translateY(0);
+  box-shadow: var(--wb-shadow-btn, var(--el-box-shadow-lighter));
 }
 
 .login-btn:disabled {
@@ -1564,9 +1219,9 @@ async function handleTenantSwitch(tenantId: number | null) {
 .login-btn-spinner {
   display: none;
   position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--el-color-white);
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
   animation: login-spin 0.7s linear infinite;
@@ -1590,27 +1245,23 @@ async function handleTenantSwitch(tenantId: number | null) {
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
-  font-size: 26px;
+  font-size: 24px;
 }
 
 .pending-title {
-  font-size: 18px;
+  color: var(--el-text-color-primary);
+  font-size: 17px;
   font-weight: 600;
 }
 
 .pending-desc {
   color: var(--el-text-color-regular);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
   overflow-wrap: anywhere;
-}
-
-.pending-desc strong {
-  color: var(--el-color-primary);
-  word-break: break-all;
 }
 
 .pending-actions {
@@ -1629,7 +1280,7 @@ async function handleTenantSwitch(tenantId: number | null) {
   background: transparent;
   color: var(--el-color-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 
@@ -1637,19 +1288,14 @@ async function handleTenantSwitch(tenantId: number | null) {
   text-decoration: underline;
 }
 
-.forgot-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: -4px;
-  font-size: 13px;
-}
-
 .forgot-link,
 .resend-link {
-  color: var(--el-color-primary);
-  cursor: pointer;
-  text-decoration: none;
   border-radius: 4px;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .forgot-link:hover,
@@ -1662,7 +1308,8 @@ async function handleTenantSwitch(tenantId: number | null) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 13px;
+  margin-top: 2px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
@@ -1685,7 +1332,7 @@ async function handleTenantSwitch(tenantId: number | null) {
 
 .captcha-image {
   width: 128px;
-  height: 46px;
+  height: 43px;
   border: 1px solid var(--el-border-color);
   border-radius: 10px;
   object-fit: contain;
@@ -1694,10 +1341,11 @@ async function handleTenantSwitch(tenantId: number | null) {
 
 .mfa-hint {
   color: var(--el-text-color-regular);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.7;
 }
 
+/* 第三方登录：紧凑图标按钮，名称通过 title / aria-label 与视觉隐藏文本保留。 */
 .oauth-section {
   margin-top: 4px;
 }
@@ -1706,157 +1354,91 @@ async function handleTenantSwitch(tenantId: number | null) {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 17px 0 12px;
 }
 
 .divider-line {
   flex: 1;
   height: 1px;
-  background: var(--el-border-color-lighter);
+  background: var(--el-border-color);
 }
 
 .divider-text {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
 .oauth-buttons {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px 4px;
-  padding: 6px 0 2px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }
 
 .oauth-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  padding: 8px 4px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--el-border-color);
+  border-radius: 10px;
+  background: var(--el-bg-color-overlay);
   color: var(--el-text-color-secondary);
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .oauth-btn:hover {
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-primary);
-}
-
-.oauth-btn:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 2px;
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
 }
 
 .oauth-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 14px;
-  background: var(--el-bg-color-overlay);
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-}
-
-.oauth-btn:hover .oauth-icon {
-  border-color: var(--el-color-primary-light-5);
-  background: var(--el-color-primary-light-9);
-  box-shadow: var(--el-box-shadow-lighter);
+  width: 24px;
+  height: 24px;
 }
 
 .oauth-logo {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 
 .oauth-fallback {
   color: var(--el-color-primary);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
 }
 
 .oauth-name {
-  width: 100%;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
+  border: 0;
 }
 
 .config-error {
+  margin-top: 14px;
   padding: 10px 14px;
   border: 1px solid var(--el-color-danger-light-7);
   border-radius: 10px;
   background: var(--el-color-danger-light-9);
   color: var(--el-color-danger);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
   text-align: center;
-}
-
-.login-form :deep(.el-checkbox__label) {
-  color: var(--el-text-color-regular);
-  font-size: 13px;
-}
-
-.login-footer {
-  padding-top: 18px;
-  border-top: 1px solid var(--el-border-color-lighter);
-  text-align: center;
-}
-
-.footer-copy {
-  max-width: 100%;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-/* 版权 HTML 来自后端配置：图片与表格不得撑破表单区。 */
-.footer-copy :deep(img) {
-  max-width: 100%;
-  max-height: 160px;
-  object-fit: contain;
-}
-
-.footer-copy :deep(table) {
-  max-width: 100%;
-}
-
-.footer-copy :deep(a) {
-  color: var(--el-color-primary);
-  text-decoration: none;
-}
-
-.footer-registration {
-  margin-top: 4px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-@keyframes login-appear {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @keyframes login-spin {
@@ -1865,93 +1447,7 @@ async function handleTenantSwitch(tenantId: number | null) {
   }
 }
 
-@media (max-width: 900px) {
-  .login-wrapper {
-    width: min(100% - 32px, 560px);
-    padding-block: 64px 24px;
-  }
-
-  .login-card {
-    grid-template-columns: minmax(0, 1fr);
-    border-radius: 22px;
-  }
-
-  .login-brand-panel {
-    gap: 20px;
-    padding: 30px 32px 24px;
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--el-color-primary-light-8);
-  }
-
-  .brand {
-    gap: 6px;
-  }
-
-  .brand-logo {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 10px;
-    border-radius: 12px;
-  }
-
-  .brand-name {
-    font-size: 26px;
-  }
-
-  .brand-hint {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.65;
-  }
-
-  .brand-showcase,
-  .brand-footnote {
-    display: none;
-  }
-
-  .login-form-panel {
-    max-width: 516px;
-    padding: 28px 32px;
-  }
-}
-
 @media (max-width: 520px) {
-  .oauth-buttons {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .login-page {
-    display: block;
-  }
-
-  .login-language {
-    position: fixed;
-    inset-block-start: 12px;
-    inset-inline-end: 12px;
-  }
-
-  .login-wrapper {
-    width: 100%;
-    padding: 56px 12px 16px;
-  }
-
-  .login-card {
-    border-radius: 18px;
-  }
-
-  .login-brand-panel {
-    padding: 24px 22px 20px;
-  }
-
-  .login-form-panel {
-    gap: 18px;
-    padding: 24px 22px;
-  }
-
-  .login-heading h1 {
-    font-size: 24px;
-  }
-
   .tenant-context {
     flex-wrap: wrap;
   }
@@ -1970,16 +1466,16 @@ async function handleTenantSwitch(tenantId: number | null) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-card {
-    animation: none;
-  }
-
   .login-tab,
   .login-mode-btn,
   .login-btn,
   .oauth-btn,
-  .oauth-icon {
+  .link-btn {
     transition: none;
+  }
+
+  .login-btn-spinner {
+    animation: none;
   }
 }
 </style>

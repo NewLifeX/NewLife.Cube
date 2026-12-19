@@ -380,26 +380,26 @@ function onFormKeydown(e: KeyboardEvent): void {
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 /* 输入框组 */
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .input-label {
-  font-size: 13px;
-  font-weight: 500;
   color: var(--el-text-color-regular);
-  letter-spacing: 0.3px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .required {
-  color: var(--el-color-danger);
   margin-left: 2px;
+  color: var(--el-color-danger);
 }
 
 /* 联系方式 + 发码按钮行 */
@@ -411,52 +411,62 @@ function onFormKeydown(e: KeyboardEvent): void {
 
 .code-row .el-input {
   flex: 1;
+  min-width: 0;
 }
 
 .code-btn {
   flex-shrink: 0;
-  height: 46px;
+  height: 43px;
   padding: 0 14px;
-  border: 1px solid var(--el-border-color);
+  border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
   background: var(--el-fill-color-blank);
   color: var(--el-color-primary);
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
 }
 
 .code-btn:hover {
   border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
   color: var(--el-color-primary);
-  background: var(--el-color-primary-light-8);
+}
+
+.code-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
 }
 
 /* ── el-input 样式覆盖 ── */
 .login-form :deep(.el-input__wrapper) {
-  background: var(--el-fill-color-blank);
-  border: 1px solid var(--el-border-color);
+  height: 43px;
+  min-height: 43px;
+  padding-inline: 12px;
+  border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
-  height: 46px;
-  min-height: 46px;
-  padding-inline: 13px;
+  background-color: var(--el-fill-color-blank);
   box-shadow: none !important;
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .login-form :deep(.el-input__wrapper:hover) {
-  border-color: var(--el-color-primary-light-5);
+  border-color: var(--el-border-color-darker);
 }
 
 .login-form :deep(.el-input__wrapper.is-focus) {
   border-color: var(--el-color-primary);
-  box-shadow: 0 0 0 3px var(--el-color-primary-light-8) !important;
+  box-shadow: 0 0 0 3px var(--wb-focus-ring, var(--el-color-primary-light-8)) !important;
 }
 
 .login-form :deep(.el-input__prefix-inner) {
   color: var(--el-text-color-placeholder);
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .login-form :deep(.el-input__wrapper.is-focus .el-input__prefix-inner) {
@@ -464,6 +474,7 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__inner) {
+  font-size: 13.5px;
   color: var(--el-text-color-primary);
 }
 
@@ -478,16 +489,17 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .input-error {
-  font-size: 12px;
   color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* ── 密码强度提示 ── */
 .password-hints {
-  margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  margin-top: 2px;
   padding: 0 2px;
 }
 
@@ -495,10 +507,10 @@ function onFormKeydown(e: KeyboardEvent): void {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
   color: var(--el-text-color-placeholder);
-  transition: color 0.25s ease;
+  font-size: 12px;
   line-height: 1.5;
+  transition: color 0.15s ease;
 }
 
 .password-hint-item.satisfied {
@@ -509,36 +521,51 @@ function onFormKeydown(e: KeyboardEvent): void {
   width: 14px;
 }
 
-/* ── 登录按钮 ── */
+/* ── 注册按钮 ── */
 .login-btn {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  min-height: 46px;
-  border: none;
+  min-height: 43px;
+  padding: 0 18px;
+  overflow: hidden;
+  border: 0;
   border-radius: 10px;
   background: var(--el-color-primary);
   color: var(--el-color-white);
-  font-size: 16px;
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 6px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition: all 0.3s ease;
-  overflow: hidden;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html.dark .login-btn {
+  color: var(--el-color-black);
 }
 
 .login-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-3);
+  box-shadow: var(--wb-shadow-btn, var(--el-box-shadow-lighter));
 }
 
 .login-btn:disabled {
-  opacity: 0.7;
   cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.login-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
 }
 
 .login-btn-text {
   display: inline-block;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.15s ease;
 }
 
 .login-btn.loading .login-btn-text {
@@ -549,15 +576,15 @@ function onFormKeydown(e: KeyboardEvent): void {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 20px;
-  height: 20px;
-  margin: -10px 0 0 -10px;
-  border: 2px solid color-mix(in srgb, var(--el-color-white) 30%, transparent);
-  border-top-color: var(--el-color-white);
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
   border-radius: 50%;
-  animation: login-spin 0.8s linear infinite;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  animation: login-spin 0.8s linear infinite;
+  transition: opacity 0.15s ease;
 }
 
 .login-btn.loading .login-btn-spinner {
@@ -567,6 +594,24 @@ function onFormKeydown(e: KeyboardEvent): void {
 @keyframes login-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .code-btn {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-btn,
+  .code-btn,
+  .login-form :deep(.el-input__wrapper) {
+    transition: none;
+  }
+
+  .login-btn-spinner {
+    animation: none;
   }
 }
 </style>
