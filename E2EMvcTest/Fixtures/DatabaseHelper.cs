@@ -753,6 +753,32 @@ public static class DatabaseHelper
         ExecuteScalarWrite<Int32>(LogWriteConnStr, sql, ("@id", id));
     }
 
+    /// <summary>写入短正文的审计日志，正文供详情页的纯文本校验使用</summary>
+    /// <param name="remark">日志正文</param>
+    /// <param name="userName">用户快照，空值模拟无快照的旧日志</param>
+    /// <returns>日志编号</returns>
+    public static Int64 SeedAuditLog(String remark, String? userName = "E2E用户")
+    {
+        const String sql = """
+            INSERT INTO Log
+                (Id, Category, Action, LinkId, Success, UserName, Ex1, Ex2, Ex3, Ex4, Ex5, Ex6, TraceId,
+                 CreateUser, CreateUserId, CreateIP, CreateTime, Remark)
+            VALUES
+                ((SELECT MAX(Id) + 7 FROM Log), '安全防御', 'E2E审计', 42, 1, @name, 12, 34, 1.25, '首个标签', '<b>扩展值</b>', '结尾',
+                 'e2e-trace', 'e2e', 0, '127.0.0.1', @now, @remark)
+            RETURNING Id;
+            """;
+        return ExecuteScalarWrite<Int64>(LogWriteConnStr, sql,
+            ("@name", userName), ("@now", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")), ("@remark", remark));
+    }
+
+    /// <summary>删除由审计日志详情场景写入的记录，不清理真实用户日志</summary>
+    /// <param name="id">日志编号</param>
+    public static void DeleteAuditLog(Int64 id)
+    {
+        ExecuteScalarWrite<Int32>(LogWriteConnStr, "DELETE FROM Log WHERE Id = @id AND CreateUser = 'e2e' AND CreateUserId = 0", ("@id", id));
+    }
+
     #endregion
 
     #region 图表测试种子（UserStat / Area）
