@@ -55,7 +55,7 @@ test.describe('参数管理（标准动态页）', () => {
     // 行内操作列的第一个按钮是「查看」（文案随语言变化，按位置取；当前 demo 角色只有查看权限）
     await row.locator('.el-table__cell:last-child button').first().click();
 
-    const dialog = page.locator('.el-dialog').first();
+    const dialog = page.locator('.cube-form-surface').first();
     await expect(dialog).toBeVisible({ timeout: 15000 });
     // 字段由 /meta 异步下发，等待表单渲染完成后再比对文案
     await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 15000 });
@@ -78,10 +78,10 @@ test.describe('参数管理（标准动态页）', () => {
     await page.goto(basePath);
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
 
-    // 工具栏的「新增」按钮带 data-role="add"（文案随语言变化，按角色取）
-    await page.locator('[data-role="add"]').click();
+    // 「新增」入口可能位于新页头（header-add）或旧工具栏（add）；文案随语言变化，按角色取
+    await page.locator('[data-role="add"], [data-role="header-add"]').click();
 
-    const dialog = page.locator('.el-dialog').first();
+    const dialog = page.locator('.cube-form-surface').first();
     await expect(dialog).toBeVisible({ timeout: 15000 });
     // 字段由 /meta 异步下发，等待表单渲染完成后再比对文案
     await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 15000 });
@@ -108,4 +108,3 @@ test.describe('参数管理（标准动态页）', () => {
     await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 });
-

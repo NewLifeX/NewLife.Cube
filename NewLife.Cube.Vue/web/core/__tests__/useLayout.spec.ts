@@ -9,17 +9,20 @@ import {
 describe('布局注册', () => {
   afterEach(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setLayout('top-menu');
+    setLayout('vue');
   });
 
-  it('注册并可切换控制台布局', () => {
-    const option = BUILT_IN_LAYOUTS.find((item) => item.id === 'console');
+  it('内置布局为新 Vue 统一壳层，旧布局值不再可选', () => {
+    expect(BUILT_IN_LAYOUTS.map((item) => item.id)).toEqual(['vue']);
+    expect(BUILT_IN_LAYOUTS[0]?.id).toBe('vue');
+    expect(BUILT_IN_LAYOUTS[0]?.label).toBeTruthy();
+    expect(BUILT_IN_LAYOUTS.some((item) => item.id === 'top-menu')).toBe(false);
+  });
 
-    expect(option).toBeDefined();
-    expect(option?.label).toBeTruthy();
-
-    setLayout('console');
-    expect(currentLayoutId.value).toBe('console');
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('console');
+  it('切换未注册布局时保持当前布局', () => {
+    setLayout('vue');
+    setLayout('top-menu');
+    expect(currentLayoutId.value).toBe('vue');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('vue');
   });
 });

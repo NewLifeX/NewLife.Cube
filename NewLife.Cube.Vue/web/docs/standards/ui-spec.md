@@ -27,15 +27,16 @@
 
 - 仅使用 `--el-*` 语义变量或其 Tailwind 语义映射；禁止硬编码主题颜色和 Tailwind 默认调色板（例如 `bg-red-500`）。
 - `--el-color-primary` 表示主操作；`success`、`warning`、`danger`、`info` 只承载对应语义。
-- 当前主题族在 `core/themes/`：`cyber`、`forest`、`aurora`、`industrial`；切换逻辑在 `core/composables/useTheme.ts`。
+- 当前主题族在 `core/themes/`：六套气质 `qinglan`（默认）、`qingchuan`、`songmo`、`mushan`、`xuansu`、`chapo`，各含浅 / 深；切换逻辑在 `core/composables/useTheme.ts`，默认清岚浅色。
 - 新主题只覆盖 Element Plus 语义变量，并在 `core/themes/index.ts` 与 `useTheme.ts` 注册；不要新增 `--app-*` 或其他平行色彩 token。
+- 主题只换颜色、表面、边线、阴影、图表与插画色调，不改布局和尺寸；用户本机保存主题 / 明暗 / 密度，管理员站点设置负责全站表单打开方式（抽屉 / 弹窗）。
 
 常用 Tailwind 映射：`bg-primary`、`bg-bg-page`、`bg-bg-overlay`、`bg-fill`、`text-text-primary`、`text-text-regular`、`text-text-secondary`、`border-border`。
 
 ## 间距、圆角与动效
 
 - 使用 Tailwind 4px 间距阶梯：4/8/12/16/20/24/32。
-- 圆角不超过 12px；使用 `rounded-sm`、`rounded-md`、`rounded-lg`。
+- 圆角按层级取值：控件 8–10px，卡片 14–16px，弹窗 / 抽屉 20px；登录大卡片可到 26px，同屏不超过 4 档。
 - `el-card` 使用 `shadow="never"`，用边框区分层级。
 - hover 仅改变背景或边框；禁止 `translateY`、缩放和装饰性弹跳。
 

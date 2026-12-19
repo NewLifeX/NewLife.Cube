@@ -14,20 +14,20 @@ test.describe('表单必填校验', () => {
     await page.goto('/Admin/Parameter');
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
 
-    await page.locator('[data-role="add"]').click();
+    await page.locator('[data-role="add"], [data-role="header-add"]').click();
 
-    const dialog = page.locator('.el-dialog');
+    const dialog = page.locator('.cube-form-surface');
     await expect(dialog).toBeVisible({ timeout: 15000 });
 
     // 直接保存：必填项为空应被拦截
-    await dialog.locator('.el-dialog__footer .el-button--primary').click();
+    await dialog.locator('.fsf-actions .el-button--primary').click();
     await expect(dialog.locator('.fmc-error').first()).toBeVisible({ timeout: 10000 });
 
     // 弹窗仍在，说明没有发起保存并关闭
     await expect(dialog).toBeVisible();
 
     // 取消关闭，避免脏数据。表单已被校验触碰过，关闭前会先问是否放弃修改
-    await dialog.locator('.el-dialog__footer .el-button').first().click();
+    await dialog.locator('.fsf-actions .el-button').first().click();
     const discard = page.locator('.el-message-box').last();
     if (await discard.isVisible().catch(() => false)) {
       await discard.locator('.el-button--primary').click();

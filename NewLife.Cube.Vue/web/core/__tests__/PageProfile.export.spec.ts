@@ -5,6 +5,7 @@ import '../components/CubeTable/__tests__/domShims';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
+import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import PageProfile from '../pages/PageProfile.vue';
 import { testI18n } from './helpers/i18n';
@@ -32,7 +33,7 @@ describe('PageProfile 导出个人数据', () => {
       routes: [{ path: '/profile', component: { template: '<div />' } }],
     });
     const wrapper = mount(PageProfile, {
-      global: { plugins: [ElementPlus, testI18n, router] },
+      global: { plugins: [ElementPlus, testI18n, router, createPinia()] },
     });
     await flushPromises();
     await wrapper.get('[data-role="export-personal"]').trigger('click');

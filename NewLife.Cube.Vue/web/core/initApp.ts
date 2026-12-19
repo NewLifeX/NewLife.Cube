@@ -47,6 +47,9 @@ import './global.css';
    自包含，不依赖 cube-layout-vars.css（那个文件的默认值目前仍未启用，
    接入需要独立做一次布局视觉回归，不要顺带点亮）。 */
 import './cube-density.css';
+import './theme.css';
+import { initAppearance } from './composables/useTheme';
+import { initSkinDensity } from './composables/useSkinDensity';
 import {
   appProvide,
   hasProvided,
@@ -62,7 +65,7 @@ import { registerPageSections } from './utils/pageSections';
 import { applyExternalRoutes } from './router/routeOverride';
 import type { ConfigRoute } from './typings';
 import autoSectionModules from 'virtual:@newlifex/cube-vue-sections';
-import CyberLayout from './layouts/CyberLayout/index.vue';
+import VueLayout from './layouts/VueLayout/index.vue';
 
 const DefaultListPage = defineAsyncComponent(() => import('@newlifex/cube-vue/core/views/index.vue'));
 const DefaultObjectPage = defineAsyncComponent(() => import('./views/object.vue'));
@@ -208,6 +211,10 @@ export interface InitAppOptions {
  * ```
  */
 export const initApp = async (optionsOrConfigure?: InitAppOptions | ConfigureFunction) => {
+  // 外观偏好（六套气质 + 明暗 + 密度）必须在首帧前落盘，避免默认旧主题闪一下。
+  initAppearance();
+  initSkinDensity();
+
   // 向后兼容：支持直接传入 configure 函数
   const options: InitAppOptions =
     typeof optionsOrConfigure === 'function'
@@ -256,7 +263,7 @@ export const initApp = async (optionsOrConfigure?: InitAppOptions | ConfigureFun
   // 只有在外部没有提供的情况下才提供默认值
   // 使用 currentComponent（根据 localStorage 恢复的布局）而不是硬编码的 CyberLayout
   if (!hasProvided(LayoutKey)) {
-    const layoutComponent = currentComponent.value || CyberLayout;
+    const layoutComponent = currentComponent.value || VueLayout;
     appProvide(app, LayoutKey, layoutComponent, { track: true });
   }
 

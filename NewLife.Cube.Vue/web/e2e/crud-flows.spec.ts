@@ -59,14 +59,14 @@ test.describe('实体 CRUD 全流程', () => {
       await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
       // 新增
-      await page.locator('[data-role="add"]').click();
-      const dialog = page.locator('.el-dialog:visible');
+      await page.locator('[data-role="add"], [data-role="header-add"]').click();
+      const dialog = page.locator('.cube-form-surface:visible');
       await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
       await page.locator('#fmc-Name').fill(name);
       // 性别是用户新增表单的必填下拉项，不选会卡在客户端校验；按结构取首个下拉，避免依赖界面语言
       await dialog.locator('.el-select').first().click();
       await page.locator('.el-select-dropdown__item:visible').first().click();
-      await dialog.locator('.el-dialog__footer .el-button--primary').click();
+      await dialog.locator('.fsf-actions .el-button--primary').click();
       await expect(dialog).toBeHidden({ timeout: 20000 });
 
       // 回查接口确认落库
@@ -82,11 +82,11 @@ test.describe('实体 CRUD 全流程', () => {
 
       // 编辑：行内第一个动作是编辑
       await row.locator('.ctg-actions button').first().click();
-      const edit = page.locator('.el-dialog:visible');
+      const edit = page.locator('.cube-form-surface:visible');
       await expect(edit.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
       await expect(page.locator('#fmc-Name')).toHaveValue(name);
       await page.locator('#fmc-Name').fill(renamed);
-      await edit.locator('.el-dialog__footer .el-button--primary').click();
+      await edit.locator('.fsf-actions .el-button--primary').click();
       await expect(edit).toBeHidden({ timeout: 20000 });
 
       const updated = await waitForRow(page, renamed);
@@ -124,8 +124,8 @@ test.describe('实体 CRUD 全流程', () => {
     await page.goto(pagePath);
     await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
-    await page.locator('[data-role="add"]').click();
-    const dialog = page.locator('.el-dialog:visible');
+    await page.locator('[data-role="add"], [data-role="header-add"]').click();
+    const dialog = page.locator('.cube-form-surface:visible');
     await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
 
     // 这些字段由拦截器在保存时自动写入，出现在新增表单会因非空约束把用户卡死
@@ -133,7 +133,7 @@ test.describe('实体 CRUD 全流程', () => {
       await expect(page.locator(`#fmc-${name}`)).toHaveCount(0);
     }
 
-    await dialog.locator('.el-dialog__footer .el-button').first().click();
+    await dialog.locator('.fsf-actions .el-button').first().click();
     // 表单渲染后关闭需要确认放弃修改
     const discard = page.locator('.el-message-box').last();
     if (await discard.isVisible().catch(() => false)) {

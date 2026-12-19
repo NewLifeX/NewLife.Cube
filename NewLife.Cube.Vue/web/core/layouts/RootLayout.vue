@@ -12,7 +12,7 @@ import { toPascalCase } from '../utils/url';
 import { useLayout } from '../composables/useLayout';
 import TabsView from '../components/TabsView.vue';
 import AiAssistant from '../components/ai/AiAssistant.vue';
-import TopMenuLayout from './TopMenu/index.vue'; // 兜底默认布局
+import VueLayout from './VueLayout/index.vue'; // 兜底默认布局
 import { getConfig } from '../configure';
 import { classifyAiPage } from '../utils/aiPage';
 
@@ -24,9 +24,9 @@ const menuStore = useMenuStore();
 const tabsStore = useTabsStore();
 console.log('routes', router.getRoutes());
 
-// 通过 useLayout 获取当前注册的布局组件，无注册时回退到 TopMenuLayout
+// 通过 useLayout 获取当前注册的布局组件，无注册时回退到新统一壳层
 const { currentComponent } = useLayout();
-const MainLayout = computed(() => currentComponent.value ?? TopMenuLayout);
+const MainLayout = computed(() => currentComponent.value ?? VueLayout);
 
 // 使用计算属性获取响应式的 meta 对象
 const meta = computed(() => route.meta);

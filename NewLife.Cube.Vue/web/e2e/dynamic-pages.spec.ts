@@ -50,27 +50,16 @@ test.describe('动态页（/meta 驱动）', () => {
     expect(await page.locator('.el-table__expand-icon').count()).toBeGreaterThan(0);
   });
 
-  test('角色页保留菜单权限入口并加载权限树', async ({ page }) => {
+  test('角色页保留权限工作区并加载权限矩阵', async ({ page }) => {
     await page.goto('/Admin/Role');
-    const row = page.locator('.el-table__body tr').first();
-    await expect(row).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.role-workspace')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.role-item').first()).toBeVisible({ timeout: 15000 });
 
-    // 行内除内置编辑/删除外还有一个自定义动作，文案随语言变化，按位置取最后一个。
-    // 操作列超过 3 个时前 3 个直显、其余收进「更多」下拉，需先展开再点最后一项。
-    const cell = row.locator('.ctg-actions');
-    expect(await cell.locator('button').count()).toBeGreaterThan(1);
-    if (await cell.locator('.ctg-more').count()) {
-      await cell.locator('.ctg-more button').click();
-      // 每行都挂了「更多」下拉，只有刚展开的那个可见，故按可见性取
-      await page.locator('.el-dropdown-menu__item:visible').last().click();
-    } else {
-      await cell.locator('button').last().click();
-    }
-
-    const dialog = page.locator('.el-dialog');
-    await expect(dialog).toBeVisible({ timeout: 15000 });
-    await expect(dialog.locator('.el-tree-node').first()).toBeVisible({ timeout: 20000 });
-    expect(await dialog.locator('.el-checkbox').count()).toBeGreaterThan(0);
+    // 权限矩阵已从旧的行内弹窗改为角色工作区的内联矩阵；接口与权限位口径保持不变。
+    const matrix = page.getByTestId('role-permission-matrix');
+    await expect(matrix).toBeVisible({ timeout: 20000 });
+    await expect(matrix.locator('.perm-table thead')).toBeVisible();
+    expect(await matrix.locator('.el-checkbox').count()).toBeGreaterThan(0);
   });
 
   test('参数页与用户统计页同样由元数据渲染', async ({ page }) => {
@@ -330,12 +319,12 @@ test.describe('动态页（/meta 驱动）', () => {
       await expect(action).toBeVisible({ timeout: 20000 });
       await action.click();
 
-      const dialog = page.locator('.el-dialog');
+      const dialog = page.locator('.cube-form-surface');
       await expect(dialog).toBeVisible({ timeout: 20000 });
       await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
 
       // 查看态底部只有「关闭」，点它收口（Esc 在弹窗内不一定生效）
-      await dialog.locator('.el-dialog__footer button').last().click();
+      await dialog.locator('.fsf-actions button').last().click();
       await expect(dialog).toBeHidden({ timeout: 10000 });
     }
   });
