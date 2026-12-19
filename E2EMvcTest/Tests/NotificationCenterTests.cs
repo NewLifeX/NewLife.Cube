@@ -120,6 +120,59 @@ public sealed class NotificationCenterTests : IAsyncLifetime
         Assert.Equal(0, await _page.Locator(".cube-msg-center").CountAsync());
     }
 
+    [Fact(DisplayName = "TC-NOTI-004 管理员查看指定用户消息使用用户导航条")]
+    [Trait("Category", "Notification")]
+    [Trait("Priority", "P1")]
+    public async Task TC_NOTI_004_AdminViewTargetUserUsesUserNavTabs()
+    {
+        const String testId = "TC-NOTI-004";
+
+        // 通过公开注册接口创建一个独立用户，作为被查看的目标用户
+        var userName = $"e2enoti{DateTime.Now:HHmmss}{Random.Shared.Next(100, 999)}";
+        await using (var ctx = await _fixture.NewContextAsync())
+        {
+            var page = await ctx.NewPageAsync();
+            await PageHelpers.GotoAndWaitAsync(page, "/Admin/User/Login");
+            await page.ClickAsync(".login-tabs a[data-tab=Register]");
+            await page.WaitForSelectorAsync("#Register.active, #Register.in");
+            await page.FillAsync("#reg_pwd_username", userName);
+            await page.FillAsync("#reg_pwd_password", "Test@2026!");
+            await page.FillAsync("#reg_pwd_password2", "Test@2026!");
+            await page.Locator("#reg-pwd input[name=agreement]").EvaluateAsync("el => el.checked = true");
+            await page.ClickAsync("#Register button[type=submit]");
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        }
+        var targetId = DatabaseHelper.GetUserIdByName(userName);
+        Assert.True(targetId > 0, $"[{testId}] 注册目标用户失败：{userName}");
+
+        var title = $"E2E指定用户消息{DateTime.Now:HHmmss}";
+        var id = DatabaseHelper.SeedInAppNotification(title, "管理员查看指定用户消息", targetId);
+        Assert.True(id > 0, $"[{testId}] 站内信种子写入失败");
+
+        try
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/NotificationRecord?userId={targetId}&channel=InApp");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            // 与 UserToken 一致：使用目标用户的横向导航条，而不是当前管理员的个人中心侧栏
+            var tabs = _page.Locator(".profile-tabs");
+            Assert.True(await tabs.CountAsync() > 0, $"[{testId}] 未渲染用户导航条");
+            Assert.True(await tabs.First.IsVisibleAsync(), $"[{testId}] 用户导航条不可见");
+            Assert.True(await tabs.First.Locator($"a[href*='/Admin/UserToken?userId={targetId}']").CountAsync() > 0,
+                $"[{testId}] 导航条未指向目标用户 {targetId} 的令牌页");
+            Assert.Equal(0, await _page.Locator(".acct-side").CountAsync());
+            Assert.Equal(0, await _page.Locator(".cube-msg-center").CountAsync());
+
+            // 列表同样按目标用户过滤
+            var row = _page.Locator($"tbody tr:has-text('{title}')").First;
+            await row.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+        }
+        finally
+        {
+            DatabaseHelper.DeleteNotification(id);
+        }
+    }
+
     /// <summary>轮询等待条件成立，超时返回 false</summary>
     /// <param name="condition">判定条件</param>
     /// <param name="timeout">超时时间</param>
