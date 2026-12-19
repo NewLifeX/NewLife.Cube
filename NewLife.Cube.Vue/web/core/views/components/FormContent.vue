@@ -58,8 +58,10 @@ interface Props {
   groupBy?: 'auto' | 'category' | 'none' | ((field: FieldMeta) => string);
   /** 分组呈现：tabs=分类 Tab（默认），sections=标题分区 */
   groupDisplay?: 'tabs' | 'sections';
-  /** 字段说明呈现：tooltip=Label 旁问号提示（默认），placeholder=沿用输入框占位，none=不展示 */
-  descriptionMode?: 'tooltip' | 'placeholder' | 'none';
+  /** 字段说明呈现：tooltip=Label 旁问号提示（默认），help=控件下方浅色说明，placeholder=沿用输入框占位，none=不展示 */
+  descriptionMode?: 'tooltip' | 'help' | 'placeholder' | 'none';
+  /** 嵌在抽屉/弹窗的白色表面内时去掉外层卡片边框、阴影和内边距 */
+  embedded?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -71,6 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
   groupBy: 'auto',
   groupDisplay: 'tabs',
   descriptionMode: 'tooltip',
+  embedded: false,
 });
 
 const { t } = useI18n();
@@ -156,6 +159,11 @@ function descriptionOf(field: FieldMeta): string {
   return props.descriptionMode === 'tooltip' ? (field.description ?? '').trim() : '';
 }
 
+/** 字段说明：help 模式展示在控件下方（设计稿表单的说明位置） */
+function helpTextOf(field: FieldMeta): string {
+  return props.descriptionMode === 'help' ? (field.description ?? '').trim() : '';
+}
+
 /** 输入框占位：placeholder 模式沿用旧行为（描述优先），其余模式使用通用提示 */
 function hintOf(field: FieldMeta, key: string): string {
   return props.descriptionMode === 'placeholder' ? field.description || t(key) : t(key);
@@ -195,6 +203,11 @@ function numberSuffix(field: FieldMeta): string {
  */
 function isRequired(field: FieldMeta): boolean {
   return isRequiredField(field, props.modelValue ?? {});
+}
+
+/** 当前分组是否存在必填字段：有才展示「* 为必填字段」提示 */
+function groupHasRequired(group: { fields: FieldMeta[] }): boolean {
+  return !props.disabled && group.fields.some((field) => isRequired(field));
 }
 
 /**
@@ -352,7 +365,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 </script>
 
 <template>
-  <div class="form-content">
+  <div class="form-content" :class="{ 'form-content--plain': props.embedded }">
     <!-- 分类 Tab：替换「基本信息」卡片标题，单分类时整个头部隐藏 -->
     <div v-if="useTabs && groups.length > 1" class="fmc-header fmc-header--tabs">
       <el-tabs v-model="activeGroupKey" class="fmc-group-tabs">
@@ -370,7 +383,12 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
     </div>
     <div class="fmc-body">
       <section v-for="group in displayGroups" :key="group.key" class="fmc-group">
-        <h3 v-if="!useTabs && group.title" class="fmc-group-title">{{ group.title }}</h3>
+        <div v-if="group.title && (!useTabs || group.key)" class="fmc-group-head">
+          <h3 class="fmc-group-title">{{ group.title }}</h3>
+          <span v-if="groupHasRequired(group)" class="fmc-group-note">
+            * {{ t('form.requiredMark') }}
+          </span>
+        </div>
         <div class="fmc-grid" :style="{ gridTemplateColumns: `repeat(${props.columns}, 1fr)` }">
           <div
             v-for="field in group.fields"
@@ -712,6 +730,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
             @update:model-value="(v: string) => updateField(field.name, v)"
           />
 
+          <p v-if="helpTextOf(field)" class="fmc-field-help">{{ helpTextOf(field) }}</p>
           <div v-if="errors[field.name]" class="fmc-error" role="alert">{{ errors[field.name] }}</div>
           </div>
         </div>
@@ -724,39 +743,114 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 .form-content {
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-light);
-  border-radius: var(--el-border-radius-base);
+  border-radius: 12px;
   box-shadow: var(--el-box-shadow-light);
   overflow: hidden;
 }
 
+/* 嵌在抽屉/弹窗的白色表面内：只保留字段本体，不再叠一层卡片。 */
+.form-content--plain {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
 .fmc-header {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--el-border-color-light);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 /* 分类 Tab 模式：Tab 条就是卡片头部，隐藏多余的下边框线 */
 .fmc-header--tabs {
-  padding: 6px 18px 0;
+  padding: 0 0 14px;
+  border-bottom: 0;
 }
 
+.form-content:not(.form-content--plain) .fmc-header--tabs {
+  padding: 14px 20px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 弹层里滚动表单时，分段标签吸顶，随填随切分组 */
+.form-content--plain .fmc-header--tabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 2px 0 14px;
+  background: var(--el-bg-color-overlay);
+}
+
+/* 分段标签：浅底胶囊 + 白色选中块，对应设计稿的分组切换 */
 .fmc-group-tabs :deep(.el-tabs__header) {
   margin: 0;
+}
+
+.fmc-group-tabs :deep(.el-tabs__nav-wrap) {
+  overflow: visible;
 }
 
 .fmc-group-tabs :deep(.el-tabs__nav-wrap::after) {
   display: none;
 }
 
+.fmc-group-tabs :deep(.el-tabs__nav-scroll) {
+  overflow: visible;
+}
+
+.fmc-group-tabs :deep(.el-tabs__nav) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 10px;
+  background: var(--el-fill-color-light);
+}
+
+.fmc-group-tabs :deep(.el-tabs__item) {
+  height: 29px;
+  padding: 0 14px;
+  border-radius: 7px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 29px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.fmc-group-tabs :deep(.el-tabs__item:hover) {
+  color: var(--el-text-color-primary);
+}
+
+.fmc-group-tabs :deep(.el-tabs__item.is-active) {
+  background: var(--el-bg-color-overlay);
+  color: var(--el-color-primary);
+  font-weight: 600;
+  box-shadow: var(--el-box-shadow-lighter);
+}
+
+.fmc-group-tabs :deep(.el-tabs__active-bar) {
+  display: none;
+}
+
 .fmc-title {
-  font-family: 'Libre Baskerville', Georgia, serif;
+  margin: 0;
+  color: var(--el-text-color-primary);
   font-size: 14px;
   font-weight: 700;
-  color: var(--el-text-color-primary);
-  margin: 0;
 }
 
 .fmc-body {
   padding: 20px;
+}
+
+.form-content--plain .fmc-body {
+  padding: 2px 0 12px;
 }
 
 .fmc-group + .fmc-group {
@@ -765,20 +859,37 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
   border-top: 1px solid var(--el-border-color-lighter);
 }
 
+.fmc-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 11px;
+}
+
 .fmc-group-title {
+  margin: 0;
+  color: var(--el-text-color-primary);
   font-size: 13px;
   font-weight: 600;
-  color: var(--el-text-color-primary);
-  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.fmc-group-note {
+  flex: none;
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .fmc-grid {
   display: grid;
-  gap: 20px 24px;
+  gap: 14px 20px;
 }
 
 .fmc-field {
   display: flex;
+  min-width: 0;
   flex-direction: column;
 
   &--full {
@@ -787,17 +898,26 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 }
 
 .fmc-label {
-  display: block;
-  font-family: 'Fira Sans', system-ui, sans-serif;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
   margin-bottom: 5px;
+  color: var(--el-text-color-regular);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1.4;
 }
 
 .fmc-required {
   color: var(--el-color-danger);
-  margin-left: 2px;
+}
+
+.fmc-field-help {
+  margin: 5px 0 0;
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .fmc-error {
@@ -809,7 +929,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 
 /* 字段说明问号：完整描述走 Tooltip，不占用两列表单的横向空间 */
 .fmc-help {
-  margin-left: 4px;
+  margin-left: 2px;
   color: var(--el-text-color-placeholder);
   font-size: 14px;
   vertical-align: -3px;
@@ -825,24 +945,22 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 /**
  * 表单输入控件统一样式。
  *
- * 注意：只覆盖「视觉」属性（字体、颜色），不碰布局（width/height/padding/border），
+ * 注意：只覆盖「视觉」属性（字体、颜色、宽度），不碰布局（height/padding/border），
  * 避免与 Element Plus 内置样式冲突造成多余空间或溢出。
  */
-
-/** 文本输入（el-input 根元素） */
-.fmc-input {
-  font-family: 'Fira Sans', system-ui, sans-serif;
-  font-size: 13px;
+.fmc-input,
+.fmc-textarea {
   color: var(--el-text-color-primary);
+  font-size: 13px;
 }
 
-/** 多行文本域（独立类，避免影响普通输入） */
 .fmc-textarea {
-  font-family: 'Fira Sans', system-ui, sans-serif;
-  font-size: 13px;
-  color: var(--el-text-color-primary);
   max-height: 120px;
   resize: vertical;
+}
+
+.fmc-select {
+  width: 100%;
 }
 
 .fmc-number {
@@ -858,8 +976,8 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 
 .fmc-unit {
   flex-shrink: 0;
-  font-size: 12px;
   color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .fmc-switch-wrapper {
@@ -870,5 +988,36 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 
 .fmc-date-picker {
   width: 100%;
+}
+
+@media (max-width: 760px) {
+  /* 手机端字段收成单列：inline 的 gridTemplateColumns 需要 !important 才能覆盖 */
+  .fmc-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .fmc-header {
+    padding: 12px 16px;
+  }
+
+  .form-content:not(.form-content--plain) .fmc-header--tabs {
+    padding: 12px 16px 0;
+  }
+
+  .form-content--plain .fmc-header--tabs {
+    padding: 2px 0 12px;
+  }
+
+  .fmc-group-tabs :deep(.el-tabs__item) {
+    padding: 0 10px;
+  }
+
+  .fmc-body {
+    padding: 16px;
+  }
+
+  .form-content--plain .fmc-body {
+    padding: 2px 0 10px;
+  }
 }
 </style>

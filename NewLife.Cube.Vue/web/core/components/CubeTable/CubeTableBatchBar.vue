@@ -168,14 +168,12 @@ function isDisabled(action: BatchAction): boolean {
 .ctb {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   flex-wrap: wrap;
-  padding: 4px 10px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
-  background: var(--el-fill-color-light);
+  padding: 0 2px;
 }
 .ctb-count {
+  margin-right: 4px;
   font-size: 12px;
   font-weight: 600;
   color: var(--el-color-primary);

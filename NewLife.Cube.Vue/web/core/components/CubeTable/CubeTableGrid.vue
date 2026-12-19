@@ -481,7 +481,6 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :summary-method="summaryMethod"
     :table-layout="hasWidthRange ? 'auto' : 'fixed'"
     :style="{ '--ctg-action-width': resolvedActionWidth + 'px' }"
-    border
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
     @row-dblclick="(row: Record<string, unknown>) => flags.doubleClickEdit && void ctx.openEdit(row)"
@@ -646,9 +645,6 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             </el-tag>
           </span>
 
-          <slot v-if="column.key === 'Name'" name="col-Name" :row="scope.row" :value="raw(scope.row, column)" :column="column" :index="scope.$index">
-            <span :title="text(scope.row, column)">{{ text(scope.row, column) }}</span>
-          </slot>
           <span v-else-if="classOf(scope.row, column)" :class="`ctg-state ctg-state-${classOf(scope.row, column)}`" :title="text(scope.row, column) || undefined">
             {{ text(scope.row, column) }}
           </span>
@@ -667,7 +663,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
       class-name="ctg-action-column"
       label-class-name="ctg-action-column"
       fixed="right"
-      align="center"
+      align="right"
     >
       <!-- 页面整列替换：只直显前 3 个，其余进「更多」；列宽由上面的探针实测撑开 -->
       <template v-if="hasActionSlot" #default="scope">
@@ -728,6 +724,39 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 </template>
 
 <style scoped>
+.ctg {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-row-hover-bg-color: var(--wb-row-hover);
+  --el-table-border-color: var(--el-border-color-lighter);
+  font-size: 13px;
+}
+
+/* 表头浅色底、弱化文字；行高与表头高随密度变量缩放 */
+.ctg :deep(th.el-table__cell) {
+  height: var(--cube-table-header-height, 44px);
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ctg :deep(td.el-table__cell) {
+  height: var(--cube-table-row-height, var(--cube-density-row-height, 54px));
+  transition: background-color 0.12s;
+}
+
+.ctg :deep(.el-table__body tr:hover > td.el-table__cell) {
+  background-color: var(--wb-row-hover);
+}
+
+/* 表格卡底部由分页栏的 border-top 分隔；最后一行不再叠一条底边线 */
+.ctg :deep(.el-table__body tr:last-child > td.el-table__cell) {
+  border-bottom: 0;
+}
+.ctg :deep(.el-table__inner-wrapper::before) {
+  display: none;
+}
+
 .ctg-blank,
 .ctg-empty {
   color: var(--el-text-color-secondary);

@@ -1,16 +1,22 @@
 <script setup lang="ts">
 /**
- * CubeTable 新增/编辑/查看弹窗（内置默认实现）
+ * CubeTable 新增/编辑/查看弹层（内置默认实现）
  *
- * 与命令式 `openListFormDialog` 的区别：**声明式**，弹窗就在 `CubeTable` 组件树内，
+ * 与命令式 `openListFormDialog` 的区别：**声明式**，弹层就在 `CubeTable` 组件树内，
  * 直接消费 `ctx.dialogVisible / ctx.formModel / ctx.submitForm`，
  * 不再需要 `Teleport` + 手工取数那套补偿（`docs/architecture/cube-engine.md` §8.3）。
  *
+ * 打开方式跟随全局表单设置（`useFormSurface`）：默认右侧抽屉、保留列表上下文；
+ * 设置中心切到居中弹窗时复用同一份表单主体、校验、保存、取消与草稿处理。
  * 表单体复用 `FormContent.vue`（字段 → 控件的唯一分发点），本组件只管容器与动作。
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ElDialog, ElDrawer } from 'element-plus';
 import FormContent from '../../views/components/FormContent.vue';
+import FormSurfaceShell from '../../views/components/FormSurfaceShell.vue';
+import FormSurfaceFooter from '../../views/components/FormSurfaceFooter.vue';
+import { useFormSurface } from '../../composables/useFormSurface';
+import { isRequiredField } from '../../utils/fieldControl';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
 import { confirmDiscardUnsaved } from '../../utils/formLeave';
 import { resolveKey } from '../../utils/url';
@@ -20,11 +26,13 @@ import type { CubeEngineContext } from '../../engine/types';
 
 const props = defineProps<{ ctx: CubeEngineContext; draftScope?: string }>();
 const emit = defineEmits<{ discarded: []; approvedSaved: [] }>();
-const { t } = useI18n();
+const { formSurface } = useFormSurface();
 
 /** FormContent 暴露的校验入口 */
 const formRef = ref<{ validate?: () => boolean } | null>(null);
-    // 保存请求未返回时关闭弹窗不会清草稿；只有点击取消才丢弃当前草稿。
+// 保存请求未返回时关闭弹窗不会清草稿；只有点击取消才丢弃当前草稿。
+
+const saving = ref(false);
 
 async function submit(): Promise<void> {
   if (formRef.value?.validate && !formRef.value.validate()) return;
@@ -92,25 +100,62 @@ const shape = computed(() => {
   const columns = formPreset.value?.columns;
   return columns ? { ...base, columns } : base;
 });
+
+/** 有必填字段时才展示底部必填图例 */
+const hasRequired = computed(() =>
+  props.ctx.formFields.value.some((field) => isRequiredField(field, props.ctx.formModel)),
+);
+
 /** 骨架行数：字段多时不必等量渲染，8 行足够表示「在加载」 */
 const skeletonRows = computed(() => Math.min(props.ctx.formFields.value.length || 4, 8));
 
-const saving = ref(false);
+/** 当前全局表单打开方式：drawer=右侧抽屉 / modal=居中弹窗 */
+const surface = computed(() => formSurface.value);
+
+/**
+ * 外层容器 props 按打开方式收敛，表单主体与底部操作条共用同一份。
+ * 抽屉宽度 680px（三列时 920px）；弹窗沿用字段数分档宽度，手机端由全局样式占满视口。
+ */
+const containerProps = computed(() =>
+  surface.value === 'drawer'
+    ? {
+        size: shape.value.columns >= 3 ? 'min(920px, 100vw)' : 'min(680px, 100vw)',
+        direction: 'rtl' as const,
+        withHeader: false,
+        showClose: false,
+      }
+    : {
+        width: shape.value.width,
+        alignCenter: true,
+        showClose: false,
+      },
+);
 
 async function beforeClose(done: () => void): Promise<void> {
-  if (submitting.value || readonly.value) {
+  if (submitting.value || saving.value || readonly.value) {
     done();
     return;
   }
   if (await confirmDiscardUnsaved()) done();
 }
 
+/** 页头关闭按钮：与点遮罩 / ESC 走同一套未保存确认 */
+async function requestClose(): Promise<void> {
+  if (submitting.value || saving.value || readonly.value) {
+    dialogVisible.value = false;
+    return;
+  }
+  if (await confirmDiscardUnsaved()) dialogVisible.value = false;
+}
+
 async function onCancel(): Promise<void> {
-  if (submitting.value || saving.value || readonly.value) return;
-  if (!(await confirmDiscardUnsaved())) return;
-  const scope = props.draftScope;
-  if (scope) removeDraft(sessionStorage, scope);
-  emit('discarded');
+  if (submitting.value || saving.value) return;
+  if (!readonly.value) {
+    if (!(await confirmDiscardUnsaved())) return;
+    const scope = props.draftScope;
+    if (scope) removeDraft(sessionStorage, scope);
+    emit('discarded');
+  }
   props.ctx.closeDialog();
 }
 
@@ -121,48 +166,46 @@ function onModelInput(value: Record<string, unknown>): void {
 </script>
 
 <template>
-  <el-dialog
+  <!-- 抽屉与弹窗共用同一份 FormSurfaceShell / FormContent / FormSurfaceFooter -->
+  <component
+    :is="surface === 'drawer' ? ElDrawer : ElDialog"
     v-model="dialogVisible"
+    v-bind="containerProps"
     :title="dialogTitle"
-    :width="shape.width"
-    :close-on-click-modal="false"
     :before-close="beforeClose"
+    :close-on-click-modal="false"
     append-to-body
-    class="ctfd"
+    :class="['ctfd', 'cube-form-surface', `cube-form-surface--${surface}`]"
   >
-    <!-- 详情回源中：此时渲染表单会让用户先敲进默认值、再被回包覆盖（静默丢数据） -->
-    <el-skeleton v-if="formLoading" :rows="skeletonRows" animated />
-    <FormContent
-      v-else
-      ref="formRef"
-      :fields="formFields"
-      :model-value="ctx.formModel"
-      :api-prefix="ctx.apiPrefix.value"
-      :columns="shape.columns"
-      :group-by="formPreset?.groupBy ?? 'auto'"
-      :disabled="readonly"
-      @update:model-value="onModelInput"
-    />
-
-    <template #footer>
-      <slot name="form-footer" :ctx="ctx" />
-      <el-button @click="onCancel">{{ t('button.cancel') }}</el-button>
-      <el-button v-if="readonly" type="primary" @click="ctx.closeDialog()">{{ t('button.close') }}</el-button>
-      <el-button
+    <FormSurfaceShell :title="dialogTitle" @close="requestClose">
+      <!-- 详情回源中：此时渲染表单会让用户先敲进默认值、再被回包覆盖（静默丢数据） -->
+      <el-skeleton v-if="formLoading" :rows="skeletonRows" animated />
+      <FormContent
         v-else
-        type="primary"
-        :loading="submitting"
-        :disabled="formLoading"
-        @click="submit"
-      >
-        {{ t('button.save') }}
-      </el-button>
-    </template>
-  </el-dialog>
+        ref="formRef"
+        :fields="formFields"
+        :model-value="ctx.formModel"
+        :api-prefix="ctx.apiPrefix.value"
+        :columns="shape.columns"
+        :group-by="formPreset?.groupBy ?? 'auto'"
+        :disabled="readonly"
+        description-mode="help"
+        embedded
+        @update:model-value="onModelInput"
+      />
+      <template #footer>
+        <FormSurfaceFooter
+          :loading="Boolean(submitting || saving)"
+          :readonly="readonly"
+          :show-required-hint="hasRequired"
+          @submit="submit"
+          @cancel="onCancel"
+        >
+          <template #extra>
+            <slot name="form-footer" :ctx="ctx" />
+          </template>
+        </FormSurfaceFooter>
+      </template>
+    </FormSurfaceShell>
+  </component>
 </template>
-
-<style scoped>
-.ctfd :deep(.el-dialog__body) {
-  padding-top: 8px;
-}
-</style>

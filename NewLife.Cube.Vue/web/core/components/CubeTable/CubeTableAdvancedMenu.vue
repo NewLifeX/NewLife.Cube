@@ -220,7 +220,7 @@ async function copyPreset(): Promise<void> {
   <el-dropdown v-if="visible" trigger="click" :disabled="ctx.submitting.value" @command="onCommand">
     <!-- 默认尺寸，与工具栏齿轮/刷新及搜索区按钮同高同圆角 -->
     <el-button data-role="advanced">
-      {{ t('grid.advanced') }}
+      <span class="ctam-label">{{ t('grid.advanced') }}</span>
       <el-icon class="el-icon--right"><ArrowDown /></el-icon>
     </el-button>
 
@@ -364,5 +364,10 @@ async function copyPreset(): Promise<void> {
 }
 .ctam-menu :deep(.ctam-danger .el-icon) {
   color: inherit;
+}
+@media (max-width: 760px) {
+  .ctam-label {
+    display: none;
+  }
 }
 </style>

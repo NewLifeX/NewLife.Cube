@@ -17,6 +17,7 @@ import { mount } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import ListFormDialog from './ListFormDialog.vue';
 import type { FieldMeta } from '../../../types/field';
+import { testI18n } from '../../../__tests__/helpers/i18n';
 
 // ── Mock FormContent ────────────────────────────────────────────
 // 避免依赖 FormContent 内部的控件渲染，只验证 ListFormDialog 的 props 传递逻辑
@@ -24,6 +25,12 @@ vi.mock('@newlifex/cube-vue/core/views/components/FormContent.vue', () => ({
   default: {
     name: 'FormContentMock',
     props: ['fields', 'modelValue', 'apiPrefix', 'columns'],
+    data: () => ({ valid: true }),
+    methods: {
+      validate(this: { valid: boolean }): boolean {
+        return this.valid;
+      },
+    },
     template: '<div class="form-content-mock">{{ fields.length }}个字段</div>',
     emits: ['update:modelValue'],
   },
@@ -45,7 +52,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -61,7 +68,7 @@ describe('ListFormDialog', () => {
         mode: 'edit',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -78,7 +85,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -94,7 +101,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -111,7 +118,7 @@ describe('ListFormDialog', () => {
         columns: 3,
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -127,7 +134,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -143,7 +150,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -165,7 +172,7 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -182,7 +189,7 @@ describe('ListFormDialog', () => {
         routePath: '/test/area/page',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
@@ -199,12 +206,71 @@ describe('ListFormDialog', () => {
         mode: 'add',
       },
       global: {
-        plugins: [ElementPlus],
+        plugins: [ElementPlus, testI18n],
       },
     });
 
     // 不传 routePath 不影响渲染
     expect(wrapper.find('.form-content-mock').exists()).toBe(true);
     expect(wrapper.text()).toContain('2个字段');
+  });
+});
+
+describe('ListFormDialog 弹层页头与操作条', () => {
+  const mountDialog = (props: Record<string, unknown> = {}) =>
+    mount(ListFormDialog, {
+      props: { fields: FIELDS, modelValue: {}, mode: 'add', title: '新增用户', ...props },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+
+  it('渲染页头标题、必填图例，取消按钮发出 cancelRequest', async () => {
+    const wrapper = mountDialog();
+
+    expect(wrapper.find('.fss-title').text()).toBe('新增用户');
+    expect(wrapper.find('.fsf-hint').text()).toContain('为必填字段');
+
+    const cancel = wrapper.findAll('.fsf-actions button').find((b) => b.text() === '取消')!;
+    expect(cancel).toBeTruthy();
+    await cancel.trigger('click');
+    expect(wrapper.emitted('cancelRequest')).toHaveLength(1);
+  });
+
+  it('点击保存先校验，通过后发出 submitRequest', async () => {
+    const wrapper = mountDialog();
+    const save = wrapper.findAll('.fsf-actions button').find((b) => b.text() === '保存')!;
+
+    await save.trigger('click');
+    expect(wrapper.emitted('submitRequest')).toHaveLength(1);
+  });
+
+  it('FormContent 校验失败时不发出 submitRequest', async () => {
+    const wrapper = mountDialog();
+    const content = wrapper.findComponent({ name: 'FormContentMock' });
+    (content.vm as unknown as { valid: boolean }).valid = false;
+    await wrapper.vm.$nextTick();
+
+    const save = wrapper.findAll('.fsf-actions button').find((b) => b.text() === '保存')!;
+    await save.trigger('click');
+    expect(wrapper.emitted('submitRequest')).toBeFalsy();
+  });
+
+  it('只读查看模式只显示关闭按钮，点击发出 cancelRequest', async () => {
+    const wrapper = mountDialog({ mode: 'view' });
+    const buttons = wrapper.findAll('.fsf-actions button');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].text()).toBe('关闭');
+    expect(wrapper.find('.fsf-hint').exists()).toBe(false);
+
+    await buttons[0].trigger('click');
+    expect(wrapper.emitted('cancelRequest')).toHaveLength(1);
+    expect(wrapper.emitted('submitRequest')).toBeFalsy();
+  });
+
+  it('submitting 时底部按钮加载并禁用', () => {
+    const wrapper = mountDialog({ submitting: true });
+    const buttons = wrapper.findAll('.fsf-actions button');
+    expect(buttons.length).toBe(2);
+    for (const button of buttons) expect(button.attributes('disabled')).toBeDefined();
+    expect(wrapper.find('.fsf-actions .is-loading').exists()).toBe(true);
   });
 });

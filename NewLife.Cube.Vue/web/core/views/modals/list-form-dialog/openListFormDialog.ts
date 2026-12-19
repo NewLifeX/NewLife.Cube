@@ -26,7 +26,8 @@
  * 编辑模式若详情未携带主键，按 `idKey` 兜底补上，保证 PUT 能定位记录。
  */
 import { reactive, shallowReactive } from 'vue';
-import { useModal } from '@newlifex/cube-vue/core/composables/useModal';
+import { useModal, type ModalInstance } from '@newlifex/cube-vue/core/composables/useModal';
+import { useFormSurface } from '@newlifex/cube-vue/core/composables/useFormSurface';
 import { serializeSubmitModel } from '@newlifex/cube-vue/core/utils/fieldControl';
 import { resolveKey } from '@newlifex/cube-vue/core/utils/url';
 import { cleanRowForUpdate } from '@newlifex/cube-vue/core/engine/logic';
@@ -118,6 +119,8 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
   // 编辑 / 查看需要拉详情；新增没有 id 可查
   const needsDetail = mode !== 'add';
   const id = options.id;
+  // 全局表单打开方式：默认右侧抽屉（保留列表上下文），也可在设置中心切为居中弹窗。
+  const surface = useFormSurface().formSurface.value;
 
   const label = readonly ? i18n.global.t('listForm.view') : i18n.global.t('listForm.edit');
   // 编辑/查看拿不到 id 时直接失败：打开一个回显不出来的空表单只会误导用户
@@ -164,6 +167,7 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
     // 内容组件 props 用 shallowReactive 承载：ModalContainer 渲染时会展开
     // componentProps 并读取各属性，顶层字段（loading）变化即可触发重渲染；
     // 用 shallow 是为了不让 fields 数组被深度代理污染。
+    const modalHolder: { current?: ModalInstance } = {};
     const contentProps = shallowReactive<Record<string, unknown>>({
       fields: options.fields,
       modelValue: formData,
@@ -172,15 +176,30 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
       routePath: options.routePath,
       columns: 2,
       loading: needsDetail,
+      title: options.title,
+      submitting: false,
     });
 
-    // 根据字段数量自动推断弹窗类型和列数
-    //   ≤ 10: dialog，2列，700px
-    //   > 10: drawer，2列，50%
-    //   > 15: drawer，3列，65%（更宽适配三列布局）
+    // 布局按「全局打开方式 + 字段数量」决定：
+    //   drawer：右侧抽屉，680px（> 15 字段时 920px + 3 列），保留列表上下文
+    //   modal：居中弹窗，沿用现有居中弹层逻辑，字段多时加宽
+    // 两种形态手机端都由外层样式收为全屏单栏（见 FormSurfaceShell 的全局样式）。
     const fieldCount = options.fields.length;
-    const modalType = fieldCount > 10 ? 'drawer' : 'dialog';
-    contentProps.columns = fieldCount > 15 ? 3 : 2;
+    const wide = fieldCount > 15;
+    contentProps.columns = wide ? 3 : 2;
+    const container =
+      surface === 'drawer'
+        ? {
+            type: 'drawer' as const,
+            size: wide ? 'min(920px, 100vw)' : 'min(680px, 100vw)',
+            direction: 'rtl' as const,
+            withHeader: false,
+          }
+        : {
+            type: 'dialog' as const,
+            width: wide ? '960px' : fieldCount > 10 ? '860px' : '700px',
+            alignCenter: true,
+          };
 
     /**
      * 拉取详情回填表单（api-core 的 getDetail）。
@@ -213,29 +232,24 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
 
     const modal = openModal({
       title: options.title,
-      type: modalType,
-      width: modalType === 'dialog' ? '700px' : undefined,
-      size: modalType === 'drawer' ? (fieldCount > 15 ? '65%' : '50%') : undefined,
+      ...container,
       component: ListFormDialog,
       componentProps: contentProps,
       componentEvents: {
         'update:modelValue': (val: unknown) => {
           Object.assign(formData, val as Record<string, unknown>);
         },
+        // 底部操作条由 ListFormDialog 自己渲染（与抽屉/弹窗共用）；
+        // 保存仍走 useModal 的确认链路（含关闭动画、confirmLoading、onClosed），
+        // 取消 / 关闭走同一个 closeModal，保证 Promise 只敲定一次。
+        submitRequest: () => modalHolder.current?.confirm(),
+        cancelRequest: () => modalHolder.current?.close(),
       },
       destroyOnClose: true,
+      // 头部和底部由 FormSurfaceShell / FormSurfaceFooter 统一渲染，页面结构与设计稿一致。
+      showFooter: false,
+      attrs: { class: `cube-form-surface cube-form-surface--${surface}` },
       // 查看模式：表单只读，底部只给一个关闭按钮
-      ...(readonly
-        ? {
-            footerButtons: [
-              {
-                text: i18n.global.t('button.close'),
-                type: 'default' as const,
-                onClick: (m: { close: () => void }) => m.close(),
-              },
-            ],
-          }
-        : {}),
       onConfirm: readonly
         ? undefined
         : async () => {
@@ -251,6 +265,7 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
               return false;
             }
 
+            contentProps.submitting = true;
             try {
               // 多选字段序列化（数组 → 逗号分隔字符串）
               const data = cleanRowForUpdate(serializeSubmitModel(formData, options.fields));
@@ -277,6 +292,8 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
               // 返回 false 阻止弹窗关闭，让用户修正后重试
               console.error('[openListFormDialog] Save failed:', err);
               return false;
+            } finally {
+              contentProps.submitting = false;
             }
           },
       onCancel: () => {
@@ -286,6 +303,8 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
         finish(false);
       },
     });
+
+    modalHolder.current = modal;
 
     if (needsDetail) {
       void loadDetail();

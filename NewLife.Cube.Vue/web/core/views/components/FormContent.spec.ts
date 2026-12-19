@@ -239,4 +239,18 @@ describe('FormContent 字段说明', () => {
     const input = wrapper.find('input.el-input__inner');
     expect(input.attributes('placeholder')).toBe(FIELD.description);
   });
+
+  it('descriptionMode=help 时把说明放在控件下方（设计稿表单节奏）', () => {
+    const wrapper = mount(FormContent, {
+      props: { fields: [FIELD], modelValue: {}, descriptionMode: 'help' },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+
+    expect(wrapper.find('.fmc-help').exists()).toBe(false);
+    const help = wrapper.find('.fmc-field-help');
+    expect(help.exists()).toBe(true);
+    expect(help.text()).toBe(FIELD.description);
+    const input = wrapper.find('input.el-input__inner');
+    expect(input.attributes('placeholder')).toBe('请输入...');
+  });
 });

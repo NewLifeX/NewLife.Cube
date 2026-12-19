@@ -48,10 +48,12 @@ const table = (page: import('@playwright/test').Page) => page.locator('.cube-tab
 test('默认态-完整列表页结构', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
-  // 自上而下：一张主面板内「搜索 → 工具栏 → 表格 → 分页」
+  // 自上而下：独立筛选卡 → 表格卡内「工具栏 → 表格 → 分页」
   await expect(page.locator('.cube-table > .ct-panel')).toBeVisible();
-  await expect(page.locator('.cube-table > .cts-wrap')).toHaveCount(0);
-  await expect(page.locator('.ct-panel .cts-wrap')).toBeVisible();
+  // 筛选卡独立在表格卡上方，不再和工具栏/表格共用外框
+  await expect(page.locator('.cube-table > .ct-filter > .cts-wrap')).toBeVisible();
+  await expect(page.locator('.ct-panel .cts-wrap')).toHaveCount(0);
+  await expect(page.locator('.ct-filter .ctt')).toHaveCount(0);
   // 操作栏已合并进工具栏，不再是独立一行
   await expect(page.locator('.ct-panel .ctt .cta.cta--inline')).toBeVisible();
   await expect(page.locator('.ct-panel .ctt [data-role="advanced"]')).toBeVisible();
@@ -152,35 +154,35 @@ test('高级菜单-导出在前、导入在后，删除全部无查询条件时�
   await expect(menu.getByRole('menuitem', { name: /批量删除/ })).toHaveCount(0);
 });
 
-test('搜索-收起态出首个条件与末尾动作格，展开后每行三列栅格', async ({ page }) => {
+test('搜索-收起态出前两个条件与动作格，展开后四列栅格', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
   const search = page.locator('.cts-wrap');
-  // 收起态：只渲染第一个条件 + 末尾动作格（关键字 + 查询/重置/更多）
-  await expect(search.locator('.cts-item')).toHaveCount(1);
+  // 收起态：关键字 + 前两个条件 + 末尾动作格（查询/重置/更多）
+  await expect(search.locator('.cts-item')).toHaveCount(2);
   await expect(search.locator('.cts-toggle')).toContainText('更多');
   await expect(search.locator('.cts-actions')).toHaveCount(1);
-  await expect(search.locator('.cts-actions .cts-keyword')).toHaveCount(1);
+  await expect(search.locator('.cts-keyword-cell .cts-keyword')).toHaveCount(1);
   await expect(search).toHaveScreenshot();
 
   await search.locator('.cts-toggle').click();
   await expect(search.locator('.cts-item')).toHaveCount(6);
   await expect(search.locator('.cts-toggle')).toContainText('收起');
-  // 三列栅格：DOM 格序 = 条件×N → 动作格（关键字紧邻查询按钮）
+  // 四列栅格：DOM 格序 = 关键字 → 条件×N → 动作格
   const grid = search.locator('.cts-grid');
   // 中文 locale 下 getComputedStyle 用全角逗号分隔列表值，正则分隔符无关
-  await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px$/);
-  await expect(grid.locator('> *').first()).toHaveClass(/cts-item/);
+  await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px$/);
+  await expect(grid.locator('> *').first()).toHaveClass(/cts-keyword-cell/);
   await expect(grid.locator('> *').last()).toHaveClass(/cts-cell--end/);
-  await expect(grid.locator('> .cts-cell--end .cts-keyword')).toBeVisible();
+  await expect(grid.locator('> .cts-keyword-cell .cts-keyword')).toBeVisible();
   await expect(grid.locator('> .cts-cell--end').getByRole('button', { name: '查询' })).toBeVisible();
-  // 动作格在条件之后：x 大于首个条件、y 不小于首个条件
+  // 关键字在最左、条件居中、动作格在最右
   const box = (sel: string) => grid.locator(sel).boundingBox().then((b) => ({ x: b!.x, y: Math.round(b!.y), width: b!.width }));
-  const keywordBox = await box('> .cts-cell--end .cts-keyword');
+  const keywordBox = await box('> .cts-keyword-cell');
   const endBox = await box('> .cts-cell--end');
   const firstItemBox = await box('> .cts-item >> nth=0');
   expect(endBox.y).toBeGreaterThanOrEqual(firstItemBox.y);
-  expect(keywordBox.x).toBeGreaterThan(firstItemBox.x);
+  expect(keywordBox.x).toBeLessThan(firstItemBox.x);
   expect(endBox.x + endBox.width).toBeGreaterThan(firstItemBox.x + firstItemBox.width);
   await expect(search).toHaveScreenshot();
 });
@@ -199,7 +201,7 @@ test('搜索-只有一个条件时也是同一套一体式栏', async ({ page })
 test('新增弹窗-字段控件与必填标记', async ({ page }) => {
   await openStory(page, 'CubeTable/FormDialog');
 
-  const dialog = page.locator('.el-dialog');
+  const dialog = page.locator('.cube-form-surface');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('新增');
   await expect(dialog).toContainText('名称');
@@ -294,7 +296,7 @@ test('行为-行内编辑先取详情再回显', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
   await table(page).locator('.el-table__row').first().getByRole('button', { name: '编辑' }).click();
-  const dialog = page.locator('.el-dialog');
+  const dialog = page.locator('.cube-form-surface');
   await expect(dialog).toContainText('编辑');
   await expect(dialog.locator('input').first()).not.toHaveValue('');
 });
@@ -320,7 +322,7 @@ test('行为-操作列超过 3 个动作收进更多', async ({ page }) => {
   await expect(menu.filter({ hasText: '复制' })).toBeVisible();
   await expect(popper).toHaveScreenshot();
   await menu.filter({ hasText: '复制' }).click();
-  await expect(page.locator('.el-dialog')).toContainText('新增');
+  await expect(page.locator('.cube-form-surface')).toContainText('新增');
 });
 
 /** 操作列单元格的横向溢出量：>0 就是被 el-table 的 `.cell` 省略号吃掉了 */
@@ -357,7 +359,7 @@ test('插槽动作-文字+图标：前 3 个直显，第 4 个进更多且回调
   await expect(popper).toHaveScreenshot();
   // 下拉项是原按钮本体：点它仍走页面自己的回调（借新增弹窗作证）
   await popper.getByRole('button', { name: '归档' }).click();
-  await expect(page.locator('.el-dialog')).toContainText('新增');
+  await expect(page.locator('.cube-form-surface')).toContainText('新增');
 });
 
 test('插槽动作-纯文字：显式 actionWidth 150 只作下限，实测更宽则撑开', async ({ page }) => {

@@ -59,17 +59,19 @@ const { t } = useI18n();
 
 <style lang="scss" scoped>
 .form-actions {
-  border-top: 1px solid var(--el-border-color-light);
-  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 12px 16px;
   background: var(--el-bg-color-overlay);
-  border-radius: 0 0 var(--el-border-radius-base) var(--el-border-radius-base);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  box-shadow: var(--el-box-shadow-light);
 }
 
 .fa-hint {
-  font-family: 'Fira Sans', system-ui, sans-serif;
   font-size: 12px;
   color: var(--el-text-color-secondary);
 }
@@ -85,31 +87,32 @@ const { t } = useI18n();
   align-items: center;
   justify-content: center;
   height: 36px;
-  padding: 0 20px;
-  border-radius: 6px;
-  font-family: 'Fira Sans', system-ui, sans-serif;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition:
-    background 0.15s var(--ease),
-    border-color 0.15s var(--ease),
-    color 0.15s var(--ease);
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   &--primary {
     background: var(--el-color-primary);
     color: var(--el-color-white);
-    border: none;
+    border-color: var(--el-color-primary);
 
     &:hover {
       background: var(--el-color-primary-dark-2);
+      border-color: var(--el-color-primary-dark-2);
     }
   }
 
   &--continue {
     background: var(--el-color-primary-light-9);
     color: var(--el-color-primary);
-    border: 1px solid var(--el-color-primary-light-8);
+    border-color: var(--el-color-primary-light-8);
 
     &:hover {
       background: var(--el-color-primary-light-8);
@@ -118,11 +121,11 @@ const { t } = useI18n();
 
   &--cancel {
     background: var(--el-bg-color-overlay);
-    border: 1px solid var(--el-border-color-light);
+    border-color: var(--el-border-color-light);
     color: var(--el-text-color-regular);
 
     &:hover {
-      background: var(--el-bg-color);
+      background: var(--el-fill-color-light);
     }
   }
 

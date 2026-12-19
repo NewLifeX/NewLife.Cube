@@ -7,16 +7,23 @@
  * 运行：pnpm test:unit core/components/CubeTable/__tests__/CubeTable.spec.ts
  */
 import './domShims';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import ElementPlus from 'element-plus';
 import CubeTable from '../CubeTable.vue';
+import ListPageHeader from '../../../views/components/ListPageHeader.vue';
 import { readDraft, removeDraft, removeSavedDraft, writeDraft } from '../../../utils/formDraft';
 import { CubeEngineKey } from '../../../engine/useCubeEngine';
 import { FIELDS, makeFakeCtx } from './fakeCtx';
 import { testI18n } from '../../../__tests__/helpers/i18n';
 import { ElMessageBox } from 'element-plus';
+
+// Element Plus 表头存在 setTimeout 布局任务；让它在用例结束前落完，避免环境清理后读到空表头。
+afterEach(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 10));
+});
 
 const downloadStubs = vi.hoisted(() => ({ saveBlob: vi.fn() }));
 vi.mock('../downloadFile', () => ({
@@ -75,11 +82,11 @@ beforeEach(() => {
 });
 
 describe('CubeTable 五段结构', () => {
-  it('应该按「搜索→工具栏→表格→分页」自上而下排 当用默认区块时', async () => {
+  it('应该按「筛选卡→表格卡（工具栏/表格/分页）」自上而下排 当用默认区块时', async () => {
     const { wrapper } = await mountHost();
-    // 四段同属 `.ct-panel` 一张卡（筛选不再单独成卡）
+    // 筛选卡独立；工具栏、表格、分页同属表格卡 `.ct-panel`
     const selectors = [
-      '.ct-panel .cts-wrap',
+      '.ct-filter .cts-wrap',
       '.ct-panel .ctt',
       '.ct-panel .ct-table-wrap',
       '.ct-panel .ctp',
@@ -96,8 +103,12 @@ describe('CubeTable 五段结构', () => {
     }
     // 操作栏合并进工具栏，不再是独立一行
     expect(wrapper.find('.ctt .cta').exists()).toBe(true);
-    // 搜索是面板子节点，不是 `.cube-table` 下与面板平级的第二张卡
-    expect(wrapper.find('.cube-table > .cts-wrap').exists()).toBe(false);
+    // 筛选卡是表格卡的兄弟，不能再混进 `.ct-panel`
+    expect(wrapper.find('.ct-panel .cts-wrap').exists()).toBe(false);
+    expect(wrapper.find('.ct-filter .ctt').exists()).toBe(false);
+    const filter = wrapper.find('.ct-filter').element;
+    const panel = wrapper.find('.ct-panel').element;
+    expect(filter.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('应该渲染全套默认区块的内容 当页面自带引擎时', async () => {
@@ -210,8 +221,8 @@ describe('CubeTable 插槽转发', () => {
     const { wrapper } = await mountHost({ slots: { header: '<div class="hd">顶部</div>' } });
     const hd = wrapper.find('.hd');
     expect(hd.exists()).toBe(true);
-    // 页头排在操作栏之前
-    const following = hd.element.compareDocumentPosition(wrapper.find('.cta').element);
+    // 页头排在筛选卡与表格卡之前
+    const following = hd.element.compareDocumentPosition(wrapper.find('.ct-filter').element);
     expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -269,6 +280,84 @@ describe('CubeTable 插槽转发', () => {
   });
 });
 
+describe('CubeTable 页头动作', () => {
+  it('应该在页头右侧渲染导入与新增 当页面提供 #header 时', async () => {
+    const { wrapper } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
+    expect(wrapper.find('.ct-page-head .hd').exists()).toBe(true);
+    expect(wrapper.find('[data-role="header-import"]').exists()).toBe(true);
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(true);
+    expect(wrapper.find('[data-role="header-import-file"]').exists()).toBe(true);
+    // 新增已挪到页头，工具栏里不再重复一枚
+    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(false);
+  });
+
+  it('应该让页头新增调用引擎新增 当点击新增时', async () => {
+    const { wrapper, ctx } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
+    const openCreate = vi.spyOn(ctx, 'openCreate');
+    await wrapper.find('[data-role="header-add"]').trigger('click');
+    expect(openCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('应该让隐藏文件框承接页头导入 当点击导入时', async () => {
+    const { wrapper } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    await wrapper.find('[data-role="header-import"]').trigger('click');
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+
+  it('应该让默认页头读到引擎总数 当页头插槽挂载在 CubeTable 内时', async () => {
+    const ctx = baseCtx({ total: 1234 });
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const wrapper = mount(CubeTable, {
+      props: { context: ctx },
+      slots: { header: '<ListPageHeader />' },
+      global: { plugins: [ElementPlus, testI18n, pinia], components: { ListPageHeader } },
+    });
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find('.lph-subtitle').text()).toContain('1,234');
+  });
+
+  it('应该隐藏页头写入口 当页面只读时', async () => {
+    const ctx = baseCtx({ setting: { isReadOnly: true } });
+    const wrapper = mount(CubeTable, {
+      props: { context: ctx },
+      slots: { header: '<div class="hd">标题</div>' },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+    expect(wrapper.find('.ct-page-head').exists()).toBe(true);
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
+    expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
+  });
+
+  it('应该保留工具栏新增 当显式关闭页头动作时', async () => {
+    const { wrapper } = await mountHost({
+      props: { headerActions: false },
+      slots: { header: '<div class="hd">标题</div>' },
+    });
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
+    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(true);
+  });
+
+  it('应该把导入入口留在高级菜单 当页头已提供导入时', async () => {
+    const { wrapper } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
+    // 高级菜单入口仍按 flags 渲染（导入能力不因页头快捷按钮而丢失）
+    expect(wrapper.findComponent({ name: 'CubeTableAdvancedMenu' }).exists()).toBe(true);
+  });
+
+  it('应该随高级菜单关闭收掉页头导入 当页面显式关闭高级菜单时', async () => {
+    const { wrapper } = await mountHost({
+      props: { showAdvanced: false },
+      slots: { header: '<div class="hd">标题</div>' },
+    });
+    expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(true);
+  });
+});
+
 describe('CubeTable 失败态与设置列', () => {
   it('已有表格先渲染，列表失败时出现重试入口且只调用列表重试', async () => {
     const load = vi.fn(async () => {});
@@ -285,15 +374,21 @@ describe('CubeTable 失败态与设置列', () => {
   });
 
   it('个人列布局和业务工具按钮同时可见', async () => {
+    // 预置一份与推荐方案不同的个人列布局：启动即生效，避免测试中途动态隐藏列触发
+    // Element Plus 表头重排（jsdom 下表头延时任务会读到空 ref）。
+    localStorage.setItem(
+      `${STORAGE_KEY}:recommendation`,
+      JSON.stringify({ schema: 'factory@1', visible: { Name: false, Count: false } }),
+    );
     const ctx = baseCtx({ preset: { columns: { recommendation: { owner: 'factory', version: '1', visible: { Count: false } } } } });
     const wrapper = mount({ template: '<CubeTable :context="ctx"><template #actions-extra><span class="business-tools">导出方案</span></template></CubeTable>', components: { CubeTable }, setup: () => ({ ctx }) }, { global: { plugins: [ElementPlus, testI18n] } });
     await nextTick(); await nextTick();
-    wrapper.findComponent(CubeTable).findComponent({ name: 'CubeTableColumnSetting' }).vm.$emit('set', 'Name', false);
-    await nextTick();
     expect(wrapper.text()).toContain('导出方案');
     expect(wrapper.find('.cte-view-recommendation').exists()).toBe(true);
     const table = wrapper.findComponent(CubeTable);
-    expect(table.findAll('th').map(th => th.text())).not.toContain('数量');
+    const headers = table.findAll('th').map(th => th.text());
+    expect(headers).not.toContain('数量');
+    expect(headers).not.toContain('名称');
   });
 
   it('关联入口只携带业务键，无关联不出链接并可返回原分页查询', async () => {
@@ -382,7 +477,8 @@ describe('CubeTable 表单草稿与提交', () => {
     ctx.dialogVisible.value = true;
     await nextTick();
     await vi.waitFor(() => expect(document.body.textContent).toContain('保存'));
-    const save = [...document.querySelectorAll<HTMLButtonElement>('.el-dialog button')].find(button => button.textContent?.trim() === '保存');
+    // 默认表单表面已改为右侧抽屉（设置可切回弹窗），两种容器都兼容
+    const save = [...document.querySelectorAll<HTMLButtonElement>('.el-drawer button, .el-dialog button')].find(button => button.textContent?.trim() === '保存');
     expect(save).toBeTruthy();
     save!.click();
     expect(readDraft(sessionStorage, String(scope))?.values.Name).toBe('未提交的新任务');
@@ -467,6 +563,8 @@ describe('CubeTable 表单草稿清理', () => {
       expect(save).toHaveBeenCalledTimes(1);
     } finally {
       vi.restoreAllMocks();
+      // 等 Element Plus 表头延时布局跑完再卸载，避免卸载后的定时回调读到空表头
+      await new Promise((resolve) => setTimeout(resolve, 10));
       wrapper.unmount();
       sessionStorage.clear();
     }

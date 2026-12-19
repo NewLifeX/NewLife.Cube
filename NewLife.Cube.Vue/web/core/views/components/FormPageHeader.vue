@@ -1,118 +1,123 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMenuStore, type TreeMenuItem } from '@newlifex/cube-vue/core/stores/menu';
 import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
+import { formBreadcrumbText, useFormBreadcrumbs } from './useFormBreadcrumbs';
 
 interface Props {
   title?: string;
   subtitle?: string;
+  /** 自定义分组路径（默认取当前菜单的上级链） */
+  kicker?: string;
 }
 
-const props = defineProps<Props>();
-const menuStore = useMenuStore();
-const { t } = useI18n();
-
-const breadcrumbs = computed<TreeMenuItem[]>(() => {
-  const active = menuStore.activeMenu;
-  if (!active) return [];
-  const path: TreeMenuItem[] = [];
-  let cur: TreeMenuItem | undefined = active;
-  while (cur) {
-    path.unshift(cur);
-    cur = cur.parentMenu;
-  }
-  return path;
+const props = withDefaults(defineProps<Props>(), {
+  title: undefined,
+  subtitle: undefined,
+  kicker: undefined,
 });
+const { t } = useI18n();
+const breadcrumbs = useFormBreadcrumbs();
+
+/** 菜单链的最后一项是当前页面本身，页头只把上级链作为分组路径。 */
+const breadcrumbText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs.value.slice(0, -1)));
 
 const pageTitle = computed(() => {
   if (props.title) return props.title;
-  const active = menuStore.activeMenu;
+  const active = breadcrumbs.value[breadcrumbs.value.length - 1];
   return (active && renderMenuTitle(active)) || '';
+});
+
+/** 未显式传入说明时，沿用当前菜单的后端本地化描述（与列表页头同口径） */
+const description = computed(() => {
+  if (props.subtitle) return props.subtitle;
+  return breadcrumbs.value[breadcrumbs.value.length - 1]?.remark ?? '';
 });
 </script>
 
 <template>
-  <div class="form-page-header">
-    <div class="fph-left">
-      <h1 class="fph-title">{{ pageTitle }}</h1>
-      <p v-if="subtitle" class="fph-subtitle">{{ subtitle }}</p>
+  <header class="form-page-header">
+    <div class="fph-main">
+      <nav v-if="breadcrumbText" class="fph-breadcrumb" :aria-label="t('common.breadcrumb')">
+        <span class="bc-item bc-item--active">{{ breadcrumbText }}</span>
+      </nav>
+      <div class="fph-heading">
+        <h1 class="fph-title">{{ pageTitle }}</h1>
+        <p v-if="description" class="fph-subtitle">{{ description }}</p>
+      </div>
     </div>
-    <nav
-      v-if="breadcrumbs.length > 0"
-      class="fph-breadcrumb"
-      :aria-label="t('common.breadcrumb')"
-    >
-      <span
-        v-for="(item, index) in breadcrumbs"
-        :key="item.id"
-        class="bc-item"
-        :class="{ 'bc-item--active': index === breadcrumbs.length - 1 }"
-      >
-        <span v-if="index > 0" class="bc-sep" aria-hidden="true">›</span>
-        <span class="bc-label">{{ item.title || item.name }}</span>
-      </span>
-    </nav>
-  </div>
+    <div v-if="$slots.actions" class="fph-actions">
+      <slot name="actions" />
+    </div>
+  </header>
 </template>
 
 <style lang="scss" scoped>
 .form-page-header {
-  background: var(--el-bg-color-overlay);
-  border-bottom: 1px solid var(--el-border-color-light);
-  padding: 20px 24px 16px;
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+  padding: 4px 0 2px;
 }
 
-.fph-left {
+.fph-main {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 4px;
-}
-
-.fph-title {
-  font-family: 'Libre Baskerville', Georgia, serif;
-  font-size: 27px;
-  font-weight: 700;
-  color: var(--el-text-color-primary);
-  letter-spacing: -0.025em;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.fph-subtitle {
-  font-family: 'Fira Sans', system-ui, sans-serif;
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-  margin: 0;
 }
 
 .fph-breadcrumb {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
-  padding-top: 4px;
+  gap: 4px;
 }
 
 .bc-item {
   display: inline-flex;
   align-items: center;
-  font-family: 'Fira Sans', system-ui, sans-serif;
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-
-  &--active {
-    color: var(--el-text-color-primary);
-    font-weight: 500;
-  }
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--el-color-primary);
 }
 
-.bc-sep {
-  margin: 0 4px;
-  color: var(--el-border-color-light);
+.fph-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fph-title {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.fph-subtitle {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.fph-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .fph-title {
+    font-size: 21px;
+  }
 }
 </style>

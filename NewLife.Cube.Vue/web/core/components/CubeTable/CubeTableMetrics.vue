@@ -58,11 +58,12 @@ const visible = computed(
 <style scoped>
 .ctm {
   flex-shrink: 0;
-  min-height: 56px;
+  min-height: var(--cube-density-toolbar-height, 54px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 6px 16px;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .ctm-controls {

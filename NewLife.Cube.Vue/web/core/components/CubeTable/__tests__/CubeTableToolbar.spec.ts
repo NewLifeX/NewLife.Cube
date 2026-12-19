@@ -73,9 +73,11 @@ describe('CubeTableToolbar 结构', () => {
   it('应该隐藏高级菜单 当页面显式关闭时', () => {
     const { wrapper } = mountToolbar({ flags: { advanced: false } });
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
+    // 关闭高级菜单同时收起其承载的导出入口，避免「关掉高级仍留导出」的文档口径漂移
+    expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
   });
 
-  it('应该把工具插槽排在高级菜单左侧、设置列排在高级菜单右侧', () => {
+  it('应该把工具插槽排在设置列左侧、高级菜单排在最后', () => {
     const { wrapper } = mountToolbar({
       slots: {
         'toolbar-extra': '<button class="chart">图表</button>',
@@ -86,12 +88,16 @@ describe('CubeTableToolbar 结构', () => {
     const controls = wrapper.find('.ctt-controls').element;
     const chart = controls.querySelector('.chart');
     const advanced = controls.querySelector('[data-role="advanced"]');
+    const exportButton = controls.querySelector('[data-role="toolbar-export"]');
     const cols = controls.querySelector('.cols');
     expect(chart).not.toBeNull();
     expect(advanced).not.toBeNull();
+    expect(exportButton).not.toBeNull();
     expect(cols).not.toBeNull();
     expect(chart!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(advanced!.compareDocumentPosition(cols!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chart!.compareDocumentPosition(cols!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cols!.compareDocumentPosition(exportButton!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(exportButton!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('应该把内联卡片主题插槽渲染在操作按钮之后、右侧控件之前', () => {
@@ -106,10 +112,23 @@ describe('CubeTableToolbar 结构', () => {
 
   it('应该整行不渲染 当没有任何操作、指标与控制时', () => {
     const { wrapper } = mountToolbar({
-      flags: { add: false, advanced: false },
+      flags: { add: false, advanced: false, exportFile: false },
       showRefresh: false,
       showColumnSetting: false,
     });
     expect(wrapper.find('.ctt').exists()).toBe(false);
+  });
+
+  it('应该渲染导出快捷按钮并调用导出动作 当有导出能力时', async () => {
+    const { wrapper, actions } = mountToolbar();
+    const exportButton = wrapper.find('[data-role="toolbar-export"]');
+    expect(exportButton.exists()).toBe(true);
+    await exportButton.trigger('click');
+    expect(actions.exportNow).toHaveBeenCalled();
+  });
+
+  it('应该隐藏导出快捷按钮 当页面关闭导出时', () => {
+    const { wrapper } = mountToolbar({ flags: { exportFile: false } });
+    expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
   });
 });

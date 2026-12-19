@@ -50,6 +50,9 @@ const pageSize = computed({
       <slot name="extra"></slot>
     </div>
     <div class="ctp-group">
+      <el-select v-model="pageSize" class="ctp-size" size="small">
+        <el-option v-for="s in pageSizes" :key="s" :value="s" :label="t('grid.pageSizeOption', { size: s, unit: sizeUnitLabel })" />
+      </el-select>
       <el-pagination
         v-model:current-page="page"
         :page-size="pageSize"
@@ -57,9 +60,6 @@ const pageSize = computed({
         :total="ctx.total.value"
         background
       />
-      <el-select v-model="pageSize" class="ctp-size">
-        <el-option v-for="s in pageSizes" :key="s" :value="s" :label="t('grid.pageSizeOption', { size: s, unit: sizeUnitLabel })" />
-      </el-select>
     </div>
   </div>
 </template>
@@ -67,12 +67,15 @@ const pageSize = computed({
 <style scoped>
 .ctp {
   flex-shrink: 0;
-  min-height: 60px;
-  padding: 0 20px;
+  min-height: var(--cube-density-toolbar-height, 54px);
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
   border-top: 1px solid var(--el-border-color-lighter);
+  box-sizing: border-box;
 }
 
 .ctp-left {
@@ -83,17 +86,45 @@ const pageSize = computed({
 }
 
 .ctp-total {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--el-text-color-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .ctp-group {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .ctp-size {
   width: 110px;
+}
+
+.ctp-size :deep(.el-select__wrapper) {
+  padding: 0 6px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.ctp-group :deep(.el-pagination) {
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .ctp {
+    padding: 9px 12px;
+  }
+
+  .ctp-left {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .ctp-group {
+    margin: 0 auto;
+  }
 }
 </style>

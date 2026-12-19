@@ -23,6 +23,7 @@ import {
 import DefaultFormPageHeader from '@newlifex/cube-vue/core/views/components/FormPageHeader.vue';
 import DefaultFormContent from '@newlifex/cube-vue/core/views/components/FormContent.vue';
 import DefaultFormActions from '@newlifex/cube-vue/core/views/components/FormActions.vue';
+import FormPageLayout from './components/FormPageLayout.vue';
 import { routeToApiPrefix } from '../utils/url';
 import { serializeSubmitModel } from '../utils/fieldControl';
 import { cleanRowForUpdate } from '../engine/logic';
@@ -241,21 +242,24 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="form-page">
-    <slot name="header">
-      <component :is="PageHeaderComp" :title="title" :subtitle="subtitle" />
-    </slot>
-    <div class="fp-body">
-      <slot name="form">
-        <component
-          :is="FormContentComp"
-          ref="formRef"
-          :fields="renderFields"
-          :model-value="renderModelValue"
-          :api-prefix="apiPrefix"
-          @update:model-value="handleModelUpdate"
-        />
+  <FormPageLayout class="form-page">
+    <template #header>
+      <slot name="header">
+        <component :is="PageHeaderComp" :title="title" :subtitle="subtitle" />
       </slot>
+    </template>
+    <slot name="form">
+      <component
+        :is="FormContentComp"
+        ref="formRef"
+        :fields="renderFields"
+        :model-value="renderModelValue"
+        :api-prefix="apiPrefix"
+        description-mode="help"
+        @update:model-value="handleModelUpdate"
+      />
+    </slot>
+    <template #actions>
       <slot name="actions">
         <component
           :is="FormActionsComp"
@@ -266,34 +270,6 @@ onMounted(async () => {
           @cancel="handleCancel"
         />
       </slot>
-    </div>
-  </div>
+    </template>
+  </FormPageLayout>
 </template>
-
-<style lang="scss" scoped>
-.form-page {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.fp-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: var(--el-bg-color-page);
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--el-border-color-light);
-    border-radius: 3px;
-  }
-}
-</style>

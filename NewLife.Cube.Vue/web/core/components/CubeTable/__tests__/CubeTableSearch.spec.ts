@@ -1,9 +1,8 @@
 /**
  * `CubeTableSearch` 组件渲染测试
  *
- * 结构对齐 MES ListPage 的一体式搜索区：常驻每行三列的栅格，收起态第一行 =
- * 关键字 + 第一个条件 + 「查询、重置、更多/收起」，展开把其余条件铺进后续行，
- * 而动作格（钉在第一行最右列）不随条件流到尾部。
+ * 结构对齐设计稿的筛选卡：关键字带标签固定第一格，收起态露出前两个条件 +
+ * 右侧「查询、重置、更多/收起」，展开把其余条件铺进后续行。
  * 断言点：展开入口的有无、条件按元数据出控件、范围类拆两格、内联字典出下拉、
  * 动作格查/重置打到引擎、插槽整块接管。
  *
@@ -117,18 +116,19 @@ describe('CubeTableSearch 字段级渲染器', () => {
 });
 
 describe('CubeTableSearch 一体式结构', () => {
-  it('应该收起态只出首个条件与动作格 当有多条件未展开时', async () => {
+  it('应该收起态只出前两个条件与动作格 当有多条件未展开时', async () => {
     const { wrapper } = await mountSearch(MANY);
     expect(wrapper.find('.cts-grid').exists()).toBe(true);
-    expect(wrapper.findAll('.cts-item')).toHaveLength(1);
+    expect(wrapper.findAll('.cts-item')).toHaveLength(2);
     expect(wrapper.text()).toContain('条件0');
-    expect(wrapper.text()).not.toContain('条件1');
+    expect(wrapper.text()).toContain('条件1');
+    expect(wrapper.text()).not.toContain('条件2');
     expect(wrapper.find('.cts-toggle').text()).toContain('更多');
-    // 动作格常驻三钮：查询 / 重置 / 更多；关键字框无标签，紧邻查询按钮
+    // 动作格常驻三钮：查询 / 重置 / 更多；关键字带标签固定在最前
     expect(wrapper.findAll('.cts-actions button')).toHaveLength(3);
-    expect(wrapper.find('.cts-actions .cts-keyword').exists()).toBe(true);
-    const actions = wrapper.find('.cts-actions').element;
-    expect(actions.children[0]!.classList.contains('cts-keyword')).toBe(true);
+    expect(wrapper.find('.cts-keyword-cell .cts-keyword').exists()).toBe(true);
+    expect(wrapper.find('.cts-keyword-cell .cts-label').text()).toContain('关键字');
+    expect(wrapper.find('.cts-actions .cts-keyword').exists()).toBe(false);
   });
 
   it('应该把全部条件铺进栅格并切成「收起」文案 当点了展开按钮时', async () => {
@@ -142,16 +142,15 @@ describe('CubeTableSearch 一体式结构', () => {
     expect(wrapper.find('.cts-toggle').text()).toContain('收起');
   });
 
-  it('应该条件在前、关键字与动作格在后 当收起与展开时', async () => {
+  it('应该关键字在最前、条件居中、动作格最后 当收起与展开时', async () => {
     const { wrapper } = await mountSearch(MANY);
     for (const _round of [0, 1]) {
       const cells = wrapper.find('.cts-grid').element.children;
-      // 条件先铺，动作格固定在最后；关键字框在动作格内、查询按钮之前
-      expect(cells[0]!.classList.contains('cts-item')).toBe(true);
+      // 关键字固定第一格，条件依次铺格，动作格固定在最后
+      expect(cells[0]!.classList.contains('cts-keyword-cell')).toBe(true);
       const end = cells[cells.length - 1]!;
       expect(end.classList.contains('cts-cell--end')).toBe(true);
-      expect(end.children[0]!.classList.contains('cts-actions')).toBe(true);
-      expect(end.children[0]!.children[0]!.classList.contains('cts-keyword')).toBe(true);
+      expect(end.querySelector('.cts-actions')).not.toBeNull();
       expect(end.querySelector('.cts-toggle')).not.toBeNull();
       await expand(wrapper);
     }

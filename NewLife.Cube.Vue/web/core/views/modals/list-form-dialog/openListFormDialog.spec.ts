@@ -11,8 +11,9 @@
  *
  * 运行：pnpm test:unit core/views/modals/list-form-dialog/openListFormDialog.spec.ts
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { openListFormDialog } from './openListFormDialog';
+import { useFormSurface } from '@newlifex/cube-vue/core/composables/useFormSurface';
 import type { FieldMeta } from '../../../types/field';
 
 // ── Mock 依赖 ───────────────────────────────────────────────────
@@ -62,6 +63,11 @@ describe('openListFormDialog', () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    // 全局打开方式是模块级单例，用例间恢复默认（右侧抽屉）
+    useFormSurface().setFormSurface('drawer');
+  });
+
   const { openModal: openModalMock } = mocks;
   const requestMock = mocks.request;
 
@@ -83,8 +89,13 @@ describe('openListFormDialog', () => {
     const modalOptions = openModalMock.mock.calls[0][0];
 
     expect(modalOptions.title).toBe('新增测试');
-    expect(modalOptions.type).toBe('dialog');
-    expect(modalOptions.width).toBe('700px');
+    // 默认打开方式是右侧抽屉，保留列表上下文
+    expect(modalOptions.type).toBe('drawer');
+    expect(modalOptions.size).toBe('min(680px, 100vw)');
+    expect(modalOptions.direction).toBe('rtl');
+    expect(modalOptions.withHeader).toBe(false);
+    expect(modalOptions.showFooter).toBe(false);
+    expect(modalOptions.attrs.class).toContain('cube-form-surface--drawer');
     expect(modalOptions.component).toBeDefined();
     expect(modalOptions.destroyOnClose).toBe(true);
 
@@ -226,7 +237,7 @@ describe('openListFormDialog', () => {
     await expect(promise).resolves.toBe(true);
   });
 
-  it('配置正确传递到 componentProps', () => {
+  it('配置正确传递到 componentProps，底部操作经事件回接 useModal', () => {
     openListFormDialog({
       title: '配置测试',
       fields: FIELDS,
@@ -236,7 +247,7 @@ describe('openListFormDialog', () => {
     });
 
     const modalOptions = openModalMock.mock.calls[0][0];
-    expect(modalOptions.componentProps).toEqual({
+    expect(modalOptions.componentProps).toMatchObject({
       fields: FIELDS,
       modelValue: { Name: 'test', Enable: false },
       apiPrefix: '/api/foo',
@@ -244,7 +255,31 @@ describe('openListFormDialog', () => {
       routePath: undefined,
       columns: 2,
       loading: false,
+      title: '配置测试',
+      submitting: false,
     });
+    expect(modalOptions.componentEvents.submitRequest).toBeTypeOf('function');
+    expect(modalOptions.componentEvents.cancelRequest).toBeTypeOf('function');
+  });
+
+  it('底部操作条请求保存 / 取消时调用 useModal 的 confirm / close', () => {
+    const confirm = vi.fn();
+    const close = vi.fn();
+    openModalMock.mockReturnValueOnce({ confirm, close });
+
+    openListFormDialog({
+      title: '操作条测试',
+      fields: FIELDS,
+      apiPrefix: '/api/test',
+      mode: 'add',
+    });
+
+    const modalOptions = openModalMock.mock.calls[0][0];
+    modalOptions.componentEvents.submitRequest();
+    modalOptions.componentEvents.cancelRequest();
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it('routePath 传递到 componentProps', () => {
@@ -260,7 +295,7 @@ describe('openListFormDialog', () => {
     expect(modalOptions.componentProps.routePath).toBe('/test/area/page');
   });
 
-  it('字段 <= 10 时弹窗类型为 dialog，2列，700px', () => {
+  it('默认打开方式为右侧抽屉：字段 <= 10 时 2 列，680px', () => {
     openListFormDialog({
       title: '类型测试',
       fields: FIELDS,
@@ -269,12 +304,12 @@ describe('openListFormDialog', () => {
     });
 
     const modalOptions = openModalMock.mock.calls[0][0];
-    expect(modalOptions.type).toBe('dialog');
-    expect(modalOptions.width).toBe('700px');
+    expect(modalOptions.type).toBe('drawer');
+    expect(modalOptions.size).toBe('min(680px, 100vw)');
     expect(modalOptions.componentProps.columns).toBe(2);
   });
 
-  it('11~15 个字段时弹窗类型为 drawer，2列，50%', () => {
+  it('11~15 个字段时抽屉仍为 2 列，680px', () => {
     const manyFields: FieldMeta[] = Array.from({ length: 12 }, (_, i) => ({
       name: `Field${i}`,
       displayName: `字段${i}`,
@@ -291,11 +326,11 @@ describe('openListFormDialog', () => {
 
     const modalOptions = openModalMock.mock.calls[0][0];
     expect(modalOptions.type).toBe('drawer');
-    expect(modalOptions.size).toBe('50%');
+    expect(modalOptions.size).toBe('min(680px, 100vw)');
     expect(modalOptions.componentProps.columns).toBe(2);
   });
 
-  it('字段 > 15 时弹窗类型为 drawer，3列，65%', () => {
+  it('字段 > 15 时抽屉加宽到 920px 并切 3 列', () => {
     const manyFields: FieldMeta[] = Array.from({ length: 16 }, (_, i) => ({
       name: `Field${i}`,
       displayName: `字段${i}`,
@@ -312,11 +347,11 @@ describe('openListFormDialog', () => {
 
     const modalOptions = openModalMock.mock.calls[0][0];
     expect(modalOptions.type).toBe('drawer');
-    expect(modalOptions.size).toBe('65%');
+    expect(modalOptions.size).toBe('min(920px, 100vw)');
     expect(modalOptions.componentProps.columns).toBe(3);
   });
 
-  it('刚好 10 个字段时弹窗类型为 dialog', () => {
+  it('刚好 10 个字段时仍为抽屉的 2 列布局', () => {
     const tenFields: FieldMeta[] = Array.from({ length: 10 }, (_, i) => ({
       name: `Field${i}`,
       displayName: `字段${i}`,
@@ -332,11 +367,11 @@ describe('openListFormDialog', () => {
     });
 
     const modalOptions = openModalMock.mock.calls[0][0];
-    expect(modalOptions.type).toBe('dialog');
+    expect(modalOptions.type).toBe('drawer');
     expect(modalOptions.componentProps.columns).toBe(2);
   });
 
-  it('刚好 15 个字段时弹窗类型为 drawer，2列', () => {
+  it('刚好 15 个字段时仍为 2 列', () => {
     const fifteenFields: FieldMeta[] = Array.from({ length: 15 }, (_, i) => ({
       name: `Field${i}`,
       displayName: `字段${i}`,
@@ -354,5 +389,72 @@ describe('openListFormDialog', () => {
     const modalOptions = openModalMock.mock.calls[0][0];
     expect(modalOptions.type).toBe('drawer');
     expect(modalOptions.componentProps.columns).toBe(2);
+  });
+
+  it('modal 打开方式：沿用居中弹窗，<= 10 个字段 2 列 700px', () => {
+    useFormSurface().setFormSurface('modal');
+    openListFormDialog({
+      title: '弹窗测试',
+      fields: FIELDS,
+      apiPrefix: '/api/test',
+      mode: 'add',
+    });
+
+    const modalOptions = openModalMock.mock.calls[0][0];
+    expect(modalOptions.type).toBe('dialog');
+    expect(modalOptions.width).toBe('700px');
+    expect(modalOptions.alignCenter).toBe(true);
+    expect(modalOptions.attrs.class).toContain('cube-form-surface--modal');
+    expect(modalOptions.showFooter).toBe(false);
+    expect(modalOptions.componentProps.columns).toBe(2);
+  });
+
+  it('modal 打开方式：字段更多时加宽到 860px / 960px，与抽屉共用 2 / 3 列节奏', () => {
+    useFormSurface().setFormSurface('modal');
+    const twelveFields: FieldMeta[] = Array.from({ length: 12 }, (_, i) => ({
+      name: `Field${i}`,
+      displayName: `字段${i}`,
+      typeName: 'String',
+      length: 50,
+    }));
+    const sixteenFields: FieldMeta[] = Array.from({ length: 16 }, (_, i) => ({
+      name: `Field${i}`,
+      displayName: `字段${i}`,
+      typeName: 'String',
+      length: 50,
+    }));
+
+    openListFormDialog({
+      title: '中弹窗测试',
+      fields: twelveFields,
+      apiPrefix: '/api/test',
+      mode: 'add',
+    });
+    openListFormDialog({
+      title: '宽弹窗测试',
+      fields: sixteenFields,
+      apiPrefix: '/api/test',
+      mode: 'add',
+    });
+
+    const medium = openModalMock.mock.calls[0][0];
+    expect(medium.type).toBe('dialog');
+    expect(medium.width).toBe('860px');
+    expect(medium.componentProps.columns).toBe(2);
+
+    const wide = openModalMock.mock.calls[1][0];
+    expect(wide.type).toBe('dialog');
+    expect(wide.width).toBe('960px');
+    expect(wide.componentProps.columns).toBe(3);
+  });
+
+  it('切换全局打开方式后，新打开的列表表单跟随新形态', () => {
+    useFormSurface().setFormSurface('modal');
+    openListFormDialog({ title: '先弹窗', fields: FIELDS, apiPrefix: '/api/test', mode: 'add' });
+    useFormSurface().setFormSurface('drawer');
+    openListFormDialog({ title: '后抽屉', fields: FIELDS, apiPrefix: '/api/test', mode: 'add' });
+
+    expect(openModalMock.mock.calls[0][0].type).toBe('dialog');
+    expect(openModalMock.mock.calls[1][0].type).toBe('drawer');
   });
 });

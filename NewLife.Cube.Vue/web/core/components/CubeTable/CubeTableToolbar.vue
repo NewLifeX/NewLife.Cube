@@ -3,12 +3,12 @@
  * 合并后的表格工具栏
  *
  * 一行承载三块：左侧操作（新增/业务/批量条）、中间指标、右侧视图控制
- * （业务追加控件、图表等工具、高级菜单、设置列、刷新）。
+ * （业务追加控件、图表等工具、刷新、设置列、导出、高级菜单）。
  * 取代原先「操作栏 + 指标行」两层横条，表格因此上移一层。
  */
 import { computed, useSlots } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Refresh } from '@element-plus/icons-vue';
+import { Download, Refresh } from '@element-plus/icons-vue';
 import CubeTableActions from './CubeTableActions.vue';
 import CubeTableAdvancedMenu from './CubeTableAdvancedMenu.vue';
 import CubeTableMetricList from './CubeTableMetricList.vue';
@@ -66,6 +66,8 @@ const resolvedFlags = computed(() =>
 );
 
 const hasMetrics = computed(() => Boolean(slots.metrics) || (props.metrics?.length ?? 0) > 0);
+/** 高级菜单关闭时连同其承载的导入/导出入口一起收起；导出快捷按钮也不例外 */
+const showExportButton = computed(() => resolvedFlags.value.exportFile && resolvedFlags.value.advanced);
 const visible = computed(
   () =>
     hasMetrics.value ||
@@ -80,8 +82,9 @@ const visible = computed(
     ) ||
     resolvedFlags.value.add ||
     resolvedFlags.value.advanced ||
+    showExportButton.value ||
     props.ctx.selected.value.length > 0,
-);
+  );
 </script>
 
 <template>
@@ -104,19 +107,29 @@ const visible = computed(
     <div class="ctt-controls">
       <slot name="actions-extra" :ctx="ctx" />
       <slot name="toolbar-extra" :ctx="ctx" />
+      <!-- 顺序对齐设计稿：刷新 / 设置列 / 导出 / 高级 -->
+      <el-button
+        v-if="showRefresh"
+        :icon="Refresh"
+        :title="t('grid.refresh')"
+        data-role="refresh"
+        @click="ctx.refresh()"
+      />
+      <slot name="column-setting" />
+      <el-button
+        v-if="showExportButton"
+        :icon="Download"
+        data-role="toolbar-export"
+        @click="actions.exportNow()"
+      >
+        <span class="ctt-label">{{ t('grid.export') }}</span>
+      </el-button>
+      <span v-if="resolvedFlags.advanced" class="ctt-divider" aria-hidden="true"></span>
       <CubeTableAdvancedMenu
         v-if="resolvedFlags.advanced"
         :ctx="ctx"
         :actions="actions"
         :flags="resolvedFlags"
-      />
-      <slot name="column-setting" />
-      <!-- 矩形图标钮（非 circle），与「高级」等同尺寸同圆角 -->
-      <el-button
-        v-if="showRefresh"
-        :icon="Refresh"
-        :title="t('grid.refresh')"
-        @click="ctx.refresh()"
       />
     </div>
   </div>
@@ -127,10 +140,10 @@ const visible = computed(
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  min-height: 56px;
-  padding: 8px 20px;
+  min-height: var(--cube-density-toolbar-height, 54px);
+  padding: 6px 16px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--el-border-color-lighter);
   background: transparent;
@@ -146,12 +159,40 @@ const visible = computed(
 .ctt-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin-left: auto;
   flex-shrink: 0;
 }
-/* 间距只走 flex gap：清掉 EP「相邻按钮」默认 margin-left，避免高级/齿轮/刷新三钮间隙一宽一窄 */
+/* 间距只走 flex gap：清掉 EP「相邻按钮」默认 margin-left，避免工具按钮间隙一宽一窄 */
 .ctt-controls :deep(.el-button) {
   margin-left: 0;
+}
+.cube-table .ctt-controls :deep(.el-button:not(.is-link):not(.is-text)) {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.ctt-divider {
+  flex: none;
+  width: 1px;
+  height: 15px;
+  margin: 0 4px;
+  background: var(--el-border-color);
+}
+@media (max-width: 760px) {
+  .ctt {
+    align-items: flex-start;
+    padding: 8px 12px;
+  }
+  .ctt-controls {
+    flex-wrap: wrap;
+  }
+  .ctt-label {
+    display: none;
+  }
+  .cube-table .ctt-controls :deep(.el-button:not(.is-link):not(.is-text)) {
+    padding: 0 7px;
+  }
 }
 </style>

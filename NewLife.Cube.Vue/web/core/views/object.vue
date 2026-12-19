@@ -21,6 +21,7 @@ import type { FieldMeta } from '@newlifex/cube-vue/core/types/field';
 import FormContent from './components/FormContent.vue';
 import FormActions from './components/FormActions.vue';
 import FormPageHeader from './components/FormPageHeader.vue';
+import FormPageLayout from './components/FormPageLayout.vue';
 import { backendFieldsToFormFields } from '../utils/fieldMeta';
 import type { BackendField } from '../engine/types';
 
@@ -102,23 +103,32 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="object-page" v-loading="loading">
-    <FormPageHeader :title="props.title || (route.meta?.title as string) || t('objectPage.settings')" />
-    <FormContent
-      ref="formRef"
-      :fields="fields"
-      :model-value="model"
-      :api-prefix="apiPrefix"
-      @update:model-value="(v: Record<string, any>) => (model = v)"
-    />
-    <FormActions
-      :loading="saving"
-      :show-continue="false"
-      :show-required-hint="hasRequiredField"
-      @submit="handleSubmit"
-      @cancel="load"
-    />
-  </div>
+  <FormPageLayout class="object-page">
+    <template #header>
+      <FormPageHeader
+        :title="props.title || (route.meta?.title as string) || t('objectPage.settings')"
+      />
+    </template>
+    <div v-loading="loading" class="object-form">
+      <FormContent
+        ref="formRef"
+        :fields="fields"
+        :model-value="model"
+        :api-prefix="apiPrefix"
+        description-mode="help"
+        @update:model-value="(v: Record<string, any>) => (model = v)"
+      />
+    </div>
+    <template #actions>
+      <FormActions
+        :loading="saving"
+        :show-continue="false"
+        :show-required-hint="hasRequiredField"
+        @submit="handleSubmit"
+        @cancel="load"
+      />
+    </template>
+  </FormPageLayout>
 </template>
 
 <style lang="scss" scoped>
