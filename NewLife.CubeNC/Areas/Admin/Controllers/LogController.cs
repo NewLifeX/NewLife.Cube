@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.Cube.ViewModels;
 using NewLife.Web;
@@ -25,6 +26,10 @@ public class LogController : ReadOnlyEntityController<XLog>
 
         // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
         ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "TraceId", "CreateUser", "CreateUserName");
+
+        // 详情把事件正文与辅助定位信息分开；日志表没有「修改表单」，无需沿用通用详情页的输入控件
+        DetailFields.RemoveField("CreateUserId", "CreateUser", "UpdateTime", "UpdateUserId", "UpdateUser", "UpdateIP", "UpdateUserName");
+        DetailFields.AddDataField("Operation", null, "Id").DisplayName = "Operation";
 
         // 搜索字段显式配置，受后台控制（默认只显示有索引的列）
         SearchFields.RemoveField("LinkId");
@@ -66,7 +71,7 @@ public class LogController : ReadOnlyEntityController<XLog>
     {
         base.OnActionExecuting(filterContext);
 
-        // 指定了用户
+        // 从用户中心进入时，保留同一用户中心导航。
         var userid = GetRequest("userId").ToInt(-1);
         if (userid > 0)
         {
@@ -75,6 +80,18 @@ public class LogController : ReadOnlyEntityController<XLog>
         }
 
         PageSetting.EnableTotalCount = false;
+    }
+
+    /// <summary>查看单条日志。沿用 Detail 路由、权限和数据权限，返回专用的只读视图。</summary>
+    /// <param name="id">日志编号。</param>
+    /// <returns>日志详情视图；JSON 请求仍返回实体。</returns>
+    public override ActionResult Detail(String id)
+    {
+        var result = base.Detail(id);
+        if (IsJsonRequest || result is not ViewResult view) return result;
+
+        view.ViewName = "DetailView";
+        return view;
     }
 
     /// <summary>搜索数据集</summary>

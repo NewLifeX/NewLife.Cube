@@ -1,0 +1,91 @@
+.cube-audit-detail {
+    --log-ink: #202c3b;
+    --log-muted: #68788b;
+    --log-border: #dde5ee;
+    --log-soft: #f4f7fb;
+    --log-accent: #2376a5;
+    --log-success: #267359;
+    --log-failure: #b24149;
+    color: var(--log-ink);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cube-audit-detail a { color: var(--log-accent); }
+.cube-audit-detail a:hover { color: #18577d; }
+.cube-audit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.cube-audit-back { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; text-decoration: none; }
+.cube-audit-kicker { color: var(--log-muted); font: 12px/1.6 Consolas, monospace; overflow-wrap: anywhere; }
+.cube-audit-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 20px; }
+.cube-audit-heading { min-width: 0; }
+.cube-audit-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.cube-audit-detail h1 { margin: 0; color: var(--log-ink); font-size: 26px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.cube-audit-byline { margin: 7px 0 0; color: var(--log-muted); font-size: 13px; }
+.cube-audit-byline strong { color: var(--log-ink); font-weight: 500; }
+.cube-audit-outcome { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+.cube-audit-outcome.is-success, .cube-audit-dot.is-success { color: var(--log-success); background: #e8f5ef; }
+.cube-audit-outcome.is-failed, .cube-audit-dot.is-failed { color: var(--log-failure); background: #fcecef; }
+.cube-audit-stamp { display: flex; gap: 24px; flex-shrink: 0; margin: 0; }
+.cube-audit-stamp dt { margin-bottom: 3px; color: var(--log-muted); font-size: 12px; font-weight: 400; }
+.cube-audit-stamp dd { margin: 0; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.cube-audit-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 290px); gap: 18px; align-items: start; }
+.cube-audit-card, .cube-audit-article { background: #fff; border: 1px solid var(--log-border); border-radius: 10px; box-shadow: 0 1px 3px rgba(30, 48, 69, .045); }
+.cube-audit-article { min-width: 0; overflow: hidden; }
+.cube-audit-card h2, .cube-audit-article h2 { margin: 0; color: var(--log-ink); font-size: 14px; font-weight: 650; line-height: 1.5; }
+.cube-audit-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 15px 20px; border-bottom: 1px solid #edf1f6; }
+.cube-audit-characters { color: var(--log-muted); font-size: 12px; }
+.cube-audit-body {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    padding: 24px 20px 28px;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #253345;
+    font: 14px/1.95 Consolas, 'Courier New', monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    tab-size: 4;
+}
+.cube-audit-body:focus-visible, .cube-audit-button:focus-visible, .cube-audit-back:focus-visible { outline: 2px solid var(--log-accent); outline-offset: 2px; }
+.cube-audit-empty { margin: 0; padding: 28px 20px; color: var(--log-muted); }
+.cube-audit-card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 11px 20px; border-top: 1px solid #edf1f6; background: #fafbfd; }
+.cube-audit-status { color: var(--log-success); font-size: 12px; }
+.cube-audit-status.is-error { color: var(--log-failure); }
+.cube-audit-help { margin-left: auto; color: var(--log-muted); font-size: 11px; }
+.cube-audit-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid #cfdae6; border-radius: 6px; background: #fff; color: #425b74 !important; font-size: 12px; line-height: 1.5; text-decoration: none; cursor: pointer; }
+.cube-audit-button:hover { border-color: var(--log-accent); background: #f5fafe; text-decoration: none; }
+.cube-audit-button[hidden] { display: none; }
+.cube-audit-aside { display: grid; gap: 14px; min-width: 0; }
+.cube-audit-card { min-width: 0; padding: 17px 18px; }
+.cube-audit-facts { display: grid; gap: 11px; margin: 14px 0 0; }
+.cube-audit-facts > div { display: grid; grid-template-columns: minmax(70px, .75fr) minmax(0, 1.35fr); align-items: baseline; gap: 10px; }
+.cube-audit-facts dt { color: var(--log-muted); font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.cube-audit-facts dd { min-width: 0; margin: 0; color: var(--log-ink); font-size: 13px; overflow-wrap: anywhere; }
+.cube-audit-code { font: 12px/1.7 Consolas, monospace; }
+.cube-audit-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; vertical-align: 2px; }
+.cube-audit-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #edf1f6; }
+.cube-audit-trace { flex-basis: 100%; overflow-wrap: anywhere; color: var(--log-muted); font-size: 11px; }
+@media (max-width: 991px) {
+    .cube-audit-head { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .cube-audit-layout { grid-template-columns: minmax(0, 1fr); }
+    .cube-audit-aside { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+}
+@media (max-width: 575px) {
+    .cube-audit-detail h1 { font-size: 22px; }
+    .cube-audit-stamp { flex-wrap: wrap; gap: 10px 22px; white-space: normal; }
+    .cube-audit-stamp dd { white-space: normal; }
+    .cube-audit-card-head, .cube-audit-body, .cube-audit-card-foot { padding-left: 15px; padding-right: 15px; }
+    .cube-audit-body { padding-top: 18px; padding-bottom: 21px; font-size: 13px; }
+    .cube-audit-aside { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+    .cube-audit-back, .cube-audit-links, .cube-audit-card-foot { display: none !important; }
+    .cube-audit-layout { display: block; }
+    .cube-audit-aside { margin-top: 14px; }
+    .cube-audit-card, .cube-audit-article { box-shadow: none; break-inside: avoid; }
+    .cube-audit-body { font-size: 12px; }
+}

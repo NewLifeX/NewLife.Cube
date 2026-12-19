@@ -27,10 +27,6 @@
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("CreateAddress"))">@L.T("Physical address")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("CreateTime"))">@L.T("Time")</a></th>
             <th class="text-center">@L.T("Nearby")</th>
-            @if (this.Has(PermissionFlags.Detail))
-            {
-                <th class="text-center">@L.T("Operation")</th>
-            }
         </tr>
     </thead>
     <tbody>
@@ -46,7 +42,16 @@
                 <td class="text-center">
                     @await Html.PartialAsync("_Icon_Boolean", entity.Success)
                 </td>
-                <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Remark">@entity.Remark</td>
+                <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Remark">
+                    @if (this.Has(PermissionFlags.Detail))
+                    {
+                        <a class="editcell" href="@Url.Action("Detail", new { id = entity.Id, userId = page?["userId"] })">@(String.IsNullOrWhiteSpace(entity.Remark) ? L.T("View") : entity.Remark)</a>
+                    }
+                    else
+                    {
+                        @entity.Remark
+                    }
+                </td>
                 <td class="text-center">
                     @if (!entity.TraceId.IsNullOrEmpty())
                     {
@@ -61,12 +66,6 @@
                 <td class="text-center">
                     <a href="?act=near&id=@entity.Id&range=10" title="@L.T("10 lines before and after")">@L.T("Nearby")</a>
                 </td>
-                @if (this.Has(PermissionFlags.Detail))
-                {
-                    <td class="text-center" style="width: 90px;">
-                        @await Html.PartialAsync("_List_Data_Action", (Object)entity)
-                    </td>
-                }
             </tr>
         }
     </tbody>

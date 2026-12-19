@@ -1,0 +1,158 @@
+@model XCode.Membership.Log
+@using System.Text.Json
+@using NewLife;
+@using NewLife.Cube
+@using NewLife.Cube.Extensions
+@using NewLife.Cube.ViewModels
+@using NewLife.Web
+@{
+    var theme = ThemeHelper.GetTheme();
+    Layout = "~/Views/" + theme + "/_Layout.cshtml";
+    var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
+    var log = Model;
+    var fields = ViewBag.Fields as FieldCollection;
+    var detailName = (fields?.GetField("Remark") as FormField)?.DisplayName;
+    var remark = log.Remark ?? "";
+    var userId = Context.Request.Query["userId"].ToInt(0);
+    var backUrl = userId > 0 ? Url.Action("Index", new { userId }) : Url.Action("Index");
+
+    var nearby = new ListField { Url = Url.Action("Index", new { act = "near", id = log.Id, range = 10 }), Text = L.T("Nearby") };
+    var trace = new ListField { Url = !log.TraceId.IsNullOrEmpty() ? StarHelper.BuildUrl(log.TraceId) : "", Text = L.T("Trace"), Target = "_blank" };
+}
+@section css {
+    <link rel="stylesheet" href="~/Content/audit-log-detail.css" />
+}
+@if (!set.NavView.IsNullOrEmpty())
+{
+    <div class="row">
+        @await Html.PartialAsync(set.NavView)
+    </div>
+}
+<div class="cube-page cube-audit-detail" data-audit-log="@log.Id">
+    <div class="cube-audit-top">
+        <a class="cube-audit-back" href="@backUrl"><i class="fa fa-arrow-left" aria-hidden="true"></i>@L.T("Back")</a>
+        <span class="cube-audit-kicker">@L.T("Audit log") <span aria-hidden="true">/</span> @log.Id</span>
+    </div>
+    <header class="cube-audit-head">
+            <div class="cube-audit-heading">
+                <div class="cube-audit-title-row">
+                    <h1>@(log.Action.IsNullOrEmpty() ? L.T("Operation") : L.T(log.Action))</h1>
+                    <span class="cube-audit-outcome @(log.Success ? "is-success" : "is-failed")"><i class="fa @(log.Success ? "fa-check-circle" : "fa-times-circle")" aria-hidden="true"></i>@L.T(log.Success ? "Succeeded" : "Failed")</span>
+                </div>
+                <p class="cube-audit-byline">@L.T("Audit log") <span aria-hidden="true">/</span> <strong>@(log.Category.IsNullOrEmpty() ? L.T("Other") : log.Category)</strong></p>
+            </div>
+            <dl class="cube-audit-stamp">
+                <div><dt>@L.T("User")</dt><dd>@(log.UserName.IsNullOrEmpty() ? L.T("Unknown user") : log.UserName)</dd></div>
+                <div><dt>@L.T("Time")</dt><dd><time datetime="@log.CreateTime.ToString("O")">@log.CreateTime.ToFullString("")</time></dd></div>
+            </dl>
+    </header>
+    <div class="cube-audit-layout">
+        <article class="cube-audit-article">
+            <header class="cube-audit-card-head">
+                <h2>@(detailName.IsNullOrEmpty() ? L.T("Remark") : L.T(detailName))</h2>
+                <span class="cube-audit-characters"></span>
+            </header>
+            @if (String.IsNullOrWhiteSpace(remark))
+            {
+                <p class="cube-audit-empty">@L.T("No details")</p>
+            }
+            else
+            {
+                <pre class="cube-audit-body" tabindex="0">@remark</pre>
+            }
+            <footer class="cube-audit-card-foot">
+                <button type="button" class="cube-audit-button" data-audit-copy hidden><i class="fa fa-copy" aria-hidden="true"></i>@L.T("Copy")</button>
+                <span class="cube-audit-status" role="status" aria-live="polite"></span>
+                <span class="cube-audit-help">@L.T("Text only; links and markup are not interpreted")</span>
+            </footer>
+        </article>
+        <aside class="cube-audit-aside">
+            <section class="cube-audit-card">
+                    <h2>@L.T("Context")</h2>
+                    <dl class="cube-audit-facts">
+                        <div><dt>@L.T("Event time")</dt><dd>@log.CreateTime.ToFullString("")</dd></div>
+                        <div><dt>@L.T("Category")</dt><dd>@(log.Category.IsNullOrEmpty() ? L.T("Other") : log.Category)</dd></div>
+                        <div><dt>@L.T("User")</dt><dd>@(log.UserName.IsNullOrEmpty() ? L.T("Unknown user") : log.UserName)</dd></div>
+                        <div><dt>@L.T("Operation")</dt><dd>@(log.Action.IsNullOrEmpty() ? L.T("Other") : L.T(log.Action))</dd></div>
+                        <div><dt>@L.T("Result")</dt><dd><span class="cube-audit-dot @(log.Success ? "is-success" : "is-failed")"></span>@L.T(log.Success ? "Succeeded" : "Failed")</dd></div>
+                        <div><dt>@L.T("IP address")</dt><dd class="cube-audit-code">@(log.CreateIP.IsNullOrEmpty() ? "—" : log.CreateIP)</dd></div>
+                        @if (!log.CreateIP.IsNullOrEmpty())
+                        {
+                            <div><dt>@L.T("Physical address")</dt><dd>@log.CreateIP.IPToAddress()</dd></div>
+                        }
+                        @if (log.LinkId != 0)
+                        {
+                            <div><dt>@L.T("Link")</dt><dd class="cube-audit-code">@log.LinkId</dd></div>
+                        }
+                        <div><dt>@L.T("Log ID")</dt><dd class="cube-audit-code">@log.Id</dd></div>
+                    </dl>
+                    <div class="cube-audit-links">
+                        <a class="cube-audit-button" href="@nearby.Url"><i class="fa fa-clock-o" aria-hidden="true"></i>@L.T("Nearby")</a>
+                        @if (!log.TraceId.IsNullOrEmpty())
+                        {
+                            <a class="cube-audit-button" href="@trace.Url" target="_blank" rel="noopener noreferrer"><i class="fa fa-share-alt" aria-hidden="true"></i>@L.T("Trace")</a>
+                            <code class="cube-audit-trace">@log.TraceId</code>
+                        }
+                    </div>
+            </section>
+            @if (log.Ex1 != 0 || log.Ex2 != 0 || log.Ex3 != 0 || !log.Ex4.IsNullOrEmpty() || !log.Ex5.IsNullOrEmpty() || !log.Ex6.IsNullOrEmpty())
+            {
+                <section class="cube-audit-card">
+                    <h2>@L.T("Extended")</h2>
+                    <dl class="cube-audit-facts">
+                        @if (log.Ex1 != 0)
+                        {
+                            <div><dt>Ex1</dt><dd class="cube-audit-code">@log.Ex1</dd></div>
+                        }
+                        @if (log.Ex2 != 0)
+                        {
+                            <div><dt>Ex2</dt><dd class="cube-audit-code">@log.Ex2</dd></div>
+                        }
+                        @if (log.Ex3 != 0)
+                        {
+                            <div><dt>Ex3</dt><dd class="cube-audit-code">@log.Ex3</dd></div>
+                        }
+                        @if (!log.Ex4.IsNullOrEmpty())
+                        {
+                            <div><dt>Ex4</dt><dd class="cube-audit-code">@log.Ex4</dd></div>
+                        }
+                        @if (!log.Ex5.IsNullOrEmpty())
+                        {
+                            <div><dt>Ex5</dt><dd class="cube-audit-code">@log.Ex5</dd></div>
+                        }
+                        @if (!log.Ex6.IsNullOrEmpty())
+                        {
+                            <div><dt>Ex6</dt><dd class="cube-audit-code">@log.Ex6</dd></div>
+                        }
+                    </dl>
+                </section>
+            }
+        </aside>
+    </div>
+</div>
+@* 只读呈现；日志正文以文本节点输出，不解析为 HTML。复制只在安全上下文可用，无权限时保留纯文本选择。 *@
+<script>
+    (function () {
+        var root = document.querySelector('.cube-audit-detail');
+        if (!root) return;
+        var body = root.querySelector('.cube-audit-body');
+        var text = body ? body.textContent : '';
+        var control = root.querySelector('[data-audit-copy]');
+        var status = root.querySelector('.cube-audit-status');
+        var counter = root.querySelector('.cube-audit-characters');
+        var labels = @Html.Raw(JsonSerializer.Serialize(new { copied = L.T("✓ Copied"), failed = L.T("Copy failed"), count = L.T("{0} characters") }));
+        if (counter) counter.textContent = labels.count.replace('{0}', text.length);
+
+        function done(ok) {
+            if (!status) return;
+            status.textContent = ok ? labels.copied : labels.failed;
+            status.classList.toggle('is-error', !ok);
+        }
+        if (control && body && window.isSecureContext && navigator.clipboard) {
+            control.hidden = false;
+            control.addEventListener('click', function () {
+                navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(false); });
+            });
+        }
+    })();
+</script>
