@@ -50,40 +50,42 @@
         </div>
     </div>
 }
-<table class="table table-bordered table-hover table-striped table-condensed table-data-list">
-    <thead>
-        <tr>
-            <th>@L.T("Name")</th>
-            <th>@L.T("Title")</th>
-            <th>@L.T("Icon")</th>
-            <th style="width:60px;">@L.T("Width")</th>
-            <th>@L.T("Category")</th>
-            <th>@L.T("Visibility")</th>
-            <th style="width:80px;">@L.T("Status")</th>
-            <th style="width:90px;">@L.T("Operation")</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in list)
-        {
-            var enable = enabled.TryGetValue(item.Name, out var en) ? en : true;
+<div class="table-responsive">
+    <table class="table table-bordered table-hover table-striped table-condensed table-data-list">
+        <thead>
             <tr>
-                <td>@item.Name</td>
-                <td>@L.T(item.Title)</td>
-                <td><i class="fa @item.Icon"></i> <span class="text-muted">@item.Icon</span></td>
-                <td class="text-center">@item.Cols</td>
-                <td>@L.T(item.Category)</td>
-                <td>@(item.AdminOnly ? L.T("Administrators only") : (item.Permission.IsNullOrEmpty() ? L.T("All users") : item.Permission))</td>
-                <td class="text-center">@(enable ? L.T("✅ Enabled") : L.T("⛔ Disabled"))</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-sm @(enable ? "btn-danger" : "btn-success")" onclick="toggle('@item.Name', @(!enable ? "true" : "false"))">
-                        @(enable ? L.T("Disabled") : L.T("Enabled"))
-                    </button>
-                </td>
+                <th>@L.T("Name")</th>
+                <th>@L.T("Title")</th>
+                <th>@L.T("Icon")</th>
+                <th style="width:60px;">@L.T("Width")</th>
+                <th>@L.T("Category")</th>
+                <th>@L.T("Visibility")</th>
+                <th style="width:80px;">@L.T("Status")</th>
+                <th style="width:90px;">@L.T("Operation")</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in list)
+            {
+                var enable = enabled.TryGetValue(item.Name, out var en) ? en : true;
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@L.T(item.Title)</td>
+                    <td><i class="fa @item.Icon"></i> <span class="text-muted">@item.Icon</span></td>
+                    <td class="text-center">@item.Cols</td>
+                    <td>@L.T(item.Category)</td>
+                    <td>@(item.AdminOnly ? L.T("Administrators only") : (item.Permission.IsNullOrEmpty() ? L.T("All users") : item.Permission))</td>
+                    <td class="text-center">@(enable ? L.T("✅ Enabled") : L.T("⛔ Disabled"))</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm @(enable ? "btn-danger" : "btn-success")" onclick="toggle('@item.Name', @(!enable ? "true" : "false"))">
+                            @(enable ? L.T("Disabled") : L.T("Enabled"))
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 @section scripts {
     <script>

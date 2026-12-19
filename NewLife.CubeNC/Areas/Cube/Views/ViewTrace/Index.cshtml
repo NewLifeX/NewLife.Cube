@@ -49,29 +49,31 @@
 @if (candidates != null)
 {
     <h3>@L.T("① Theoretical candidate paths (ViewLocationHelper, 7 levels of priority)")</h3>
-    <table class="table table-bordered table-hover table-condensed vt-table">
-        <thead>
-            <tr>
-                <th style="width:60px;">@L.T("Priority")</th>
-                <th>@L.T("Candidate paths")</th>
-                <th style="width:100px;">@L.T("Physical file")</th>
-                <th style="width:100px;">@L.T("Actual hit")</th>
-            </tr>
-        </thead>
-        <tbody>
-            @for (var i = 0; i < candidates.Length; i++)
-            {
-                var cls = physical[i] ? "vt-phy" : "";
-                if (hitPath != null && hitPath.EqualIgnoreCase(candidates[i])) cls += " vt-hit";
-                <tr class="@cls">
-                    <td class="text-center">@(i + 1)</td>
-                    <td>@candidates[i]</td>
-                    <td class="text-center">@(physical[i] ? L.T("✅ Exists") : "—")</td>
-                    <td class="text-center">@(hitPath != null && hitPath.EqualIgnoreCase(candidates[i]) ? L.T("⭐ Hit") : "—")</td>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-condensed vt-table">
+            <thead>
+                <tr>
+                    <th style="width:60px;">@L.T("Priority")</th>
+                    <th>@L.T("Candidate paths")</th>
+                    <th style="width:100px;">@L.T("Physical file")</th>
+                    <th style="width:100px;">@L.T("Actual hit")</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < candidates.Length; i++)
+                {
+                    var cls = physical[i] ? "vt-phy" : "";
+                    if (hitPath != null && hitPath.EqualIgnoreCase(candidates[i])) cls += " vt-hit";
+                    <tr class="@cls">
+                        <td class="text-center">@(i + 1)</td>
+                        <td>@candidates[i]</td>
+                        <td class="text-center">@(physical[i] ? L.T("✅ Exists") : "—")</td>
+                        <td class="text-center">@(hitPath != null && hitPath.EqualIgnoreCase(candidates[i]) ? L.T("⭐ Hit") : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <h3>@L.T("② Actual lookup result of the view engine")</h3>
@@ -88,17 +90,19 @@ else if (result.Success)
 else
 {
     <div class="alert alert-danger"><strong>@L.T("No hit!")</strong>@L.T("The view was not found in any of the following locations.")</div>
-    <table class="table table-bordered table-hover table-condensed vt-table">
-        <thead>
-            <tr><th>@L.T("Actual lookup locations (in order)")</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var item in result.SearchedLocations)
-            {
-                <tr><td>@item</td></tr>
-            }
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-condensed vt-table">
+            <thead>
+                <tr><th>@L.T("Actual lookup locations (in order)")</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in result.SearchedLocations)
+                {
+                    <tr><td>@item</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <div class="alert alert-info">

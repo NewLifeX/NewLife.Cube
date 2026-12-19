@@ -134,6 +134,30 @@
                     </li>
                 }
 
+                <!-- 主题：ACE 暂无暗色，仅展示浅色默认项；深色为扩展占位，点击给出明确提示，不做假切换 -->
+                <li class="light-blue cube-theme-item">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="@L.T("Theme")" aria-label="@L.T("Theme")">
+                        <i class="ace-icon fa fa-paint-brush" aria-hidden="true"></i>
+                        <span class="cube-theme-name hidden-xs">@L.T("Theme")</span>
+                        <i class="ace-icon fa fa-caret-down" aria-hidden="true"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-right dropdown-caret cube-theme-menu">
+                        <li class="cube-theme-active">
+                            <a href="javascript:void(0);" class="cube-theme-current" data-theme="light" aria-current="true">
+                                <i class="ace-icon fa fa-check" aria-hidden="true"></i>
+                                @L.T("Light (default)")
+                            </a>
+                        </li>
+                        <li class="disabled">
+                            <a href="javascript:void(0);" class="cube-theme-disabled" data-theme="dark" aria-disabled="true" title="@L.T("ACE does not support dark theme yet")">
+                                <i class="ace-icon fa" aria-hidden="true"></i>
+                                @L.T("Dark (extension)")
+                            </a>
+                        </li>
+                        <li class="cube-theme-tip" role="status" aria-live="polite" hidden>@L.T("ACE does not support dark theme yet")</li>
+                    </ul>
+                </li>
+
                 <!--tenant-->
                 @if (set.EnableTenant && user != null)
                 {
@@ -322,6 +346,17 @@
             });
             window.location.href = url.toString();
         });
+
+        // 主题：仅浅色可用；深色为扩展占位，点击给出说明且不改变页面主题
+        $('.cube-theme-disabled').on('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).closest('.cube-theme-menu').find('.cube-theme-tip').prop('hidden', false);
+        });
+        $('.cube-theme-current').on('click', function (e) {
+            e.preventDefault();
+            $(this).closest('.cube-theme-item').removeClass('open').children('.dropdown-toggle').attr('aria-expanded', 'false');
+        });
     });
 </script>
 @if (ms.Count > 1)
@@ -432,6 +467,7 @@
         /* 品牌名称居中 */
         .navbar-header:not(.pull-right) {
             flex: 1;
+            min-width: 0;
             text-align: center;
             float: none;
         }
@@ -439,7 +475,21 @@
         .navbar-brand {
             padding: 10px 5px;
             font-size: 14px;
+            max-width: 100%;
+            min-width: 0;
+            white-space: nowrap;
         }
+
+            .navbar-brand > .ace-icon {
+                flex: 0 0 auto;
+            }
+
+            .navbar-brand > small {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
         /* 模块菜单横向隐藏 */
         .module-menu-horizontal {
             display: none;
@@ -478,12 +528,21 @@
         /* 右侧菜单 */
         .navbar-buttons.pull-right {
             float: none;
+            flex: 0 0 auto;
             margin: 0;
         }
 
             .navbar-buttons.pull-right .ace-nav {
                 display: flex;
                 align-items: center;
+            }
+
+            /* 窄屏顶栏只保留通知与用户入口，搜索/刷新/全屏/语言让位给品牌，避免横向溢出 */
+            .navbar-buttons.pull-right .ace-nav > li.cube-icon-item,
+            .navbar-buttons.pull-right .ace-nav > li.cube-lang-item,
+            .navbar-buttons.pull-right .ace-nav > li.cube-theme-item,
+            .navbar-buttons.pull-right .ace-nav > li.cube-menu-search-item {
+                display: none !important;
             }
 
                 .navbar-buttons.pull-right .ace-nav > li > a {
@@ -525,9 +584,41 @@
             right: 0;
             left: auto;
         }
+        /* 通知面板按视口两侧留白定位：右对齐铃铛会把面板左缘挤出窄屏 */
+        #navbar .cube-notify-panel {
+            position: fixed;
+            top: 47px;
+            left: 12px;
+            right: auto;
+            width: calc(100vw - 24px);
+            max-width: none;
+        }
     }
 
     /* 模块菜单响应式样式 */
+    /* 主题入口：当前浅色项高亮；深色扩展项禁用，点击后在菜单内显示原因 */
+    #navbar .cube-theme-menu {
+        min-width: 180px;
+    }
+
+    #navbar .cube-theme-active > a {
+        color: #2283c5;
+        font-weight: 600;
+    }
+
+    #navbar .cube-theme-menu > .disabled > a {
+        cursor: not-allowed;
+    }
+
+    #navbar .cube-theme-tip {
+        max-width: 260px;
+        padding: 6px 14px;
+        color: #999;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: normal;
+    }
+
     .module-toggler {
         background-color: transparent;
         border: 1px solid transparent;

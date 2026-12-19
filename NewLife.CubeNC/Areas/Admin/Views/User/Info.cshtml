@@ -315,7 +315,7 @@
     </div>
 }
 
-<!-- 安全中心：导出数据 / 注销账号（依据《个人信息保护法》） -->
+<!-- 安全中心：导出数据 / 撤销登录令牌 / 注销账号（依据《个人信息保护法》） -->
 <div class="form-section danger-zone" id="account-security">
     <div class="form-section-title">
         <i class="fa fa-shield"></i>@L.T("Security center")
@@ -329,6 +329,16 @@
             </div>
             <div class="bind-actions">
                 <a href="@Url.Action("ExportData")" class="btn btn-sm btn-info"><i class="fa fa-download"></i> @L.T("Export personal data")</a>
+            </div>
+        </div>
+        <div class="bind-row">
+            <span class="bind-ico"><i class="fa fa-ticket" aria-hidden="true"></i></span>
+            <div class="bind-main">
+                <div class="bind-title">@L.T("Revoke all sign-in tokens")</div>
+                <div class="bind-val">@L.T("Immediately invalidate all sign-in sessions of the current user, including this one; you must sign in again.")</div>
+            </div>
+            <div class="bind-actions">
+                <button type="button" class="btn btn-sm btn-warning" id="sec_revoke_tokens_btn"><i class="fa fa-sign-out"></i> @L.T("Revoke tokens")</button>
             </div>
         </div>
         <div class="bind-row">
@@ -375,6 +385,30 @@
                         if (d && d.code == 0) { alert('@L.T("Account closed")'); location.href = '@Url.Action("Login", "User", new { area = "Admin" })'; }
                         else { alert((d && d.message) || '@L.T("Account closure failed")'); }
                     }).fail(function () { alert('@L.T("Account closure failed, please try again later")'); });
+                });
+
+                // ========== 撤销所有登录令牌：确认后调用仅限本人的自助接口 ==========
+                var $revoke = $('#sec_revoke_tokens_btn');
+                $revoke.on('click', function () {
+                    if (!confirm('@L.T("Revoke all sign-in tokens? You will be signed out on all devices, including this one.")')) return;
+                    $revoke.prop('disabled', true);
+                    $.ajax({
+                        url: '@Url.Action("RevokeMyTokens", "User", new { area = "Admin" })',
+                        type: 'POST',
+                        dataType: 'json'
+                    }).done(function (d) {
+                        if (d && d.code == 0) {
+                            alert((d && d.message) || '@L.T("Operation succeeded")');
+                            location.href = '@Url.Action("Login", "User", new { area = "Admin" })';
+                        }
+                        else {
+                            $revoke.prop('disabled', false);
+                            alert((d && d.message) || '@L.T("Operation failed")');
+                        }
+                    }).fail(function () {
+                        $revoke.prop('disabled', false);
+                        alert('@L.T("Operation failed")');
+                    });
                 });
             });
         }

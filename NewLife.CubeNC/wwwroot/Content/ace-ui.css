@@ -2021,7 +2021,34 @@ body.skin-3 .cube-notify-panel > div:last-child {
     top: -1px;
 }
 
-/* 批量按钮前置勾选框图标，强化“批量处理”语义 */
+/* 批量启用/禁用：次要操作，白底中性描边（设计稿 Doc/UI设计/ACE-列表页.html 的 .toolbar .tbtn）。
+   仅按 data-url 命中启用/禁用，不影响自定义局部视图里的其他 .toolbar-batch 按钮 */
+.theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="EnableSelect" i],
+.theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="DisableSelect" i] {
+    background-color: #fff !important;
+    border-color: #d5dbe3 !important;
+    color: var(--cube-text) !important;
+    text-shadow: none;
+}
+
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="EnableSelect" i]:hover:not([disabled]),
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="EnableSelect" i]:focus:not([disabled]),
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="DisableSelect" i]:hover:not([disabled]),
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="DisableSelect" i]:focus:not([disabled]) {
+        background-color: #f4f6f9 !important;
+        border-color: #b9c4d2 !important;
+        color: var(--cube-text-title) !important;
+    }
+
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="EnableSelect" i][disabled],
+    .theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="DisableSelect" i][disabled] {
+        background-color: #f7f8fa !important;
+        border-color: #e6eaef !important;
+        color: #aab2bc !important;
+        opacity: 1 !important;
+    }
+
+/* 批量按钮前置勾选框图标，强化“批量处理”语义；启用=check-square-o，禁用=square-o */
 .theme-ace .tableTools-container .toolbar-batch .btn-purple::before {
     content: "\f096";
     font-family: FontAwesome;
@@ -2029,6 +2056,14 @@ body.skin-3 .cube-notify-panel > div:last-child {
     margin-right: 6px;
     position: relative;
     top: -1px;
+}
+
+.theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="EnableSelect" i]::before {
+    content: "\f046";
+}
+
+.theme-ace .tableTools-container .toolbar-batch .btn-purple[data-url$="DisableSelect" i]::before {
+    content: "\f096";
 }
 
 /* ---------- 列表表头：可排序提示 + 更克制的排版 ---------- */

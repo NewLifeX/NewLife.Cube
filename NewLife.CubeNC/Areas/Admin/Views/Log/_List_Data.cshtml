@@ -55,7 +55,7 @@
                 <td class="text-center">
                     @if (!entity.TraceId.IsNullOrEmpty())
                     {
-                        <a href="@StarHelper.BuildUrl(entity.TraceId)" title="@L.T("Distributed tracing for APM; restores the call chain of this event")" target="_blank">@L.T("Trace")</a>
+                        <a href="@StarHelper.BuildUrl(entity.TraceId)" title="@L.T("Distributed tracing for APM; restores the call chain of this event")" target="_blank" rel="noopener noreferrer">@L.T("Trace")</a>
                     }
                 </td>
                 <td class="text-right">@entity.LinkId.ToString("n0")</td>

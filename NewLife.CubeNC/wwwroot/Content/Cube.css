@@ -105,6 +105,13 @@
     text-overflow: ellipsis;
 }
 
+/* 表单字段说明（如以 / 分隔的长串）：允许在任意位置断行，避免撑宽页面 */
+.text-ellipsis > .middle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 /* 修正表单横向布局被-15px整体左移的问题 */
 .form-horizontal .form-group {
      margin-right: 0; 

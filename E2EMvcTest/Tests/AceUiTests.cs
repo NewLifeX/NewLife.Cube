@@ -274,11 +274,21 @@ public sealed class AceUiTests : IAsyncLifetime
             "(() => { const el = document.querySelector('.input-group-btn .btn'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(149, 133, 191)", searchBg);
 
-        // 批量操作按钮保留 ACE/Bootstrap 原生 btn-purple 背景色，不被主题覆盖成中性描边
-        var batchBackgrounds = await _page.EvaluateAsync<String[]>(
-            "() => Array.from(document.querySelectorAll('.tableTools-container .toolbar-batch .btn')).map(el => getComputedStyle(el).backgroundColor)");
-        Assert.Equal(2, batchBackgrounds.Length);
-        Assert.All(batchBackgrounds, background => Assert.Equal("rgb(149, 133, 191)", background));
+        // 批量启用/禁用：白底、#d5dbe3 中性描边、深色文字（设计稿 .toolbar .tbtn），与查询按钮紫底区分
+        // 默认未勾选时按钮为禁用态；先全选启用按钮，并等待过渡结束
+        await _page.Locator("#chkAll").CheckAsync();
+        // 背景色、边框和文字色都有过渡，等三项都到达终态再取值，避免读到过渡中的中间色
+        await _page.WaitForFunctionAsync(
+            "() => Array.from(document.querySelectorAll('.tableTools-container .toolbar-batch .btn')).every(el => { const s = getComputedStyle(el); return !el.disabled && s.backgroundColor === 'rgb(255, 255, 255)' && s.borderTopColor === 'rgb(213, 219, 227)' && s.color === 'rgb(58, 63, 68)'; })");
+        var batchStyles = await _page.EvaluateAsync<String[]>(
+            "() => Array.from(document.querySelectorAll('.tableTools-container .toolbar-batch .btn')).map(el => { const s = getComputedStyle(el); return s.backgroundColor + '|' + s.borderTopColor + '|' + s.color; })");
+        Assert.Equal(2, batchStyles.Length);
+        Assert.All(batchStyles, style => Assert.Equal("rgb(255, 255, 255)|rgb(213, 219, 227)|rgb(58, 63, 68)", style));
+
+        // 批量图标：启用=check-square-o（f046），禁用=square-o（f096）
+        var batchIcons = await _page.EvaluateAsync<String[]>(
+            "() => Array.from(document.querySelectorAll('.tableTools-container .toolbar-batch .btn')).map(el => getComputedStyle(el, '::before').content.replace(/[\"']/g, '').codePointAt(0).toString(16))");
+        Assert.Equal(new[] { "f046", "f096" }, batchIcons);
 
         // 自定义批量按钮使用的 Bootstrap 颜色类不应受“添加/高级”按钮样式影响
         var batchVariantsMatchBootstrap = await _page.EvaluateAsync<Boolean[]>(
@@ -414,8 +424,7 @@ public sealed class AceUiTests : IAsyncLifetime
         var nameAlign = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.table-data-list td.name'); return el ? getComputedStyle(el).textAlign : ''; })()");
         Assert.Equal("right", nameAlign);
-        // AI 诊断按钮存在
-        Assert.True(await _page.IsVisibleAsync("button[onclick*='CubeAI.diagnose']"), $"[{testId}] AI 诊断按钮不存在");
+        // 服务器信息页的 AI 诊断按钮已在 f5194956 按需求移除，不再作为本用例的断言
     }
 
     [Fact(DisplayName = "TC-ACE-032 服务器信息页程序集标题与描述按请求语言翻译")]
