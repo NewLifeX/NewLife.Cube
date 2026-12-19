@@ -1,12 +1,21 @@
 import { ref, watchEffect } from 'vue';
-import { loadThemeCss } from '../themes';
 import i18n from '../i18n';
+import { loadThemeCss } from '../themes';
 
 /** 主题名跟随语言：模块级常量用 getter，读到时才取当前 locale 的文案 */
 const t = (key: string): string => i18n.global.t(key);
 
-export type ThemeFamily = 'cyber' | 'forest' | 'aurora' | 'industrial';
-export type ThemeMode = 'dark' | 'light';
+export type ThemeFamily = 'qinglan' | 'qingchuan' | 'songmo' | 'mushan' | 'xuansu' | 'chapo';
+export type ThemeMode = 'light' | 'dark';
+
+/** 新设计确认的六套气质；清岚为默认。 */
+export const THEME_FAMILIES: ThemeFamily[] = ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo'];
+export const DEFAULT_THEME_FAMILY: ThemeFamily = 'qinglan';
+export const DEFAULT_THEME_MODE: ThemeMode = 'light';
+
+/** 外观偏好的本地存储键；与旧皮肤的四主题键隔离，升级后首次打开回到设计默认值。 */
+export const APPEARANCE_FAMILY_KEY = 'cube-appearance-family';
+export const APPEARANCE_MODE_KEY = 'cube-appearance-mode';
 
 export interface ThemeOption {
   id: string;
@@ -24,146 +33,40 @@ export interface ThemeGroup {
   variants: ThemeOption[];
 }
 
-// 主题分组（每个 family 有 light/dark 两个变体）
-export const THEME_GROUPS: ThemeGroup[] = [
-  {
-    id: 'cyber',
-    get label() {
-      return t('theme.cyber');
-    },
-    icon: '◉',
-    variants: [
-      {
-        id: 'cyber-dark',
-        get label() {
-          return t('theme.cyberDark');
-        },
-        icon: '🌙',
-        get description() {
-          return t('theme.cyberDarkDesc');
-        },
-        family: 'cyber',
-        mode: 'dark',
-      },
-      {
-        id: 'cyber-light',
-        get label() {
-          return t('theme.cyberLight');
-        },
-        icon: '☀️',
-        get description() {
-          return t('theme.cyberLightDesc');
-        },
-        family: 'cyber',
-        mode: 'light',
-      },
-    ],
-  },
-  {
-    id: 'forest',
-    get label() {
-      return t('theme.forest');
-    },
-    icon: '🌿',
-    variants: [
-      {
-        id: 'forest-dark',
-        get label() {
-          return t('theme.forestDark');
-        },
-        icon: '🌙',
-        get description() {
-          return t('theme.forestDarkDesc');
-        },
-        family: 'forest',
-        mode: 'dark',
-      },
-      {
-        id: 'forest-light',
-        get label() {
-          return t('theme.forestLight');
-        },
-        icon: '☀️',
-        get description() {
-          return t('theme.forestLightDesc');
-        },
-        family: 'forest',
-        mode: 'light',
-      },
-    ],
-  },
-  {
-    id: 'aurora',
-    get label() {
-      return t('theme.aurora');
-    },
-    icon: '🌌',
-    variants: [
-      {
-        id: 'aurora-dark',
-        get label() {
-          return t('theme.auroraDark');
-        },
-        icon: '🌙',
-        get description() {
-          return t('theme.auroraDarkDesc');
-        },
-        family: 'aurora',
-        mode: 'dark',
-      },
-      {
-        id: 'aurora-light',
-        get label() {
-          return t('theme.auroraLight');
-        },
-        icon: '☀️',
-        get description() {
-          return t('theme.auroraLightDesc');
-        },
-        family: 'aurora',
-        mode: 'light',
-      },
-    ],
-  },
-  {
-    id: 'industrial',
-    get label() {
-      return t('theme.industrial');
-    },
-    icon: '⚙',
-    variants: [
-      {
-        id: 'industrial-dark',
-        get label() {
-          return t('theme.industrialDark');
-        },
-        icon: '🌙',
-        get description() {
-          return t('theme.industrialDarkDesc');
-        },
-        family: 'industrial',
-        mode: 'dark',
-      },
-      {
-        id: 'industrial-light',
-        get label() {
-          return t('theme.industrialLight');
-        },
-        icon: '☀️',
-        get description() {
-          return t('theme.industrialLightDesc');
-        },
-        family: 'industrial',
-        mode: 'light',
-      },
-    ],
-  },
-];
+const FAMILY_ICONS: Record<ThemeFamily, string> = {
+  qinglan: '◐',
+  qingchuan: '◑',
+  songmo: '❖',
+  mushan: '◈',
+  xuansu: '◒',
+  chapo: '◍',
+};
 
-// 所有主题扁平列表（供 useDarkMode 等使用）
-export const THEMES: ThemeOption[] = THEME_GROUPS.flatMap(g => g.variants);
+/** 六套主题分组（每套含浅 / 深两个变体）。 */
+export const THEME_GROUPS: ThemeGroup[] = THEME_FAMILIES.map((family) => ({
+  id: family,
+  get label() {
+    return t(`theme.${family}`);
+  },
+  icon: FAMILY_ICONS[family],
+  variants: (['light', 'dark'] as ThemeMode[]).map((mode) => ({
+    id: `${family}-${mode}`,
+    get label() {
+      return `${t(`theme.${family}`)} · ${t(`appearance.${mode}`)}`;
+    },
+    icon: mode === 'light' ? '☀️' : '🌙',
+    get description() {
+      return t(`theme.${family}Desc`);
+    },
+    family,
+    mode,
+  })),
+}));
 
-// 用于下拉选择的主题选项（只显示家族层级）
+/** 所有主题扁平列表（供旧组件与外部消费者使用）。 */
+export const THEMES: ThemeOption[] = THEME_GROUPS.flatMap((group) => group.variants);
+
+/** 主题族下拉选项（旧 ThemeSwitcher 等仍在使用）。 */
 export interface ThemeSelectOption {
   id: ThemeFamily;
   label: string;
@@ -172,86 +75,110 @@ export interface ThemeSelectOption {
   family: ThemeFamily;
 }
 
-export const THEME_OPTIONS: ThemeSelectOption[] = THEME_GROUPS.map((g) => ({
-  id: g.id,
+export const THEME_OPTIONS: ThemeSelectOption[] = THEME_GROUPS.map((group) => ({
+  id: group.id,
   get label() {
-    return g.label;
+    return group.label;
   },
-  icon: g.icon,
+  icon: group.icon,
   get description() {
-    return g.label;
+    return t(`theme.${group.id}Desc`);
   },
-  family: g.id,
+  family: group.id,
 }));
 
-// ── 独立状态：Mode ———————
-const MODE_KEY = 'cube-mode';
-
-function getInitialMode(): ThemeMode {
-  const stored = localStorage.getItem(MODE_KEY) as ThemeMode | null;
-  if (stored === 'dark' || stored === 'light') return stored;
-  return 'dark';
+function readStoredFamily(): ThemeFamily {
+  if (typeof localStorage === 'undefined') return DEFAULT_THEME_FAMILY;
+  try {
+    const stored = localStorage.getItem(APPEARANCE_FAMILY_KEY) as ThemeFamily | null;
+    return stored && THEME_FAMILIES.includes(stored) ? stored : DEFAULT_THEME_FAMILY;
+  } catch {
+    return DEFAULT_THEME_FAMILY;
+  }
 }
 
-const currentMode = ref<ThemeMode>(getInitialMode());
+function readStoredMode(): ThemeMode {
+  if (typeof localStorage === 'undefined') return DEFAULT_THEME_MODE;
+  try {
+    return localStorage.getItem(APPEARANCE_MODE_KEY) === 'dark' ? 'dark' : DEFAULT_THEME_MODE;
+  } catch {
+    return DEFAULT_THEME_MODE;
+  }
+}
 
-watchEffect(() => {
-  document.documentElement.classList.toggle('dark', currentMode.value === 'dark');
-  localStorage.setItem(MODE_KEY, currentMode.value);
-});
+// ── 独立状态：Mode ———————
+const currentMode = ref<ThemeMode>(readStoredMode());
 
 // ── 独立状态：Theme ———————
-const THEME_KEY = 'cube-theme';
+const currentFamily = ref<ThemeFamily>(readStoredFamily());
 
-function getInitialFamily(): ThemeFamily {
-  const stored = localStorage.getItem(THEME_KEY) as ThemeFamily | null;
-  if (stored && THEME_GROUPS.some(g => g.id === stored)) return stored;
-  return 'cyber';
-}
-
-const currentFamily = ref<ThemeFamily>(getInitialFamily());
-
+// 把持久化偏好映射到根元素；主题令牌在 core/themes/*.css，布局由外观无关的壳层决定。
 watchEffect(() => {
-  document.documentElement.setAttribute('data-theme', currentFamily.value);
-  localStorage.setItem(THEME_KEY, currentFamily.value);
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.toggle('dark', currentMode.value === 'dark');
+  root.setAttribute('data-theme', currentFamily.value);
+  root.style.colorScheme = currentMode.value;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(APPEARANCE_FAMILY_KEY, currentFamily.value);
+      localStorage.setItem(APPEARANCE_MODE_KEY, currentMode.value);
+    } catch {
+      // 隐私模式或存储不可用时保留本次会话的外观。
+    }
+  }
 });
 
 // ── 计算属性 ———————
 const currentTheme = ref<ThemeOption>(
-  THEMES.find(t => t.family === currentFamily.value && t.mode === currentMode.value) || THEMES[0]
+  THEMES.find((item) => item.family === currentFamily.value && item.mode === currentMode.value) || THEMES[0],
 );
 const currentGroup = ref<ThemeGroup>(
-  THEME_GROUPS.find(g => g.id === currentFamily.value) || THEME_GROUPS[0]
+  THEME_GROUPS.find((group) => group.id === currentFamily.value) || THEME_GROUPS[0],
 );
 
-// 同步 currentTheme / currentGroup
 watchEffect(() => {
-  const t = THEMES.find(t => t.family === currentFamily.value && t.mode === currentMode.value);
-  if (t) currentTheme.value = t;
-  const g = THEME_GROUPS.find(g => g.id === currentFamily.value);
-  if (g) currentGroup.value = g;
+  const hit = THEMES.find((item) => item.family === currentFamily.value && item.mode === currentMode.value);
+  if (hit) currentTheme.value = hit;
+  const group = THEME_GROUPS.find((item) => item.id === currentFamily.value);
+  if (group) currentGroup.value = group;
 });
+
+/** 应用启动时调用，确保主题属性与令牌在首帧前生效。 */
+export function initAppearance(): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('dark', currentMode.value === 'dark');
+  document.documentElement.setAttribute('data-theme', currentFamily.value);
+  document.documentElement.style.colorScheme = currentMode.value;
+}
 
 export function useTheme() {
   function toggleMode() {
     currentMode.value = currentMode.value === 'dark' ? 'light' : 'dark';
   }
 
+  function setMode(mode: ThemeMode) {
+    currentMode.value = mode === 'dark' ? 'dark' : 'light';
+  }
+
   async function switchTheme(family: ThemeFamily) {
-    // 加载主题 CSS
+    if (!THEME_FAMILIES.includes(family)) return;
     await loadThemeCss(family);
     currentFamily.value = family;
   }
 
   async function setTheme(id: string) {
-    // 兼容旧用法：id 可能为 "cyber-dark" 格式，解析后分别设置
-    const theme = THEMES.find(t => t.id === id);
-    if (theme) {
-      // 加载主题 CSS
-      await loadThemeCss(theme.family);
-      currentFamily.value = theme.family;
-      currentMode.value = theme.mode;
-    }
+    // 兼容旧调用：id 为「族-明暗」格式。
+    const theme = THEMES.find((item) => item.id === id);
+    if (!theme) return;
+    await loadThemeCss(theme.family);
+    currentFamily.value = theme.family;
+    currentMode.value = theme.mode;
+  }
+
+  function resetAppearance() {
+    currentFamily.value = DEFAULT_THEME_FAMILY;
+    currentMode.value = DEFAULT_THEME_MODE;
   }
 
   return {
@@ -263,20 +190,19 @@ export function useTheme() {
     themes: THEMES,
     themeOptions: THEME_OPTIONS,
     toggleMode,
+    setMode,
     switchTheme,
     setTheme,
+    resetAppearance,
   };
 }
 
-// 便利的组合式函数
+/** 便利的组合式函数：只关心明暗。 */
 export function useDarkMode() {
   const { currentMode, toggleMode } = useTheme();
 
-  const isDark = ref(currentMode.value === 'dark');
-
-  watchEffect(() => {
-    isDark.value = currentMode.value === 'dark';
-  });
-
-  return { isDark, toggleMode };
+  return {
+    isDark: currentMode,
+    toggleMode,
+  };
 }

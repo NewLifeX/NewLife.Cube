@@ -1,0 +1,277 @@
+/**
+ * 晴川（qingchuan）· 晴空 · 清蓝
+ * 六套气质之一；只定义视觉令牌，不改变布局与组件位置。
+ * 浅色 / 深色分别校色，主色与语义色的前景对比度满足 WCAG AA。
+ */
+html[data-theme='qingchuan'] {
+  color-scheme: light;
+  /* 主色与语义色 */
+  --el-color-primary: #2563EB;
+  --el-color-primary-light-3: color-mix(in srgb, #2563EB 70%, #FFFFFF);
+  --el-color-primary-light-5: color-mix(in srgb, #2563EB 50%, #FFFFFF);
+  --el-color-primary-light-7: color-mix(in srgb, #2563EB 30%, #FFFFFF);
+  --el-color-primary-light-8: color-mix(in srgb, #2563EB 20%, #FFFFFF);
+  --el-color-primary-light-9: #E8F2FF;
+  --el-color-primary-dark-2: color-mix(in srgb, #2563EB 82%, black);
+  --el-color-success: #1D7653;
+  --el-color-success-light-3: color-mix(in srgb, #1D7653 70%, #FFFFFF);
+  --el-color-success-light-5: color-mix(in srgb, #1D7653 50%, #FFFFFF);
+  --el-color-success-light-7: color-mix(in srgb, #1D7653 30%, #FFFFFF);
+  --el-color-success-light-8: color-mix(in srgb, #1D7653 20%, #FFFFFF);
+  --el-color-success-light-9: #E5F3EC;
+  --el-color-success-dark-2: color-mix(in srgb, #1D7653 82%, black);
+  --el-color-warning: #8B5B12;
+  --el-color-warning-light-3: color-mix(in srgb, #8B5B12 70%, #FFFFFF);
+  --el-color-warning-light-5: color-mix(in srgb, #8B5B12 50%, #FFFFFF);
+  --el-color-warning-light-7: color-mix(in srgb, #8B5B12 30%, #FFFFFF);
+  --el-color-warning-light-8: color-mix(in srgb, #8B5B12 20%, #FFFFFF);
+  --el-color-warning-light-9: #FFF2DC;
+  --el-color-warning-dark-2: color-mix(in srgb, #8B5B12 82%, black);
+  --el-color-danger: #B83D40;
+  --el-color-danger-light-3: color-mix(in srgb, #B83D40 70%, #FFFFFF);
+  --el-color-danger-light-5: color-mix(in srgb, #B83D40 50%, #FFFFFF);
+  --el-color-danger-light-7: color-mix(in srgb, #B83D40 30%, #FFFFFF);
+  --el-color-danger-light-8: color-mix(in srgb, #B83D40 20%, #FFFFFF);
+  --el-color-danger-light-9: #FBEAEA;
+  --el-color-danger-dark-2: color-mix(in srgb, #B83D40 82%, black);
+  --el-color-info: #246E93;
+  --el-color-info-light-3: color-mix(in srgb, #246E93 70%, #FFFFFF);
+  --el-color-info-light-5: color-mix(in srgb, #246E93 50%, #FFFFFF);
+  --el-color-info-light-7: color-mix(in srgb, #246E93 30%, #FFFFFF);
+  --el-color-info-light-8: color-mix(in srgb, #246E93 20%, #FFFFFF);
+  --el-color-info-light-9: #E7F2F8;
+  --el-color-info-dark-2: color-mix(in srgb, #246E93 82%, black);
+  /* 中性色与表面 */
+  --el-bg-color: #FFFFFF;
+  --el-bg-color-page: #F4F7FC;
+  --el-bg-color-overlay: #FFFFFF;
+  --el-fill-color: #EDF3FA;
+  --el-fill-color-light: #F7FAFD;
+  --el-fill-color-lighter: #F7FAFD;
+  --el-fill-color-extra-light: #F7FAFD;
+  --el-fill-color-dark: #EDF3FA;
+  --el-fill-color-darker: #E3EAF4;
+  --el-fill-color-blank: #FFFFFF;
+  --el-border-color: #E3EAF4;
+  --el-border-color-light: #ECF2F9;
+  --el-border-color-lighter: #ECF2F9;
+  --el-border-color-extra-light: #ECF2F9;
+  --el-border-color-dark: #CFDBEC;
+  --el-border-color-darker: #CFDBEC;
+  --el-text-color-primary: #18243B;
+  --el-text-color-regular: #3F506A;
+  --el-text-color-secondary: #566B87;
+  --el-text-color-placeholder: #5F738E;
+  --el-text-color-disabled: #5F738E;
+  --el-box-shadow-lighter: 0 1px 2px rgba(24, 36, 59, .025), 0 10px 30px -26px rgba(24, 36, 59, .25);
+  --el-box-shadow-light: 0 1px 2px rgba(24, 36, 59, .025), 0 10px 30px -26px rgba(24, 36, 59, .25);
+  --el-box-shadow: 0 1px 2px rgba(24, 36, 59, .03), 0 16px 34px -25px rgba(24, 36, 59, .24);
+  --el-box-shadow-dark: 0 24px 64px -22px rgba(13, 36, 68, .28), 0 4px 14px rgba(13, 36, 68, .07);
+  --el-mask-color: rgba(0, 0, 0, .55);
+  /* 布局契约（仅颜色；尺寸在 theme.css） */
+  --cube-layout-sidebar-bg: #FBFCFE;
+  --cube-layout-sidebar-border-color: #ECF2F9;
+  --cube-layout-nav-bg: #FDFEFF;
+  --cube-layout-nav-border-color: #ECF2F9;
+  --cube-layout-content-bg: #F4F7FC;
+  --cube-layout-tabsview-bg: #F4F7FC;
+  --cube-layout-tabsview-border-color: #ECF2F9;
+  --cube-layout-tabsview-item-bg: transparent;
+  --cube-layout-tabsview-item-color: #566B87;
+  --cube-layout-tabsview-item-hover-bg: #EDF3FA;
+  --cube-layout-tabsview-item-active-bg: #FFFFFF;
+  --cube-layout-tabsview-item-active-color: #18243B;
+  --cube-layout-tabsview-item-border-color: #E3EAF4;
+  --cube-layout-nav-icon-btn-hover-bg: #EDF3FA;
+  --cube-layout-menu-item-color: #3F506A;
+  --cube-layout-menu-item-hover-bg: #F7FAFD;
+  --cube-layout-menu-item-hover-color: #18243B;
+  --cube-layout-menu-item-active-bg: #E8F2FF;
+  --cube-layout-menu-item-active-color: #1D51C9;
+  --cube-layout-menu-item-active-border-color: #2563EB;
+  --cube-layout-menu-icon-color: #566B87;
+  --cube-layout-menu-icon-active-color: #2563EB;
+  --cube-layout-menu-arrow-color: #5F738E;
+  --cube-layout-menu-group-title-color: #5F738E;
+  --cube-layout-nav-search-bg: #F7FAFD;
+  --cube-layout-nav-search-border-color: #ECF2F9;
+  --cube-layout-sidebar-search-bg: #F7FAFD;
+  --cube-layout-sidebar-search-border-color: #E3EAF4;
+  --cube-layout-sidebar-user-border-color: #ECF2F9;
+  /* 设计稿专用视觉令牌（白名单 --wb- 前缀） */
+  --wb-login-bg: #EEF4FD;
+  --wb-login-mist-a: rgba(117, 174, 255, .30);
+  --wb-login-mist-b: rgba(155, 193, 242, .26);
+  --wb-login-lines: rgba(43, 93, 153, .08);
+  --wb-login-card-shadow: 0 32px 82px -38px rgba(18, 55, 103, .38), 0 2px 8px rgba(18, 55, 103, .05);
+  --wb-hero-gradient: linear-gradient(116deg, #0B3B79 0%, #115BBC 48%, #2485E7 100%);
+  --wb-hero-text: #F7FBFF;
+  --wb-hero-muted: rgba(226, 241, 255, .8);
+  --wb-hero-sun: #F5D79F;
+  --wb-chart-cpu: #1868DE;
+  --wb-chart-mem: #1D9A96;
+  --wb-chart-cpu-fill: rgba(24, 104, 222, .16);
+  --wb-chart-mem-fill: rgba(29, 154, 150, .08);
+  --wb-chart-guide: rgba(22, 104, 227, .35);
+  --wb-shadow-card: 0 1px 2px rgba(24, 36, 59, .025), 0 10px 30px -26px rgba(24, 36, 59, .25);
+  --wb-shadow-card-hover: 0 1px 2px rgba(24, 36, 59, .03), 0 16px 34px -25px rgba(24, 36, 59, .24);
+  --wb-shadow-pop: 0 24px 64px -22px rgba(13, 36, 68, .28), 0 4px 14px rgba(13, 36, 68, .07);
+  --wb-shadow-btn: 0 10px 20px -12px rgba(18, 99, 216, .60);
+  --wb-avatar-admin-bg: linear-gradient(145deg, #2B76D9, #1653A7);
+  --wb-avatar-admin-ink: #F3F9FF;
+  --wb-row-hover: #F8FBFF;
+  --wb-selection-bg: #DCEBFF;
+  --wb-scrollbar-thumb: #C6D6E8;
+  --wb-tooltip-bg: #112D4E;
+  --wb-tooltip-text: #F4F9FF;
+  --wb-focus-ring: rgba(37, 99, 235, .18);
+}
+html.dark[data-theme='qingchuan'] {
+  color-scheme: dark;
+  /* 主色与语义色 */
+  --el-color-primary: #86B3FF;
+  --el-color-primary-light-3: color-mix(in srgb, #86B3FF 70%, #162233);
+  --el-color-primary-light-5: color-mix(in srgb, #86B3FF 50%, #162233);
+  --el-color-primary-light-7: color-mix(in srgb, #86B3FF 30%, #162233);
+  --el-color-primary-light-8: color-mix(in srgb, #86B3FF 20%, #162233);
+  --el-color-primary-light-9: #1A3251;
+  --el-color-primary-dark-2: color-mix(in srgb, #86B3FF 82%, black);
+  --el-color-success: #73CCA4;
+  --el-color-success-light-3: color-mix(in srgb, #73CCA4 70%, #162233);
+  --el-color-success-light-5: color-mix(in srgb, #73CCA4 50%, #162233);
+  --el-color-success-light-7: color-mix(in srgb, #73CCA4 30%, #162233);
+  --el-color-success-light-8: color-mix(in srgb, #73CCA4 20%, #162233);
+  --el-color-success-light-9: #15362B;
+  --el-color-success-dark-2: color-mix(in srgb, #73CCA4 82%, black);
+  --el-color-warning: #E6B765;
+  --el-color-warning-light-3: color-mix(in srgb, #E6B765 70%, #162233);
+  --el-color-warning-light-5: color-mix(in srgb, #E6B765 50%, #162233);
+  --el-color-warning-light-7: color-mix(in srgb, #E6B765 30%, #162233);
+  --el-color-warning-light-8: color-mix(in srgb, #E6B765 20%, #162233);
+  --el-color-warning-light-9: #342C1D;
+  --el-color-warning-dark-2: color-mix(in srgb, #E6B765 82%, black);
+  --el-color-danger: #F29490;
+  --el-color-danger-light-3: color-mix(in srgb, #F29490 70%, #162233);
+  --el-color-danger-light-5: color-mix(in srgb, #F29490 50%, #162233);
+  --el-color-danger-light-7: color-mix(in srgb, #F29490 30%, #162233);
+  --el-color-danger-light-8: color-mix(in srgb, #F29490 20%, #162233);
+  --el-color-danger-light-9: #3B2525;
+  --el-color-danger-dark-2: color-mix(in srgb, #F29490 82%, black);
+  --el-color-info: #7AC2DC;
+  --el-color-info-light-3: color-mix(in srgb, #7AC2DC 70%, #162233);
+  --el-color-info-light-5: color-mix(in srgb, #7AC2DC 50%, #162233);
+  --el-color-info-light-7: color-mix(in srgb, #7AC2DC 30%, #162233);
+  --el-color-info-light-8: color-mix(in srgb, #7AC2DC 20%, #162233);
+  --el-color-info-light-9: #16313E;
+  --el-color-info-dark-2: color-mix(in srgb, #7AC2DC 82%, black);
+  /* 中性色与表面 */
+  --el-bg-color: #162233;
+  --el-bg-color-page: #0D1522;
+  --el-bg-color-overlay: #162233;
+  --el-fill-color: #22334A;
+  --el-fill-color-light: #1C2A3E;
+  --el-fill-color-lighter: #1C2A3E;
+  --el-fill-color-extra-light: #1C2A3E;
+  --el-fill-color-dark: #22334A;
+  --el-fill-color-darker: #24354D;
+  --el-fill-color-blank: #162233;
+  --el-border-color: #24354D;
+  --el-border-color-light: #1B2D44;
+  --el-border-color-lighter: #1B2D44;
+  --el-border-color-extra-light: #1B2D44;
+  --el-border-color-dark: #324A68;
+  --el-border-color-darker: #324A68;
+  --el-text-color-primary: #EBF2FC;
+  --el-text-color-regular: #C3D2E7;
+  --el-text-color-secondary: #99B0CE;
+  --el-text-color-placeholder: #859EBC;
+  --el-text-color-disabled: #859EBC;
+  --el-box-shadow-lighter: 0 1px 0 rgba(255, 255, 255, .015) inset, 0 12px 30px -24px rgba(0, 0, 0, .8);
+  --el-box-shadow-light: 0 1px 0 rgba(255, 255, 255, .015) inset, 0 12px 30px -24px rgba(0, 0, 0, .8);
+  --el-box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 34px -22px rgba(0, 0, 0, .75);
+  --el-box-shadow-dark: 0 28px 70px -22px rgba(0, 0, 0, .76), 0 0 0 1px rgba(255, 255, 255, .03);
+  --el-mask-color: rgba(0, 0, 0, .72);
+  /* 布局契约（仅颜色；尺寸在 theme.css） */
+  --cube-layout-sidebar-bg: #101927;
+  --cube-layout-sidebar-border-color: #1B2D44;
+  --cube-layout-nav-bg: #111B2B;
+  --cube-layout-nav-border-color: #1B2D44;
+  --cube-layout-content-bg: #0D1522;
+  --cube-layout-tabsview-bg: #0D1522;
+  --cube-layout-tabsview-border-color: #1B2D44;
+  --cube-layout-tabsview-item-bg: transparent;
+  --cube-layout-tabsview-item-color: #99B0CE;
+  --cube-layout-tabsview-item-hover-bg: #22334A;
+  --cube-layout-tabsview-item-active-bg: #162233;
+  --cube-layout-tabsview-item-active-color: #EBF2FC;
+  --cube-layout-tabsview-item-border-color: #24354D;
+  --cube-layout-nav-icon-btn-hover-bg: #22334A;
+  --cube-layout-menu-item-color: #C3D2E7;
+  --cube-layout-menu-item-hover-bg: #1C2A3E;
+  --cube-layout-menu-item-hover-color: #EBF2FC;
+  --cube-layout-menu-item-active-bg: #1A3251;
+  --cube-layout-menu-item-active-color: #A4C6FF;
+  --cube-layout-menu-item-active-border-color: #86B3FF;
+  --cube-layout-menu-icon-color: #99B0CE;
+  --cube-layout-menu-icon-active-color: #86B3FF;
+  --cube-layout-menu-arrow-color: #859EBC;
+  --cube-layout-menu-group-title-color: #859EBC;
+  --cube-layout-nav-search-bg: #1C2A3E;
+  --cube-layout-nav-search-border-color: #1B2D44;
+  --cube-layout-sidebar-search-bg: #1C2A3E;
+  --cube-layout-sidebar-search-border-color: #24354D;
+  --cube-layout-sidebar-user-border-color: #1B2D44;
+  /* 设计稿专用视觉令牌（白名单 --wb- 前缀） */
+  --wb-login-bg: #091220;
+  --wb-login-mist-a: rgba(34, 105, 180, .25);
+  --wb-login-mist-b: rgba(44, 74, 136, .24);
+  --wb-login-lines: rgba(161, 199, 237, .08);
+  --wb-login-card-shadow: 0 34px 100px -40px rgba(0, 0, 0, .80), 0 1px 0 rgba(255, 255, 255, .03) inset;
+  --wb-hero-gradient: linear-gradient(116deg, #0B2545 0%, #103E74 48%, #12589C 100%);
+  --wb-hero-text: #F3F9FF;
+  --wb-hero-muted: rgba(214, 234, 255, .74);
+  --wb-hero-sun: #EBC78E;
+  --wb-chart-cpu: #78B6FF;
+  --wb-chart-mem: #67C4B9;
+  --wb-chart-cpu-fill: rgba(120, 182, 255, .16);
+  --wb-chart-mem-fill: rgba(103, 196, 185, .07);
+  --wb-chart-guide: rgba(120, 182, 255, .35);
+  --wb-shadow-card: 0 1px 0 rgba(255, 255, 255, .015) inset, 0 12px 30px -24px rgba(0, 0, 0, .8);
+  --wb-shadow-card-hover: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 34px -22px rgba(0, 0, 0, .75);
+  --wb-shadow-pop: 0 28px 70px -22px rgba(0, 0, 0, .76), 0 0 0 1px rgba(255, 255, 255, .03);
+  --wb-shadow-btn: 0 10px 22px -14px rgba(0, 0, 0, .7);
+  --wb-avatar-admin-bg: linear-gradient(145deg, #356FB8, #1C477D);
+  --wb-avatar-admin-ink: #EFF7FF;
+  --wb-row-hover: #18283D;
+  --wb-selection-bg: #213F60;
+  --wb-scrollbar-thumb: #2C425C;
+  --wb-tooltip-bg: #1B344F;
+  --wb-tooltip-text: #EFF7FF;
+  --wb-focus-ring: rgba(134, 179, 255, .23);
+}
+
+/* 深色主题的主色是浅色填充，实心主按钮需使用深色前景以保持对比度。 */
+html.dark[data-theme='qingchuan'] .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  --el-button-text-color: #0A1728;
+  --el-button-hover-text-color: #0A1728;
+  --el-button-active-text-color: #0A1728;
+  --el-button-disabled-text-color: #0A1728;
+}
+html.dark[data-theme='qingchuan'] .el-button--success:not(.is-plain):not(.is-text):not(.is-link),
+html.dark[data-theme='qingchuan'] .el-button--warning:not(.is-plain):not(.is-text):not(.is-link),
+html.dark[data-theme='qingchuan'] .el-button--danger:not(.is-plain):not(.is-text):not(.is-link),
+html.dark[data-theme='qingchuan'] .el-button--info:not(.is-plain):not(.is-text):not(.is-link) {
+  --el-button-text-color: #0A1728;
+  --el-button-hover-text-color: #0A1728;
+  --el-button-active-text-color: #0A1728;
+  --el-button-disabled-text-color: #0A1728;
+}
+html.dark[data-theme='qingchuan'] .el-pagination.is-background .el-pager li.is-active {
+  color: #0A1728;
+}
+html.dark[data-theme='qingchuan'] .el-table {
+  --el-table-row-hover-bg-color: var(--wb-row-hover);
+}
+html[data-theme='qingchuan'] .el-table {
+  --el-table-row-hover-bg-color: var(--wb-row-hover);
+}

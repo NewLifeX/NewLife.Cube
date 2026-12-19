@@ -1,0 +1,418 @@
+/**
+ * Vue 新皮肤 · 全局样式与尺寸契约
+ *
+ * 颜色与表面令牌在 core/themes/*.css；本文件只放尺寸、字体、密度和 Element Plus
+ * 组件外观规则，全部通过 --el-* 与白名单自定义令牌引用，禁止硬编码颜色。
+ */
+
+:root {
+  --el-font-family: 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --el-font-size-extra-small: 11px;
+  --el-font-size-small: 12px;
+  --el-font-size-base: 13px;
+  --el-font-size-medium: 14px;
+  --el-font-size-large: 16px;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 999px;
+  --el-component-size: 36px;
+  --el-component-size-small: 30px;
+  --el-component-size-large: 42px;
+  --el-card-padding: 20px;
+  --el-transition-duration: 200ms;
+  --el-transition-function-ease-in-out-bezier: cubic-bezier(0.22, 0.8, 0.22, 1);
+
+  /* 固定壳层几何：主题只改颜色，不改这些尺寸。 */
+  --cube-layout-sidebar-width: 232px;
+  --cube-layout-sidebar-collapsed-width: 76px;
+  --cube-layout-sidebar-logo-height: 72px;
+  --cube-layout-nav-height: 64px;
+  --cube-layout-tabsview-height: 42px;
+  --cube-layout-content-padding: 24px;
+  --cube-layout-content-max-width: 1530px;
+  --cube-layout-tabsview-item-border-radius: 8px;
+  --cube-layout-menu-item-border-radius: 9px;
+  --cube-layout-menu-item-active-border-width: 3px;
+  --cube-layout-menu-item-active-border-color: var(--el-color-primary);
+  --cube-layout-transition-duration: 220ms;
+  --cube-layout-transition-timing: cubic-bezier(0.22, 0.8, 0.22, 1);
+
+  /* 舒适档（默认）。 */
+  --cube-button-height: 36px;
+  --cube-button-height-small: 30px;
+  --cube-button-height-large: 42px;
+  --cube-table-header-height: 44px;
+  --cube-table-row-height: 54px;
+  --cube-table-cell-padding-y: 10px;
+  --cube-table-cell-padding-y-small: 8px;
+  --cube-table-cell-padding-y-large: 12px;
+  --cube-table-cell-line-height: 20px;
+  --cube-select-height: 36px;
+  --cube-select-height-small: 30px;
+  --cube-select-height-large: 42px;
+  --cube-select-option-height: 36px;
+  --cube-select-padding-y: 6px;
+  --cube-select-padding-y-large: 8px;
+  --cube-switch-height: 36px;
+  --cube-switch-height-large: 42px;
+  --cube-form-item-gap: 20px;
+  --cube-form-item-gap-large: 24px;
+  --el-menu-item-height: 40px;
+  --el-menu-sub-item-height: 38px;
+}
+
+/* 紧凑档。与 cube-density.css 的存量属性同步，沿用其读取规则。 */
+html[data-skin-density='compact'] {
+  --el-component-size: 32px;
+  --el-component-size-small: 28px;
+  --el-component-size-large: 38px;
+  --el-font-size-base: 12px;
+  --el-font-size-small: 12px;
+  --el-font-size-medium: 13px;
+  --el-font-size-large: 15px;
+  --el-card-padding: 16px;
+  --cube-button-height: 32px;
+  --cube-button-height-small: 28px;
+  --cube-button-height-large: 38px;
+  --cube-table-header-height: 40px;
+  --cube-table-row-height: 44px;
+  --cube-table-cell-padding-y: 7px;
+  --cube-table-cell-padding-y-small: 6px;
+  --cube-table-cell-padding-y-large: 9px;
+  --cube-table-cell-line-height: 18px;
+  --cube-select-height: 32px;
+  --cube-select-height-small: 28px;
+  --cube-select-height-large: 38px;
+  --cube-select-option-height: 32px;
+  --cube-select-padding-y: 4px;
+  --cube-select-padding-y-large: 6px;
+  --cube-switch-height: 32px;
+  --cube-switch-height-large: 38px;
+  --cube-form-item-gap: 16px;
+  --cube-form-item-gap-large: 18px;
+  --el-menu-item-height: 36px;
+  --el-menu-sub-item-height: 34px;
+}
+
+html[data-skin-density='comfortable'] {
+  --el-component-size: 36px;
+  --el-component-size-small: 30px;
+  --el-component-size-large: 42px;
+  --el-font-size-base: 13px;
+  --el-card-padding: 20px;
+  --cube-table-row-height: 54px;
+  --cube-button-height: 36px;
+  --cube-select-height: 36px;
+  --cube-switch-height: 36px;
+  --cube-form-item-gap: 20px;
+}
+
+:root[data-cube-density='compact'] {
+  --cube-density-index: 0;
+  --cube-density-row-height: 44px;
+  --cube-density-toolbar-height: 48px;
+  --cube-density-top-gap: 4px;
+  --cube-density-panel-radius: 16px;
+  --cube-table-row-height: 44px;
+  --cube-table-cell-padding-y: 7px;
+  --cube-table-cell-line-height: 18px;
+}
+
+:root[data-cube-density='medium'] {
+  --cube-density-index: 1;
+  --cube-density-row-height: 54px;
+  --cube-density-toolbar-height: 54px;
+  --cube-density-top-gap: 8px;
+  --cube-density-panel-radius: 16px;
+  --cube-table-row-height: 54px;
+  --cube-table-cell-padding-y: 10px;
+  --cube-table-cell-line-height: 20px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--el-bg-color-page);
+  color: var(--el-text-color-primary);
+  font-family: var(--el-font-family);
+  font-size: var(--el-font-size-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--wb-scrollbar-thumb);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--el-text-color-placeholder);
+  background-clip: padding-box;
+}
+
+::selection {
+  background: var(--wb-selection-bg);
+  color: var(--el-text-color-primary);
+}
+
+a {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+/* ── Element Plus 基础外观：统一圆角、表面与交互反馈 ── */
+.el-button {
+  border-radius: var(--el-border-radius-base);
+  font-weight: 500;
+}
+
+.el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  box-shadow: var(--wb-shadow-btn);
+}
+
+.el-button:not(.is-text):not(.is-link) {
+  transition:
+    background-color var(--el-transition-duration-fast),
+    border-color var(--el-transition-duration-fast),
+    color var(--el-transition-duration-fast),
+    box-shadow var(--el-transition-duration-fast);
+}
+
+.el-input {
+  --el-input-border-radius: var(--el-border-radius-base);
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--el-border-radius-base);
+}
+
+.el-input__wrapper,
+.el-select__wrapper {
+  background-color: var(--el-bg-color);
+}
+
+.el-textarea__inner {
+  background-color: var(--el-bg-color);
+  padding: 9px 12px;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow:
+    0 0 0 1px var(--el-color-primary) inset,
+    0 0 0 3px var(--wb-focus-ring);
+}
+
+.el-form-item__label {
+  color: var(--el-text-color-regular);
+  font-size: var(--el-font-size-small);
+  font-weight: 500;
+}
+
+.el-card {
+  --el-card-border-radius: 16px;
+  border-color: var(--el-border-color-lighter);
+  border-radius: 16px;
+  background: var(--el-bg-color);
+  box-shadow: var(--wb-shadow-card);
+}
+
+.el-card__header {
+  padding: 16px 20px;
+  border-bottom-color: var(--el-border-color-lighter);
+}
+
+.el-card__body {
+  padding: 0;
+}
+
+.el-tag {
+  --el-tag-border-radius: 6px;
+  font-weight: 500;
+}
+
+.el-table {
+  --el-table-text-color: var(--el-text-color-regular);
+  --el-table-header-text-color: var(--el-text-color-secondary);
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-bg-color: var(--el-bg-color);
+  --el-table-tr-bg-color: var(--el-bg-color);
+  --el-table-row-hover-bg-color: var(--wb-row-hover);
+  --el-table-current-row-bg-color: var(--el-color-primary-light-9);
+  --el-table-border-color: var(--el-border-color-lighter);
+  --el-table-border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  font-size: var(--el-font-size-base);
+}
+
+.el-table th.el-table__cell {
+  font-size: var(--el-font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.el-table .el-table__cell {
+  padding: var(--cube-table-cell-padding-y) 0;
+}
+
+.el-table .cell {
+  line-height: var(--cube-table-cell-line-height);
+}
+
+.el-table::before,
+.el-table--border::after {
+  background-color: var(--el-border-color-lighter);
+}
+
+.el-tabs__item {
+  color: var(--el-text-color-secondary);
+}
+
+.el-tabs__item.is-active,
+.el-tabs__item:hover {
+  color: var(--el-color-primary);
+}
+
+.el-tabs__active-bar {
+  border-radius: 4px;
+}
+
+.el-tabs__nav-wrap::after {
+  background-color: var(--el-border-color-lighter);
+}
+
+.el-pagination {
+  --el-pagination-border-radius: 8px;
+  --el-pagination-button-bg-color: transparent;
+  font-weight: 500;
+}
+
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .btn-prev {
+  border-radius: 8px;
+  background-color: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  border-color: var(--el-color-primary);
+  background-color: var(--el-color-primary);
+  color: var(--el-color-white);
+}
+
+.el-popper.is-light {
+  border-color: var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--wb-shadow-pop);
+}
+
+.el-popover.el-popper {
+  padding: 14px 16px;
+}
+
+.el-dropdown-menu {
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.el-dropdown-menu__item {
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.el-dialog {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--wb-shadow-pop);
+}
+
+.el-dialog__header {
+  padding: 20px 24px 14px;
+  margin-right: 0;
+}
+
+.el-dialog__body {
+  padding: 8px 24px 18px;
+}
+
+.el-dialog__footer {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.el-drawer {
+  box-shadow: var(--wb-shadow-pop);
+}
+
+.el-drawer__header {
+  margin-bottom: 0;
+  padding: 20px 24px 14px;
+  color: var(--el-text-color-primary);
+}
+
+.el-drawer__body {
+  padding: 8px 24px 20px;
+}
+
+.el-drawer__footer {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.el-message-box {
+  border-radius: 16px;
+  border-color: var(--el-border-color-lighter);
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--wb-shadow-pop);
+}
+
+.el-message {
+  border-radius: 12px;
+}
+
+.el-alert {
+  border-radius: 12px;
+}
+
+.el-badge__content {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.el-switch {
+  --el-switch-on-color: var(--el-color-primary);
+}
+
+.el-empty {
+  --el-empty-padding: 28px 0;
+}
+
+.el-skeleton__item {
+  border-radius: 8px;
+}
+
+/* 全局 AI 助手浮球低于遮罩 / 抽屉 / 弹窗层，避免遮住底部操作按钮。 */
+.ai-assistant {
+  z-index: 900 !important;
+}

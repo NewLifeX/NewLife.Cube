@@ -1,0 +1,54 @@
+/* 外观抽屉主题缩略图色块；颜色集中在本文件，组件只引用 --wb-preview-*。 */
+.theme-preview[data-preview-family='qinglan'] {
+  --wb-preview-page: #F3F6F5;
+  --wb-preview-surface: #FFFFFF;
+  --wb-preview-primary: #2C5FA8;
+  --wb-preview-soft: #E8F0FA;
+  --wb-preview-sidebar: #FAFCFB;
+  --wb-preview-text: #17292C;
+}
+
+.theme-preview[data-preview-family='qingchuan'] {
+  --wb-preview-page: #F4F7FC;
+  --wb-preview-surface: #FFFFFF;
+  --wb-preview-primary: #2563EB;
+  --wb-preview-soft: #E8F2FF;
+  --wb-preview-sidebar: #FBFCFE;
+  --wb-preview-text: #18243B;
+}
+
+.theme-preview[data-preview-family='songmo'] {
+  --wb-preview-page: #F3F0E8;
+  --wb-preview-surface: #FFFDF8;
+  --wb-preview-primary: #2D6354;
+  --wb-preview-soft: #E3EEE8;
+  --wb-preview-sidebar: #FAF7EF;
+  --wb-preview-text: #292A24;
+}
+
+.theme-preview[data-preview-family='mushan'] {
+  --wb-preview-page: #F4F1F9;
+  --wb-preview-surface: #FFFFFF;
+  --wb-preview-primary: #5B4BB5;
+  --wb-preview-soft: #ECE8F8;
+  --wb-preview-sidebar: #FAF8FE;
+  --wb-preview-text: #241F35;
+}
+
+.theme-preview[data-preview-family='xuansu'] {
+  --wb-preview-page: #F4F4F2;
+  --wb-preview-surface: #FFFFFF;
+  --wb-preview-primary: #1F1F1D;
+  --wb-preview-soft: #ECECE8;
+  --wb-preview-sidebar: #FBFBF9;
+  --wb-preview-text: #181816;
+}
+
+.theme-preview[data-preview-family='chapo'] {
+  --wb-preview-page: #F5F0E7;
+  --wb-preview-surface: #FFFDF8;
+  --wb-preview-primary: #7F532F;
+  --wb-preview-soft: #F2E6D5;
+  --wb-preview-sidebar: #FAF6EE;
+  --wb-preview-text: #2B2116;
+}
