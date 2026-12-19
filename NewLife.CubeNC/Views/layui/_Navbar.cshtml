@@ -237,7 +237,7 @@
                     window.cubeRefreshTab();
                     return;
                 }
-                var frame = document.querySelector('.cube-tab-item.layui-show iframe') || document.querySelector('.cube-tab-content iframe');
+                var frame = document.querySelector('.cube-tab-content > .layui-tab-item.layui-show iframe') || document.querySelector('.cube-tab-content iframe');
                 if (frame) frame.src = frame.src;
             });
         }

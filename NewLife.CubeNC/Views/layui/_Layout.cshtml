@@ -4,6 +4,7 @@
 @{
     var set = NewLife.Cube.CubeSetting.Current;
     var set2 = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
+    var dbclickEnable = set2.EnableTableDoubleClick;
 
     var title = ViewBag.Title + "";
     if (set.TitlePrefix && title != "" && !title.Contains(" - "))
@@ -49,6 +50,7 @@
     <link rel="stylesheet" href="@res/bootstrap/css/bootstrap.min.css?v=@ver">
     <link rel="stylesheet" href="@res/bootstrap/css/font-awesome.min.css?v=@ver">
     <link rel="stylesheet" href="@res/layui/css/layui.css?v=@ver">
+    <link rel="stylesheet" href="@res/artDialog/css/ui-dialog.css?v=@ver">
     @* ace-ui.css 提供工作台组件、数据表、表单、分页器等 Cube 内容组件基线；layui_cube.css 在其上做 layui 化覆盖 *@
     <link rel="stylesheet" href="@res/Cube.css?v=@ver">
     <link rel="stylesheet" href="@res/ace-ui.css?v=@ver">
@@ -89,6 +91,10 @@
             </div>
         }
         @RenderBody()
+        @if (set2.EnableFooter)
+        {
+            @await Html.PartialAsync("_Layout_Footer")
+        }
     </div>
 
     <!-- 脚本 -->
@@ -178,6 +184,8 @@
         {
             <text>
             $('.multiselect').each(function () {
+                // 只读详情页在 fieldset[disabled] 内；跳过禁用控件，保持原生只读外观
+                if (this.disabled || $(this).closest('fieldset[disabled]').length > 0) return;
                 $(this).multiselect({
                     enableFiltering: $(this).children().length > 10,
                     buttonClass: 'btn btn-white btn-primary',
@@ -207,6 +215,18 @@
             $("input.chkSwitch").bootstrapSwitch();
         })
     </script>
+    @if (dbclickEnable)
+    {
+        <script>
+            $(function () {
+                $('tr').dblclick(function () {
+                    var row = $(this).closest('tr');
+                    var findcell = row.find('.editcell');
+                    if (findcell.length > 0) window.location.href = findcell.attr('href');
+                });
+            });
+        </script>
+    }
 
     @*artDialog*@
     <script src="@res/artDialog/dist/dialog-plus-min.js?v=@ver"></script>

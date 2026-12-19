@@ -9,6 +9,7 @@
 
 	var obj = (Object)Model;
 	var list = ViewBag.Fields as IList<DataField>;
+	var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
 	var dic = list
 		.GroupBy(e => e.Category + "")
 		.OrderBy(e => e.Key.IsNullOrEmpty() ? 0 : 1)
@@ -56,7 +57,10 @@
         <div class="layui-col-md12">
             <div class="layui-panel" id="cube_panel">
                 <div class="layui-btn-container">
-                    @await Html.PartialAsync("_Object_Nav", obj)
+                    @if (!set.NavView.IsNullOrEmpty())
+                    {
+                        @await Html.PartialAsync(set.NavView, obj)
+                    }
                 </div>
 
                 @using (Html.BeginForm("Update", null, FormMethod.Post, new { @class = "layui-form", @ha = "123" }))
@@ -79,7 +83,7 @@
 						var dis = pi.DisplayName;
 						var des = pi.Description;
 						var dataSource = pi.DataSource;
-                            var model = new ItemModel(name, val, pi.Type);
+                            var model = new ItemModel(name, val, pi.Type) { ItemType = pi.ItemType };
 
                             <div class="layui-form-item">
                                 <label class="layui-form-label" for="@name">@(dis)</label>
@@ -106,6 +110,7 @@
                                             break;
                                     }
                           								}
+								@Html.ValidationMessage(name)
       </div>
                                 <div class="layui-form-mid layui-word-aux">@des</div>
                             </div>
@@ -115,8 +120,8 @@
                     @if (this.Has(PermissionFlags.Update))
                     {
                         <div class="layui-form-item" style="text-align:center">
-                            <button type="submit" class="layui-btn" lay-submit>@L.T("Save")</button>
-                            <button class="layui-btn layui-btn-primary" lay-filter="cancel">@L.T("Cancel")</button>
+                            <button type="submit" class="layui-btn">@L.T("Save")</button>
+                            <button type="button" class="layui-btn layui-btn-primary" onclick="history.go(-1);">@L.T("Cancel")</button>
                         </div>
                     }
                 }

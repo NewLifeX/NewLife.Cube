@@ -98,6 +98,16 @@ layui.use(['element_cube', 'layer', 'util'], function () {
     // 标识框架名称
     window.frameName = 'layui';
 
+    // 顶栏刷新入口：只重载当前活动标签的内容 iframe，避免误刷到隐藏的首页标签
+    window.cubeRefreshTab = function () {
+        var frame = $('.cube-tab-content > .layui-tab-item.layui-show iframe').get(0) || $('.cube-tab-content iframe').get(0);
+        if (frame) {
+            frame.src = frame.src;
+            return true;
+        }
+        return false;
+    };
+
     // 添加标签
     window.cubeAddTab = function cubeAddTab(url, title) {
 
