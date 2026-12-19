@@ -3,56 +3,79 @@
 
   数据来自 GET /Auth/Tenants（只返回本人成员关系，包含停用关系与停用租户）。
   支持切换租户与返回系统后台（仅系统管理员）；切换成功后整页刷新，菜单与数据随租户变化。
+  新版样式：页头 + 卡片化表格工具栏；窄屏表格在容器内横向滚动，不撑破页面。
 -->
 <template>
-  <div v-loading="loading" class="tenants-page">
-    <div class="page-head">
-      <h2 class="page-title">{{ t('tenant.myTenants') }}</h2>
-      <el-button link type="primary" @click="goProfile">{{ t('userMenu.profile') }}</el-button>
-    </div>
+  <div v-loading="loading" class="account-page tenants-page">
+    <header class="page-heading">
+      <div class="page-heading-copy">
+        <div class="page-kicker">{{ t('profile.title') }}</div>
+        <h1 class="page-title">{{ t('tenant.myTenants') }}</h1>
+      </div>
+      <div class="page-actions">
+        <el-button @click="goProfile">
+          <el-icon><ArrowLeft /></el-icon>
+          <span>{{ t('userMenu.profile') }}</span>
+        </el-button>
+      </div>
+    </header>
 
-    <el-card class="tenants-card" shadow="never">
-      <el-table v-if="items.length > 0" :data="items" stripe>
-        <el-table-column :label="t('tenant.name')" min-width="160">
-          <template #default="{ row }">
-            <span class="tenant-name">{{ row.name || row.code || `#${row.tenantId}` }}</span>
-            <el-tag v-if="row.isCurrent" type="success" size="small" class="tenant-tag">
-              {{ t('tenant.currentTenant') }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="code" :label="t('tenant.code')" min-width="120" />
-        <el-table-column :label="t('profile.role')" min-width="140">
-          <template #default="{ row }">{{ row.roleNames || '-' }}</template>
-        </el-table-column>
-        <el-table-column :label="t('common.status')" width="110">
-          <template #default="{ row }">
-            <el-tag :type="row.enable && row.tenantEnable ? 'success' : 'info'" size="small">
-              {{ row.enable && row.tenantEnable ? t('profile.enabled') : t('profile.disabled') }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column :label="t('tenant.joinedAt')" min-width="160">
-          <template #default="{ row }">{{ dateText(row.joinTime) }}</template>
-        </el-table-column>
-        <el-table-column :label="t('common.actions')" width="140">
-          <template #default="{ row }">
-            <el-button
-              v-if="!row.isCurrent && row.canSwitch"
-              type="primary"
-              link
-              :loading="switching"
-              @click="switchTenant(row.tenantId)"
-            >
-              {{ t('tenant.switch') }}
-            </el-button>
-            <span v-else-if="row.isCurrent" class="tenant-muted">
-              {{ t('tenant.currentTenant') }}
-            </span>
-            <span v-else class="tenant-muted">{{ t('profile.disabled') }}</span>
-          </template>
-        </el-table-column>
-      </el-table>
+    <section class="account-card tenants-card">
+      <header class="tenants-card-head">
+        <div class="tenants-title">
+          <span class="tenants-icon">
+            <el-icon><OfficeBuilding /></el-icon>
+          </span>
+          <h2>{{ t('tenant.myTenants') }}</h2>
+        </div>
+        <span v-if="items.length > 0" class="tenants-count">
+          {{ t('grid.total', { total: items.length, unit: t('grid.unit') }) }}
+        </span>
+      </header>
+
+      <div v-if="items.length > 0" class="table-wrap">
+        <el-table :data="items" class="tenants-table">
+          <el-table-column :label="t('tenant.name')" min-width="180">
+            <template #default="{ row }">
+              <span class="tenant-name">{{ row.name || row.code || `#${row.tenantId}` }}</span>
+              <el-tag v-if="row.isCurrent" type="success" size="small" effect="light" class="tenant-tag">
+                {{ t('tenant.currentTenant') }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="code" :label="t('tenant.code')" min-width="120" />
+          <el-table-column :label="t('profile.role')" min-width="150">
+            <template #default="{ row }">{{ row.roleNames || '-' }}</template>
+          </el-table-column>
+          <el-table-column :label="t('common.status')" width="110">
+            <template #default="{ row }">
+              <el-tag :type="row.enable && row.tenantEnable ? 'success' : 'info'" size="small" effect="light">
+                {{ row.enable && row.tenantEnable ? t('profile.enabled') : t('profile.disabled') }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column :label="t('tenant.joinedAt')" min-width="170">
+            <template #default="{ row }">{{ dateText(row.joinTime) }}</template>
+          </el-table-column>
+          <el-table-column :label="t('common.actions')" width="140" fixed="right">
+            <template #default="{ row }">
+              <el-button
+                v-if="!row.isCurrent && row.canSwitch"
+                type="primary"
+                link
+                :loading="switching"
+                @click="switchTenant(row.tenantId)"
+              >
+                {{ t('tenant.switch') }}
+              </el-button>
+              <span v-else-if="row.isCurrent" class="tenant-muted">
+                {{ t('tenant.currentTenant') }}
+              </span>
+              <span v-else class="tenant-muted">{{ t('profile.disabled') }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
 
       <el-empty v-else-if="!loading" :description="t('tenant.noTenants')" />
 
@@ -61,7 +84,7 @@
           {{ t('tenant.systemConsole') }}
         </el-button>
       </div>
-    </el-card>
+    </section>
   </div>
 </template>
 
@@ -70,8 +93,11 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
+import { ArrowLeft, OfficeBuilding } from '@element-plus/icons-vue';
 import request from '../utils/request';
 import { switchTenant as switchTenantApi, isRequestLayerError } from '../utils/loginApi';
+
+defineOptions({ name: 'PageTenants' });
 
 /** 租户成员关系（对齐 /Auth/Tenants 的 items） */
 interface TenantMembership {
@@ -156,45 +182,179 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
-.tenants-page {
-  max-width: 960px;
+<style lang="scss" scoped>
+.account-page {
+  width: 100%;
+  max-width: var(--cube-layout-content-max-width, 1530px);
+  min-width: 0;
   margin: 0 auto;
-  padding: 24px 16px;
+  box-sizing: border-box;
+  color: var(--el-text-color-primary);
 }
 
-.page-head {
+.tenants-page {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-heading-copy {
+  min-width: 0;
+}
+
+.page-kicker {
+  margin-bottom: 2px;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .page-title {
   margin: 0;
-  font-size: 22px;
-  font-weight: 600;
   color: var(--el-text-color-primary);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+
+  :deep(.el-button) {
+    height: 36px;
+    margin-left: 0;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+}
+
+.account-card {
+  min-width: 0;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 16px;
+  background: var(--el-bg-color);
+  box-shadow: var(--wb-shadow-card);
+  box-sizing: border-box;
 }
 
 .tenants-card {
-  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tenants-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  box-sizing: border-box;
+}
+
+.tenants-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    color: var(--el-text-color-primary);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+.tenants-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-size: 16px;
+}
+
+.tenants-count {
+  flex: none;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.tenants-table {
+  width: 100%;
 }
 
 .tenant-name {
   margin-right: 8px;
+  color: var(--el-text-color-primary);
+  font-weight: 550;
 }
 
 .tenant-tag {
-  margin-left: 4px;
+  flex: none;
 }
 
 .tenant-muted {
-  font-size: 13px;
   color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .tenant-console {
-  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 760px) {
+  .page-heading {
+    align-items: stretch;
+  }
+
+  .page-actions {
+    width: 100%;
+
+    :deep(.el-button) {
+      flex: 1;
+    }
+  }
+
+  .tenants-card {
+    border-radius: 14px;
+  }
+
+  .tenants-card-head {
+    padding: 12px 14px;
+  }
+
+  .tenant-console {
+    padding: 12px 14px;
+  }
 }
 </style>
