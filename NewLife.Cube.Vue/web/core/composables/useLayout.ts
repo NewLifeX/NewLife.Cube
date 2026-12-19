@@ -1,5 +1,6 @@
 import { ref, shallowRef, computed, markRaw, type Component } from 'vue';
 import VueLayout from '../layouts/VueLayout/index.vue';
+import i18n from '../i18n';
 
 /**
  * 布局选项描述。
@@ -21,9 +22,9 @@ export const STORAGE_KEY = 'cube-layout';
 export const BUILT_IN_LAYOUTS: LayoutOption[] = [
   {
     id: 'vue',
-    label: 'Vue 统一壳层',
+    get label() { return i18n.global.t('layout.vueShell'); },
     icon: '◈',
-    description: '固定导航、留白与组件位置的 Vue 新皮肤壳层',
+    get description() { return i18n.global.t('layout.vueShellDescription'); },
     component: markRaw(VueLayout),
   },
 ];

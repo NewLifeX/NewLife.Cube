@@ -86,7 +86,7 @@ watch(
       <TenantSwitcher />
     </div>
 
-    <nav class="vue-nav" aria-label="主导航">
+    <nav class="vue-nav" :aria-label="t('menu.sidebarTitle')">
       <button
         type="button"
         class="vue-nav-item vue-home-item"

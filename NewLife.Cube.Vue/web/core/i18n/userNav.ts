@@ -43,6 +43,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': '登录账号',
     'userDetail.role': '角色',
     'userDetail.department': '部门',
+    'layout.vueShell': 'Vue 统一壳层',
+    'layout.vueShellDescription': '固定导航、留白与组件位置的 Vue 新皮肤壳层',
   },
   'zh-TW': {
     'userNav.ariaLabel': '使用者導覽',
@@ -82,6 +84,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': '登入帳號',
     'userDetail.role': '角色',
     'userDetail.department': '部門',
+    'layout.vueShell': 'Vue 統一殼層',
+    'layout.vueShellDescription': '固定導覽、留白與元件位置的 Vue 新皮膚殼層',
   },
   'en-US': {
     'userNav.ariaLabel': 'User navigation',
@@ -121,6 +125,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Account',
     'userDetail.role': 'Role',
     'userDetail.department': 'Department',
+    'layout.vueShell': 'Vue unified shell',
+    'layout.vueShellDescription': 'Vue skin shell with fixed navigation, spacing and component positions',
   },
   'es-ES': {
     'userNav.ariaLabel': 'Navegación de usuario',
@@ -160,6 +166,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Cuenta',
     'userDetail.role': 'Rol',
     'userDetail.department': 'Departamento',
+    'layout.vueShell': 'Capa unificada de Vue',
+    'layout.vueShellDescription': 'Capa de Vue con navegación, espaciado y posiciones de componentes fijas',
   },
   'de-DE': {
     'userNav.ariaLabel': 'Benutzernavigation',
@@ -199,6 +207,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Konto',
     'userDetail.role': 'Rolle',
     'userDetail.department': 'Abteilung',
+    'layout.vueShell': 'Einheitliche Vue-Hülle',
+    'layout.vueShellDescription': 'Vue-Hülle mit fester Navigation, Abständen und Komponentenpositionen',
   },
   'ja-JP': {
     'userNav.ariaLabel': 'ユーザーナビゲーション',
@@ -238,6 +248,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'アカウント',
     'userDetail.role': 'ロール',
     'userDetail.department': '部署',
+    'layout.vueShell': 'Vue 統合シェル',
+    'layout.vueShellDescription': 'ナビゲーション、余白、コンポーネント位置を固定した Vue シェル',
   },
   'fr-FR': {
     'userNav.ariaLabel': 'Navigation utilisateur',
@@ -277,6 +289,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Compte',
     'userDetail.role': 'Rôle',
     'userDetail.department': 'Département',
+    'layout.vueShell': 'Coque Vue unifiée',
+    'layout.vueShellDescription': 'Coque Vue à navigation, espacement et positions de composants fixes',
   },
   'pt-BR': {
     'userNav.ariaLabel': 'Navegação do usuário',
@@ -316,6 +330,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Conta',
     'userDetail.role': 'Função',
     'userDetail.department': 'Departamento',
+    'layout.vueShell': 'Casca Vue unificada',
+    'layout.vueShellDescription': 'Casca Vue com navegação, espaçamento e posições de componentes fixos',
   },
   'ru-RU': {
     'userNav.ariaLabel': 'Навигация пользователя',
@@ -355,6 +371,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'Учетная запись',
     'userDetail.role': 'Роль',
     'userDetail.department': 'Подразделение',
+    'layout.vueShell': 'Единая оболочка Vue',
+    'layout.vueShellDescription': 'Оболочка Vue с фиксированной навигацией, отступами и расположением компонентов',
   },
   'ko-KR': {
     'userNav.ariaLabel': '사용자 탐색',
@@ -394,6 +412,8 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': '계정',
     'userDetail.role': '역할',
     'userDetail.department': '부서',
+    'layout.vueShell': 'Vue 통합 셸',
+    'layout.vueShellDescription': '탐색, 여백, 구성 요소 위치가 고정된 Vue 셸',
   },
   'ar-SA': {
     'userNav.ariaLabel': 'تنقل المستخدم',
@@ -433,5 +453,7 @@ export const USER_NAV_MESSAGES: Record<string, Record<string, string>> = {
     'userDetail.account': 'الحساب',
     'userDetail.role': 'الدور',
     'userDetail.department': 'القسم',
+    'layout.vueShell': 'هيكل Vue الموحد',
+    'layout.vueShellDescription': 'هيكل Vue بمواضع تنقل ومسافات ومكونات ثابتة',
   },
 };
