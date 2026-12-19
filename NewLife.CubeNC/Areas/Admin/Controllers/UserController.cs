@@ -971,6 +971,32 @@ public class UserController : EntityController<User, UserModel>
         return RedirectToAction("Edit", new { id });
     }
 
+    /// <summary>撤销当前用户的所有登录令牌。仅限本人自助操作，不接受用户编号，避免越权撤销他人令牌</summary>
+    /// <returns></returns>
+    [HttpPost]
+    [EntityAuthorize]
+    public ActionResult RevokeMyTokens()
+    {
+        var user = ManageProvider.User as User;
+        if (user == null || user.Id <= 0)
+        {
+            if (IsJsonRequest) return Json(500, L.T("Please sign in again"));
+            return RedirectToAction("Login");
+        }
+
+        var count = UserToken.RevokeByUser(user.Id);
+
+        // 令牌只拦截 JWT，已认证的浏览器会话还保存在 SessionProvider 的内存缓存中，需要一并清理才能立即下线
+        SessionProvider.Instance.RemoveUserSessions(user.Id);
+
+        LogProvider.Provider.WriteLog(L.TLog("User"), L.TLog("Revoke tokens"), true,
+            L.TLog("Revoked {0} tokens of user [{1}].", count, user.Name), user.Id, user.Name);
+
+        if (IsJsonRequest) return Json(0, L.T("Revoked {0} tokens.", count));
+
+        return RedirectToAction(nameof(Info));
+    }
+
     /// <summary>我的租户。展示当前用户加入的全部租户，并允许切换</summary>
     /// <returns></returns>
     [EntityAuthorize]

@@ -859,7 +859,7 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         if (!base.ValidateUploadFile(file, out error)) return false;
 
         var ext = Path.GetExtension(file.FileName);
-        if (!ext.EqualIgnoreCase(".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".svg"))
+        if (!ext.EqualIgnoreCase(".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff"))
         {
             error = L.T("Only image files can be uploaded.");
             return false;
@@ -1279,4 +1279,3 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
     }
     #endregion
 }
-

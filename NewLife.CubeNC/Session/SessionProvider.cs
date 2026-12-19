@@ -44,6 +44,37 @@ public class SessionProvider
 
         Cache.Remove(sessionKey);
     }
+
+    /// <summary>移除指定用户的全部会话。用于撤销令牌、强制下线等需要立即让登录状态失效的场景</summary>
+    /// <param name="userId">用户编号</param>
+    /// <returns>实际移除的会话数</returns>
+    public virtual Int32 RemoveUserSessions(Int32 userId)
+    {
+        if (userId <= 0) return 0;
+
+        var count = 0;
+        // Keys 在部分缓存实现中可能是实时视图，先复制快照再遍历
+        foreach (var key in Cache.Keys.ToArray())
+        {
+            IDictionary<String, Object> session;
+            if (Cache is MemoryCache mc)
+            {
+                // 只读已有缓存项，避免 GetDictionary 为已过期键或非会话缓存项新建空字典
+                if (!mc.TryGetValue<IDictionary<String, Object>>(key, out session) || session == null) continue;
+            }
+            else
+            {
+                // Redis 等缓存以哈希结构保存会话
+                session = Cache.GetDictionary<Object>(key);
+            }
+
+            if (session == null || !session.TryGetValue("userId", out var value) || value.ToInt() != userId) continue;
+
+            count += Cache.Remove(key);
+        }
+
+        return count;
+    }
 }
 
 

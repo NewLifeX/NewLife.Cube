@@ -1,6 +1,10 @@
 @using NewLife;
 @{
-    Layout = "_Layout.cshtml";
+    // 共享视图的 Layout="_Layout.cshtml" 会解析到精简的 Shared/_Layout（只有 bootstrap），
+    // 导致状态卡片没有 ace-ui.css 样式。ACE 主题改用自己的布局；其他主题保持原有精简布局，
+    // 避免改变这些主题在匿名状态页下的渲染外壳。
+    var theme = NewLife.Cube.ThemeHelper.GetTheme();
+    Layout = theme.EqualIgnoreCase("ACE") ? "~/Views/ACE/_Layout.cshtml" : "_Layout.cshtml";
 
     var code = ViewBag.StatusCode as Int32? ?? 404;
     var retry = ViewData["StatusRetryAfter"] + "";

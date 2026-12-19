@@ -239,6 +239,10 @@ public class SsoClientService : ISsoClientService
         if (set.SessionTimeout > 0)
         {
             var expire = TimeSpan.FromSeconds(set.SessionTimeout);
+
+            // 先建立带 jti 的 UserToken 与 JWT，再写 Cookie。否则 SaveCookie 回退到无 jti 的旧令牌，
+            // 之后“撤销登录令牌/强制下线”无法让它失效，浏览器仍可凭旧令牌自动登录。
+            httpContext.IssueLoginToken(user, expire);
             prv.SaveCookie(user, expire, httpContext);
         }
 

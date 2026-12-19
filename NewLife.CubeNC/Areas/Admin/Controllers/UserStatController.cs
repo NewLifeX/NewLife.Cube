@@ -35,7 +35,12 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
         {
             var list2 = list.OrderBy(e => e.Date).ToList();
             var chart = AddChart(list2, _.Date, null, [_.Logins, _.OAuths, _.MaxOnline, _.Actives, _.ActivesT7, _.ActivesT30, _.News, _.NewsT7, _.NewsT30], SeriesTypes.Line);
-            chart.SetY([L.T("Users"), L.T("Total"), L.T("Duration")], "value", [null, null, L.T("{value}s")]);
+            var yAxes = chart.SetY([L.T("Users"), L.T("Total"), L.T("Duration")], "value", [null, null, L.T("{value}s")]);
+
+            // 左侧留出千分位刻度的空间；右侧两条轴拉开间距并给最右刻度留白
+            chart.Grid.Left = 64;
+            chart.Grid.Right = 128;
+            yAxes[2].Offset = 64;
 
             var line = chart.AddLine(list2, _.Total, null, true);
             line.YAxisIndex = 1;

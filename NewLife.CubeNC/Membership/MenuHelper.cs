@@ -670,17 +670,25 @@ public static partial class MenuHelper
             {
                 // 添加系统信息菜单
                 var name = method.Name;
-                var m2 = menu.Parent.Childs.FirstOrDefault(_ => _.Name == name);
                 var m2Key = $"{controllerType.FullName}.{name}";
                 var m2Name = method.GetDisplayName() ?? name;
+                var siblings = menu.Parent.Childs;
+                var m2 = siblings.FirstOrDefault(_ => _.Name == name && IsActionMenuItem(_, controllerType, name, m2Key) && (_.Childs == null || _.Childs.Count == 0));
+                // 同名菜单不是本动作生成的（如管理员自建的分组），不覆盖，避免误改其它菜单及其子级
+                if (m2 == null && siblings.Any(_ => _.Name == name)) continue;
+
                 if (m2 == null) m2 = menu.Parent.Add(name, m2Name, m2Key, $"{menu.Url}/{name}");
+
+                // 动作菜单的全名与地址由控制器动作决定。旧独立控制器并入动作后留下的菜单行也在此同步，
+                // 沿用原菜单 ID 以保留角色权限配置，同时恢复菜单可用性判断
+                m2.FullName = m2Key;
+                m2.Url = $"{menu.Url}/{name}";
 
                 // 显示名只在为空时填充，管理员改过的名字保持不动
                 FillDisplayName(m2, m2Name);
                 if (m2.Sort == 0) m2.Sort = attMenu.Order;
                 if (m2.Icon.IsNullOrEmpty()) m2.Icon = attMenu.Icon;
                 if (m2.Ex4.IsNullOrEmpty()) m2.Ex4 = attMenu.HelpUrl;
-                if (m2.FullName.IsNullOrEmpty()) m2.FullName = m2Key;
                 if (attAuth != null) m2.Permissions[(Int32)attAuth.Permission] = attAuth.Permission.GetDescription();
                 if (m2 is IEntity entity) entity.Update();
             }
@@ -699,6 +707,22 @@ public static partial class MenuHelper
         }
 
         return dic;
+    }
+
+    /// <summary>判断同级菜单是否为本控制器动作生成的菜单项</summary>
+    /// <param name="menu">候选菜单</param>
+    /// <param name="controllerType">动作所属控制器类型</param>
+    /// <param name="actionName">动作名</param>
+    /// <param name="actionKey">动作菜单全名</param>
+    /// <returns>候选菜单属于该动作时返回 true</returns>
+    private static Boolean IsActionMenuItem(IMenu menu, Type controllerType, String actionName, String actionKey)
+    {
+        var fullName = menu.FullName;
+        if (fullName.IsNullOrEmpty()) return true;
+        if (fullName.EqualIgnoreCase(actionKey)) return true;
+
+        // 兼容历史：原独立控制器（如 DashboardController）并入控制器动作后，旧菜单行仍保存控制器全名
+        return fullName.EqualIgnoreCase($"{controllerType.Namespace}.{actionName}Controller");
     }
 
     /// <summary>根据租户隔离菜单</summary>
