@@ -25,6 +25,7 @@
         <VueTabs />
         <div id="tab-content-host" class="vue-content">
           <div class="vue-content-scroll">
+            <UserNav />
             <slot></slot>
           </div>
         </div>
@@ -47,6 +48,7 @@ import AppearanceDrawer from './AppearanceDrawer.vue';
 import VueSidebar from './VueSidebar.vue';
 import VueTopbar from './VueTopbar.vue';
 import VueTabs from './VueTabs.vue';
+import UserNav from '../../components/UserNav.vue';
 import { useVueShell } from './composables/useVueShell';
 
 defineOptions({ name: 'VueLayout' });

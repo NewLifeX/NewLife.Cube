@@ -23,6 +23,7 @@ import epPt from 'element-plus/es/locale/lang/pt';
 import epRu from 'element-plus/es/locale/lang/ru';
 import epKo from 'element-plus/es/locale/lang/ko';
 import epAr from 'element-plus/es/locale/lang/ar';
+import { USER_NAV_MESSAGES } from './userNav';
 
 /** 支持的语言。前三位固定为简体中文、繁體中文、英文，其余与 README 语种顺序一致 */
 export const supportedLanguages = [
@@ -255,6 +256,11 @@ const i18n = createI18n({
 
 // 合并本仓库新增的界面文案（以字面量键登记，无需改动上游词表包）
 for (const [locale, messages] of Object.entries(SIDEBAR_MESSAGES)) {
+  i18n.global.mergeLocaleMessage(locale, messages);
+}
+
+// 用户导航与用户详情页文案（Vue 皮肤特有，独立于共享包词表）
+for (const [locale, messages] of Object.entries(USER_NAV_MESSAGES)) {
   i18n.global.mergeLocaleMessage(locale, messages);
 }
 

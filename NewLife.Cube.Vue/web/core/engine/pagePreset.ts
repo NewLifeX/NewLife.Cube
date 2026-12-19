@@ -29,6 +29,10 @@ export interface FieldPresetPatch {
   fixed?: 'left' | 'right';
   /** 渲染器名（等价于后端的 view） */
   renderer?: string;
+  /** 单元格链接模板（支持 `{字段名}` 与 `{page:参数名}` 占位符） */
+  url?: string;
+  /** 链接目标：`_blank` / `_self` */
+  target?: string;
   /** 是否隐藏 */
   hidden?: boolean;
   /**
@@ -170,6 +174,8 @@ function applyFieldPatch(field: FieldMeta, patch: FieldPresetPatch): FieldMeta {
   if (patch.align !== undefined) next.textAlign = patch.align;
   if (patch.fixed !== undefined) next.fixed = patch.fixed;
   if (patch.renderer !== undefined) next.view = patch.renderer;
+  if (patch.url !== undefined) next.url = patch.url;
+  if (patch.target !== undefined) next.target = patch.target;
   if (patch.hidden !== undefined) next.hidden = patch.hidden;
   if (patch.visible !== undefined) next.visible = patch.visible;
   if (patch.overflowTooltip !== undefined) next.overflowTooltip = patch.overflowTooltip;

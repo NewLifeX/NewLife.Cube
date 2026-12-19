@@ -62,6 +62,7 @@ import {
 } from './composables/useSections';
 import { currentComponent } from './composables/useLayout';
 import { registerPageSections } from './utils/pageSections';
+import { registerUserDetailLinkPreset } from './presets/userDetailLink';
 import { applyExternalRoutes } from './router/routeOverride';
 import type { ConfigRoute } from './typings';
 import autoSectionModules from 'virtual:@newlifex/cube-vue-sections';
@@ -214,6 +215,8 @@ export const initApp = async (optionsOrConfigure?: InitAppOptions | ConfigureFun
   // 外观偏好（六套气质 + 明暗 + 密度）必须在首帧前落盘，避免默认旧主题闪一下。
   initAppearance();
   initSkinDensity();
+  // 用户列表的名称列直达详情页；外部应用可在 configure 中注册自己的 /Admin/User preset 覆盖。
+  registerUserDetailLinkPreset();
 
   // 向后兼容：支持直接传入 configure 函数
   const options: InitAppOptions =
