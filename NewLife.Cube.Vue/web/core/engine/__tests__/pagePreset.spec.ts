@@ -14,6 +14,7 @@ import {
 } from '../pagePreset';
 import type { FieldMeta } from '../../types/field';
 import type { NormalizedPageFields } from '../types';
+import { registerUserDetailLinkPreset } from '../../presets/userDetailLink';
 
 const field = (name: string, extra: Partial<FieldMeta> = {}): FieldMeta => ({
   name,
@@ -56,6 +57,16 @@ describe('applyFieldPreset', () => {
     });
     // 重复追加的 Name 被忽略
     expect(result.filter((item) => item.name === 'Name')).toHaveLength(1);
+  });
+
+  it('应按 url / target 补丁配置单元格链接', () => {
+    const result = applyFieldPreset(meta().listFields, {
+      patch: { Name: { url: '/Admin/User/Detail?Id={Id}', target: '_self' } },
+    });
+    expect(result.find((item) => item.name === 'Name')).toMatchObject({
+      url: '/Admin/User/Detail?Id={Id}',
+      target: '_self',
+    });
   });
 
   it('应保留未列在 order 中的字段并排在后面', () => {
@@ -151,5 +162,13 @@ describe('preset 注册表', () => {
     registerPagePreset('/Admin/User', { form: { columns: 2 } });
     clearPagePresets();
     expect(getPagePreset('/Admin/User')).toBeNull();
+  });
+
+  it('用户列表预设为 Name 列补充详情链接', () => {
+    registerUserDetailLinkPreset();
+    expect(getPagePreset('/Admin/User')?.list?.patch?.Name).toMatchObject({
+      url: '/Admin/User/Detail?Id={Id}',
+      target: '_self',
+    });
   });
 });
