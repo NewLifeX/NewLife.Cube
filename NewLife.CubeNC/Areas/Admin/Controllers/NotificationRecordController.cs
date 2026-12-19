@@ -137,6 +137,12 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
         if (p["channel"].EqualIgnoreCase(NotificationChannels.InApp) && result is ViewResult view)
         {
             var (userId, admin, _) = GetCurrentUser();
+
+            // 管理员查看指定用户的记录时，保持与 UserToken 等用户子页一致的管理端列表与 _User_Nav 导航条；
+            // 只有当前用户本人的消息中心才使用带资料卡侧栏的 Inbox 布局
+            var targetId = p["userId"].ToInt(-1);
+            if (targetId >= 0 && targetId != userId) return result;
+
             var counts = NotificationRecord.CountUnreadByCategory(userId, admin);
 
             // 页签分类取字段缓存与未读分类的并集，保证只有历史已读的分类也能筛选
