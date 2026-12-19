@@ -10,11 +10,28 @@ namespace NewLife.Cube;
 /// </remarks>
 public static class ThemeHelper
 {
+    /// <summary>获取生效的外壳皮肤</summary>
+    /// <returns>皮肤名，空值表示沿用默认 ACE</returns>
+    public static String GetSkin()
+    {
+        var set = CubeSetting.Current;
+
+        // Tabler 是整页导航皮肤，内容页布局自带侧栏与顶栏，不能塞进 ACE/layui 的 iframe 内容区。
+        // 只配置 Theme=Tabler 或 Skin=Tabler（另一项仍为 Ace/空）时，统一提升为 Tabler 整页皮肤，
+        // 避免完整 HTML 嵌套导致 Bootstrap/jQuery 重复加载、菜单和弹层失效。
+        if (set.Skin.EqualIgnoreCase("Tabler") || set.Theme.EqualIgnoreCase("Tabler")) return "Tabler";
+
+        return set.Skin;
+    }
+
     /// <summary>获取生效的内容页主题</summary>
     /// <returns>主题名，非空</returns>
     public static String GetTheme()
     {
         var set = CubeSetting.Current;
+
+        // Tabler 的内容页布局与外壳必须一致，任一配置为 Tabler 都按整页 Tabler 渲染
+        if (set.Skin.EqualIgnoreCase("Tabler") || set.Theme.EqualIgnoreCase("Tabler")) return "Tabler";
 
         var theme = set.Theme;
         if (theme.IsNullOrEmpty()) theme = set.Skin;

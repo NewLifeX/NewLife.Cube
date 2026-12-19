@@ -17,6 +17,8 @@
 	if (fields.Any(e => e.ItemType.EqualIgnoreCase("file", "image"))) htmlAttributes = new { enctype = "multipart/form-data" };
 }
 
+<input type="hidden" id="aiPage" value="form" />
+<input type="hidden" id="aiMode" value="add" />
 <div class="col-12">
 	@if (ViewBag.PageSetting is PageSetting ps && !ps.NavView.IsNullOrEmpty())
 	{

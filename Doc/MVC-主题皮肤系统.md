@@ -60,6 +60,8 @@ public void ConfigureServices(IServiceCollection services)
 ```
 
 > `Theme` 与 `Skin` 建议同时切换；只配置 `Skin` 时，内容页主题跟随皮肤。
+>
+> 设置页的 `Theme`/`Skin` 下拉保留“默认”空选项：`Theme` 为空时内容页跟随 `Skin`。Tabler 是整页导航皮肤，不能作为 iframe 内容主题；`Theme` 或 `Skin` 任一配置为 `Tabler` 时，运行时统一按整页 Tabler 渲染，避免旧配置把完整 HTML 嵌套进内容区。
 
 ### 依赖升级规则（2026-12-04）
 

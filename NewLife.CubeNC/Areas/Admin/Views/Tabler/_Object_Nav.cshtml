@@ -1,8 +1,24 @@
 @{
-	var Obj = Model as Object;
 	var path = Context.Request.Path + "";
 	var lang = Context.Request.Query["lang"].ToString();
 	String WithLang(String url) => lang.IsNullOrEmpty() ? url : url + (url.Contains('?') ? "&" : "?") + "lang=" + Uri.EscapeDataString(lang);
+	String TabPath(String url)
+	{
+		var p = url.IndexOf('?');
+		return p > 0 ? url.Substring(0, p) : url;
+	}
+
+	var items = new (String Title, String Url, String Icon)[]
+	{
+		("Basic settings", "/Admin/Core", "ti-settings"),
+		("System settings", "/Admin/Sys", "ti-adjustments-horizontal"),
+		("Stardust settings", "/Admin/Star", "ti-star"),
+		("Data middleware", "/Admin/XCode", "ti-database"),
+		("Cube settings", "/Admin/Cube", "ti-cube"),
+		("SMS settings", "/Admin/SmsConfig?nav=1", "ti-message"),
+		("Email settings", "/Admin/MailConfig?nav=1", "ti-mail"),
+		("OAuth settings", "/Admin/OAuthConfig?nav=1", "ti-key"),
+	};
 }
 <header class="navbar navbar-expand-md navbar-light d-print-none mb-3">
 	<div class="container-xl">
@@ -12,56 +28,18 @@
 		<div class="collapse navbar-collapse" id="navbar-menu">
 			<div class="d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center">
 				<ul class="navbar-nav">
-					<li class="nav-item @(path=="/Admin/Core"?"active":"")">
-						<a class="nav-link" href="@WithLang("/Admin/Core")">
-							<span class="nav-link-icon d-md-none d-lg-inline-block">
-								<i class="fa fa-star"></i>
-							</span>
-							<span class="nav-link-title">
-								@L.T("Basic settings")
-							</span>
-						</a>
-					</li>
-					<li class="nav-item @(path=="/Admin/Sys"?"active":"")">
-						<a class="nav-link" href="@WithLang("/Admin/Sys")">
-							<span class="nav-link-icon d-md-none d-lg-inline-block">
-								<i class="fa fa-star"></i>
-							</span>
-							<span class="nav-link-title">
-								@L.T("System settings")
-							</span>
-						</a>
-					</li>
-					<li class="nav-item @(path=="/Admin/XCode"?"active":"")">
-						<a class="nav-link" href="@WithLang("/Admin/XCode")">
-							<span class="nav-link-icon d-md-none d-lg-inline-block">
-								<i class="fa fa-star"></i>
-							</span>
-							<span class="nav-link-title">
-								@L.T("Data middleware")
-							</span>
-						</a>
-					</li>
-					<li class="nav-item @(path=="/Admin/Cube"?"active":"")">
-						<a class="nav-link" href="@WithLang("/Admin/Cube")">
-							<span class="nav-link-icon d-md-none d-lg-inline-block">
-								<i class="fa fa-star"></i>
-							</span>
-							<span class="nav-link-title">
-								@L.T("Cube settings")
-							</span>
-						</a>
-					</li>
-					<li class="nav-item @(path=="/Admin/OAuthConfig"?"active":"")">
-						<a class="nav-link" href="@WithLang("/Admin/OAuthConfig")">
-							<span class="nav-link-icon d-md-none d-lg-inline-block">
-								<i class="fa fa-star"></i>
-							</span>
-							<span class="nav-link-title">
-								@L.T("OAuth settings")
-							</span>
-						</a>
-					</li>
+					@foreach (var item in items)
+					{
+						var on = path.EqualIgnoreCase(TabPath(item.Url));
+						<li class="nav-item @(on ? "active" : "")">
+							<a class="nav-link" href="@WithLang(item.Url)">
+								<span class="nav-link-icon d-md-none d-lg-inline-block">
+									<i class="ti @item.Icon"></i>
+								</span>
+								<span class="nav-link-title">@L.T(item.Title)</span>
+							</a>
+						</li>
+					}
 				</ul>
 			</div>
 		</div>

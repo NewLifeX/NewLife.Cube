@@ -31,6 +31,8 @@ else if (this.Has(PermissionFlags.Detail))
     var fi = (fact == null || fact.Fields == null) ? null : fact.Fields.FirstOrDefault(e => e.Name.EqualIgnoreCase("Deleted", "IsDelete", "IsDeleted"));
     if (fi != null && fi.Type == typeof(Boolean) && (Boolean)entity[fi.Name])
     {
+        // 与共享/ACE 版本一致：带上 restore=1，否则软删除记录会被二次删除（物理删除）
+        rv["restore"] = 1;
         @*<i class="glyphicon glyphicon-transfer" style="color: green;"></i>*@
         <a href="@Url.Action("Delete", rv)" class="btn btn-danger btn-xs" data-action="action" data-confirm="@L.T("Confirm restore?")">@L.T("Undelete")</a>
     }

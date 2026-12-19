@@ -17,7 +17,7 @@ public class ThemeViewLocationExpander : IViewLocationExpander
             context.ActionContext.ActionDescriptor is ControllerActionDescriptor act &&
             act.ActionName.EqualIgnoreCase("Index"))
         {
-            var skin = CubeSetting.Current.Skin;
+            var skin = ThemeHelper.GetSkin();
             if (!skin.IsNullOrEmpty()) theme = skin;
         }
         context.Values["theme"] = theme;

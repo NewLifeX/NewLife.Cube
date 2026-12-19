@@ -15,6 +15,13 @@
     var cfg = ViewBag.Config as SysConfig;
     if (cfg == null) cfg = SysConfig.Current;
     var name = NewLife.Cube.CubeLocalization.GetSystemName();
+
+    var set = CubeSetting.Current;
+    var langOptions = CubeLocalization.GetLanguageOptions();
+    var langName = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var langDisplay = langOptions.Contains(langName) ? langOptions[langName] + "" : System.Globalization.CultureInfo.CurrentUICulture.NativeName;
+    // 站点锁定界面语言或关闭语言切换时不再显示入口，与 ACE/layui 顶栏同一规则
+    var hasLanguage = set.EnableLanguageSwitch && langOptions.Count > 1 && CubeLocalization.GetForcedLanguage() == null;
 }
 <header class="navbar navbar-expand-md d-print-none">
     <div class="container-xl">
@@ -31,8 +38,37 @@
             <ul class="list-unstyled mb-0">
                 @await Html.PartialAsync("_MenuSearch", "page")
             </ul>
+            <div class="nav-item ms-2">
+                <a href="javascript:void(0);" id="cubeRefresh" class="nav-link px-2 text-reset" title="@L.T("Refresh")" aria-label="@L.T("Refresh")">
+                    <i class="ti ti-refresh" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="nav-item ms-1">
+                <a href="javascript:void(0);" id="cubeFullscreen" class="nav-link px-2 text-reset" title="@L.T("Fullscreen")" aria-label="@L.T("Fullscreen")">
+                    <i class="ti ti-maximize" aria-hidden="true"></i>
+                </a>
+            </div>
+            @if (hasLanguage)
+            {
+                <div class="nav-item dropdown ms-2 cube-lang-item">
+                    <a href="#" class="nav-link px-2 text-reset" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="@langDisplay">
+                        <i class="ti ti-language" aria-hidden="true"></i>
+                        <span class="d-none d-xl-inline ms-1">@langDisplay</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end cube-lang-menu">
+                        @foreach (System.Collections.DictionaryEntry item in langOptions)
+                        {
+                            var key = item.Key + "";
+                            var on = key.EqualIgnoreCase(langName);
+                            <a href="#" class="dropdown-item @(on ? "active" : "")" data-lang="@key">
+                                <i class="ti @(on ? "ti-check" : "ti-language") me-2" aria-hidden="true"></i>@item.Value
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
             @await Html.PartialAsync("_NotifyBell")
-            @if (CubeSetting.Current.EnableTenant && user != null)
+            @if (set.EnableTenant && user != null)
             {
                 var tenant = XCode.Membership.Tenant.FindById(TenantContext.CurrentId);
                 var tenantName = tenant?.Name ?? L.T("System console");
@@ -64,7 +100,7 @@
                         <i class="ti ti-bell me-2" aria-hidden="true"></i>@L.T("Notifications")
                     </a>
                     @* 多租户关闭时「我的租户」页只剩空列表，入口一并隐藏（与共享 _User_Nav 同一规则） *@
-                    @if (CubeSetting.Current.EnableTenant)
+                    @if (set.EnableTenant)
                     {
                         <a href="~/Admin/User/TenantSetting" class="dropdown-item">
                             <i class="ti ti-building-community me-2" aria-hidden="true"></i>@L.T("My tenants")

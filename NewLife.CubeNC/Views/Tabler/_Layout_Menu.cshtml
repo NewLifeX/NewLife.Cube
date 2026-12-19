@@ -9,7 +9,8 @@
 
     // 根据租户模式过滤菜单
     var set = CubeSetting.Current;
-    if (set.EnableTenant) menus = MenuHelper.FilterByTenant(menus, TenantContext.CurrentId > 0);
+    var isTenant = TenantContext.CurrentId > 0;
+    if (set.EnableTenant) menus = MenuHelper.FilterByTenant(menus, isTenant);
 
     var current = ViewBag.Menu as IMenu;
     var currentId = current?.Id ?? 0;
@@ -48,7 +49,8 @@
     @foreach (var menu in menus.Where(w => w.Visible))
     {
         var childs = menu.Children ?? new List<MenuTree>();
-        if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, TenantContext.CurrentId > 0);
+        if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, isTenant);
+        childs = childs.Where(w => w.Visible).ToList();
 
         var ico = TablerIcon.GetIcon(menu.Icon, menu.Url);
         var url = menu.Url.IsNullOrEmpty() ? "" : Url.Content(menu.Url);

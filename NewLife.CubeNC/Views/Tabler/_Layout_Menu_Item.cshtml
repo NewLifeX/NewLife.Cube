@@ -1,10 +1,14 @@
 ﻿@using NewLife.Model;
 @using XCode.Membership;
 @using NewLife.Cube.ViewModels;
+@using NewLife.Cube.Membership;
 @{
     var item = Model as MenuTree;
     var childs = item.Children ?? new List<MenuTree>();
     var url = item.Url.IsNullOrEmpty() ? "" : Url.Content(item.Url);
+    var set = CubeSetting.Current;
+    if (set.EnableTenant) childs = MenuHelper.FilterByTenant(childs, TenantContext.CurrentId > 0);
+    childs = childs.Where(w => w.Visible).ToList();
     var current = ViewBag.Menu as IMenu;
     var path = Context.Request.Path.Value ?? "";
     var active = current != null && current.Id == item.Id;

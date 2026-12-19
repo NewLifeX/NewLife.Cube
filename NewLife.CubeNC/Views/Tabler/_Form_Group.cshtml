@@ -15,7 +15,17 @@
 @* 与共享实现保持等价：html/markdown/json/大文本各走专用分片并占满整行，
    其余走 _Form_Item 并遵循 FormGroupClass 配置（此前 Tabler 缺 html/markdown 分支，
    这两类字段会退化成普通文本框） *@
-@if (field.ItemType.EqualIgnoreCase("html"))
+@* 与共享实现一致：数据源、外键映射、附件优先走 _Form_Item，
+   不能被后面的长文本分支吞掉（否则附件退化成文本框、下拉变成纯输入）。 *@
+@if (field.DataSource != null || !field.MapField.IsNullOrEmpty() || field.IsAttachment())
+{
+	<div class="@cls">
+		<div class="form-group mb-3 row">
+			@await Html.PartialAsync("_Form_Item", Model)
+		</div>
+	</div>
+}
+else if (field.ItemType.EqualIgnoreCase("html"))
 {
 	<div class="form-group col-md-12">
 		@await Html.PartialAsync("_Form_Html", Model)

@@ -23,6 +23,14 @@
 	if (fields.Any(e => e.ItemType.EqualIgnoreCase("file", "image"))) htmlAttributes = new { enctype = "multipart/form-data" };
 }
 
+@* AI 助手页面上下文 *@
+@{
+	var aiFact = ViewBag.Factory as IEntityFactory;
+	var aiKey = aiFact != null && entity != null ? entity[aiFact.Unique.Name] : null;
+}
+<input type="hidden" id="aiPage" value="form" />
+<input type="hidden" id="aiMode" value="@(isNew ? "add" : "edit")" />
+@if (aiKey != null && !isNew) { <input type="hidden" id="aiId" value="@aiKey" /> }
 <div class="col-12">
 	@if (ViewBag.PageSetting is PageSetting ps && !ps.NavView.IsNullOrEmpty())
 	{
@@ -45,6 +53,7 @@
 			</ul>
 			@await Html.PartialAsync("_Form_Body", entity)
 		</div>
+		@await Html.PartialAsync("_Form_Footer", entity)
 		@await Html.PartialAsync("_Form_Action", entity)
 	}
 </div>

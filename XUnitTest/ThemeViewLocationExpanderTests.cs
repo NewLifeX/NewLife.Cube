@@ -108,13 +108,34 @@ public class ThemeViewLocationExpanderTests
     [DisplayName("后台首页取首页皮肤而非内容页主题")]
     public void PopulateValues_AdminIndex_UsesSkin()
     {
-        WithTheme("Tabler", "layui", () =>
+        WithTheme("ACE", "layui", () =>
         {
             var context = CreateContext("Admin", "Index", "Index");
 
             new ThemeViewLocationExpander().PopulateValues(context);
 
             Assert.Equal("layui", context.Values["theme"]);
+        });
+    }
+
+    [Fact]
+    [DisplayName("主题或皮肤任一配置为 Tabler 时统一按整页 Tabler 渲染")]
+    public void PopulateValues_TablerIsFullPage_FromEitherSetting()
+    {
+        WithTheme("Tabler", "Ace", () =>
+        {
+            Assert.Equal("Tabler", ThemeHelper.GetTheme());
+            Assert.Equal("Tabler", ThemeHelper.GetSkin());
+
+            var context = CreateContext("Admin", "Index", "Index");
+            new ThemeViewLocationExpander().PopulateValues(context);
+            Assert.Equal("Tabler", context.Values["theme"]);
+        });
+
+        WithTheme("Ace", "Tabler", () =>
+        {
+            Assert.Equal("Tabler", ThemeHelper.GetTheme());
+            Assert.Equal("Tabler", ThemeHelper.GetSkin());
         });
     }
 

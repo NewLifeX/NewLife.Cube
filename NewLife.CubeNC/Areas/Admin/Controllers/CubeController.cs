@@ -34,10 +34,28 @@ public class CubeController : ConfigController<CubeSetting>, IPageDataContext
             CubeSettingFields.Apply(list);
 
             var df = list.FirstOrDefault(e => e.Name == "Theme");
-            if (df != null) df.DataSource = e => _uIService.Themes.ToDictionary(e => e, e => e);
+            if (df != null)
+            {
+                // 空值表示“跟随皮肤”。下拉必须显式保留空选项，否则保存其它设置时浏览器会
+                // 默认选中第一项 Ace，把原本的“跟随皮肤”悄悄固化，切到 Tabler 后内容页仍是 ACE。
+                df.DataSource = e =>
+                {
+                    var dic = new Dictionary<String, String> { [""] = L.T("Default") };
+                    foreach (var item in _uIService.Themes) dic[item] = item;
+                    return dic;
+                };
+            }
 
             df = list.FirstOrDefault(e => e.Name == "Skin");
-            if (df != null) df.DataSource = e => _uIService.Skins.ToDictionary(e => e, e => e);
+            if (df != null)
+            {
+                df.DataSource = e =>
+                {
+                    var dic = new Dictionary<String, String> { [""] = L.T("Default") };
+                    foreach (var item in _uIService.Skins) dic[item] = item;
+                    return dic;
+                };
+            }
 
             df = list.FirstOrDefault(e => e.Name == "EChartsTheme");
             if (df != null)

@@ -6,7 +6,7 @@
     ViewBag.Title = L.T("Sign in");
 
     var res = Model.ResourceUrl;
-    var skin = NewLife.Cube.CubeSetting.Current.Skin;
+    var skin = NewLife.Cube.ThemeHelper.GetSkin();
     var skinClass = String.IsNullOrEmpty(skin) ? "ace" : skin.ToLower();
     var isSplit = String.Equals(skin, "layui", StringComparison.OrdinalIgnoreCase) ||
         String.Equals(skin, "tabler", StringComparison.OrdinalIgnoreCase);

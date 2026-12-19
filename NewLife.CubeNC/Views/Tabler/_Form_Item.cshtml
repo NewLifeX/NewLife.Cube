@@ -60,7 +60,8 @@
 			ds["-1"] = L.T("<none>");
 
 		var listBox = new ListBoxModel(item.Name, ds, itemModel.Value);
-		if (item.ItemType.EqualIgnoreCase("multipleSelect") || (item.ItemType.IsNullOrEmpty() && item.Name.EndsWith("s")))
+		if (!item.ItemType.EqualIgnoreCase("singleSelect") &&
+			(item.ItemType.EqualIgnoreCase("multipleSelect") || (item.ItemType.IsNullOrEmpty() && item.Name.EndsWith("s"))))
 		{
 			@await Html.PartialAsync(itemView ?? "_Form_ListBox", listBox)
 		}
@@ -137,8 +138,22 @@
 				var root = entity.GetType().GetValue("Root") as IEntityTree;
 				// 找到完整菜单树，但是排除当前节点这个分支
 				var list = root.FindAllChildsExcept(treeEntity);
-				var data = new SelectList(list, set.Key, "TreeNodeText", entity[item.Name]);
-				@Html.DropDownList(item.Name, data, new { @class = "multiselect" })
+				// 菜单名称按当前语言显示（与侧边栏/列表页口径一致），保留树形缩进前缀
+				var options = new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+				foreach (var node in list)
+				{
+					var text = node.GetValue("TreeNodeText") + "";
+					if (node is IMenu menu)
+					{
+						var raw = menu.DisplayName + "";
+						var localized = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu);
+						if (!raw.IsNullOrEmpty() && !localized.IsNullOrEmpty() && text.EndsWith(raw)) text = text[..^raw.Length] + localized;
+					}
+
+					var key = node[set.Key] + "";
+					options.Add(new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = key, Text = text, Selected = key == itemModel.Value + "" });
+				}
+				@Html.DropDownList(item.Name, options, new { @class = "form-select" })
 			}
 		}
 		else

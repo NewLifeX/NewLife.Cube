@@ -89,9 +89,14 @@ public class IndexController : ControllerBaseX, IPageDataContext
 
         ViewBag.Main = startPage;
 
-        // Tabler 为整页导航皮肤，直接进入起始页，避免 /Admin 只渲染服务器信息
-        if (set.Skin.EqualIgnoreCase("Tabler") && String.IsNullOrEmpty(Request.Query["page"]) && String.IsNullOrEmpty(Request.Query["module"]))
+        // Tabler 为整页导航皮肤，直接进入目标页，避免 /Admin 只渲染服务器信息
+        if (ThemeHelper.GetSkin().EqualIgnoreCase("Tabler"))
+        {
+            var page = Request.GetRequestValue("page");
+            if (!page.IsNullOrEmpty() && Url.IsLocalUrl(page)) return Redirect(page);
+
             return Redirect(startPage);
+        }
 
         var module = Request.GetRequestValue("module");
         //var modules = (user as User)?.GetModules();
@@ -418,118 +423,9 @@ public class IndexController : ControllerBaseX, IPageDataContext
     [EntityAuthorize]
     public ActionResult GetMenuTree(String module) => Ok(data: GetMenu(module));
 
-    private IList<MenuTree> GetMenu(String module)
-    {
-        var user = _provider.Current as IUser;
-
-        var fact = ManageProvider.Menu;
-        var menus = MenuHelper.FilterAvailable(fact.Root.Childs);
-        if (user?.Role != null)
-        {
-            menus = MenuHelper.FilterAvailable(fact.GetMySubMenus(fact.Root.Id, user, true));
-        }
-
-        // 根据模块过滤菜单
-        if (module.EqualIgnoreCase("base"))
-        {
-            // 直接取base下级，以及所有仅有二级的菜单
-            var ms = menus.FirstOrDefault(e => e.Name.EqualIgnoreCase("base"))?.Childs ?? [];
-            foreach (var item in menus)
-            {
-                if (!item.Name.EqualIgnoreCase("base") && item.Childs.All(e => e.Childs.Count == 0))
-                {
-                    ms.Add(item);
-                }
-            }
-            menus = ms;
-        }
-        else if (!module.IsNullOrEmpty())
-        {
-            menus = menus.FirstOrDefault(e => e.Name.EqualIgnoreCase(module))?.Childs ?? [];
-        }
-        else
-        {
-            // 去掉三级菜单，仅显示二级菜单。如果没有可用菜单，则取第一个有可访问子菜单的模块来显示
-            var ms = menus.Where(e => e.Childs.All(x => x.Childs.Count == 0)).ToList() as IList<IMenu>;
-            if (ms.Count == 0)
-            {
-                foreach (var item in menus)
-                {
-                    ms = MenuHelper.FilterAvailable(fact.GetMySubMenus(item.Id, user, true));
-                    if (ms.Count > 0) break;
-                }
-            }
-
-            menus = ms;
-        }
-
-        // 跨宿主共享菜单数据时，过滤本站点未部署控制器的菜单
-        menus = MenuHelper.FilterAvailable(menus);
-
-        // 如果顶级只有一层，并且至少有三级目录，则提升一级
-        if (menus.Count == 1 && menus[0].Childs.All(m => m.Childs.Count > 0)) { menus = menus[0].Childs; }
-
-        var menuTree = MenuTree.GetMenuTree(m => MenuHelper.FilterAvailable(fact.GetMySubMenus(m.Id, user, true)), list =>
-        {
-            // GetMySubMenus 在极端情况下可能返回 null，LINQ from 会 NRE；统一按空集合处理
-            if (list == null) return null;
-
-            var menuList = (from menu in list
-                                // where m.Visible
-                            select new MenuTree
-                            {
-                                Id = menu.Id,
-                                Name = menu.Name,
-                                DisplayName = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu),
-                                Remark = menu.Remark,
-                                FullName = menu.FullName,
-                                Url = MenuTree.NormalizeUrl(menu.Url),
-                                Icon = menu.Icon,
-                                Visible = menu.Visible,
-                                Searchable = menu.IsSearchable(),
-                                NewWindow = menu.NewWindow,
-                                ParentId = menu.ParentId,
-                                Permissions = NewLife.Cube.Membership.MenuHelper.GetPermissions(menu)
-                            }).ToList();
-            return menuList.Count > 0 ? menuList : null;
-        }, menus);
-
-        // 多租户开启时，按当前模式过滤菜单树（租户模式隐藏纯Admin菜单，管理后台隐藏纯Tenant菜单），与视图层 FilterByTenant 保持一致。
-        // FilterByTenant 已对 null 容错；此处再归一为空列表，避免视图/JSON 拿到 null。
-        if (CubeSetting.Current.EnableTenant)
-            menuTree = MenuHelper.FilterByTenant(menuTree, TenantContext.Current.GetTenantMode() == TenantMode.Tenant);
-
-        return menuTree ?? [];
-    }
+    private IList<MenuTree> GetMenu(String module) => SkinMenuHelper.BuildMenus(_provider.Current as IUser, module);
 
     /// <summary>构建菜单搜索数据。与左侧导航同源过滤，随外壳页面下发，由前端本地模糊搜索</summary>
     /// <returns>可搜索菜单列表，永不返回 null</returns>
-    private IList<MenuSearchItem> GetMenuSearch()
-    {
-        var user = _provider.Current as IUser;
-        var fact = ManageProvider.Menu;
-        var set = CubeSetting.Current;
-        var isTenant = TenantContext.CurrentId > 0;
-
-        IList<IMenu> GetMenus(Int32 parentId)
-        {
-            IList<IMenu> menus;
-            if (user?.Role != null)
-                menus = fact.GetMySubMenus(parentId, user, true);
-            else if (parentId > 0)
-                menus = fact.FindByID(parentId)?.Childs;
-            else
-                menus = fact.Root.Childs;
-
-            menus = MenuHelper.FilterAvailable(menus);
-            if (set.EnableTenant) menus = menus.Where(e => MenuHelper.CheckVisible(e, isTenant)).ToList();
-
-            return menus;
-        }
-
-        var list = GetMenus(fact.Root.Id);
-        var modules = user.GetModules();
-
-        return MenuHelper.BuildSearchMenus(list, m => GetMenus(m.Id), modules, url => Url.Content(url));
-    }
+    private IList<MenuSearchItem> GetMenuSearch() => SkinMenuHelper.BuildMenuSearch(_provider.Current as IUser, url => Url.Content(url));
 }

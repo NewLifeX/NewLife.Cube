@@ -1,3 +1,4 @@
+@using NewLife;
 @using NewLife.Web;
 @using XCode;
 @using NewLife.Cube.Charts;
@@ -15,6 +16,12 @@
     var charts2 = EChartsCollection.AsList((object)ViewBag.Charts2);
 }
 
+@* AI 助手页面上下文 *@
+@{
+    var aiQuery = page != null ? page.GetBaseUrl(true, true, true).ToString().GetBytes().ToUrlBase64() : "";
+}
+<input type="hidden" id="aiPage" value="list" />
+@if (!String.IsNullOrEmpty(aiQuery)) { <input type="hidden" id="aiQuery" value="@aiQuery" /> }
 <div class="cube-page cube-list-page">
 @if (!set.NavView.IsNullOrEmpty())
 {
