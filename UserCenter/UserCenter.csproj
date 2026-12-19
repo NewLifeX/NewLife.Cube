@@ -49,12 +49,12 @@
 
   <!--
     构建后守卫（UserCenter 每次编译产出 openapi.json 后触发）：
-    (a) 确保 pre-commit hook 已安装：幂等地把 core.hooksPath 指向 .githooks，给绕过构建直接提交的人兜底。
-        仅当本目录是 Cube 的 git 克隆（存在 ../.githooks）时执行，失败也不阻断构建。
-    (b) 构建期直接跑 OpenAPI 基线比对：接口/方法从基线消失（典型=漏写 [Http*] 动词被内建生成器静默丢弃）
-        则让整个 build 失败——比 hook 更自动：任何人 clone 后首次 build 即生效，不依赖 git config。
+    直接跑 OpenAPI 基线比对：接口/方法从基线消失（典型=漏写 [Http*] 动词被内建生成器静默丢弃）
+    则让整个 build 失败——任何人 clone 后首次 build 即生效，不依赖 git config。
+    不再自动安装 pre-commit 钩子：构建期与 CI（test.yml 的 openapi job）已执行同一检测，
+    每次 git commit 再整库 build 一次只会重复耗时。需要本地提交前守卫时可运行 scripts/install-hooks.sh 按需启用。
     逃生阀：dotnet build -p:SkipOpenApiContractCheck=true （改接口、基线尚未刷新时临时放行）。
-    构建期比对依赖 git-bash 的 bash（Windows 需 bash 在 PATH；缺失时本 Exec 会失败，可临时 Skip，或改由 pre-commit hook / CI 跑同一脚本——那两处一定有 sh）。
+    构建期比对依赖 git-bash 的 bash（Windows 需 bash 在 PATH；缺失时跳过并告警，CI 仍会跑同一脚本）。
   -->
   <!--
     自定义 OpenAPI 文档生成 target：
@@ -93,9 +93,7 @@
       <_CubeBashExe Condition="'$(OS)' == 'Windows_NT' And Exists('C:\Program Files\Git\bin\bash.exe')">C:\Program Files\Git\bin\bash.exe</_CubeBashExe>
       <_CubeBashExe Condition="'$(OS)' != 'Windows_NT'">bash</_CubeBashExe>
     </PropertyGroup>
-    <Exec Condition="Exists('$(MSBuildProjectDirectory)/../.githooks')"
-          Command="git -C &quot;$(MSBuildProjectDirectory)/..&quot; config core.hooksPath .githooks"
-          IgnoreExitCode="true" />
+
     <Exec Condition="'$(SkipOpenApiContractCheck)' != 'true' And Exists('$(OpenApiDocumentsDirectory)') And '$(_CubeBashExe)' != ''"
           Command="&quot;$(_CubeBashExe)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/check-openapi.sh&quot; &quot;$(MSBuildProjectDirectory)/contracts/openapi&quot; &quot;$(OpenApiDocumentsDirectory)&quot;"
           StandardOutputImportance="high" />

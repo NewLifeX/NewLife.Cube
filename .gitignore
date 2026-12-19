@@ -90,3 +90,6 @@ Doc/Architecture/
 # 依赖树与根 lockfile 漂移、且不参与 workspace 解析，不入库；根 lockfile 反排除保留。
 pnpm-lock.yaml
 !/pnpm-lock.yaml
+
+# 本地按需安装的 git hooks（scripts/install-hooks.sh 生成），不入库
+.githooks/
