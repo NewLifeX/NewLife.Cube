@@ -1,265 +1,235 @@
 # Vue 皮肤设计说明
 
-> 版本：v1.0 | 日期：2026-12-03
-> 设计稿：[Vue-设计稿.html](Vue-设计稿.html)
-> 依据：[设计稿基线](../README.md)、[皮肤功能清单](../../皮肤功能清单.md)、[皮肤设计规范](../../皮肤设计规范.md)、[UI 规范](../../../../NewLife.Cube.Vue/web/docs/standards/ui-spec.md)
-> 视觉基线：[aurora.css](../../../../NewLife.Cube.Vue/web/core/themes/aurora.css)、[cyber.css](../../../../NewLife.Cube.Vue/web/core/themes/cyber.css)、[forest.css](../../../../NewLife.Cube.Vue/web/core/themes/forest.css)、[industrial.css](../../../../NewLife.Cube.Vue/web/core/themes/industrial.css)、[useTheme.ts](../../../../NewLife.Cube.Vue/web/core/composables/useTheme.ts)
+> 版本：v2.0 ｜ 日期：2026-12-19 ｜ 状态：**全套方向稿，待选择默认主题并人工确认**
+> 设计稿：[Vue-设计稿.html](Vue-设计稿.html)（单个自包含 HTML，Chrome / Edge 直接打开，无网络依赖）
+> 范围：只做设计稿，**不修改 `NewLife.Cube.Vue` 生产代码**。确认后再进入实现。
 
-## 1. 概述与定位
+## 1. 一页结论
 
-本设计稿是 NewLife 魔方官方 Vue（SPA）皮肤的九屏静态规格，用于在写页面前锁定布局、密度、控件形态与交互路径，再按《[皮肤功能清单](../../皮肤功能清单.md)》逐项实现与验收。
+**新版 Vue 皮肤把 UX 固定下来，把视觉选择权还给用户，把影响全站的策略留给管理员。**
 
-- **设计稿即规格**：每屏的结构、字段、状态与注释可直接映射到 `core/` 与 `apps/cube-admin/` 的真实文件；设计稿与实现冲突时先改设计稿。
-- **覆盖范围**：功能清单 §3 的 60 条（P0 20 / P1 22 / P2 10 / CFG 7 / 混合 1），九屏逐条挂编号。
-- **不覆盖**：Vue 2 / Element UI 2.x 的 MVC 皮肤（ElementUI、ACE 等），以及服务端 Razor 视图。
-- **默认形态**：cyber 主题族 + 浅色。`useTheme.ts` 的默认族是 cyber、默认模式是 dark；本稿按交付要求默认展示浅色，工具条可切四族 × 明暗。
-- **核心原则**：令牌优先（只取 `--el-*` 与中性灰）、卡片 `shadow="never"` 用边框分层、圆角 ≤12、hover 只改背景/边框、状态完整、权限可见、危险操作二次确认。
+- **一套 UX**：登录后的页面共用同一套壳层、间距、圆角、信息层级和操作位置；切主题不会改变导航或按钮的位置。
+- **六套气质 × 明暗**：清岚、晴川、松墨、暮山、玄素、茶珀，每套都有浅色与深色，共 **12 种外观**。默认预览暂用「清岚」，**最终默认主题由您选**。
+- **用户本地偏好**：主题气质、浅色 / 深色、舒适 / 紧凑密度只保存在当前浏览器，不写回服务器，不覆盖管理员设置。
+- **站点级策略**：站点名称、Logo、登录背景、**表单打开方式（右侧抽屉 / 居中弹窗）** 由管理员在「设置中心」统一设置，保存后对所有成员生效。
+- **全套主稿**：已覆盖登录、工作台、壳层与导航、用户列表、新增用户表单（抽屉 / 弹窗）、通知中心、个人中心、安全中心、角色权限、站点设置、状态与反馈、设计系统，共 12 个可切换画面。
 
-## 2. 技术栈版本与仓库现状差异
+打开 [Vue-设计稿.html](Vue-设计稿.html) 后，顶部深色细条是**评审工具条（不进入产品）**：
 
-| 项 | 设计稿采用 | 仓库现状 | 差异与落地建议 |
-| --- | --- | --- | --- |
-| Element Plus | 2.14.9（CDN 固定） | `^2.9.7` | 同属 2.x，组件 API 兼容；落地前统一升级并回归 `--el-*` 令牌与表单/表格外观 |
-| Vue | 3.5 | `^3.5.13` | 一致 |
-| Tailwind | 4（等价 CSS 实现） | `^4.1.3` | 设计稿用 `grid` / `flex` 等价类；落地用 `flex`、`grid`、`gap-*`、`p-*` 语义类 |
-| ECharts | 6.1.0（CDN 固定） | `^5.6.0` | 5.x 基础配置与 6.x 兼容；落地可先按 5.6 实现，再随依赖升级回归折线/柱状/环图 |
-| 图标 | FontAwesome 6.7.2（静态展示） | `@element-plus/icons-vue` | 设计稿用 FA 便于静态渲染；落地统一 Element Plus 图标，菜单图标库存 EP 名 |
-| 主题 | `html[data-theme]` + `html[data-mode]` | `core/themes/*.css` + `useTheme.ts` | 一致；本稿在暗色下把 `-dark-2` 反转为更亮的文本色 |
-| 多语言 | 中文界面 + 标注 | `vue-i18n` + `@newlifex/cube/i18n` | 文案走词表；实体/字段/列头/枚举由后端按 `Accept-Language` 下发 |
+- 左侧「页面」菜单可切换以上 12 个画面；
+- 右侧「气质」可在 6 套主题间切换；
+- 最右侧太阳 / 月亮切换浅色与深色；
+- 地址后加 `?clean=1` 可隐藏评审工具条，只看产品画面。
 
-> 设计稿的静态标记直接使用 `el-*` 类名只是为了让单文件可离线预览；实际页面必须走 Element Plus 组件与 `@newlifex/cube` 的 `resolve*` / `PageLogic`，不要复制 `el-*` 内部结构。
+---
 
-## 3. 设计令牌表
+## 2. 先回答几个关键问题
 
-与设计稿 `:root` 一一对应。令牌只是 `--el-*` 的别名或派生值，不新增平行色彩体系（对齐 [ui-spec.md](../../../../NewLife.Cube.Vue/web/docs/standards/ui-spec.md)）。
+### 2.1 昨天改版之前的 Vue 皮肤是什么风格？线上为什么叫 Cyber 却还能看？
 
-| 类别 | 令牌 | 值 | 用途 |
-| --- | --- | --- | --- |
-| 字体 | `--font-sans` | `"PingFang SC", "Microsoft YaHei", system-ui, …` | 全站正文 |
-| 字体 | `--font-mono` | `ui-monospace, Consolas, …` | IP、Json、traceId、密钥 |
-| 字号 | `--fs-page-title` | 20px | 页面标题 |
-| 字号 | `--fs-card-title` | 16px | 卡片标题 |
-| 字号 | `--fs-body` | 14px | 正文 |
-| 字号 | `--fs-caption` | 12px | 辅助说明、字段错误 |
-| 间距 | `--sp-1` ~ `--sp-6` | 4 / 8 / 12 / 16 / 24 / 32px | 4px 阶梯 |
-| 圆角 | `--radius-sm` / `--radius` / `--radius-lg` | 4 / 8 / 12px | 标签 / 卡片与控件 / 弹层 |
-| 阴影 | `--shadow-card` | `none` | 卡片用边框分层 |
-| 阴影 | `--shadow-pop` | `0 8px 24px rgba(15,23,42,.12)` | 下拉、抽屉、对话框 |
-| 主色文字 | `--on-primary` | `#1d2129`（中性深灰） | 主色填充上的文字，保证 cyber/forest 浅色主题可读 |
-| 主色 | `--el-color-primary` | 四主题族：`#a855f7` / `#4ade80` / `#22c55e` / `#f97316` | 主操作、选中态、链接 |
-| 语义色 | `--el-color-success` / `warning` / `danger` / `info` | 随主题族 | 只表达对应语义 |
-| 派生色 | `--el-color-*-light-3` ~ `light-9` | `color-mix` 与背景混合 30% → 90% | 浅底、hover、选中背景 |
-| 派生色 | `--el-color-*-dark-2` | 与黑色混合 20% | 浅色模式下的文本/图标；暗色模式反转为更亮 |
-| 中性色 | `--el-bg-color-page` | `#f5f6f8` / 暗色 `#0f1116` | 页面背景 |
-| 中性色 | `--el-bg-color` / `overlay` | `#ffffff` / 暗色 `#181b22` / `#1e222b` | 卡片 / 弹层 |
-| 中性色 | `--el-fill-color` / `light` / `lighter` / `blank` | 浅灰阶 | 表头、hover、只读框、输入底 |
-| 中性色 | `--el-border-color` / `light` / `lighter` | 浅灰阶 | 表头分隔、卡片边框、行线 |
-| 文字 | `--el-text-color-primary` / `regular` / `secondary` / `placeholder` | 深 → 浅 | 主文 / 次文 / 辅助 / 提示 |
-| 演示条 | `--demo-*` | 中性深色 | **仅设计稿工具条，不进入产品** |
+结论：**您记忆里“还算看得过去”的旧版，大概率不是荧光绿，而是暗色深蓝背景 + 毛玻璃 / 径向光晕的旧登录与旧壳层。**
 
-**颜色红线**：品牌十六进制只出现在 `html[data-theme]` 块中；其余颜色一律 `--el-*` 或中性灰。设计稿里 `#6366F1`、`#f59e0b` 等少量十六进制是“用户选择的颜色字段值”，不是设计令牌。`--on-primary` 是中性深灰，用于解决 cyber/forest 浅色主题下白字对比度不足。
+核对 git 与线上旧包后的时间线：
 
-## 4. 九屏说明
-
-### 4.1 登录与账号（`#screen-login`）
-
-- **布局**：左侧品牌区（Logo、价值点、版本与版权）+ 右侧登录卡；下方 3×2 分支卡（注册、MFA、找回、激活、OAuth 回跳、退出与语言）。
-- **交互**：密码 / 短信 / 邮箱三个 Tab 按 `LoginConfig.login.*` 渲染；图形验证码按 `login.captcha` 显示；错误与限流就地 `el-alert`；OAuth 图标按 `oauth[]` 显示；SSO 入口常驻。
-- **CFG 分支**：MFA 六位码（`code=-7` + `mfaToken`）、找回两步、激活码与重发倒计时、OAuth 预填注册（`category=oauth`）、退出确认。
-- **编号**：A-01 ~ A-08、J-01。
-- **接口**：`GET /Auth/LoginConfig`、`GET /Auth/Challenge`、`POST /Auth/Login`、`POST /Auth/Register`、`POST /Mfa/Verify`。
-- **要点**：密码只做 Challenge-Response 加密；错误码 `-3` 与限流提示清楚；语言切换同步 `html lang/dir` 与 `Accept-Language`。
-
-### 4.2 壳层与导航（`#screen-shell`）
-
-- **布局**：Navbar 56px + Sider 240px（折叠 64px）+ Tabs 34px + 内容区；内容区演示面包屑与用户表格。
-- **交互**：侧栏三态（展开 / 折叠 / 抽屉）由“演示态”按钮切换；菜单搜索在侧栏顶部，支持名称、拼音全拼、首字母；多标签右键菜单含刷新、关闭、关闭其他、关闭全部；首页标签不可关。
-- **用户区**：头像、昵称、工作台、个人中心、安全中心、退出登录；租户切换器按 `enableTenant` 显示；语言切换；通知铃铛未读数。
-- **SPA 专属**：标签状态写 `sessionStorage`（`cube-tabs`）；菜单图标存 Element Plus 名并由皮肤映射；面包屑跟随路由。
-- **编号**：B-01 ~ B-09、J-02。
-- **接口**：`GET /Cube/MenuTree`、`GET /Auth/Info`、`POST /Auth/SwitchTenant`、`GET /Notify/Count`。
-- **响应式**：≤992px 侧栏收为抽屉，顶部菜单搜索隐藏，菜单项单列；≤640px 隐藏品牌文字与租户。
-
-### 4.3 列表页（`#screen-list`）
-
-- **布局**：页面头（面包屑 + 标题 + 权限位说明）→ 工具栏 → 批量条 → 查询区（两行，可收起更多条件）→ 表格 → 统计行 → 分页；下方依次是右侧列格式化示例、工具栏浮层演示、图表视图、空/加载/错误三态、危险操作确认。
-- **工具栏**：新增、导入、导出（Excel/Csv/Json/Xml/Zip）、刷新、表格/图表 Segmented、列设置、高级（删除全部/备份/备份导出/恢复/清空表）；按权限显隐。
-- **查询区**：关键字、布尔单选、枚举单选、枚举多选、数据源单选、数据源多选、日期区间、数值区间、地区级联、LOV、备注；条件多可收起，提供重置。
-- **表格**：主表 25 列覆盖 §5.3 ItemType（含超链接列、彩色文字、行底色、布尔开关、金额/百分比/时长/IP/附件/颜色/图标/大文本/新窗口链接/操作列）；统计行与列同格式；右侧列用栅格补充展示，避免压缩列。
-- **SPA 能力**：列设置抽屉（显隐、拖序、固定列、恢复默认、本地持久化）；表格/图表切换（ECharts 环图）；批量条与自定义批量入口。
-- **状态**：初始空态引导新增，筛选空态引导清除；首次加载骨架屏，翻页局部 loading；接口失败保留筛选并给重试与 traceId。
-- **编号**：C-01 ~ C-12、J-02、J-04。
-- **接口**：`GET /api/Admin/User/meta`、`GET /api/Admin/User`、`POST /api/Admin/User/import`、`GET /api/Admin/User/export`、`GET /api/Admin/User/chart`。
-
-### 4.4 表单与详情（`#screen-form`）
-
-- **布局**：页面头 + 错误摘要 + 三张分组卡（基本信息 / 业务属性 / 附件与富文本）+ 底部操作栏 + 未保存确认 + 详情只读态。
-- **控件**：文本、密码、大文本、布尔开关、数字、日期、枚举下拉、多选、树选择、LOV、地区级联、时长、图片上传、文件上传、富文本、Markdown、Json、颜色、图标、数据源、MFA 状态。
-- **交互**：必填星号、字段说明 tooltip、`fieldErrors` 就地红字、密码强度、保存反馈、未保存离开确认；自动维护字段不显示；详情只读用纯文本/只读渲染。
-- **编号**：D-01 ~ D-06、J-02、J-04。
-- **接口**：`GET /api/Admin/User/meta`、`GET /api/Admin/User/{id}`、`POST /api/Admin/User`、`PUT /api/Admin/User/{id}`、`/Cube/Image`、`/Cube/File`。
-
-### 4.5 工作台（`#screen-workbench`）
-
-- **布局**：欢迎横幅 → 4 张 KPI → 布局编辑条 → 12 栅格卡片（监控曲线、快捷入口、登录趋势、最近登录、个人信息、系统信息、待办、AI 诊断）。
-- **交互**：卡片拖动排序、隐藏/恢复、保存/重置布局（按用户持久化）；监控卡每 5 秒轮询；AI 诊断仅管理员可见，SSE 流式输出。
-- **编号**：E-01、E-02、E-03、J-02。
-- **接口**：`GET /api/Admin/Index/Dashboard`、`GET /api/Admin/Index/MonitorData`、`GET/POST /api/Admin/Index/GetWidgetLayout`、`SaveWidgetLayout`、`ResetWidgetLayout`、`GET /api/Admin/Index/AiDiagnose`。
-
-### 4.6 通知（`#screen-notify`）
-
-- **布局**：铃铛卡 + SSE 状态卡 → 消息中心（分类 + 筛选 + 列表 + 分页）→ 消息详情 + 通知偏好。
-- **交互**：未读角标、最近消息、查看全部；分类/已读/时间/关键字筛选；标记已读、全部已读、处理、删除；偏好按分类选站内/邮件/短信/推送；SSE 断线降级为 `/Notify/Count` 轮询。
-- **编号**：F-01 ~ F-03、J-02。
-- **接口**：`GET /Notify/Count`、`Recent`、`List`，`POST /Notify/Read`、`ReadAll`、`Handle`、`Delete`，`GET/POST /Notify/Preferences`、`SavePreferences`，`POST /Notify/StreamTicket` + `/Notify/Stream`。
-
-### 4.7 个人中心与安全（`#screen-account`）
-
-- **布局**：左侧资料卡 + 语言与外观；右侧编辑资料、安全中心、修改密码；下方 MFA 绑定与登录日志；底部危险操作。
-- **交互**：资料保存；改密；绑定/换绑手机与邮箱；第三方绑定/解绑；MFA 开启/关闭/重新绑定与备用码；关闭账号二次确认；语言/时区/主题偏好。
-- **编号**：G-01 ~ G-03、J-01。
-- **接口**：`GET /Auth/Profile`、`POST /Auth/UpdateProfile`、`ChangePassword`、`VerifyContact`、`Binds`、`Unbind`、`MfaSetup`、`MfaActivate`、`MfaDisable`、`CloseAccount`。
-
-### 4.8 系统管理（`#screen-admin`）
-
-- **布局**：角色权限树（角色列表 + 菜单树 + 6 个权限位复选）→ 用户角色分配（主角色 + 角色组）→ 设置中心（9 个 Tab，5 个单对象 + 4 个列表型）→ 文件管理（树 + 列表 + 上传）→ 无 meta 降级说明。
-- **交互**：父级半选联动；保存权限串 `资源ID#权限位`；主角色与角色组保存后刷新菜单；设置页每个 Tab 独立路由；文件上传/下载/压缩/解压/复制/移动/删除；无 meta 显示说明页而非空白。
-- **编号**：H-01 ~ H-07。
-- **接口**：`GET /api/Admin/Role/PermissionTree`、`POST /api/Admin/Role/SavePermission`、`PUT /api/Admin/User/{id}`、`GET/PUT /api/Admin/{Core|Sys|Star|XCode|Cube|SmsConfig|MailConfig|OAuthConfig|AccessRule}`、`/api/Admin/File/*`。
-
-### 4.9 状态页（`#screen-status`）
-
-- **布局**：六张状态卡（403 / 404 / 401 / 429 / 加载 / 500）+ 异常与安全约定。
-- **交互**：403 说明缺失权限位并可申请；404 返回上一页/工作台；401 清理令牌、保留回跳地址并跳登录；429 按 `Retry-After` 倒计时；500 展示 traceId 并可重试；加载页 5 秒后提示较慢。
-- **编号**：B-08、J-02、J-03。
-- **原则**：不白屏、不 404；令牌只走 `Authorization`；SSE 用一次性 ticket；失败保留用户输入与筛选条件。
-
-## 5. 落地映射
-
-| 设计稿区域 | 真实路径 | 说明 |
-| --- | --- | --- |
-| 壳层与导航 | [core/layouts/MainLayout/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/MainLayout/index.vue) | 左右布局、折叠、内容区 |
-| 顶部导航 | [MainLayout/Navbar/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/MainLayout/Navbar/index.vue) | 用户区、通知、语言、租户 |
-| 侧栏 | [MainLayout/Sider/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/MainLayout/Sider/index.vue) | 菜单、子菜单、折叠 |
-| 面包屑 | [MainLayout/Breadcrumb/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/MainLayout/Breadcrumb/index.vue) | 路由层级 |
-| 内容容器 | [MainLayout/Content/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/MainLayout/Content/index.vue) | 页面 padding 与滚动 |
-| 顶层壳 | [core/layouts/RootLayout.vue](../../../../NewLife.Cube.Vue/web/core/layouts/RootLayout.vue) | 布局选择与标签 |
-| 多标签 | [core/components/TabsView.vue](../../../../NewLife.Cube.Vue/web/core/components/TabsView.vue)、[core/stores/tabs.ts](../../../../NewLife.Cube.Vue/web/core/stores/tabs.ts) | 首页不可关、右键菜单、`cube-tabs` 恢复 |
-| 顶栏布局族 | [core/layouts/TopMenu/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/TopMenu/index.vue)、[CyberLayout/index.vue](../../../../NewLife.Cube.Vue/web/core/layouts/CyberLayout/index.vue) | 其它布局形态 |
-| 登录 | [core/pages/LoginPage.vue](../../../../NewLife.Cube.Vue/web/core/pages/LoginPage.vue)、[LoginForm.vue](../../../../NewLife.Cube.Vue/web/core/pages/LoginForm.vue) | 能力开关、Challenge、MFA |
-| 注册/找回/激活 | [RegisterForm.vue](../../../../NewLife.Cube.Vue/web/core/pages/RegisterForm.vue)、[ForgotPasswordPage.vue](../../../../NewLife.Cube.Vue/web/core/pages/ForgotPasswordPage.vue)、[ActivatePage.vue](../../../../NewLife.Cube.Vue/web/core/pages/ActivatePage.vue) | A-02 ~ A-04 |
-| 工作台 | [core/pages/PageHome.vue](../../../../NewLife.Cube.Vue/web/core/pages/PageHome.vue)、[workbench/WorkbenchMonitor.vue](../../../../NewLife.Cube.Vue/web/core/pages/workbench/WorkbenchMonitor.vue)、[useWorkbench.ts](../../../../NewLife.Cube.Vue/web/core/composables/useWorkbench.ts) | KPI、监控、布局 |
-| 通用列表/表单 | [core/views/index.vue](../../../../NewLife.Cube.Vue/web/core/views/index.vue)、[form.vue](../../../../NewLife.Cube.Vue/web/core/views/form.vue)、[object.vue](../../../../NewLife.Cube.Vue/web/core/views/object.vue) | `/meta` 驱动 |
-| 列表部件 | [ListToolbar.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListToolbar.vue)、[ListSearchBar.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListSearchBar.vue)、[ListTableContent.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListTableContent.vue)、[ListPagination.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListPagination.vue) | 工具栏、查询、表格、分页 |
-| 图表 | [ListChartButton.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListChartButton.vue)、[ListChartDialog.vue](../../../../NewLife.Cube.Vue/web/core/views/components/ListChartDialog.vue) | 表格 / 图表切换 |
-| 表单部件 | [FormContent.vue](../../../../NewLife.Cube.Vue/web/core/views/components/FormContent.vue)、[FormActions.vue](../../../../NewLife.Cube.Vue/web/core/views/components/FormActions.vue)、[FormPageHeader.vue](../../../../NewLife.Cube.Vue/web/core/views/components/FormPageHeader.vue) | 分组、校验、操作栏 |
-| 通知 | [core/pages/NotificationPage.vue](../../../../NewLife.Cube.Vue/web/core/pages/NotificationPage.vue)、[core/stores/notification.ts](../../../../NewLife.Cube.Vue/web/core/stores/notification.ts) | 铃铛、列表、SSE、偏好 |
-| 个人中心/安全 | [PageProfile.vue](../../../../NewLife.Cube.Vue/web/core/pages/PageProfile.vue)、[ProfileSecurity.vue](../../../../NewLife.Cube.Vue/web/core/pages/ProfileSecurity.vue) | 资料、改密、绑定、MFA |
-| 状态页 | [PageUnauthorized.vue](../../../../NewLife.Cube.Vue/web/core/pages/PageUnauthorized.vue)、[PageNotFound.vue](../../../../NewLife.Cube.Vue/web/core/pages/PageNotFound.vue)、[Loading.vue](../../../../NewLife.Cube.Vue/web/core/pages/Loading.vue) | 403 / 404 / 加载 |
-| 角色权限 | [admin/role/index.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/role/index.vue)、[RolePermissionDialog.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/role/components/RolePermissionDialog.vue) | 权限树与保存 |
-| 用户角色 | [admin/user/index.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/user/index.vue)、[UserRoleDialog.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/user/components/UserRoleDialog.vue) | 主角色 + 角色组 |
-| 设置中心 | [settings/SettingsTabs.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/settings/SettingsTabs.vue)、[useSettingsPage.ts](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/settings/useSettingsPage.ts) | 5 单对象 + 4 列表型 |
-| 文件管理 | [admin/file/index.vue](../../../../NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/file/index.vue) | 树 + 列表 + 上传 |
-| AI 助手 | [core/components/ai/AiAssistant.vue](../../../../NewLife.Cube.Vue/web/core/components/ai/AiAssistant.vue) | 悬浮入口、SSE |
-| 主题 | [core/themes/aurora.css](../../../../NewLife.Cube.Vue/web/core/themes/aurora.css) 等四个文件、[useTheme.ts](../../../../NewLife.Cube.Vue/web/core/composables/useTheme.ts) | 四族 × 明暗 |
-| UI 规范 | [docs/standards/ui-spec.md](../../../../NewLife.Cube.Vue/web/docs/standards/ui-spec.md) | 页面类型、卡片、状态、圆角、hover |
-
-**共享包复用**：`resolveListControl` / `resolveControl` / `resolveSearchControl` 负责 ItemType；`PageLogic` 负责列表编排；`getExportUrl` / `importFile` 负责导出导入；`createWorkbenchLoader` / `buildWorkbenchView` / `moveWidget` 负责工作台；`openTab` / `closeOtherTabs` / `closeAllTabs` 负责多标签；`buildOAuthUrl`、`getOAuthPendingInfo`、`switchTenant` 等按需调用。皮肤不重复实现这些能力。
-
-## 6. 迁移与风险
-
-### 6.1 不在本文件范围
-
-- Vue 2 + Element UI 2.x 的 MVC 皮肤（ElementUI、ACE、AdminLTE 等）不适用本设计稿；它们继续按《[皮肤设计规范](../../皮肤设计规范.md)》的【全皮肤】条款维护。
-- 服务端 Razor 视图、MVC 主题切换、旧端点（`Detail?id=`、主键在 body 的 `PUT`、`DeleteSelect` 等）不再兼容。
-
-### 6.2 CFG 缺口（开关启用后等同 P0）
-
-| 能力 | 缺口 | 设计稿位置 | 落地要点 |
-| --- | --- | --- | --- |
-| MFA 登录 | 登录返回 `code=-7` 后需独立步骤与备用码入口；共享包有 `MfaLoginLogic`，皮肤需渲染 | 登录屏 MFA 卡 | 六位码、信任设备、错误不泄露；`security.mfaAvailable` 控制 |
-| MFA 管理 | 开启/关闭/重绑/备用码需单独页面或安全中心区块 | 安全屏 MFA 卡 | `mfaSetup` → 扫码 → `mfaActivate`；关闭需密码 + 动态码 |
-| OAuth 回跳 | 回跳后未绑定账号需预填注册（`category=oauth`） | 登录屏 OAuth 卡 | `getOAuthPendingInfo`、`buildOAuthUrl`；`state` 校验 |
-| 租户 | 切换后菜单与数据需整体刷新；系统管理后台入口仅管理员 | 壳层租户下拉 | `Auth/Info.enableTenant`、`tenants[]`、`Auth/SwitchTenant` |
-| 找回/激活 | 两步重置、链接激活与验证码激活、重发倒计时 | 登录屏分支卡 | `register.*` / `login.*` 开关驱动 |
-| 设置中心 | 5 个单对象 + 4 个列表型，保存走 `PUT apiPrefix`（共享包无专用方法） | 系统管理屏 | 每个 Tab 独立路由，`/meta` 标题兜底 |
-
-### 6.3 设计与实现风险
-
-1. **Element Plus 版本差**：设计稿按 2.14.9 的组件外观绘制，仓库为 `^2.9.7`。升级前先回归 `el-form` 标签位置、`el-table` 行高与 `el-tag` 令牌；本稿的 `el-form-item` 强制 `display:block`，落地用 `label-position="top"` 等价实现。
-2. **ECharts 6 与 5.6**：本稿只用折线/柱状/环图的基础配置；落地按 5.6 写也能运行，升级 6.x 后回归 `resize`、`dispose` 与主题色读取。
-3. **主色对比度**：cyber `#4ade80`、forest `#22c55e` 作填充时白字对比不足，本稿用 `--on-primary`（中性深灰）承载主色按钮文字，并在暗色下把 `-dark-2` 反转为更亮文本色。落地必须保留这两条，否则菜单/标签/链接在浅色主题下不可读。
-4. **2K/4K 留白**：按 [ui-spec.md](../../../../NewLife.Cube.Vue/web/docs/standards/ui-spec.md) 的页面类型宽度，列表 1200、详情/设置 800、工作台 1440；壳层全宽。2K 下内容居中、留白较大但不拉伸、不畸形；如需更大密度，先补 ADR 再调整，不在皮肤内私自放大。
-5. **表格横向滚动**：25 列在 1200 宽度下必然横向滚动，这是规范允许的策略；不要为了“全部可见”压缩列宽。右侧列另用栅格示例展示，便于评审 ItemType。
-6. **XSS 与上传**：富文本/Markdown 只读渲染前必须清理；上传按类型与大小限制提示；文件下载不暴露无权限地址。
-7. **无 meta 降级**：接口型控制器没有 `/meta`，必须走说明页（H-07），不要白屏或 404。
-8. **静态展开的演示元素**：下拉、抽屉、确认框在稿中默认展开或提供演示卡，仅为评审；实现时按注释的触发条件收起，并保留键盘焦点与 `aria-*`。
-
-## 7. 验收清单（对应功能清单 §7）
-
-### 7.1 P0（20 条）与混合 J-05（1 条）
-
-- [x] A-01 登录页与能力开关 —— `#screen-login`
-- [x] A-02 注册页 —— `#screen-login`
-- [x] A-08 退出登录 —— `#screen-login`、`#screen-shell`
-- [x] B-01 布局与多级菜单 —— `#screen-shell`
-- [x] B-02 菜单权限/图标/高亮/面包屑 —— `#screen-shell`
-- [x] B-03 用户信息区 —— `#screen-shell`
-- [x] B-08 403/404/加载页 —— `#screen-status`
-- [x] C-01 列表页框架 —— `#screen-list`
-- [x] C-02 搜索区（含 dataSource 优先级）—— `#screen-list`
-- [x] C-03 表格 ItemType/超链接 —— `#screen-list`
-- [x] C-05 工具栏 —— `#screen-list`
-- [x] C-06 导出多格式 —— `#screen-list`
-- [x] C-07 导入自动识别（含 Zip）—— `#screen-list`
-- [x] C-08 删除选中/删除全部 —— `#screen-list`
-- [x] C-10 操作列/批量条/自定义批量 —— `#screen-list`
-- [x] D-01 表单/详情框架 —— `#screen-form`
-- [x] D-02 基础控件 —— `#screen-form`
-- [x] D-04 校验/只读/说明/保存反馈 —— `#screen-form`
-- [x] D-06 单对象配置页 —— `#screen-admin`
-- [x] J-03 401/403/429 与令牌安全 —— `#screen-status`
-- [x] J-05 UI/UX 设计先行 —— 本设计稿 + 本文
-
-### 7.2 P1（22 条）
-
-- [x] B-05 多标签 —— `#screen-shell`
-- [x] B-06 菜单搜索/快捷入口 —— `#screen-shell`
-- [x] B-07 主题/布局/语言切换 —— `#screen-shell`、`#screen-account`
-- [x] B-09 响应式基础 —— 1440 / 2560 / 390 三档
-- [x] C-04 列设置 —— `#screen-list`
-- [x] C-11 统计行 ItemType —— `#screen-list`
-- [x] D-03 完整 ItemType 表单 —— `#screen-form`
-- [x] D-05 附件上传/预览/下载 —— `#screen-form`
-- [x] E-01 工作台渲染 —— `#screen-workbench`
-- [x] E-02 卡片布局 —— `#screen-workbench`
-- [x] F-01 通知铃铛 —— `#screen-notify`
-- [x] F-02 消息中心/偏好 —— `#screen-notify`
-- [x] G-01 个人中心 —— `#screen-account`
-- [x] G-02 改密/绑定 —— `#screen-account`
-- [x] H-01 通用实体页 —— `#screen-list`、`#screen-form`
-- [x] H-02 角色权限树 —— `#screen-admin`
-- [x] H-03 用户角色分配 —— `#screen-admin`
-- [x] H-04 设置中心 —— `#screen-admin`
-- [x] H-07 特殊页降级 —— `#screen-admin`
-- [x] J-01 全页面多语言与元数据本地化 —— 全屏注释
-- [x] J-02 体验与权限按钮 —— 全屏
-- [x] J-04 XSS/上传限制 —— `#screen-list`、`#screen-form`
-
-### 7.3 P2 / CFG（设计稿已画，落地可排期）
-
-- P2：B-10（手机抽屉）、C-09（清空表/备份）、C-12（图表）、C-13（自定义 toolbar）、E-03（AI 诊断）、F-03（SSE）、F-04（移动设备）、H-05（文件管理）、H-06（数据库/模型/值集/作业/部件/通知发送）、I-01（AI 助手）。
-- CFG：A-03 找回、A-04 激活、A-05 MFA 登录、A-06 OAuth 回跳注册、A-07 SSO、B-04 租户、G-03 MFA 管理/关闭账号。
-- 验收方法仍按功能清单 §6：构建、单元测试、至少 8 条 E2E、手工冒烟；P0 未清零不得发布。
-
-## 8. 设计稿自检记录
-
-| 项 | 结果 |
+| 时间 | 事实 |
 | --- | --- |
-| 屏幕 section | 9 个 `<section>` / 9 个 `</section>`，id 齐全（login/shell/list/form/workbench/notify/account/admin/status） |
-| 禁用词 | 无测试假文、缩写标记与模板插值（逐项检索结果为 0） |
-| 结构 | HTML 标签配对检查 0 错误；单文件 UTF-8，`lang="zh-CN"` |
-| 交互 | hash 切屏与刷新恢复；四主题族 × 明暗；1440/2560/390；侧栏三态；列设置抽屉；导出/高级下拉；ECharts 三图 |
-| 接口 | 只引用仓库现有端点；无虚构接口 |
+| 2026-07-09 `fc7d8ab6` | 已有四套主题族 `cyber / forest / aurora / industrial`，各带深 / 浅两档。**主题 CSS 只覆盖 `--el-color-*`，不负责布局**；布局由 `useLayout` 独立保存 |
+| 2026-12-18 21:37 `b9b01d3`（改版前最后提交） | 源码默认 `cube-theme=cyber`、`cube-mode=dark`；默认布局是 `top-menu`，不是 `CyberLayout`。旧登录页是 1080px 双栏、28px 圆角、斜向渐变 + 径向光晕 + 轨道 / 立方体装饰；`MainLayout` 有半透明毛玻璃顶栏和浮动内容卡 |
+| 2026-12-17 23:25 旧线上构建 | `https://cube3.newlifex.com` 仍是这份旧包。冷访问登录页时，旧代码只定义了主题动态加载器，**启动时没有真正加载 `cyber.css`**；浏览器 `html` 上虽写着 `data-theme="cyber"`，实际计算出的主色却是 Element Plus 深色默认蓝 `#409eff`，背景 `#0a0a0a / #141414`。所以看到的是**深色蓝 + 毛玻璃装饰**，不是一个完整的赛博皮肤 |
+| 2026-12-19 `a807ff7e` 起 | 主题 CSS 改为随应用直接导入；默认 `dark → light`；新增中性色与 `theme.css`。随后 `4e9f9f5f` 去掉壳层的毛玻璃 / 径向渐变，`3c0b137e` 去掉登录页的轨道 / 立方体装饰并压平，`5ee5d008` 等收紧表格与表单 |
 
-> 修改设计稿后请同步本文件与《[皮肤功能清单](../../皮肤功能清单.md)》的状态；设计稿与实现不一致时先改设计稿。
+旧源码里名为 **Cyber 的色板**确实是荧光绿主色 `#4ade80`、成功也是 `#4ade80`，危险是粉色 `#fb7185`。也就是说：
+
+- 旧线上首屏实际看到的：**深色 + Element Plus 默认蓝 + 玻璃 / 光晕装饰**；
+- 旧源码定义的 Cyber 主题（切换后）：**荧光绿**；
+- 旧 `CyberLayout`：另一套可选的“深色侧栏 + 霓虹发光”布局，不是默认布局。
+
+昨天之后的改动让 `cyber` 真正生效，又顺手把所有布局压平成浅色轻量风，于是**荧光绿第一次大面积出现，却配上被压紧、没收完的默认组件**，视觉比旧版还差，这就是“越改越难看”的直接原因。新版不再走这条路径：色板重新设计，主题加载机制与组件完整度也要一起成立。
+
+### 2.2 主题只是换颜色，还是会改布局？
+
+**本稿采用：固定 UX，主题只改视觉令牌，不影响布局。** 具体边界：
+
+| 维度 | 是否随主题变化 | 内容 |
+| --- | --- | --- |
+| 布局 / 几何 | **不变** | 侧栏宽、顶栏高、内容最大宽度、间距阶、圆角、组件大小与位置全部共用一套 |
+| 颜色与表面 | **变化** | 页面底色、卡片表面、边线、文字层级、主色、语义色、阴影强度 |
+| 数据表达 | **变化** | 图表线色、面积填充、热点、头像与标签浅底、登录 / 工作台的山水插画色调 |
+| 明暗模式 | **分别校色，不改结构** | 浅色用深主色 + 白字；深色把主色提亮并用深墨字，避免白字对比不足；阴影、插画、图表各自重算 |
+| 密度 | **独立偏好，不是主题** | 舒适 / 紧凑会改变表格行高与部分间距，由用户单独选择 |
+| 表单打开方式 | **独立站点设置，不是主题** | 管理员在弹窗 / 抽屉之间二选一；两者共用同一表单内容与校验逻辑，只换外层容器 |
+
+这与旧架构的约定一致：**主题族与明暗、布局、密度本来就是不同维度**。旧版没有“Cyber 主题自动等于 CyberLayout”的绑定。新版把这个边界说清楚，并用截图验证：六套气质下导航、按钮、表格、卡片位置完全一致。
+
+### 2.3 弹窗和右侧抽屉能否都保留？我的判断
+
+**可以都保留，而且值得保留；但应由管理员做一次全站选择，不做成每个页面、每个用户随意混用。**
+
+理由：
+
+1. **二者共用同一种 UX**。表单内容、字段顺序、必填与校验、保存 / 取消、关闭后的返回位置完全一致，只是外层容器不同：一个居中聚焦，一个保留列表上下文。技术实现也只需一个表单主体，外面套 `el-dialog` 或 `el-drawer`，避免两套代码逐渐漂移。
+2. **全局一致比自由选择更重要**。如果同一站点的不同实体、不同用户各自用不同方式，培训与肌肉记忆会被打断。管理员在「设置中心 → 站点外观 → 表单打开方式」选择一个，全站新增 / 编辑都遵循它。
+3. **职责要分清**。主题、明暗、密度是用户自己的阅读偏好，应留在浏览器本地；表单打开方式会影响团队的操作习惯，属于站点策略，保存后对所有成员生效。
+4. **确认类交互不跟着变**。删除、清空、停用等二次确认仍用轻量确认框，不会因为选了抽屉就把所有小确认也拉成侧栏。
+5. **移动端不强行二选一**。两种方式在窄屏都收敛为单栏全屏，保证输入与按钮可达。
+
+设计稿中已经实现：在 **站点设置 → 表单打开方式** 选择「居中弹窗」并点击保存，再点「新增用户」，同一个表单会以居中弹窗出现；选择「右侧抽屉」则从右侧滑入。没有保存之前，站点设置不会改变（页头会显示“有未保存修改”）。
+
+推荐默认值：**右侧抽屉**，适合管理后台“看列表 → 改一条 → 继续看列表”的高频节奏；如果您的用户更习惯弹窗，也可以在设置里一键切换，不需要重做设计。
+
+### 2.4 Blazor、ACE 等皮肤有什么值得借鉴
+
+**Blazor 的设计稿很值得读，但要学它的“克制”，不是照搬颜色。**
+
+| 来源 | 值得借鉴 | 本稿怎么用 |
+| --- | --- | --- |
+| Blazor | 低饱和、安静的浅色后台；主色只给按钮、选中、链接；KPI 用浅底小图标，状态色只表语义 | 六套主题统一采用低饱和表面 + 小面积语义色；清岚、松墨延续这一方向 |
+| Blazor | 登录左叙事、右操作的对开页节奏；`1.02fr / .98fr`；移动端直接收起品牌区 | 登录页保持 47 / 53 对开，品牌侧山水晨雾，右侧单列表单；手机端变顶部短横幅 |
+| Blazor | 工作台 8 / 4、4 / 4 / 4、12 栏的节奏感；卡片头放拖动 / 刷新 / 隐藏 | 工作台按“问候条 → 6 KPI → 图表 + 系统信息 → 动态 / 个人 / 快捷入口”组织 |
+| Blazor | 通知中心“分类 / 列表 / 右侧偏好”三栏结构 | 通知中心改为大列表 + 右侧“消息概况 + 通知偏好”，不再把所有内容竖着堆成长页 |
+| Blazor | 个人中心名片三数字、安全页“标题 + 现状 + 状态 + 动作”同一行、最近安全事件 | 安全中心做成评分概览 + 密码 / 两步验证 / 设备 / 绑定矩阵；个人中心放名片、活动与本地偏好 |
+| Blazor | 把 403 / 404 / 429 / 500 等做成“状态组件总目录”，每张都有解释与出口 | 状态与反馈页做成 6 张主状态 + 3 条补充状态，保留错误编号、倒计时、内容保留说明 |
+| ACE | 通知按“类别 × 站内信 / 邮件 / 短信”设偏好矩阵；安全告警基础站内信不可关闭 | 通知偏好用开关行，安全提醒的站内信固定开启且禁用关闭 |
+| ACE | 密码强度条、改密后其他设备失效提示、设备下线、换绑双验证、MFA | 安全中心已纳入这些文案与状态；后续接入真实逻辑时按同结构实现 |
+| ACE | 角色权限矩阵、全选 / 只读 / 保存条、数据范围 | 角色页用 6 列权限矩阵 + 数据范围卡 + 底部保存条；修改条数即时反馈 |
+
+需要说明：Blazor 的“好看”主要体现在它的设计稿；它的实际运行代码仍带有旧 `Tab`、浮动布局等历史实现。因此本稿把它当作**设计方法参考**，不把旧 Blazor 的运行实现或功能覆盖数当作 Vue 的验收基线。旧的 Vue 九屏能力仍被保留：登录分支、壳层、列表、表单、工作台、通知、账号安全、系统管理与状态页。
+
+---
+
+## 3. 六套主题气质
+
+> 参考方向来自 2026-12-19 查阅的公开资料；只借方法，不照抄任何品牌 Logo、页面或现成配色。
+
+| 主题 | 气质定位 | 浅色：页面 / 卡片 / 主色 | 深色：页面 / 卡片 / 主色 | 参考与说明 |
+| --- | --- | --- | --- | --- |
+| **清岚** | 月白 · 黛蓝 | `#F3F6F5` / `#FFFFFF` / `#2C5FA8` | `#0E161A` / `#141F24` / `#70AAFA` | 原创基础；月白纸感 + 黛蓝 + 青瓷图表；清透稳重，作为预览默认 |
+| **晴川** | 晴空 · 清蓝 | `#F4F7FC` / `#FFFFFF` / `#2563EB` | `#0D1522` / `#162233` / `#86B3FF` | 借鉴 Ant Design / Arco / TDesign / Element 的“可信企业蓝”与 Radix 分步角色；比 Ant 默认蓝压深，白字对比 5.17:1 |
+| **松墨** | 宣纸 · 松绿 | `#F3F0E8` / `#FFFDF8` / `#2D6354` | `#141510` / `#1B1C17` / `#7EBCA1` | 保留上一稿的暖纸 / 深松绿方向；成功态改为偏叶绿的竹青，不再和主色混淆 |
+| **暮山** | 雾紫 · 靛青 | `#F4F1F9` / `#FFFFFF` / `#5B4BB5` | `#120F1B` / `#1A1627` / `#BBA9F7` | 借鉴 Linear 的单一低饱和强调 + Radix violet / iris 的分层；不用发光极光或大面积紫底 |
+| **玄素** | 纸白 · 墨黑 | `#F4F4F2` / `#FFFFFF` / `#1F1F1D` | `#0E0E0E` / `#181817` / `#EDEDE9` | 借鉴 Vercel Geist 的黑白层级与 Radix Gray 分步；主色即墨色，语义状态色是唯一有彩信息 |
+| **茶珀** | 暖纸 · 茶金 | `#F5F0E7` / `#FFFDF8` / `#7F532F` | `#14100A` / `#1C1710` / `#D3AD70` | 借鉴 Solarized 的暖纸 / 克制深底与 Catppuccin 暖色层次；警告色独立调为偏芥黄的 `#7D6500 / #D9BE68`，避免与茶褐主色混淆 |
+
+**关于新增主题的取舍：**
+
+- 清岚偏青瓷蓝绿、晴川是更标准清亮的 Enterprise Blue，二者同属蓝系但气质不同；若最终只保留 5 套，首先可讨论删去晴川。
+- 暮山补齐了靛紫，玄素补齐了纯中性黑白，茶珀补齐了暖金；这三套不与现有主色重复，建议保留。
+- 每套主题都是**完整令牌**：页面底色、卡片、次级面、边线、主色、深浅主色、操作色、焦点环、状态色、图表、头像、代码块提示、登录背景与插画色一起变，而不是只换 `--el-color-primary`。
+- 4 个新增主题与原有 2 套共 12 种外观，**全部关键文字色对 ≥ 4.5:1**（WCAG AA）。新增四套最低值：晴川浅色 4.63、晴川深色 5.25、暮山浅色 4.91、暮山深色 5.56、玄素浅色 5.06、玄素深色 6.30、茶珀浅色 4.79、茶珀深色 5.74；清岚浅 / 深最低为 4.76 / 5.04，松墨浅 / 深为 4.69 / 5.13。安全提示类文字不可只靠颜色，必须同时带图标或文字。
+
+参考来源（查阅日期 2026-12-19）：
+
+- Ant Design 设计令牌与主题：<https://ant.design/design.md>、<https://ant.design/docs/react/customize-theme>
+- Arco Design 色板：<https://arco.design/react/docs/palette>
+- TDesign 设计令牌：<https://tdesign.tencent.com/starter/docs/vue/design-token>
+- Element Plus 色彩：<https://element-plus.org/zh-CN/component/color>
+- Radix Colors 的 12 步分工：<https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale>
+- Linear 品牌色与设计调整：<https://linear.app/brand>、<https://linear.app/now/behind-the-latest-design-refresh>
+- Vercel Geist Colors：<https://vercel.com/geist/colors>
+- Solarized：<https://github.com/altercation/solarized>
+- Catppuccin Palette：<https://catppuccin.com/palette/>
+
+---
+
+## 4. 设计系统与全站规则
+
+### 4.1 固定 UX
+
+| 项 | 采用值 |
+| --- | --- |
+| 壳层 | 左侧栏 232 px（折叠 76）+ 顶栏 64 px + 多标签栏 42 px；移动端侧栏变为抽屉 |
+| 内容最大宽度 | 1530 px，居中；宽屏不无限拉伸，状态 / 设计画板 1280 px |
+| 间距 | 4 / 8 / 12 / 14 / 16 / 20 / 24 px 阶梯；靠边线与留白分组 |
+| 圆角 | 控件 8–10，卡片 14–16，问候条 18，登录卡 26；同屏不超过 4 档 |
+| 字体 | 系统中文无衬线（HarmonyOS Sans / MiSans / PingFang SC / Microsoft YaHei）；数字用等宽数位；不引入在线字体 |
+| 字号 | 页面标题 24–26 / 区块标题 12.5–16 / 导航 13.5 / 数据正文 11.5–12.5 / 辅助 9–11；密集数据区允许降一级，但不整体缩小 |
+| 按钮 | 一个区域最多一个主按钮；次按钮白底描边；弱操作退为文字；危险操作浅红底或文字并二次确认 |
+| 悬停 | 只改背景、边线、文字；不位移、不缩放；抽屉 240 ms、遮罩 160 ms；尊重“减少动态效果” |
+| 焦点 | 所有按钮、输入、选择用原生控件与 `:focus-visible` 柔光环；图标按钮提供 `aria-label` 或 `title` |
+
+### 4.2 导航与壳层
+
+- **左侧栏**：品牌 + 团队切换器 + 两级分组导航 + 底部 AI 入口；当前项用主色浅底 + 左侧 3 px 细条。
+- **顶栏**：折叠按钮、面包屑、全局搜索（`Ctrl / ⌘ + K`）、通知铃铛、帮助、外观、语言、账户。个人中心、安全中心、外观设置、帮助、退出都收进头像菜单。
+- **全局菜单搜索**：点击搜索或按 `Ctrl / ⌘ + K` 打开；输入中文 / 拼音 / 首字母（如“用户”“安全”“主题”）筛选；`↑ ↓` 选择，`Enter` 打开，`Esc` 关闭；空结果有解释。菜单名最终取自服务端菜单树。
+- **多标签**：工作台固定，其它标签可关闭；当前标签白底细边框；关闭当前页回到上一个标签（无则回工作台）；标签栏可横向滚动，不挤占内容。
+- **通知浮层**：铃铛打开最近 3 条消息，带未读圆点与“查看全部通知”；“全部已读”同步站内消息、角标与通知中心统计。
+- **响应式**：≤ 992 px 侧栏变成遮罩抽屉；≤ 760 px 隐藏搜索与次要文字、指标两列、表单单列、弹窗和抽屉都占满全屏；表格在容器内横向滚动，操作列贴右。
+
+### 4.3 页面清单与保留能力
+
+| 画面 | 设计稿里的内容 | 保留 / 对应的旧能力 |
+| --- | --- | --- |
+| **登录** | 47 / 53 山水晨雾品牌区 + 右侧表单；登录 / 注册、记住我、密码显隐、其他登录方式、语言；移动端短横幅 | 密码、短信、邮箱、图形验证码、MFA、找回、激活、OAuth / SSO、租户上下文等都由 `LoginConfig` 驱动；设计稿展示主路径，其余分支沿用相同控件和布局 |
+| **工作台** | 问候条 + 6 KPI（含趋势 / 说明）+ 系统负载折线（悬停读数）+ 系统信息 + 最近登录 / 个人概览 / 快捷入口 | 指标、监控、快捷入口、个人 / 系统信息、最近登录；后续保留卡片布局编辑、隐藏 / 恢复、AI 诊断等原有能力 |
+| **壳层与导航** | 桌面壳层示意 + 六条规则 + 折叠 / 快捷键 / 面包屑 / 策略归属 | 侧栏三态、多级菜单、菜单搜索、面包屑、多标签、通知、账户区、租户切换器 |
+| **用户列表** | 页头标题 + 导入 + 新增；独立筛选卡；工具栏；用户单元格；状态浅色标签；批量条；筛选空态；分页；列设置与行菜单；操作列贴右 | 关键字固定搜索、`dataSource` 下拉、远程搜索、区间 / LOV / 地区、列设置持久化、表格 / 图表切换、统计行、导入导出、备份恢复、全 ItemType（按元数据驱动） |
+| **新增用户（抽屉 / 弹窗）** | 同一个表单表面可选两种容器；三个分段标签；头像上传、两栏字段；手机前缀、角色标签、校验错误、帮助说明；底部固定操作；保存后回到列表 | 新增 / 编辑 / 详情、分类分组、响应式栅格、全宽字段、必填、就地错误、`fieldErrors`、未保存提示、完整 ItemType 控件（最终按 `/meta` 落地） |
+| **通知中心** | 分类标签、6 条真实中文消息、未读 / 待办 / 安全标签、空分类态；右侧消息概况与偏好开关；铃铛浮层预览 | 铃铛未读数、最近消息、全部标为已读、分类筛选、偏好设置、安全提醒不可关闭；后续接 SSE / 轮询 |
+| **个人中心** | 资料字段、简介、最近活动；右侧账号摘要、本地偏好入口 | 资料与头像、语言 / 时区 / 主题、登录与操作记录；租户摘要与安全中心入口 |
+| **安全中心** | 安全评分 78；登录密码 / 强度条；两步验证（推荐 App）；登录设备与下线；手机 / 邮箱 / 第三方绑定 | 改密、强度规则、其他设备失效、MFA 开通与备用码、设备撤销、换绑双验证、历史安全事件；危险操作后续仍用二次确认 |
+| **角色权限** | 角色列表 / 搜索 / 当前项；6 个功能模块 × 6 个权限位矩阵；勾选数量；数据范围三选一；只读说明与保存条 | 角色权限、父子级联、全选 / 只读、数据范围、保存摘要；用户角色分配与“主角色 + 角色组取并集”在后续实现中沿用现结构 |
+| **站点设置** | 站点信息、品牌外观、登录页背景；**表单打开方式（抽屉 / 弹窗）**；站点级开关；保存 / 恢复与未保存状态 | 站点名称 / Logo / 登录背景、显示选项、保存后生效；本次新增管理员全局表单方式 |
+| **状态与反馈** | 403 无权限、404 页面不存在、429 操作频繁、500 服务异常、空数据、骨架加载；401 / 503 / 断网补充条 | 说明发生了什么、保留输入 / 筛选、给出下一步；429 倒计时、500 错误编号可复制；后续保持 Toast / 部分成功反馈约定 |
+| **设计系统** | 当前主题色板与 token 值；字阶；按钮 / 状态标签 / 输入框 / 错误态 / 信息提示；圆角阴影；四条取舍；六套主题小模型 | 作为设计与开发的共同参照，避免落地时走样 |
+
+> 系统工具类扩展页（文件管理、租户平台管理、数据库 / 模型 / 作业、AI 助手全屏入口等）不在本轮逐屏绘制；它们沿用同一套壳层、表格、表单表面和状态规范，确认方向后再补专项画板即可。
+
+### 4.4 表单打开方式的交互规范
+
+- 设置入口固定：**设置中心 → 站点外观 → 表单打开方式**。两组卡片带示意图：「右侧抽屉（推荐）」与「居中弹窗」，附适用场景说明。
+- 修改后页头状态从「已保存」变为「有未保存修改」；点「恢复上次保存」回退；点「保存设置」才更新全站。
+- **同一表单主体**：标题区、分组标签、字段、校验、脚部按钮一致；抽屉模式下贴近右侧，保留背景列表；弹窗模式下居中、最大化宽度 790 px、最大高度 820 px。
+- 点击遮罩、Esc、取消关闭后回到原列表；若从「新增用户」进入则结束表单会话并清理临时草稿。保存成功回到列表并给轻提示。
+- 窄屏 ≤ 760 px：抽屉与弹窗都变成单栏全屏，不出现横向溢出或按钮被键盘遮住。
+- 全局只生效一种；页面不提供局部覆盖，避免“同一个站点里一半弹窗一半抽屉”。
+
+### 4.5 偏好归属（设计稿里的原型行为）
+
+| 偏好 / 策略 | 归属 | 原型保存位置 | 正式实现建议 |
+| --- | --- | --- | --- |
+| 主题气质、浅深模式、界面密度 | **用户** | `localStorage: newlife-vue-redesign-preview-v2`（仅 `family / mode / density`） | 沿用浏览器本地保存，无需新接口；可在账户设置里给“恢复默认外观” |
+| 表单打开方式（抽屉 / 弹窗） | **站点管理员** | `localStorage: newlife-vue-redesign-site-v2`（仅模拟站点保存） | 写入站点设置 / Cube 设置表，所有用户读取同一值；保存后刷新或下次打开表单生效 |
+| 表单草稿、校验、提交 | 业务数据 | 不保存到外观偏好 | 沿用现有表单草稿与 Revision 机制；弹窗 / 抽屉只换外层容器 |
+
+---
+
+## 5. 本次改了什么 & 自动检查
+
+- 由上一版 2 套主题（浅 / 深共 4 外观）扩展为 **6 套 × 2 = 12 外观**；现有清岚 / 松墨保留，新增晴川 / 暮山 / 玄素 / 茶珀。
+- 新增 **壳层与导航、通知中心、个人中心、安全中心、角色权限、状态与反馈** 6 个设计画面；原 6 个画面同步更新为六主题、六外观。
+- 站点设置新增 **表单打开方式（右侧抽屉 / 居中弹窗）**；同一表单可以两种方式打开，默认抽屉；支持未保存提示、恢复、保存与刷新保留。
+- 外观抽屉改为 6 张主题卡的两列网格；评审工具条改为“页面菜单 + 六套气质 + 明暗”，并支持 `clean=1` 净稿截图。
+- 顶栏新增可实际使用的全局菜单搜索、通知浮层、用户菜单；多标签动态生成、可关闭。
+- 所有页面、主题与弹窗 / 抽屉都在本机 Chrome 实机渲染核对；自动检查 **105 项全部通过**，无页面脚本错误与控制台错误；1440 × 960、1366 × 768、390 × 844 均无页面级横向溢出，工作台在带评审条时也无需滚动。
+
+真实浏览器试过的主路径：
+
+- 登录 / 注册切换、密码显隐、点击登录进入工作台；
+- 图表悬停读数、全局搜索 `Ctrl / ⌘ + K` 输入与 Enter 跳转、Esc 逐层关闭；
+- 铃铛浮层、通知筛选（全部 / 未读 / 待办 / 系统 / 安全）、全部已读、空分类态；
+- 用户菜单 → 个人中心 → 外观设置；六套主题逐个切换、明暗切换、恢复默认、刷新后保留本机偏好；
+- 角色切换、权限勾选计数、数据范围选择、角色搜索；
+- 站点设置选择弹窗 → 未保存提示 → 保存 → 进入新增用户看到居中弹窗 → 刷新仍保留 → 切回抽屉；
+- 列表多选批量条、角色筛选、重置、清空选择、标签关闭、侧栏折叠；
+- 表单三组切换、空名称校验、头像首字联动、保存返回列表；移动端抽屉菜单与全屏表单。
+
+设计稿为 100% 离线单文件：内联 CSS、主题令牌、SVG 图标和脚本，不请求 CDN、网络字体或外部图片；无网络时也能评审。
+
+---
+
+## 6. 仍需您拍板
+
+1. **默认主题选哪一套？** 可选清岚 / 晴川 / 松墨 / 暮山 / 玄素 / 茶珀。我的建议是**清岚**作为默认（稳重、通用、和 NewLife 绿色品牌不冲突）；若您希望更“标准企业蓝”，选晴川；偏爱墨白极简可选玄素。此项确认后再改生产代码的默认值。
+2. **六套是否全部保留？** 我建议保留全部 6 套 × 浅深 12 外观；若想收敛，最接近的晴川可先撤，其它三套不建议合并。
+3. **表单打开方式**：您是否同意“管理员在站点设置里全局二选一”这个规则？默认推荐右侧抽屉，还是希望默认居中弹窗？
+4. **下一步**：确认以上内容后，是先补齐扩展页（文件、租户、数据库、AI 助手等）再开始实现，还是直接进入 Vue 生产代码实现？确认前继续不改生产代码。
+
+---
+
+## 7. 落地备注（确认后才执行）
+
+- 设计稿里的变量名（如 `--primary`、`--surface`、`--page`）只是评审原型的命名；落地时必须映射为 Element Plus `--el-*` 语义变量，不新增平行的 `--app-*` 色彩体系；主题 token 门禁与 `pnpm install` 校验继续有效。
+- 列表、表单与详情继续遵守 `/meta` 驱动和 `CubeTable` 插槽，不在皮肤里手写实体字段或列清单。
+- 主题切换只改令牌；表单打开方式是站点级配置；用户偏好只落浏览器；三条线不混。
+- 变更范围较大，属于大改：确认设计方向后先做影响面、方案对比与切片计划，再改生产代码、编写对应测试并做构建 / 单测 / E2E 验证。本文件当前只记录设计决定，不代表 Vue 生产代码已实现这些主题或页面。

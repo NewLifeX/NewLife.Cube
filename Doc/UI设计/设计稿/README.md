@@ -9,7 +9,7 @@
 
 | 皮肤 | 技术栈（设计稿采用的最新稳定版） | 设计稿 | 设计说明 | 视觉方向 |
 |------|-------------------------------|--------|----------|----------|
-| Vue（官方 SPA） | Vue 3.5 + Element Plus 2.14 + Tailwind 4 + ECharts 6 | [Vue-设计稿.html](Vue/Vue-设计稿.html) | [Vue-设计说明.md](Vue/Vue-设计说明.md) | Element Plus 令牌 + 四主题（aurora/cyber/forest/industrial） |
+| Vue（官方 SPA） | Vue 3.5 + Element Plus 2.14 + Tailwind 4 + ECharts 6 | [Vue-设计稿.html](Vue/Vue-设计稿.html) | [Vue-设计说明.md](Vue/Vue-设计说明.md) | 单 HTML 完整设计稿 · 六套气质（清岚/晴川/松墨/暮山/玄素/茶珀）× 浅深 · 表单抽屉/弹窗全局可选；待选默认主题与人工确认 |
 | AdminLTE | AdminLTE 4.10 + Bootstrap 5.3 + FontAwesome 6 | [AdminLTE-设计稿.html](AdminLTE/AdminLTE-设计稿.html) | [AdminLTE-设计说明.md](AdminLTE/AdminLTE-设计说明.md) | 经典蓝白、card-outline、small-box |
 | ElementUI（MVC） | Vue 2.7 + Element UI 2.15（终版，已停止维护） | [ElementUI-设计稿.html](ElementUI/ElementUI-设计稿.html) | [ElementUI-设计说明.md](ElementUI/ElementUI-设计说明.md) | 深色侧栏 + Element 蓝，降低迁移成本 |
 | LayuiAdmin | Layui 2.13（含暗色主题模块） | [LayuiAdmin-设计稿.html](LayuiAdmin/LayuiAdmin-设计稿.html) | [LayuiAdmin-设计说明.md](LayuiAdmin/LayuiAdmin-设计说明.md) | 简约轻盈、38px 行高、描边按钮 |
