@@ -211,6 +211,28 @@ public static class DatabaseHelper
         ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
     }
 
+    /// <summary>写入一条已软删除的 OAuthConfig 记录，用于验证列表“恢复”不会误触物理删除</summary>
+    /// <param name="name">提供者名称，同时写入 Server 以便用 Q 搜索命中</param>
+    /// <returns>记录 Id</returns>
+    public static Int32 SeedDeletedOAuthConfig(String name)
+    {
+        const String sql = """
+            INSERT INTO OAuthConfig (TenantId, Name, Server, GrantType, Enable, Debug, Visible, AutoRegister, Sort, FetchAvatar, IsDeleted, CreateUserId, UpdateUserId)
+            VALUES (0, @name, @name, 0, 1, 0, 1, 0, 9999, 0, 1, 0, 0)
+            RETURNING Id;
+            """;
+        return ExecuteScalarWrite<Int32>(CubeWriteConnStr, sql, ("@name", name));
+    }
+
+    /// <summary>读取 OAuthConfig 的软删除标记；记录不存在时返回 -1</summary>
+    /// <param name="name">提供者名称</param>
+    /// <returns>1 表示已软删除、0 表示有效、-1 表示记录不存在</returns>
+    public static Int32 GetOAuthConfigIsDeleted(String name)
+    {
+        const String sql = "SELECT IsDeleted FROM OAuthConfig WHERE Name = @name LIMIT 1";
+        return ExecuteScalar<Int32?>(CubeWriteConnStr, sql, ("@name", name)) ?? -1;
+    }
+
     /// <summary>删除指定租户（测试清理）</summary>
     /// <param name="id">租户 Id</param>
     public static void DeleteTenant(Int32 id)
@@ -239,6 +261,16 @@ public static class DatabaseHelper
         // 不能带 "SELECT changes()"：SqliteCommand 只执行第一条语句，清理实际没执行
         const String sql = "DELETE FROM Parameter WHERE Name = @name";
         return ExecuteUpdate(MembershipWriteConnStr, sql, ("@name", name));
+    }
+
+    /// <summary>临时修改指定 URL 菜单的“新窗口打开”标记（测试后恢复）</summary>
+    /// <param name="url">菜单地址，如 /Admin/User</param>
+    /// <param name="newWindow">是否在新窗口打开</param>
+    /// <returns>受影响行数</returns>
+    public static Int32 SetMenuNewWindow(String url, Boolean newWindow)
+    {
+        const String sql = "UPDATE Menu SET NewWindow = @v WHERE Url = @url; SELECT changes();";
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql, ("@url", url), ("@v", newWindow ? 1 : 0));
     }
 
     /// <summary>查询角色权限字符串</summary>
@@ -686,16 +718,16 @@ public static class DatabaseHelper
     /// <param name="title">附件标题（唯一值便于断言）</param>
     /// <param name="createUserId">创建用户 Id</param>
     /// <returns>附件 Id</returns>
-    public static Int64 SeedAttachment(String title, Int32 createUserId)
+    public static Int64 SeedAttachment(String title, Int32 createUserId, Int64 size = 1)
     {
         const String sql = """
             INSERT INTO Attachment (Id, Category, Title, FileName, Extension, Size, ContentType, Enable, UploadTime, CreateUser, CreateUserId, CreateTime, UpdateUserId, UpdateTime)
-            VALUES ((SELECT IFNULL(MAX(Id), 0) + 1 FROM Attachment), 'e2e', @title, @title, '.txt', 1, 'text/plain', 1, @now, @user, @uid, @now, @uid, @now)
+            VALUES ((SELECT IFNULL(MAX(Id), 0) + 1 FROM Attachment), 'e2e', @title, @title, '.txt', @size, 'text/plain', 1, @now, @user, @uid, @now, @uid, @now)
             RETURNING Id;
             """;
         var now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
         return ExecuteScalarWrite<Int64>(CubeWriteConnStr, sql,
-            ("@title", title), ("@now", now), ("@user", createUserId + ""), ("@uid", createUserId));
+            ("@title", title), ("@now", now), ("@user", createUserId + ""), ("@uid", createUserId), ("@size", size));
     }
 
     /// <summary>按标题统计附件行数</summary>
@@ -932,4 +964,3 @@ public static class DatabaseHelper
 
     #endregion
 }
-
