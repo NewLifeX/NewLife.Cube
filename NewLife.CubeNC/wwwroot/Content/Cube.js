@@ -50,6 +50,18 @@ $(function () {
             location = url;
         });
 
+    // 仅同源地址且外壳提供多标签方法时才接管，外部链接必须保留浏览器默认的新窗口行为
+    function canOpenInCubeTab(url) {
+        if (!url) return false;
+        try {
+            if (typeof window.parent.cubeAddTab !== 'function') return false;
+            var target = new URL(url, window.location.href);
+            return target.origin === window.location.origin;
+        } catch (e) {
+            return false;
+        }
+    }
+
     // 多标签页打开请求地址，否则新页打开
     $(document).on('click'
         , 'a[target="_blank"]'
@@ -70,6 +82,9 @@ $(function () {
 
             // 获取框架名称
             //var parentName = window.parent.frameName;
+
+            // 跨域追踪地址不能交给只支持同源路由的多标签外壳：交给浏览器直接打开新标签
+            if (!canOpenInCubeTab(url)) return true;
 
             var title = $this.data('title') ?? $this.attr('title');
             if (!title || title.length <= 0) {
