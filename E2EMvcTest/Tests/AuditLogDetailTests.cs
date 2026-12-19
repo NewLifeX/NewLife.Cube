@@ -74,6 +74,89 @@ public sealed class AuditLogDetailTests : IAsyncLifetime
         }
     }
 
+    [Fact(DisplayName = "TC-LOG-003 ACE iframe 内审计日志的追踪链接可以打开新标签")]
+    [Trait("Category", "AuditLog")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LOG_003_TraceLinksOpenNewTabInsideAceIframe()
+    {
+        const String testId = "TC-LOG-003";
+        var remark = $"ACE iframe 追踪链接 {DateTime.Now:HHmmssfff}";
+        var id = DatabaseHelper.SeedAuditLog(remark);
+
+        // 用本地拦截地址模拟跨域星尘追踪页，避免依赖外网和 StarWeb 配置
+        const String traceUrl = "http://trace.e2e.invalid/trace-probe?id=e2e-trace";
+        await _context.RouteAsync("http://trace.e2e.invalid/**", async route =>
+        {
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = 200,
+                ContentType = "text/html; charset=utf-8",
+                Body = "<!doctype html><title>trace-probe</title>trace-probe",
+            });
+        });
+
+        try
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+            Assert.True(await _page.IsVisibleAsync("#cubeTabs"), $"[{testId}] 未处于 ACE 多标签外壳");
+
+            // 从左侧菜单在 iframe 内打开审计日志，和用户实际路径一致
+            var menu = _page.Locator(".nav-list a[data-url='/Admin/Log']").First;
+            Assert.True(await menu.CountAsync() > 0, $"[{testId}] 左侧菜单缺少审计日志入口");
+            await menu.EvaluateAsync("el => el.click()");
+
+            var frame = _page.FrameLocator(".cube-tab-pane.active iframe");
+            var row = frame.Locator($"tbody tr:has-text('{remark}')").First;
+            await row.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+
+            // 列表的追踪链接：覆盖为跨域地址，验证点击后由浏览器打开新标签
+            var trace = row.Locator("a[target='_blank']").First;
+            Assert.Equal(1, await trace.CountAsync());
+            await trace.EvaluateAsync("(el, url) => el.setAttribute('href', url)", traceUrl);
+            var popup = await OpenTracePopupAsync(trace, testId);
+            Assert.Contains("trace-probe", popup.Url);
+            await popup.CloseAsync();
+
+            // 详情里的追踪按钮同样应能打开新标签
+            await row.Locator("a[href*='/Admin/Log/Detail/']").First.ClickAsync();
+            var detail = frame.Locator(".cube-audit-detail");
+            await detail.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            var detailTrace = detail.Locator(".cube-audit-links a[target='_blank']").First;
+            Assert.Equal(1, await detailTrace.CountAsync());
+            await detailTrace.EvaluateAsync("(el, url) => el.setAttribute('href', url)", traceUrl + "&from=detail");
+            var popupDetail = await OpenTracePopupAsync(detailTrace, testId);
+            Assert.Contains("from=detail", popupDetail.Url);
+            await popupDetail.CloseAsync();
+        }
+        finally
+        {
+            await _context.UnrouteAsync("http://trace.e2e.invalid/**");
+            DatabaseHelper.DeleteAuditLog(id);
+        }
+    }
+
+    /// <summary>点击追踪链接并等待新标签加载完成</summary>
+    /// <param name="link">追踪链接</param>
+    /// <param name="testId">用例编号</param>
+    /// <returns>新打开的页面</returns>
+    private async Task<IPage> OpenTracePopupAsync(ILocator link, String testId)
+    {
+        var popupTask = _page.WaitForPopupAsync(new PageWaitForPopupOptions { Timeout = 5_000 });
+        await link.ClickAsync();
+        IPage popup;
+        try
+        {
+            popup = await popupTask;
+        }
+        catch (PlaywrightException ex)
+        {
+            throw new InvalidOperationException($"[{testId}] 点击追踪链接没有打开新标签", ex);
+        }
+        await popup.WaitForLoadStateAsync(LoadState.Load);
+        return popup;
+    }
+
     [Fact(DisplayName = "TC-LOG-002 日志标题链接进入详情，失败日志和旧记录没有控件或异常")]
     [Trait("Category", "AuditLog")]
     [Trait("Priority", "P2")]
@@ -96,7 +179,7 @@ public sealed class AuditLogDetailTests : IAsyncLifetime
             await PageHelpers.AssertNoServerErrorAsync(_page, testId);
             Assert.True(await _page.Locator(".cube-audit-empty").IsVisibleAsync(), $"[{testId}] 空正文应有空的只读状态");
             Assert.Equal(0, await _page.Locator(".cube-audit-body").CountAsync());
-            Assert.Contains("未知用户", await _page.Locator(".cube-audit-facts").InnerTextAsync());
+            Assert.Contains("未知用户", await _page.Locator(".cube-audit-facts").First.InnerTextAsync());
         }
         finally
         {
