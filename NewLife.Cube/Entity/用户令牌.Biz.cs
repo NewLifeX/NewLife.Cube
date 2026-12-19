@@ -87,19 +87,21 @@ namespace NewLife.Cube.Entity
 
         #region 高级查询
         /// <summary>高级查询</summary>
-        /// <param name="token"></param>
-        /// <param name="userid"></param>
-        /// <param name="isEnable"></param>
-        /// <param name="start"></param>
-        /// <param name="end"></param>
-        /// <param name="p"></param>
-        /// <returns></returns>
-        public static IList<UserToken> Search(String token, Int32 userid, Boolean? isEnable, DateTime start, DateTime end, Pager p)
+        /// <param name="token">令牌</param>
+        /// <param name="userid">用户</param>
+        /// <param name="isEnable">启用</param>
+        /// <param name="start">到期时间开始</param>
+        /// <param name="end">到期时间结束</param>
+        /// <param name="key">关键字</param>
+        /// <param name="p">分页和筛选</param>
+        /// <returns>实体列表</returns>
+        public static IList<UserToken> Search(String token, Int32 userid, Boolean? isEnable, DateTime start, DateTime end, String key, Pager p)
         {
             var exp = _.Expire.Between(start, end);
             if (userid >= 0) exp &= _.UserId == userid;
             if (isEnable != null) exp &= _.Enable == isEnable;
             if (!token.IsNullOrEmpty()) exp &= _.Token == token;
+            if (!key.IsNullOrEmpty()) exp &= SearchWhereByKeys(key);
 
             return FindAll(exp, p);
         }

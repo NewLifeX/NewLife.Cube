@@ -338,7 +338,7 @@ public partial class ReadOnlyEntityController<TEntity>
             Factory = Factory,
             Expression = exp,
         };
-        builder.SetData(Session);
+        builder.SetData(Session ?? new Dictionary<String, Object>());
         builder.SetData2(HttpContext.Items.ToDictionary(e => e.Key + "", e => e.Value));
 
         return builder;
@@ -707,7 +707,19 @@ public partial class ReadOnlyEntityController<TEntity>
             _ => ListFields,
         };
         fields = fields.Clone();
-
+#if !MVC
+        if (kind == ViewKinds.Search && HttpContext.Items["userId"].ToInt() > 0)
+        {
+            fields.RemoveField("Q");
+            var user = fields.GetField("userId");
+            if (user != null)
+            {
+                user.DisplayName = "User";
+                user.Description = "Filter by user ID";
+                user.ItemType = "user";
+            }
+        }
+#endif
         // 未开启多租户时，隐藏租户字段（TenantId/TenantName），列表/表单/搜索/详情均生效
         if (!CubeSetting.Current.EnableTenant)
             fields.RemoveField("TenantId", "TenantName");

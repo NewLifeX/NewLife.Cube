@@ -1,10 +1,9 @@
 <script setup lang="ts">
 /**
- * CubeTable 搜索区（一体式，对应 MES ListPage 的 `.search-wrap`）
+ * CubeTable 搜索区（独立筛选卡内）
  *
- * 常驻三列栅格（`.cts-grid`）：条件按元数据铺格、满行换行；
- * 关键字框固定在条件之后、紧邻「查询」按钮，作为最后一个查询项且不显示标签；
- * 动作格（关键字 + 查询 + 重置 + 更多/收起）跨两列靠右，展开态也保持在最后。
+ * 栅格（`.cts-grid`）：关键字带标签固定第一格，条件按元数据铺格（收起态露出前两个），
+ * 动作格（查询 + 重置 + 更多/收起）固定在右侧；展开态条件铺进后续行。
  * 条件由 `meta` 元数据生成（业务页也可用 `#advanced` 整块替换成自己的表单）。
  * 状态与动作全部落在引擎上：`ctx.keyword` / `ctx.searchModel` / `ctx.search()` / `ctx.resetSearch()`。
  */
@@ -20,6 +19,7 @@ import { buildSearchControls, showSearchToggle } from './cubeTable.logic';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
 import type { CubeEngineContext } from '../../engine/types';
 import type { FieldMeta } from '../../types/field';
+import { queryKeyOf } from '../../types/field';
 import type { CubeSearchControl } from './types';
 
 const props = withDefaults(
@@ -74,6 +74,16 @@ function endValue(control: CubeSearchControl): string {
   return (props.ctx.searchModel[endKeyOf(control)] as string | undefined) ?? '';
 }
 
+/** 读数值区间终点（避免模板里的类型断言被 Vue 当成过滤器） */
+function endNumberValue(control: CubeSearchControl): number | undefined {
+  return props.ctx.searchModel[endKeyOf(control)] as number | undefined;
+}
+
+/** 读时间区间终点 */
+function endTimeValue(control: CubeSearchControl): string | undefined {
+  return props.ctx.searchModel[endKeyOf(control)] as string | undefined;
+}
+
 /** 写区间起点 */
 function setStart(control: CubeSearchControl, value: unknown): void {
   Object.assign(props.ctx.searchModel, { [control.key]: value ?? undefined });
@@ -83,15 +93,35 @@ function setStart(control: CubeSearchControl, value: unknown): void {
 function setEnd(control: CubeSearchControl, value: unknown): void {
   Object.assign(props.ctx.searchModel, { [endKeyOf(control)]: value ?? undefined });
 }
+
+const fixedEntries = computed(() => Object.entries(props.ctx.fixedQuery?.value ?? {}));
+const isFixed = (key: string) => fixedEntries.value.some(([name]) => name.toLowerCase() === key.toLowerCase());
+const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerCase() === key.toLowerCase())?.[1];
+
+// 固定范围显示 URL 原值；该分支不展示允许改写参数的快捷工具栏。
 </script>
 
 <template>
   <div class="cts-wrap" :class="{ expanded }">
     <!-- 整行接管：业务页把搜索条换成自己的布局时用这个 -->
-    <slot name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
-      <!-- 常驻三列栅格：条件在前，关键字 + 动作格固定在最后，关键字紧邻查询按钮 -->
+    <slot v-if="!fixedEntries.length" name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
+      <!-- 四列栅格：关键字固定最前，条件按元数据铺格，动作格固定在右侧 -->
       <div class="cts-grid" :class="{ 'cts-grid--solo': !controls.length }">
-        <div v-for="c in expanded ? controls : controls.slice(0, 1)" :key="c.key" class="cts-item cts-cell">
+        <div v-if="ctx.hasKeyword" class="cts-keyword-cell">
+          <span class="cts-label">{{ t('search.keyword') }}</span>
+          <el-input
+            v-model="keyword"
+            class="cts-keyword"
+            clearable
+            :placeholder="placeholder || t('search.keyword')"
+            :prefix-icon="Search"
+            :disabled="ctx.sharing.value"
+            @keyup.enter="ctx.search()"
+            @clear="ctx.search()"
+          />
+        </div>
+
+        <div v-for="c in expanded ? controls : controls.slice(0, 2)" :key="c.key" class="cts-item cts-cell">
           <span class="cts-label">
             {{ c.field.displayName || c.field.name }}
             <el-tooltip
@@ -106,6 +136,7 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
             </el-tooltip>
           </span>
 
+          <div v-if="!isFixed(c.key)" class="cts-item-body">
           <!-- 字段级渲染器：后端声明 view，前端按名注册；未注册时回退内置控件 -->
           <component
             v-if="fieldRendererOf(c)"
@@ -182,7 +213,7 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
             />
             <span class="cts-sep">–</span>
             <el-input-number
-              :model-value="ctx.searchModel[endKeyOf(c)] as number | undefined"
+              :model-value="endNumberValue(c)"
               :controls="false"
               :placeholder="t('search.maxValue')"
               :disabled="ctx.sharing.value"
@@ -199,7 +230,7 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
             />
             <span class="cts-sep">–</span>
             <el-time-picker
-              :model-value="ctx.searchModel[endKeyOf(c)] as string | undefined"
+              :model-value="endTimeValue(c)"
               value-format="HH:mm:ss"
               :placeholder="t('search.to')"
               :disabled="ctx.sharing.value"
@@ -259,25 +290,18 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
           <el-select v-else v-model="ctx.searchModel[c.key] as string" class="cts-ctl" clearable :placeholder="t('search.all')">
             <el-option v-for="o in c.options" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
+          </div>
+          <div v-if="isFixed(c.key) && !ctx.sharing.value" class="cts-ctl">
+            <el-input :aria-label="c.field.displayName || c.field.name" :model-value="String(title(c.key) ?? '')" disabled />
+          </div>
         </div>
 
-        <!-- 关键字是最后一个查询项：紧邻查询按钮、无标签；没有其它条件时动作格独占整行 -->
-        <div class="cts-cell cts-cell--end">
+        <!-- 动作格固定在栅格末尾；关键字已提到最前并带标签 -->
+        <div v-if="!fixedEntries.length" class="cts-cell cts-cell--end">
           <div class="cts-actions">
-            <el-input
-              v-if="ctx.hasKeyword"
-              v-model="keyword"
-              class="cts-keyword"
-              clearable
-              :placeholder="placeholder || t('search.keyword')"
-              :prefix-icon="Search"
-              :disabled="ctx.sharing.value"
-              @keyup.enter="ctx.search()"
-              @clear="ctx.search()"
-            />
-            <el-button type="primary" @click="ctx.search()">{{ t('search.query') }}</el-button>
-            <el-button :disabled="ctx.sharing.value" @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
-            <el-button v-if="showSearchControls" class="cts-toggle" @click="toggle">
+            <el-button type="primary" :icon="Search" @click="ctx.search()">{{ t('search.query') }}</el-button>
+            <el-button text :disabled="ctx.sharing.value" @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
+            <el-button v-if="showSearchControls" text class="cts-toggle" @click="toggle">
               <span>{{ expanded ? t('search.less') : t('search.more') }}</span>
               <el-icon class="el-icon--right">
                 <ArrowUp v-if="expanded" />
@@ -290,54 +314,54 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
     </slot>
 
     <!-- 业务自带条件面板：默认条件已内联到搜索条，面板区域只在给了 #advanced 时存在 -->
-    <div v-if="expanded && slots.advanced" class="cts-panel">
+    <div v-if="expanded && slots.advanced && !fixedEntries.length" class="cts-panel">
       <slot name="advanced" :ctx="ctx" :controls="controls" />
     </div>
   </div>
 </template>
 
 <style scoped>
-/* 嵌在 `.ct-panel` 内：不再自带卡片边框；底部分隔线与下方工具栏/表格分开 */
+/* 外层 `.ct-filter` 提供卡片边框；搜索区自身只负责排版 */
 .cts-wrap {
   flex-shrink: 0;
   background: transparent;
-  border-bottom: 1px solid var(--el-border-color-lighter);
   overflow: hidden;
 }
-/* 常驻三列栅格：条件按元数据铺格，关键字与动作格固定最后一行，关键字紧邻查询按钮；
-   窄屏 ≤900px 降为两列 */
+/* 关键字固定第一格，条件按元数据铺格，动作格固定右侧；窄屏逐级降列 */
 .cts-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   grid-auto-flow: row;
-  gap: 10px 24px;
-  padding: 10px 12px;
-  background: var(--el-bg-color-overlay);
+  align-items: end;
+  gap: 11px 12px;
+  padding: 12px 14px 13px;
 }
-/* 只有关键字、没有其它条件时，动作格独占整行，避免关键字被挤在半列 */
+/* 只有关键字、没有其它条件时：关键字吃满，动作格贴右 */
 .cts-grid--solo {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
 }
-@media (max-width: 900px) {
-  .cts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .cts-grid--solo {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.cts-grid :deep(.el-input__wrapper),
+.cts-grid :deep(.el-select__wrapper) {
+  background: var(--el-fill-color-light);
+}
+.cts-grid :deep(.el-input__wrapper.is-focus),
+.cts-grid :deep(.el-select__wrapper.is-focused) {
+  background: var(--el-bg-color);
 }
 .cts-cell {
   min-width: 0;
-  min-height: 32px;
+}
+/* 条件格：标签在上、控件在下，与设计稿的筛选卡一致 */
+.cts-item,
+.cts-keyword-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
 }
 .cts-keyword {
-  width: 220px;
-  min-width: 140px;
-}
-.cts-keyword :deep(.el-input__wrapper) {
-  height: 32px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
+  width: 100%;
 }
 .cts-keyword :deep(.el-input__inner) {
   font-size: 13px;
@@ -347,15 +371,9 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
   flex-shrink: 0;
 }
 .cts-panel {
-  padding: 16px 16px 4px;
-  background: var(--el-bg-color-overlay);
+  padding: 14px 14px 4px;
+  background: transparent;
   border-top: 1px solid var(--el-border-color-lighter);
-}
-/* 条件格：标签固定、控件吃满剩余宽度，同列宽度天然对齐 */
-.cts-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 .cts-ctl {
   flex: 1;
@@ -366,10 +384,14 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  min-height: 17px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--el-text-color-secondary);
   white-space: nowrap;
-  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cts-help {
   color: var(--el-text-color-placeholder);
@@ -396,35 +418,54 @@ function setEnd(control: CubeSearchControl, value: unknown): void {
   flex: 0 0 auto;
   color: var(--el-text-color-secondary);
 }
-/* 动作格：位于条件之后，跨两列容纳关键字 + 查询/重置/更多并整体靠右 */
+/* 动作格：固定在栅格最右列，按钮与输入框底边对齐 */
 .cts-cell--end {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
-  gap: 8px;
-  grid-column: span 2;
-}
-.cts-grid--solo .cts-cell--end {
-  grid-column: 1 / -1;
+  min-width: 0;
 }
 .cts-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
-@media (max-width: 900px) {
-  .cts-keyword {
-    width: 100%;
-    flex: 1 1 100%;
+/* 查询主按钮 36px 高、圆角 8px；重置/更多为文字按钮（设计稿的轻量动作） */
+.cts-actions :deep(.el-button) {
+  height: 36px;
+  padding: 0 12px;
+  margin-left: 0;
+}
+.cts-actions :deep(.el-button.is-text) {
+  padding: 0 8px;
+}
+@media (max-width: 1100px) {
+  .cts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cts-grid--solo {
+    grid-template-columns: minmax(0, 1fr);
   }
   .cts-cell--end {
     grid-column: 1 / -1;
   }
 }
-/* 取消 el-button 默认相邻 margin，间距统一走 flex gap */
-.cts-actions :deep(.el-button + .el-button) {
-  margin-left: 0;
+@media (max-width: 760px) {
+  .cts-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+  .cts-grid--solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cts-cell--end {
+    grid-column: auto;
+  }
+  .cts-actions {
+    justify-content: flex-start;
+  }
 }
 </style>

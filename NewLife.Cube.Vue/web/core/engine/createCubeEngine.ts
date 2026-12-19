@@ -49,6 +49,7 @@ import {
   hasActiveSearch,
   inferBlobExtension,
   isZeroRowImport,
+  lockQueryParams,
   mergeQueryFilters,
   parseImportResult,
   resolveRowId,
@@ -244,11 +245,18 @@ export function createCubeEngine(
     formMode.value === 'add' ? t('engine.add') : formMode.value === 'edit' ? t('engine.edit') : t('engine.view'),
   );
 
+  const routeQuery = ref<Record<string, unknown>>(options.extraQuery?.() ?? {});
+  const lockedRouteQuery = computed(() => lockQueryParams({}, routeQuery.value));
+  function setRouteQuery(query: Record<string, unknown>, refresh = false): void {
+    routeQuery.value = { ...query };
+    if (refresh) void search();
+  }
   /** 当前查询条件（关键字 + 搜索模型 + 页面附加条件），列表与导出共用同一口径 */
-  function currentQuery(): Record<string, unknown> {
+  function currentQuery(includeRoute = true): Record<string, unknown> {
+    const query = mergeQueryFilters(options.extraQuery?.(), searchModel);
     return buildQueryParams({
       keyword: keyword.value,
-      filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
+      filters: includeRoute ? lockQueryParams(query, routeQuery.value) : query,
       keywordEnabled: keywordEnabled.value,
       multiKeys: multiKeys.value,
     });
@@ -652,7 +660,7 @@ export function createCubeEngine(
 
   async function removeAll(): Promise<boolean> {
     const kw = keywordEnabled.value ? keyword.value : '';
-    if (!hasActiveSearch(kw, searchModel)) {
+    if (!hasActiveSearch(kw, currentQuery(false))) {
       deps.notify?.warning?.(t('engine.deleteAllNeedQuery'));
       return false;
     }
@@ -662,7 +670,7 @@ export function createCubeEngine(
     try {
       const params = buildQueryParams({
         keyword: kw,
-        filters: mergeQueryFilters(options.extraQuery?.(), searchModel),
+        filters: lockQueryParams(mergeQueryFilters(options.extraQuery?.(), searchModel), routeQuery.value),
         keywordEnabled: keywordEnabled.value,
         multiKeys: multiKeys.value,
       });
@@ -689,7 +697,7 @@ export function createCubeEngine(
       const res = await deps.http({
         url: `${type.value}/share`,
         method: 'get',
-        params: stripCredentialParams(currentQuery()),
+        params: stripCredentialParams({ ...searchModel, ...(keywordEnabled.value && keyword.value.trim() ? { q: keyword.value.trim() } : {}) }),
       });
       const origin = typeof window === 'undefined' ? '' : window.location.origin;
       const result = readSharePayload(res, origin);
@@ -765,7 +773,7 @@ export function createCubeEngine(
     const params = buildExportParams({
       format,
       keyword: keyword.value,
-      filters: searchModel,
+      filters: lockQueryParams(searchModel, routeQuery.value),
       keywordEnabled: keywordEnabled.value,
       multiKeys: multiKeys.value,
     });
@@ -849,6 +857,8 @@ export function createCubeEngine(
     charts: computed(() => charts.value),
     cards: computed(() => cards.value),
     query: computed(() => currentQuery()),
+    fixedQuery: lockedRouteQuery,
+    setRouteQuery,
     listQuery: computed(() => lastQuery.value),
     listFailed: computed(() => listFailed.value),
     retryList,

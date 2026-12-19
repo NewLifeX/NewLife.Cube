@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.Cube.Entity;
 using NewLife.Web;
 using XCode.Membership;
@@ -14,24 +15,17 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 public class UserTokenController : EntityController<UserToken, UserTokenModel>
 {
     /// <summary>搜索数据集</summary>
-    /// <param name="p"></param>
+    /// <param name="p">分页和筛选。</param>
     /// <returns></returns>
     protected override IEnumerable<UserToken> Search(Pager p)
     {
-        var token = p["Q"];
-        var userid = p["UserId"].ToInt(-1);
+        var token = p["token"];
+        var userId = p["userId"].ToInt(-1);
         var enable = p["enable"]?.ToBoolean();
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
 
-        // 强制当前用户
-        if (userid < 0)
-        {
-            var user = ManageProvider.User;
-            if (!user.Roles.Any(e => e.IsSystem)) userid = user.Id;
-        }
-
-        return UserToken.Search(token, userid, enable, start, end, p);
+        return UserToken.Search(token, userId, enable, start, end, p["q"], p);
     }
 
     /// <summary>验证权限</summary>

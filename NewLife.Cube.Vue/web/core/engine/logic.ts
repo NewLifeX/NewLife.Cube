@@ -76,6 +76,22 @@ export function mergeQueryFilters(
   return out;
 }
 
+/** 固定 URL 条件覆盖同名搜索控件，关键词仍由搜索区控制。 */
+export function lockQueryParams(
+  params: Record<string, unknown>,
+  values: Record<string, unknown>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  const locked = Object.fromEntries(
+    Object.entries(values).filter(([name]) => name.toLowerCase() !== KEYWORD_PARAM),
+  );
+  for (const [name, value] of Object.entries(params)) {
+    if (Object.keys(locked).some((key) => key.toLowerCase() === name.toLowerCase())) continue;
+    result[name] = value;
+  }
+  return { ...result, ...locked };
+}
+
 /** 把多选字段的数组值转成后端约定的一致性逗号字符串 */
 export function joinMultiParams(
   params: Record<string, unknown>,

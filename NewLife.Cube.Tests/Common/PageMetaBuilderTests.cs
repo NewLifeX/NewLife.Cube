@@ -327,4 +327,21 @@ public class PageMetaBuilderTests
         Assert.True(PageMetaBuilder.SameFields(form, same));
         Assert.False(PageMetaBuilder.SameFields(form, withPassword));
     }
+
+    [Fact(DisplayName = "主键或非字符串的显式 Q 字段保留自身语义")]
+    public void BuildSearch_KeepsTypedQCondition()
+    {
+        var code = Search("Q", "Code");
+        code.Type = typeof(Int32);
+        var id = Search("Q", "编号");
+        id.PrimaryKey = true;
+        var explicitName = Search("Q", "业务值");
+        explicitName.QueryName = "Q";
+        var items = PageMetaBuilder.BuildSearch([code, id, explicitName]);
+        Assert.All(items, item =>
+        {
+            Assert.Equal("Q", item["name"]);
+            Assert.False(item.ContainsKey("kind"));
+        });
+    }
 }

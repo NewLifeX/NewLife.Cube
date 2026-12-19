@@ -288,6 +288,48 @@ describe('createCubeEngine 分页与查询', () => {
     expect(params).toHaveProperty('Count', 0);
   });
 
+  it('固定路由范围始终提交，清空和重置不会移除该范围', async () => {
+    const { deps, http } = makeDeps();
+    const ctx = createCubeEngine({ routePath: ROUTE, extraQuery: () => ({ userId: '2' }) }, deps);
+    await ctx.init();
+    ctx.searchModel.Name = '草稿';
+    ctx.searchModel.userId = '99';
+    await ctx.search();
+    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', Name: '草稿' });
+    await ctx.searchByKeyword('测试');
+    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', q: '测试' });
+    await ctx.resetSearch();
+    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', pageIndex: 1 });
+  });
+
+  it('固定路由范围随下钻更新，不锁定新列表的分享快照', async () => {
+    const exportFile = vi.fn(async () => new Blob(['x']));
+    const base = makeDeps({ exportFile });
+    const { deps, http } = base;
+    deps.http = (async (config: RecordedCall) => {
+      if (config.url.endsWith('/share')) {
+        http.calls.push(config);
+        return { code: 0, data: { url: 'https://example.test/shared', token: 'link' } };
+      }
+      return base.http(config);
+    }) as unknown as CubeEngineDeps['http'];
+    const ctx = createCubeEngine({ routePath: ROUTE, extraQuery: () => ({ userId: '2' }) }, deps);
+    await ctx.init();
+    expect(ctx.searchModel).not.toHaveProperty('userId');
+    await ctx.searchByKeyword('测试');
+    await ctx.exportFile('csv');
+    expect(exportFile).toHaveBeenLastCalledWith(TYPE, { format: 'csv', userId: '2', q: '测试' });
+    const shareResult = await ctx.shareList();
+    expect(shareResult?.url).toBe('https://example.test/shared');
+    const share = http.calls.at(-1);
+    expect(share?.url).toMatch(/\/share$/);
+    expect(share?.params).toEqual({ q: '测试' });
+    ctx.setRouteQuery?.({ userId: '3' }, true);
+    await ctx.search();
+    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '3' });
+    expect(ctx.fixedQuery?.value).toEqual({ userId: '3' });
+  });
+
   it('应该清空关键字与条件并回首页 当 resetSearch 时', async () => {
     const { deps, http } = makeDeps();
     const ctx = createCubeEngine({ routePath: ROUTE }, deps);

@@ -932,6 +932,11 @@ public class CubeController(PageService pageService, TokenService tokenService, 
 
         var category = att.Category + "";
 
+        // 通用图片上传专属分类：登录背景与编辑器图片可直读；不放开其他附件或其他分类。
+        if (category == "UploadImage_editor"
+            && att.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true)
+            return att.Enable ? null : StatusCode(401);
+
         // 检查公开分类：无需登录即可访问
         if (!set.PublicAttachmentCategories.IsNullOrEmpty())
         {
@@ -996,4 +1001,3 @@ public class CubeController(PageService pageService, TokenService tokenService, 
     }
     #endregion
 }
-

@@ -22,6 +22,7 @@ import {
   inferBlobExtension,
   isBlankCell,
   isZeroRowImport,
+  lockQueryParams,
   mergeColumnVisibility,
   parseColumnVisibility,
   mergeQueryFilters,
@@ -156,6 +157,13 @@ describe('engine/logic 导入结果', () => {
       q: 'a',
     });
     expect(mergeQueryFilters({ tenantId: 5 }, { Name: 'x' })).toEqual({ tenantId: 5, Name: 'x' });
+  });
+
+  it('固定 URL 范围覆盖同名输入及大小写变体，仍允许关键词搜索', () => {
+    expect(lockQueryParams({ Name: '草稿', userId: 9, q: '保留' }, { userId: '2', q: '不能固定' }))
+      .toEqual({ Name: '草稿', q: '保留', userId: '2' });
+    expect(lockQueryParams({ userId: 9, Name: '草稿' }, { userId: '2' }))
+      .toEqual({ Name: '草稿', userId: '2' });
   });
 
   it('应该抽出失败行 当导入响应带 errors 或分行原因时', () => {

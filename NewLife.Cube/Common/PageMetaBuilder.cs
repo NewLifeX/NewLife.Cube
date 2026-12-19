@@ -123,7 +123,10 @@ internal static class PageMetaBuilder
         var list = BuildFields(fields, skip);
         foreach (var dic in list)
         {
-            if (dic.TryGetValue("name", out var name) && String.Equals(name as String, "Q", StringComparison.OrdinalIgnoreCase))
+            if (dic.TryGetValue("name", out var name) && String.Equals(name as String, "Q", StringComparison.OrdinalIgnoreCase)
+                && !dic.ContainsKey("primaryKey")
+                && (!dic.TryGetValue("typeName", out var value) || value is String typeName && typeName.EqualIgnoreCase("String"))
+                && !dic.ContainsKey("queryName"))
             {
                 dic["name"] = "q";
                 dic["kind"] = "keyword";

@@ -55,5 +55,5 @@ public class DataPermissionArchitectureTests
         Assert.Equal(0, scope.UserId);
         Assert.Equal(0, scope.DepartmentId);
     }
-}
 
+}

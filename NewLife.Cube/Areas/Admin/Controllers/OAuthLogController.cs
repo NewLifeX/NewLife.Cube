@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using NewLife.Cube.Entity;
 using NewLife.Web;
 using XCode;
@@ -15,13 +15,19 @@ public class OAuthLogController : ReadOnlyEntityController<OAuthLog>
 {
     static OAuthLogController()
     {
+        SearchFields.RemoveField("UserId");
+        var user = SearchFields.AddDataField("userId", null, "Q");
+        user.DisplayName = "User";
+        user.Description = "Filter by user ID";
+        user.ItemType = "user";
+
         ListFields.RemoveUpdateField();
 
         //ListFields.TraceUrl("TraceId");
     }
 
     /// <summary>搜索</summary>
-    /// <param name="p"></param>
+    /// <param name="p">分页和筛选。</param>
     /// <returns></returns>
     protected override IEnumerable<OAuthLog> Search(Pager p)
     {
@@ -31,7 +37,6 @@ public class OAuthLogController : ReadOnlyEntityController<OAuthLog>
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
         var key = p["Q"];
-
         if (p.Sort.IsNullOrEmpty()) p.Sort = OAuthLog._.Id.Desc();
 
         return OAuthLog.Search(provider, connectId, userId, start, end, key, p);

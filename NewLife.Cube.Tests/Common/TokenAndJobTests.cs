@@ -147,11 +147,11 @@ public class TokenAndJobTests
         Assert.DoesNotContain(byUser, e => e.UserId == other.Id);
 
         
-        var byToken = UserToken.Search(mine.Token, mine.UserId, null, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), new Pager { PageIndex = 1, PageSize = 20 });
+        var byToken = UserToken.Search(mine.Token, mine.UserId, null, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), null!, new Pager { PageIndex = 1, PageSize = 20 });
         Assert.Single(byToken);
         Assert.Equal(mine.Id, byToken[0].Id);
 
-        var enabled = UserToken.Search(null!, mine.UserId, true, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), new Pager { PageIndex = 1, PageSize = 20 });
+        var enabled = UserToken.Search(null!, mine.UserId, true, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(30), null!, new Pager { PageIndex = 1, PageSize = 20 });
         Assert.Contains(enabled, e => e.Id == mine.Id);
         Assert.All(enabled, e => Assert.True(e.Enable));
 

@@ -36,6 +36,7 @@ public abstract class ObjectController<TObject> : ControllerBaseX
     [HttpPut("/api/[area]/[controller]")]
     public virtual TObject Update([FromBody] TObject obj)
     {
+        ValidateEntry(obj);
         WriteLog(obj, UserHost);
 
         // 反射处理内部复杂成员
@@ -63,6 +64,10 @@ public abstract class ObjectController<TObject> : ControllerBaseX
         //return Json(0, "保存成功");
         return obj;
     }
+
+    /// <summary>在保存对象前校验提交值；默认不约束成员。</summary>
+    /// <param name="obj">待保存对象。</param>
+    protected virtual void ValidateEntry(TObject obj) { }
 
     /// <summary>获取单对象页面的元数据。entity + setting + form 自描述字段数组</summary>
     /// <remarks>单对象页（配置页、设置页）只有编辑表单，因此只返回 setting 与 form；需要匿名访问时在子类重写并标注 <see cref="AllowAnonymousAttribute"/></remarks>

@@ -509,6 +509,10 @@ export interface CubeEngineContext {
   listQuery?: ComputedRef<Readonly<Record<string, unknown>>>;
   /** 当前列表查询条件（与列表/导出同一口径），图表取数时携带 */
   query: ComputedRef<Record<string, unknown>>;
+  /** 页面路由携带的固定条件，搜索控件据此显示只读值；关键词除外 */
+  fixedQuery?: ComputedRef<Record<string, unknown>>;
+  /** 路由携带的条件变化时更新，不修改表单模型 */
+  setRouteQuery?: (query: Record<string, unknown>, refresh?: boolean) => void;
   /** 当前页面生效的呈现配置。缺省为 null */
   preset: Ref<PagePreset | null>;
   /** 列表字段（控件类型由 `resolveListControl` 在组件内解析） */

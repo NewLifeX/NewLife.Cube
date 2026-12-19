@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Extensions;
@@ -19,14 +19,12 @@ public class OAuthLogController : ReadOnlyEntityController<OAuthLog>
     {
         ListFields.RemoveField("Id");
         ListFields.RemoveUpdateField();
-
         ListFields.TraceUrl("TraceId");
-        //{
-        //    var df = ListFields.GetField("TraceId") as ListField;
-        //    df.DisplayName = "跟踪";
-        //    df.Url = StarHelper.BuildUrl("{TraceId}");
-        //    df.DataVisible = (e, f) => !(e as OAuthLog).TraceId.IsNullOrEmpty();
-        //}
+
+        SearchFields.RemoveField("UserId");
+        var user = SearchFields.AddDataField("userId", null, "Provider");
+        user.DisplayName = "User";
+        user.ItemType = "user";
     }
 
     /// <summary>已重载。</summary>
@@ -46,7 +44,7 @@ public class OAuthLogController : ReadOnlyEntityController<OAuthLog>
     }
 
     /// <summary>搜索</summary>
-    /// <param name="p"></param>
+    /// <param name="p">分页和筛选。</param>
     /// <returns></returns>
     protected override IEnumerable<OAuthLog> Search(Pager p)
     {
@@ -56,7 +54,6 @@ public class OAuthLogController : ReadOnlyEntityController<OAuthLog>
         var start = p["dtStart"].ToDateTime();
         var end = p["dtEnd"].ToDateTime();
         var key = p["Q"];
-
         if (p.Sort.IsNullOrEmpty()) p.Sort = OAuthLog._.Id.Desc();
 
         return OAuthLog.Search(provider, connectId, userId, start, end, key, p);
