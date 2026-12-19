@@ -2534,6 +2534,89 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   .skeleton, .skeleton-rows i::after, .loading-spinner, .command-palette, .review-page-menu { animation: none !important; }
 }
 
+  /* ---------- 用户导航 User_Nav ---------- */
+  .user-nav-card { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0 0 16px; padding: 7px 10px 7px 8px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .user-nav-card.is-admin { align-items: stretch; flex-wrap: wrap; row-gap: 8px; padding: 8px 10px; }
+  .user-nav-identity { display: flex; align-items: center; gap: 9px; flex: none; padding: 0 9px 0 2px; }
+  .user-nav-account { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+  .user-nav-who { display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
+  .user-nav-who small { color: var(--text-secondary); font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
+  .user-nav-who strong { color: var(--text-primary); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+  .user-nav-scroll { display: flex; align-items: center; gap: 2px; flex: 1 1 300px; min-width: 0; padding: 1px 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, transparent 0, var(--text-primary) 12px, var(--text-primary) calc(100% - 18px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, var(--text-primary) 12px, var(--text-primary) calc(100% - 18px), transparent 100%); }
+  .user-nav-scroll::-webkit-scrollbar { display: none; }
+  .user-nav-item { display: inline-flex; align-items: center; gap: 6px; height: 36px; flex: none; padding: 0 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-regular); font: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; scroll-snap-align: start; transition: color .15s, background-color .15s, border-color .15s; }
+  .user-nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+  .user-nav-item.is-active { border-color: color-mix(in srgb, var(--primary) 22%, var(--border)); background: var(--primary-soft); color: var(--primary-ink); font-weight: 650; }
+  .user-nav-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .user-nav-item .ico { flex: none; color: var(--text-secondary); }
+  .user-nav-item.is-active .ico { color: var(--primary-ink); }
+  .user-nav-item.is-disabled { color: var(--text-muted); opacity: .55; pointer-events: none; }
+  .user-nav-context { display: flex; align-items: center; gap: 9px; flex: 0 1 auto; min-width: 0; max-width: 300px; padding-right: 12px; border-right: 1px solid var(--divider); }
+  .user-nav-back { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border: 0; border-radius: 9px; background: transparent; color: var(--text-regular); text-decoration: none; cursor: pointer; }
+  .user-nav-back:hover { background: var(--primary-soft); color: var(--primary-ink); }
+  .user-nav-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 11px; background: var(--primary-soft); color: var(--primary-ink); font-size: 13px; font-weight: 650; }
+  .user-nav-target { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.35; }
+  .user-nav-target small { color: var(--text-secondary); font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
+  .user-nav-target strong { overflow: hidden; color: var(--text-primary); font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .user-nav-target span { overflow: hidden; color: var(--text-secondary); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .user-nav-id { display: inline-flex; align-items: center; height: 22px; flex: none; padding: 0 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .usernav-page { display: flex; flex-direction: column; gap: 16px; max-width: 1320px; margin: 0 auto; }
+  .usernav-version { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 10.5px; }
+  .usernav-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .usernav-showcase { display: flex; flex-direction: column; gap: 13px; min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .usernav-showcase-head { display: flex; align-items: flex-start; gap: 10px; }
+  .usernav-number { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 9px; background: var(--primary-soft); color: var(--primary-ink); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+  .usernav-showcase h2 { margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 650; }
+  .usernav-showcase-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 11px; line-height: 1.55; }
+  .usernav-frame { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-page); }
+  .usernav-frame-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--divider); background: var(--surface-2); color: var(--text-secondary); font-size: 10px; }
+  .usernav-frame-top strong { color: var(--text-regular); font-weight: 600; }
+  .usernav-frame-body { padding: 12px; }
+  .usernav-frame-body .user-nav-card { margin-bottom: 10px; box-shadow: none; }
+  .usernav-frame-note { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text-secondary); font-size: 10.5px; line-height: 1.45; }
+  .usernav-mini-card { margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .usernav-mini-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .usernav-mini-card h3 { margin: 0; color: var(--text-primary); font-size: 11.5px; font-weight: 650; }
+  .usernav-mini-card small { color: var(--text-secondary); font-size: 9.5px; }
+  .usernav-mini-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--divider); border-radius: 9px; background: var(--divider); }
+  .usernav-mini-fields div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 9px; background: var(--surface); }
+  .usernav-mini-fields span { color: var(--text-secondary); font-size: 9px; }
+  .usernav-mini-fields strong { overflow: hidden; color: var(--text-primary); font-size: 10.5px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+  .usernav-points { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .usernav-points li { display: flex; align-items: flex-start; gap: 7px; color: var(--text-secondary); font-size: 10.5px; line-height: 1.55; }
+  .usernav-points li::before { content: ""; width: 5px; height: 5px; flex: none; margin-top: 5px; border-radius: 50%; background: var(--primary); }
+  .usernav-spec { padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .usernav-spec > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .usernav-spec h2 { margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 650; }
+  .usernav-spec > header p { margin: 3px 0 0; color: var(--text-secondary); font-size: 11px; }
+  .usernav-spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--divider); border-radius: 12px; background: var(--divider); }
+  .usernav-spec-grid > div { min-width: 0; padding: 13px 14px; background: var(--surface-2); }
+  .usernav-spec-grid h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--text-primary); font-size: 11.5px; font-weight: 650; }
+  .usernav-spec-grid h3 .ico { color: var(--primary-ink); }
+  .usernav-spec-grid p { margin: 0; color: var(--text-secondary); font-size: 10.5px; line-height: 1.65; }
+  .usernav-spec-grid code { padding: 1px 4px; border-radius: 4px; background: var(--surface-3); color: var(--text-regular); font-family: var(--font-mono); font-size: 9.5px; }
+  .usernav-state-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .usernav-state { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text-secondary); font-size: 9.5px; white-space: nowrap; }
+  .usernav-state.is-danger { border-color: color-mix(in srgb, var(--danger) 24%, var(--border)); background: var(--danger-soft); color: var(--danger); }
+  @media (max-width: 1080px) {
+    .usernav-layout { grid-template-columns: 1fr; }
+    .usernav-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .user-nav-card { align-items: stretch; border-radius: 13px; margin-bottom: 12px; }
+    .user-nav-card.is-account .user-nav-identity { display: none; }
+    .user-nav-card.is-admin { align-items: stretch; }
+    .user-nav-context { flex: 1 1 100%; max-width: none; padding-right: 0; padding-bottom: 7px; border-right: 0; border-bottom: 1px solid var(--divider); }
+    .user-nav-scroll { flex-basis: 100%; margin: 0 -4px; padding-bottom: 2px; }
+    .usernav-page { gap: 12px; }
+    .usernav-showcase { padding: 13px; }
+    .usernav-frame-top { flex-wrap: wrap; }
+    .usernav-mini-fields { grid-template-columns: 1fr; }
+    .usernav-spec { padding: 14px; }
+    .usernav-spec > header { align-items: flex-start; flex-direction: column; }
+    .usernav-spec-grid { grid-template-columns: 1fr; }
+  }
+
   </style>
 </head>
 <body>
@@ -2609,7 +2692,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     <div class="review-id">
       <span class="review-seal">新</span>
       <strong>Vue 皮肤 · 全套设计稿</strong>
-      <span class="review-version">v2.0</span>
+      <span class="review-version">v2.1</span>
     </div>
     <div class="review-page-picker">
       <button type="button" class="review-page-btn" id="reviewPageBtn" aria-haspopup="true" aria-expanded="false">
@@ -2632,6 +2715,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <button type="button" data-view-target="notifications"><span class="ico ico-sm" data-icon="bell"></span><span>通知中心</span><small>消息、待办与偏好</small></button>
           <button type="button" data-view-target="profile"><span class="ico ico-sm" data-icon="user"></span><span>个人中心</span><small>资料、状态与活动</small></button>
           <button type="button" data-view-target="security"><span class="ico ico-sm" data-icon="shield"></span><span>安全中心</span><small>密码、MFA 与设备</small></button>
+          <button type="button" data-view-target="user-nav"><span class="ico ico-sm" data-icon="layers"></span><span>用户导航</span><small>本人账户与管理员查看</small></button>
           <span class="review-page-group review-page-group-gap">系统与规范</span>
           <button type="button" data-view-target="roles"><span class="ico ico-sm" data-icon="shield"></span><span>角色权限</span><small>角色与权限矩阵</small></button>
           <button type="button" data-view-target="settings"><span class="ico ico-sm" data-icon="settings"></span><span>站点设置</span><small>品牌与全局表单方式</small></button>
@@ -3300,6 +3384,17 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <!-- 个人中心 -->
           <section class="app-view" data-page="profile" hidden>
             <div class="profile-page">
+              <nav class="user-nav-card is-account" aria-label="本人账户导航">
+                <div class="user-nav-identity">
+                  <span class="user-nav-account"><span class="ico ico-sm" data-icon="user"></span></span>
+                  <span class="user-nav-who"><small>当前账户</small><strong>我的账户</strong></span>
+                </div>
+                <div class="user-nav-scroll" role="list">
+                  <a class="user-nav-item is-active" href="#profile" data-go="profile" role="listitem" aria-current="page"><span class="ico ico-sm" data-icon="user"></span><span>资料概览</span></a>
+                  <a class="user-nav-item" href="#security" data-go="security" role="listitem"><span class="ico ico-sm" data-icon="lock"></span><span>账号安全</span></a>
+                  <a class="user-nav-item" href="#tenant" data-toast="演示稿：多租户开启时显示「我的租户」，关闭后自动收起" role="listitem"><span class="ico ico-sm" data-icon="building"></span><span>我的租户</span></a>
+                </div>
+              </nav>
               <header class="page-heading">
                 <div class="page-heading-copy"><div class="page-kicker">个人中心</div><h1>管理员</h1><p>系统管理员 · 新生命团队 · 已加入 18 天</p></div>
                 <div class="page-actions"><button type="button" class="btn btn-primary" data-toast="演示稿：编辑资料沿用同一套表单控件"><span class="ico ico-sm" data-icon="sliders"></span><span>编辑资料</span></button></div>
@@ -3360,6 +3455,17 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <!-- 安全中心 -->
           <section class="app-view" data-page="security" hidden>
             <div class="security-page">
+              <nav class="user-nav-card is-account" aria-label="本人账户导航">
+                <div class="user-nav-identity">
+                  <span class="user-nav-account"><span class="ico ico-sm" data-icon="user"></span></span>
+                  <span class="user-nav-who"><small>当前账户</small><strong>我的账户</strong></span>
+                </div>
+                <div class="user-nav-scroll" role="list">
+                  <a class="user-nav-item" href="#profile" data-go="profile" role="listitem"><span class="ico ico-sm" data-icon="user"></span><span>资料概览</span></a>
+                  <a class="user-nav-item is-active" href="#security" data-go="security" role="listitem" aria-current="page"><span class="ico ico-sm" data-icon="lock"></span><span>账号安全</span></a>
+                  <a class="user-nav-item" href="#tenant" data-toast="演示稿：多租户开启时显示「我的租户」，关闭后自动收起" role="listitem"><span class="ico ico-sm" data-icon="building"></span><span>我的租户</span></a>
+                </div>
+              </nav>
               <header class="page-heading">
                 <div class="page-heading-copy"><div class="page-kicker">账户保护</div><h1>安全中心</h1><p>管理登录凭证、两步验证与已登录设备，降低账号被冒用的风险。</p></div>
                 <div class="page-actions"><button type="button" class="btn btn-secondary" data-toast="演示稿：查看账户安全建议与帮助文档"><span class="ico ico-sm" data-icon="help"></span><span>安全建议</span></button></div>
@@ -3425,6 +3531,134 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                 </article>
               </div>
               <p class="security-foot-note"><span class="ico ico-xs" data-icon="info"></span>安全中心不会通过邮件或短信索要你的密码、验证码或备用码。发现可疑登录时，请先修改密码并下线陌生设备。</p>
+            </div>
+          </section>
+
+          <!-- 用户导航 -->
+          <section class="app-view" data-page="user-nav" hidden>
+            <div class="usernav-page">
+              <header class="page-heading">
+                <div class="page-heading-copy">
+                  <div class="page-kicker">用户信息架构</div>
+                  <h1>用户导航</h1>
+                  <p>在同一个用户的资料、安全与关联数据之间快速切换，并始终让用户知道“我正在看谁”。</p>
+                </div>
+                <div class="page-actions">
+                  <span class="usernav-version"><span class="ico ico-xs" data-icon="layers"></span>恢复自 MVC _User_Nav · v2.1</span>
+                </div>
+              </header>
+
+              <div class="usernav-layout">
+                <article class="usernav-showcase">
+                  <header class="usernav-showcase-head">
+                    <span class="usernav-number">01</span>
+                    <div><h2>本人账户 · 我的账户</h2><p>用于资料概览、账号安全与我的租户；只展示当前用户自己的信息。</p></div>
+                  </header>
+                  <div class="usernav-frame">
+                    <div class="usernav-frame-top"><span>个人中心 / <strong>资料概览</strong></span><span>已打开页签：个人中心</span></div>
+                    <div class="usernav-frame-body">
+                      <nav class="user-nav-card is-account" aria-label="本人账户导航示例">
+                        <div class="user-nav-identity">
+                          <span class="user-nav-account"><span class="ico ico-sm" data-icon="user"></span></span>
+                          <span class="user-nav-who"><small>当前账户</small><strong>我的账户</strong></span>
+                        </div>
+                        <div class="user-nav-scroll" role="list">
+                          <a class="user-nav-item is-active" href="#profile" data-go="profile" role="listitem" aria-current="page"><span class="ico ico-sm" data-icon="user"></span><span>资料概览</span></a>
+                          <a class="user-nav-item" href="#security" data-go="security" role="listitem"><span class="ico ico-sm" data-icon="lock"></span><span>账号安全</span></a>
+                          <a class="user-nav-item" href="#tenant" data-toast="演示稿：多租户开启时显示「我的租户」，关闭后自动收起" role="listitem"><span class="ico ico-sm" data-icon="building"></span><span>我的租户</span></a>
+                        </div>
+                      </nav>
+                      <div class="usernav-mini-card">
+                        <header><h3>基本资料</h3><small>管理员 · @admin · 系统管理员</small></header>
+                        <div class="usernav-mini-fields">
+                          <div><span>登录账号</span><strong>admin</strong></div>
+                          <div><span>显示名</span><strong>管理员</strong></div>
+                          <div><span>账号状态</span><strong>已启用 · 在线</strong></div>
+                        </div>
+                      </div>
+                      <div class="usernav-frame-note"><span class="ico ico-sm" data-icon="info"></span>关闭多租户后「我的租户」自动收起；当前已在该页时保留入口，避免标签突然消失。</div>
+                    </div>
+                  </div>
+                  <ul class="usernav-points">
+                    <li>三项与新版 Vue 路由一致：<code>/profile</code>、<code>/profile/security</code>、<code>/profile/tenants</code>，不重复旧 MVC 的 Info / ChangePassword / Binds 页面。</li>
+                    <li>点击项为真实链接；切换时只更新当前页签的激活态，不新开同壳层重复标签。</li>
+                    <li>个人资料与安全页顶部的“前往安全中心 / 个人中心”按钮保留为快捷动作，但不再承担主导航职责。</li>
+                  </ul>
+                </article>
+
+                <article class="usernav-showcase">
+                  <header class="usernav-showcase-head">
+                    <span class="usernav-number">02</span>
+                    <div><h2>管理员查看指定用户</h2><p>从用户列表的名称列或用户详情深链进入，导航条固定在内容区顶部并持续标明目标用户。</p></div>
+                  </header>
+                  <div class="usernav-frame">
+                    <div class="usernav-frame-top"><span>系统管理 / 用户 / <strong>张明</strong></span><span>#1024 · 管理员上下文</span></div>
+                    <div class="usernav-frame-body">
+                      <nav class="user-nav-card is-admin" aria-label="指定用户导航示例">
+                        <div class="user-nav-context">
+                          <a class="user-nav-back" href="#users" data-go="list" aria-label="返回用户列表" title="返回用户列表"><span class="ico ico-sm" data-icon="chevron-left"></span></a>
+                          <span class="user-nav-avatar" aria-hidden="true">张</span>
+                          <span class="user-nav-target"><small>正在查看用户</small><strong>张明</strong><span>@zhangming · 系统管理员</span></span>
+                          <span class="user-nav-id" aria-hidden="true">#1024</span>
+                        </div>
+                        <div class="user-nav-scroll" role="list">
+                          <a class="user-nav-item is-active" href="#user-detail" data-toast="演示稿：资料详情 · 展示基本信息与关联信息" role="listitem" aria-current="page"><span class="ico ico-sm" data-icon="user"></span><span>资料详情</span></a>
+                          <a class="user-nav-item" href="#user-binds" data-toast="演示稿：关联账号 · 固定 userId=1024" role="listitem"><span class="ico ico-sm" data-icon="users"></span><span>关联账号</span></a>
+                          <a class="user-nav-item" href="#user-tokens" data-toast="演示稿：令牌 · 固定 userId=1024" role="listitem"><span class="ico ico-sm" data-icon="key"></span><span>令牌</span></a>
+                          <a class="user-nav-item" href="#user-oauth" data-toast="演示稿：OAuth 日志 · 固定 userId=1024" role="listitem"><span class="ico ico-sm" data-icon="clock"></span><span>OAuth 日志</span></a>
+                          <a class="user-nav-item" href="#user-logs" data-toast="演示稿：操作日志 · 固定 userId=1024" role="listitem"><span class="ico ico-sm" data-icon="layers"></span><span>操作日志</span></a>
+                          <a class="user-nav-item" href="#user-notices" data-toast="演示稿：通知记录 · 固定 userId=1024&channel=InApp" role="listitem"><span class="ico ico-sm" data-icon="bell"></span><span>通知记录</span></a>
+                        </div>
+                      </nav>
+                      <div class="usernav-mini-card">
+                        <header><h3>资料详情</h3><small>本页内再按六类关联信息切换</small></header>
+                        <div class="usernav-mini-fields">
+                          <div><span>登录次数</span><strong>128</strong></div>
+                          <div><span>最近登录</span><strong>今天 14:26</strong></div>
+                          <div><span>账号状态</span><strong>已启用 · 在线</strong></div>
+                        </div>
+                      </div>
+                      <div class="usernav-frame-note"><span class="ico ico-sm" data-icon="info"></span>所有关联链接都携带正整数目标编号；离开用户上下文后导航条消失，不占用普通页面空间。</div>
+                    </div>
+                  </div>
+                  <ul class="usernav-points">
+                    <li>仅系统管理员可查看他人；普通用户即使手工拼 <code>?userId=</code> 也不会渲染他人导航或发起他人资料请求。</li>
+                    <li>目标摘要加载失败时回退为“用户 #编号”；长名字单行省略，编号独立成胶囊，不挤压切换项。</li>
+                    <li>详情页内的关联 Tabs 用 <code>?tab=</code> 驱动当前页嵌入列表；顶部 UserNav 按 pathname 切换完整页面，两者互不覆盖状态。</li>
+                  </ul>
+                </article>
+              </div>
+
+              <section class="usernav-spec">
+                <header><div><h2>规则与边界</h2><p>一张图对齐入口、状态、安全、主题与响应式；后续各皮肤按此规格落地。</p></div><span class="usernav-version">桌面单行 · 窄屏两行</span></header>
+                <div class="usernav-spec-grid">
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="layers"></span>入口与布局</h3>
+                    <p>位于页签栏下方、页面标题上方；卡片横条桌面最小高 52，内容区左右外边距与其他卡片一致。返回按钮、头像、目标摘要与导航项在同一行，整条不参与页面滚动。</p>
+                  </div>
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="sliders"></span>视觉与主题</h3>
+                    <p>只用 Element Plus 语义令牌：卡片 <code>bg-color / border-color-lighter / box-shadow-lighter</code>；激活项 <code>primary-light-9</code> 浅底 + <code>primary-light-8</code> 描边 + 主色文字。六套气质、明暗与密度都继承，不新增颜色 token。</p>
+                  </div>
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="info"></span>状态与反馈</h3>
+                    <div class="usernav-state-row"><span class="usernav-state">默认</span><span class="usernav-state">悬停</span><span class="usernav-state">激活</span><span class="usernav-state">键盘聚焦</span><span class="usernav-state">加载</span><span class="usernav-state">长用户名</span><span class="usernav-state is-danger">失败回退</span></div>
+                    <p style="margin-top:8px">激活项同时有浅底、描边、加粗与 <code>aria-current=page</code>，不只靠颜色；目标摘要加载时保留固定高度，失败只回退编号，不弹错、不阻断导航。</p>
+                  </div>
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="lock"></span>权限与安全</h3>
+                    <p>仅当 <code>isSystemAdmin === true</code> 或目标编号等于当前用户编号时才生成指定用户导航。编号只接受安全正整数；关联列表中的普通记录 <code>id</code> 不会被误作用户编号。</p>
+                  </div>
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="globe"></span>响应式与溢出</h3>
+                    <p>760px 以下切换项另起一行并横向滚动；左右 12 / 18px 渐隐提示还有更多项，滚动条隐藏但滚轮、触摸与键盘均可用。页面本身不得出现横向滚动。</p>
+                  </div>
+                  <div>
+                    <h3><span class="ico ico-xs" data-icon="shield"></span>可访问性</h3>
+                    <p>外层用 <code>&lt;nav aria-label&gt;</code>，项为真实链接或按钮；高度 36px、条目文字 12.5px；<code>:focus-visible</code> 用 2px 主色外框，Esc 不困住焦点。图标仅作辅助，标题始终有可见文字。</p>
+                  </div>
+                </div>
+              </section>
             </div>
           </section>
 
@@ -3934,7 +4168,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const SITE_KEY = 'newlife-vue-redesign-site-v2';
   const VALID_FAMILIES = ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo'];
   const VALID_MODES = ['light', 'dark'];
-  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'notifications', 'profile', 'security', 'roles', 'settings', 'states', 'design'];
+  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
 
   const state = {
     view: 'login',
@@ -4123,7 +4357,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const TAB_PAGES = Object.keys(TAB_META);
   const VIEW_LABEL = {
     login: '登录', workbench: '工作台', navigation: '壳层与导航', list: '用户列表', form: '新增用户', notifications: '通知中心',
-    profile: '个人中心', security: '安全中心', roles: '角色权限', settings: '站点设置', states: '状态与反馈', design: '设计系统',
+    profile: '个人中心', security: '安全中心', 'user-nav': '用户导航', roles: '角色权限', settings: '站点设置', states: '状态与反馈', design: '设计系统',
   };
   const CRUMBS = {
     workbench: ['工作台', ''],
@@ -4133,6 +4367,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     notifications: ['消息中心', ''],
     profile: ['个人中心', '个人资料'],
     security: ['个人中心', '安全中心'],
+    'user-nav': ['系统管理', '用户导航'],
     navigation: ['', ''],
     states: ['', ''],
     design: ['', ''],
@@ -4892,6 +5127,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
 
       const goTrigger = target.closest('[data-go]');
       if (goTrigger) {
+        if (goTrigger.tagName === 'A') event.preventDefault();
         const dest = goTrigger.dataset.go;
         closePopovers();
         closeCommand();
