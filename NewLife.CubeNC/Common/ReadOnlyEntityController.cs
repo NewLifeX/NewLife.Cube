@@ -828,7 +828,7 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
     {
         // 当前用户所有令牌
         var userId = ManageProvider.User.Id;
-        var list = UserToken.Search(null, userId, true, DateTime.Now, DateTime.MinValue, null);
+        var list = UserToken.Search(null, userId, true, DateTime.Now, DateTime.MinValue, null, null);
 
         //var p = Session[CacheKey] as Pager;
         //p = new Pager(p)
