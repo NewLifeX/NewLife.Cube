@@ -95,14 +95,20 @@ jobs:
       env:
         VERSION: ${{ steps.plan.outputs.version }}
       run: |
-        for attempt in {1..6}; do
-          PUBLISHED=$(npm view "@newlifex/cube-vue@$DIST_TAG" version --prefer-online --fetch-retries=0 || true)
-          if [ "$PUBLISHED" = "$VERSION" ]; then
+        # npm 对新版本可能先返回 “being processed and may take a few minutes”；
+        # 版本内容和 dist-tag 的可见时间也可能不同步。原实现只轮询 6×10 秒，
+        # 会在实际上传已成功时误报失败。这里最长等待约 6 分钟，并同时确认：
+        # 1) 该精确版本可被 npm view 查到；2) DIST_TAG 已指向该版本。
+        for attempt in {1..24}; do
+          PUBLISHED=$(npm view "@newlifex/cube-vue@$VERSION" version --prefer-online --fetch-retries=0 || true)
+          TAG_VERSION=$(npm view "@newlifex/cube-vue@$DIST_TAG" version --prefer-online --fetch-retries=0 || true)
+          if [ "$PUBLISHED" = "$VERSION" ] && [ "$TAG_VERSION" = "$VERSION" ]; then
             exit 0
           fi
-          if [ "$attempt" -lt 6 ]; then sleep 10; fi
+          echo "npmjs 尚未可见（第 $attempt/24 次）：version=${PUBLISHED:-<none>}，$DIST_TAG=${TAG_VERSION:-<none>}"
+          if [ "$attempt" -lt 24 ]; then sleep 15; fi
         done
-        echo "::error::npmjs 尚无法安装 @newlifex/cube-vue@$VERSION，请检查 npm 发布结果或暂存审批状态。"
+        echo "::error::npmjs 在约 6 分钟内尚未完成 @newlifex/cube-vue@$VERSION 的处理或 $DIST_TAG 标签更新，请检查 npm 发布结果或暂存审批状态。"
         exit 1
 
     - name: Publish to GitHub Packages
