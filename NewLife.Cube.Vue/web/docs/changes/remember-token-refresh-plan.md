@@ -137,3 +137,10 @@ auth: {
 - 默认列表页和对象页注入、关键字 `q` 回归与本功能分开提交。
 - 本轮定向单测 4 个文件 55/55 通过，改动文件 ESLint 无错误，`vue-tsc --build` 通过。
 - 真实后端的登录、过期、刷新、重放闭环本轮未复跑。默认 `test:e2e` 忽略记住我桩测，该桩测仍用 `playwright.remember.config.ts`。
+
+## 2026-12-20 长期在线修复
+
+- 官方 Vue 皮肤在 `configs/config.ts` 开启 `auth.tokenRefresh.enabled`，登录页显示“记住我”，请求层 401 后按既有流程调用 `/Auth/Refresh` 并重放原请求一次。
+- `SsoController.LoginInfo` 的前端回跳认证片段追加 `refresh_token` 与 `u`（均 URL 编码），SSO 登录也能建立刷新会话；`getUrlHashToken` 已有解析能力。
+- `TryLogin` 的滑动续期改为仅在令牌来源为 Cookie 时执行。Bearer 请求临近过期时不再误写 Cookie、吊销 SPA 当前令牌。
+- 验证：新增 `SlidingRefreshSourceTests`（Bearer 不轮换、纯 Cookie 仍轮换）与 `SsoLoginFragmentTests`（回跳片段含刷新令牌和用户名）；`tokenRefreshConfig.spec.ts` 锁定官方 Vue 配置开启自动续期。

@@ -9,6 +9,10 @@ export const config: EnvConfig = {
     footer: '版权所有 © 2025',
     logo: 'https://sso.newlifex.com/favicon.ico',
   },
+  auth: {
+    // 官方 Vue 皮肤启用访问令牌过期后的自动续期；SSO 回跳与勾选“记住我”的密码登录具备刷新资格。
+    tokenRefresh: { enabled: true },
+  },
   ui: {
     theme: {
       primaryColor: '#1890ff',

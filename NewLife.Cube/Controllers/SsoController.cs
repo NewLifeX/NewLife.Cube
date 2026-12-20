@@ -289,7 +289,7 @@ public class SsoController : ControllerBaseX
                 else
                 {
                     var tokenModel = HttpContext.IssueLoginToken(user, TimeSpan.FromSeconds(set.TokenExpire));
-                    url += $"#token={tokenModel.AccessToken}";
+                    url = AppendFrontEndLoginFragment(url, tokenModel, user?.Name);
                 }
             }
 
@@ -324,6 +324,22 @@ public class SsoController : ControllerBaseX
 
             throw;
         }
+    }
+
+    /// <summary>给前端回跳地址追加访问令牌与刷新令牌片段。片段不会提交到服务端，前端读取后清空。</summary>
+    /// <param name="url">回跳地址</param>
+    /// <param name="token">登录令牌</param>
+    /// <param name="userName">刷新令牌归属用户名；刷新接口会同时核对用户名</param>
+    /// <returns>携带登录片段的回跳地址</returns>
+    internal static String AppendFrontEndLoginFragment(String url, TokenModel token, String userName)
+    {
+        if (url.IsNullOrEmpty() || token == null || token.AccessToken.IsNullOrEmpty()) return url;
+
+        url += $"#token={Uri.EscapeDataString(token.AccessToken)}";
+        if (!token.RefreshToken.IsNullOrEmpty() && !userName.IsNullOrEmpty())
+            url += $"&refresh_token={Uri.EscapeDataString(token.RefreshToken)}&u={Uri.EscapeDataString(userName)}";
+
+        return url;
     }
 
     /// <summary>注销登录</summary>

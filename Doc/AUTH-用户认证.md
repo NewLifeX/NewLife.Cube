@@ -332,6 +332,8 @@ UserService.ResetPassword
 ### 5.5 令牌与会话
 
 - JWT：`accessToken` + `refreshToken`；`POST /Auth/Refresh` 刷新（自动轮换 + 旧令牌黑名单防重放）
+- 官方 Vue 皮肤在 `configs/config.ts` 启用 `auth.tokenRefresh`：访问令牌过期收到 401 后，用刷新令牌与用户名换取新令牌并重放原请求一次；SSO 回跳认证片段同时携带 `refresh_token` 与 `u`，SSO 登录同样具备刷新资格（`SsoSafeDomains` 需只包含可信站点）；密码登录需勾选“记住我”
+- 滑动续期仅对纯 Cookie 来源的令牌生效；Bearer 请求由前端持有访问令牌并走 `/Auth/Refresh`，避免服务端静默轮换 Cookie 时吊销当前令牌
 - MVC Cookie：`token-{系统名}`（`TokenCookie` 控制）；`LogoutAll` 支持全局注销
 - `POST /Auth/Logout` / `GET /Admin/User/Logout` 注销
 - `TokenExpire` / `SessionTimeout` 控制有效期
