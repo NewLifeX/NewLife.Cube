@@ -158,7 +158,7 @@ export interface CubeToolbarFlags {
   importFile?: boolean;
   exportFile?: boolean;
   refresh?: boolean;
-  /** 是否显示「高级」菜单。默认 true */
+  /** 是否显示「高级」菜单（导入导出的唯一入口）。默认 true */
   advanced?: boolean;
 }
 
@@ -224,15 +224,15 @@ export interface CubeTableProps {
   showAdd?: boolean;
   /** 批量删除按钮：不传跟随后端 `enableSelect` */
   showBatchDelete?: boolean;
-  /** 导入按钮：不传默认开 */
+  /** 高级菜单中的导入入口：不传默认开 */
   showImport?: boolean;
-  /** 导出按钮：不传默认开 */
+  /** 高级菜单中的导出入口：不传默认开 */
   showExport?: boolean;
   /** 高级菜单：不传默认开；关掉后导入/导出/删除全部/开发工具入口都不显示 */
   showAdvanced?: boolean;
-  /** 导出格式（xlsx / csv / json） */
+  /** 高级菜单中首选的导出格式（默认 xlsx；五种格式始终都可用） */
   exportFormat?: string;
-  /** 导入可选文件类型 */
+  /** 高级菜单中导入文件框的可选文件类型 */
   importAccept?: string;
   /** 删除是否二次确认：不传跟随后端 `doubleDelete` */
   confirmDelete?: boolean;

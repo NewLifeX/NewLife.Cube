@@ -1,7 +1,8 @@
 /**
  * `CubeTableToolbar`（合并工具栏）组件测试
  *
- * 钉住：操作/指标/视图控制在同一行；插槽转发；无内容不渲染。
+ * 钉住：操作/指标/视图控制在同一行；插槽转发；无内容不渲染；
+ * 导入导出只由高级菜单承载，工具栏不再额外摆常驻按钮。
  *
  * 运行：pnpm test:unit core/components/CubeTable/__tests__/CubeTableToolbar.spec.ts
  */
@@ -19,6 +20,8 @@ interface MountOptions extends FakeCtxOptions {
   metrics?: CubeTableMetric[];
   showRefresh?: boolean;
   showColumnSetting?: boolean;
+  exportFormat?: string;
+  importAccept?: string;
   slots?: Record<string, string>;
 }
 
@@ -33,6 +36,8 @@ function mountToolbar(options: MountOptions = {}) {
       metrics: options.metrics ?? [],
       showRefresh: options.showRefresh ?? true,
       showColumnSetting: options.showColumnSetting ?? false,
+      exportFormat: options.exportFormat,
+      importAccept: options.importAccept,
     },
     slots: options.slots ?? {},
     global: { plugins: [ElementPlus, testI18n] },
@@ -73,8 +78,9 @@ describe('CubeTableToolbar 结构', () => {
   it('应该隐藏高级菜单 当页面显式关闭时', () => {
     const { wrapper } = mountToolbar({ flags: { advanced: false } });
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
-    // 关闭高级菜单同时收起其承载的导出入口，避免「关掉高级仍留导出」的文档口径漂移
+    // 关闭高级菜单同时收起它承载的导入、导出等入口，工具栏没有另一套常驻按钮
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
+    expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
   });
 
   it('应该把工具插槽排在设置列左侧、高级菜单排在最后', () => {
@@ -88,16 +94,13 @@ describe('CubeTableToolbar 结构', () => {
     const controls = wrapper.find('.ctt-controls').element;
     const chart = controls.querySelector('.chart');
     const advanced = controls.querySelector('[data-role="advanced"]');
-    const exportButton = controls.querySelector('[data-role="toolbar-export"]');
     const cols = controls.querySelector('.cols');
     expect(chart).not.toBeNull();
     expect(advanced).not.toBeNull();
-    expect(exportButton).not.toBeNull();
     expect(cols).not.toBeNull();
     expect(chart!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(chart!.compareDocumentPosition(cols!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(cols!.compareDocumentPosition(exportButton!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(exportButton!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cols!.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('应该把内联卡片主题插槽渲染在操作按钮之后、右侧控件之前', () => {
@@ -112,23 +115,25 @@ describe('CubeTableToolbar 结构', () => {
 
   it('应该整行不渲染 当没有任何操作、指标与控制时', () => {
     const { wrapper } = mountToolbar({
-      flags: { add: false, advanced: false, exportFile: false },
+      flags: { add: false, advanced: false, exportFile: false, importFile: false },
       showRefresh: false,
       showColumnSetting: false,
     });
     expect(wrapper.find('.ctt').exists()).toBe(false);
   });
 
-  it('应该渲染导出快捷按钮并调用导出动作 当有导出能力时', async () => {
-    const { wrapper, actions } = mountToolbar();
-    const exportButton = wrapper.find('[data-role="toolbar-export"]');
-    expect(exportButton.exists()).toBe(true);
-    await exportButton.trigger('click');
-    expect(actions.exportNow).toHaveBeenCalled();
+  it('应该只由高级菜单承载导入导出 当有导入导出能力时', () => {
+    const { wrapper } = mountToolbar();
+    expect(wrapper.findComponent({ name: 'CubeTableAdvancedMenu' }).exists()).toBe(true);
+    expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
+    expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
+    expect(wrapper.find('[data-role="advanced-import-file"]').exists()).toBe(true);
   });
 
-  it('应该隐藏导出快捷按钮 当页面关闭导出时', () => {
-    const { wrapper } = mountToolbar({ flags: { exportFile: false } });
-    expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
+  it('应该把导出首选格式与导入文件类型透传给高级菜单', () => {
+    const { wrapper } = mountToolbar({ exportFormat: 'csv', importAccept: '.csv' });
+    const menu = wrapper.findComponent({ name: 'CubeTableAdvancedMenu' });
+    expect(menu.props('exportFormat')).toBe('csv');
+    expect(menu.props('importAccept')).toBe('.csv');
   });
 });

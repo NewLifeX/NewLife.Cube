@@ -2,7 +2,7 @@
 /**
  * 列表页「高级」菜单
  *
- * 收纳低频/危险操作，按「导出 → 导入 → 删除 → 开发工具」分组：
+ * 导入导出的唯一入口，同时收纳删除、分享、开发工具等低频/危险操作，按「导出 → 导入 → 删除 → 开发工具」分组：
  * 导出最常用（Excel 优先），导入次之，删除与开发工具属于危险操作放在后面。
  * 业务自定义工具栏按钮不进入本菜单，仍平铺在操作区。
  */
@@ -21,11 +21,31 @@ const props = defineProps<{
   ctx: CubeEngineContext;
   actions: CubeTableActions;
   flags: ToolbarFlags;
+  /** 首选导出格式，排在导出项第一位；缺省 xlsx。五种格式始终都可用 */
+  exportFormat?: string;
+  /** 导入可选文件类型 */
+  importAccept?: string;
 }>();
 
 const { t } = useI18n();
 const permissions = usePagePermissions(props.ctx);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+
+const EXPORT_OPTIONS = [
+  { format: 'xlsx', labelKey: 'grid.exportExcel' },
+  { format: 'csv', labelKey: 'grid.exportCsv' },
+  { format: 'json', labelKey: 'grid.exportJson' },
+  { format: 'xml', labelKey: 'grid.exportXml' },
+  { format: 'zip', labelKey: 'grid.exportZip' },
+] as const;
+
+/** 导出项：exportFormat 指定的格式排第一，其余按固定顺序补齐，保证每种格式只有一个入口 */
+const exportOptions = computed(() => {
+  const raw = (props.exportFormat ?? 'xlsx').trim().toLowerCase();
+  const preferred = raw === 'excel' || raw === '' ? 'xlsx' : raw;
+  const options = [...EXPORT_OPTIONS].sort((a, b) => Number(b.format === preferred) - Number(a.format === preferred));
+  return options.map((item) => ({ ...item, label: t(item.labelKey) }));
+});
 
 const hasQuery = computed(() => hasActiveSearch(props.ctx.keyword.value, props.ctx.searchModel));
 const canImport = computed(
@@ -226,22 +246,18 @@ async function copyPreset(): Promise<void> {
 
     <template #dropdown>
       <el-dropdown-menu class="ctam-menu">
-        <!-- 第一组：导出。导出最常用，Excel 排第一 -->
-        <el-dropdown-item v-if="flags.exportFile" command="export:xlsx" :icon="Download" :disabled="ctx.submitting.value">
-          {{ t('grid.exportExcel') }}
-        </el-dropdown-item>
-        <el-dropdown-item v-if="flags.exportFile" command="export:csv" :icon="Download" :disabled="ctx.submitting.value">
-          {{ t('grid.exportCsv') }}
-        </el-dropdown-item>
-        <el-dropdown-item v-if="flags.exportFile" command="export:json" :icon="Download" :disabled="ctx.submitting.value">
-          {{ t('grid.exportJson') }}
-        </el-dropdown-item>
-        <el-dropdown-item v-if="flags.exportFile" command="export:xml" :icon="Download" :disabled="ctx.submitting.value">
-          {{ t('grid.exportXml') }}
-        </el-dropdown-item>
-        <el-dropdown-item v-if="flags.exportFile" command="export:zip" :icon="Download" :disabled="ctx.submitting.value">
-          {{ t('grid.exportZip') }}
-        </el-dropdown-item>
+        <!-- 第一组：导出。最常用的格式排第一，缺省为 Excel -->
+        <template v-if="flags.exportFile">
+          <el-dropdown-item
+            v-for="item in exportOptions"
+            :key="item.format"
+            :command="`export:${item.format}`"
+            :icon="Download"
+            :disabled="ctx.submitting.value"
+          >
+            {{ item.label }}
+          </el-dropdown-item>
+        </template>
 
         <!-- 第二组：导入 -->
         <el-dropdown-item
@@ -341,7 +357,7 @@ async function copyPreset(): Promise<void> {
     ref="fileInputRef"
     class="ctam-file"
     type="file"
-    accept=".xlsx,.xls,.csv,.json,.zip"
+    :accept="importAccept ?? '.xlsx,.xls,.csv,.json,.zip'"
     data-role="advanced-import-file"
     @change="onFileChange"
   />

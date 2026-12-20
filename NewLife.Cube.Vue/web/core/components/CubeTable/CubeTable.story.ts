@@ -190,7 +190,17 @@ function buildEngine(options: EngineOptions = {}): CubeEngineContext {
   const deps: CubeEngineDeps = {
     getPage,
     http: http as unknown as CubeEngineDeps['http'],
-    exportFile: async () => new Blob(['demo'], { type: 'text/csv' }),
+    // 按格式返回对应 MIME，让下载文件名能真实反映高级菜单里点了哪种格式（CT 行为断言用）
+    exportFile: async (_type, params) => {
+      const mime: Record<string, string> = {
+        xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        csv: 'text/csv',
+        json: 'application/json',
+        xml: 'application/xml',
+        zip: 'application/zip',
+      };
+      return new Blob(['demo'], { type: mime[String(params.format ?? 'xlsx')] ?? 'application/octet-stream' });
+    },
     getDetail: async (_type, id) => rows.find((r) => r.Id === id) ?? rows[0] ?? {},
     deleteSelect: async (_type, keys) => {
       rows = rows.filter((r) => !keys.includes(r.Id as number));

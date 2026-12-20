@@ -36,12 +36,14 @@
 
 ## 高级菜单与批量条
 
-表面只常驻 `新增` + 业务按钮；低频/危险操作收进工具栏右侧的「高级」下拉，按「导出 → 导入 → 删除 → 开发工具」分组：
+表面只常驻 `新增` + 业务按钮；导入、导出、删除和开发工具统一收进工具栏右侧的「高级」下拉，按「导出 → 导入 → 删除 → 开发工具」分组。高级菜单是列表页导入导出的**唯一入口**，页头和工具栏不再另摆常驻按钮，与 ACE 等皮肤的操作收纳方式一致：
 
-- **导出**（最常用，Excel 排第一）：导出 Excel / Csv / Json / Xml / Zip
-- **导入**（未只读 + 新增权限）：导入数据
+- **导出**（最常用，`exportFormat` 指定格式排第一，默认 Excel）：导出 Excel / Csv / Json / Xml / Zip
+- **导入**（未只读 + 新增权限；`importAccept` 控制可选文件类型）：导入数据
 - **删除**（删除权限）：删除选中（勾选后出现，带条数）/ 删除全部（当前查询结果，无查询条件时置灰）
 - **开发工具**（`/meta` 的 `develop && isSystem`）：备份到服务器 / 备份并下载 / 从最新备份恢复 / 清空数据表（仅无查询条件）
+
+`showAdvanced=false` 时整个高级菜单不显示，导入、导出、删除全部与开发工具入口也一并收起。
 
 批量启用/禁用/删除只在勾选后以 `CubeTableBatchBar` 出现，不勾选时不占位。批量条内动作用链接样式降低视觉重量；
 动作请求进行中只保留当前动作可点（展示 loading），其它动作与「取消选择」一并置灰。业务自定义
@@ -230,10 +232,10 @@ const ctx = useCubeEngine({
 | `columnsSetting` | `boolean` | `true` | 工具栏右侧「设置列」（localStorage 记忆） |
 | `columnsStorageKey` | `string` | `cube-table:columns:{apiPrefix}` | 迁移旧配置时可显式指定 |
 | `showAdd` / `showBatchDelete` | `boolean` | 跟随后端 | 添加按钮 / 选中态批量删除 |
-| `showImport` / `showExport` | `boolean` | `true` | 高级菜单中的导入 / 导出入口 |
+| `showImport` / `showExport` | `boolean` | `true` | 高级菜单中的导入 / 导出入口（唯一入口） |
 | `showAdvanced` | `boolean` | `true` | 是否显示高级菜单；关闭后导入/导出/删除全部/开发工具入口都不显示 |
-| `exportFormat` | `string` | `'xlsx'` | 导出格式 |
-| `importAccept` | `string` | — | 导入文件类型限制 |
+| `exportFormat` | `string` | `'xlsx'` | 高级菜单中排在首位的导出格式（五种格式始终都可用） |
+| `importAccept` | `string` | — | 高级菜单导入文件框的文件类型限制 |
 | `confirmDelete` | `boolean` | — | 删除二次确认（不传跟随 `pageSetting.doubleDelete`） |
 | `extraRowActions` | `CubeRowAction[]` | `[]` | 操作列追加动作：排在内置 编辑（无写权限时改为查看）/删除 之后，参与列宽自适应与「更多」收起 |
 | `grid` | `CubeGridFlags` | — | 勾选列 / 索引列 / 操作列 / 双击编辑；`grid.actionWidth` 显式指定时不再自适应 |
@@ -376,11 +378,10 @@ pnpm run test:ct          # 之后做像素比对
 | `__tests__/CubeTableSearch.spec.ts` | 一体式结构（收起态第一行三格 / 展开铺入全部条件、格序、无条件不给入口）、各类型条件出的控件、字典下拉、是/否三档、LOV 交 LovSelect、`#bar` 与 `#advanced` 接管 |
 | `__tests__/CubeTableActions.spec.ts` | 按钮默认集、内联/独立模式差异、后端开关与页面意图优先级、只读收写入口、业务按钮排在内置之前、空行不渲染 |
 | `__tests__/CubeTableBatchBar.spec.ts` | 未勾选不渲染、已选数量、批量启用/禁用请求、批量删除、取消选择、只读收写入口 |
-| `__tests__/CubeTableAdvancedMenu.spec.ts` | 菜单项按开关/权限/查询条件显隐、只读仅导出、开发工具开关、导出格式与删除全部命令 |
-| `__tests__/CubeTableToolbar.spec.ts` | 操作/指标/视图控制同一行、业务操作/指标/工具插槽转发、高级菜单关闭、无内容不渲染 |
+| `__tests__/CubeTableAdvancedMenu.spec.ts` | 导入导出唯一入口按开关/权限/查询条件显隐、只读仅导出、首选导出格式排序、自定义导入文件类型、导出/导入/开发工具/删除全部命令 |
+| `__tests__/CubeTableToolbar.spec.ts` | 操作/指标/视图控制同一行、业务操作/指标/工具插槽转发、高级菜单唯一承载导入导出并透传格式与文件类型、高级菜单关闭、无内容不渲染 |
 | `__tests__/CubeTableMetrics.spec.ts` | 指标/分隔线/图标/环比、`#metrics` 接管、右侧「追加→齿轮→刷新」顺序、空行不渲染 |
 | `__tests__/CubeTableColumnSetting.spec.ts` | 列清单、未记录视为显示、按记录取消勾选、set/reset 事件 |
 | `__tests__/CubeTablePagination.spec.ts` | 「共 N 条」与单位、`prev,pager,next,jumper` 布局、每页条数独立下拉、档位默认与覆盖 |
-| `__tests__/CubeTable.spec.ts` | 四段自上而下顺序、操作栏已合并进工具栏、上下文三级解析优先级、区块开关、每个插槽的替换/追加边界、自写列转发、设置列持久化、失败就地说明、导出下载落地 |
-| `CubeTable.ct.spec.ts` + `CubeTable.story.ts` | 变体像素基线与行为：默认/只读/空态/失败/指标/选中态批量条/高级菜单、勾选→批量删除带条数并弹确认、关键字回车走 `q`、重置回全量、设置列隐藏并落 localStorage、换每页条数回第 1 页、行内删除取消不动数据、编辑先取详情、操作列超 3 个收「更多」并点选触发、插槽动作三种形态（文字+图标 / 纯文字 / 纯图标）的实测列宽与收起、滚动模型（矮视口下验证页面不滚、分页在视口内、只有表体内滚、展开筛选面板变矮） |
-
+| `__tests__/CubeTable.spec.ts` | 四段自上而下顺序、操作栏已合并进工具栏、上下文三级解析优先级、区块开关、每个插槽的替换/追加边界、自写列转发、设置列持久化、失败就地说明、导出下载落地、页头只留新增、导入导出仅由高级菜单承载 |
+| `CubeTable.ct.spec.ts` + `CubeTable.story.ts` | 变体像素基线与行为：默认/只读/空态/失败/指标/选中态批量条/高级菜单、主界面无常驻导入导出按钮、高级菜单唯一入口且按所选格式下载、勾选→批量删除带条数并弹确认、关键字回车走 `q`、重置回全量、设置列隐藏并落 localStorage、换每页条数回第 1 页、行内删除取消不动数据、编辑先取详情、操作列超 3 个收「更多」并点选触发、插槽动作三种形态（文字+图标 / 纯文字 / 纯图标）的实测列宽与收起、滚动模型（矮视口下验证页面不滚、分页在视口内、只有表体内滚、展开筛选面板变矮） |

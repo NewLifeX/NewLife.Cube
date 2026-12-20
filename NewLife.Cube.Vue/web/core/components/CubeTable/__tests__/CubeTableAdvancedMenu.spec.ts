@@ -1,8 +1,8 @@
 /**
  * `CubeTableAdvancedMenu`（高级菜单）组件测试
  *
- * 钉住三件事：菜单项按开关/权限/查询条件显隐；危险操作必须二次确认；
- * 导出格式与开发工具命令打到引擎。
+ * 钉住四件事：导入导出唯一入口按开关/权限/查询条件显隐；危险操作必须二次确认；
+ * 导出格式、导入与开发工具命令打到引擎；导出顺序与自定义文件类型。
  *
  * 运行：pnpm test:unit core/components/CubeTable/__tests__/CubeTableAdvancedMenu.spec.ts
  */
@@ -28,13 +28,21 @@ const FLAGS: ToolbarFlags = {
 
 interface MountOptions extends FakeCtxOptions {
   flags?: Partial<ToolbarFlags>;
+  exportFormat?: string;
+  importAccept?: string;
 }
 
 function mountMenu(options: MountOptions = {}) {
   const ctx = makeFakeCtx(options);
   const actions = makeFakeActions();
   const wrapper = mount(CubeTableAdvancedMenu, {
-    props: { ctx, actions, flags: { ...FLAGS, ...options.flags } },
+    props: {
+      ctx,
+      actions,
+      flags: { ...FLAGS, ...options.flags },
+      exportFormat: options.exportFormat,
+      importAccept: options.importAccept,
+    },
     global: { plugins: [ElementPlus, testI18n] },
     attachTo: document.body,
   });
@@ -71,6 +79,13 @@ describe('CubeTableAdvancedMenu 显隐', () => {
     // 无查询条件且无勾选时不出现删除与开发工具
     expect(texts).not.toContain('删除全部（当前查询结果）');
     expect(texts).not.toContain('备份到服务器');
+  });
+
+  it('应该把 exportFormat 指定的格式排第一且五种格式不重复 当自定义首选格式时', async () => {
+    const { wrapper } = mountMenu({ exportFormat: 'csv' });
+    await openMenu(wrapper);
+
+    expect(menuItemTexts().slice(0, 5)).toEqual(['导出 Csv', '导出 Excel', '导出 Json', '导出 Xml', '导出 Zip']);
   });
 
   it('应该显示删除全部 当有数据且有删除权限时，无查询条件时置灰', async () => {
@@ -192,6 +207,19 @@ describe('CubeTableAdvancedMenu 命令', () => {
 
     await emitCommand(wrapper, 'export:csv');
     expect(exportFile).toHaveBeenCalledWith('csv');
+  });
+
+  it('应该通过隐藏文件框导入并应用自定义 accept 当选择导入时', async () => {
+    const { wrapper, actions } = mountMenu({ importAccept: '.csv,.json' });
+    const input = wrapper.find('[data-role="advanced-import-file"]');
+    expect(input.attributes('accept')).toBe('.csv,.json');
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+
+    await emitCommand(wrapper, 'import');
+    expect(click).toHaveBeenCalledTimes(1);
+    await input.trigger('change');
+    expect(actions.onImportFileChange).toHaveBeenCalledTimes(1);
+    click.mockRestore();
   });
 
   it('应该先确认再删除全部 当选择删除全部时', async () => {

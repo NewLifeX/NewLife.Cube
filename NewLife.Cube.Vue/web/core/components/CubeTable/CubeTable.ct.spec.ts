@@ -57,6 +57,12 @@ test('默认态-完整列表页结构', async ({ page }) => {
   // 操作栏已合并进工具栏，不再是独立一行
   await expect(page.locator('.ct-panel .ctt .cta.cta--inline')).toBeVisible();
   await expect(page.locator('.ct-panel .ctt [data-role="advanced"]')).toBeVisible();
+  // 导入导出只收在高级菜单里，页头和工具栏不另摆常驻按钮
+  await expect(page.locator('[data-role="header-import"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="toolbar-import"]')).toHaveCount(0);
+  await expect(page.locator('[data-role="toolbar-export"]')).toHaveCount(0);
+  await expect(table(page).getByRole('button', { name: '导入', exact: true })).toHaveCount(0);
+  await expect(table(page).getByRole('button', { name: '导出', exact: true })).toHaveCount(0);
   // 未勾选时不渲染批量条
   await expect(page.locator('[data-role="batch-bar"]')).toHaveCount(0);
 
@@ -86,10 +92,12 @@ test('只读态-写入口全部消失', async ({ page }) => {
   await expect(table(page).getByRole('button', { name: '新增' })).toHaveCount(0);
   await expect(table(page).getByRole('button', { name: /批量删除/ })).toHaveCount(0);
   await expect(table(page).getByRole('button', { name: '导入' })).toHaveCount(0);
+  await expect(table(page).getByRole('button', { name: '导出' })).toHaveCount(0);
   await expect(table(page).locator('.el-table__row').first().getByRole('button', { name: '删除' })).toHaveCount(0);
   // 查询类动作不受只读影响：导出收在高级菜单里
   await page.locator('[data-role="advanced"]').click();
   await expect(page.getByRole('menuitem', { name: /导出 Excel/ })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: '导入', exact: true })).toHaveCount(0);
   await expect(table(page)).toHaveScreenshot();
 });
 
@@ -138,9 +146,11 @@ test('选中态-批量操作条出现', async ({ page }) => {
   await expect(bar.locator('[data-role="batch-delete"]')).toBeVisible();
 });
 
-test('高级菜单-导出在前、导入在后，删除全部无查询条件时置灰', async ({ page }) => {
+test('高级菜单-作为导入导出唯一入口，导出在前导入在后，删除全部无查询条件时置灰', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
+  await expect(table(page).getByRole('button', { name: '导入', exact: true })).toHaveCount(0);
+  await expect(table(page).getByRole('button', { name: '导出', exact: true })).toHaveCount(0);
   await page.locator('[data-role="advanced"]').click();
   const menu = page.getByRole('menu');
   const items = menu.getByRole('menuitem');
@@ -152,6 +162,24 @@ test('高级菜单-导出在前、导入在后，删除全部无查询条件时�
   await expect(menu.getByRole('menuitem', { name: /删除全部/ })).toBeDisabled();
   // 未勾选时不出现「删除选中」
   await expect(menu.getByRole('menuitem', { name: /批量删除/ })).toHaveCount(0);
+});
+
+test('高级菜单-导出按所选格式下载，用户不必离开高级入口', async ({ page }) => {
+  await openStory(page, 'CubeTable/Default');
+
+  await page.locator('[data-role="advanced"]').click();
+  const [excelDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('menuitem', { name: '导出 Excel' }).click(),
+  ]);
+  expect(excelDownload.suggestedFilename()).toMatch(/\.xlsx$/);
+
+  await page.locator('[data-role="advanced"]').click();
+  const [csvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('menuitem', { name: '导出 Csv' }).click(),
+  ]);
+  expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/);
 });
 
 test('搜索-收起态出前两个条件与动作格，展开后四列栅格', async ({ page }) => {

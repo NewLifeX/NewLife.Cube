@@ -3,12 +3,13 @@
  * 合并后的表格工具栏
  *
  * 一行承载三块：左侧操作（新增/业务/批量条）、中间指标、右侧视图控制
- * （业务追加控件、图表等工具、刷新、设置列、导出、高级菜单）。
+ * （业务追加控件、图表等工具、刷新、设置列、高级菜单）。
+ * 导入导出统一收在高级菜单里，工具栏不再另放常驻按钮。
  * 取代原先「操作栏 + 指标行」两层横条，表格因此上移一层。
  */
 import { computed, useSlots } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Download, Refresh } from '@element-plus/icons-vue';
+import { Refresh } from '@element-plus/icons-vue';
 import CubeTableActions from './CubeTableActions.vue';
 import CubeTableAdvancedMenu from './CubeTableAdvancedMenu.vue';
 import CubeTableMetricList from './CubeTableMetricList.vue';
@@ -32,6 +33,10 @@ const props = withDefaults(
     showRefresh?: boolean;
     /** 是否显示「设置列」入口（内容由宿主经 `#column-setting` 提供） */
     showColumnSetting?: boolean;
+    /** 高级菜单内导出项的首选格式（缺省 xlsx） */
+    exportFormat?: string;
+    /** 高级菜单内导入文件框的文件类型 */
+    importAccept?: string;
   }>(),
   {
     flags: () => ({}),
@@ -39,6 +44,8 @@ const props = withDefaults(
     rows: () => [],
     showRefresh: true,
     showColumnSetting: false,
+    exportFormat: undefined,
+    importAccept: undefined,
   },
 );
 
@@ -66,8 +73,6 @@ const resolvedFlags = computed(() =>
 );
 
 const hasMetrics = computed(() => Boolean(slots.metrics) || (props.metrics?.length ?? 0) > 0);
-/** 高级菜单关闭时连同其承载的导入/导出入口一起收起；导出快捷按钮也不例外 */
-const showExportButton = computed(() => resolvedFlags.value.exportFile && resolvedFlags.value.advanced);
 const visible = computed(
   () =>
     hasMetrics.value ||
@@ -82,7 +87,6 @@ const visible = computed(
     ) ||
     resolvedFlags.value.add ||
     resolvedFlags.value.advanced ||
-    showExportButton.value ||
     props.ctx.selected.value.length > 0,
   );
 </script>
@@ -107,7 +111,7 @@ const visible = computed(
     <div class="ctt-controls">
       <slot name="actions-extra" :ctx="ctx" />
       <slot name="toolbar-extra" :ctx="ctx" />
-      <!-- 顺序对齐设计稿：刷新 / 设置列 / 导出 / 高级 -->
+      <!-- 顺序对齐设计稿：刷新 / 设置列 / 高级 -->
       <el-button
         v-if="showRefresh"
         :icon="Refresh"
@@ -116,20 +120,14 @@ const visible = computed(
         @click="ctx.refresh()"
       />
       <slot name="column-setting" />
-      <el-button
-        v-if="showExportButton"
-        :icon="Download"
-        data-role="toolbar-export"
-        @click="actions.exportNow()"
-      >
-        <span class="ctt-label">{{ t('grid.export') }}</span>
-      </el-button>
       <span v-if="resolvedFlags.advanced" class="ctt-divider" aria-hidden="true"></span>
       <CubeTableAdvancedMenu
         v-if="resolvedFlags.advanced"
         :ctx="ctx"
         :actions="actions"
         :flags="resolvedFlags"
+        :export-format="exportFormat"
+        :import-accept="importAccept"
       />
     </div>
   </div>
@@ -187,9 +185,6 @@ const visible = computed(
   }
   .ctt-controls {
     flex-wrap: wrap;
-  }
-  .ctt-label {
-    display: none;
   }
   .cube-table .ctt-controls :deep(.el-button:not(.is-link):not(.is-text)) {
     padding: 0 7px;

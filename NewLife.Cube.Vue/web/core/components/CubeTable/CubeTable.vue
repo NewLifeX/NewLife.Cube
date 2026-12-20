@@ -2,8 +2,9 @@
 /**
  * CubeTable —— 一个组件就是一个列表页
  *
- * 从上到下：页头（标题/说明 + 导入/新增）→ 独立筛选卡 → 表格卡
+ * 从上到下：页头（标题/说明 + 新增）→ 独立筛选卡 → 表格卡
  * （工具栏：操作 + 指标 + 视图控制 → 表格 → 分页）。
+ * 导入导出统一收在工具栏的高级菜单，页头只承担新增，避免同一动作出现两个入口。
  * 页面不滚动，只有表格数据区滚动（`.ct-panel` + `el-table height=100%`）。
  *
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
@@ -12,7 +13,7 @@
 import { computed, inject, provide, ref, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
-import { Files, Plus, Upload } from '@element-plus/icons-vue';
+import { Files, Plus } from '@element-plus/icons-vue';
 import type { PagePreset } from '../../engine/pagePreset';
 import { resolveRelation } from '../../engine/relationNavigation';
 import { pickQueryParams } from '../../utils/url';
@@ -56,7 +57,7 @@ const RESERVED_SLOTS = [
 const props = withDefaults(
   defineProps<
     CubeTableProps & {
-      /** 有 #header 时由页头右侧接管导入/新增；显式 false 退回工具栏（默认 true） */
+      /** 有 #header 时由页头右侧接管新增；显式 false 退回工具栏（默认 true） */
       headerActions?: boolean;
     }
   >(),
@@ -101,7 +102,7 @@ provide(CubeEngineKey, ctx);
 
 const slots = useSlots();
 const permissions = usePagePermissions(ctx);
-/** 页头动作（导入 / 新增）：有 #header 即接管工具栏入口；显式 headerActions=false 可退回工具栏 */
+/** 页头动作（仅新增）：有 #header 即接管工具栏入口；显式 headerActions=false 可退回工具栏。导入导出固定在高级菜单 */
 const showHeaderActions = computed(() => props.headerActions !== false && Boolean(slots.header));
 const headerFlags = computed(() =>
   resolveToolbarFlags(
@@ -123,14 +124,6 @@ const headerFlags = computed(() =>
 const showHeaderAdd = computed(
   () => showHeaderActions.value && headerFlags.value.add && !headerFlags.value.readOnly,
 );
-const showHeaderImport = computed(
-  () =>
-    showHeaderActions.value &&
-    headerFlags.value.importFile &&
-    headerFlags.value.advanced &&
-    !headerFlags.value.readOnly &&
-    permissions.canAdd.value,
-);
 /** 新增已挪到页头时，工具栏不再重复摆一枚「新增」 */
 const toolbarFlags = computed(() => ({
   add: showHeaderAdd.value ? false : props.showAdd,
@@ -139,7 +132,6 @@ const toolbarFlags = computed(() => ({
   exportFile: props.showExport,
   advanced: props.showAdvanced,
 }));
-const headerImportRef = ref<HTMLInputElement | null>(null);
 const actions = useCubeTableActions(ctx, {
   confirmDelete: props.confirmDelete === undefined ? undefined : () => props.confirmDelete === true,
   exportFormat: () => props.exportFormat,
@@ -217,20 +209,12 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   </div>
 
   <div v-else class="cube-table">
-    <!-- ⓪ 页头：标题/说明在左，导入与新增在右（业务页提供 #header 时自动接管；headerActions=false 可退回工具栏） -->
+    <!-- ⓪ 页头：标题/说明在左，只放新增（导入导出固定在工具栏的高级菜单，不重复摆按钮） -->
     <div v-if="slots.header" class="ct-page-head">
       <div class="ct-page-heading">
         <slot name="header" :ctx="ctx" />
       </div>
-      <div v-if="showHeaderAdd || showHeaderImport" class="ct-page-actions">
-        <el-button
-          v-if="showHeaderImport"
-          :icon="Upload"
-          data-role="header-import"
-          @click="actions.openFilePicker(headerImportRef)"
-        >
-          {{ t('grid.import') }}
-        </el-button>
+      <div v-if="showHeaderAdd" class="ct-page-actions">
         <el-button
           v-if="showHeaderAdd"
           type="primary"
@@ -240,14 +224,6 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         >
           {{ t('button.add') }}
         </el-button>
-        <input
-          ref="headerImportRef"
-          class="ct-file"
-          type="file"
-          data-role="header-import-file"
-          :accept="importAccept ?? '.xlsx,.xls,.csv,.json,.zip'"
-          @change="actions.onImportFileChange"
-        />
       </div>
     </div>
     <slot name="header-extra" :ctx="ctx" />
@@ -293,6 +269,8 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         :rows="ctx.list.value"
         :show-refresh="showRefresh"
         :show-column-setting="columnsSetting"
+        :export-format="exportFormat"
+        :import-accept="importAccept"
       >
         <template v-if="slots.actions" #actions="scope">
           <slot name="actions" v-bind="scope" />
@@ -415,7 +393,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   padding: 0;
 }
 
-/* 页头一行：标题/说明在左，导入与新增在右；与设计稿的 24px 标题 / 36px 主按钮一致 */
+/* 页头一行：标题/说明在左，新增在右；与设计稿的 24px 标题 / 36px 主按钮一致 */
 .ct-page-head {
   flex-shrink: 0;
   display: flex;
@@ -439,10 +417,6 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   margin-left: 0;
   font-size: 13px;
 }
-.ct-file {
-  display: none;
-}
-
 .ct-share-banner {
   margin-bottom: 0;
 }
