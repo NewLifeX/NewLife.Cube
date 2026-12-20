@@ -188,6 +188,7 @@
     <Compile Include="..\NewLife.Cube\Extensions\WebHelper.cs" Link="Extensions\WebHelper.cs" />
     <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Availability.cs" Link="Membership\MenuHelper.Availability.cs" />
     <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Naming.cs" Link="Membership\MenuHelper.Naming.cs" />
+    <Compile Include="..\NewLife.Cube\Membership\MenuHelper.Url.cs" Link="Membership\MenuHelper.Url.cs" />
     <Compile Include="..\NewLife.Cube\Membership\TenantMembership.cs" Link="Membership\TenantMembership.cs" />
     <Compile Include="..\NewLife.Cube\Membership\TenantMembershipHelper.cs" Link="Membership\TenantMembershipHelper.cs" />
     <Compile Include="..\NewLife.Cube\Areas\Admin\TenantMemberRules.cs" Link="Areas\Admin\TenantMemberRules.cs" />

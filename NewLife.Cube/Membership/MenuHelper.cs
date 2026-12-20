@@ -43,27 +43,6 @@ public static partial class MenuHelper
         return dic;
     }
 
-    /// <summary>按菜单地址查找菜单，兼容历史数据中的 ~/ 前缀</summary>
-    /// <param name="factory">菜单工厂</param>
-    /// <param name="url">菜单地址，可为规范化路径或带 ~/ 的历史地址</param>
-    /// <returns>匹配的菜单；找不到返回空</returns>
-    public static IMenu? FindMenuByUrl(this IMenuFactory? factory, String url)
-    {
-        if (factory == null || url.IsNullOrEmpty()) return null;
-
-        var menu = factory.FindByUrl(url);
-        if (menu != null) return menu;
-
-        var normalized = MenuTree.NormalizeUrl(url);
-        if (!normalized.EqualIgnoreCase(url))
-        {
-            menu = factory.FindByUrl(normalized);
-            if (menu != null) return menu;
-        }
-
-        return normalized.StartsWith("/", StringComparison.Ordinal) ? factory.FindByUrl("~" + normalized) : null;
-    }
-
     /// <summary>判断控制器菜单在指定模式下是否可见。租户模式（isTenant=true）仅放行含Tenant模式的菜单；管理后台仅放行含Admin模式或未声明模式的菜单</summary>
     /// <param name="controllerType">控制器类型</param>
     /// <param name="isTenant">是否租户模式（TenantId&gt;0）</param>
