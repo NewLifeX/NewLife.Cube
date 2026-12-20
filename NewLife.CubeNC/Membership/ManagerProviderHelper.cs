@@ -91,7 +91,7 @@ public static class ManagerProviderHelper
                 span = DefaultTracer.Instance?.NewSpan(nameof(TryLogin));
 
                 // 尝试从Token登录
-                var token = context.LoadToken();
+                var token = context.LoadToken(out var tokenSource);
                 var (u, jwt) = provider.LoadUser(token);
                 if ((user = u) != null)
                 {
@@ -107,13 +107,9 @@ public static class ManagerProviderHelper
                             var remaining = jwt.Expire - DateTime.Now;
                             if (remaining.TotalSeconds < threshold)
                             {
-                                // 仅当令牌来自 Cookie 时才刷新，避免 API 请求误写 Cookie
-                                var fromCookie = false;
-                                if (set.TokenCookie && context?.Request != null)
-                                {
-                                    var key = $"token-{SysConfig.Current.Name}";
-                                    fromCookie = context.Request.Cookies[key] == token;
-                                }
+                                // 仅当本次令牌确实采自 Cookie 时才刷新。Bearer/Query 来源的令牌由调用方持有，
+                                // 服务端换发 Cookie 无法更新它，反而会吊销 SPA 当前令牌并导致误登出。
+                                var fromCookie = tokenSource == "Cookie";
                                 if (fromCookie)
                                 {
                                     // 与新令牌有效期一致：SessionTimeout > 0 用配置，否则用 IssueToken 兜底 2h
@@ -679,34 +675,68 @@ public static class ManagerProviderHelper
     /// <summary>从上下文加载令牌</summary>
     /// <param name="context">Http上下文，兼容NetCore</param>
     /// <returns></returns>
-    public static String LoadToken(this HttpContext context)
+    public static String LoadToken(this HttpContext context) => context.LoadToken(out _);
+
+    /// <summary>从上下文加载令牌，并返回令牌来源</summary>
+    /// <param name="context">Http上下文，兼容NetCore</param>
+    /// <param name="source">令牌来源：Header/X-Token/Query/Cookie</param>
+    /// <returns></returns>
+    public static String LoadToken(this HttpContext context, out String source)
     {
         //using var span = DefaultTracer.Instance?.NewSpan(nameof(LoadToken));
 
+        source = null;
         var req = context?.Request;
         var token = "";
 
         // 尝试从头部获取token
-        if (token.IsNullOrEmpty() || token.Split(".").Length != 3)
+        if (!IsJwtToken(token))
+        {
             token = req?.Headers[HeaderNames.Authorization].ToString().TrimPrefix("Bearer ");
-        if (token.IsNullOrEmpty() || token.Split(".").Length != 3)
+            if (IsJwtToken(token)) source = "Header";
+        }
+        if (!IsJwtToken(token))
+        {
             token = req?.Headers["X-Token"].ToString().TrimPrefix("Bearer ");
+            if (IsJwtToken(token)) source = "X-Token";
+        }
 
         // 尝试从url中获取token
-        if (token.IsNullOrEmpty() || token.Split(".").Length != 3) token = req?.Query["token"];
-        if (token.IsNullOrEmpty() || token.Split(".").Length != 3) token = req?.Query["jwtToken"];
+        if (!IsJwtToken(token))
+        {
+            token = req?.Query["token"];
+            if (IsJwtToken(token)) source = "Query";
+        }
+        if (!IsJwtToken(token))
+        {
+            token = req?.Query["jwtToken"];
+            if (IsJwtToken(token)) source = "Query";
+        }
 
         // 尝试从Cookie获取token
         if (CubeSetting.Current.TokenCookie)
         {
             var key = $"token-{SysConfig.Current.Name}";
-            if (token.IsNullOrEmpty() || token.Split(".").Length != 3) token = req?.Cookies[key];
+            if (!IsJwtToken(token))
+            {
+                token = req?.Cookies[key];
+                if (IsJwtToken(token)) source = "Cookie";
+            }
         }
 
-        if (token.IsNullOrEmpty() || token.Split(".").Length != 3) return null;
+        if (!IsJwtToken(token))
+        {
+            source = null;
+            return null;
+        }
 
         return token;
     }
+
+    /// <summary>判断字符串是否三段式 JWT</summary>
+    /// <param name="token"></param>
+    /// <returns></returns>
+    private static Boolean IsJwtToken(String token) => !token.IsNullOrEmpty() && token.Split('.').Length == 3;
 
     /// <summary>给用户颁发令牌</summary>
     /// <param name="context"></param>
