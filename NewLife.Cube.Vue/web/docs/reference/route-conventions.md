@@ -13,7 +13,7 @@
 | Section 覆盖 | ⚠️ **遗留机制，将被废除**（见 `decisions/0005` 与 `architecture/cube-engine.md`） |
 | 动态路径风格 | `router.routeNamingStyle`：`pascal` 或 `kebab` |
 
-动态菜单路径优先解析业务应用视图；未匹配则使用 `core/views/index.vue` 默认列表页。已存在的应用级路由不会被菜单动态注册覆盖。
+动态菜单路径优先解析业务应用视图；未匹配则使用 `core/views/index.vue` 默认列表页。已存在的应用级路由不会被菜单动态注册覆盖，但菜单会把显示名/图标补进该路由的 `meta`（静态接管页的默认标题以菜单为准）。
 
 ## 列表页定制：CubeTable + 插槽（取代 Section 覆盖）
 

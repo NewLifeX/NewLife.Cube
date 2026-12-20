@@ -28,7 +28,7 @@ catch-all 的解析顺序：
 
 `configs/microAppConfig.json` 定义微应用；`core/plugin/index.ts` 生成 `virtual:@newlifex/cube-vue-micro-apps`；`core/microAppRouter.ts` 导入每个应用的 `src/main.ts` 并注册其导出的 `routes`。
 
-应用路由经 `core/router/routeOverride.ts` 的 `addFrameworkRoute()` 收口注册。应用声明的相同路径优先，菜单动态注册不会覆盖已有路径；业务应用要用 `initApp({ externalRoutes })` 而非裸 `router.addRoute()`（见下节）。
+应用路由经 `core/router/routeOverride.ts` 的 `addFrameworkRoute()` 收口注册。应用声明的相同路径优先，菜单动态注册不会重复注册或替换已有组件，但会把菜单显示名/图标合并进该路由的 `meta`，保证静态接管页的页签、面包屑与侧栏同名；业务应用要用 `initApp({ externalRoutes })` 而非裸 `router.addRoute()`（见下节）。
 
 ## 菜单动态路由
 
