@@ -104,6 +104,24 @@ public partial class UserOnline : Entity<UserOnline>
         return Find(_.SessionId == sessionId);
     }
 
+    /// <summary>查找指定用户中仍有在线会话的用户编号</summary>
+    /// <param name="userIds">待检查的用户编号集合</param>
+    /// <returns>仍有在线会话的用户编号</returns>
+    public static ISet<Int32> FindOnlineUserIds(IEnumerable<Int32> userIds)
+    {
+        var set = new HashSet<Int32>();
+        if (userIds == null) return set;
+
+        // 分批查询，避免单个 In 条件参数过多
+        foreach (var ids in userIds.Chunk(500))
+        {
+            var list = FindAll(_.UserId.In(ids), null, __.UserId, 0, 0);
+            foreach (var item in list) set.Add(item.UserId);
+        }
+
+        return set;
+    }
+
     #endregion
 
     #region 高级查询

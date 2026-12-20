@@ -902,11 +902,17 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
                 }
                 if (user != null) user.OnlineTime += item.OnlineTime;
             }
-            foreach (var item in users)
+            if (users.Count > 0)
             {
-                var user = item.Value;
-                user.Online = UserOnline.FindCount(UserOnline._.UserId == item.Key) > 0;
-                user.Save();
+                // 删除后查回受影响用户中仍有会话的编号，避免逐用户 Count
+                var onlineIds = UserOnline.FindOnlineUserIds(users.Keys);
+
+                foreach (var item in users)
+                {
+                    var user = item.Value;
+                    user.Online = onlineIds.Contains(item.Key);
+                    user.Save();
+                }
             }
             stat?.Update();
 
