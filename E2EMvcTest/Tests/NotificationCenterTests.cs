@@ -173,6 +173,41 @@ public sealed class NotificationCenterTests : IAsyncLifetime
         }
     }
 
+    [Fact(DisplayName = "TC-NOTI-005 本人通知带 userId 进入时显示系统广播")]
+    [Trait("Category", "Notification")]
+    [Trait("Priority", "P1")]
+    public async Task TC_NOTI_005_SelfNotificationWithUserIdShowsBroadcast()
+    {
+        const String testId = "TC-NOTI-005";
+        var adminId = DatabaseHelper.GetUserIdByName(AppFixture.AdminUser);
+        Assert.True(adminId > 0, $"[{testId}] 未找到管理员用户 {AppFixture.AdminUser}");
+
+        var stamp = DateTime.Now.ToString("HHmmssfff");
+        var broadcastTitle = $"E2E本人消息广播{stamp}";
+        var personalTitle = $"E2E本人消息{stamp}";
+        var broadcastId = DatabaseHelper.SeedInAppNotification(broadcastTitle, "系统广播正文");
+        var personalId = DatabaseHelper.SeedInAppNotification(personalTitle, "本人消息正文", adminId);
+        Assert.True(broadcastId > 0 && personalId > 0, $"[{testId}] 站内信种子写入失败");
+
+        try
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, $"/Admin/NotificationRecord?userId={adminId}&channel=InApp");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+            await _page.WaitForSelectorAsync(".cube-msg-center", new PageWaitForSelectorOptions { Timeout = 15_000 });
+
+            // 从用户中心进入本人消息中心使用消息中心布局，同时应包含管理员可见的系统广播
+            var broadcastRow = _page.Locator($".cm-table tbody tr:has-text('{broadcastTitle}')").First;
+            await broadcastRow.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+            var personalRow = _page.Locator($".cm-table tbody tr:has-text('{personalTitle}')").First;
+            await personalRow.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 10_000 });
+        }
+        finally
+        {
+            DatabaseHelper.DeleteNotification(broadcastId);
+            DatabaseHelper.DeleteNotification(personalId);
+        }
+    }
+
     /// <summary>轮询等待条件成立，超时返回 false</summary>
     /// <param name="condition">判定条件</param>
     /// <param name="timeout">超时时间</param>
