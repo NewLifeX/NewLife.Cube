@@ -1,4 +1,5 @@
 import { type RouteRecordRaw } from 'vue-router';
+import { titleOf } from '@newlifex/cube-vue/core/routes';
 
 /**
  * cube-admin 的静态路由表只承载「需要显式接管」的页面。
@@ -12,6 +13,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/Admin/Db',
     name: 'admin-db',
+    meta: titleOf('db.title'),
     component: () => import('../views/admin/db/index.vue'),
   },
 
@@ -19,24 +21,28 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/Admin/File',
     name: 'admin-file',
+    meta: titleOf('fileManager.title'),
     component: () => import('../views/admin/file/index.vue'),
   },
   // 系统首页（监控看板）
   {
     path: '/Admin/Index',
     name: 'admin-index',
+    meta: titleOf('adminHome.title'),
     component: () => import('../views/admin/index/index.vue'),
   },
   // 用户中心看板：/meta 声明驱动的卡片与多渲染器图表
   {
     path: '/Admin/Dashboard',
     name: 'admin-dashboard',
+    meta: titleOf('layout.dashboard'),
     component: () => import('../views/admin/dashboard/index.vue'),
   },
   // 服务器信息无法用 /meta 表达（会话、缓存、进程模块、程序集）
   {
     path: '/Admin/Index/Main',
     name: 'admin-server',
+    meta: titleOf('serverInfo.title'),
     component: () => import('../views/admin/server/index.vue'),
   },
 
@@ -45,6 +51,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/Admin/NotificationSend',
     name: 'admin-notification-send',
+    meta: titleOf('notificationSend.title'),
     component: () => import('../views/admin/notification-send/index.vue'),
   },
 
@@ -52,6 +59,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/Admin/Role',
     name: 'admin-role',
+    meta: titleOf('role.title'),
     component: () => import('../views/admin/role/index.vue'),
   },
 
@@ -59,6 +67,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/Admin/Lov',
     name: 'admin-lov',
+    meta: titleOf('lovAdmin.title'),
     component: () => import('../views/admin/lov/index.vue'),
   },
 ];

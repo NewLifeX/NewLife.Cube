@@ -1,4 +1,4 @@
-import type { Router } from 'vue-router';
+import type { Router, RouteRecordNormalized } from 'vue-router';
 import type { FlatMenuItem } from '@newlifex/cube-vue/core/stores/menu';
 import { isExternalUrl, normalizeMenuUrl, toKebabCase, type RouteNamingStyle } from './url';
 import { getConfig } from '../configure';
@@ -283,10 +283,28 @@ export interface RegisterMenuRoutesResult {
 }
 
 /**
+ * 将菜单标题与图标写入已由业务静态接管的同名路由。
+ *
+ * 静态接管页（如 cube-admin 的角色/数据库页）只登记了组件，没有页面标题；
+ * 若菜单注册遇到同路径就直接跳过，页签只能回退到 `admin-role` 这类内部路由名。
+ * 这里用菜单的显示名补齐路由 meta，让页签、面包屑与侧栏使用同一个名称。
+ *
+ * @param record 已注册的路由记录
+ * @param menu 同路径的菜单项
+ */
+function applyMenuMeta(record: RouteRecordNormalized, menu: FlatMenuItem): void {
+  const meta = { ...record.meta } as Record<string, unknown>;
+  const title = (menu.title || menu.name || '').trim();
+  if (title) meta.title = title;
+  if (menu.icon) meta.icon = menu.icon;
+  record.meta = meta;
+}
+
+/**
  * 将菜单叶子节点批量注册为动态路由。
  *
  * 优先级说明：
- *   - 已存在路径（应用级预注册）不会被覆盖
+ *   - 已存在路径（应用级预注册）不重复注册，只把菜单标题/图标补进路由 meta
  *   - 每个菜单叶子节点默认使用框架 index.vue / form.vue
  *
  * @param router        Vue Router 实例
@@ -305,11 +323,11 @@ export function registerMenuRoutes(
   const { router: { routeNamingStyle } } = getConfig();
   const toStyle: RouteNamingStyle = routeNamingStyle === 'kebab' ? 'kebab' : 'pascal';
 
-  // 已注册路径集合：用于「同 path 已被任何先注册者占用则不重复注册」（静态表、外部路由、早先的菜单）
-  // 说明：本集合与路由优先级中心（routeOverride）职责不同，不要合并——
-  //   - existingPaths：按**精确 path** 去重，避免重复注册产生永不命中的死路由；
+  // 已注册路由：用于「同 path 已被任何先注册者占用则不重复注册」（静态表、外部路由、早先的菜单）
+  // 说明：本表与路由优先级中心（routeOverride）职责不同，不要合并——
+  //   - existingRoutes：按**精确 path** 去重，避免重复注册产生永不命中的死路由；
   //   - addFrameworkRoute：按**归一化 path / name** 判定外部声明，让业务能接管框架路由。
-  const existingPaths = new Set(router.getRoutes().map((r) => r.path));
+  const existingRoutes = new Map(router.getRoutes().map((route) => [route.path, route]));
 
   // 筛选叶子节点：没有其他 menu 以其 id 为 parentId 的即为叶子
   const parentIds = new Set(menus.map((m) => m.parentId).filter(Boolean));
@@ -324,7 +342,13 @@ export function registerMenuRoutes(
 
     // 根据配置风格转换路径
     const normalizedPath = normalizeMenuUrl(menu.path, toStyle);
-    if (existingPaths.has(normalizedPath)) continue; // 已被先注册者占用：不重复注册
+    const existingRoute = existingRoutes.get(normalizedPath);
+    if (existingRoute) {
+      // 已被先注册者占用：不重复注册，但菜单显示名是页面标题的可信来源，补进路由 meta。
+      // 路由对象可能来自外部静态表（title 为 getter），因此替换整个 meta 而不是直接改 title。
+      applyMenuMeta(existingRoute, menu);
+      continue;
+    }
 
     // 走框架侧收口：命中外部声明（业务应用 externalRoutes）的同形态路由时让位
     addFrameworkRoute(

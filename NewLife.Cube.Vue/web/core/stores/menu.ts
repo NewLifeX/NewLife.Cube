@@ -184,12 +184,30 @@ export const useMenuStore = defineStore('menu', {
     setActiveMenu(menu: TreeMenuItem) {
       this.activeMenu = menu;
     },
+    /**
+     * 按当前前端路由路径查找对应菜单。
+     *
+     * 菜单里保存的是后端原始 URL（可能带 `~/` 前缀），当前路由路径则按配置的命名风格生成；
+     * 两边统一归一化后只比较路径部分，忽略 query/hash，避免因命名风格或查询参数不同而失配。
+     *
+     * @param path 当前路由路径
+     * @returns 匹配的菜单项；菜单未加载或找不到时返回 undefined
+     */
+    findMenuByPath(path: string) {
+      if (!path) return undefined;
+
+      const { router: { routeNamingStyle } } = getConfig();
+      const target = path.split(/[?#]/)[0];
+      return this.flatMenus?.find((item) => {
+        if (!item.path) return false;
+        return normalizeMenuUrl(item.path, routeNamingStyle).split(/[?#]/)[0] === target;
+      });
+    },
     setActiveMenuByPath(path: string) {
       // 高亮匹配须与路由命名风格一致：flatMenus 存的是后端原始 URL（PascalCase），
       // 而传入 path 是按配置风格归一化后的当前路由路径。pascal 下两边同值恰好相等；
       // kebab 等风格下若直接精确比较会失配、导致左侧高亮丢失，故先按同一风格归一化再比。
-      const { router: { routeNamingStyle } } = getConfig();
-      const activeMenu = this.flatMenus?.find((item) => normalizeMenuUrl(item.path, routeNamingStyle) === path);
+      const activeMenu = this.findMenuByPath(path);
       this.setActiveMenu(activeMenu as TreeMenuItem);
     },
     /** 标记路由已注册 */
