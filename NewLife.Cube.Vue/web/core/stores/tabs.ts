@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { type RouteLocationNormalized } from 'vue-router';
+import { type RouteLocationNormalized, type Router } from 'vue-router';
 
 /**
  * 标签页数据结构
@@ -54,6 +54,21 @@ function saveTabs(tabs: TabItem[]) {
   }
 }
 
+/**
+ * 解析页签标题：使用路由的本地化标题，未声明时退回路径。
+ *
+ * 不以内部路由名兜底，避免把 `admin-role` 这类标识直接展示给用户。
+ *
+ * @param route 路由对象（或解析后的路由）
+ * @returns 用于页签的标题
+ */
+function resolveTabTitle(
+  route: Pick<RouteLocationNormalized, 'path' | 'meta'>,
+): string {
+  const metaTitle = typeof route.meta?.title === 'string' ? route.meta.title.trim() : '';
+  return metaTitle || route.path;
+}
+
 export const useTabsStore = defineStore('tabs', {
   state: () => ({
     tabs: restoreTabs(),
@@ -76,10 +91,13 @@ export const useTabsStore = defineStore('tabs', {
     addTab(route: RouteLocationNormalized) {
       const id = buildTabId(route);
       const existing = this.tabs.find((t) => t.id === id);
+      const title = resolveTabTitle(route);
+      const icon = route.meta?.icon as string | undefined;
 
       if (existing) {
-        // 更新标题（可能因语言切换等原因变化）
-        existing.title = (route.meta?.title as string) || route.name?.toString() || route.path;
+        // 更新标题（菜单名、语言可能变化）
+        existing.title = title;
+        if (icon) existing.icon = icon;
         existing.fullPath = route.fullPath;
         existing.query = route.query as Record<string, unknown>;
         this.activeTabId = id;
@@ -87,10 +105,6 @@ export const useTabsStore = defineStore('tabs', {
         return;
       }
 
-      // 从路由 meta 获取标题和图标
-      const title =
-        (route.meta?.title as string) || route.name?.toString() || route.path;
-      const icon = route.meta?.icon as string | undefined;
       const isHome = route.path === '/' || route.path === '/home';
 
       const tab: TabItem = {
@@ -106,6 +120,29 @@ export const useTabsStore = defineStore('tabs', {
       this.tabs.push(tab);
       this.activeTabId = id;
       saveTabs(this.tabs);
+    },
+
+    /**
+     * 按当前路由元信息刷新所有页签标题。
+     *
+     * 页签会从 sessionStorage 恢复，旧标题可能是内部路由名；菜单标题也会随界面语言
+     * 由后端下发并合并进路由 meta。菜单与路由就绪后统一重算，避免未激活的标签继续显示旧标题。
+     *
+     * @param router Vue Router 实例，用于解析页签对应的路由元信息
+     */
+    refreshTitles(router: Router) {
+      let changed = false;
+
+      for (const tab of this.tabs) {
+        const resolved = router.resolve(tab.fullPath || tab.path);
+        const title = resolveTabTitle(resolved);
+        if (title !== tab.title) {
+          tab.title = title;
+          changed = true;
+        }
+      }
+
+      if (changed) saveTabs(this.tabs);
     },
 
     /**

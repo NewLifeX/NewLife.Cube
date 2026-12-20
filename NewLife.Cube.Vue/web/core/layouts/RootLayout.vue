@@ -98,6 +98,14 @@ watch(
   { deep: true },
 );
 
+// 菜单加载、动态路由注册完成后，统一刷新已打开页签的标题：页签会从 sessionStorage 恢复，
+// 旧版本保存的内部路由名（如 admin-role）以及切换语言前的旧文案都要在这里纠正。
+watch(
+  [() => menuStore.flatMenus, () => menuStore.routesRegistered],
+  () => tabsStore.refreshTitles(router),
+  { immediate: true },
+);
+
 onBeforeMount(() => {
   // 当刷新页面时，导航守卫before还没执行，这里先执行了，因此这里先检查登录情况
   checkLogin();
