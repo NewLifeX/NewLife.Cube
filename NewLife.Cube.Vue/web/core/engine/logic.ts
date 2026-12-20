@@ -35,7 +35,7 @@ export function dropEmptyParams(
 /**
  * 列表/导出的查询条件（关键字 + 搜索模型，空值已剔除）。
  *
- * 不含分页参数：`pageIndex` / `pageSize` 由引擎发请求时现取当前页码补上，
+ * 不含分页参数：`pageIndex` / `pageSize` 由引擎发请求时按默认值省略规则补上，
  * 「查询条件」与「分页」因此只有一个拼装点。
  * 草案 §4.2 的写法把分页参数整个丢了，表现就是「点第 2 页请求的仍是第 1 页」。
  */
@@ -92,26 +92,53 @@ export function lockQueryParams(
   return { ...result, ...locked };
 }
 
-/** 把多选字段的数组值转成后端约定的一致性逗号字符串 */
+/**
+ * 把多选字段的数组值转成后端约定的逗号字符串。
+ * 字段名按大小写不敏感匹配，兼容元数据 `name`（PascalCase）与 `queryName`（camelCase）。
+ * 空数组直接移除，避免生成 `roleId=` 这类没有意义的参数。
+ */
 export function joinMultiParams(
   params: Record<string, unknown>,
   keys?: Iterable<string>,
 ): Record<string, unknown> {
   if (!keys) return params;
-  const names = new Set(keys);
+  const names = new Set(Array.from(keys, (key) => key.toLowerCase()));
   for (const [key, value] of Object.entries(params)) {
-    if (names.has(key) && Array.isArray(value)) params[key] = value.map(String).join(',');
+    if (!names.has(key.toLowerCase()) || !Array.isArray(value)) continue;
+    const joined = value.map(String).join(',');
+    if (joined) params[key] = joined;
+    else delete params[key];
   }
   return params;
 }
 
-/** 业务页绕开引擎 `refresh()` 自行发请求时，用它补分页参数（保持同一口径） */
+/** 默认页码（1-based） */
+export const DEFAULT_PAGE_INDEX = 1;
+
+/** 后端默认每页条数 */
+export const DEFAULT_PAGE_SIZE = 20;
+
+/** 页码统一口径：小于等于 1、非数字一律视为第一页 */
+export function normalizePageIndex(value: number): number {
+  return Number.isFinite(value) && value > DEFAULT_PAGE_INDEX ? Math.trunc(value) : DEFAULT_PAGE_INDEX;
+}
+
+/**
+ * 业务页绕开引擎 `refresh()` 自行发请求时，用它补分页参数（保持同一口径）。
+ * 页码 1 与每页 20 条是后端默认值，不写进 URL；其余情况只带发生变化的那一项。
+ */
 export function withPagination(
   params: Record<string, unknown>,
   pageIndex: number,
   pageSize: number,
 ): Record<string, unknown> {
-  return { pageIndex, pageSize, ...params };
+  const page = normalizePageIndex(pageIndex);
+  const out: Record<string, unknown> = { ...params };
+  if (page > DEFAULT_PAGE_INDEX) out.pageIndex = page;
+  else delete out.pageIndex;
+  if (Number.isFinite(pageSize) && pageSize > 0 && Math.trunc(pageSize) !== DEFAULT_PAGE_SIZE) out.pageSize = Math.trunc(pageSize);
+  else delete out.pageSize;
+  return out;
 }
 
 /**

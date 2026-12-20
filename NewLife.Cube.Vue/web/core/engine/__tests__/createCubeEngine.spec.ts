@@ -134,7 +134,10 @@ describe('createCubeEngine 元数据驱动初始化', () => {
     expect(ctx.total.value).toBe(1);
     const listCall = lastCall(http, 'get');
     expect(listCall?.url).toBe(TYPE);
-    expect(listCall?.params).toMatchObject({ pageIndex: 1, pageSize: 20 });
+    // 第一页与默认每页 20 条不写进请求参数，后端缺省值与之相同
+    expect(listCall?.params).toEqual({});
+    expect(ctx.page.value).toBe(1);
+    expect(ctx.pageSize.value).toBe(20);
   });
 
   it('应该不发起列表请求 当 autoQuery 为 false 时', async () => {
@@ -229,8 +232,17 @@ describe('createCubeEngine 分页与查询', () => {
     await ctx.init();
     await ctx.changePage(3);
     const listCall = lastCall(http, 'get');
-    expect(listCall?.params).toMatchObject({ pageIndex: 3, pageSize: 20 });
+    expect(listCall?.params).toEqual({ pageIndex: 3 });
     expect(ctx.page.value).toBe(3);
+  });
+
+  it('应该把小于等于 1 的页码归一为第一页且不写分页参数 当 changePage 时', async () => {
+    const { deps, http } = makeDeps();
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+    await ctx.changePage(0);
+    expect(ctx.page.value).toBe(1);
+    expect(lastCall(http, 'get')?.params).toEqual({});
   });
 
   it('应该回第 1 页并带上条数 当 changePageSize 后', async () => {
@@ -239,7 +251,7 @@ describe('createCubeEngine 分页与查询', () => {
     await ctx.init();
     await ctx.changePage(4);
     await ctx.changePageSize(50);
-    expect(lastCall(http, 'get')?.params).toMatchObject({ pageIndex: 1, pageSize: 50 });
+    expect(lastCall(http, 'get')?.params).toEqual({ pageSize: 50 });
     expect(ctx.pageSize.value).toBe(50);
   });
 
@@ -247,7 +259,7 @@ describe('createCubeEngine 分页与查询', () => {
     const { deps, http } = makeDeps();
     const ctx = createCubeEngine({ routePath: ROUTE }, deps);
     await ctx.searchByKeyword('  泵  ');
-    expect(lastCall(http, 'get')?.params).toMatchObject({ q: '泵', pageIndex: 1 });
+    expect(lastCall(http, 'get')?.params).toEqual({ q: '泵' });
   });
 
   it.each([false, true])('显式字段页面只有声明关键字元数据才发送 q（声明=%s）', async (declareKeyword) => {
@@ -297,9 +309,9 @@ describe('createCubeEngine 分页与查询', () => {
     await ctx.search();
     expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', Name: '草稿' });
     await ctx.searchByKeyword('测试');
-    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', q: '测试' });
+    expect(lastCall(http, 'get')?.params).toEqual({ userId: '2', q: '测试', Name: '草稿' });
     await ctx.resetSearch();
-    expect(lastCall(http, 'get')?.params).toMatchObject({ userId: '2', pageIndex: 1 });
+    expect(lastCall(http, 'get')?.params).toEqual({ userId: '2' });
   });
 
   it('固定路由范围随下钻更新，不锁定新列表的分享快照', async () => {
@@ -339,7 +351,46 @@ describe('createCubeEngine 分页与查询', () => {
     await ctx.resetSearch();
     expect(ctx.keyword.value).toBe('');
     expect(ctx.searchModel.Name).toBeUndefined();
-    expect(lastCall(http, 'get')?.params).toMatchObject({ pageIndex: 1 });
+    expect(lastCall(http, 'get')?.params).toEqual({});
+  });
+
+  it('应该把多选角色数组拼成逗号参数而不是 roleId[0] 当查询时', async () => {
+    const multiMeta: CubePageMeta = {
+      ...META,
+      search: [
+        ...META.search!,
+        {
+          name: 'RoleId',
+          queryName: 'roleId',
+          displayName: '角色',
+          typeName: 'Int32',
+          itemType: 'multipleSelect',
+          multiple: true,
+          dataSource: { '5': '新生命', '6': '租户管理员' },
+        },
+      ],
+    };
+    const exportFile = vi.fn(async () => new Blob(['x']));
+    const { deps, http } = makeDeps({ getPage: vi.fn(async () => multiMeta), exportFile });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+    // 搜索模型沿用 queryName 小驼峰；元数据的字段名是 PascalCase RoleId
+    ctx.searchModel.roleId = [5, 6];
+    await ctx.search();
+
+    const params = lastCall(http, 'get')?.params ?? {};
+    expect(params).toEqual({ roleId: '5,6' });
+    expect(Object.keys(params)).not.toContain('roleId[0]');
+    expect(params).not.toHaveProperty('pageIndex');
+    expect(params).not.toHaveProperty('pageSize');
+
+    await ctx.exportFile('csv');
+    expect(exportFile).toHaveBeenLastCalledWith(TYPE, { format: 'csv', roleId: '5,6' });
+
+    await ctx.shareList();
+    const share = lastCall(http, 'get');
+    expect(share?.url).toBe(`${TYPE}/share`);
+    expect(share?.params).toEqual({ roleId: '5,6' });
   });
 
   it('应该换实体重新初始化 当 reload 指定新 apiPrefix 时', async () => {
@@ -665,7 +716,7 @@ describe('createCubeEngine 导入导出', () => {
     await ctx.init();
 
     const listCall = [...http.calls].reverse().find((call) => call.url.endsWith('/shared'));
-    expect(listCall?.params).toEqual({ pageIndex: 1, pageSize: 20 });
+    expect(listCall?.params).toEqual({});
   });
 
   it('取消的列表不算失败，重试发原查询和原页码，且保留旧统计', async () => {

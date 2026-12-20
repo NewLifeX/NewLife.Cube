@@ -26,9 +26,10 @@ describe('页面权限解析', () => {
 });
 
 describe('多选查询参数', () => {
-  it('只把声明的多选字段数组转成逗号分隔', () => {
-    const params = joinMultiParams({ Ids: [1, 2], Range: ['a', 'b'], Name: 'x' }, ['Ids']);
-    expect(params).toEqual({ Ids: '1,2', Range: ['a', 'b'], Name: 'x' });
+  it('只把声明的多选字段数组转成逗号分隔并兼容大小写键名', () => {
+    const params = joinMultiParams({ ids: [1, 2], Range: ['a', 'b'], Name: 'x' }, ['Ids']);
+    expect(params).toEqual({ ids: '1,2', Range: ['a', 'b'], Name: 'x' });
+    expect(joinMultiParams({ ids: [] }, ['Ids'])).toEqual({});
   });
 });
 

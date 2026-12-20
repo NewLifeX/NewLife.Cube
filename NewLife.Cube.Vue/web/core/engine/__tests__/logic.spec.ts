@@ -12,6 +12,8 @@ import {
   buildQueryParams,
   cleanRowForUpdate,
   dateStamp,
+  DEFAULT_PAGE_INDEX,
+  DEFAULT_PAGE_SIZE,
   defaultColumnVisibility,
   dropEmptyParams,
   entityNameFromPrefix,
@@ -22,10 +24,12 @@ import {
   inferBlobExtension,
   isBlankCell,
   isZeroRowImport,
+  joinMultiParams,
   lockQueryParams,
   mergeColumnVisibility,
   parseColumnVisibility,
   mergeQueryFilters,
+  normalizePageIndex,
   parseImportResult,
   readImportFailures,
   shouldShowImportDetail,
@@ -83,8 +87,30 @@ describe('engine/logic 空值过滤', () => {
     expect(shouldResetPageForQuery(undefined, '/Admin/User?q=a')).toBe(false);
   });
 
-  it('应该由数据层注入分页 当调用 withPagination 时', () => {
-    expect(withPagination({ q: 'k' }, 3, 50)).toEqual({ pageIndex: 3, pageSize: 50, q: 'k' });
+  it('应该只把非默认分页写入参数 当调用 withPagination 时', () => {
+    expect({ DEFAULT_PAGE_INDEX, DEFAULT_PAGE_SIZE }).toEqual({ DEFAULT_PAGE_INDEX: 1, DEFAULT_PAGE_SIZE: 20 });
+    expect(withPagination({ q: 'k' }, 3, 50)).toEqual({ q: 'k', pageIndex: 3, pageSize: 50 });
+    expect(withPagination({ q: 'k' }, 1, 20)).toEqual({ q: 'k' });
+    expect(withPagination({ q: 'k' }, 0, 20)).toEqual({ q: 'k' });
+    expect(withPagination({ q: 'k' }, 1, 50)).toEqual({ q: 'k', pageSize: 50 });
+    expect(withPagination({ q: 'k' }, 2, 20)).toEqual({ q: 'k', pageIndex: 2 });
+  });
+
+  it('应该把小于等于 1 或非法页码统一为第一页 当规范化页码时', () => {
+    expect(normalizePageIndex(0)).toBe(1);
+    expect(normalizePageIndex(-3)).toBe(1);
+    expect(normalizePageIndex(Number.NaN)).toBe(1);
+    expect(normalizePageIndex(1.9)).toBe(1);
+    expect(normalizePageIndex(2.9)).toBe(2);
+  });
+
+  it('应该把多选值转成逗号串并按字段名忽略大小写 当拼装查询参数时', () => {
+    const params = buildQueryParams({
+      filters: { roleId: [5, 6], departmentId: [], Name: '小牧' },
+      multiKeys: ['RoleId', 'DepartmentId'],
+    });
+    expect(params).toEqual({ roleId: '5,6', Name: '小牧' });
+    expect(joinMultiParams({ roleid: [1, 2] }, ['RoleId'])).toEqual({ roleid: '1,2' });
   });
 
   it('应该识别有效查询条件 当关键字或筛选有值时', () => {

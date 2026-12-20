@@ -25,6 +25,7 @@
  *      草案的路径式 `{type}/{id}` 命中不到路由（405）。`core/views/index.vue:266-268`
  *      的注释与 `@newlifex/cube` 的 `page.remove`（api.ts:324）都是既有佐证。
  *   2. 分页参数由引擎自己带：`pageIndex`（1-based）+ `pageSize` 每次请求现取当前页码，
+ *      默认值（第 1 页、每页 20 条）不写入 URL，只发送发生变化的项，
  *      不依赖调用方回传 —— 草案的 transport 把合并进来的分页参数丢了，
  *      表现是「翻页后请求仍是第 1 页」。
  *   3. 必填判定复用 `fieldControl.isRequiredField()`，读取表单元数据下发的 `FieldMeta.required`，
@@ -51,8 +52,10 @@ import {
   isZeroRowImport,
   lockQueryParams,
   mergeQueryFilters,
+  normalizePageIndex,
   parseImportResult,
   resolveRowId,
+  withPagination,
 } from './logic';
 import type {
   BackendToolbarItem,
@@ -236,7 +239,9 @@ export function createCubeEngine(
   // 元数据就绪前无法判断页面是否有 keyword 项，保持旧行为发送 q；就绪后只按 search 声明决定
   const keywordEnabled = computed(() => options.keyword !== false && (!schemaReady.value || hasKeyword.value));
   const multiKeys = computed(() =>
-    searchFields.value.filter((f) => f.multiple || f.itemType === 'multipleSelect').map((f) => f.name),
+    searchFields.value
+      .filter((f) => f.multiple || f.itemType === 'multipleSelect')
+      .map((f) => queryKeyOf(f)),
   );
   const formFields = computed(() =>
     formMode.value === 'add' ? fields.value.addFields : fields.value.editFields,
@@ -296,13 +301,13 @@ export function createCubeEngine(
     runLoad(async (requestVersion) => {
       const shared = shareToken.value.length > 0;
       const query = shared ? { ...lockedQuery } : { ...currentQuery() };
-      const attempt = { query, page: pageIndex.value, size: sizePerPage.value, share: shared };
+      const attempt = { query, page: normalizePageIndex(pageIndex.value), size: sizePerPage.value, share: shared };
       lastSent = attempt;
       const res = await deps.http({
         url: shared ? `${type.value}/shared` : type.value,
         method: 'get',
         headers: shared ? { 'X-Share': shareToken.value } : undefined,
-        params: { ...query, pageIndex: attempt.page, pageSize: attempt.size },
+        params: withPagination(query, attempt.page, attempt.size),
       });
       if (latestRequest !== requestVersion) return;
       const next = readListResponse(res);
@@ -475,7 +480,7 @@ export function createCubeEngine(
   }
 
   async function changePage(next: number): Promise<void> {
-    pageIndex.value = next;
+    pageIndex.value = normalizePageIndex(next);
     await load();
   }
 
@@ -694,10 +699,16 @@ export function createCubeEngine(
 
   async function shareList(): Promise<ListShareResult | null> {
     try {
+      const params = buildQueryParams({
+        keyword: keyword.value,
+        filters: searchModel,
+        keywordEnabled: keywordEnabled.value,
+        multiKeys: multiKeys.value,
+      });
       const res = await deps.http({
         url: `${type.value}/share`,
         method: 'get',
-        params: stripCredentialParams({ ...searchModel, ...(keywordEnabled.value && keyword.value.trim() ? { q: keyword.value.trim() } : {}) }),
+        params: stripCredentialParams(params),
       });
       const origin = typeof window === 'undefined' ? '' : window.location.origin;
       const result = readSharePayload(res, origin);
