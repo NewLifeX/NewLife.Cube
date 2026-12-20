@@ -55,4 +55,17 @@ describe('menu store — 菜单树字段映射', () => {
     expect(store.flatMenus?.[0].newWindow).toBe(true);
     expect(store.treeMenus?.[0].newWindow).toBe(true);
   });
+
+  it('按路由路径查菜单：兼容 ~/ 前缀与 query/hash', () => {
+    const store = useMenuStore();
+    store.setFlatMenus([
+      { id: '6', name: 'Role', path: '~/Admin/Role', title: '角色' },
+      { id: '7', name: 'User', path: '/Admin/User', title: '用户' },
+    ]);
+
+    expect(store.findMenuByPath('/Admin/Role')?.title).toBe('角色');
+    expect(store.findMenuByPath('/Admin/Role?page=2#top')?.title).toBe('角色');
+    expect(store.findMenuByPath('/Admin/User')?.title).toBe('用户');
+    expect(store.findMenuByPath('/Admin/NotExists')).toBeUndefined();
+  });
 });
