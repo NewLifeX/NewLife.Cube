@@ -1016,6 +1016,9 @@ public class SsoController : ControllerBaseX
     [HttpGet]
     public virtual ActionResult Avatar(Int32 id)
     {
+        // 头像可能失败或跳转到远程地址，先默认禁止缓存；成功返回文件或文字头像时再写入私有缓存头
+        AvatarCache.SetNoStore(HttpContext);
+
         if (id <= 0) throw new ArgumentNullException(nameof(id));
 
         var user = ManageProvider.Provider?.FindByID(id) as IUser;
@@ -1047,11 +1050,17 @@ public class SsoController : ControllerBaseX
             }
 
             var svg = SvgAvatarService.Generate(user, set.AvatarChars);
+            if (AvatarCache.TryCheckNotModified(HttpContext, AvatarCache.GetETag(svg))) return StatusCode(StatusCodes.Status304NotModified);
+
             return Content(svg, "image/svg+xml");
         }
 
         var vs = System.IO.File.ReadAllBytes(av);
         var ct = SvgAvatarService.GetContentType(Path.GetExtension(av));
+        // 文件头像使用内容哈希强 ETag + 文件修改时间；同名文件被覆盖后 ETag 立即变化
+        var lastModified = new DateTimeOffset(System.IO.File.GetLastWriteTimeUtc(av));
+        if (AvatarCache.TryCheckNotModified(HttpContext, AvatarCache.GetETag(vs), lastModified)) return StatusCode(StatusCodes.Status304NotModified);
+
         return File(vs, ct);
     }
 
