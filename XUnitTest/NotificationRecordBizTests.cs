@@ -4,6 +4,7 @@ using System.Linq;
 using NewLife.Cube.Entity;
 using NewLife.Data;
 using XCode;
+using XCode.Membership;
 using Xunit;
 
 namespace XUnitTest;
@@ -107,6 +108,9 @@ public class NotificationRecordBizTests : IDisposable
         Assert.Null(NotificationRecord.MarkRead(r4.Id, 1001, "王五", false));
         // 本人可读自己的个人消息（即使非管理员）
         Assert.NotNull(NotificationRecord.MarkRead(r4.Id, 1002, "李四", false));
+        var readLog = Log.Find(Log._.Category == "Notification" & Log._.Action == "Read" & Log._.LinkId == r4.Id);
+        Assert.NotNull(readLog);
+        Assert.Equal(1002, readLog.CreateUserId);
         // 管理员也不能读他人个人消息（数据权限按本人）
         Assert.Null(NotificationRecord.MarkRead(r2.Id, 1002, "管理员A", true));
 
@@ -189,8 +193,10 @@ public class NotificationRecordBizTests : IDisposable
         Assert.NotNull(handled);
         Assert.True(handled!.Handled);
         Assert.True(handled.Read);
-        Assert.Equal(1001, handled.HandledBy);
-        Assert.Equal("done", handled.HandleResult);
+        var log = Log.Find(Log._.Category == "Notification" & Log._.Action == "Handle" & Log._.LinkId == r2.Id);
+        Assert.NotNull(log);
+        Assert.Equal(1001, log.CreateUserId);
+        Assert.Contains("done", log.Remark);
 
         // 系统管理员可以处理广播
         var broadcast = NotificationRecord.Handle(r1.Id, 1002, "管理员A", true, "ok");

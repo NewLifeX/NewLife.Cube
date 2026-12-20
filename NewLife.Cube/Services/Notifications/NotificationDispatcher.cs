@@ -120,7 +120,7 @@ public class NotificationDispatcher(IServiceProvider provider, NotificationBus b
                 record.Status = (Int32)NotificationStatus.Sending;
 
                 // 任一渠道已读/已处理，取消尚未发送的后续渠道
-                if (record.CancelOnRead && !record.BizId.IsNullOrEmpty())
+                if (!record.BizId.IsNullOrEmpty())
                 {
                     if (NotificationRecord.ExistsReadOrHandled(record.TenantId, record.BizId))
                     {

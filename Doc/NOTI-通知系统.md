@@ -7,7 +7,7 @@
 - 通知系统是魔方（`NewLife.Cube`）的内置能力，**接口与实现都先放在 Cube**，暂不进入 `NewLife.Core`。
 - 普通业务模块只依赖 `INotifier`；管理端和高级场景使用 `NotificationService.Publish`。`INotifier` 是给下游模块的契约，魔方自己的管理端不经过它。
 - **不新增数据表**：`NotificationRecord` 一行代表“一个收件人 × 一个渠道”；模板、用户偏好、移动端设备复用系统参数表 `Parameter`。
-- 通知内容**只支持单语言**，不做多语言；`NotificationRecord.Language` 列保留但不再使用。
+- 通知内容**只支持单语言**，不做多语言。
 
 ## 2. 一张图看全流程
 
@@ -112,7 +112,7 @@ await notifier.SendAsync(request);
 | 受众 | `TenantId`、`UserIds`、`RoleIds`、`DepartmentIds`、`ToAdmins`、`All` |
 | 业务 | `BizId`、`Scope`、`Action`、`Category`、`Level`、`SenderId`、`ExpireTime` |
 | 内容 | `TemplateCode`、`Title`、`Content`、`Link`、`Data`、`Items` |
-| 投递 | `Channels`、`ChannelDelays`、`CancelOnRead`、`Target` |
+| 投递 | `Channels`、`ChannelDelays`、`Target` |
 
 - `ToAdmins=true`：按系统管理员解析收件人，生成管理员个人站内信；与 `All` 互斥。
 - `All=true`：全员广播，单次最多 1000 人；不能与 `Scope=Any` 一起使用。
@@ -136,28 +136,27 @@ await notifier.SendAsync(request);
 | `TenantId` | 租户编号 |
 | `BizId` | 业务消息编号，≤50 字符；相同编号共享已读/处理状态 |
 | `Shared` | 团队共享读状态，`Scope=Any` 时为 true |
-| `CancelOnRead` | 任一渠道已读后取消未发送渠道，默认 true |
 | `Action` | 操作类型：`Notify` / `Alert` / `Task` 等 |
 | `Channel` | 渠道标识 |
 | `UserId` | 收件人用户编号 |
+| `SenderId` | 发送人编号，0 表示系统 |
 | `Target` | 外部渠道目标：手机号 / 邮箱 / Webhook URL |
 | `Title` / `Content` | 标题与正文 |
 | `Category` / `Level` | 分类与级别 |
 | `Link` | 点击跳转地址 |
 | `Data` | JSON 业务载荷，供模板渲染、短信参数与自定义渠道使用 |
-| `TemplateCode` | 模板编码（单语言，不再拼语言后缀） |
 | `Status` | 0 待发送 / 1 发送中 / 2 成功 / 3 失败 / 4 跳过 |
 | `Attempts` | 已尝试次数，最多 3 次 |
 | `NextRetryTime` | 下次重试时间 |
 | `SentTime` | 发送成功时间 |
-| `ExpireTime` | 过期时间 |
+| `ExpireTime` | 过期时间；到期后站内信不再出现在列表和未读统计中，无需用户已读 |
 | `Success` / `Result` | 是否成功 / 结果或错误详情 |
 
-站内信扩展字段：`Read`、`ReadTime`、`ReadBy`、`ReadChannel`、`Handled`、`HandledBy`、`HandledTime`、`HandleResult`、`Deleted`。
+站内信扩展字段：`Read`、`ReadTime`、`ReadChannel`、`Handled`、`Deleted`。
 
 审计字段：`TraceId`、`CreateIP`、`CreateTime`、`UpdateTime`、`UpdateIP`、`Remark`，由 XCode 自动模块填充。
 
-> `Language` 列保留以兼容旧数据，但发布、模板和调度都不再使用；通知内容按单语言处理。
+> 读/处理的操作人、时间、渠道和结果不再存于通知记录，写入 `Log` 审计记录；通知记录只保留 `Read`、`ReadTime`、`ReadChannel`、`Handled` 等状态字段。`TemplateCode` 只作为发布请求的模板选择参数，不写入通知记录。
 
 ### 4.3 BizId 与幂等
 
@@ -211,7 +210,7 @@ DispatchOnce
   ├─ 重置超过 5 分钟的 Sending 记录为 Pending
   ├─ 查询 Pending/到期 Failed 的外部渠道记录（每批 50 条）
   ├─ 逐条 UPDATE ... WHERE Status IN (Pending, Failed) 抢占
-  ├─ 检查 CancelOnRead：同 BizId 已读/已处理 → 标记 Skipped
+  ├─ 检查取消条件：同 BizId 已读/已处理 → 标记 Skipped
   ├─ 调用 INotificationChannel.SendAsync
   └─ 成功/失败/重试，释放锁
 ```
@@ -232,7 +231,7 @@ DispatchOnce
 
 ### 6.4 已读取消
 
-`CancelOnRead=true`（默认）时，任一渠道已读或处理会：
+任一渠道已读或处理时（固定行为）会：
 
 1. 把同一 `BizId` 下当前用户的全部渠道记录标记已读（团队共享则全组）；
 2. 把尚未发送的 `Pending` 外部渠道改为 `Skipped`；
@@ -298,7 +297,7 @@ DispatchOnce
 模板 JSON 字段：`Code`、`Title`、`Content`、`SmsContent`、`PushContent`、`Link`、`Channels`。
 
 - **模板是可选的**：模块直接传 `Title`/`Content` 时完全不需要 `TemplateCode`；只有希望管理端统一改文案、或同一套文案要复用到短信/推送摘要时，才用 `TemplateCode` 读取模板。
-- `NotifyTemplate` 不是独立表，只是 `Parameter` 里的 JSON 结构；`TemplateCode` 是它的键，记录在 `NotificationRecord.TemplateCode` 里便于审计。
+- `NotifyTemplate` 不是独立表，只是 `Parameter` 里的 JSON 结构；`TemplateCode` 是它的键，只用于发布时读取模板，不写入通知记录。
 - 只按 `Code` 读取，**不再拼 `{code}:{language}`**；
 - `{key}` 用发布请求的 `Data` + `Items` 替换；
 - 短信内容只做摘要，点击链接回到站内信正文；短信模板编号在 `SmsConfig.NotifyTemplateCode` 配置。
@@ -335,7 +334,7 @@ DispatchOnce
 
 - **个人通知**（`Scope=Each`）：每人一个 `BizId`，各自标记已读，互不影响。
 - **团队通知**（`Scope=Any`）：发布时为每位成员写一条 `InApp` 行，共享同一个 `BizId`；任一成员已读或处理，会把同组全部渠道记录标记已读，并取消未发送渠道。
-- `Read` 与 `Handled` 分离：已读表示看过，处理表示业务闭环；两者都记录操作人与渠道/结果。
+- `Read` 与 `Handled` 分离：已读表示看过，处理表示业务闭环；两者把操作人、时间、渠道和结果写入 `Log` 审计记录。
 - 审计事件写入 `Log`：`Category=Notification`，`Action=Read/TeamRead/BatchRead/Handle`，`LinkId=记录编号`，`Ex4=BizId`，`Ex5=渠道`。
 
 ## 12. 扩展点
@@ -351,7 +350,7 @@ DispatchOnce
 ## 13. 边界与不做
 
 - **不放 `NewLife.Core`**：当前只服务魔方；等出现跨宿主（独立 Web、Server、Jobs）需求时，再抽最小契约。
-- **不做多语言**：通知内容单语言；`Language` 列保留但不再使用。
+- **不做多语言**：通知内容单语言。
 - **不引入 Provider SPI**：渠道扩展用 `INotificationChannel`；钉钉/企微已由 `WebhookNotificationChannel` 覆盖。
 - **事件总线不是消息队列**：只做唤醒，不保证持久化；丢事件由定时兜底补偿。
 - **不删除设备令牌、模板管理、跨节点总线**：这三项都是现有能力；模板与设备复用 `Parameter`，跨节点总线复用星尘/Redis 的 `IEventBusFactory` / `ICacheProvider`，不新增基础设施。

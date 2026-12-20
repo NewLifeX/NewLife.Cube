@@ -93,7 +93,7 @@ public class NotifyController(NotificationService notifyService, NotificationStr
         var entity = notifyService.MarkRead(request.BizId, request.Id, userId, name, admin, tenantId, request.Channel);
         if (entity == null) return Json(404, "Notification not found or no permission");
 
-        return Json(0, "Read", new { entity.Id, entity.BizId, entity.Read, entity.ReadBy, entity.ReadChannel });
+        return Json(0, "Read", new { entity.Id, entity.BizId, entity.Read, entity.ReadChannel });
     }
 
     /// <summary>全部标记已读。仅个人消息，团队共享消息需要显式处理</summary>
@@ -119,7 +119,7 @@ public class NotifyController(NotificationService notifyService, NotificationStr
         var entity = notifyService.Handle(request.BizId, userId, name, tenantId, request.Result);
         if (entity == null) return Json(404, "Notification not found or no permission");
 
-        return Json(0, null, new { entity.Id, entity.BizId, entity.Handled, entity.HandledBy, entity.HandledTime });
+        return Json(0, null, new { entity.Id, entity.BizId, entity.Handled });
     }
 
     /// <summary>删除站内信。团队共享消息需要管理员操作</summary>
@@ -360,8 +360,6 @@ public class NotifyController(NotificationService notifyService, NotificationStr
         entity.ReadTime,
         entity.ReadChannel,
         entity.Handled,
-        entity.HandledBy,
-        entity.HandledTime,
         entity.CreateTime,
     };
 }

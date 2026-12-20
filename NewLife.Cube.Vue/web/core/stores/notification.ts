@@ -25,8 +25,6 @@ export interface NotificationItem {
   readTime?: string;
   readChannel?: string;
   handled?: boolean;
-  handledBy?: number;
-  handledTime?: string;
   createTime?: string;
 }
 

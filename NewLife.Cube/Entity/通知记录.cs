@@ -58,14 +58,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     [BindColumn("Shared", "共享读状态。团队任一收件人已读即全员已读", "")]
     public Boolean Shared { get => _Shared; set { if (OnPropertyChanging("Shared", value)) { _Shared = value; OnPropertyChanged("Shared"); } } }
 
-    private Boolean _CancelOnRead;
-    /// <summary>已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道</summary>
-    [DisplayName("已读后停止后续渠道")]
-    [Description("已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道")]
-    [DataObjectField(false, false, false, 0)]
-    [BindColumn("CancelOnRead", "已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道", "")]
-    public Boolean CancelOnRead { get => _CancelOnRead; set { if (OnPropertyChanging("CancelOnRead", value)) { _CancelOnRead = value; OnPropertyChanged("CancelOnRead"); } } }
-
     private String _Action;
     /// <summary>操作。Notify/Alert等</summary>
     [DisplayName("操作")]
@@ -170,22 +162,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     [BindColumn("Data", "数据。JSON业务载荷，供模板渲染与跳转", "")]
     public String Data { get => _Data; set { if (OnPropertyChanging("Data", value)) { _Data = value; OnPropertyChanged("Data"); } } }
 
-    private String _TemplateCode;
-    /// <summary>模板。通知模板编码</summary>
-    [DisplayName("模板")]
-    [Description("模板。通知模板编码")]
-    [DataObjectField(false, false, true, 50)]
-    [BindColumn("TemplateCode", "模板。通知模板编码", "")]
-    public String TemplateCode { get => _TemplateCode; set { if (OnPropertyChanging("TemplateCode", value)) { _TemplateCode = value; OnPropertyChanged("TemplateCode"); } } }
-
-    private String _Language;
-    /// <summary>语言。渲染时使用的语言</summary>
-    [DisplayName("语言")]
-    [Description("语言。渲染时使用的语言")]
-    [DataObjectField(false, false, true, 50)]
-    [BindColumn("Language", "语言。渲染时使用的语言", "")]
-    public String Language { get => _Language; set { if (OnPropertyChanging("Language", value)) { _Language = value; OnPropertyChanged("Language"); } } }
-
     private Int32 _SenderId;
     /// <summary>发送人。0表示系统</summary>
     [DisplayName("发送人")]
@@ -210,14 +186,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     [BindColumn("ReadTime", "已读时间", "")]
     public DateTime ReadTime { get => _ReadTime; set { if (OnPropertyChanging("ReadTime", value)) { _ReadTime = value; OnPropertyChanged("ReadTime"); } } }
 
-    private Int32 _ReadBy;
-    /// <summary>已读人。实际触发已读的用户</summary>
-    [DisplayName("已读人")]
-    [Description("已读人。实际触发已读的用户")]
-    [DataObjectField(false, false, false, 0)]
-    [BindColumn("ReadBy", "已读人。实际触发已读的用户", "")]
-    public Int32 ReadBy { get => _ReadBy; set { if (OnPropertyChanging("ReadBy", value)) { _ReadBy = value; OnPropertyChanged("ReadBy"); } } }
-
     private String _ReadChannel;
     /// <summary>已读渠道。InApp/AppPush/Sms/Mail/Batch</summary>
     [DisplayName("已读渠道")]
@@ -233,30 +201,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     [DataObjectField(false, false, false, 0)]
     [BindColumn("Handled", "已处理。业务确认，不等于已读", "")]
     public Boolean Handled { get => _Handled; set { if (OnPropertyChanging("Handled", value)) { _Handled = value; OnPropertyChanged("Handled"); } } }
-
-    private Int32 _HandledBy;
-    /// <summary>处理人</summary>
-    [DisplayName("处理人")]
-    [Description("处理人")]
-    [DataObjectField(false, false, false, 0)]
-    [BindColumn("HandledBy", "处理人", "")]
-    public Int32 HandledBy { get => _HandledBy; set { if (OnPropertyChanging("HandledBy", value)) { _HandledBy = value; OnPropertyChanged("HandledBy"); } } }
-
-    private DateTime _HandledTime;
-    /// <summary>处理时间</summary>
-    [DisplayName("处理时间")]
-    [Description("处理时间")]
-    [DataObjectField(false, false, true, 0)]
-    [BindColumn("HandledTime", "处理时间", "")]
-    public DateTime HandledTime { get => _HandledTime; set { if (OnPropertyChanging("HandledTime", value)) { _HandledTime = value; OnPropertyChanged("HandledTime"); } } }
-
-    private String _HandleResult;
-    /// <summary>处理结果</summary>
-    [DisplayName("处理结果")]
-    [Description("处理结果")]
-    [DataObjectField(false, false, true, 500)]
-    [BindColumn("HandleResult", "处理结果", "")]
-    public String HandleResult { get => _HandleResult; set { if (OnPropertyChanging("HandleResult", value)) { _HandleResult = value; OnPropertyChanged("HandleResult"); } } }
 
     private Boolean _Deleted;
     /// <summary>已删除。站内信软删除</summary>
@@ -386,7 +330,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         TenantId = model.TenantId;
         BizId = model.BizId;
         Shared = model.Shared;
-        CancelOnRead = model.CancelOnRead;
         Action = model.Action;
         Channel = model.Channel;
         ConfigId = model.ConfigId;
@@ -400,17 +343,11 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         Level = model.Level;
         Link = model.Link;
         Data = model.Data;
-        TemplateCode = model.TemplateCode;
-        Language = model.Language;
         SenderId = model.SenderId;
         Read = model.Read;
         ReadTime = model.ReadTime;
-        ReadBy = model.ReadBy;
         ReadChannel = model.ReadChannel;
         Handled = model.Handled;
-        HandledBy = model.HandledBy;
-        HandledTime = model.HandledTime;
-        HandleResult = model.HandleResult;
         Deleted = model.Deleted;
         Status = model.Status;
         Attempts = model.Attempts;
@@ -440,7 +377,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
             "TenantId" => _TenantId,
             "BizId" => _BizId,
             "Shared" => _Shared,
-            "CancelOnRead" => _CancelOnRead,
             "Action" => _Action,
             "Channel" => _Channel,
             "ConfigId" => _ConfigId,
@@ -454,17 +390,11 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
             "Level" => _Level,
             "Link" => _Link,
             "Data" => _Data,
-            "TemplateCode" => _TemplateCode,
-            "Language" => _Language,
             "SenderId" => _SenderId,
             "Read" => _Read,
             "ReadTime" => _ReadTime,
-            "ReadBy" => _ReadBy,
             "ReadChannel" => _ReadChannel,
             "Handled" => _Handled,
-            "HandledBy" => _HandledBy,
-            "HandledTime" => _HandledTime,
-            "HandleResult" => _HandleResult,
             "Deleted" => _Deleted,
             "Status" => _Status,
             "Attempts" => _Attempts,
@@ -489,7 +419,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
                 case "TenantId": _TenantId = value.ToInt(); break;
                 case "BizId": _BizId = Convert.ToString(value); break;
                 case "Shared": _Shared = value.ToBoolean(); break;
-                case "CancelOnRead": _CancelOnRead = value.ToBoolean(); break;
                 case "Action": _Action = Convert.ToString(value); break;
                 case "Channel": _Channel = Convert.ToString(value); break;
                 case "ConfigId": _ConfigId = value.ToInt(); break;
@@ -503,17 +432,11 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
                 case "Level": _Level = Convert.ToString(value); break;
                 case "Link": _Link = Convert.ToString(value); break;
                 case "Data": _Data = Convert.ToString(value); break;
-                case "TemplateCode": _TemplateCode = Convert.ToString(value); break;
-                case "Language": _Language = Convert.ToString(value); break;
                 case "SenderId": _SenderId = value.ToInt(); break;
                 case "Read": _Read = value.ToBoolean(); break;
                 case "ReadTime": _ReadTime = value.ToDateTime(); break;
-                case "ReadBy": _ReadBy = value.ToInt(); break;
                 case "ReadChannel": _ReadChannel = Convert.ToString(value); break;
                 case "Handled": _Handled = value.ToBoolean(); break;
-                case "HandledBy": _HandledBy = value.ToInt(); break;
-                case "HandledTime": _HandledTime = value.ToDateTime(); break;
-                case "HandleResult": _HandleResult = Convert.ToString(value); break;
                 case "Deleted": _Deleted = value.ToBoolean(); break;
                 case "Status": _Status = value.ToInt(); break;
                 case "Attempts": _Attempts = value.ToInt(); break;
@@ -596,7 +519,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     /// <param name="status">状态。0待发送/1发送中/2成功/3失败/4跳过</param>
     /// <param name="nextRetryTime">下次重试时间</param>
     /// <param name="shared">共享读状态。团队任一收件人已读即全员已读</param>
-    /// <param name="cancelOnRead">已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道</param>
     /// <param name="handled">已处理。业务确认，不等于已读</param>
     /// <param name="success">成功</param>
     /// <param name="start">编号开始</param>
@@ -604,7 +526,7 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
     /// <param name="key">关键字</param>
     /// <param name="page">分页参数信息。可携带统计和数据权限扩展查询等信息</param>
     /// <returns>实体列表</returns>
-    public static IList<NotificationRecord> Search(Int32 tenantId, String bizId, String channel, Int32 userId, Boolean? read, Boolean? deleted, Int32 status, DateTime nextRetryTime, Boolean? shared, Boolean? cancelOnRead, Boolean? handled, Boolean? success, DateTime start, DateTime end, String key, PageParameter page)
+    public static IList<NotificationRecord> Search(Int32 tenantId, String bizId, String channel, Int32 userId, Boolean? read, Boolean? deleted, Int32 status, DateTime nextRetryTime, Boolean? shared, Boolean? handled, Boolean? success, DateTime start, DateTime end, String key, PageParameter page)
     {
         var exp = new WhereExpression();
 
@@ -616,7 +538,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         if (deleted != null) exp &= _.Deleted == deleted;
         if (status >= 0) exp &= _.Status == status;
         if (shared != null) exp &= _.Shared == shared;
-        if (cancelOnRead != null) exp &= _.CancelOnRead == cancelOnRead;
         if (handled != null) exp &= _.Handled == handled;
         if (success != null) exp &= _.Success == success;
         exp &= _.Id.Between(start, end, Meta.Factory.Snow);
@@ -653,9 +574,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
 
         /// <summary>共享读状态。团队任一收件人已读即全员已读</summary>
         public static readonly Field Shared = FindByName("Shared");
-
-        /// <summary>已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道</summary>
-        public static readonly Field CancelOnRead = FindByName("CancelOnRead");
 
         /// <summary>操作。Notify/Alert等</summary>
         public static readonly Field Action = FindByName("Action");
@@ -696,12 +614,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         /// <summary>数据。JSON业务载荷，供模板渲染与跳转</summary>
         public static readonly Field Data = FindByName("Data");
 
-        /// <summary>模板。通知模板编码</summary>
-        public static readonly Field TemplateCode = FindByName("TemplateCode");
-
-        /// <summary>语言。渲染时使用的语言</summary>
-        public static readonly Field Language = FindByName("Language");
-
         /// <summary>发送人。0表示系统</summary>
         public static readonly Field SenderId = FindByName("SenderId");
 
@@ -711,23 +623,11 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         /// <summary>已读时间</summary>
         public static readonly Field ReadTime = FindByName("ReadTime");
 
-        /// <summary>已读人。实际触发已读的用户</summary>
-        public static readonly Field ReadBy = FindByName("ReadBy");
-
         /// <summary>已读渠道。InApp/AppPush/Sms/Mail/Batch</summary>
         public static readonly Field ReadChannel = FindByName("ReadChannel");
 
         /// <summary>已处理。业务确认，不等于已读</summary>
         public static readonly Field Handled = FindByName("Handled");
-
-        /// <summary>处理人</summary>
-        public static readonly Field HandledBy = FindByName("HandledBy");
-
-        /// <summary>处理时间</summary>
-        public static readonly Field HandledTime = FindByName("HandledTime");
-
-        /// <summary>处理结果</summary>
-        public static readonly Field HandleResult = FindByName("HandleResult");
 
         /// <summary>已删除。站内信软删除</summary>
         public static readonly Field Deleted = FindByName("Deleted");
@@ -789,9 +689,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         /// <summary>共享读状态。团队任一收件人已读即全员已读</summary>
         public const String Shared = "Shared";
 
-        /// <summary>已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道</summary>
-        public const String CancelOnRead = "CancelOnRead";
-
         /// <summary>操作。Notify/Alert等</summary>
         public const String Action = "Action";
 
@@ -831,12 +728,6 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         /// <summary>数据。JSON业务载荷，供模板渲染与跳转</summary>
         public const String Data = "Data";
 
-        /// <summary>模板。通知模板编码</summary>
-        public const String TemplateCode = "TemplateCode";
-
-        /// <summary>语言。渲染时使用的语言</summary>
-        public const String Language = "Language";
-
         /// <summary>发送人。0表示系统</summary>
         public const String SenderId = "SenderId";
 
@@ -846,23 +737,11 @@ public partial class NotificationRecord : IEntity<NotificationRecordModel>
         /// <summary>已读时间</summary>
         public const String ReadTime = "ReadTime";
 
-        /// <summary>已读人。实际触发已读的用户</summary>
-        public const String ReadBy = "ReadBy";
-
         /// <summary>已读渠道。InApp/AppPush/Sms/Mail/Batch</summary>
         public const String ReadChannel = "ReadChannel";
 
         /// <summary>已处理。业务确认，不等于已读</summary>
         public const String Handled = "Handled";
-
-        /// <summary>处理人</summary>
-        public const String HandledBy = "HandledBy";
-
-        /// <summary>处理时间</summary>
-        public const String HandledTime = "HandledTime";
-
-        /// <summary>处理结果</summary>
-        public const String HandleResult = "HandleResult";
 
         /// <summary>已删除。站内信软删除</summary>
         public const String Deleted = "Deleted";

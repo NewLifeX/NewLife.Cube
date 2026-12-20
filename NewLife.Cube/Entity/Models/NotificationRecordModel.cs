@@ -24,9 +24,6 @@ public partial class NotificationRecordModel
     /// <summary>共享读状态。团队任一收件人已读即全员已读</summary>
     public Boolean Shared { get; set; }
 
-    /// <summary>已读后停止后续渠道。true 表示任一渠道已读即取消未发送渠道</summary>
-    public Boolean CancelOnRead { get; set; }
-
     /// <summary>操作。Notify/Alert等</summary>
     public String Action { get; set; }
 
@@ -66,12 +63,6 @@ public partial class NotificationRecordModel
     /// <summary>数据。JSON业务载荷，供模板渲染与跳转</summary>
     public String Data { get; set; }
 
-    /// <summary>模板。通知模板编码</summary>
-    public String TemplateCode { get; set; }
-
-    /// <summary>语言。渲染时使用的语言</summary>
-    public String Language { get; set; }
-
     /// <summary>发送人。0表示系统</summary>
     public Int32 SenderId { get; set; }
 
@@ -81,23 +72,11 @@ public partial class NotificationRecordModel
     /// <summary>已读时间</summary>
     public DateTime ReadTime { get; set; }
 
-    /// <summary>已读人。实际触发已读的用户</summary>
-    public Int32 ReadBy { get; set; }
-
     /// <summary>已读渠道。InApp/AppPush/Sms/Mail/Batch</summary>
     public String ReadChannel { get; set; }
 
     /// <summary>已处理。业务确认，不等于已读</summary>
     public Boolean Handled { get; set; }
-
-    /// <summary>处理人</summary>
-    public Int32 HandledBy { get; set; }
-
-    /// <summary>处理时间</summary>
-    public DateTime HandledTime { get; set; }
-
-    /// <summary>处理结果</summary>
-    public String HandleResult { get; set; }
 
     /// <summary>已删除。站内信软删除</summary>
     public Boolean Deleted { get; set; }
@@ -151,7 +130,6 @@ public partial class NotificationRecordModel
         TenantId = model.TenantId;
         BizId = model.BizId;
         Shared = model.Shared;
-        CancelOnRead = model.CancelOnRead;
         Action = model.Action;
         Channel = model.Channel;
         ConfigId = model.ConfigId;
@@ -165,17 +143,11 @@ public partial class NotificationRecordModel
         Level = model.Level;
         Link = model.Link;
         Data = model.Data;
-        TemplateCode = model.TemplateCode;
-        Language = model.Language;
         SenderId = model.SenderId;
         Read = model.Read;
         ReadTime = model.ReadTime;
-        ReadBy = model.ReadBy;
         ReadChannel = model.ReadChannel;
         Handled = model.Handled;
-        HandledBy = model.HandledBy;
-        HandledTime = model.HandledTime;
-        HandleResult = model.HandleResult;
         Deleted = model.Deleted;
         Status = model.Status;
         Attempts = model.Attempts;

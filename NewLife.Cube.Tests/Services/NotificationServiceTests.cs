@@ -103,13 +103,14 @@ public class NotificationServiceTests
 
         rows = Rows(result.BizId);
         Assert.All(rows, e => Assert.True(e.Read));
-        Assert.All(rows, e => Assert.Equal(reader, e.ReadBy));
         Assert.All(rows, e => Assert.Equal("AppPush", e.ReadChannel));
 
         var log = XCode.Membership.Log.Find(XCode.Membership.Log._.Category == "Notification"
             & XCode.Membership.Log._.Action == "TeamRead"
             & XCode.Membership.Log._.Ex4 == result.BizId);
         Assert.NotNull(log);
+        Assert.Equal(reader, log.CreateUserId);
+        Assert.Equal("AppPush", log.Ex5);
 
         Cleanup(result.BizId);
     }
@@ -160,6 +161,12 @@ public class NotificationServiceTests
         Assert.True(Rows(personalResult.BizId).Single().Read);
         Assert.Equal("Batch", Rows(personalResult.BizId).Single().ReadChannel);
         Assert.All(Rows(sharedResult.BizId), e => Assert.False(e.Read));
+        var log = XCode.Membership.Log.Find(XCode.Membership.Log._.Category == "Notification"
+            & XCode.Membership.Log._.Action == "BatchRead"
+            & XCode.Membership.Log._.LinkId == personalRow.Id);
+        Assert.NotNull(log);
+        Assert.Equal(_fixture.BoundUser.Id, log.CreateUserId);
+        Assert.Equal("Batch", log.Ex5);
 
         Cleanup(personalResult.BizId);
         Cleanup(sharedResult.BizId);
@@ -178,8 +185,6 @@ public class NotificationServiceTests
         Assert.All(Rows(result.BizId), e =>
         {
             Assert.True(e.Handled);
-            Assert.Equal(_fixture.BoundUser.Id, e.HandledBy);
-            Assert.Equal("Done", e.HandleResult);
             Assert.True(e.Read);
         });
 
@@ -187,6 +192,8 @@ public class NotificationServiceTests
             & XCode.Membership.Log._.Action == "Handle"
             & XCode.Membership.Log._.Ex4 == result.BizId);
         Assert.NotNull(log);
+        Assert.Equal(_fixture.BoundUser.Id, log.CreateUserId);
+        Assert.Contains("Done", log.Remark);
 
         Cleanup(result.BizId);
     }
@@ -368,6 +375,23 @@ public class NotificationServiceTests
 
         NotificationRecord.Delete(NotificationRecord._.BizId == result.BizId);
         templates.Delete(0, code);
+    }
+
+    [Fact(DisplayName = "通知_发送人与过期时间_过期后不出站内信")]
+    public void Publish_SenderAndExpired_RecordsSenderAndHidesExpired()
+    {
+        var request = Request(_fixture.BoundUser.Id);
+        request.SenderId = _fixture.AdminUser.Id;
+        request.ExpireTime = DateTime.Now.AddMinutes(-1);
+
+        var result = CreateService().Publish(request);
+        var row = Rows(result.BizId).Single();
+
+        Assert.Equal(_fixture.AdminUser.Id, row.SenderId);
+        Assert.True(row.ExpireTime <= DateTime.Now);
+        Assert.DoesNotContain(NotificationRecord.FindAll(NotificationRecord.GetInAppExp(_fixture.BoundUser.Id, false)), e => e.Id == row.Id);
+
+        Cleanup(result.BizId);
     }
 
     [Fact(DisplayName = "通知_用户偏好_只投递允许的渠道")]

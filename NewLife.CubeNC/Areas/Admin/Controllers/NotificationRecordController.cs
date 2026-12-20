@@ -230,7 +230,7 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
             : NotificationRecord.MarkRead(id, userId, name, admin);
         if (entity == null) return Json(500, "Record not found or no permission to mark as read");
 
-        return Json(0, "Read", new { entity.Id, entity.BizId, entity.Read, entity.ReadBy, entity.ReadChannel });
+        return Json(0, "Read", new { entity.Id, entity.BizId, entity.Read, entity.ReadChannel });
     }
 
     /// <summary>全部标记已读</summary>

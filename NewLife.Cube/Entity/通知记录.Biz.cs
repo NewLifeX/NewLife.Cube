@@ -324,7 +324,7 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <summary>标记站内信已读。广播消息(UserId=0)任意系统管理员可标记，个人消息仅本人可标记</summary>
     /// <param name="id">通知编号</param>
     /// <param name="userId">当前用户编号</param>
-    /// <param name="userName">当前用户名称，写入已读人便于审计</param>
+    /// <param name="userName">当前用户名称，用于结果及审计日志</param>
     /// <param name="admin">是否系统管理员（IsSystem 角色）</param>
     /// <returns>已读后的记录；记录不存在、非站内信或无权时返回null</returns>
     public static NotificationRecord MarkRead(Int64 id, Int32 userId, String userName, Boolean admin)
@@ -336,14 +336,15 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         if (entity.UserId == 0 && !admin) return null;
         if (entity.UserId != 0 && entity.UserId != userId) return null;
 
-        if (!entity.Read || entity.ReadBy != userId)
+        if (!entity.Read)
         {
             entity.Read = true;
             entity.ReadTime = DateTime.Now;
-            entity.ReadBy = userId;
             if (entity.ReadChannel.IsNullOrEmpty()) entity.ReadChannel = NotificationChannels.InApp;
             if (!userName.IsNullOrEmpty()) entity.Result = $"已读：{userName}";
             entity.Update();
+
+            WriteLog(entity.Shared ? "TeamRead" : "Read", entity.BizId, entity.Id, userId, userName, entity.TenantId, entity.ReadChannel, null, 1);
         }
 
         return entity;
@@ -352,7 +353,7 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <summary>按 BizId 标记已读。团队共享消息会同时更新同 BizId 的所有站内信行</summary>
     /// <param name="bizId">业务消息编号</param>
     /// <param name="userId">当前用户编号</param>
-    /// <param name="userName">当前用户名称，写入已读人便于审计</param>
+    /// <param name="userName">当前用户名称，用于审计日志</param>
     /// <param name="tenantId">租户编号</param>
     /// <param name="channel">触发已读的渠道。InApp/AppPush/Sms/Mail</param>
     /// <returns>当前用户的站内信记录；记录不存在或无权时返回null</returns>
@@ -381,12 +382,11 @@ public partial class NotificationRecord : Entity<NotificationRecord>
             {
                 entity.Read = true;
                 entity.ReadTime = now;
-                entity.ReadBy = userId;
                 entity.ReadChannel = channel2;
             }
 
             // 任一渠道已读后，取消尚未发送的后续渠道
-            if (own.CancelOnRead && entity.Status == 0 && entity.SentTime == DateTime.MinValue)
+            if (entity.Status == 0 && entity.SentTime == DateTime.MinValue)
             {
                 entity.Status = 4;
                 entity.Success = true;
@@ -406,7 +406,7 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <summary>按 BizId 处理通知。团队共享消息任一成员处理即闭环</summary>
     /// <param name="bizId">业务消息编号</param>
     /// <param name="userId">当前用户编号</param>
-    /// <param name="userName">当前用户名称，写入处理人便于审计</param>
+    /// <param name="userName">当前用户名称，用于审计日志</param>
     /// <param name="tenantId">租户编号</param>
     /// <param name="result">处理结果摘要</param>
     /// <returns>当前用户的站内信记录；记录不存在或无权时返回null</returns>
@@ -432,18 +432,14 @@ public partial class NotificationRecord : Entity<NotificationRecord>
             if (!entity.Handled)
             {
                 entity.Handled = true;
-                entity.HandledBy = userId;
-                entity.HandledTime = now;
-                entity.HandleResult = result;
             }
             if (!entity.Read)
             {
                 entity.Read = true;
                 entity.ReadTime = now;
-                entity.ReadBy = userId;
                 entity.ReadChannel = NotificationChannels.InApp;
             }
-            if (own.CancelOnRead && entity.Status == 0 && entity.SentTime == DateTime.MinValue)
+            if (entity.Status == 0 && entity.SentTime == DateTime.MinValue)
             {
                 entity.Status = 4;
                 entity.Success = true;
@@ -463,7 +459,7 @@ public partial class NotificationRecord : Entity<NotificationRecord>
     /// <summary>按编号处理通知。存在业务消息编号时同步处理同组消息</summary>
     /// <param name="id">通知编号</param>
     /// <param name="userId">当前用户编号</param>
-    /// <param name="userName">当前用户名称，写入处理人便于审计</param>
+    /// <param name="userName">当前用户名称，用于审计日志</param>
     /// <param name="admin">是否系统管理员（IsSystem 角色）</param>
     /// <param name="result">处理结果摘要</param>
     /// <returns>处理后的记录；记录不存在、非站内信或无权时返回null</returns>
@@ -483,15 +479,11 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         if (!entity.Handled)
         {
             entity.Handled = true;
-            entity.HandledBy = userId;
-            entity.HandledTime = now;
-            entity.HandleResult = result;
         }
         if (!entity.Read)
         {
             entity.Read = true;
             entity.ReadTime = now;
-            entity.ReadBy = userId;
             entity.ReadChannel = NotificationChannels.InApp;
         }
         entity.Update();
@@ -503,7 +495,7 @@ public partial class NotificationRecord : Entity<NotificationRecord>
 
     /// <summary>批量标记当前用户可见的全部未读站内信为已读。只处理个人消息，不关闭团队共享消息</summary>
     /// <param name="userId">当前用户编号</param>
-    /// <param name="userName">当前用户名称，写入已读人便于审计</param>
+    /// <param name="userName">当前用户名称，用于审计日志</param>
     /// <param name="admin">是否系统管理员（IsSystem 角色）</param>
     /// <returns>已读数量</returns>
     public static Int32 MarkAllRead(Int32 userId, String userName, Boolean admin)
@@ -519,7 +511,6 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         {
             entity.Read = true;
             entity.ReadTime = now;
-            entity.ReadBy = userId;
             entity.ReadChannel = "Batch";
             if (!userName.IsNullOrEmpty()) entity.Result = $"已读：{userName}";
         }
@@ -527,9 +518,10 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         var count = list.Save();
         if (count > 0)
         {
-            var bizIds = list.Where(e => e.CancelOnRead).Select(e => e.BizId);
+            var bizIds = list.Select(e => e.BizId);
             var cancelled = CancelPending(bizIds, userId, "Cancelled by batch read.");
-            WriteLog("BatchRead", "", 0, userId, userName, 0, "Batch", $"cancelled={cancelled}", count);
+            foreach (var entity in list)
+                WriteLog("BatchRead", entity.BizId, entity.Id, userId, userName, entity.TenantId, "Batch", $"cancelled={cancelled}", 1);
         }
 
         return count;

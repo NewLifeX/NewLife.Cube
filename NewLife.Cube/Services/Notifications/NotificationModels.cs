@@ -95,9 +95,6 @@ public class NotificationRequest : IExtend
     /// <summary>渠道延迟秒数，与 Channels 一一对应。InApp 始终立即，其余渠道按延迟排队发送</summary>
     public Int32[] ChannelDelays { get; set; }
 
-    /// <summary>已读后是否取消尚未发送的后续渠道。默认 true</summary>
-    public Boolean CancelOnRead { get; set; } = true;
-
     /// <summary>外部渠道目标。邮件/短信为空时取收件人邮箱/手机号，Webhook 使用此地址</summary>
     public String Target { get; set; }
 
