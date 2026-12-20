@@ -155,6 +155,7 @@ public class RunTimeMiddleware
                     online.UserId = currentUser.Id;
                     online.Name = currentUser + "";
                     online.SaveAsync(3_000);
+                    _userService.MarkOnline(currentUser);
                 }
             }
 

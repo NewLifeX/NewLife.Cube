@@ -748,7 +748,11 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         if (!status.IsNullOrEmpty() || online.LastError.AddMinutes(3) < DateTime.Now) online.Status = status;
 
         online.Times++;
-        if (userid > 0) online.UserId = userid;
+        if (userid > 0)
+        {
+            online.UserId = userid;
+            if (ManageProvider.Provider?.FindByID(userid) is IUser user) MarkOnline(user);
+        }
         if (!name.IsNullOrEmpty()) online.Name = name;
 
         online.Address = ip.IPToAddress();
@@ -820,6 +824,18 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         return SetStatus(online, sessionId, deviceId, page, status, userAgent, user.Id, user + "", ip, refer, client);
     }
 
+    /// <summary>将存在活跃在线会话的用户标记为在线</summary>
+    /// <param name="user">用户</param>
+    public void MarkOnline(IUser user)
+    {
+        if (user is not User entity || entity.Online) return;
+
+        // User.Online 是 UserOnline 会话状态的聚合标记，旧登录路径或过期清理可能留下离线脏值。
+        // 有活跃会话就回填为在线，详情页与列表随后即可读到真实状态。
+        entity.Online = true;
+        entity.Update();
+    }
+
     /// <summary>删除过期，指定过期时间</summary>
     /// <param name="secTimeout">超时时间，20 * 60秒</param>
     /// <returns></returns>
@@ -872,18 +888,25 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
 
             _onlines = total;
 
-            // 设置离线
+            // 设置离线。同一用户可能有多条过期会话，全部删除后仍有剩余会话时不能置为离线
+            var users = new Dictionary<Int32, User>();
             foreach (var item in list)
             {
-                var user = ManageProvider.Provider.FindByID(item.UserId);
-                if (user is User user2)
-                {
-                    user2.Online = false;
-                    user2.OnlineTime += item.OnlineTime;
-                    user2.Save();
-                }
-
                 if (stat != null) stat.OnlineTime += item.OnlineTime;
+                if (item.UserId <= 0) continue;
+
+                if (!users.TryGetValue(item.UserId, out var user))
+                {
+                    user = ManageProvider.Provider?.FindByID(item.UserId) as User;
+                    if (user != null) users[item.UserId] = user;
+                }
+                if (user != null) user.OnlineTime += item.OnlineTime;
+            }
+            foreach (var item in users)
+            {
+                var user = item.Value;
+                user.Online = UserOnline.FindCount(UserOnline._.UserId == item.Key) > 0;
+                user.Save();
             }
             stat?.Update();
 
