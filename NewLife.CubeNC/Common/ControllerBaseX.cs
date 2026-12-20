@@ -1,5 +1,6 @@
-using System.Text;
+﻿using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using NewLife.Cube.Extensions;
 using NewLife.Log;
 using NewLife.Remoting;
@@ -19,8 +20,28 @@ public class ControllerBaseX : Controller
     /// <summary>临时会话扩展信息。仅限本地内存，不支持分布式共享</summary>
     public IDictionary<String, Object> Session { get; private set; }
 
-    /// <summary>当前页面菜单。用于权限控制</summary>
-    public IMenu Menu { get; set; }
+    private IMenu _menu;
+    private Boolean _menuResolved;
+
+    /// <summary>当前页面菜单。用于权限控制与页面展示；仅登录接口在读取时才解析，避免轮询查询菜单缓存</summary>
+    public IMenu Menu
+    {
+        get
+        {
+            if (!_menuResolved && HttpContext != null)
+            {
+                _menu = EntityAuthorizeAttribute.ResolveMenuCore(ControllerContext.ActionDescriptor as ControllerActionDescriptor, HttpContext);
+                _menuResolved = true;
+            }
+
+            return _menu;
+        }
+        set
+        {
+            _menu = value;
+            _menuResolved = value != null;
+        }
+    }
 
     /// <summary>用户主机</summary>
     public String UserHost { get; set; }
@@ -44,8 +65,19 @@ public class ControllerBaseX : Controller
 
         var ctx = context.HttpContext;
         Session = ctx.Items["Session"] as IDictionary<String, Object>;
-        Menu = ctx.Items["CurrentMenu"] as IMenu;
-        ViewBag.Menu = Menu;
+        var menu = ctx.Items["CurrentMenu"] as IMenu;
+        if (menu == null && !IsJsonRequest)
+        {
+            // 仅登录接口已不由权限过滤器解析菜单；MVC 视图仍需要当前菜单，按需补解析
+            menu = EntityAuthorizeAttribute.ResolveMenuCore(ControllerContext.ActionDescriptor as ControllerActionDescriptor, ctx);
+            _menu = menu;
+            _menuResolved = true;
+        }
+        else
+        {
+            Menu = menu;
+        }
+        ViewBag.Menu = menu;
 
         // 没有用户时无权
         var user = ManageProvider.User;
@@ -55,9 +87,9 @@ public class ControllerBaseX : Controller
             HttpContext.Items["userId"] = user.Id;
 
             // 批量操作需要更新或删除权限，无权限时隐藏选择列与批量按钮；没有菜单时不做权限控制
-            if (Menu != null)
+            if (menu != null)
             {
-                PageSetting.EnableSelect = user.Has(Menu, PermissionFlags.Update, PermissionFlags.Delete);
+                PageSetting.EnableSelect = user.Has(menu, PermissionFlags.Update, PermissionFlags.Delete);
             }
         }
 

@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -815,9 +815,18 @@ public static partial class MenuHelper
         if (menu.FullName.IsNullOrEmpty()) return true;
 
         var type = ResolveMenuType(menu.FullName);
-        if (type == null) return true;
+        return CheckVisible(type, isTenant);
+    }
 
-        var att = type.GetCustomAttribute<MenuAttribute>();
+    /// <summary>判断控制器菜单在指定租户模式下是否可见。供未解析菜单的高频接口直接按控制器类型判断</summary>
+    /// <param name="controllerType">控制器类型</param>
+    /// <param name="isTenant">是否租户模式（TenantId&gt;0）</param>
+    /// <returns>可见返回 true；无 MenuAttribute 时按可见处理</returns>
+    public static Boolean CheckVisible(Type controllerType, Boolean isTenant)
+    {
+        if (controllerType == null) return true;
+
+        var att = controllerType.GetCustomAttribute<MenuAttribute>();
         if (att == null) return true;
 
         // 租户模式仅放行含Tenant模式的菜单；管理后台排除纯租户菜单

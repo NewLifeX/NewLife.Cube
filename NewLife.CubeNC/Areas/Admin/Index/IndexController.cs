@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -216,7 +216,8 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <summary>监控数据。工作台性能曲线轮询接口，返回CPU/内存快照</summary>
     /// <returns>CPU/内存快照 JSON</returns>
     [DisplayName("监控数据")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    // 工作台图表随首页每 5 秒轮询，与首页一样只需登录，不校验菜单权限
+    [EntityAuthorize]
     [HttpGet]
     public ActionResult MonitorData()
     {

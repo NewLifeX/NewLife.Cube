@@ -1,5 +1,7 @@
-using System;
+﻿using System;
+using System.Reflection;
 using NewLife.Cube;
+using NewLife.Cube.Areas.Admin.Controllers;
 using XCode.Membership;
 using Xunit;
 
@@ -52,5 +54,16 @@ public class EntityAuthorizeAttributeTests
     public void Empty_Permissions_Throw()
     {
         Assert.Throws<ArgumentNullException>(() => new EntityAuthorizeAttribute([]));
+    }
+
+    [Fact(DisplayName = "工作台监控数据只需登录")]
+    public void MonitorData_Is_LoginOnly()
+    {
+        var method = typeof(IndexController).GetMethod(nameof(IndexController.MonitorData));
+        Assert.NotNull(method);
+
+        var attribute = method.GetCustomAttribute<EntityAuthorizeAttribute>();
+        Assert.NotNull(attribute);
+        Assert.Equal([PermissionFlags.None], attribute.Permissions);
     }
 }

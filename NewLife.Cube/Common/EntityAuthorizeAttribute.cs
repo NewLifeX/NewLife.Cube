@@ -98,9 +98,15 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
         //using var span = DefaultTracer.Instance?.NewSpan(nameof(OnAuthorization));
         var span = DefaultSpan.Current;
 
-        // 根据控制器定位资源菜单
-        var menu = ResolveMenu(filterContext, create);
-        span?.AppendTag($"menu: {menu}");
+        // 没有权限项时只需验证登录，不解析菜单，也不校验角色权限，避免轮询反复访问菜单与角色缓存
+        var loginOnly = Permissions.All(e => e == PermissionFlags.None);
+        IMenu menu = null;
+        if (!loginOnly)
+        {
+            // 根据控制器定位资源菜单
+            menu = ResolveMenu(filterContext, create);
+            span?.AppendTag($"menu: {menu}");
+        }
 
         // 如果已经处理过，就不处理了
         if (filterContext.Result != null) return;
@@ -113,7 +119,7 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
 
         // 多租户模式隔离：租户模式禁止访问纯Admin菜单，管理后台禁止访问纯Tenant菜单
         var set = CubeSetting.Current;
-        if (set.EnableTenant && menu != null && TenantContext.Current.GetTenantMode() != TenantMode.None)
+        if (set.EnableTenant && (menu != null || loginOnly) && TenantContext.Current.GetTenantMode() != TenantMode.None)
         {
             var isTenant = TenantContext.Current.GetTenantMode() == TenantMode.Tenant;
             if (!MenuHelper.CheckVisible(ctrl.ControllerTypeInfo, isTenant))
@@ -235,44 +241,58 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
         return tenantId > 0 ? Tenant.FindById(tenantId)?.Name : null;
     }
 
+    /// <summary>按控制器和请求地址查找当前菜单。只在真正需要菜单时调用，不触发权限校验</summary>
+    /// <param name="act">控制器动作描述符，可为空</param>
+    /// <param name="ctx">HTTP上下文</param>
+    /// <returns>菜单，未找到返回空</returns>
+    internal static IMenu ResolveMenuCore(ControllerActionDescriptor act, Microsoft.AspNetCore.Http.HttpContext ctx)
+    {
+        var menu = ManageProvider.CurrentMenu;
+        menu ??= ctx.Items["CurrentMenu"] as IMenu;
+        if (menu != null || act == null) return menu;
+
+        var type = act.ControllerTypeInfo;
+        var fullName = type.FullName + "." + act.ActionName;
+        // WebAPI版实体/后台控制器路由固定 /api 前缀，菜单存前端路由，查找前去掉 /api
+        var url = NewLife.Web.WebHelper.TrimApiPrefix(ctx.Request.Path + "");
+
+        var mf = ManageProvider.Menu;
+        if (mf == null) return null;
+
+        menu = mf.FindByFullName(fullName) ?? mf.FindByFullName(type.FullName) ?? mf.FindByUrl(url) ?? mf.FindByUrl("~" + url);
+
+        // 缩短Url后再次尝试
+        if (menu == null)
+        {
+            var url2 = "/" + url.Split("/").Take(3).Join("/");
+            menu = mf.FindByUrl(url2);
+        }
+
+        if (menu != null)
+        {
+            ManageProvider.CurrentMenu = menu;
+
+            // 兼容旧版本视图权限
+            ctx.Items["CurrentMenu"] = menu;
+        }
+
+        return menu;
+    }
+
     private IMenu ResolveMenu(AuthorizationFilterContext filterContext, Boolean create)
     {
         var act = (ControllerActionDescriptor)filterContext.ActionDescriptor;
         //var ctrl = act.ControllerDescriptor;
         var type = act.ControllerTypeInfo;
         var fullName = type.FullName + "." + act.ActionName;
-        // WebAPI版实体/后台控制器路由固定 /api 前缀，菜单存前端路由，查找前去掉 /api
-        var url = NewLife.Web.WebHelper.TrimApiPrefix(filterContext.HttpContext.Request.Path + "");
-
-        var ctx = filterContext.HttpContext;
-        var mf = ManageProvider.Menu;
-        var menu = ManageProvider.CurrentMenu;
-        menu ??= ctx.Items["CurrentMenu"] as IMenu;
-        if (menu == null)
-        {
-            menu = mf.FindByFullName(fullName) ?? mf.FindByFullName(type.FullName) ?? mf.FindByUrl(url) ?? mf.FindByUrl("~" + url);
-
-            // 缩短Url后再次尝试
-            if (menu == null)
-            {
-                var url2 = "/" + url.Split("/").Take(3).Join("/");
-                menu = mf.FindByUrl(url2);
-            }
-
-            if (menu != null)
-            {
-                ManageProvider.CurrentMenu = menu;
-
-                // 兼容旧版本视图权限
-                ctx.Items["CurrentMenu"] = menu;
-            }
-        }
+        var menu = ResolveMenuCore(act, filterContext.HttpContext);
 
         // 创建菜单
         if (create && menu == null)
         {
             CreateMenu(type);
-            menu = mf.FindByFullName(type.FullName) ?? mf.FindByFullName(fullName);
+            var mf = ManageProvider.Menu;
+            menu = mf?.FindByFullName(type.FullName) ?? mf?.FindByFullName(fullName);
         }
 
         if (menu == null) XTrace.WriteLine("Design error! Menu [{0}/{1}] was not found during permission validation.", type.FullName, act.ActionName);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using NewLife.Cube;
@@ -115,5 +115,13 @@ public class MenuHelperFilterByTenantTests
         Assert.True(MenuHelper.CheckVisible(admin, false));
         Assert.False(MenuHelper.CheckVisible(tenant, false));
         Assert.True(MenuHelper.CheckVisible(both, false));
+
+        // 跳过菜单解析的接口直接按控制器类型判断，租户隔离语义必须保持一致
+        Assert.False(MenuHelper.CheckVisible(typeof(AdminOnlyController), true));
+        Assert.True(MenuHelper.CheckVisible(typeof(TenantOnlyController), true));
+        Assert.True(MenuHelper.CheckVisible(typeof(BothController), true));
+        Assert.True(MenuHelper.CheckVisible(typeof(AdminOnlyController), false));
+        Assert.False(MenuHelper.CheckVisible(typeof(TenantOnlyController), false));
+        Assert.True(MenuHelper.CheckVisible(typeof(BothController), false));
     }
 }

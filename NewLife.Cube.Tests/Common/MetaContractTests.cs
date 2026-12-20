@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -168,5 +168,35 @@ public class MetaContractTests
         Assert.Contains("\"custom\":{", json);
         Assert.Contains("\"mode\":\"m2\"", json);
         Assert.NotNull(action);
+    }
+
+    [Fact(DisplayName = "仅登录接口的 meta 仍从当前菜单读取 menuId")]
+    public void ObjectMeta_UsesCurrentMenuForMenuId()
+    {
+        var http = new DefaultHttpContext();
+        http.Items["CurrentMenu"] = new Menu { Id = 123, Name = "test" };
+        var controller = new TestObjectController
+        {
+            ControllerContext = new ControllerContext { HttpContext = http, RouteData = new RouteData() },
+        };
+
+        var json = controller.Serialize(controller.Meta().Data);
+
+        Assert.Contains("\"menuId\":123", json);
+    }
+
+    [Fact(DisplayName = "实体元数据仍从当前菜单读取 menuId")]
+    public void EntityMeta_UsesCurrentMenuForMenuId()
+    {
+        var http = new DefaultHttpContext();
+        http.Items["CurrentMenu"] = new Menu { Id = 456, Name = "test" };
+        var controller = new NoTimeMetaController
+        {
+            ControllerContext = new ControllerContext { HttpContext = http, RouteData = new RouteData() },
+        };
+
+        var json = controller.Serialize(controller.Meta().Data);
+
+        Assert.Contains("\"menuId\":456", json);
     }
 }

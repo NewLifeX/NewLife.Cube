@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -32,8 +32,28 @@ public class ControllerBaseX : ControllerBase, IActionFilter
     /// <summary>令牌</summary>
     public String Token { get; set; }
 
-    /// <summary>当前页面菜单。用于权限控制</summary>
-    public IMenu Menu { get; set; }
+    private IMenu _menu;
+    private Boolean _menuResolved;
+
+    /// <summary>当前页面菜单。用于权限控制与页面元数据；仅登录接口在读取时才解析，避免轮询查询菜单缓存</summary>
+    public IMenu Menu
+    {
+        get
+        {
+            if (!_menuResolved && HttpContext != null)
+            {
+                _menu = EntityAuthorizeAttribute.ResolveMenuCore(ControllerContext.ActionDescriptor as ControllerActionDescriptor, HttpContext);
+                _menuResolved = true;
+            }
+
+            return _menu;
+        }
+        set
+        {
+            _menu = value;
+            _menuResolved = value != null;
+        }
+    }
 
     /// <summary>当前用户</summary>
     public IManageUser CurrentUser { get; set; }
