@@ -115,13 +115,13 @@ public class NotificationRecordController : ReadOnlyEntityController<Notificatio
 
         if (p.Sort.IsNullOrEmpty()) p.Sort = NotificationRecord._.Id.Desc();
 
-        // 消息中心（channel=InApp 且未指定用户）按当前用户可见范围查询，与铃铛未读数保持一致；
-        // 指定 userId 时保持管理端按用户审计的原有语义
-        if (channel.EqualIgnoreCase(NotificationChannels.InApp) && userId < 0)
+        // 消息中心（channel=InApp 且未指定用户或指定当前用户本人）按当前用户可见范围查询，与铃铛未读数保持一致；
+        // 指定其他 userId 时保持管理端按用户审计的原有语义
+        if (channel.EqualIgnoreCase(NotificationChannels.InApp))
         {
             var (curUserId, admin, _) = GetCurrentUser();
-
-            return NotificationRecord.GetInAppPage(curUserId, admin, category, read, handled, start, end, key, p);
+            if (userId < 0 || (userId == curUserId && curUserId > 0))
+                return NotificationRecord.GetInAppPage(curUserId, admin, category, read, handled, start, end, key, p);
         }
 
         return NotificationRecord.SearchBy(tenantId, bizId, channel, userId, category, level, read, handled, success, start, end, key, p);
