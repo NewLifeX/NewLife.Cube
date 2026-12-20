@@ -384,7 +384,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
         {
             foreach (var item in QuickLinkWidget.GetRecent(user.Id))
             {
-                var menu = ManageProvider.Menu?.FindByUrl(item.Url);
+                var menu = NewLife.Cube.Membership.MenuHelper.FindMenuByUrl(ManageProvider.Menu, item.Url);
                 if (menu == null || !menu.Visible || menu.Url.IsNullOrEmpty()) continue;
                 var menuUrl = MenuTree.NormalizeUrl(menu.Url);
                 if (!urls.Add(menuUrl)) continue;

@@ -117,6 +117,31 @@ public class QuickLinkRecentTests : IDisposable
         Assert.Contains("用户", json);
     }
 
+    [Fact(DisplayName = "RecordVisit_历史根路径前缀_保存规范化地址")]
+    public void RecordVisit_LegacyRootPrefix_Normalized()
+    {
+        const Int32 userId = 305;
+
+        QuickLinkWidget.RecordVisit(userId, M("审计日志", "~/Admin/Log", icon: "fa-history"));
+
+        var list = QuickLinkWidget.GetRecent(userId);
+        Assert.Single(list);
+        Assert.Equal("/Admin/Log", list[0].Url);
+    }
+
+    [Fact(DisplayName = "GetRecent_数据库旧记录_读取时规范化地址")]
+    public void GetRecent_LegacyStoredData_Normalized()
+    {
+        const Int32 userId = 308;
+        var para = Parameter.GetOrAdd(userId, "Visit", "Recent_Pages");
+        para.LongValue = """[{"Name":"审计日志","Url":"~/Admin/Log","Icon":"fa-history"}]""";
+        para.Save();
+
+        var list = QuickLinkWidget.GetRecent(userId);
+        Assert.Single(list);
+        Assert.Equal("/Admin/Log", list[0].Url);
+    }
+
     [Fact(DisplayName = "RecordVisit_重复访问_置顶")]
     public void RecordVisit_Repeat_ReordersToTop()
     {

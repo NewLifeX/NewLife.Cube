@@ -1,4 +1,5 @@
 using NewLife.Caching;
+using NewLife.Cube.Membership;
 using NewLife.Cube.ViewModels;
 using NewLife.Serialization;
 using XCode.Membership;
@@ -30,11 +31,12 @@ public class QuickLinkWidget : IWidget
         // 最近访问优先：菜单需存在、可见且有权限才展示，最多 10 个
         foreach (var item in GetRecent(user.Id))
         {
-            var menu = ManageProvider.Menu?.FindByUrl(item.Url);
+            var menu = ManageProvider.Menu?.FindMenuByUrl(item.Url);
             if (!CanAccess(user, menu)) continue;
-            if (!urls.Add(menu.Url)) continue;
+            var url = MenuTree.NormalizeUrl(menu.Url);
+            if (!urls.Add(url)) continue;
 
-            links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), menu.Url, menu.Icon });
+            links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = url, menu.Icon });
         }
 
         // 新上菜单补足剩余位置：按更新时间倒序，权限过滤与 URL 去重
@@ -43,9 +45,10 @@ public class QuickLinkWidget : IWidget
             foreach (var menu in GetNewMenus(user))
             {
                 if (links.Count >= 12) break;
-                if (!urls.Add(menu.Url)) continue;
+                var url = MenuTree.NormalizeUrl(menu.Url);
+                if (!urls.Add(url)) continue;
 
-                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), menu.Url, menu.Icon });
+                links.Add(new { Name = NewLife.Cube.Membership.MenuHelper.GetDisplayName(menu), Url = url, menu.Icon });
             }
         }
 
@@ -209,7 +212,10 @@ public class QuickLinkWidget : IWidget
             var json = p?.Value ?? p?.LongValue;
             if (json.IsNullOrEmpty()) return [];
 
-            return json.ToJsonEntity<List<RecentVisit>>() ?? [];
+            var list = json.ToJsonEntity<List<RecentVisit>>() ?? [];
+            foreach (var item in list) item.Url = MenuTree.NormalizeUrl(item.Url);
+
+            return list;
         }
         catch
         {
@@ -223,7 +229,7 @@ public class QuickLinkWidget : IWidget
     /// <param name="user">当前用户</param>
     /// <param name="menu">菜单</param>
     /// <returns></returns>
-    private static Boolean CanAccess(IUser user, IMenu menu)
+    private static Boolean CanAccess(IUser user, IMenu? menu)
     {
         if (user == null || menu == null) return false;
         if (!menu.Visible || menu.Url.IsNullOrEmpty()) return false;
@@ -248,7 +254,7 @@ public class QuickLinkWidget : IWidget
         try
         {
             return Menu.FindAllWithCache()
-                .Where(e => e.Visible && !e.Url.IsNullOrEmpty() && !e.Url.EqualIgnoreCase("/Admin/Index/Dashboard"))
+                .Where(e => e.Visible && !e.Url.IsNullOrEmpty() && !MenuTree.NormalizeUrl(e.Url).EqualIgnoreCase("/Admin/Index/Dashboard"))
                 .Where(e => user.Has(e, PermissionFlags.Detail))
                 .OrderByDescending(e => e.UpdateTime)
                 .ThenByDescending(e => e.Id);
