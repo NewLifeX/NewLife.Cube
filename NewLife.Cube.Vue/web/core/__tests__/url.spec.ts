@@ -6,6 +6,7 @@ import {
   pickQueryParams,
   resolveAssetUrl,
   resolveKey,
+  routeToApiPrefix,
 } from '@newlifex/cube-vue/core/utils/url';
 
 // 用可变变量驱动 mock，便于覆盖不同 baseUrl 形态
@@ -93,6 +94,21 @@ describe('菜单地址：站外识别与命名风格转换', () => {
     expect(normalizeMenuUrl('~/Admin/User', 'kebab')).toBe('/admin/user');
     expect(normalizeMenuUrl('~/Admin/User', 'pascal')).toBe('/Admin/User');
     expect(normalizeMenuUrl('~/Admin/User?tab=list', 'kebab')).toBe('/admin/user?tab=list');
+    expect(normalizeMenuUrl('/~/Admin/User', 'kebab')).toBe('/admin/user');
+    expect(normalizeMenuUrl('/~/Admin/User', 'pascal')).toBe('/Admin/User');
+    expect(normalizeMenuUrl('/~/Admin/User?tab=list', 'kebab')).toBe('/admin/user?tab=list');
+  });
+});
+
+describe('routeToApiPrefix（路由路径转 API 前缀）', () => {
+  it('普通路由与短横线路由转为 PascalCase API 路径', () => {
+    expect(routeToApiPrefix('/Admin/User')).toBe('/api/Admin/User');
+    expect(routeToApiPrefix('/admin/user-profile')).toBe('/api/Admin/UserProfile');
+  });
+
+  it('历史 ~/ 前缀（含前导斜杠）按站点根路径处理，不产生 /api/~/ 请求', () => {
+    expect(routeToApiPrefix('~/Admin/Log')).toBe('/api/Admin/Log');
+    expect(routeToApiPrefix('/~/Admin/Log')).toBe('/api/Admin/Log');
   });
 });
 

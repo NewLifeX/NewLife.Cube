@@ -10,6 +10,8 @@
 import { computed, ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Check, TopRight, User } from '@element-plus/icons-vue';
+import { getConfig } from '../../configure';
+import { type RouteNamingStyle, normalizeMenuUrl } from '../../utils/url';
 import type {
   LoginLogWidgetData,
   QuickLinkWidgetData,
@@ -41,7 +43,13 @@ const profileOnline = computed(() => profile.value.online === true);
 
 const quickLinks = computed<WorkbenchQuickLink[]>(() => {
   const data = payload.value as QuickLinkWidgetData;
-  return Array.isArray(data.links) ? data.links.filter((item) => item?.url) : [];
+  if (!Array.isArray(data.links)) return [];
+
+  const style: RouteNamingStyle =
+    getConfig().router?.routeNamingStyle === 'kebab' ? 'kebab' : 'pascal';
+  return data.links
+    .filter((item) => item?.url)
+    .map((item) => ({ ...item, url: normalizeMenuUrl(item.url, style) }));
 });
 
 const QUICK_TONES = ['blue', 'green', 'cyan', 'purple', 'orange', 'red'];

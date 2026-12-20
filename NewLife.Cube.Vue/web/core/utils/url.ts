@@ -79,8 +79,12 @@ export function normalizeMenuUrl(url: string, style: RouteNamingStyle = 'pascal'
   // 分离路径和查询参数
   const [rawPath, query] = url.split('?');
 
-  // 兼容历史菜单中的 ASP.NET 应用根路径前缀 ~/
-  const path = rawPath.startsWith('~/') ? rawPath.slice(2) : rawPath;
+  // 兼容历史菜单中的 ASP.NET 应用根路径前缀 ~/；路由路径可能带前导斜杠（如 /~/Admin/Log）
+  const path = rawPath.startsWith('/~/')
+    ? rawPath.slice(3)
+    : rawPath.startsWith('~/')
+      ? rawPath.slice(2)
+      : rawPath;
 
   // 转换路径段
   const normalizedPath = path
@@ -111,7 +115,8 @@ export function normalizeMenuUrl(url: string, style: RouteNamingStyle = 'pascal'
  * 示例：/device/device-profile → /api/Device/DeviceProfile
  */
 export function routeToApiPrefix(path: string): string {
-  return '/api/' + path.split('/').filter(Boolean).map(toPascalCase).join('/');
+  const normalized = normalizeMenuUrl(path, 'pascal');
+  return '/api/' + normalized.split('/').filter(Boolean).map(toPascalCase).join('/');
 }
 
 /**

@@ -111,6 +111,7 @@ async function createTestRouter() {
     routes: [
       { path: '/', name: 'home', component: { template: '<div />' } },
       { path: '/Admin/User', name: 'user', component: { template: '<div />' } },
+      { path: '/Admin/Log', name: 'log', component: { template: '<div />' } },
       { path: '/Admin/Index/Main', name: 'main', component: { template: '<div />' } },
       { path: '/profile', name: 'profile', component: { template: '<div />' } },
     ],
@@ -231,6 +232,35 @@ describe('PageHome — 工作台真实数据渲染', () => {
     await flushPromises();
 
     expect(router.currentRoute.value.path).toBe('/Admin/User');
+
+    wrapper.unmount();
+  });
+
+  it('快捷入口把历史 ~/ 前缀规范化为站内路由', async () => {
+    const widgets = dashboardData.widgets.map((widget) =>
+      widget.name === 'QuickLink'
+        ? { ...widget, data: { links: [{ name: '审计日志', url: '~/Admin/Log', icon: 'fa-history' }] } }
+        : widget,
+    );
+    h.getAction.mockImplementation((action: string) => {
+      if (action === 'Dashboard') {
+        return Promise.resolve({
+          code: 0,
+          message: '',
+          data: { ...dashboardData, widgets },
+        });
+      }
+      return Promise.resolve({
+        code: 0,
+        message: '',
+        data: { xs: ['10:00:00'], series: [[10], [20]], memUsed: 512, memTotal: 1024 },
+      });
+    });
+    const { wrapper } = await mountHome();
+
+    const link = wrapper.find('[data-widget="QuickLink"] a.wb-quick-link');
+    expect(link.text()).toContain('审计日志');
+    expect(link.attributes('href')).toBe('/Admin/Log');
 
     wrapper.unmount();
   });
