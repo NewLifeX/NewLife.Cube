@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using NewLife.Cube.ViewModels;
+using NewLife.Net;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -76,6 +77,30 @@ public class LogController : ReadOnlyEntityController<XLog>
 
                 df.MinWidth = 80;
                 df.MaxWidth = 160;
+            }
+        }
+
+        // 审计日志的 IP 与物理地址（对齐 MVC 列表的 IPToAddress 展示）。
+        // 物理地址是后端派生字段，随列表行数据下发，前端直接展示，不引入 IP 库或第三方查询。
+        {
+            var ip = ListFields.AddDataField("CreateIP", "TraceId") as ListField;
+            if (ip != null)
+            {
+                ip.DisplayName = "IP address";
+                ip.Header = "IP address";
+                ip.MinWidth = 110;
+                ip.MaxWidth = 180;
+            }
+
+            var address = ListFields.AddDataField("CreateAddress", "TraceId") as ListField;
+            if (address != null)
+            {
+                address.DisplayName = "Physical address";
+                address.Header = "Physical address";
+                address.Type = typeof(String);
+                address.GetValue = e => e is XLog log ? log.CreateIP.IPToAddress() : String.Empty;
+                address.MinWidth = 120;
+                address.MaxWidth = 220;
             }
         }
 

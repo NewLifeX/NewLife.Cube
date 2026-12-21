@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using NewLife.Cube.Areas.Admin.Controllers;
+using NewLife.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
@@ -64,6 +66,49 @@ public class LogControllerSearchTests
         Assert.NotNull(trace.DataVisible);
         Assert.False(trace.DataVisible!(new XLog { TraceId = "" }));
         Assert.True(trace.DataVisible!(new XLog { TraceId = "abc" }));
+    }
+
+    [Fact(DisplayName = "日志列表：下发 CreateIP 与后端计算的 CreateAddress")]
+    public void ListFields_ExposeIPAndAddress()
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(LogController).TypeHandle);
+
+        var prop = typeof(LogController).GetProperty(
+            "ListFields",
+            BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        var fields = Assert.IsType<FieldCollection>(prop!.GetValue(null));
+
+        var names = fields.Select(e => e.Name).ToList();
+        var ipIndex = names.FindIndex(name => name.EqualIgnoreCase("CreateIP"));
+        var addressIndex = names.FindIndex(name => name.EqualIgnoreCase("CreateAddress"));
+        var traceIndex = names.FindIndex(name => name.EqualIgnoreCase("TraceId"));
+        Assert.True(ipIndex >= 0 && addressIndex > ipIndex && traceIndex > addressIndex);
+
+        var ip = Assert.IsType<ListField>(fields.GetField("CreateIP"));
+        Assert.Equal("IP address", ip.DisplayName);
+        Assert.Equal("IP address", ip.Header);
+
+        var address = Assert.IsType<ListField>(fields.GetField("CreateAddress"));
+        Assert.Equal("Physical address", address.DisplayName);
+        Assert.Equal("Physical address", address.Header);
+        Assert.Equal(typeof(String), address.Type);
+        Assert.NotNull(address.GetValue);
+
+        var prev = NetHelper.IpResolver;
+        try
+        {
+            NetHelper.IpResolver = new StubIpResolver();
+            Assert.Equal("测试物理地址", address.GetValue!(new XLog { CreateIP = "8.8.8.8" }));
+        }
+        finally
+        {
+            NetHelper.IpResolver = prev;
+        }
+    }
+
+    private sealed class StubIpResolver : IIPResolver
+    {
+        public String GetAddress(IPAddress addr) => "测试物理地址";
     }
 
     private sealed class EmptyLogController : LogController
