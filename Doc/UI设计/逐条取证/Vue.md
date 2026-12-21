@@ -18,7 +18,7 @@
 | B-02 | 菜单渲染与面包屑 | `core/stores/menu.ts`；`core/utils/menuRoutes.ts`；`core/layouts/MainLayout/Breadcrumb/index.vue` |
 | B-03 | 用户信息区 | `core/components/UserProfile.vue`；`core/stores/user.ts` |
 | B-04 | 租户切换器 | `core/components/UserProfile.vue`: `showTenantSwitch` / `handleSwitchTenant` |
-| B-05 | 多标签 | `core/components/TabsView.vue`；`core/stores/tabs.ts`；`core/utils/menuTab.ts` |
+| B-05 | 多标签 | `core/layouts/VueLayout/VueTabs.vue`、`core/components/TabContextMenu.vue`（目标标签右键菜单：刷新当前/关闭当前/关闭其他/关闭全部，固定标签保护）；`core/stores/tabs.ts`；`core/utils/menuTab.ts` |
 | B-06 | 菜单搜索/拼音 | `core/utils/menuSearch.ts`；`core/layouts/MainLayout/Navbar/Menu/index.vue` |
 | B-07 | 主题/布局/语言 | `core/components/ThemeSwitcher.vue`、`LayoutSwitcher.vue`、`LanguageSwitch.vue` |
 | B-08 | 403/404/加载页 | `core/pages/PageUnauthorized.vue`、`PageNotFound.vue`、`Loading.vue` |
