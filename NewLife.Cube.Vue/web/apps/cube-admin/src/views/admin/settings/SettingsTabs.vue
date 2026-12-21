@@ -18,6 +18,7 @@ import {
   Message,
   Monitor,
   Operation,
+  Picture,
   Setting,
   Star,
 } from '@element-plus/icons-vue';
@@ -35,6 +36,7 @@ const NAV_ICONS: Record<string, Component> = {
   Star: Star,
   XCode: Coin,
   Cube: DataBoard,
+  Vue: Picture,
   SmsConfig: ChatDotRound,
   MailConfig: Message,
   OAuthConfig: Key,

@@ -39,7 +39,7 @@ function installRequests() {
   });
 }
 
-async function mountPage() {
+async function mountPage(path = '/Admin/Cube') {
   const pinia = createPinia();
   setActivePinia(pinia);
   useFormSurface().setFormSurface('drawer');
@@ -50,9 +50,10 @@ async function mountPage() {
     routes: [
       { path: '/Admin/Cube', component: { template: '<div />' } },
       { path: '/Admin/Core', component: { template: '<div />' } },
+      { path: '/Cube/Vue', component: { template: '<div />' } },
     ],
   });
-  await router.push('/Admin/Cube');
+  await router.push(path);
   await router.isReady();
 
   const wrapper = mount(SettingsPage, {
@@ -74,15 +75,37 @@ describe('SettingsPage 设置中心页面', () => {
     const { wrapper } = await mountPage();
 
     expect(wrapper.find('.settings-title').exists()).toBe(true);
-    expect(wrapper.findAll('.settings-nav-item')).toHaveLength(8);
+    expect(wrapper.findAll('.settings-nav-item')).toHaveLength(9);
     expect(wrapper.find('.settings-nav-item.is-active').text()).toContain('设置-Cube');
     expect(wrapper.find('.settings-panel-copy h2').text()).toBe('站点外观');
-    // 8 个分类都通过 /meta 取标题，当前页同时取详情
+    // 9 个分类都通过 /meta 取标题，当前页同时取详情
     expect(
       h.request.mock.calls.filter(([config]) => String((config as { url?: string }).url).endsWith('/meta')),
-    ).toHaveLength(8);
+    ).toHaveLength(9);
+    expect(
+      h.request.mock.calls.some(
+        ([config]) => (config as { url?: string }).url === '/api/Cube/Vue/meta',
+      ),
+    ).toBe(true);
     expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('已保存');
     expect(wrapper.find('[data-testid="settings-restore"]').attributes('disabled')).toBeDefined();
+
+    wrapper.unmount();
+  });
+
+  it('魔方设置之后应出现 Vue 皮肤设置，并按 /Cube/Vue 读取 meta 与保存', async () => {
+    const { wrapper } = await mountPage('/Cube/Vue');
+
+    const titles = wrapper.findAll('.settings-nav-copy strong').map((node) => node.text());
+    expect(titles.indexOf('设置-Vue')).toBe(titles.indexOf('设置-Cube') + 1);
+    expect(wrapper.find('.settings-nav-item.is-active').text()).toContain('设置-Vue');
+    expect(wrapper.find('.settings-panel-copy h2').text()).toBe('设置-Vue');
+    await wrapper.find('[data-testid="settings-save"]').trigger('click');
+    await flushPromises();
+    const putCall = h.request.mock.calls.find(
+      ([config]) => (config as { method?: string }).method === 'put',
+    );
+    expect((putCall?.[0] as { url?: string }).url).toBe('/api/Cube/Vue');
 
     wrapper.unmount();
   });

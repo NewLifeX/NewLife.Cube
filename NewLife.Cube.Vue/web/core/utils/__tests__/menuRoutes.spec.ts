@@ -53,6 +53,11 @@ describe('menuRoutes 自定义视图解析', () => {
     expect(hasMatchingCustomView('/Admin/TenantUser/Manage')).toBe(true);
   });
 
+  it('Vue 皮肤设置 /Cube/Vue 应命中设置页外壳而不是回落动态页', async () => {
+    expect(hasMatchingCustomView('/Cube/Vue')).toBe(true);
+    expect(await loadDefault(resolvePageComponent('/Cube/Vue'))).not.toBe(AutoPage);
+  });
+
   it('应该准确判断自定义视图是否存在 供隐藏页入口使用', () => {
     expect(hasMatchingCustomView('/Admin/File')).toBe(true);
     expect(hasMatchingCustomView('/Admin/NotExists')).toBe(false);

@@ -2,7 +2,7 @@
 /**
  * 设置页外壳：页头 + 左侧设置分类导航 + 右侧设置卡片。
  *
- * 五个单对象配置页（Core/Sys/Star/XCode/Cube）与三个列表型配置页
+ * 六个单对象配置页（Core/Sys/Star/XCode/Cube/Vue）与三个列表型配置页
  * （SmsConfig/MailConfig/OAuthConfig）共用同一套导航，
  * 每个页面都通过自己的路由地址进入，可直接刷新与收藏。
  * 页面形态由 `settingsEntries` 声明，视图文件只负责占住路由目录。

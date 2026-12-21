@@ -3,7 +3,11 @@ import { useRoute, useRouter } from 'vue-router';
 import request from '@newlifex/cube-vue/core/utils/request';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
 import { getConfig } from '@newlifex/cube-vue/core/configure';
-import { normalizeMenuUrl, type RouteNamingStyle } from '@newlifex/cube-vue/core/utils/url';
+import {
+  normalizeMenuUrl,
+  routeToApiPrefix,
+  type RouteNamingStyle,
+} from '@newlifex/cube-vue/core/utils/url';
 
 /** 设置页类型：单对象配置表单 / 列表型配置实体 */
 export type SettingsKind = 'form' | 'list';
@@ -20,7 +24,7 @@ export interface SettingsEntry {
 
 /**
  * 设置中心条目。顺序与 MVC 设置页导航一致：
- * 五个单对象配置页在前，三个列表型配置实体在后。
+ * 六个单对象配置页在前，三个列表型配置实体在后；皮肤专属设置紧随魔方设置。
  */
 export const settingsEntries: SettingsEntry[] = [
   { controller: 'Core', path: '/Admin/Core', kind: 'form' },
@@ -28,6 +32,7 @@ export const settingsEntries: SettingsEntry[] = [
   { controller: 'Star', path: '/Admin/Star', kind: 'form' },
   { controller: 'XCode', path: '/Admin/XCode', kind: 'form' },
   { controller: 'Cube', path: '/Admin/Cube', kind: 'form' },
+  { controller: 'Vue', path: '/Cube/Vue', kind: 'form' },
   { controller: 'SmsConfig', path: '/Admin/SmsConfig', kind: 'list' },
   { controller: 'MailConfig', path: '/Admin/MailConfig', kind: 'list' },
   { controller: 'OAuthConfig', path: '/Admin/OAuthConfig', kind: 'list' },
@@ -82,7 +87,10 @@ export function loadSettingsMeta(controller: string): Promise<void> {
   const exist = loading.get(controller);
   if (exist) return exist;
 
-  const task = request({ url: `/api/Admin/${controller}/meta`, method: 'get' })
+  // 皮肤设置可以位于 Admin 以外的区域（Vue 位于 Cube），meta 地址必须跟随条目路由。
+  const entry = settingsEntries.find((item) => item.controller === controller);
+  const apiPrefix = routeToApiPrefix(entry?.path ?? `/Admin/${controller}`);
+  const task = request({ url: `${apiPrefix}/meta`, method: 'get' })
     .then((res: any) => {
       const meta = res?.data ?? res;
       // 设置页的 /meta 必然带 form 字段数组；缺失说明拿到的不是页面元数据（如错误信封）
