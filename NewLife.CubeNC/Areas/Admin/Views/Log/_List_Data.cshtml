@@ -19,9 +19,8 @@
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Category"))">@L.T("Category")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Action"))">@L.T("Operation")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Success"))">@L.T("Succeeded")</a></th>
-            <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Remark"))">@L.T("Details")</a></th>
+            <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Remark"))">@L.T("Detail content")</a></th>
             <th class="text-center" title="@L.T("Trace id. Records the call chain trace id for locating the chain in APM")"><a href="@Html.Raw(page.GetSortUrl("TraceId"))">@L.T("Trace")</a></th>
-            <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("LinkId"))">@L.T("Association")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("UserName"))">@L.T("User name")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("CreateIP"))">@L.T("IP address")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("CreateAddress"))">@L.T("Physical address")</a></th>
@@ -42,7 +41,7 @@
                 <td class="text-center">
                     @await Html.PartialAsync("_Icon_Boolean", entity.Success)
                 </td>
-                <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Remark">
+                <td style="min-width:320px;max-width:1200px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Remark">
                     @if (this.Has(PermissionFlags.Detail))
                     {
                         <a class="editcell" href="@Url.Action("Detail", new { id = entity.Id, userId = page?["userId"] })">@(String.IsNullOrWhiteSpace(entity.Remark) ? L.T("View") : entity.Remark)</a>
@@ -58,7 +57,6 @@
                         <a href="@StarHelper.BuildUrl(entity.TraceId)" title="@L.T("Distributed tracing for APM; restores the call chain of this event")" target="_blank" rel="noopener noreferrer">@L.T("Trace")</a>
                     }
                 </td>
-                <td class="text-right">@entity.LinkId.ToString("n0")</td>
                 <td>@entity.UserName</td>
                 <td>@entity.CreateIP</td>
                 <td>@entity.CreateIP.IPToAddress()</td>
