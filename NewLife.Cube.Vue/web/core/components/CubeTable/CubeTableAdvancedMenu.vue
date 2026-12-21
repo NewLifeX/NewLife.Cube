@@ -16,6 +16,7 @@ import { usePagePermissions } from '../../composables/usePagePermissions';
 import type { CubeEngineContext, DevelopAction, ListShareResult } from '../../engine/types';
 import type { CubeTableActions } from './types';
 import type { ToolbarFlags } from './cubeTable.logic';
+import CubeFileTypeIcon from './CubeFileTypeIcon.vue';
 
 const props = defineProps<{
   ctx: CubeEngineContext;
@@ -252,10 +253,12 @@ async function copyPreset(): Promise<void> {
             v-for="item in exportOptions"
             :key="item.format"
             :command="`export:${item.format}`"
-            :icon="Download"
             :disabled="ctx.submitting.value"
           >
-            {{ item.label }}
+            <span class="ctam-item">
+              <CubeFileTypeIcon :format="item.format" />
+              <span>{{ item.label }}</span>
+            </span>
           </el-dropdown-item>
         </template>
 
@@ -366,6 +369,12 @@ async function copyPreset(): Promise<void> {
 <style scoped>
 .ctam-file {
   display: none;
+}
+.ctam-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
 }
 .ctam-share-url {
   width: 100%;

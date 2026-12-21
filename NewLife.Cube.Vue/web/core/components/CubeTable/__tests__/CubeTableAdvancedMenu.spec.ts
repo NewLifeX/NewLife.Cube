@@ -56,9 +56,12 @@ async function openMenu(wrapper: VueWrapper) {
 }
 
 function menuItemTexts(): string[] {
-  return Array.from(document.querySelectorAll('.el-dropdown-menu__item')).map(
-    (el) => el.textContent?.trim() ?? '',
-  );
+  return Array.from(document.querySelectorAll('.el-dropdown-menu__item')).map((el) => {
+    // 文件格式图标是装饰性的 aria-hidden 文本（X / CSV / {} 等），比较菜单文案时先剔除
+    const copy = el.cloneNode(true) as Element;
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+    return copy.textContent?.trim() ?? '';
+  });
 }
 
 afterEach(() => {
@@ -86,6 +89,20 @@ describe('CubeTableAdvancedMenu 显隐', () => {
     await openMenu(wrapper);
 
     expect(menuItemTexts().slice(0, 5)).toEqual(['导出 Csv', '导出 Excel', '导出 Json', '导出 Xml', '导出 Zip']);
+  });
+
+  it('应该为五种导出格式渲染可区分的文件图标，且每个菜单项都有图标', async () => {
+    const { wrapper } = mountMenu();
+    await openMenu(wrapper);
+
+    const formatIcons = Array.from(document.querySelectorAll('[data-format-icon]')).map((el) =>
+      el.getAttribute('data-format-icon'),
+    );
+    expect(formatIcons).toEqual(['xlsx', 'csv', 'json', 'xml', 'zip']);
+
+    const items = Array.from(document.querySelectorAll('.el-dropdown-menu__item'));
+    expect(items.length).toBeGreaterThanOrEqual(5);
+    expect(items.every((el) => el.querySelector('.ctfi, .el-icon'))).toBe(true);
   });
 
   it('应该显示删除全部 当有数据且有删除权限时，无查询条件时置灰', async () => {
