@@ -803,6 +803,7 @@
 "Application {0} is not configured": "Η εφαρμογή {0} δεν έχει ρυθμιστεί"
 "Single sign-on": "Ενιαία σύνδεση"
 "Details": "Λεπτομέρειες"
+"Detail content": "Λεπτομέρειες"
 "Avatar": "Άβαταρ"
 "Page": "Σελίδα"
 "Token": "token"

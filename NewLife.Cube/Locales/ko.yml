@@ -803,6 +803,7 @@
 "Application {0} is not configured": "애플리케이션 {0}이(가) 구성되지 않았습니다"
 "Single sign-on": "싱글 사인온"
 "Details": "세부 정보"
+"Detail content": "세부 정보"
 "Avatar": "아바타"
 "Page": "페이지"
 "Token": "토큰"

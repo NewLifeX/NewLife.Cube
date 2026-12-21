@@ -28,11 +28,13 @@ public class LogController : ReadOnlyEntityController<XLog>
         // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
         ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "CreateUserId", "CreateUser", "CreateUserName");
 
-        // 日志的行宽重心在「详细信息」：给足区间，短消息不铺满，长消息到上限后折叠展开
+        // 日志的行宽重心在「详细内容」：给足区间，宽屏时按内容撑开，避免 640px 上限提前舍弃可读空间
         if (ListFields.GetField("Remark") is ListField remarkField)
         {
+            remarkField.DisplayName = "Detail content";
+            remarkField.Header = "Detail content";
             remarkField.MinWidth = 320;
-            remarkField.MaxWidth = 640;
+            remarkField.MaxWidth = 1200;
         }
         if (ListFields.GetField("Action") is ListField actionField)
         {
@@ -72,6 +74,7 @@ public class LogController : ReadOnlyEntityController<XLog>
                 // 保留英文源文，由请求期本地化输出当前语言的列头/链接文字；
                 // TraceUrl 也由 Meta 按请求时的星尘地址生成，避免静态构造时 StarWeb 尚未解析。
                 df.DisplayName = "Trace";
+                df.Header = "Trace";
                 df.Target = "_blank";
                 df.DataVisible = e => !(e as XLog).TraceId.IsNullOrEmpty();
 
@@ -136,6 +139,19 @@ public class LogController : ReadOnlyEntityController<XLog>
             var df = ListFields.GetField("CreateTime") as ListField;
             df.GetValue = e => (e as XLog).CreateTime.ToFullString("").TrimPrefix(DateTime.Today.ToString("yyyy-MM-dd "));
         }
+
+        // 审计日志列表列序按阅读动线固定：类别→操作→成功→详细内容→追踪→用户名→IP→物理地址→时间。
+        // 关联索引 LinkId 不参与列表展示，仍可用于入口筛选与搜索参数。
+        ListFields.RemoveField("LinkId");
+        var listOrder = new[] { "Category", "Action", "Success", "Remark", "TraceId", "UserName", "CreateIP", "CreateAddress", "CreateTime" };
+        var ordered = new List<DataField>();
+        foreach (var name in listOrder)
+        {
+            var field = ListFields.GetField(name);
+            if (field != null) ordered.Add(field);
+        }
+        ListFields.Clear();
+        ListFields.AddRange(ordered);
     }
 
     /// <summary>搜索数据集</summary>

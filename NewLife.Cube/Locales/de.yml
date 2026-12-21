@@ -792,6 +792,7 @@
 "Application {0} is not configured": "Anwendung {0} ist nicht konfiguriert"
 "Single sign-on": "Einmalanmeldung"
 "Details": "Details"
+"Detail content": "Details"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Aus Sicherheitsgründen ist das Handeln im Namen eines Systemadministrators nicht erlaubt"

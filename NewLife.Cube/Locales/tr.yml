@@ -803,6 +803,7 @@
 "Application {0} is not configured": "{0} uygulaması yapılandırılmamış"
 "Single sign-on": "Tek oturum açma"
 "Details": "Ayrıntılar"
+"Detail content": "Ayrıntılar"
 "Avatar": "Avatar"
 "Page": "Sayfa"
 "Token": "Token"

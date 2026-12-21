@@ -60,6 +60,7 @@ public class LogControllerSearchTests
         var fields = Assert.IsType<FieldCollection>(prop!.GetValue(null));
         var trace = Assert.IsType<ListField>(fields.GetField("TraceId"));
         Assert.Equal("Trace", trace.DisplayName);
+        Assert.Equal("Trace", trace.Header);
         Assert.Equal("_blank", trace.Target);
         Assert.True(trace.Url.IsNullOrEmpty());
         Assert.True(trace.Text.IsNullOrEmpty());
@@ -81,8 +82,7 @@ public class LogControllerSearchTests
         var names = fields.Select(e => e.Name).ToList();
         var ipIndex = names.FindIndex(name => name.EqualIgnoreCase("CreateIP"));
         var addressIndex = names.FindIndex(name => name.EqualIgnoreCase("CreateAddress"));
-        var traceIndex = names.FindIndex(name => name.EqualIgnoreCase("TraceId"));
-        Assert.True(ipIndex >= 0 && addressIndex > ipIndex && traceIndex > addressIndex);
+        Assert.True(ipIndex >= 0 && addressIndex > ipIndex);
 
         var ip = Assert.IsType<ListField>(fields.GetField("CreateIP"));
         Assert.Equal("IP address", ip.DisplayName);
@@ -104,6 +104,31 @@ public class LogControllerSearchTests
         {
             NetHelper.IpResolver = prev;
         }
+    }
+
+    [Fact(DisplayName = "日志列表：固定字段读取顺序，隐藏关联列并使用详细内容列头")]
+    public void ListFields_FollowAuditReadOrder()
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(LogController).TypeHandle);
+
+        var prop = typeof(LogController).GetProperty(
+            "ListFields",
+            BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        var fields = Assert.IsType<FieldCollection>(prop!.GetValue(null));
+
+        Assert.Equal(
+            ["Category", "Action", "Success", "Remark", "TraceId", "UserName", "CreateIP", "CreateAddress", "CreateTime"],
+            fields.Select(e => e.Name));
+        Assert.Null(fields.GetField("LinkId"));
+
+        var remark = Assert.IsType<ListField>(fields.GetField("Remark"));
+        Assert.Equal("Detail content", remark.DisplayName);
+        Assert.Equal("Detail content", remark.Header);
+        Assert.Equal(320, remark.MinWidth);
+        Assert.Equal(1200, remark.MaxWidth);
+
+        var trace = Assert.IsType<ListField>(fields.GetField("TraceId"));
+        Assert.Equal("Trace", trace.Header);
     }
 
     private sealed class StubIpResolver : IIPResolver

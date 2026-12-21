@@ -803,6 +803,7 @@
 "Application {0} is not configured": "Aplikace {0} není nakonfigurována"
 "Single sign-on": "Jednotné přihlášení"
 "Details": "Podrobnosti"
+"Detail content": "Podrobnosti"
 "Avatar": "Avatar"
 "Page": "Stránka"
 "Token": "Token"

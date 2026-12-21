@@ -803,6 +803,7 @@
 "Application {0} is not configured": "برنامه {0} پیکربندی نشده است"
 "Single sign-on": "ورود یکپارچه"
 "Details": "جزئیات"
+"Detail content": "جزئیات"
 "Avatar": "تصویر نمایه"
 "Page": "صفحه"
 "Token": "توکن"

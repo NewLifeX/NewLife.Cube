@@ -803,6 +803,7 @@
 "Application {0} is not configured": "Ứng dụng {0} chưa được cấu hình"
 "Single sign-on": "Đăng nhập một lần"
 "Details": "Chi tiết"
+"Detail content": "Chi tiết"
 "Avatar": "Ảnh đại diện"
 "Page": "Trang"
 "Token": "Token"

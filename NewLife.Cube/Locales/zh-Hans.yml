@@ -806,6 +806,7 @@
 "Application {0} is not configured": "应用{0}未配置"
 "Single sign-on": "单点登录"
 "Details": "详细信息"
+"Detail content": "详细内容"
 "Avatar": "头像"
 "Token": "令牌"
 "For security reasons, acting on behalf of a system administrator is not allowed": "安全起见，不得代理系统管理员"

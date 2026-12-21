@@ -803,6 +803,7 @@
 "Application {0} is not configured": "Aplikacja {0} nie jest skonfigurowana"
 "Single sign-on": "Logowanie jednokrotne"
 "Details": "Szczegóły"
+"Detail content": "Szczegóły"
 "Avatar": "Awatar"
 "Page": "Strona"
 "Token": "Token"

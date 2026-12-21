@@ -803,6 +803,7 @@
 "Application {0} is not configured": "A(z) {0} alkalmazás nincs konfigurálva"
 "Single sign-on": "Egyszeri bejelentkezés"
 "Details": "Részletek"
+"Detail content": "Részletek"
 "Avatar": "Profilkép"
 "Page": "Oldal"
 "Token": "Token"

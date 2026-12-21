@@ -803,6 +803,7 @@
 "Application {0} is not configured": "แอปพลิเคชัน {0} ยังไม่ได้กำหนดค่า"
 "Single sign-on": "การลงชื่อเข้าใช้ครั้งเดียว"
 "Details": "รายละเอียด"
+"Detail content": "รายละเอียด"
 "Avatar": "อวตาร"
 "Page": "หน้า"
 "Token": "โทเค็น"

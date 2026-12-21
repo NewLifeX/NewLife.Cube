@@ -803,6 +803,7 @@
 "Application {0} is not configured": "Sovellusta {0} ei ole määritetty"
 "Single sign-on": "Kertakirjautuminen"
 "Details": "Tiedot"
+"Detail content": "Tiedot"
 "Avatar": "Avatar"
 "Page": "Sivu"
 "Token": "Token"
