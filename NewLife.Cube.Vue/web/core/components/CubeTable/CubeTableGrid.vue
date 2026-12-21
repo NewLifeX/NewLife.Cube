@@ -622,7 +622,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 
           <el-popover v-else-if="isExpandableCell(column.control)" :width="360" trigger="click" placement="top">
             <template #reference>
-              <span class="ctg-expandable">{{ text(scope.row, column) }}</span>
+              <span class="ctg-expandable" :title="text(scope.row, column)">{{ text(scope.row, column) }}</span>
             </template>
             <div class="ctg-full">
               <span
@@ -762,18 +762,53 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   color: var(--el-text-color-secondary);
 }
 
-/* 后端 GetClass 下发的结论态（成功/失败、启用/停用等），色值语义与 Element Plus 标签保持一致 */
+/* 后端 GetClass 下发的结论态（成功/失败、启用/停用等）；成功/失败用柔和胶囊和状态符号提高扫读速度 */
 .ctg-state {
   font-weight: 500;
 }
 
 .ctg-state-success {
-  color: var(--el-color-success);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 8px;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  color: #047857;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .ctg-state-danger,
 .ctg-state-error {
-  color: var(--el-color-danger);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 8px;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  color: #b91c1c;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.ctg-state-success::before {
+  content: '✓';
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ctg-state-danger::before,
+.ctg-state-error::before {
+  content: '✕';
+  font-size: 11px;
+  line-height: 1;
 }
 
 .ctg-state-warning {
@@ -803,6 +838,12 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   gap: 4px;
 }
 .ctg-expandable {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   cursor: pointer;
   color: var(--el-color-primary);
 }

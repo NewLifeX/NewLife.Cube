@@ -503,10 +503,10 @@ describe('CubeTable/logic 单元格渲染', () => {
     expect(canToggleEnable({ control: 'boolean', fieldName: 'Enable', key: 12, canUpdate: false })).toBe(false);
   });
 
-  it('应该截断长文本并保留全文判定 当列是 Json 或富文本时', () => {
+  it('应该保留完整文本并交给 CSS 省略 当列是 Json 或富文本时', () => {
     const long = 'x'.repeat(60);
-    expect(cellText(view(FIELDS.payload), long)).toHaveLength(41);
-    expect(cellText(view(FIELDS.payload), long).endsWith('…')).toBe(true);
+    expect(cellText(view(FIELDS.payload), long)).toBe(long);
+    expect(cellText(view(FIELDS.payload), long).endsWith('…')).toBe(false);
     expect(isExpandableCell(view(FIELDS.payload).control)).toBe(true);
   });
 

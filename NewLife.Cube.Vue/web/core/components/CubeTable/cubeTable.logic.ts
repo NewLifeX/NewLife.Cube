@@ -912,7 +912,8 @@ function singleCellText(column: CubeColumnView, raw: unknown): string {
       return formatCellDateTime(raw, 'time');
     case 'json':
     case 'html':
-      return truncate(String(raw));
+      // 不再按字符数截摘要：完整文本交给列宽和 CSS 省略，空间足够时显示更多内容
+      return String(raw);
     case 'boolean':
       return cellBoolean(raw) ? i18n.global.t('common.yes') : i18n.global.t('common.no');
     default:
@@ -926,7 +927,7 @@ function singleCellText(column: CubeColumnView, raw: unknown): string {
  * - `lov`：多值翻译后用 `、` 连接（与 `ListTableContent.vue:169-178` 同口径）；
  * - `date` / `time`：走 `formatCellDateTime` 归一（旧 Section 组件对这两类没有分支，
  *   直接把后端 ISO 串透出来，`2026-10-19T08:30:00` 这种可读性很差）；
- * - `json` / `html`：截断摘要，全文交给 popover；
+ * - `json` / `html`：完整文本按列宽显示，空间不足时由 CSS 省略，全文交给 popover；
  * - 其余：`String(raw)`，空值返回空串由视图统一显示 `—`。
  */
 export function cellText(
