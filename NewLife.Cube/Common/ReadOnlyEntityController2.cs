@@ -710,7 +710,6 @@ public partial class ReadOnlyEntityController<TEntity>
 #if !MVC
         if (kind == ViewKinds.Search && HttpContext.Items["userId"].ToInt() > 0)
         {
-            fields.RemoveField("Q");
             var user = fields.GetField("userId");
             if (user != null)
             {
