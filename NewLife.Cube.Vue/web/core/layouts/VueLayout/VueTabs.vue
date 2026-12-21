@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { Close, Document, HomeFilled } from '@element-plus/icons-vue';
 import { useTabsStore, type TabItem } from '../../stores/tabs';
+import TabContextMenu from '../../components/TabContextMenu.vue';
 
 defineOptions({ name: 'VueTabs' });
 
@@ -15,6 +16,7 @@ const { t } = useI18n();
 const router = useRouter();
 const tabsStore = useTabsStore();
 const scroller = ref<HTMLElement | null>(null);
+const tabMenu = ref<InstanceType<typeof TabContextMenu> | null>(null);
 
 function isHome(tab: TabItem): boolean {
   return tab.path === '/' || tab.path === '/home';
@@ -30,6 +32,19 @@ function close(tab: TabItem) {
   if (!nextId) return;
   const next = tabsStore.tabs.find((item) => item.id === nextId);
   if (next?.fullPath) router.push(next.fullPath).catch(() => {});
+}
+
+function handleTabKeydown(event: KeyboardEvent, tab: TabItem) {
+  if (event.target !== event.currentTarget) return;
+  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    event.preventDefault();
+    void tabMenu.value?.open(event, tab);
+    return;
+  }
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    activate(tab);
+  }
 }
 
 watch(
@@ -52,10 +67,11 @@ watch(
         :class="{ 'is-active': tab.id === tabsStore.activeTabId, 'is-home': isHome(tab) }"
         role="tab"
         :aria-selected="tab.id === tabsStore.activeTabId"
+        aria-haspopup="menu"
         tabindex="0"
         @click="activate(tab)"
-        @keydown.enter.prevent="activate(tab)"
-        @keydown.space.prevent="activate(tab)"
+        @keydown="handleTabKeydown($event, tab)"
+        @contextmenu="tabMenu?.open($event, tab)"
       >
         <el-icon class="vue-tab-icon">
           <HomeFilled v-if="isHome(tab)" />
@@ -74,6 +90,7 @@ watch(
         </button>
       </div>
     </div>
+    <TabContextMenu ref="tabMenu" />
   </nav>
 </template>
 

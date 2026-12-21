@@ -18,6 +18,7 @@
         class="tab"
         :class="{ 'is-active': tab.id === tabsStore.activeTabId }"
         @click="activate(tab)"
+        @contextmenu="tabMenu?.open($event, tab)"
       >
         <span class="tab-title">{{ tab.title || tab.path }}</span>
         <span
@@ -41,6 +42,7 @@
     >
       <el-icon><ArrowRight /></el-icon>
     </button>
+    <TabContextMenu ref="tabMenu" />
   </nav>
 </template>
 
@@ -55,10 +57,12 @@
  * 滚动与边界计算在 composables/useTabbarScroll.ts，本组件只做渲染与交互。
  */
 import { useI18n } from 'vue-i18n';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowLeft, ArrowRight, Close } from '@element-plus/icons-vue';
 import { useTabsStore, type TabItem } from '@newlifex/cube-vue/core/stores/tabs';
 import { useTabbarScroll } from './composables/useTabbarScroll';
+import TabContextMenu from '../../components/TabContextMenu.vue';
 
 defineOptions({ name: 'ConsoleTabbar' });
 
@@ -66,6 +70,7 @@ const { t } = useI18n();
 const router = useRouter();
 const tabsStore = useTabsStore();
 const { scroller, canLeft, canRight, sync, scrollBy } = useTabbarScroll();
+const tabMenu = ref<InstanceType<typeof TabContextMenu> | null>(null);
 
 /** 激活页签：切 store 状态并跳路由 */
 function activate(tab: TabItem) {

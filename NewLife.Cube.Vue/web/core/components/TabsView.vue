@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 import { useTabsStore, type TabItem } from '../stores/tabs';
 import { useMenuStore } from '../stores/menu';
 import * as ElementPlusIcons from '@element-plus/icons-vue';
+import TabContextMenu from './TabContextMenu.vue';
 
 const ElIconClose = ElementPlusIcons.Close;
 const ElIconArrowLeft = ElementPlusIcons.ArrowLeft;
@@ -20,6 +21,7 @@ const router = useRouter();
 const tabsStore = useTabsStore();
 const menuStore = useMenuStore();
 const { t } = useI18n();
+const tabMenu = ref<InstanceType<typeof TabContextMenu> | null>(null);
 
 const scrollContainer = ref<HTMLDivElement>();
 const hasOverflow = ref(false);
@@ -114,62 +116,6 @@ function handleCloseTab(tab: TabItem, e: Event) {
     }
   }
 }
-
-/** 右键菜单 */
-const contextMenuVisible = ref(false);
-const contextMenuStyle = ref<Record<string, string>>({});
-const contextMenuTarget = ref<TabItem | null>(null);
-
-function handleContextMenu(e: MouseEvent, tab: TabItem) {
-  e.preventDefault();
-  contextMenuTarget.value = tab;
-  contextMenuStyle.value = {
-    left: `${e.clientX}px`,
-    top: `${e.clientY}px`,
-  };
-  contextMenuVisible.value = true;
-}
-
-function closeContextMenu() {
-  contextMenuVisible.value = false;
-  contextMenuTarget.value = null;
-}
-
-function handleContextClose() {
-  if (!contextMenuTarget.value) return;
-  const nextId = tabsStore.closeTab(contextMenuTarget.value.id);
-  closeContextMenu();
-  if (nextId) {
-    const next = tabsStore.tabs.find((t) => t.id === nextId);
-    if (next) router.push(next.fullPath);
-  }
-}
-
-function handleContextCloseOthers() {
-  if (!contextMenuTarget.value) return;
-  tabsStore.closeOthers(contextMenuTarget.value.id);
-  const target = contextMenuTarget.value;
-  closeContextMenu();
-  router.push(target.fullPath);
-}
-
-function handleContextCloseAll() {
-  tabsStore.closeAll();
-  closeContextMenu();
-  const home = tabsStore.homeTab;
-  if (home) router.push(home.fullPath);
-}
-
-function handleContextRefresh() {
-  if (!contextMenuTarget.value) return;
-  closeContextMenu();
-  router.push({ path: contextMenuTarget.value.fullPath, force: true } as any);
-}
-
-// 点击页面任意位置关闭右键菜单
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', closeContextMenu);
-}
 </script>
 
 <template>
@@ -189,7 +135,7 @@ if (typeof document !== 'undefined') {
         :key="tab.id"
         :class="['tabs-item', { active: tab.id === tabsStore.activeTabId }]"
         @click="handleTabClick(tab)"
-        @contextmenu="handleContextMenu($event, tab)"
+        @contextmenu="tabMenu?.open($event, tab)"
       >
         <!-- 图标 -->
         <span v-if="tab.icon" class="tabs-item-icon">
@@ -217,27 +163,7 @@ if (typeof document !== 'undefined') {
       <ElIconArrowRight />
     </span>
 
-    <!-- 右键菜单 -->
-    <Teleport to="body">
-      <div v-if="contextMenuVisible" class="tabs-context-menu" :style="contextMenuStyle">
-        <div
-          v-if="contextMenuTarget?.closable"
-          class="tabs-context-item"
-          @click="handleContextClose"
-        >
-          {{ t('tabs.close') }}
-        </div>
-        <div class="tabs-context-item" @click="handleContextCloseOthers">
-          {{ t('tabs.closeOthers') }}
-        </div>
-        <div class="tabs-context-item" @click="handleContextCloseAll">
-          {{ t('tabs.closeAll') }}
-        </div>
-        <div class="tabs-context-item" @click="handleContextRefresh">
-          {{ t('tabs.refreshCurrent') }}
-        </div>
-      </div>
-    </Teleport>
+    <TabContextMenu ref="tabMenu" />
   </div>
 </template>
 
@@ -392,29 +318,6 @@ if (typeof document !== 'undefined') {
 
   &:hover {
     background: var(--el-fill-color-light);
-  }
-}
-
-.tabs-context-menu {
-  position: fixed;
-  z-index: 9999;
-  background: var(--cube-layout-tabsview-bg, var(--el-bg-color-overlay));
-  border: 1px solid var(--cube-layout-tabsview-border-color, var(--el-border-color-light));
-  border-radius: 6px;
-  padding: 4px 0;
-  box-shadow: var(--el-box-shadow);
-  min-width: 120px;
-}
-
-.tabs-context-item {
-  padding: 6px 16px;
-  font-size: 13px;
-  color: var(--el-text-color-primary);
-  cursor: pointer;
-  transition: background 0.15s;
-
-  &:hover {
-    background: var(--cube-layout-menu-item-hover-bg, var(--el-fill-color-light));
   }
 }
 </style>

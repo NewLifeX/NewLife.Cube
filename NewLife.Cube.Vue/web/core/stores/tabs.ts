@@ -73,6 +73,8 @@ export const useTabsStore = defineStore('tabs', {
   state: () => ({
     tabs: restoreTabs(),
     activeTabId: '' as string,
+    /** 路由视图的刷新计数；递增后由 App.vue 的路由出口重建当前页面 */
+    refreshVersion: 0,
   }),
 
   getters: {
@@ -194,6 +196,13 @@ export const useTabsStore = defineStore('tabs', {
       this.tabs = home ? [home] : [];
       this.activeTabId = home?.id || '';
       saveTabs(this.tabs);
+    },
+
+    /**
+     * 请求重建当前页面视图（保留标签与会话状态）
+     */
+    refreshCurrentTab() {
+      this.refreshVersion += 1;
     },
 
     /**
