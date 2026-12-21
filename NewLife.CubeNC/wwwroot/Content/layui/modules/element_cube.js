@@ -419,7 +419,11 @@ layui.define('jquery', function(exports) {
                                 thisA.append('<i class="layui-icon ' + NAV_DOWN + ' ' + NAV_MORE + '"></i>');
                             }
 
-                            thisA.off('click', call.clickThis).on('click', call.clickThis); //点击菜单
+                            // Layui 已处理树形父菜单的展开与收起，重复绑定会让一次点击切换两次。
+                            thisA.off('click', call.clickThis);
+                            if (!child[0] || !thisA.closest('.' + NAV_TREE).length || !layui.element) {
+                                thisA.on('click', call.clickThis);
+                            }
                         });
                     });
                 }
