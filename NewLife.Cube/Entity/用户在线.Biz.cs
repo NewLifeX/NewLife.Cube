@@ -107,7 +107,13 @@ public partial class UserOnline : Entity<UserOnline>
     /// <summary>查找指定用户中仍有在线会话的用户编号</summary>
     /// <param name="userIds">待检查的用户编号集合</param>
     /// <returns>仍有在线会话的用户编号</returns>
-    public static ISet<Int32> FindOnlineUserIds(IEnumerable<Int32> userIds)
+    public static ISet<Int32> FindOnlineUserIds(IEnumerable<Int32> userIds) => FindOnlineUserIds(userIds, DateTime.MinValue);
+
+    /// <summary>查找指定用户中在指定时间后仍有在线会话的用户编号</summary>
+    /// <param name="userIds">待检查的用户编号集合</param>
+    /// <param name="since">会话更新时间下限，早于该时间的会话不算活跃</param>
+    /// <returns>仍有活跃会话的用户编号</returns>
+    public static ISet<Int32> FindOnlineUserIds(IEnumerable<Int32> userIds, DateTime since)
     {
         var set = new HashSet<Int32>();
         if (userIds == null) return set;
@@ -115,7 +121,9 @@ public partial class UserOnline : Entity<UserOnline>
         // 分批查询，避免单个 In 条件参数过多
         foreach (var ids in userIds.Chunk(500))
         {
-            var list = FindAll(_.UserId.In(ids), null, __.UserId, 0, 0);
+            var exp = _.UserId.In(ids);
+            if (since > DateTime.MinValue) exp &= _.UpdateTime >= since;
+            var list = FindAll(exp, null, __.UserId, 0, 0);
             foreach (var item in list) set.Add(item.UserId);
         }
 

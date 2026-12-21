@@ -36,9 +36,9 @@ public class UserOnlineStateSyncTests
         return user;
     }
 
-    private static void SetOnlines(UserService service, Int32 count)
+    private static void SetOnlines(OnlineService service, Int32 count)
     {
-        var field = typeof(UserService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var field = typeof(OnlineService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
         field.SetValue(service, count);
     }
 
@@ -59,7 +59,7 @@ public class UserOnlineStateSyncTests
         try
         {
             ManageProvider.Provider = new ManageProvider2();
-            var service = new UserService(null!, new CacheProvider { Cache = new MemoryCache() }, null!, null!, null!, null!, null!);
+            var service = new OnlineService(null!);
             var session = Unique("set");
             var ua = new UserAgentParser();
             online = service.SetWebStatus(null, session, session, "/Admin/User/Info", null, ua, user, "127.0.0.1");
@@ -107,7 +107,7 @@ public class UserOnlineStateSyncTests
             expired.Insert();
             DAL.Create("Log").Execute($"Update UserOnline Set UpdateTime='2000-01-01' Where Id={expired.Id}");
 
-            var service = new UserService(null!, new CacheProvider { Cache = new MemoryCache() }, null!, null!, null!, null!, null!);
+            var service = new OnlineService(null!);
             SetOnlines(service, 1);
             var cleaned = service.ClearExpire(60);
             Assert.Contains(expired.Id, cleaned.Select(e => e.Id));
@@ -128,6 +128,86 @@ public class UserOnlineStateSyncTests
             CleanupOnline(expired);
             user.Delete();
             ManageProvider.Provider = oldProvider;
+        }
+    }
+
+    [Fact(DisplayName = "在线状态（MVC） - 校准只清理没有活跃会话的假在线用户")]
+    public void RepairOnlineState_ClearsStaleOnlineAndKeepsActiveSessions()
+    {
+        var set = CubeSetting.Current;
+        var oldMode = set.EnableUserOnline;
+        var stale = CreateUser();
+        var active = CreateUser();
+        var expired = CreateUser();
+        var activeOnline = new UserOnline
+        {
+            SessionId = Unique("active"),
+            UserId = active.Id,
+            CreateTime = DateTime.Now,
+            UpdateTime = DateTime.Now,
+            OnlineTime = 5,
+        };
+        var expiredOnline = new UserOnline
+        {
+            SessionId = Unique("expired"),
+            UserId = expired.Id,
+            CreateTime = DateTime.Now.AddMinutes(-30),
+            UpdateTime = DateTime.Now,
+            OnlineTime = 10,
+        };
+        try
+        {
+            set.EnableUserOnline = 2;
+            stale.Online = true;
+            active.Online = true;
+            expired.Online = true;
+            stale.Update();
+            active.Update();
+            expired.Update();
+            activeOnline.Insert();
+            expiredOnline.Insert();
+            DAL.Create("Log").Execute($"Update UserOnline Set UpdateTime='2000-01-01' Where Id={expiredOnline.Id}");
+
+            var service = new OnlineService(null!);
+            var repaired = service.RepairOnlineState();
+
+            Assert.True(repaired > 0);
+            Assert.False(User.FindByIdFromDatabase(stale.Id)!.Online);
+            Assert.True(User.FindByIdFromDatabase(active.Id)!.Online);
+            Assert.False(User.FindByIdFromDatabase(expired.Id)!.Online);
+        }
+        finally
+        {
+            set.EnableUserOnline = oldMode;
+            CleanupOnline(activeOnline);
+            CleanupOnline(expiredOnline);
+            stale.Delete();
+            active.Delete();
+            expired.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "在线状态（MVC） - 关闭在线记录时校准不清理登录态")]
+    public void RepairOnlineState_SkipsWhenOnlineTrackingDisabled()
+    {
+        var set = CubeSetting.Current;
+        var oldMode = set.EnableUserOnline;
+        var user = CreateUser();
+        user.Online = true;
+        user.Update();
+        try
+        {
+            set.EnableUserOnline = 0;
+            var service = new OnlineService(null!);
+            var repaired = service.RepairOnlineState(60);
+
+            Assert.Equal(0, repaired);
+            Assert.True(User.FindByIdFromDatabase(user.Id)!.Online);
+        }
+        finally
+        {
+            set.EnableUserOnline = oldMode;
+            user.Delete();
         }
     }
 }

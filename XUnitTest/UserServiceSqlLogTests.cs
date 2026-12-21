@@ -84,15 +84,15 @@ public class UserServiceSqlLogTests
             online.Insert();
             DAL.Create("Log").Execute($"Update UserOnline Set UpdateTime='2000-01-01' Where Id={online.Id}");
 
-            var service = new UserService(null!, new CacheProvider { Cache = new MemoryCache() }, null!, null!, null!, null!, null!);
-            typeof(UserService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(service, 1);
+            var service = new OnlineService(null!);
+            typeof(OnlineService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(service, 1);
 
             capture.Clear();
 
             var list = service.ClearExpire(60);
             Assert.Contains(online.Id, list.Select(e => e.Id));
 
-            typeof(UserService).GetMethod("DoStat", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(service, [null]);
+            typeof(OnlineService).GetMethod("DoStat", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(service, [null]);
 
             Assert.DoesNotContain(capture.Logs, e => e.Contains("From UserOnline"));
             Assert.DoesNotContain(capture.Logs, e => e.Contains("From UserStat"));

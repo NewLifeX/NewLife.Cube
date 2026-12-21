@@ -236,7 +236,7 @@ public class ManageProvider2 : ManageProvider
         var context = Context?.HttpContext;
         if (Current is User user)
         {
-            UserService.ClearOnline(user);
+            OnlineService.ClearOnline(user);
 
             // 根据多设备配置决定吊销范围
             var set = CubeSetting.Current;

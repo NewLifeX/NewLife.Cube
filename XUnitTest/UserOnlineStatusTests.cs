@@ -49,7 +49,7 @@ public class UserOnlineStatusTests
         var provider = new OnlineTestProvider();
         var cache = new CacheProvider { Cache = new MemoryCache() };
         AccessRule.Meta.Session.Dal.SetTables((IDataTable)AccessRule.Meta.Table.DataTable.Clone());
-        var service = new UserService(null!, cache, null!, null!, null!, null!, null!);
+        var service = new OnlineService(null!);
         var access = new AccessService(cache, null!, new BlockService(cache, null!), null!);
         var ctx = new DefaultHttpContext();
         ctx.Request.Scheme = "http";
@@ -128,7 +128,7 @@ public class UserOnlineStatusTests
             }.Insert();
         }
 
-        var service = new UserService(null!, new CacheProvider { Cache = new MemoryCache() }, null!, null!, null!, null!, null!);
+        var service = new OnlineService(null!);
         var current = service.SetStatus(online, sessionId, sessionId, "/Admin/UserOnline", null!, null!, 123, "online-test");
 
         UserOnline? saved = null;

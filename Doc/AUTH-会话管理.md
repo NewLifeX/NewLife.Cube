@@ -217,10 +217,10 @@ if (set.EnableUserOnline == 2 ||
     var sessionId = deviceId;
 
     if (user == null)
-        online = _userService.SetStatus(online, sessionId, deviceId,
+        online = _onlineService.SetStatus(online, sessionId, deviceId,
             p, userAgent, ua, 0, WebHelper.GetUserByToken(ctx), ip);
     else
-        online = _userService.SetWebStatus(online, sessionId, deviceId,
+        online = _onlineService.SetWebStatus(online, sessionId, deviceId,
             p, userAgent, ua, user, ip);
 
     session["Online"] = online;

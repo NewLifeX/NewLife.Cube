@@ -47,6 +47,9 @@ public class TenantAuthFixture : IDisposable
     /// <summary>用户服务。驱动真实登录管线：UserService.Login -> LoginByPassword -> CompleteLogin</summary>
     public UserService UserService { get; }
 
+    /// <summary>在线服务。驱动在线会话维护与校准</summary>
+    public OnlineService OnlineService { get; }
+
     /// <summary>本夹具专用的临时库文件，Dispose 时删除</summary>
     private readonly String _dbFile;
 
@@ -145,6 +148,7 @@ public class TenantAuthFixture : IDisposable
         // 5. 驱动真实登录管线的用户服务。注入内存缓存与密码服务（注册路径的密码强度校验会用到），
         //    其余依赖（短信/邮件/验证码/MFA/追踪/绑定）在账号密码登录/注册路径不会被使用
         UserService = new UserService(new PasswordService(), new TestCacheProvider(), null!, null!, null!, new TenantContextService(), null!);
+        OnlineService = new OnlineService(null!);
 
         Seed();
 

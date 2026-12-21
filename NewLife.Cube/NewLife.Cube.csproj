@@ -114,6 +114,7 @@
     <Compile Include="..\NewLife.CubeNC\Services\FileStorageService.cs" Link="Services\FileStorageService.cs" />
     <Compile Include="..\NewLife.CubeNC\Services\IAccountCloseHandler.cs" Link="Services\IAccountCloseHandler.cs" />
     <Compile Include="..\NewLife.CubeNC\Services\JobService.cs" Link="Services\JobService.cs" />
+    <Compile Include="..\NewLife.CubeNC\Services\OnlineService.cs" Link="Services\OnlineService.cs" />
     <Compile Include="..\NewLife.CubeNC\Services\PasswordService.cs" Link="Services\PasswordService.cs" />
     <Compile Include="..\NewLife.CubeNC\Services\SecurityEventService.cs" Link="Services\SecurityEventService.cs" />
     <Compile Include="..\NewLife.CubeNC\Services\SvgAvatarService.cs" Link="Services\SvgAvatarService.cs" />

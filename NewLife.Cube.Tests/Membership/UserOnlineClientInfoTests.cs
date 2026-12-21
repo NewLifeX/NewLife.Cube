@@ -63,7 +63,7 @@ public class UserOnlineClientInfoTests
                 _fx.Provider.Current = _fx.BoundUser;
                 ctx.Items["TenantId"] = _fx.Tenant1.Id;
                 return Task.CompletedTask;
-            }, _fx.UserService, access);
+            }, _fx.OnlineService, access);
 
             await middleware.Invoke(ctx);
 
@@ -144,7 +144,7 @@ public class UserOnlineClientInfoTests
 
         var session = Unique("client");
         var client = new AppClient("wx1234567890", "2.3.0", "mp-weixin");
-        var online = _fx.UserService.SetStatus(null, session, session, "/Auth/Info", null, ua, 0, null, null, null, client);
+        var online = _fx.OnlineService.SetStatus(null, session, session, "/Auth/Info", null, ua, 0, null, null, null, client);
 
         Assert.Equal("wx1234567890", online.AppId);
         Assert.Equal("2.3.0", online.AppVersion);

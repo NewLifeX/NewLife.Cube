@@ -26,13 +26,13 @@
 public class RunTimeMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly UserService _userService;
+    private readonly OnlineService _onlineService;
     private readonly AccessService _accessService;
     
-    public RunTimeMiddleware(RequestDelegate next, UserService userService, AccessService accessService)
+    public RunTimeMiddleware(RequestDelegate next, OnlineService onlineService, AccessService accessService)
     {
         _next = next ?? throw new ArgumentNullException(nameof(next));
-        _userService = userService;
+        _onlineService = onlineService;
         _accessService = accessService;
     }
     

@@ -41,9 +41,9 @@ public class UserOnlineStateSyncTests
         return user;
     }
 
-    private static void SetOnlines(UserService service, Int32 count)
+    private static void SetOnlines(OnlineService service, Int32 count)
     {
-        var field = typeof(UserService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var field = typeof(OnlineService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
         field.SetValue(service, count);
     }
 
@@ -64,7 +64,7 @@ public class UserOnlineStateSyncTests
         {
             var session = Unique("set");
             var ua = new UserAgentParser();
-            online = _fx.UserService.SetWebStatus(null, session, session, "/Auth/Info", null, ua, user, "127.0.0.1");
+            online = _fx.OnlineService.SetWebStatus(null, session, session, "/Auth/Info", null, ua, user, "127.0.0.1");
 
             var saved = User.FindByIdFromDatabase(user.Id);
             Assert.NotNull(saved);
@@ -106,13 +106,13 @@ public class UserOnlineStateSyncTests
 
         var set = CubeSetting.Current;
         var oldStat = set.EnableUserStat;
-        var onlinesField = typeof(UserService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var oldJobOnlines = onlinesField.GetValue(_fx.UserService);
-        var service = new UserService(null!, new CacheProvider { Cache = new MemoryCache() }, null!, null!, null!, null!, null!);
+        var onlinesField = typeof(OnlineService).GetField("_onlines", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var oldJobOnlines = onlinesField.GetValue(_fx.OnlineService);
+        var service = new OnlineService(null!);
         try
         {
             // 暂停夹具共享服务已启动的后台清理定时器，避免与本用例构造的过期时间竞争
-            onlinesField.SetValue(_fx.UserService, 0);
+            onlinesField.SetValue(_fx.OnlineService, 0);
             set.EnableUserStat = false;
 
             SetOnlines(service, 1);
@@ -130,7 +130,7 @@ public class UserOnlineStateSyncTests
         }
         finally
         {
-            onlinesField.SetValue(_fx.UserService, oldJobOnlines);
+            onlinesField.SetValue(_fx.OnlineService, oldJobOnlines);
             set.EnableUserStat = oldStat;
             CleanupOnline(active);
             CleanupOnline(expired);
@@ -160,7 +160,7 @@ public class UserOnlineStateSyncTests
                 _fx.Provider.Current = user;
                 ctx.Items["TenantId"] = _fx.Tenant1.Id;
                 return Task.CompletedTask;
-            }, _fx.UserService, access);
+            }, _fx.OnlineService, access);
 
             await middleware.Invoke(ctx);
 
@@ -173,6 +173,86 @@ public class UserOnlineStateSyncTests
             set.EnableUserOnline = oldMode;
             _fx.Provider.Current = oldUser;
             CleanupOnline(online);
+            user.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "在线状态 - 校准只清理没有活跃会话的假在线用户")]
+    public void RepairOnlineState_ClearsStaleOnlineAndKeepsActiveSessions()
+    {
+        var set = CubeSetting.Current;
+        var oldMode = set.EnableUserOnline;
+        var stale = CreateUser();
+        var active = CreateUser();
+        var expired = CreateUser();
+        var activeOnline = new UserOnline
+        {
+            SessionId = Unique("active"),
+            UserId = active.Id,
+            CreateTime = DateTime.Now,
+            UpdateTime = DateTime.Now,
+            OnlineTime = 5,
+        };
+        var expiredOnline = new UserOnline
+        {
+            SessionId = Unique("expired"),
+            UserId = expired.Id,
+            CreateTime = DateTime.Now.AddMinutes(-30),
+            UpdateTime = DateTime.Now,
+            OnlineTime = 10,
+        };
+        try
+        {
+            set.EnableUserOnline = 2;
+            stale.Online = true;
+            active.Online = true;
+            expired.Online = true;
+            stale.Update();
+            active.Update();
+            expired.Update();
+            activeOnline.Insert();
+            expiredOnline.Insert();
+            DAL.Create("Log").Execute($"Update UserOnline Set UpdateTime='2000-01-01' Where Id={expiredOnline.Id}");
+
+            var service = new OnlineService(null!);
+            var repaired = service.RepairOnlineState();
+
+            Assert.True(repaired > 0);
+            Assert.False(User.FindByIdFromDatabase(stale.Id)!.Online);
+            Assert.True(User.FindByIdFromDatabase(active.Id)!.Online);
+            Assert.False(User.FindByIdFromDatabase(expired.Id)!.Online);
+        }
+        finally
+        {
+            set.EnableUserOnline = oldMode;
+            CleanupOnline(activeOnline);
+            CleanupOnline(expiredOnline);
+            stale.Delete();
+            active.Delete();
+            expired.Delete();
+        }
+    }
+
+    [Fact(DisplayName = "在线状态 - 关闭在线记录时校准不清理登录态")]
+    public void RepairOnlineState_SkipsWhenOnlineTrackingDisabled()
+    {
+        var set = CubeSetting.Current;
+        var oldMode = set.EnableUserOnline;
+        var user = CreateUser();
+        user.Online = true;
+        user.Update();
+        try
+        {
+            set.EnableUserOnline = 0;
+            var service = new OnlineService(null!);
+            var repaired = service.RepairOnlineState(60);
+
+            Assert.Equal(0, repaired);
+            Assert.True(User.FindByIdFromDatabase(user.Id)!.Online);
+        }
+        finally
+        {
+            set.EnableUserOnline = oldMode;
             user.Delete();
         }
     }

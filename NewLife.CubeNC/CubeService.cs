@@ -199,6 +199,8 @@ public static class CubeService
         services.AddSingleton<WidgetManager>();
         services.AddSingleton<PasswordService>();
         services.AddSingleton<UserService>();
+        services.AddSingleton<OnlineService>();
+        services.AddHostedService(sp => sp.GetRequiredService<OnlineService>());
         services.AddSingleton<SecurityEventService>();
         services.AddSingleton<BlockService>();
         services.AddHostedService(sp => sp.GetRequiredService<BlockService>());

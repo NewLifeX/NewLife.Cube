@@ -230,6 +230,8 @@ public static class CubeService
         // 服务
         services.AddSingleton<PasswordService>();
         services.AddSingleton<UserService>();
+        services.AddSingleton<OnlineService>();
+        services.AddHostedService(sp => sp.GetRequiredService<OnlineService>());
         services.AddSingleton<VerifyCodeService>();
         services.AddSingleton<AuthEnhancedService>();
         services.AddSingleton<AccountActivateService>();

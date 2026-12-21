@@ -21,17 +21,17 @@ namespace NewLife.Cube.WebMiddleware;
 public class RunTimeMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly UserService _userService;
+    private readonly OnlineService _onlineService;
     private readonly AccessService _accessService;
 
     /// <summary>实例化</summary>
     /// <param name="next"></param>
-    /// <param name="userService"></param>
+    /// <param name="onlineService">在线服务</param>
     /// <param name="accessService"></param>
-    public RunTimeMiddleware(RequestDelegate next, UserService userService, AccessService accessService)
+    public RunTimeMiddleware(RequestDelegate next, OnlineService onlineService, AccessService accessService)
     {
         _next = next ?? throw new ArgumentNullException(nameof(next));
-        _userService = userService;
+        _onlineService = onlineService;
         _accessService = accessService;
     }
 
@@ -147,9 +147,9 @@ public class RunTimeMiddleware
                 var client = ctx.GetAppClient();
                 if (user == null)
                     // 不采信未验签的令牌用户名（可被伪造），避免污染在线列表
-                    online = _userService.SetStatus(online, sessionId, deviceId, p, userAgent, ua, 0, null, ip, refer, client);
+                    online = _onlineService.SetStatus(online, sessionId, deviceId, p, userAgent, ua, 0, null, ip, refer, client);
                 else
-                    online = _userService.SetWebStatus(online, sessionId, deviceId, p, userAgent, ua, user, ip, refer, client);
+                    online = _onlineService.SetWebStatus(online, sessionId, deviceId, p, userAgent, ua, user, ip, refer, client);
                 //FillDeviceId(ctx, olt);
                 if (session == null)
                 {
@@ -171,7 +171,7 @@ public class RunTimeMiddleware
             {
                 if (online == null || online.Times == 0)
                 {
-                    online = _userService.SetWebStatus(null, deviceId, deviceId, p, userAgent, ua, currentUser, ip, WebHelper2.GetExternalRefer(ctx.Request), ctx.GetAppClient());
+                    online = _onlineService.SetWebStatus(null, deviceId, deviceId, p, userAgent, ua, currentUser, ip, WebHelper2.GetExternalRefer(ctx.Request), ctx.GetAppClient());
                     session["Online"] = online;
                     ctx.Items["Cube_Online"] = online;
                 }
@@ -180,7 +180,7 @@ public class RunTimeMiddleware
                     online.UserId = currentUser.Id;
                     online.Name = currentUser + "";
                     online.SaveAsync(3_000);
-                    _userService.MarkOnline(currentUser);
+                    _onlineService.MarkOnline(currentUser);
                 }
             }
 

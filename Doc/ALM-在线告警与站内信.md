@@ -30,7 +30,7 @@
 ## 3. 数据流
 
 ```
-UserService.ClearExpire()  每60秒，清理20分钟不活跃会话
+OnlineService.ClearExpire()  每60秒，清理20分钟不活跃会话
    └─ total = UserOnline.Meta.Count        // 清理后在线总数
         └─ total 相对上次变化时调用 OnlineAlertService.Check(total, now)
              ├─ 取近7天最高纪录 max（UserStat.MaxOnline 聚合）
@@ -66,7 +66,7 @@ UserService.ClearExpire()  每60秒，清理20分钟不活跃会话
 
 ### 4.3 为什么不用 CronJob / 独立调度？
 
-在线统计链路本就有 `UserService` 60 秒定时器，`ClearExpire` 每次清理后已经算出 `total` 并维护 `UserStat.MaxOnline`。在此处内联检查**零新增调度、零重复全表计数、口径一致**。若用 CronJob 每分钟自行轮询，需额外全表计数 + 额外窗口聚合，还会出现"统计口径与告警口径不一致"的隐患。
+在线统计链路本就有 `OnlineService` 60 秒定时器，`ClearExpire` 每次清理后已经算出 `total` 并维护 `UserStat.MaxOnline`。在此处内联检查**零新增调度、零重复全表计数、口径一致**。若用 CronJob 每分钟自行轮询，需额外全表计数 + 额外窗口聚合，还会出现"统计口径与告警口径不一致"的隐患。
 
 ### 4.4 多租户？
 
@@ -90,7 +90,7 @@ UserService.ClearExpire()  每60秒，清理20分钟不活跃会话
 | 文件 | 角色 |
 |------|------|
 | `NewLife.Cube/OnlineAlertService.cs` | 检测与发送（无状态）：取 7 天纪录 → 比例比较 → 每日频控 → 写广播；`Check(total, now[, set])` |
-| `NewLife.CubeNC/Services/UserService.cs` | `ClearExpire` 接线（在线数变化时调用 `Check`，并顺带修正 `MaxOnline` 纯增长漏刷新） |
+| `NewLife.CubeNC/Services/OnlineService.cs` | `ClearExpire` 接线（在线数变化时调用 `Check`，并顺带修正 `MaxOnline` 纯增长漏刷新） |
 | `NewLife.Cube/Entity/通知记录.Biz.cs` | 站内信未读/已读辅助：`GetInAppExp/CountUnread/GetRecentUnread/MarkRead/MarkAllRead` |
 | `NewLife.CubeNC/Areas/Admin/Controllers/NotificationRecordController.cs` | JSON 端点：`NotifyCount/NotifyRecent/NotifyMarkRead/NotifyMarkAllRead` + 列表行内"标记已读" |
 | `NewLife.CubeNC/Views/Shared/_NotifyBell.cshtml` | 主题无关铃铛（自包含样式/脚本），注入 ACE 与 layui 导航栏；点击条目就地展开全文、停留数秒自动已读 |

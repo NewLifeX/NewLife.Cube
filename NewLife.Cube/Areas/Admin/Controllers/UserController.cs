@@ -728,7 +728,7 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             var name = Session["Cube_Sso"] as String;
             if (!name.IsNullOrEmpty())
             {
-                UserService.ClearOnline(ManageProvider.User as User);
+                OnlineService.ClearOnline(ManageProvider.User as User);
 
                 return Redirect($"~/Sso/Logout?name={name}&r={HttpUtility.UrlEncode(returnUrl)}");
             }
