@@ -668,8 +668,9 @@ export {
   closeTab,
   closeOtherTabs,
   closeAllTabs,
+  getTabMenuState,
 } from './tabs';
-export type { TabItem } from './tabs';
+export type { TabItem, TabMenuAction, TabMenuState } from './tabs';
 
 // 工作台卡片布局（拖动排序 / 隐藏 / 持久化）
 export { mergeWidgetsWithLayout, buildWidgetLayout, moveWidget, createWidgetLayoutLoader } from './widget-layout';

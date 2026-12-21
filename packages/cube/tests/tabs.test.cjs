@@ -9,6 +9,7 @@ const {
   closeTab,
   closeOtherTabs,
   closeAllTabs,
+  getTabMenuState,
 } = require('../dist/index.cjs');
 
 const home = () => createTab('/home', '/home', '首页');
@@ -75,4 +76,42 @@ test('closeOtherTabs / closeAllTabs: 保留首页', () => {
 
   assert.deepEqual(closeOtherTabs(tabs, '/B').map((t) => t.path), ['/home', '/B']);
   assert.deepEqual(closeAllTabs(tabs).map((t) => t.path), ['/home']);
+});
+
+test('getTabMenuState: 固定标签可关闭其他与全部，不可关闭当前', () => {
+  const tabs = openTab(openTab([home()], tab('/A', 'A')), tab('/B', 'B'));
+
+  assert.deepEqual(getTabMenuState(tabs, '/home'), {
+    refresh: true,
+    close: false,
+    closeOthers: true,
+    closeAll: true,
+  });
+});
+
+test('getTabMenuState: 仅剩固定标签时关闭类菜单禁用', () => {
+  assert.deepEqual(getTabMenuState([home()], '/home'), {
+    refresh: true,
+    close: false,
+    closeOthers: false,
+    closeAll: false,
+  });
+});
+
+test('getTabMenuState: 目标不存在时全部禁用', () => {
+  const tabs = openTab([home()], tab('/A', 'A'));
+
+  assert.deepEqual(getTabMenuState(tabs, '/missing'), {
+    refresh: false,
+    close: false,
+    closeOthers: false,
+    closeAll: false,
+  });
+});
+
+test('getTabMenuState: 只有一个可关闭标签时禁用关闭其他', () => {
+  const tabs = openTab([home()], tab('/A', 'A'));
+
+  assert.equal(getTabMenuState(tabs, '/A').closeOthers, false);
+  assert.equal(getTabMenuState(tabs, '/A').closeAll, true);
 });

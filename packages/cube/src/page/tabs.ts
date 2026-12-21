@@ -19,6 +19,21 @@ export interface TabItem {
   closable: boolean;
 }
 
+/** 页签右键菜单动作 */
+export type TabMenuAction = 'refresh' | 'close' | 'closeOthers' | 'closeAll';
+
+/** 页签右键菜单各项是否可用 */
+export interface TabMenuState {
+  /** 刷新始终可用 */
+  refresh: boolean;
+  /** 当前标签是否可关闭 */
+  close: boolean;
+  /** 是否存在其他可关闭的标签 */
+  closeOthers: boolean;
+  /** 是否存在可关闭的标签 */
+  closeAll: boolean;
+}
+
 /** 首页路径。命中时标签不可关闭 */
 export const HOME_PATHS = ['/', '/home'];
 
@@ -88,6 +103,29 @@ export function closeOtherTabs(tabs: TabItem[], id: string): TabItem[] {
 /** 关闭全部标签：只保留不可关闭的标签 */
 export function closeAllTabs(tabs: TabItem[]): TabItem[] {
   return (tabs ?? []).filter((item) => !item.closable);
+}
+
+/**
+ * 计算页签右键菜单各项是否可用
+ *
+ * 菜单动作始终作用于右键的目标标签：固定标签不可单独关闭，但仍可对其
+ * 「关闭其他」或「关闭全部」；没有可关闭的其他标签时禁用对应菜单项。
+ *
+ * @param tabs 当前标签列表
+ * @param id 右键目标标签 id
+ * @returns 菜单各项可用状态；目标标签不存在时全部不可用
+ */
+export function getTabMenuState(tabs: TabItem[], id: string): TabMenuState {
+  const list = tabs ?? [];
+  const target = list.find((item) => item.id === id);
+  if (!target) return { refresh: false, close: false, closeOthers: false, closeAll: false };
+
+  return {
+    refresh: true,
+    close: target.closable,
+    closeOthers: list.some((item) => item.closable && item.id !== id),
+    closeAll: list.some((item) => item.closable),
+  };
 }
 
 /** 由路径与标题构造标签 */
