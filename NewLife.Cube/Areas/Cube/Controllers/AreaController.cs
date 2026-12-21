@@ -72,6 +72,7 @@ public class AreaController : EntityController<Area, AreaModel>
             var ss = new List<Area>();
             var entity = FindById(id);
             if (entity != null) ss.Add(entity);
+            p.TotalCount = ss.Count;
             return ss;
         }
 
@@ -102,10 +103,48 @@ public class AreaController : EntityController<Area, AreaModel>
     /// <returns>图表列表</returns>
     protected override IList<ChartItem> GetChartItems() =>
     [
-        new() { Key = "kind", Title = L.T("Area count by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Builder = ctx => OnGetCharts(null)[0] },
-        new() { Key = "ratio", Title = L.T("Area ratio by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Builder = ctx => OnGetCharts(null)[1] },
-        new() { Key = "map", Title = L.T("Area distribution on map"), Mode = ChartModes.Dialog, Builder = ctx => OnGetCharts(null)[2] },
+        new() { Key = "kind", Title = L.T("Area count by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Follow = "list", Builder = ctx => BuildChart(ctx, 0) },
+        new() { Key = "ratio", Title = L.T("Area ratio by kind"), Mode = ChartModes.Dialog, Group = L.T("Area by kind"), Follow = "list", Builder = ctx => BuildChart(ctx, 1) },
+        new() { Key = "map", Title = L.T("Area distribution on map"), Mode = ChartModes.Dialog, Follow = "list", Builder = ctx => BuildChart(ctx, 2) },
     ];
+
+    /// <summary>按当前查询条件构建单张图表</summary>
+    /// <param name="context">查询上下文（来自列表当前筛选条件）</param>
+    /// <param name="index">OnGetCharts 返回数组中的下标</param>
+    /// <returns>ECharts 配置；无数据时返回 null</returns>
+    private Object BuildChart(ChartContext context, Int32 index)
+    {
+        var pager = CreateChartPager(context);
+        IEnumerable<Area> data = pager != null ? Search(pager).ToList() : null;
+        var charts = OnGetCharts(data);
+        return index < charts.Length ? charts[index] : null;
+    }
+
+    /// <summary>把图表请求的查询参数转为列表同口径的分页器。没有有效筛选条件时返回 null，沿用全量缓存口径</summary>
+    /// <param name="context">查询上下文</param>
+    /// <returns>分页器；无筛选条件时为 null</returns>
+    internal static Pager CreateChartPager(ChartContext context)
+    {
+        var parameters = context?.Params;
+        if (parameters == null || parameters.Count == 0) return null;
+
+        // 只接收列表 Search 会读取的筛选参数，避免 pageSize/sort 等分页参数把图表截断
+        var keys = new[] { "id", "q", "idStart", "idEnd", "parentid", "areaId", "level", "enable", "dtStart", "dtEnd" };
+        var filters = new List<KeyValuePair<String, String>>();
+        foreach (var item in parameters)
+        {
+            if (keys.Contains(item.Key, StringComparer.OrdinalIgnoreCase)) filters.Add(item);
+        }
+        if (filters.Count == 0) return null;
+
+        var pager = new Pager { PageSize = 0, RetrieveTotalCount = false };
+        foreach (var item in filters)
+        {
+            pager[item.Key] = item.Value;
+        }
+
+        return pager;
+    }
 
     /// <summary>页面指标卡片声明。行政区划规模一屏可见</summary>
     /// <returns>卡片列表</returns>
@@ -139,15 +178,15 @@ public class AreaController : EntityController<Area, AreaModel>
     }
 
     /// <summary>构建图表数据。按地区类型统计数量，柱状图 + 饼图演示图表能力</summary>
-    /// <param name="data">搜索得到的数据列表；为空时兜底取全量缓存</param>
+    /// <param name="data">搜索得到的数据列表；非 null 时按本次查询结果出图，null 时沿用全量缓存口径</param>
     /// <returns>ECharts 配置数组，每个元素为 option 对象。无数据时返回空数组</returns>
     protected override Object[] OnGetCharts(IEnumerable<Area> data)
     {
-        var list = data?.Where(e => e.Id <= 999999).ToList() ?? [];
-        if (list.Count == 0) list = Area.FindAllWithCache()?.Where(e => e.Id <= 999999).ToList() ?? [];
+        // 有查询条件时原样使用当前查询结果（筛选到乡镇街道也能出图）；无查询条件时沿用原来的标准行政区划口径
+        var list = data != null ? data.ToList() : Area.FindAllWithCache()?.Where(e => e.Id <= 999999).ToList() ?? [];
         if (list.Count == 0) return [];
 
-        // 按类型分组统计数量（仅统计国家行政区划编码，排除扩展编码）
+        // 按类型分组统计数量
         var groups = list
             .GroupBy(e => e.Kind ?? "")
             .Select(g => new { kind = g.Key, count = g.Count() })

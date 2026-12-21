@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using NewLife.Cube.Areas.Cube.Controllers;
+using NewLife.Cube.ViewModels;
 using XCode.Membership;
 using Xunit;
 
@@ -59,8 +60,8 @@ public class AreaChartDataTests
         Assert.Equal("scatter", series[1].GetProperty("type").GetString());
     }
 
-    [Fact(DisplayName = "OnGetCharts_过滤扩展编码_仅统计行政区划")]
-    public void OnGetCharts_FiltersExtensionCodes()
+    [Fact(DisplayName = "OnGetCharts_传入查询结果时按结果原样统计_包含乡镇扩展编码")]
+    public void OnGetCharts_UsesPassedQueryResult()
     {
         var ctrl = new TestAreaController();
         var list = new[]
@@ -75,8 +76,41 @@ public class AreaChartDataTests
         Assert.Equal(3, rs.Length);
 
         var bar = ToJson(rs[0]!);
-        // 仅统计 Id <= 999999 的行政区划，扩展编码被过滤
-        Assert.Equal(1, bar.GetProperty("xAxis").GetProperty("data").GetArrayLength());
+        // 传入的是当前查询结果：筛选到乡镇街道时（Id > 999999）也要按结果出图，不能再被额外过滤掉
+        Assert.Equal(2, bar.GetProperty("xAxis").GetProperty("data").GetArrayLength());
         Assert.Equal("直辖市", bar.GetProperty("xAxis").GetProperty("data")[0].GetString());
+        Assert.Equal("扩展", bar.GetProperty("xAxis").GetProperty("data")[1].GetString());
+    }
+
+    [Fact(DisplayName = "图表无筛选或无有效筛选参数时沿用缓存全量口径")]
+    public void CreateChartPager_NoFilter_ReturnsNull()
+    {
+        Assert.Null(AreaController.CreateChartPager(new ChartContext("kind", new Dictionary<String, String>())));
+        Assert.Null(AreaController.CreateChartPager(new ChartContext("kind", new Dictionary<String, String>
+        {
+            ["renderer"] = "echarts",
+        })));
+    }
+
+    [Fact(DisplayName = "图表带筛选条件时转为列表同口径且不截断的分页器")]
+    public void CreateChartPager_WithFilter_BuildsUnpagedPager()
+    {
+        var context = new ChartContext("kind", new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Level"] = "1",
+            ["ParentId"] = "110000",
+            ["Q"] = "北京",
+            ["pageSize"] = "20",
+            ["sort"] = "Id",
+        });
+
+        var pager = AreaController.CreateChartPager(context);
+
+        Assert.NotNull(pager);
+        Assert.Equal("1", pager!["level"]);
+        Assert.Equal("110000", pager["parentid"]);
+        Assert.Equal("北京", pager["q"]);
+        Assert.Equal(0, pager.PageSize);
+        Assert.False(pager.RetrieveTotalCount);
     }
 }
