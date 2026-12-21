@@ -221,7 +221,11 @@ function applyToolbarResult(res?: { message?: string; data?: Record<string, unkn
 <template>
   <div v-if="visible" class="cta" :class="{ 'cta--inline': inline }">
     <div class="cta-left">
-      <!-- 业务按钮先行，内置通用按钮排在其后（与 MES 一致） -->
+      <!-- 新增固定在工具栏最左侧；业务按钮、后端按钮与批量条排在其后 -->
+      <el-button v-if="flags.add && !flags.readOnly" type="primary" :icon="Plus" data-role="add" @click="ctx.openCreate()">
+        {{ t('button.add') }}
+      </el-button>
+
       <slot :ctx="ctx" />
 
       <!-- 后端声明的自定义按钮（meta.toolbar），对应 MVC 的 _List_Toolbar_Custom / _Batch -->
@@ -253,10 +257,6 @@ function applyToolbarResult(res?: { message?: string; data?: Record<string, unkn
         :accept="uploadItem?.accept || ''"
         @change="onToolbarFile"
       />
-
-      <el-button v-if="flags.add && !flags.readOnly" type="primary" :icon="Plus" data-role="add" @click="ctx.openCreate()">
-        {{ t('button.add') }}
-      </el-button>
 
       <CubeTableBatchBar :ctx="ctx" :actions="actions" :flags="flags" />
 

@@ -280,24 +280,23 @@ describe('CubeTable 插槽转发', () => {
   });
 });
 
-describe('CubeTable 页头动作', () => {
-  it('应该在页头右侧只渲染新增 当页面提供 #header 时', async () => {
+describe('CubeTable 新增入口', () => {
+  it('应该只在工具栏最左侧渲染新增，页头不再重复 当页面提供 #header 时', async () => {
     const { wrapper } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
     expect(wrapper.find('.ct-page-head .hd').exists()).toBe(true);
-    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(true);
-    // 页头只承担新增；导入导出固定在高级菜单，页头与工具栏都不再另摆按钮
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
+    // 页头不承担新增；新增在工具栏最左，导入导出固定在高级菜单
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="header-import-file"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
-    // 新增已挪到页头，工具栏里不再重复一枚
-    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(false);
+    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(true);
   });
 
-  it('应该让页头新增调用引擎新增 当点击新增时', async () => {
+  it('应该让工具栏新增调用引擎新增 当点击新增时', async () => {
     const { wrapper, ctx } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
     const openCreate = vi.spyOn(ctx, 'openCreate');
-    await wrapper.find('[data-role="header-add"]').trigger('click');
+    await wrapper.find('.ctt [data-role="add"]').trigger('click');
     expect(openCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -325,6 +324,7 @@ describe('CubeTable 页头动作', () => {
     await nextTick();
     expect(wrapper.find('.ct-page-head').exists()).toBe(true);
     expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
+    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
@@ -332,7 +332,7 @@ describe('CubeTable 页头动作', () => {
     expect(wrapper.findComponent({ name: 'CubeTableAdvancedMenu' }).exists()).toBe(true);
   });
 
-  it('应该保留工具栏新增 当显式关闭页头动作时', async () => {
+  it('应该兼容旧 headerActions 参数且新增仍只在工具栏', async () => {
     const { wrapper } = await mountHost({
       props: { headerActions: false },
       slots: { header: '<div class="hd">标题</div>' },
@@ -360,7 +360,7 @@ describe('CubeTable 页头动作', () => {
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
   });
 
-  it('应该随高级菜单关闭一并收起导入导出 但保留页头新增', async () => {
+  it('应该随高级菜单关闭一并收起导入导出 但保留工具栏新增', async () => {
     const { wrapper } = await mountHost({
       props: { showAdvanced: false },
       slots: { header: '<div class="hd">标题</div>' },
@@ -370,7 +370,8 @@ describe('CubeTable 页头动作', () => {
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
-    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(true);
+    expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
+    expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(true);
   });
 });
 

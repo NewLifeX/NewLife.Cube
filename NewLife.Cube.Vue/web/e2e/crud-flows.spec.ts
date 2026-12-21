@@ -59,7 +59,7 @@ test.describe('实体 CRUD 全流程', () => {
       await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
       // 新增
-      await page.locator('[data-role="add"], [data-role="header-add"]').click();
+      await page.locator('[data-role="add"]').click();
       const dialog = page.locator('.cube-form-surface:visible');
       await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
       await page.locator('#fmc-Name').fill(name);
@@ -124,7 +124,7 @@ test.describe('实体 CRUD 全流程', () => {
     await page.goto(pagePath);
     await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
-    await page.locator('[data-role="add"], [data-role="header-add"]').click();
+    await page.locator('[data-role="add"]').click();
     const dialog = page.locator('.cube-form-surface:visible');
     await expect(dialog.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
 

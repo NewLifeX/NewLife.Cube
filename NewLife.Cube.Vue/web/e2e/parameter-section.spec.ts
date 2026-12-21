@@ -78,8 +78,8 @@ test.describe('参数管理（标准动态页）', () => {
     await page.goto(basePath);
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
 
-    // 「新增」入口可能位于新页头（header-add）或旧工具栏（add）；文案随语言变化，按角色取
-    await page.locator('[data-role="add"], [data-role="header-add"]').click();
+    // 「新增」统一位于表格工具栏最左侧；文案随语言变化，按角色取
+    await page.locator('[data-role="add"]').click();
 
     const dialog = page.locator('.cube-form-surface').first();
     await expect(dialog).toBeVisible({ timeout: 15000 });

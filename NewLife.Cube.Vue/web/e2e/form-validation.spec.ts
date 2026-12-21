@@ -14,7 +14,7 @@ test.describe('表单必填校验', () => {
     await page.goto('/Admin/Parameter');
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
 
-    await page.locator('[data-role="add"], [data-role="header-add"]').click();
+    await page.locator('[data-role="add"]').click();
 
     const dialog = page.locator('.cube-form-surface');
     await expect(dialog).toBeVisible({ timeout: 15000 });

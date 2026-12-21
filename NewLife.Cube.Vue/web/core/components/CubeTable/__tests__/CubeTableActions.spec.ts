@@ -195,13 +195,13 @@ describe('CubeTableActions 导入文件框', () => {
 });
 
 describe('CubeTableActions 插槽', () => {
-  it('应该把业务按钮排在内置按钮之前 当页面使用默认插槽时', async () => {
+  it('应该把新增排在最左，业务按钮排在其后 当页面使用默认插槽时', async () => {
     const { wrapper } = await mountActions({ slots: { default: '<button class="biz">派工</button>' } });
     const buttons = wrapper.findAll('.cta-left button');
     const bizIndex = buttons.findIndex((b) => b.classes().includes('biz'));
     const addIndex = buttons.findIndex((b) => b.text().includes('新增'));
     expect(bizIndex).toBeGreaterThanOrEqual(0);
-    expect(bizIndex).toBeLessThan(addIndex);
+    expect(addIndex).toBeLessThan(bizIndex);
   });
 
   it('应该把追加内容排在行尾 当使用 #extra 时', async () => {

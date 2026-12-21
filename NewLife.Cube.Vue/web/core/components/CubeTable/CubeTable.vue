@@ -2,9 +2,9 @@
 /**
  * CubeTable —— 一个组件就是一个列表页
  *
- * 从上到下：页头（标题/说明 + 新增）→ 独立筛选卡 → 表格卡
- * （工具栏：操作 + 指标 + 视图控制 → 表格 → 分页）。
- * 导入导出统一收在工具栏的高级菜单，页头只承担新增，避免同一动作出现两个入口。
+ * 从上到下：页头（标题/说明）→ 独立筛选卡 → 表格卡
+ * （工具栏：最左侧新增 + 操作 + 指标 + 视图控制 → 表格 → 分页）。
+ * 新增、导入导出统一收在工具栏，页头不再重复放新增。
  * 页面不滚动，只有表格数据区滚动（`.ct-panel` + `el-table height=100%`）。
  *
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
@@ -13,16 +13,14 @@
 import { computed, inject, provide, ref, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
-import { Files, Plus } from '@element-plus/icons-vue';
+import { Files } from '@element-plus/icons-vue';
 import type { PagePreset } from '../../engine/pagePreset';
 import { resolveRelation } from '../../engine/relationNavigation';
 import { pickQueryParams } from '../../utils/url';
 import { CubeEngineKey, useCubeEngine } from '../../engine/useCubeEngine';
 import { readDraft, draftPayload, formDraftScope, type FormDraft } from '../../utils/formDraft';
-import { usePagePermissions } from '../../composables/usePagePermissions';
 import { useCubeTableActions } from './useCubeTableActions';
 import { useCubeTableColumns } from './useCubeTableColumns';
-import { resolveToolbarFlags } from './cubeTable.logic';
 import type { CubeEngineContext } from '../../engine/types';
 import type { CubeTableProps } from './types';
 import CubeTableToolbar from './CubeTableToolbar.vue';
@@ -57,7 +55,7 @@ const RESERVED_SLOTS = [
 const props = withDefaults(
   defineProps<
     CubeTableProps & {
-      /** 有 #header 时由页头右侧接管新增；显式 false 退回工具栏（默认 true） */
+      /** @deprecated 新增统一放在工具栏左侧；保留该字段仅为兼容既有调用 */
       headerActions?: boolean;
     }
   >(),
@@ -81,7 +79,6 @@ const props = withDefaults(
     exportFormat: 'xlsx',
     confirmDelete: undefined,
     extraRowActions: () => [],
-    headerActions: true,
   },
 );
 
@@ -101,32 +98,9 @@ const ctx: CubeEngineContext =
 provide(CubeEngineKey, ctx);
 
 const slots = useSlots();
-const permissions = usePagePermissions(ctx);
-/** 页头动作（仅新增）：有 #header 即接管工具栏入口；显式 headerActions=false 可退回工具栏。导入导出固定在高级菜单 */
-const showHeaderActions = computed(() => props.headerActions !== false && Boolean(slots.header));
-const headerFlags = computed(() =>
-  resolveToolbarFlags(
-    {
-      add: props.showAdd,
-      batchDelete: props.showBatchDelete,
-      importFile: props.showImport,
-      exportFile: props.showExport,
-      advanced: props.showAdvanced,
-    },
-    ctx.pageSetting.value,
-    {
-      add: permissions.canAdd.value,
-      delete: permissions.canDelete.value,
-      export: permissions.canExport.value,
-    },
-  ),
-);
-const showHeaderAdd = computed(
-  () => showHeaderActions.value && headerFlags.value.add && !headerFlags.value.readOnly,
-);
-/** 新增已挪到页头时，工具栏不再重复摆一枚「新增」 */
+/** 新增固定在表格工具栏最左侧；页头不再承接新增按钮 */
 const toolbarFlags = computed(() => ({
-  add: showHeaderAdd.value ? false : props.showAdd,
+  add: props.showAdd,
   batchDelete: props.showBatchDelete,
   importFile: props.showImport,
   exportFile: props.showExport,
@@ -209,21 +183,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   </div>
 
   <div v-else class="cube-table">
-    <!-- ⓪ 页头：标题/说明在左，只放新增（导入导出固定在工具栏的高级菜单，不重复摆按钮） -->
+    <!-- ⓪ 页头：只放标题/说明；新增固定在最左侧工具栏，不重复摆按钮 -->
     <div v-if="slots.header" class="ct-page-head">
       <div class="ct-page-heading">
         <slot name="header" :ctx="ctx" />
-      </div>
-      <div v-if="showHeaderAdd" class="ct-page-actions">
-        <el-button
-          v-if="showHeaderAdd"
-          type="primary"
-          :icon="Plus"
-          data-role="header-add"
-          @click="ctx.openCreate()"
-        >
-          {{ t('button.add') }}
-        </el-button>
       </div>
     </div>
     <slot name="header-extra" :ctx="ctx" />
@@ -393,7 +356,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   padding: 0;
 }
 
-/* 页头一行：标题/说明在左，新增在右；与设计稿的 24px 标题 / 36px 主按钮一致 */
+/* 页头一行：标题/说明在左；新增统一放在下方工具栏最左侧 */
 .ct-page-head {
   flex-shrink: 0;
   display: flex;
@@ -404,18 +367,6 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 .ct-page-heading {
   flex: 1 1 auto;
   min-width: 0;
-}
-.ct-page-actions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ct-page-actions :deep(.el-button) {
-  height: 36px;
-  padding: 0 14px;
-  margin-left: 0;
-  font-size: 13px;
 }
 .ct-share-banner {
   margin-bottom: 0;
@@ -520,12 +471,6 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     align-items: stretch;
     flex-direction: column;
     gap: 11px;
-  }
-  .ct-page-actions {
-    width: 100%;
-  }
-  .ct-page-actions :deep(.el-button) {
-    flex: 1 1 0;
   }
   .ct-filter,
   .ct-panel {
