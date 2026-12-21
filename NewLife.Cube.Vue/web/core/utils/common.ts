@@ -48,13 +48,6 @@ export function getResponse(
 
   // 处理新的标准API响应格式
   if ('code' in response && typeof response.code === 'number') {
-    const apiResponse = response as {
-      code: number;
-      message?: string | null;
-      data?: unknown;
-      traceId?: string | null;
-    };
-
     // 不在这里处理成功/失败逻辑，让 API 包装器来处理
     return response;
   }

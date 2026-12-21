@@ -32,7 +32,7 @@ const PageHeaderComp: Component = headerLoader
   : inject(ListPageHeaderKey, DefaultListPageHeader);
 
 /** 操作列宽下限：详情/编辑/删除三个按钮加内边距，窄屏下不再换行挤压 */
-const grid: CubeGridFlags = { actionWidth: 200, ...(pageGrid ?? {}) };
+const grid: CubeGridFlags = { actionWidth: 200, ...pageGrid };
 </script>
 
 <template>

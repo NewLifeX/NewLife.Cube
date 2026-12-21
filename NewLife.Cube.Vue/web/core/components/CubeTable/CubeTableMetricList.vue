@@ -5,7 +5,7 @@
  * 只负责把 `metrics` 数组或 `#metrics` 插槽渲染成「图标 + 名称 + 值 + 环比」，
  * 行高、右侧控件与边框由宿主决定。
  */
-import { density, type CubeDisplayDensity } from './useCubeDisplayDensity';
+import { density as currentDensity, type CubeDisplayDensity } from './useCubeDisplayDensity';
 import type { CubeEngineContext } from '../../engine/types';
 import type { CubeTableMetric } from './types';
 
@@ -22,7 +22,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div v-if="$slots.metrics || metrics.length || rows.length" class="ctm-metrics" :data-density="props.density ?? density">
+  <div v-if="$slots.metrics || metrics.length || rows.length" class="ctm-metrics" :data-density="props.density ?? currentDensity">
     <slot name="metrics" :ctx="ctx" :metrics="props.metrics">
       <template v-for="(item, index) in props.metrics" :key="item.label">
         <div v-if="index > 0" class="ctm-divider"></div>

@@ -8,7 +8,6 @@ import path from 'node:path';
  * 只做「不改动密码」的负向验证：两次输入不一致走前端拦截，旧密码错误由后端拒绝。
  * 真正改密会让后续用例登录失效，留给人工验证。
  */
-const apiBase = process.env.PLAYWRIGHT_API_URL || 'https://localhost:7116';
 const dbPath = process.env.E2E_DB_PATH || path.resolve(process.cwd(), '../../Bin/Data/Membership.db');
 
 /** 直接读取 SQLite 中 admin 的密码哈希，避免失败改密后登录接口短暂不可用影响断言 */
