@@ -110,7 +110,10 @@ internal static class PageMetaBuilder
             ? starWeb.Replace("{traceId}", "{TraceId}", StringComparison.OrdinalIgnoreCase)
             : starWeb.TrimEnd('/') + "/trace?id={TraceId}";
         field.Target ??= "_blank";
-        if (field.Text.IsNullOrEmpty()) field.Text = "追踪";
+        // 在请求期填入文字和提示，按当前请求语言本地化；不能在静态构造里写死中文。
+        // 字段文字使用已有的 Trace 词条，提示复用 MVC 同一词条，确保 31 种语言都有译文。
+        field.Text ??= L.T("Trace");
+        field.Title ??= L.T("Distributed tracing for APM; restores the call chain of this event");
     }
 
     /// <summary>构建搜索区查询项</summary>

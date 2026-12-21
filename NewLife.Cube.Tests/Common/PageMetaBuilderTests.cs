@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NewLife.Cube.ViewModels;
 using XCode.Membership;
@@ -8,6 +9,7 @@ using Xunit;
 namespace NewLife.Cube.Tests.Common;
 
 /// <summary>meta 视图构建测试</summary>
+[Collection("ConfigLocalization")]
 public class PageMetaBuilderTests
 {
     #region 辅助
@@ -199,13 +201,58 @@ public class PageMetaBuilderTests
     [Fact(DisplayName = "TraceId 自动生成星尘追踪链接")]
     public void ApplyTraceUrl_BuildsStarWebLink()
     {
+        var prev = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
+            var trace = List("TraceId", "追踪");
+
+            PageMetaBuilder.ApplyTraceUrl([trace], "https://star.example.com/");
+
+            Assert.Equal("https://star.example.com/trace?id={TraceId}", trace.Url);
+            Assert.Equal("_blank", trace.Target);
+            Assert.Equal("追踪", trace.Text);
+            Assert.Equal("链路追踪，用于APM性能追踪定位，还原该事件的调用链", trace.Title);
+        }
+        finally
+        {
+            Localization.Culture = prev;
+        }
+    }
+
+    [Fact(DisplayName = "TraceId 链接文字和提示按请求语言本地化")]
+    public void ApplyTraceUrl_LocalizesTextAndTitle()
+    {
+        var prev = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("en-US");
+            var en = List("TraceId", "Trace");
+            PageMetaBuilder.ApplyTraceUrl([en], "https://star.example.com");
+            Assert.Equal("Trace", en.Text);
+            Assert.Equal("Distributed tracing for APM; restores the call chain of this event", en.Title);
+
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
+            var zh = List("TraceId", "追踪");
+            PageMetaBuilder.ApplyTraceUrl([zh], "https://star.example.com");
+            Assert.Equal("追踪", zh.Text);
+            Assert.NotEqual(en.Title, zh.Title);
+        }
+        finally
+        {
+            Localization.Culture = prev;
+        }
+    }
+
+    [Fact(DisplayName = "未配置星尘地址时不生成追踪链接和链接文字")]
+    public void ApplyTraceUrl_WithoutStarWebKeepsPlainField()
+    {
         var trace = List("TraceId", "追踪");
 
-        PageMetaBuilder.ApplyTraceUrl([trace], "https://star.example.com/");
+        PageMetaBuilder.ApplyTraceUrl([trace], String.Empty);
 
-        Assert.Equal("https://star.example.com/trace?id={TraceId}", trace.Url);
-        Assert.Equal("_blank", trace.Target);
-        Assert.Equal("追踪", trace.Text);
+        Assert.True(trace.Url.IsNullOrEmpty());
+        Assert.True(trace.Text.IsNullOrEmpty());
     }
 
     [Fact(DisplayName = "TraceId 链接支持 {traceId} 模板且不覆盖控制器自定义链接")]

@@ -45,6 +45,27 @@ public class LogControllerSearchTests
         Assert.Equal("Q", keyword.Name);
     }
 
+    [Fact(DisplayName = "日志列表：TraceId 链接文字与地址交给请求期生成，不写死中文")]
+    public void ListFields_TraceIdDefersLinkToRequest()
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(LogController).TypeHandle);
+
+        var prop = typeof(LogController).GetProperty(
+            "ListFields",
+            BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        Assert.NotNull(prop);
+
+        var fields = Assert.IsType<FieldCollection>(prop!.GetValue(null));
+        var trace = Assert.IsType<ListField>(fields.GetField("TraceId"));
+        Assert.Equal("Trace", trace.DisplayName);
+        Assert.Equal("_blank", trace.Target);
+        Assert.True(trace.Url.IsNullOrEmpty());
+        Assert.True(trace.Text.IsNullOrEmpty());
+        Assert.NotNull(trace.DataVisible);
+        Assert.False(trace.DataVisible!(new XLog { TraceId = "" }));
+        Assert.True(trace.DataVisible!(new XLog { TraceId = "abc" }));
+    }
+
     private sealed class EmptyLogController : LogController
     {
         protected override IEnumerable<XLog> Search(Pager p) => [];

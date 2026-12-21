@@ -68,19 +68,11 @@ public class LogController : ReadOnlyEntityController<XLog>
             var df = ListFields.GetField("TraceId") as ListField;
             if (df != null)
             {
-                // 单元格与列头都用中文，避免日志页出现未翻译的英文 Trace
-                df.DisplayName = L.T("Trace");
-                df.Title = "Distributed trace used by APM to locate performance issues and restore the call chain of this event";
+                // 保留英文源文，由请求期本地化输出当前语言的列头/链接文字；
+                // TraceUrl 也由 Meta 按请求时的星尘地址生成，避免静态构造时 StarWeb 尚未解析。
+                df.DisplayName = "Trace";
                 df.Target = "_blank";
                 df.DataVisible = e => !(e as XLog).TraceId.IsNullOrEmpty();
-
-                // TraceUrl 模板：星尘Web地址 + trace?id={TraceId}，支持配置直接含 {traceId} 占位符
-                var web = CubeSetting.Current.StarWeb;
-                if (!web.IsNullOrEmpty())
-                    df.Url = web.Contains("{traceId}") ? web.Replace("{traceId}", "{TraceId}") : web.TrimEnd('/') + "/trace?id={TraceId}";
-                else
-                    // 未配置星尘地址时原样显示 Trace 列头，避免出现未翻译的 TraceId 字段名
-                    df.Header = L.T("Trace");
 
                 df.MinWidth = 80;
                 df.MaxWidth = 160;
