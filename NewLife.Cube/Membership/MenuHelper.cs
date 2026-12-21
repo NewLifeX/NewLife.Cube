@@ -119,9 +119,8 @@ public static partial class MenuHelper
 
         var list = new List<IMenu>();
 
-        // 所有控制器
-        var types = areaType.Assembly.GetTypes();
-        var controllerTypes = types.Where(e => e.Name.EndsWith("Controller") && e.Namespace == nameSpace).ToList();
+        // 所有控制器。除区域所在程序集外，还扫描已加载的其它程序集，支持皮肤包扩展共享区域（如 Admin/Cube）
+        var controllerTypes = GetAreaControllerTypes(areaType, nameSpace);
         if (controllerTypes.Count == 0) return list;
 
         var attArea = areaType.GetCustomAttribute<MenuAttribute>();
@@ -314,6 +313,52 @@ public static partial class MenuHelper
                 Role.CheckRole();
             }, TaskCreationOptions.LongRunning);
             task.Wait(5_000);
+        }
+
+        return list;
+    }
+
+    /// <summary>获取区域控制器类型。包含区域所在程序集与已加载其它程序集中的同命名空间控制器</summary>
+    /// <param name="areaType">区域类型</param>
+    /// <param name="nameSpace">控制器命名空间</param>
+    /// <returns>控制器类型列表</returns>
+    internal static IList<Type> GetAreaControllerTypes(Type areaType, String nameSpace)
+    {
+        var list = new List<Type>();
+        var seen = new HashSet<String>(StringComparer.Ordinal);
+        var areaAssembly = areaType.Assembly;
+
+        void AddAssembly(Assembly assembly)
+        {
+            if (assembly == null || assembly.IsDynamic) return;
+
+            Type[] types;
+            try
+            {
+                types = assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                types = ex.Types.Where(e => e != null).ToArray()!;
+            }
+            catch
+            {
+                return;
+            }
+
+            foreach (var type in types)
+            {
+                if (type == null || type.Namespace != nameSpace || !type.Name.EndsWith("Controller")) continue;
+                if (type.IsAbstract || type.IsGenericTypeDefinition) continue;
+                if (seen.Add(type.FullName ?? type.Name)) list.Add(type);
+            }
+        }
+
+        // 区域自身程序集优先，再补其它程序集；按加载顺序去重，保持菜单生成顺序稳定
+        AddAssembly(areaAssembly);
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (assembly != areaAssembly) AddAssembly(assembly);
         }
 
         return list;
