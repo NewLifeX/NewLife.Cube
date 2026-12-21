@@ -268,7 +268,6 @@ export function createCubeEngine(
   }
 
   const listFailed = ref(false);
-  let lastSent: { query: Record<string, unknown>; page: number; size: number; share: boolean } | null = null;
   const retryList = () => load();
 
   /** 统一包裹取数：维护 loading、收敛错误、避免未捕获 rejection */
@@ -302,7 +301,6 @@ export function createCubeEngine(
       const shared = shareToken.value.length > 0;
       const query = shared ? { ...lockedQuery } : { ...currentQuery() };
       const attempt = { query, page: normalizePageIndex(pageIndex.value), size: sizePerPage.value, share: shared };
-      lastSent = attempt;
       const res = await deps.http({
         url: shared ? `${type.value}/shared` : type.value,
         method: 'get',

@@ -97,7 +97,7 @@ function render() {
   const size = width > 0 && height > 0 ? { width, height } : { autoFit: true };
 
   // 各图型 options 结构不同，注册表已按 never 收敛，此处一次性转型
-  plot = new Plot(el, { ...size, ...(options ?? {}) } as never);
+  plot = new Plot(el, { ...size, ...options } as never);
   setTimeout(() => plot?.render?.(), 0);
 }
 

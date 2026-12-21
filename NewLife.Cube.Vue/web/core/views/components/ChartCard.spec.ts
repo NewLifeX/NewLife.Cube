@@ -14,7 +14,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { messages } from '@newlifex/cube/i18n';
 import { mount, flushPromises } from '@vue/test-utils';
-import { ref, nextTick } from 'vue';
+import { nextTick } from 'vue';
 import ElementPlus from 'element-plus';
 import ChartCard from './ChartCard.vue';
 import { testI18n } from '../../__tests__/helpers/i18n';

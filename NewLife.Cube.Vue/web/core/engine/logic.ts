@@ -65,7 +65,7 @@ export function mergeQueryFilters(
   base?: Record<string, unknown> | null,
   overlay?: Record<string, unknown> | null,
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...(base ?? {}) };
+  const out: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(overlay ?? {})) {
     if (value === undefined || value === null || value === '') continue;
     if (Array.isArray(value) && value.length === 0) continue;

@@ -45,7 +45,7 @@ test.describe('登录页语言切换', () => {
     await page.route('**/Cube/Site*', async (route) => {
       const response = await route.fetch();
       const body = await response.json();
-      body.data = { ...(body.data ?? {}), name: 'E2E 站点' };
+      body.data = { ...body.data, name: 'E2E 站点' };
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     });
 

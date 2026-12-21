@@ -198,7 +198,7 @@ export function setPermissionFlag(
 ): RolePermissionChecked {
   return {
     ...checked,
-    [rowId]: { ...(checked[rowId] ?? {}), [flagValue]: on },
+    [rowId]: { ...checked[rowId], [flagValue]: on },
   };
 }
 
@@ -216,7 +216,7 @@ function applyGrantToRows(
   const next: RolePermissionChecked = { ...checked };
   for (const row of rows) {
     if (!rowIds.has(row.id)) continue;
-    const current = { ...(next[row.id] ?? {}) };
+    const current = { ...next[row.id] };
     for (const rawFlag of Object.keys(row.flagNames)) {
       const flag = Number(rawFlag);
       if (restricted && flag !== READONLY_FLAG) continue;
