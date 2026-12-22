@@ -178,6 +178,7 @@
 | `AttachmentStorage` | String | "Local" | 附件存储类型。Local本地磁盘，Oss阿里云，Cos腾讯云，Qiniu七牛，EasyIO易对象 |
 | `ObjectStorageServer` | String | "" | 对象存储服务器。OSS/COS/七牛S3兼容端点，如 oss-cn-beijing.aliyuncs.com |
 | `ObjectStorageBucket` | String | "" | 对象存储桶。OSS/COS/七牛存储桶名称 |
+| `ObjectStoragePrefix` | String | "" | 对象存储目录前缀。桶内目录，如 idp/test/windows/important；为空放在桶根 |
 | `ObjectStorageRegion` | String | "cn-north-1" | 对象存储区域。用于S3签名作用域，如 cn-beijing / ap-beijing / cn-east-1 |
 | `ObjectStorageAppId` | String | "" | 对象存储应用标识。AccessKeyId |
 | `ObjectStorageSecret` | String | "" | 对象存储应用密钥。AccessKeySecret |

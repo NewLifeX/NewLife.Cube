@@ -122,6 +122,7 @@ public static class FileStorageExtensions
                     Secret = set.ObjectStorageSecret,
                     Bucket = set.ObjectStorageBucket,
                     Region = set.ObjectStorageRegion,
+                    Prefix = set.ObjectStoragePrefix,
                 };
 
             storage = new ObjectAttachmentStorage { Storage = oss, Name = type };

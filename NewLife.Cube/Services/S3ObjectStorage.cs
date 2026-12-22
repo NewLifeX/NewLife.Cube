@@ -42,6 +42,10 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
     /// <summary>区域。用于签名作用域，如 cn-beijing / ap-beijing / cn-east-1</summary>
     public String Region { get; set; } = "cn-north-1";
 
+    /// <summary>对象键前缀。桶内目录前缀，如 idp/test/windows/important，为空表示直接放在桶根</summary>
+    /// <remarks>读写删除与预签名共用同一前缀，保证同一附件的写入键与读取键一致；首尾斜杠会自动规范化</remarks>
+    public String Prefix { get; set; }
+  
     /// <summary>是否使用虚拟主机风格。为真时Url为 https://Bucket.Server/Key；为假时 https://Server/Bucket/Key</summary>
     /// <remarks>阿里云OSS的二级域名端点强制虚拟主机风格，置为 false 会被拒绝（SecondLevelDomainForbidden）</remarks>
     public Boolean UseVirtualHost { get; set; } = true;
@@ -262,9 +266,11 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
         if (!server.StartsWithIgnoreCase("http://", "https://")) server = "https://" + server;
         server = server.TrimEnd('/');
 
-        // 对象键去掉前导斜杠，避免拼出双斜杠
+        // 对象键先去首尾斜杠，再拼目录前缀，避免出现双斜杠或前缀被截断
         var objectKey = (id ?? String.Empty).TrimStart('/');
-
+        var prefix = (Prefix ?? String.Empty).Trim('/');
+        if (!prefix.IsNullOrEmpty()) objectKey = prefix + "/" + objectKey;
+      
         // 虚拟主机风格：/Key 挂在 Bucket.Server 上；路径风格：/Bucket/Key
         // 阿里云OSS二级域名端点只接受虚拟主机风格，路径风格会返回 SecondLevelDomainForbidden
         String baseUrl;
