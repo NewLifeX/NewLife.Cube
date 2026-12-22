@@ -9,7 +9,7 @@ using NewLife.Log;
 
 namespace NewLife.Cube.Services;
 
-/// <summary>S3兼容对象存储。基于AWS SigV4签名，路径风格访问，对接阿里云OSS、腾讯云COS、七牛Kodo</summary>
+/// <summary>S3兼容对象存储。基于AWS SigV4签名，对接阿里云OSS、腾讯云COS、七牛Kodo</summary>
 /// <remarks>
 /// 三家云厂商均支持S3兼容协议，通过端点与区域配置切换，无需引入各家SDK。
 /// <code>
@@ -21,6 +21,8 @@ namespace NewLife.Cube.Services;
 /// Server = "s3-cn-east-1.qiniucs.com", Bucket = "mybucket", Region = "cn-east-1"
 /// </code>
 /// 上传使用UNSIGNED-PAYLOAD流式传输，避免大文件整体缓冲。
+/// 阿里云OSS的二级域名端点只接受虚拟主机风格，故默认使用 <see cref="UseVirtualHost"/> 为真的虚拟主机风格（https://Bucket.Server/Key），
+/// S3兼容端点或自建MinIO等场景可显式置为 false 使用路径风格（https://Server/Bucket/Key）。
 /// </remarks>
 public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDisposable
 {
@@ -39,6 +41,10 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
 
     /// <summary>区域。用于签名作用域，如 cn-beijing / ap-beijing / cn-east-1</summary>
     public String Region { get; set; } = "cn-north-1";
+
+    /// <summary>是否使用虚拟主机风格。为真时Url为 https://Bucket.Server/Key；为假时 https://Server/Bucket/Key</summary>
+    /// <remarks>阿里云OSS的二级域名端点强制虚拟主机风格，置为 false 会被拒绝（SecondLevelDomainForbidden）</remarks>
+    public Boolean UseVirtualHost { get; set; } = true;
 
     /// <summary>预签名Url有效期。默认3600秒</summary>
     public Int32 ExpireSeconds { get; set; } = 3600;
@@ -256,8 +262,25 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
         if (!server.StartsWithIgnoreCase("http://", "https://")) server = "https://" + server;
         server = server.TrimEnd('/');
 
-        // 路径风格：/Bucket/Key
-        var canonicalUri = EncodePath("/" + Bucket + "/" + id);
+        // 对象键去掉前导斜杠，避免拼出双斜杠
+        var objectKey = (id ?? String.Empty).TrimStart('/');
+
+        // 虚拟主机风格：/Key 挂在 Bucket.Server 上；路径风格：/Bucket/Key
+        // 阿里云OSS二级域名端点只接受虚拟主机风格，路径风格会返回 SecondLevelDomainForbidden
+        String baseUrl;
+        String canonicalUri;
+        if (UseVirtualHost)
+        {
+            var scheme = server[..(server.IndexOf("://", StringComparison.Ordinal) + 3)];
+            var hostPart = server[scheme.Length..];
+            baseUrl = scheme + Bucket + "." + hostPart;
+            canonicalUri = EncodePath("/" + objectKey);
+        }
+        else
+        {
+            baseUrl = server;
+            canonicalUri = EncodePath("/" + Bucket + "/" + objectKey);
+        }
 
         // 预签名：查询参数包含X-Amz-*，签名后追加X-Amz-Signature
         String canonicalQuery;
@@ -277,13 +300,30 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
         else
             canonicalQuery = "";
 
-        var uri = new Uri(server + canonicalUri);
+        var uri = new Uri(baseUrl + canonicalUri);
         var host = uri.Authority;
-        var payload = presign ? "UNSIGNED-PAYLOAD" : (payloadHash ?? _emptyHash);
 
-        var canonicalRequest = $"{method}\n{canonicalUri}\n{canonicalQuery}\n" +
-            $"host:{host}\nx-amz-content-sha256:{payload}\nx-amz-date:{amzDate}\n" +
-            $"host;x-amz-content-sha256;x-amz-date\n{payload}";
+        // SigV4 canonicalRequest：canonicalHeaders 之后必须留一个空行，再接 signedHeaders。
+        // 缺少该空行会让服务端算出的 hash 与本地不同（SignatureDoesNotMatch）。
+        // 预签名只签 host（与 X-Amz-SignedHeaders=host 对齐）；普通请求签 host + 两个 x-amz-* 头。
+        String canonicalRequest;
+        String payload;
+        if (presign)
+        {
+            payload = "UNSIGNED-PAYLOAD";
+            canonicalRequest = $"{method}\n{canonicalUri}\n{canonicalQuery}\n" +
+                $"host:{host}\n" +
+                $"\n" +
+                $"host\n{payload}";
+        }
+        else
+        {
+            payload = payloadHash ?? _emptyHash;
+            canonicalRequest = $"{method}\n{canonicalUri}\n{canonicalQuery}\n" +
+                $"host:{host}\nx-amz-content-sha256:{payload}\nx-amz-date:{amzDate}\n" +
+                $"\n" +
+                $"host;x-amz-content-sha256;x-amz-date\n{payload}";
+        }
 
         var sts = $"AWS4-HMAC-SHA256\n{amzDate}\n{scope}\n{Sha256Hex(canonicalRequest)}";
 
@@ -291,7 +331,8 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
         key = HmacSha256(key, Region);
         key = HmacSha256(key, "s3");
         key = HmacSha256(key, "aws4_request");
-        var signature = HmacSha256(key, sts).ToHex();
+        // SigV4 规范要求十六进制哈希与签名一律小写；大写会导致服务端算出的签名不匹配
+        var signature = Convert.ToHexString(HmacSha256(key, sts)).ToLowerInvariant();
 
         var url = uri.AbsoluteUri;
         if (presign)
@@ -304,7 +345,8 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
     private static String Sha256Hex(String data)
     {
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(data));
-        return hash.ToHex();
+        // SigV4 要求小写十六进制
+        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     private static Byte[] HmacSha256(Byte[] key, String data)
@@ -315,7 +357,7 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
 
     /// <summary>URI编码。按RFC3986编码，保留安全字符</summary>
     /// <param name="value">待编码字符串</param>
-    /// <param name="encodeSlash">是否编码斜杠</param>
+    /// <param name="encodeSlash">是否编码斜杠。为真时斜杠编码为 %2F，为假时原样保留（用于路径分段拼接）</param>
     /// <returns></returns>
     private static String UriEncode(String value, Boolean encodeSlash)
     {
@@ -324,7 +366,7 @@ public class S3ObjectStorage : IObjectStorage, ILogFeature, ITracerFeature, IDis
         {
             var c = (Char)b;
             if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' ||
-                c == '-' || c == '_' || c == '.' || c == '~' || c == '/' && encodeSlash)
+                c == '-' || c == '_' || c == '.' || c == '~' || c == '/' && !encodeSlash)
                 sb.Append(c);
             else
                 sb.Append('%').Append(b.ToString("X2"));
