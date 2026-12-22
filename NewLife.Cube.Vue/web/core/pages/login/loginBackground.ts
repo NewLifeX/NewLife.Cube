@@ -16,7 +16,13 @@ const MAX_URL_LENGTH = 2048;
 const ALLOWED_URL = /^(?:https:\/\/|\/(?!\/))[^\s"'\\<>]+$/i;
 
 /** 控制字符（换行、制表等会破坏样式声明） */
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
 
 /** 读取登录背景请求的可选参数 */
 export interface LoginBackgroundRequestOptions {
@@ -38,7 +44,7 @@ export function sanitizeLoginBackground(value: unknown): string {
   if (typeof value !== 'string') return '';
   const url = value.trim();
   if (!url || url.length > MAX_URL_LENGTH) return '';
-  if (CONTROL_CHARS.test(url)) return '';
+  if (hasControlChars(url)) return '';
   if (!ALLOWED_URL.test(url)) return '';
   return url;
 }

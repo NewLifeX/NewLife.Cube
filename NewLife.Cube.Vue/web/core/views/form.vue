@@ -225,7 +225,7 @@ useUnsavedLeave(() => leaveReady.value && isFormDirty(renderModelValue.value, sa
 let unregisterFill: (() => void) | null = null;
 onMounted(() => {
   unregisterFill = registerAiFillTarget((values) => {
-    const model = auto.value ? internalModelValue.value : { ...(props.modelValue ?? {}) };
+    const model = auto.value ? internalModelValue.value : { ...props.modelValue };
     for (const [key, value] of Object.entries(values)) model[resolveKey(model, key)] = value;
     if (auto.value) internalModelValue.value = { ...model };
   });

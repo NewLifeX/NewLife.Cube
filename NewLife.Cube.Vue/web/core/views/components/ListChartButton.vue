@@ -78,7 +78,7 @@ const buttons = computed<ChartButton[]>(() => {
 });
 
 const visible = ref(false);
-const charts = ref<ChartEntry[]>([]);
+const chartEntries = ref<ChartEntry[]>([]);
 /** 正在取数的按钮分组，让 loading 只作用在被点的那个按钮上 */
 const loadingKey = ref('');
 let latest = 0;
@@ -108,11 +108,11 @@ async function open(key: string, declarations: CubeChartItem[]): Promise<void> {
       return;
     }
     const localized = declarations.map((item) => translateChartDeclaration(item, (key) => t(key)));
-    charts.value = buildChartEntries(
+    chartEntries.value = buildChartEntries(
       localized,
       responses.map((res) => res.ok ? localizeChartData(res.data, (key) => t(key)) : null),
     );
-    if (!charts.value.length) {
+    if (!chartEntries.value.length) {
       ElMessage.warning(t('listChart.empty'));
       return;
     }
@@ -134,5 +134,5 @@ async function open(key: string, declarations: CubeChartItem[]): Promise<void> {
   >
     {{ button.label }}
   </el-button>
-  <ChartDialog v-model:visible="visible" :charts="charts" />
+  <ChartDialog v-model:visible="visible" :charts="chartEntries" />
 </template>

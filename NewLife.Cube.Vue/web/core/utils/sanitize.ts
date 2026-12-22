@@ -31,7 +31,7 @@ const SAFE_STYLE_PROPERTIES = new Set([
 ]);
 
 const SAFE_COLOR = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*[\d\s.,%/]+\)|hsla?\(\s*[\d\s.,%deg]+\)|[a-z]+)$/i;
-const SAFE_FONT_FAMILY = /^[a-z0-9\s,'"\-]+$/i;
+const SAFE_FONT_FAMILY = /^[a-z0-9\s,'"-]+$/i;
 const SAFE_FONT_SIZE_KEYWORD = /^(?:xx-small|x-small|small|medium|large|x-large|xx-large)$/i;
 
 type StyleRange = readonly [number, number];
@@ -90,7 +90,13 @@ const SAFE_STYLE_VALUES: Record<string, (value: string) => boolean> = {
 /** 浏览器解析 URL 前会移除的制表/换行符，`ht\ttp:` 因此仍按 http: 处理 */
 const URL_TAB_OR_NEWLINE = /[\t\n\r]/g;
 /** 浏览器解析 URL 前会剥掉的首尾控制字符与空格（U+0000–U+0020） */
-const URL_EDGE_CONTROLS = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g;
+function trimUrlEdgeControls(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value.charCodeAt(start) <= 0x20) start++;
+  while (end > start && value.charCodeAt(end - 1) <= 0x20) end--;
+  return value.slice(start, end);
+}
 /** 链接允许的协议；无协议的相对地址另行放行 */
 const SAFE_LINK = /^(?:https?:|mailto:|tel:)/i;
 /** 图片 data URL 仅放行常见位图；SVG 等可执行内容不放行 */
@@ -99,12 +105,12 @@ const SAFE_IMAGE_DATA = /^data:image\/(?:png|jpe?g|gif|webp|bmp|avif);base64,[a-
 const MAX_IMAGE_DIMENSION = 1024;
 /** 按浏览器口径归一 URL：先去内部制表/换行，再剥首尾控制字符与空格 */
 function normalizeUrl(value: string): string {
-  return value.replace(URL_TAB_OR_NEWLINE, '').replace(URL_EDGE_CONTROLS, '');
+  return trimUrlEdgeControls(value.replace(URL_TAB_OR_NEWLINE, ''));
 }
 
 /** 是否带协议（不带协议视为相对地址 / 锚点） */
 function hasScheme(value: string): boolean {
-  return /^[a-z][a-z0-9+.\-]*:/i.test(value);
+  return /^[a-z][a-z0-9+.-]*:/i.test(value);
 }
 
 /** 链接是否安全：允许 http(s)/mailto/tel 与相对地址 */

@@ -13,7 +13,7 @@ using Xunit;
 namespace NewLife.Cube.Tests.Services;
 
 /// <summary>
-/// 覆盖 <see cref="S3ObjectStorage"/> 的SigV4签名与S3操作，验证Authorization头、路径风格Url与预签名Url。
+/// 覆盖 <see cref="S3ObjectStorage"/> 的SigV4签名与S3操作，验证Authorization头、虚拟主机/路径风格Url与预签名Url。
 /// </summary>
 public class S3ObjectStorageTests
 {
@@ -52,6 +52,17 @@ public class S3ObjectStorageTests
         Region = "cn-beijing",
     };
 
+    /// <summary>路径风格客户端。用于验证非阿里云二级域名端点的兼容场景</summary>
+    private static TestS3 CreatePathStyleClient() => new()
+    {
+        Server = "s3.example.test",
+        AppId = "testkey",
+        Secret = "testsecret",
+        Bucket = "mybucket",
+        Region = "us-east-1",
+        UseVirtualHost = false,
+    };
+
     [Fact]
     [System.ComponentModel.DisplayName("PutAsync_发送Authorization签名头与内容")]
     public async Task PutAsync_UploadsWithSignature()
@@ -63,7 +74,7 @@ public class S3ObjectStorageTests
 
         var req = client.Handler.LastRequest!;
         Assert.Equal(HttpMethod.Put, req.Method);
-        Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt", req.RequestUri!.AbsoluteUri);
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", req.RequestUri!.AbsoluteUri);
 
         var auth = req.Headers.GetValues("Authorization").First();
         Assert.StartsWith("AWS4-HMAC-SHA256 Credential=testkey/", auth);
@@ -92,7 +103,7 @@ public class S3ObjectStorageTests
 
         var req = client.Handler.LastRequest!;
         Assert.Equal(HttpMethod.Get, req.Method);
-        Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt", req.RequestUri!.AbsoluteUri);
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", req.RequestUri!.AbsoluteUri);
         Assert.Contains("AWS4-HMAC-SHA256", req.Headers.GetValues("Authorization").First());
     }
 
@@ -118,7 +129,7 @@ public class S3ObjectStorageTests
 
         Assert.Equal(1, count);
         Assert.Equal(HttpMethod.Delete, client.Handler.LastRequest!.Method);
-        Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
     }
 
     [Fact]
@@ -130,7 +141,7 @@ public class S3ObjectStorageTests
         var url = await client.GetUrlAsync("dir/test.txt");
 
         Assert.NotNull(url);
-        Assert.StartsWith("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt?", url);
+        Assert.StartsWith("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt?", url);
         Assert.Contains("X-Amz-Algorithm=AWS4-HMAC-SHA256", url);
         Assert.Contains("X-Amz-Credential=testkey", url);
         Assert.Contains("X-Amz-Expires=3600", url);
@@ -149,5 +160,85 @@ public class S3ObjectStorageTests
         // 中文与空格按RFC3986百分号编码
         Assert.Contains("%E9%99%84%E4%BB%B6", url);
         Assert.Contains("%20", url);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("配置前缀后读写删与预签名都落在同一前缀下")]
+    public async Task Prefix_AppliedToAllOperations()
+    {
+        var client = CreateClient();
+        client.Prefix = "idp/test/windows/important";
+
+        const String expected = "https://mybucket.oss-cn-beijing.aliyuncs.com/idp/test/windows/important/dir/test.txt";
+
+        await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+
+        await client.GetAsync("dir/test.txt");
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+
+        var url = await client.GetUrlAsync("dir/test.txt");
+        Assert.StartsWith(expected + "?", url);
+
+        await client.DeleteAsync("dir/test.txt");
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("前缀首尾斜杠自动规范化，空前缀不产生额外斜杠")]
+    public async Task Prefix_NormalizesSlashes()
+    {
+        foreach (var prefix in new[] { "idp/test", "/idp/test/", "//idp/test//" })
+        {
+            var client = CreateClient();
+            client.Prefix = prefix;
+
+            await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+
+            Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/idp/test/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+        }
+
+        var empty = CreateClient();
+        empty.Prefix = "/";
+        await empty.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", empty.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+    }
+  
+    [Fact]
+    [System.ComponentModel.DisplayName("路径风格开关为假时Url形如Server/Bucket/Key")]
+    public async Task PathStyle_UrlHasBucketInPath()
+    {
+        var client = CreatePathStyleClient();
+
+        await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+
+        var req = client.Handler.LastRequest!;
+        Assert.Equal("https://s3.example.test/mybucket/dir/test.txt", req.RequestUri!.AbsoluteUri);
+        Assert.Equal("s3.example.test", req.Headers.Host);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("虚拟主机风格默认开启且Host为Bucket.Server")]
+    public async Task VirtualHost_IsDefaultAndSetsHost()
+    {
+        var client = CreateClient();
+
+        await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+
+        var req = client.Handler.LastRequest!;
+        Assert.True(client.UseVirtualHost);
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", req.RequestUri!.AbsoluteUri);
+        Assert.Equal("mybucket.oss-cn-beijing.aliyuncs.com", req.Headers.Host);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("对象键带前导斜杠时不拼出双斜杠")]
+    public async Task LeadingSlashKey_NoDoubleSlash()
+    {
+        var client = CreateClient();
+
+        await client.PutAsync("/dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
     }
 }

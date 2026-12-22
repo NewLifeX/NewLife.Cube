@@ -105,7 +105,8 @@ describe('SettingsPage 设置中心页面', () => {
     const putCall = h.request.mock.calls.find(
       ([config]) => (config as { method?: string }).method === 'put',
     );
-    expect((putCall?.[0] as { url?: string }).url).toBe('/api/Cube/Vue');
+    expect(putCall).toBeDefined();
+    expect((putCall![0] as { url?: string }).url).toBe('/api/Cube/Vue');
 
     wrapper.unmount();
   });
@@ -127,7 +128,7 @@ describe('SettingsPage 设置中心页面', () => {
       ([config]) => (config as { method?: string }).method === 'put',
     );
     expect(putCall).toBeDefined();
-    expect((putCall?.[0] as { url?: string }).url).toBe('/api/Admin/Cube');
+    expect((putCall![0] as { url?: string }).url).toBe('/api/Admin/Cube');
     expect(useFormSurface().formSurface.value).toBe('modal');
     expect(localStorage.getItem('cube-form-surface')).toBe('modal');
     expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('已保存');

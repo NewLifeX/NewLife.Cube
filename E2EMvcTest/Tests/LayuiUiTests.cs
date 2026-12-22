@@ -96,6 +96,16 @@ public sealed class LayuiUiTests : IAsyncLifetime
 
         var link = _page.Locator(".layui-side .layui-nav-tree a[data-url*='/Admin/User']").First;
         Assert.True(await link.CountAsync() > 0, $"[{testId}] 侧栏缺用户管理入口");
+        // 父菜单的单次点击只能切换一次，不能展开后又立即收起。
+        var group = link.Locator("xpath=ancestor::li[contains(@class,'layui-nav-item')][1]");
+        var toggle = group.Locator(":scope > a").First;
+        if (await link.IsVisibleAsync()) await toggle.ClickAsync();
+        Assert.False(await link.IsVisibleAsync());
+        await toggle.ClickAsync();
+        Assert.True(await link.IsVisibleAsync(), $"[{testId}] 一级菜单未展开");
+        await toggle.ClickAsync();
+        Assert.False(await link.IsVisibleAsync(), $"[{testId}] 一级菜单未收起");
+        await toggle.ClickAsync();
         await link.ClickAsync();
         await _page.WaitForTimeoutAsync(1200);
 

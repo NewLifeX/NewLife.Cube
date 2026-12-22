@@ -18,7 +18,6 @@ import {
   setPermissionFlag,
   toRoleSummary,
   visiblePermissionRows,
-  type RolePermissionChecked,
   type RolePermissionNode,
 } from './role.logic';
 

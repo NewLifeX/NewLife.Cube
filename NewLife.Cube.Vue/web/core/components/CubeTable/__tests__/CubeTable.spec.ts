@@ -14,7 +14,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import ElementPlus from 'element-plus';
 import CubeTable from '../CubeTable.vue';
 import ListPageHeader from '../../../views/components/ListPageHeader.vue';
-import { readDraft, removeDraft, removeSavedDraft, writeDraft } from '../../../utils/formDraft';
+import { readDraft, removeSavedDraft, writeDraft } from '../../../utils/formDraft';
 import { CubeEngineKey } from '../../../engine/useCubeEngine';
 import { FIELDS, makeFakeCtx } from './fakeCtx';
 import { testI18n } from '../../../__tests__/helpers/i18n';

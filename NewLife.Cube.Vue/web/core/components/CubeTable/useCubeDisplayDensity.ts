@@ -1,4 +1,4 @@
-import { readonly, ref } from 'vue';
+import { ref } from 'vue';
 
 export type CubeDisplayDensity = 'compact' | 'medium' | 'comfortable';
 const d = ref<CubeDisplayDensity>('medium');
