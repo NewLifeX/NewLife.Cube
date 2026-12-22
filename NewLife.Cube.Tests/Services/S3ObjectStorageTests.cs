@@ -150,4 +150,46 @@ public class S3ObjectStorageTests
         Assert.Contains("%E9%99%84%E4%BB%B6", url);
         Assert.Contains("%20", url);
     }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("配置前缀后读写删与预签名都落在同一前缀下")]
+    public async Task Prefix_AppliedToAllOperations()
+    {
+        var client = CreateClient();
+        client.Prefix = "idp/test/windows/important";
+
+        const String expected = "https://oss-cn-beijing.aliyuncs.com/mybucket/idp/test/windows/important/dir/test.txt";
+
+        await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+
+        await client.GetAsync("dir/test.txt");
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+
+        var url = await client.GetUrlAsync("dir/test.txt");
+        Assert.StartsWith(expected + "?", url);
+
+        await client.DeleteAsync("dir/test.txt");
+        Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+    }
+
+    [Fact]
+    [System.ComponentModel.DisplayName("前缀首尾斜杠自动规范化，空前缀不产生额外斜杠")]
+    public async Task Prefix_NormalizesSlashes()
+    {
+        foreach (var prefix in new[] { "idp/test", "/idp/test/", "//idp/test//" })
+        {
+            var client = CreateClient();
+            client.Prefix = prefix;
+
+            await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+
+            Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/idp/test/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+        }
+
+        var empty = CreateClient();
+        empty.Prefix = "/";
+        await empty.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
+        Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt", empty.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+    }
 }

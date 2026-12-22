@@ -609,6 +609,11 @@ public class CubeSetting : Config<CubeSetting>
     [Category("Storage")]
     public String ObjectStorageBucket { get; set; }
 
+    /// <summary>对象存储目录前缀。桶内目录，如 idp/test/windows/important，为空表示放在桶根</summary>
+    [Description("Object storage prefix. Directory inside the bucket, such as idp/test/windows/important; empty puts objects at the bucket root")]
+    [Category("Storage")]
+    public String ObjectStoragePrefix { get; set; }
+
     /// <summary>对象存储区域。用于S3签名作用域，如 cn-beijing / ap-beijing / cn-east-1</summary>
     [Description("Object storage region. S3 signing scope, such as cn-beijing / ap-beijing / cn-east-1")]
     [Category("Storage")]
