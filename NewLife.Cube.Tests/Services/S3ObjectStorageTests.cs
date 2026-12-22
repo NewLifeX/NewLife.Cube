@@ -169,7 +169,7 @@ public class S3ObjectStorageTests
         var client = CreateClient();
         client.Prefix = "idp/test/windows/important";
 
-        const String expected = "https://oss-cn-beijing.aliyuncs.com/mybucket/idp/test/windows/important/dir/test.txt";
+        const String expected = "https://mybucket.oss-cn-beijing.aliyuncs.com/idp/test/windows/important/dir/test.txt";
 
         await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
         Assert.Equal(expected, client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
@@ -195,13 +195,13 @@ public class S3ObjectStorageTests
 
             await client.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
 
-            Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/idp/test/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+            Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/idp/test/dir/test.txt", client.Handler.LastRequest!.RequestUri!.AbsoluteUri);
         }
 
         var empty = CreateClient();
         empty.Prefix = "/";
         await empty.PutAsync("dir/test.txt", new ArrayPacket("x"u8.ToArray()));
-        Assert.Equal("https://oss-cn-beijing.aliyuncs.com/mybucket/dir/test.txt", empty.Handler.LastRequest!.RequestUri!.AbsoluteUri);
+        Assert.Equal("https://mybucket.oss-cn-beijing.aliyuncs.com/dir/test.txt", empty.Handler.LastRequest!.RequestUri!.AbsoluteUri);
     }
   
     [Fact]
