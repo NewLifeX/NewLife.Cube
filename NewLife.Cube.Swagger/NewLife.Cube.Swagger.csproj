@@ -51,7 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.Stardust.Extensions" Version="3.11.2026.1204-beta1131" />
+    <PackageReference Include="NewLife.Stardust.Extensions" Version="3.11.2026.1215-beta1623" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
