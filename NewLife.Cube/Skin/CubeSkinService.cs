@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Net.Http.Headers;
 using NewLife.Log;
+using System.Text;
 
 namespace NewLife.Cube;
 
@@ -50,22 +51,59 @@ public static class CubeSkinService
     {
         if (manager == null) return;
 
-        // 入口页面不缓存，切换皮肤后刷新即可加载新皮肤
-        endpoints.MapFallbackToFile("index.html", new StaticFileOptions
-        {
-            FileProvider = new CubeSkinFileProvider(manager),
-            OnPrepareResponse = PrepareSpaResponse
-        });
+        // 星尘浏览器埋点中转端点。注册在 SPA 回退之前，路径带扩展名与否都不会被入口页吞掉
+        CubeStardustBrowser.MapCollect(endpoints);
+
+        // 只匹配非文件路径，带扩展名的缺失资源保持 404；入口页不缓存，切换皮肤后刷新即可加载新皮肤
+        endpoints.MapFallback("{*path:nonfile}", context => HandleSpaFallbackAsync(context, manager));
     }
 
-    /// <summary>入口页面响应处理。不缓存，并显式声明 UTF-8，避免宿主默认 ContentType 缺少 charset 导致中文乱码</summary>
-    /// <param name="context"></param>
-    private static void PrepareSpaResponse(StaticFileResponseContext context)
+    /// <summary>入口页面响应。不缓存、声明 UTF-8，并在启用星尘浏览器埋点时注入 loader 与 traceparent meta</summary>
+    /// <param name="context">请求上下文</param>
+    /// <param name="manager">皮肤管理器</param>
+    private static async Task HandleSpaFallbackAsync(HttpContext context, CubeSkinManager manager)
     {
-        if (!context.File.Name.EqualIgnoreCase("index.html")) return;
+        if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+        {
+            context.Response.Headers["Allow"] = "GET, HEAD";
+            context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
+            return;
+        }
 
-        context.Context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
-        context.Context.Response.ContentType = "text/html; charset=utf-8";
+        var file = new CubeSkinFileProvider(manager).GetFileInfo("index.html");
+        if (!file.Exists)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
+        context.Response.ContentType = "text/html; charset=utf-8";
+
+        var config = CubeStardustBrowser.Resolve(CubeSetting.Current);
+        if (config == null)
+        {
+            // 未启用或配置不全：原样输出 index.html
+            context.Response.ContentLength = file.Length;
+            if (!HttpMethods.IsHead(context.Request.Method))
+            {
+                await using var stream = file.CreateReadStream();
+                await stream.CopyToAsync(context.Response.Body, 81920, context.RequestAborted);
+            }
+            return;
+        }
+
+        String html;
+        await using (var stream = file.CreateReadStream())
+        using (var reader = new StreamReader(stream, Encoding.UTF8, true))
+            html = await reader.ReadToEndAsync();
+
+        html = CubeStardustBrowser.Inject(html, config, CubeStardustBrowser.GetTraceparent());
+
+        var bytes = Encoding.UTF8.GetBytes(html);
+        context.Response.ContentLength = bytes.Length;
+        if (!HttpMethods.IsHead(context.Request.Method))
+            await context.Response.Body.WriteAsync(bytes.AsMemory(), context.RequestAborted);
     }
 
     /// <summary>使用前端皮肤（兼容入口）。UseCube 已自动注册，通常无需调用；仅在需要强制指定皮肤时使用</summary>
@@ -116,7 +154,7 @@ public static class CubeSkinService
 
         app.UseStaticFiles();
 
-        app.MapFallbackToFile("index.html", new StaticFileOptions { OnPrepareResponse = PrepareSpaResponse });
+        MapFallback(app, manager);
 
         properties[SkinKey] = manager;
 
