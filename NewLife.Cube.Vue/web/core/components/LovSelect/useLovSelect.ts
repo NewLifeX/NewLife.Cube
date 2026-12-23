@@ -6,6 +6,7 @@ import {
   registerSelectedRow,
   getSelectedLabel,
   resolveSelectedLabel,
+  resolveSelectedLabels,
 } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
 import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 
@@ -160,6 +161,9 @@ export function useLovSelect(opts: UseLovSelectOptions): UseLovSelectReturn {
 
   // 翻译缓存（兼容旧接口引用；lovStore 内部维护 labelCache 为真正权威）
   const translateCache = new Map<string, string>();
+  // lovStore 的 labelCache 是普通 Map。异步拿到已选行（值字段 + 显示字段）后递增，
+  // 让 LovSelect 的标签计算重新读取缓存，避免刷新后必须再点一次才显示文本。
+  const labelRevision = ref(0);
 
   function applyMeta(metaData: { meta: LovMetaItem[]; inlineEnums?: Record<string, LovEnumOption[]> | null }) {
     const theMeta = metaData.meta?.[0];
@@ -315,8 +319,9 @@ export function useLovSelect(opts: UseLovSelectOptions): UseLovSelectReturn {
       displayText.value = labels.join('、');
       // 异步兜底：缺失的 label 由 lovStore 拉取 listData 后补全
       if (labels.some((l, i) => l === String(val[i]))) {
-        Promise.all(val.map((v) => resolveSelectedLabel(code, v))).then((resolved) => {
+        resolveSelectedLabels(code, val).then((resolved) => {
           displayText.value = resolved.join('、');
+          labelRevision.value++;
         });
       }
     } else {
@@ -326,6 +331,7 @@ export function useLovSelect(opts: UseLovSelectOptions): UseLovSelectReturn {
       if (displayText.value === String(val)) {
         resolveSelectedLabel(code, val as string | number).then((label) => {
           displayText.value = label;
+          labelRevision.value++;
         });
       }
     }

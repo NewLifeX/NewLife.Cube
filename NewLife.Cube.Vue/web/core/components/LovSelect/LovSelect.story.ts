@@ -25,4 +25,8 @@ export const stories = [
 
   // 测试状态：LIST 单选、已通过 modelValue=1 回显，只读 input 显示已选文本（displayText）
   { id: 'LovSelect/ListSingleEcho', component: LovSelect, props: { code: 'List.Test.User', multiple: false, modelValue: 1 } },
+
+  // 测试状态：刷新后 LIST 多选回显。Meta 不带 inlineEnums，组件必须从 listData 返回的完整行
+  // （id + name）登记显示字段，首屏直接显示「管理员/普通用户」，不能先显示数字再等点击。
+  { id: 'LovSelect/ListMultiRefreshEcho', component: LovSelect, props: { code: 'List.Test.RefreshEcho', multiple: true, modelValue: ['1', '2'] } },
 ];

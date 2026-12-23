@@ -170,6 +170,7 @@ public class LovController : ControllerBaseX
     /// <param name="lovCode">值集编码，逗号分隔</param>
     /// <returns>值集元数据集合</returns>
     [EntityAuthorize]
+    [HttpGet]
     [HttpGet("/api/[area]/[controller]/codes")]
     public Object Meta(String lovCode)
     {
@@ -251,6 +252,7 @@ public class LovController : ControllerBaseX
     /// <returns>代理查询结果</returns>
     /// <remarks>用户 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF（t72 审查已核）。</remarks>
     [HttpPost]
+    [HttpPost("/api/[area]/[controller]/ListData")]
     public async Task<Object> ListData([FromBody] LovListDataRequest request)
     {
         if (request == null || request.LovCode.IsNullOrEmpty())
@@ -264,10 +266,28 @@ public class LovController : ControllerBaseX
         var proxy = HttpContext.RequestServices.GetRequiredService<ILovListDataProxy>();
         var result = await proxy.FetchAsync(config, request);
 
+        // 首次首页请求统一补取已选行。数据源仍返回普通列表响应，Lov 层负责包装 selectedRows，
+        // 业务接口无需增加 selectedRows 字段或处理 Lov 组件协议。
+        Object? selectedRows = null;
+        if (request.PageNum <= 1 && request.SelectedValues is { Length: > 0 })
+        {
+            var selectedRequest = new NewLife.Cube.Services.LovListDataRequest
+            {
+                LovCode = request.LovCode,
+                Params = request.Params,
+                PageNum = 1,
+                PageSize = Math.Max(request.SelectedValues.Length, 1),
+                SelectedValues = request.SelectedValues,
+            };
+            var selectedResult = await proxy.FetchAsync(config, selectedRequest);
+            selectedRows = selectedResult.Data;
+        }
+
         return new
         {
             Data = result.Data,
             Total = result.Total,
+            SelectedRows = selectedRows,
         };
     }
     #endregion

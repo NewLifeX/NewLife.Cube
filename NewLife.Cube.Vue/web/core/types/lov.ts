@@ -153,6 +153,8 @@ export interface LovListDataRequest {
   pageNum?: number;
   /** 每页条数 */
   pageSize?: number;
+  /** 需要回显的已选值，Lov 层用同一普通列表接口补取对应行 */
+  selectedValues?: Array<string | number>;
 }
 
 /** ListData 接口响应 */
@@ -161,6 +163,8 @@ export interface LovListDataResponse<T = Record<string, unknown>> {
   data: T[];
   /** 总条数 */
   total: number;
+  /** Lov 层补取的已选行，业务数据接口无需直接返回该字段 */
+  selectedRows?: T[];
 }
 
 // ─── 前端 LovSelect 组件 Props 类型 ───────────────────────

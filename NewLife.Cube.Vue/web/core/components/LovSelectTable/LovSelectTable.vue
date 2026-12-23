@@ -145,6 +145,9 @@ import {
 import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import type {
   LovEnumOption,
+  LovListConfig,
+  LovListDataRequest,
+  LovListDataResponse,
   LovListMeta,
   LovSearchField,
   LovTableColumn,
@@ -168,6 +171,11 @@ const props = withDefaults(defineProps<{
   height?: string | number;
   /** 弹窗内控件尺寸（搜索栏/表格/分页/按钮），默认 default */
   size?: 'large' | 'default' | 'small';
+  /** 测试/演示注入的数据源，未传时走正常 request。 */
+  fetchListData?: (
+    config: LovListConfig,
+    request: LovListDataRequest,
+  ) => Promise<LovListDataResponse>;
 }>(), {
   size: 'default',
 });
@@ -284,14 +292,23 @@ async function fetchListData() {
     // 请求方式决策：requestUrl 以 / 开头（同源同应用）→ 强制前端直连；否则按 proxyRequest 决定
     const direct = shouldDirectRequest(listConfig);
 
-    let result: { data: Record<string, unknown>[]; total: number };
-    if (direct) {
+    let result: { data: Record<string, unknown>[]; total: number; selectedRows?: Record<string, unknown>[] };
+    if (props.fetchListData) {
+      result = await props.fetchListData(listConfig!, {
+        lovCode: props.lovCode,
+        params: searchParams.value,
+        pageNum: currentPage.value,
+        pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
+      });
+    } else if (direct) {
       // 前端直连数据源（不经后端代理）
       result = await fetchLovListDataDirect(listConfig!, {
         lovCode: props.lovCode,
         params: searchParams.value,
         pageNum: currentPage.value,
         pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
       });
     } else {
       // 后端 /Admin/Lov/ListData 代理转发
@@ -300,6 +317,7 @@ async function fetchListData() {
         params: searchParams.value,
         pageNum: currentPage.value,
         pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
       });
     }
     tableData.value = result.data || [];
@@ -309,6 +327,7 @@ async function fetchListData() {
     // 单选已在 onTableSelect→registerSelectedRow 登记当前行；此处补全「整页行」映射，
     // 使多选确认 / 跨页回显也能命中文本而非回退数字 id。
     registerRows(props.lovCode, tableData.value);
+    registerRows(props.lovCode, result.selectedRows || []);
 
     // 翻页或搜索后，根据跨页已选值勾选当前结果。
     if (props.multiple) {

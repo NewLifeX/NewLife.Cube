@@ -109,3 +109,12 @@ test('ListSingleEcho 回显文本(不应是数字)', async ({ page }) => {
   await expect(selection).toContainText('管理员');
   await expect(selection).not.toContainText('1');
 });
+
+test('ListMultiRefreshEcho 刷新后直接回显显示字段', async ({ page }) => {
+  await openLovSelect(page, 'LovSelect/ListMultiRefreshEcho');
+  const selection = page.locator('.lov-select .el-select__selection');
+  await expect(selection).toContainText('管理员');
+  await expect(selection).toContainText('普通用户');
+  await expect(selection).not.toContainText('1');
+  await expect(selection).not.toContainText('2');
+});

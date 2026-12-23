@@ -109,7 +109,10 @@ export function getCachedMeta(lovCode: string): LovMetaItem | null {
  * 按 lovCode 拉取列表数据（带缓存），用于「列翻译 / 已选回显兜底」。
  * 仅 LIST 类型需要；调用前建议先 getMeta 确认类型。
  */
-export async function getListData(lovCode: string): Promise<LovListDataResponse> {
+export async function getListData(
+  lovCode: string,
+  selectedValues: Array<string | number> = [],
+): Promise<LovListDataResponse> {
   const hit = listLoaded.get(lovCode);
   const cachedRows = rowCache.get(lovCode);
   if (hit && cachedRows && !staleKeys.has(lovCode)) {
@@ -125,9 +128,10 @@ export async function getListData(lovCode: string): Promise<LovListDataResponse>
       const config = listMeta.listConfig;
       const direct = shouldDirectRequest(config);
       const result = direct
-        ? await fetchLovListDataDirect(config!, { lovCode, params: {}, pageNum: 1, pageSize: 9999 })
-        : await fetchLovListData({ lovCode, params: {}, pageNum: 1, pageSize: 9999 });
+        ? await fetchLovListDataDirect(config!, { lovCode, params: {}, pageNum: 1, pageSize: 9999, selectedValues })
+        : await fetchLovListData({ lovCode, params: {}, pageNum: 1, pageSize: 9999, selectedValues });
       registerRows(lovCode, result.data || []);
+      registerRows(lovCode, result.selectedRows || []);
       staleKeys.delete(lovCode);
       return result;
     } finally {
@@ -231,11 +235,24 @@ export async function resolveSelectedLabel(lovCode: string, value: string | numb
   if (cached) return cached;
   // 兜底：拉整表映射一次（listLoaded 标记避免重复请求）
   try {
-    await getListData(lovCode);
+    await getListData(lovCode, [value]);
   } catch {
     /* 失败保留原始值 */
   }
   return labelCache.get(key) ?? String(value);
+}
+
+/** 批量解析已选行，单次请求把所有值交给数据源，避免并发首个值占用 selectedRows 请求。 */
+export async function resolveSelectedLabels(lovCode: string, values: Array<string | number>): Promise<string[]> {
+  const missing = values.filter((value) => !labelCache.has(`${lovCode}:${value}`));
+  if (missing.length > 0) {
+    try {
+      await getListData(lovCode, missing);
+    } catch {
+      /* 失败时由调用方保留原始值 */
+    }
+  }
+  return values.map((value) => labelCache.get(`${lovCode}:${value}`) ?? String(value));
 }
 
 /** 同步读已选回显 label（不触发请求，供 watch 立即回显；缺失异步补全） */
