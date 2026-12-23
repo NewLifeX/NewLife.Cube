@@ -2343,7 +2343,6 @@
 "用户访问统计，展示登录、注册、活跃等指标趋势。": "用户访问统计，展示登录、注册、活跃等指标趋势。"
 "用户访问统计": "用户访问统计"
 "数据库管理": "数据库管理"
-<<<<<<< HEAD
 "Page not found": "页面不存在"
 "Too many requests": "请求过于频繁"
 "You do not have permission for this page. Ask an administrator to grant it, or go back to the dashboard.": "你没有访问此页面的权限。请联系管理员授予权限，或返回工作台。"
@@ -2355,7 +2354,6 @@
 "Light (default)": "浅色（默认）"
 "Dark (extension)": "深色（扩展项）"
 "ACE does not support dark theme yet": "ACE 暂不支持深色主题"
-=======
 "Columns mapped to the same field: {0}.": "以下列对应同一字段：{0}。"
 "Could not save this batch. Check that the data satisfies the import requirements or contact support.": "本批数据保存失败。请检查数据是否符合导入要求，或联系管理员。"
 "Read {1} data rows from [{0}]. Existing records are unchanged.": "已读取[{0}]中的{1}行数据，现有记录未变更。"
@@ -2365,4 +2363,3 @@
 "The value must be at most {0} characters.": "值不能超过 {0} 个字符"
 "Check the value and format for this column.": "请检查此列的值和格式"
 "Check the values and formats in this row.": "请检查此行的值和格式"
->>>>>>> 6a30c78e9 (fix(import): 修复用户导入诊断和 Vue 结果展示)

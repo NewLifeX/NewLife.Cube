@@ -1772,11 +1772,9 @@
 "Structure": "结构分布"
 "Stats trend": "统计趋势"
 "Peak online trend": "最高在线趋势"
-<<<<<<< HEAD
 "New users trend": "新增用户趋势"
 "Active users trend": "活跃用户趋势"
 "Month": "月"
-=======
 "Columns mapped to the same field: {0}.": "以下列对应同一字段：{0}。"
 "Could not save this batch. Check that the data satisfies the import requirements or contact support.": "本批数据保存失败。请检查数据是否符合导入要求，或联系管理员。"
 "Read {1} data rows from [{0}]. Existing records are unchanged.": "已读取[{0}]中的{1}行数据，现有记录未变更。"
@@ -1786,4 +1784,3 @@
 "The value must be at most {0} characters.": "值不能超过 {0} 个字符"
 "Check the value and format for this column.": "请检查此列的值和格式"
 "Check the values and formats in this row.": "请检查此行的值和格式"
->>>>>>> 6a30c78e9 (fix(import): 修复用户导入诊断和 Vue 结果展示)
