@@ -67,6 +67,35 @@ public class ListFieldTests
     }
 
     [Fact]
+    [DisplayName("大文本列未声明 MaxWidth 时按 600px 限宽")]
+    public void GetCellClipStyle_BigTextWithoutMaxWidth_UsesDefault600()
+    {
+        var field = new ListField();
+
+        Assert.Equal("max-width:600px;", field.GetCellClipStyle(true));
+        Assert.Null(field.GetCellClipStyle(false));
+    }
+
+    [Fact]
+    [DisplayName("Nowrap 列未声明 MaxWidth 时按 600px 限宽")]
+    public void GetCellClipStyle_NowrapWithoutMaxWidth_UsesDefault600()
+    {
+        var field = new ListField { TextAlign = TextAligns.Nowrap };
+
+        Assert.Equal("max-width:600px;", field.GetCellClipStyle(false));
+    }
+
+    [Fact]
+    [DisplayName("显式 MaxWidth 优先于大文本默认上限")]
+    public void GetCellClipStyle_ExplicitMaxWidth_Wins()
+    {
+        var field = new ListField { MaxWidth = 360, TextAlign = TextAligns.Nowrap };
+
+        Assert.Equal("max-width:360px;", field.GetCellClipStyle(true));
+        Assert.Equal("max-width:360px;", field.GetCellClipStyle(false));
+    }
+
+    [Fact]
     [DisplayName("Url 可含模板占位符，设置后原样保留")]
     public void Url_TemplatePlaceholder_KeepAsIs()
     {
