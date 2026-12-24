@@ -41,15 +41,17 @@
                 <td class="text-center">
                     @await Html.PartialAsync("_Icon_Boolean", entity.Success)
                 </td>
-                <td style="min-width:320px;max-width:1200px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Remark">
-                    @if (this.Has(PermissionFlags.Detail))
-                    {
-                        <a class="editcell" href="@Url.Action("Detail", new { id = entity.Id, userId = page?["userId"] })">@(String.IsNullOrWhiteSpace(entity.Remark) ? L.T("View") : entity.Remark)</a>
-                    }
-                    else
-                    {
-                        @entity.Remark
-                    }
+                <td title="@entity.Remark">
+                    <span class="cube-cell-clip" style="min-width:320px;max-width:1200px;">
+                        @if (this.Has(PermissionFlags.Detail))
+                        {
+                            <a class="editcell" href="@Url.Action("Detail", new { id = entity.Id, userId = page?["userId"] })">@(String.IsNullOrWhiteSpace(entity.Remark) ? L.T("View") : entity.Remark)</a>
+                        }
+                        else
+                        {
+                            @entity.Remark
+                        }
+                    </span>
                 </td>
                 <td class="text-center">
                     @if (!entity.TraceId.IsNullOrEmpty())

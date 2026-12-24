@@ -20,6 +20,7 @@
     // 文本对齐方式
     var tdClass = listField.GetTextClass(entity);
     var title = listField.GetTitle(entity, page);
+    var clipStyle = listField.GetCellClipStyle(item.IsBigText() || item.ItemType.EqualIgnoreCase("json"));
 }
 @if (item.PrimaryKey)
 {
@@ -192,7 +193,14 @@ else
         default:
             if (listField.GetValue != null)
             {
-                <td class="@tdClass" title="@title">@listField.GetValue(entity)</td>
+                if (clipStyle != null)
+                {
+                    <td class="@tdClass" title="@title"><span class="cube-cell-clip" style="@clipStyle">@listField.GetValue(entity)</span></td>
+                }
+                else
+                {
+                    <td class="@tdClass" title="@title">@listField.GetValue(entity)</td>
+                }
             }
             else
             {
@@ -217,30 +225,23 @@ else
                 else if (item.ItemType.EqualIgnoreCase("json"))
                 {
                     var preview = JsonTextHelper.Preview(value + "", 80);
-                    if (!tdClass.IsNullOrEmpty())
-                    {
-                        <td style="@tdClass" title="@value">@preview</td>
-                    }
-                    else
-                    {
-                        <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@value">@preview</td>
-                    }
+                    <td style="@tdClass" title="@value"><span class="cube-cell-clip" style="@clipStyle">@preview</span></td>
                 }
                 else if (item.IsBigText())
                 {
                     // 防止内容过长
-                    if (!tdClass.IsNullOrEmpty())
-                    {
-                        <td style="@tdClass" title="@value">@value</td>
-                    }
-                    else
-                    {
-                        <td style="max-width:600px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@value">@value</td>
-                    }
+                    <td style="@tdClass" title="@value"><span class="cube-cell-clip" style="@clipStyle">@value</span></td>
                 }
                 else
                 {
-                    <td class="@tdClass" title="@title">@value</td>
+                    if (clipStyle != null)
+                    {
+                        <td class="@tdClass" title="@title"><span class="cube-cell-clip" style="@clipStyle">@value</span></td>
+                    }
+                    else
+                    {
+                        <td class="@tdClass" title="@title">@value</td>
+                    }
                 }
             }
             break;

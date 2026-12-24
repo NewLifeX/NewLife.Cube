@@ -427,5 +427,17 @@ public class ListField : DataField
 
         return tdClass;
     }
+
+    /// <summary>计算单元格文本容器的最大宽度样式</summary>
+    /// <param name="bigText">是否大文本列；大文本与 Nowrap 列未显式配置 MaxWidth 时沿用 600px 上限</param>
+    /// <returns>内联样式；无需限宽时返回 null</returns>
+    public String GetCellClipStyle(Boolean bigText = false)
+    {
+        // 自动表格布局会把 td 上的 max-width 当成软约束，宽屏下仍会被分摊拉伸；
+        // 上限必须落在单元格内部的文本容器上，才能让省略号在 MaxWidth 处生效。
+        var maxWidth = MaxWidth > 0 ? MaxWidth : (bigText || TextAlign == TextAligns.Nowrap ? 600 : 0);
+
+        return maxWidth > 0 ? $"max-width:{maxWidth}px;" : null;
+    }
     #endregion
 }

@@ -105,6 +105,16 @@
     text-overflow: ellipsis;
 }
 
+/* 列表限宽单元格的文本容器：自动表格布局会把 td 的 max-width 当软约束，上限要落到内层容器才生效 */
+.cube-cell-clip {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
 /* 表单字段说明（如以 / 分隔的长串）：允许在任意位置断行，避免撑宽页面 */
 .text-ellipsis > .middle {
     white-space: normal;
