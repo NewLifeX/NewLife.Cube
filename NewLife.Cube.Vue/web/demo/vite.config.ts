@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import cubeFront from '@newlifex/cube-vue/core/plugin';
@@ -18,7 +18,7 @@ function dayjsRuntime(): Plugin {
 
 export default defineConfig(() => {
   return {
-    plugins: [vue(), vueJsx(), dayjsRuntime(), cubeFront(), { name: 'demo-disable-cube-dep-prebundle', configResolved: (config) => { config.optimizeDeps.disabled = true; config.optimizeDeps.include = []; } }],
+    plugins: [vue(), vueJsx(), dayjsRuntime(), cubeFront() as unknown as PluginOption, { name: 'demo-disable-cube-dep-prebundle', configResolved: (config) => { config.optimizeDeps.disabled = true; config.optimizeDeps.include = []; } }],
     resolve: {
       alias: [
         { find: '@newlifex/cube-vue', replacement: fileURLToPath(new URL('../', import.meta.url)) },

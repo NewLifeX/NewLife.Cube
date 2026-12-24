@@ -6,7 +6,6 @@
  * 标签数据由 tabs store 管理，随路由自动增删。
  */
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useTabsStore, type TabItem } from '../stores/tabs';
 import { useMenuStore } from '../stores/menu';
@@ -20,7 +19,6 @@ const ElIconArrowRight = ElementPlusIcons.ArrowRight;
 const router = useRouter();
 const tabsStore = useTabsStore();
 const menuStore = useMenuStore();
-const { t } = useI18n();
 const tabMenu = ref<InstanceType<typeof TabContextMenu> | null>(null);
 
 const scrollContainer = ref<HTMLDivElement>();

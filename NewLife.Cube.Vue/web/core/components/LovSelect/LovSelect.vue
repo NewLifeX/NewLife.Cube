@@ -161,7 +161,6 @@ const emit = defineEmits<{
 const {
   loading,
   resolvedType,
-  options,
   filteredOptions,
   selectedValue,
   selectedValues,

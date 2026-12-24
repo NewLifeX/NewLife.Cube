@@ -15,8 +15,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "baseUrl": ".",
-    "types": ["@newlifex/cube-vue/core/client", "vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@newlifex/cube-vue": ["../"],
+      "@newlifex/cube-vue/*": ["../*"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue", "apps/**/*.ts", "apps/**/*.vue"],
+  "include": ["../core/client.d.ts", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue", "apps/**/*.ts", "apps/**/*.vue"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
