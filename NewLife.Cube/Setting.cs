@@ -438,7 +438,7 @@ public class CubeSetting : Config<CubeSetting>
     public Boolean StardustBrowserEnabled { get; set; }
 
     /// <summary>星尘浏览器埋点模式。direct=浏览器直报星尘（默认），relay=经当前应用后端 /stardust/collect 中转</summary>
-    [Description("Stardust browser telemetry mode. direct reports to Stardust from the browser (default); relay forwards through this application's /stardust/collect endpoint")]
+    [Description("Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint")]
     [Category("Stardust")]
     public String StardustBrowserMode { get; set; } = "direct";
 
@@ -447,70 +447,10 @@ public class CubeSetting : Config<CubeSetting>
     [Category("Stardust")]
     public String StardustBrowserAppId { get; set; }
 
-    /// <summary>星尘服务端地址。留空使用 StarSetting.Current.Server；直报时由它推导 loader/config/token 地址</summary>
-    [Description("Stardust browser server URL. Empty uses StarSetting.Current.Server; in direct mode also derives the loader, config and token URLs")]
+    /// <summary>星尘服务端地址。留空使用 StarSetting.Current.Server；loader、配置、令牌与上报地址均按固定规则推导</summary>
+    [Description("Stardust browser server URL. Empty uses StarSetting.Current.Server")]
     [Category("Stardust")]
     public String StardustBrowserServer { get; set; }
-
-    /// <summary>loader 脚本地址。留空使用 {server}/stardust/sdk/loader.js</summary>
-    [Description("Stardust browser loader URL. Empty uses {server}/stardust/sdk/loader.js")]
-    [Category("Stardust")]
-    public String StardustBrowserLoader { get; set; }
-
-    /// <summary>采样率。0~1，默认1（全量采样）</summary>
-    [Description("Stardust browser telemetry sample rate from 0 to 1; default 1 (all sessions)")]
-    [Category("Stardust")]
-    public Double StardustBrowserSampleRate { get; set; } = 1;
-
-    /// <summary>直报配置端点。留空使用 {server}/stardust/browser-config</summary>
-    [Description("Stardust browser direct config endpoint. Empty uses {server}/stardust/browser-config")]
-    [Category("Stardust")]
-    public String StardustBrowserConfigUrl { get; set; }
-
-    /// <summary>直报令牌端点。留空使用 {server}/stardust/browser-token</summary>
-    [Description("Stardust browser direct token endpoint. Empty uses {server}/stardust/browser-token")]
-    [Category("Stardust")]
-    public String StardustBrowserTokenUrl { get; set; }
-
-    /// <summary>中转上报路径。配合 relay 模式使用，默认 /stardust/collect</summary>
-    [Description("Stardust browser relay report path. Browsers POST telemetry here in relay mode; default /stardust/collect")]
-    [Category("Stardust")]
-    public String StardustBrowserReportPath { get; set; } = "/stardust/collect";
-
-    /// <summary>忽略的 URL 规则。逗号分隔，例如 /health,/metrics</summary>
-    [Description("Stardust browser ignored URL rules, comma separated, such as /health,/metrics")]
-    [Category("Stardust")]
-    public String StardustBrowserIgnoreUrls { get; set; }
-
-    /// <summary>禁用的自动埋点类型。逗号分隔，如 page,route,error,resource,fetch,xhr,vitals</summary>
-    [Description("Stardust browser disabled auto-instrumentation types, comma separated, such as page,route,error,resource,fetch,xhr,vitals")]
-    [Category("Stardust")]
-    public String StardustBrowserDisabled { get; set; }
-
-    /// <summary>跨域链路传播目标。逗号分隔的 URL 列表，默认仅同源</summary>
-    [Description("Stardust browser cross-origin trace propagation targets, comma separated; same-origin only by default")]
-    [Category("Stardust")]
-    public String StardustBrowserTraceTargets { get; set; }
-
-    /// <summary>发布版本。写入埋点的 release 字段，例如 1.2.3</summary>
-    [Description("Stardust browser release version written to telemetry, such as 1.2.3")]
-    [Category("Stardust")]
-    public String StardustBrowserRelease { get; set; }
-
-    /// <summary>调试模式。启用后 loader 在浏览器控制台输出启动日志，默认false</summary>
-    [Description("Stardust browser debug. Logs loader startup details to the browser console; default false")]
-    [Category("Stardust")]
-    public Boolean StardustBrowserDebug { get; set; }
-
-    /// <summary>中转报文大小上限（字节）。默认1048576（1MB）</summary>
-    [Description("Stardust browser relay request body limit in bytes; default 1048576 (1 MB)")]
-    [Category("Stardust")]
-    public Int32 StardustBrowserMaxBodySize { get; set; } = 1024 * 1024;
-
-    /// <summary>中转限流。每个客户端 IP 每分钟最多请求次数，0表示不限，默认120</summary>
-    [Description("Stardust browser relay rate limit per client IP per minute; 0 disables limiting; default 120")]
-    [Category("Stardust")]
-    public Int32 StardustBrowserRateLimit { get; set; } = 120;
     #endregion
 
     #region AI
@@ -826,5 +766,4 @@ public class CubeSetting : Config<CubeSetting>
     }
     #endregion
 }
-
 

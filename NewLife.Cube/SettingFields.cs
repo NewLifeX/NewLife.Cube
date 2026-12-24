@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using NewLife.AI.Clients;
 using NewLife.Cube.ViewModels;
 
@@ -81,6 +81,13 @@ public static class CubeSettingFields
             [nameof(TenantJoinModes.ExistingOnly)] = T("Existing users only"),
             [nameof(TenantJoinModes.AutoCreate)] = T("Create missing users"),
             [nameof(TenantJoinModes.Consent)] = T("Require user consent"),
+        });
+
+        // 星尘浏览器埋点模式
+        Set(fields, nameof(CubeSetting.StardustBrowserMode), () => new Dictionary<String, String>
+        {
+            ["direct"] = T("Direct report"),
+            ["relay"] = T("App backend relay"),
         });
 
         // 验证码风险阈值

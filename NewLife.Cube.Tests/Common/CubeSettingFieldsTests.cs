@@ -19,7 +19,7 @@ public class CubeSettingFieldsTests
 
         CubeSettingFields.Apply(fields);
 
-        foreach (var name in new[] { "SecurityMode", "SameSiteMode", "XFrameOptions", "RobotError", "EnableUserOnline", "CaptchaScene", "CaptchaRiskThreshold", "AIProvider", "AttachmentStorage" })
+        foreach (var name in new[] { "SecurityMode", "SameSiteMode", "XFrameOptions", "RobotError", "EnableUserOnline", "CaptchaScene", "CaptchaRiskThreshold", "AIProvider", "AttachmentStorage", "StardustBrowserMode" })
         {
             var field = fields.First(e => e.Name == name);
             Assert.NotNull(field.DataSource);
@@ -55,5 +55,18 @@ public class CubeSettingFieldsTests
         Assert.True(ds.Contains("NewLifeAI"));
         Assert.Equal("新生命AI", ds["NewLifeAI"] + "");
         Assert.True(ds.Count > 10);
+    }
+
+    [Fact(DisplayName = "星尘浏览器模式下拉只包含直报与应用后端中转")]
+    public void Apply_StardustBrowserMode_AllOptions()
+    {
+        var fields = new List<DataField> { new() { Name = nameof(CubeSetting.StardustBrowserMode) } };
+
+        CubeSettingFields.Apply(fields);
+
+        var field = fields[0];
+        Assert.Equal("singleSelect", field.ItemType);
+        var ds = field.DataSource(null!);
+        Assert.Equal(["direct", "relay"], ds.Keys.Cast<Object>().Select(e => e + "").ToArray());
     }
 }
