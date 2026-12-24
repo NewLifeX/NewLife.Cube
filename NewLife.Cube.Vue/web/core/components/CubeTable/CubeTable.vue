@@ -10,7 +10,7 @@
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
  * props / 插槽命名沿用 MES ListPage，业务页两边平移时不用改称呼。
  */
-import { computed, inject, provide, ref, useSlots, watch } from 'vue';
+import { computed, inject, provide, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 import { Files } from '@element-plus/icons-vue';

@@ -641,6 +641,81 @@ describe('createCubeEngine 导入导出', () => {
     expect(notify.success).not.toHaveBeenCalled();
   });
 
+  it('应该把空结构化报告降级为警示 当 total 与 success 都为 0 时', async () => {
+    const importFile = vi.fn(async () => ({
+      code: 0,
+      message: '导入[空模板.xlsx] 共0行',
+      data: { total: 0, success: 0, failed: 0, notWritten: 0, unchanged: 0 },
+    }));
+    const { deps, notify } = makeDeps({ importFile });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+
+    await ctx.importFile(new File(['x'], 'empty.xlsx'));
+
+    expect(notify.warning).toHaveBeenCalledTimes(1);
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
+  it('应该从结构化报告生成零写入摘要', async () => {
+    const message = '已读取[用户导入模板.xlsx]中的5行数据，未写入任何记录。';
+    const { deps, notify } = makeDeps({
+      importFile: vi.fn(async () => ({
+        code: 0,
+        message,
+        data: { total: 5, success: 0, invalid: 0, failed: 0, errors: [] },
+      })),
+    });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+
+    const result = await ctx.importFile(new File(['x'], 'users.xlsx'));
+
+    expect(result?.rows).toBe(0);
+    expect(notify.warning).toHaveBeenCalledWith(t('engine.importCounts', {
+      total: 5, success: 0, failed: 0, notWritten: 5,
+    }));
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
+  it('应该报告零写入的失败数量并保留批次明细', async () => {
+    const message = '本批数据保存失败。';
+    const { deps, notify } = makeDeps({
+      importFile: vi.fn(async () => ({
+        code: 0,
+        message: '已导入[用户导入模板.xlsx]，共0行。',
+        data: { total: 5, success: 0, failed: 5, errors: [{ row: 0, message }] },
+      })),
+    });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+
+    const result = await ctx.importFile(new File(['x'], 'users.xlsx'));
+
+    expect(result?.failures).toMatchObject([{ batch: true, message }]);
+    expect(notify.error).toHaveBeenCalledWith(t('engine.importCounts', {
+      total: 5, success: 0, failed: 5, notWritten: 5,
+    }));
+    expect(notify.warning).not.toHaveBeenCalled();
+  });
+
+  it('应该提示部分成功并列出确认未变更的行数', async () => {
+    const { deps, notify } = makeDeps({
+      importFile: vi.fn(async () => ({
+        code: 0,
+        data: { total: 5, success: 1, failed: 1, notWritten: 4, unchanged: 3 },
+      })),
+    });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+
+    await ctx.importFile(new File(['x'], 'users.xlsx'));
+
+    const counts = { total: 5, success: 1, failed: 1, notWritten: 4, unchanged: 3 };
+    expect(notify.warning).toHaveBeenCalledWith(`${t('engine.importCounts', counts)} ${t('engine.importUnchanged', counts)}`);
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
   it('应该提示成功并重查列表 当导入有行数时', async () => {
     const { deps, http, notify } = makeDeps({
       importFile: vi.fn(async () => ({ code: 0, message: '导入[a.xlsx] 共3行' })),

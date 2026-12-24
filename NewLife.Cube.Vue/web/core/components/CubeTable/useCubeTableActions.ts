@@ -1,11 +1,11 @@
 /**
- * `CubeTable` 的操作编排（确认弹窗、导入导出触发、下载落地）
+ * `CubeTable` 的操作编排（确认弹窗、导入结果、下载落地）
  *
  * 视图组件只绑定这些动作，不在 SFC 里写确认文案、循环删除、blob 处理
  * （`docs/standards/code-conventions.md` 关注点分离）。
- * 引擎负责真正的请求与状态，本文件只补「需要用户点头」和「需要碰 DOM」这两件 UI 侧的事。
+ * 引擎负责请求与状态，本文件负责弹窗、文件选择和下载。
  */
-import { watch } from 'vue';
+import { h, watch } from 'vue';
 import { ElMessageBox } from 'element-plus';
 import i18n from '../../i18n';
 import { saveBlob } from './downloadFile';
@@ -74,14 +74,20 @@ export function useCubeTableActions(ctx: CubeEngineContext, options: CubeTableAc
     if (!file) return;
     try {
       const result = await ctx.importFile(file);
-      if (shouldShowImportDetail(result?.failures)) {
-        const detail = result!.failures!
-          .map((item) => (item.row ? `#${item.row} ${item.message}` : item.message))
-          .join('\n');
+      if (result?.failures && shouldShowImportDetail(result.failures)) {
+        const detail = result.failures.map((item) => {
+          const position = item.batch ? i18n.global.t('grid.importBatch')
+            : item.row ? i18n.global.t('grid.importRow', { row: item.row }) : undefined;
+          const location = [item.sheet, position, item.column].filter(Boolean).join(' · ');
+          return location ? `${location}${i18n.global.t('grid.importDetailSeparator')}${item.message}` : item.message;
+        });
+        const body = [result.summary, ...detail].filter(Boolean).join('\n\n');
         try {
-          await ElMessageBox.alert(detail, i18n.global.t('grid.importDetailTitle'), {
-            type: result!.ok ? 'warning' : 'error',
-          });
+          await ElMessageBox.alert(
+            h('div', { style: { whiteSpace: 'pre-wrap', maxHeight: '50vh', overflowY: 'auto' } }, body),
+            i18n.global.t('grid.importDetailTitle'),
+            { type: result.ok && result.rows !== 0 ? 'warning' : 'error' },
+          );
         } catch {
           // 关闭按钮和 Esc 也会拒绝这个 Promise，不能因此留下旧文件
         }

@@ -30,7 +30,8 @@ vi.mock('@newlifex/cube-vue/core/utils/lov-api', () => ({
   shouldDirectRequest: vi.fn(() => false),
 }));
 
-import { getSelectedLabel, registerRows, registerSelectedRow, invalidateLov } from './lovStore';
+import { getSelectedLabel, registerRows, registerSelectedRow, invalidateLov, getListData, resolveSelectedLabel, resolveSelectedLabels } from './lovStore';
+import { fetchLovMeta, fetchLovListData } from '@newlifex/cube-vue/core/utils/lov-api';
 
 describe('lovStore 回显契约（INV-5）', () => {
   beforeEach(() => invalidateLov());
@@ -78,5 +79,71 @@ describe('lovStore 回显契约（INV-5）', () => {
       { valueField: 'UserId', labelField: 'UserName' },
     );
     expect(getSelectedLabel('List.Test.User.Pascal', 10)).toBe('李老师');
+  });
+
+  it('listData 返回 selectedRows 时登记值字段和显示字段，刷新后可直接回显', async () => {
+    vi.mocked(fetchLovMeta).mockResolvedValueOnce({
+      meta: [{
+        lovCode: 'List.Test.User',
+        type: 'LIST',
+        name: '用户',
+        valueField: 'id',
+        labelField: 'name',
+        listConfig: {
+          requestUrl: '/api/test',
+          method: 'GET',
+          pageable: true,
+          pageNumField: 'pageNum',
+          pageSizeField: 'pageSize',
+          dataPath: 'data',
+          totalPath: 'total',
+          fixedParams: null,
+        },
+        searchFields: [],
+        tableColumns: [],
+      }],
+      inlineEnums: {},
+    });
+    vi.mocked(fetchLovListData).mockResolvedValueOnce({
+      data: [],
+      total: 20,
+      selectedRows: [{ id: 11, name: '跨页记录 11' }],
+    });
+    await getListData('List.Test.User', [11]);
+    await expect(resolveSelectedLabel('List.Test.User', 11)).resolves.toBe('跨页记录 11');
+    expect(fetchLovListData).toHaveBeenCalledWith(expect.objectContaining({ selectedValues: [11] }));
+  });
+
+  it('多选初始回显一次请求全部 selectedValues', async () => {
+    vi.mocked(fetchLovMeta).mockResolvedValueOnce({
+      meta: [{
+        lovCode: 'List.Test.User', type: 'LIST', name: '用户', valueField: 'id', labelField: 'name',
+        listConfig: { requestUrl: '/api/test', method: 'GET', pageable: true, pageNumField: 'pageNum', pageSizeField: 'pageSize', dataPath: 'data', totalPath: 'total', fixedParams: null },
+        searchFields: [], tableColumns: [],
+      }], inlineEnums: {},
+    });
+    vi.mocked(fetchLovListData).mockResolvedValueOnce({ data: [], total: 20, selectedRows: [{ id: 11, name: '记录 11' }, { id: 12, name: '记录 12' }] });
+    await expect(resolveSelectedLabels('List.Test.User', [11, 12])).resolves.toEqual(['记录 11', '记录 12']);
+    expect(fetchLovListData).toHaveBeenCalledWith(expect.objectContaining({ selectedValues: [11, 12] }));
+  });
+
+  it('分页当前页登记后，回显缺失值仍会请求 selectedRows', async () => {
+    registerRows('List.Test.User', [{ id: 1, name: '当前页记录' }]);
+    vi.mocked(fetchLovMeta).mockResolvedValueOnce({
+      meta: [{
+        lovCode: 'List.Test.User', type: 'LIST', name: '用户', valueField: 'id', labelField: 'name',
+        listConfig: { requestUrl: '/api/test', method: 'GET', pageable: true, pageNumField: 'pageNum', pageSizeField: 'pageSize', dataPath: 'data', totalPath: 'total', fixedParams: null },
+        searchFields: [], tableColumns: [],
+      }],
+      inlineEnums: {},
+    });
+    vi.mocked(fetchLovListData).mockResolvedValueOnce({
+      data: [{ id: 2, name: '远页记录' }],
+      total: 20,
+      selectedRows: [{ id: 11, name: '跨页记录 11' }],
+    });
+
+    await expect(resolveSelectedLabel('List.Test.User', 11)).resolves.toBe('跨页记录 11');
+    expect(fetchLovListData).toHaveBeenCalledWith(expect.objectContaining({ selectedValues: [11] }));
   });
 });

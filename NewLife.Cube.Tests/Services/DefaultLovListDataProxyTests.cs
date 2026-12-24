@@ -93,6 +93,38 @@ public class DefaultLovListDataProxyTests
     }
 
     [Fact]
+    public async Task FetchAsync_Get_SendsSelectedValuesAlongsideNormalListRequest()
+    {
+        const String externalJson = "{\"data\":[{\"id\":11,\"name\":\"当前页\"}],\"total\":23,\"selectedRows\":[{\"id\":1,\"name\":\"已选记录\"}]}";
+        var handler = new CapturingHandler(externalJson);
+        var proxy = new DefaultLovListDataProxy(new FakeHttpClientFactory(handler));
+        var config = new LovListConfigModel
+        {
+            RequestUrl = "http://external/api/roles",
+            Method = "GET",
+            Pageable = true,
+            PageNumField = "pageNum",
+            PageSizeField = "pageSize",
+            DataPath = "data",
+            TotalPath = "total",
+        };
+
+        var result = await proxy.FetchAsync(config, new LovListDataRequest
+        {
+            PageNum = 2,
+            PageSize = 10,
+            SelectedValues = new[] { "1", "11" },
+        });
+
+        Assert.Equal(23, result.Total);
+        Assert.NotNull(result.Data);
+        var selectedRows = result.SelectedRows as System.Collections.IList;
+        Assert.NotNull(selectedRows);
+        Assert.Single(selectedRows!);
+        Assert.Contains("selectedValues=1%2C11", handler.CapturedRequest!.RequestUri!.ToString());
+    }
+
+    [Fact]
     public async Task FetchAsync_Post_SendsBodyParams()
     {
         const String externalJson = "{\"data\":[],\"total\":0}";

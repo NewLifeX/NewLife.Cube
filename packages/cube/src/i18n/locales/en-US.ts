@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'Read {total} rows. Wrote {success}. Failed {failed}. Not written {notWritten}.',
+  'engine.importUnchanged': '{unchanged} rows were unchanged.',
+  'grid.importRow': 'Row {row}',
+  'grid.importBatch': 'Batch error',
+  'grid.importDetailSeparator': ': ',
   // Common
 
   // Menu
@@ -304,7 +309,7 @@ export default {
   'engine.notFileStream': 'The export response is not a file stream',
   'engine.importFailed': 'Import failed',
   'engine.importSuccess': 'Imported',
-  'engine.importNothing': '{message}, no data was imported. Please check whether the table header matches the import template',
+  'engine.importNothing': 'No data was imported.',
 
   // Response handling
   'response.invalidData': 'Invalid response data',

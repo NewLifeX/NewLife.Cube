@@ -64,10 +64,11 @@
       :size="size"
       style="width: 100%"
       @row-click="selectRow"
-      @selection-change="onSelectionChange"
+      @select="updatePageSelection"
+      @select-all="updatePageSelection"
     >
       <!-- 左侧勾选列：多选=复选框，单选=单选框，一眼区分交互模式 -->
-      <el-table-column v-if="multiple" type="selection" width="48" :reserve-selection="true" />
+      <el-table-column v-if="multiple" type="selection" width="48" />
       <el-table-column v-else key="radio" width="48" align="center" label="">
         <template #default="{ row }">
           <el-radio v-model="currentValue" :value="getRowValue(row)" @change="onRadioSelect(row)">
@@ -126,6 +127,7 @@
 defineOptions({ name: 'LovSelectTable' });
 import { ref, watch, computed, nextTick, defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { mergePageSelection } from './lovSelectTable.logic';
 // 用异步组件打破与 LovSelect 的循环依赖：LovSelect 静态 import 本组件用于 LIST 弹窗，
 // 本组件又需要 LovSelect 作为嵌套 lov 搜索控件。若双方都静态 import，会形成循环依赖，
 // 导致 Vite eager glob 在收集 story 时漏掉「先加载一方」的 stories 导出，使 LovSelect 的 CT story 无法注册。
@@ -143,6 +145,9 @@ import {
 import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import type {
   LovEnumOption,
+  LovListConfig,
+  LovListDataRequest,
+  LovListDataResponse,
   LovListMeta,
   LovSearchField,
   LovTableColumn,
@@ -166,6 +171,11 @@ const props = withDefaults(defineProps<{
   height?: string | number;
   /** 弹窗内控件尺寸（搜索栏/表格/分页/按钮），默认 default */
   size?: 'large' | 'default' | 'small';
+  /** 测试/演示注入的数据源，未传时走正常 request。 */
+  fetchListData?: (
+    config: LovListConfig,
+    request: LovListDataRequest,
+  ) => Promise<LovListDataResponse>;
 }>(), {
   size: 'default',
 });
@@ -181,16 +191,8 @@ const { t } = useI18n();
 /** el-table 实例引用（用于回显多选勾选状态） */
 const tableRef = ref<unknown>(null);
 
-/** 多选模式下的选中值集合（已选统计与高亮的唯一权威来源，任何路径都不得用"当前页勾选子集"裁剪它） */
+/** 多选模式下的跨页已选值，供勾选回显、统计和确认提交使用。 */
 const selectedValues = ref<string[]>([]);
-
-/**
- * 回显 / 翻页重放勾选期间的守卫标志。
- * restoreSelection 用 toggleRowSelection 重放勾选时，el-table 会触发 selection-change，
- * 但此时它只上报"本次 toggle 的当前页行"，若据此覆盖会裁掉跨页/回显已选 → 见 README 根因 C2/C3。
- * 重放期间置 true，onSelectionChange 直接 return，重放结束后置 false。
- */
-const restoringSelection = ref(false);
 
 /** 单选模式下已选值（用于弹窗打开时高亮已选行） */
 const currentValue = ref<string | number | undefined>('');
@@ -230,7 +232,7 @@ const selectedCountText = computed(() => {
   return t('lov.itemCount', { count });
 });
 
-/** 行唯一键（reserve-selection 跨页保留勾选所需） */
+/** 行唯一键（统一数字和字符串的值用于跨页匹配） */
 function getRowKey(row: Record<string, unknown>): string {
   return String(getValueByKey(row, props.lovMeta?.valueField || 'id') ?? '');
 }
@@ -290,14 +292,23 @@ async function fetchListData() {
     // 请求方式决策：requestUrl 以 / 开头（同源同应用）→ 强制前端直连；否则按 proxyRequest 决定
     const direct = shouldDirectRequest(listConfig);
 
-    let result: { data: Record<string, unknown>[]; total: number };
-    if (direct) {
+    let result: { data: Record<string, unknown>[]; total: number; selectedRows?: Record<string, unknown>[] };
+    if (props.fetchListData) {
+      result = await props.fetchListData(listConfig!, {
+        lovCode: props.lovCode,
+        params: searchParams.value,
+        pageNum: currentPage.value,
+        pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
+      });
+    } else if (direct) {
       // 前端直连数据源（不经后端代理）
       result = await fetchLovListDataDirect(listConfig!, {
         lovCode: props.lovCode,
         params: searchParams.value,
         pageNum: currentPage.value,
         pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
       });
     } else {
       // 后端 /Admin/Lov/ListData 代理转发
@@ -306,6 +317,7 @@ async function fetchListData() {
         params: searchParams.value,
         pageNum: currentPage.value,
         pageSize: pageSize.value,
+        selectedValues: selectedValues.value,
       });
     }
     tableData.value = result.data || [];
@@ -315,8 +327,9 @@ async function fetchListData() {
     // 单选已在 onTableSelect→registerSelectedRow 登记当前行；此处补全「整页行」映射，
     // 使多选确认 / 跨页回显也能命中文本而非回退数字 id。
     registerRows(props.lovCode, tableData.value);
+    registerRows(props.lovCode, result.selectedRows || []);
 
-    // 多选回显：根据已存储值勾选当前页行（reserve-selection 会跨页保留）
+    // 翻页或搜索后，根据跨页已选值勾选当前结果。
     if (props.multiple) {
       await nextTick();
       restoreSelection();
@@ -396,36 +409,26 @@ function onRadioSelect(row: Record<string, unknown>) {
   emit('select', row);
 }
 
-/** 多选：勾选框变化回调，同步选中集合（非重放期间以 el-table 全量选择为准，reserve-selection 保证跨页全量） */
-function onSelectionChange(vals: Record<string, unknown>[]) {
-  // 重放（回显/翻页）期间 el-table 仅上报本次 toggle 的当前页行，若覆盖会裁掉跨页/回显已选 → 见 README 根因 C2/C3
-  if (restoringSelection.value) return;
-  const valueField = props.lovMeta?.valueField || 'id';
-  selectedValues.value = vals.map((r) => String(getValueByKey(r, valueField) ?? ''));
+/** 用户勾选单行或操作表头全选时，只更新当前页的选择。 */
+function updatePageSelection(rows: Record<string, unknown>[]) {
+  selectedValues.value = mergePageSelection(
+    selectedValues.value,
+    tableData.value.map(getRowKey),
+    rows.map(getRowKey),
+  );
 }
 
-/**
- * 多选回显：让"勾选视图"与权威集合 selectedValues 对齐（命中则勾选、未命中则取消）。
- * 注意：本函数只 toggle 勾选框，绝不回写 selectedValues —— 否则会触发"用当前页勾选子集反写权威集合"的裁剪 bug。
- * 未命中行的 toggle(false) 同时清掉 reserve-selection 可能残留的旧勾选。
- */
+/** 多选回显：toggleRowSelection 触发 selection-change，而这里仅监听用户的 select/select-all。 */
 function restoreSelection() {
   if (!props.multiple || !tableRef.value) return;
-  const valueField = props.lovMeta?.valueField || 'id';
   const selected = new Set(selectedValues.value);
   const elTable = tableRef.value as {
     toggleRowSelection?: (row: unknown, selected?: boolean) => void;
   };
   const toggle = elTable.toggleRowSelection;
   if (typeof toggle !== 'function') return;
-  restoringSelection.value = true; // 抑制 selection-change 覆盖权威集合
-  try {
-    for (const row of tableData.value) {
-      const key = String(getValueByKey(row, valueField) ?? '');
-      toggle(row, selected.has(key));
-    }
-  } finally {
-    restoringSelection.value = false;
+  for (const row of tableData.value) {
+    toggle(row, selected.has(getRowKey(row)));
   }
 }
 
@@ -436,8 +439,7 @@ function confirmMulti() {
 
 /** 行高亮：多选高亮已勾选行；单选高亮已选行（回显） */
 function rowClassName(row: { row: Record<string, unknown> }): string {
-  const valueField = props.lovMeta?.valueField || 'id';
-  const val = String(getValueByKey(row.row, valueField) ?? '');
+  const val = getRowKey(row.row);
   if (props.multiple) {
     return selectedValues.value.includes(val) ? 'lst-row--selected' : '';
   }

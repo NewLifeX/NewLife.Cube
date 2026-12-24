@@ -11,25 +11,30 @@ const SAMPLE = [
 const PAGED = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, name: `User ${i + 1}` }));
 
 function paginate(
-  req: { lovCode?: string; pageNum?: number; pageSize?: number } | undefined,
+  req: { lovCode?: string; pageNum?: number; pageSize?: number; selectedValues?: Array<string | number> } | undefined,
   source: Array<{ id: number; name: string }>,
 ) {
   const pageNum = req?.pageNum ?? 1;
   const pageSize = req?.pageSize ?? 20;
   const start = (pageNum - 1) * pageSize;
-  return { data: source.slice(start, start + pageSize), total: source.length };
+  const selected = new Set((req?.selectedValues || []).map(String));
+  return {
+    data: source.slice(start, start + pageSize),
+    total: source.length,
+    selectedRows: source.filter((row) => selected.has(String(row.id))),
+  };
 }
 
 export const fetchLovListData = async (
-  req?: { lovCode?: string; pageNum?: number; pageSize?: number },
-): Promise<{ data: Array<{ id: number; name: string }>; total: number }> => {
+  req?: { lovCode?: string; pageNum?: number; pageSize?: number; selectedValues?: Array<string | number> },
+): Promise<{ data: Array<{ id: number; name: string }>; total: number; selectedRows: Array<{ id: number; name: string }> }> => {
   const source = req?.lovCode?.includes('Paged') ? PAGED : SAMPLE;
   return paginate(req, source);
 };
 export const fetchLovListDataDirect = async (
   _cfg?: unknown,
-  req?: { lovCode?: string; pageNum?: number; pageSize?: number },
-): Promise<{ data: Array<{ id: number; name: string }>; total: number }> => {
+  req?: { lovCode?: string; pageNum?: number; pageSize?: number; selectedValues?: Array<string | number> },
+): Promise<{ data: Array<{ id: number; name: string }>; total: number; selectedRows: Array<{ id: number; name: string }> }> => {
   const source = req?.lovCode?.includes('Paged') ? PAGED : SAMPLE;
   return paginate(req, source);
 };
@@ -60,10 +65,10 @@ export const fetchLovMeta = async (lovCode: string): Promise<{
           ],
         },
       ],
-      // 把 LIST 样本数据作为 inlineEnums 回传，使 LovSelect 在关闭态也能显示已选 label（如「管理员」）。
-      inlineEnums: {
-        [lovCode]: source.map(({ id, name }) => ({ value: String(id), label: name })),
-      },
+      // RefreshEcho 强制走 selectedRows，复现真实接口只返回已选行值和显示字段的场景。
+      inlineEnums: lovCode.includes('RefreshEcho')
+        ? {}
+        : { [lovCode]: source.map(({ id, name }) => ({ value: String(id), label: name })) },
     };
   }
   return {

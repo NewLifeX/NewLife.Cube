@@ -614,6 +614,16 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         return base.Valid(entity, type, post);
     }
 
+    /// <summary>用户表格导入必须包含账号名称，用于识别新增与更新。</summary>
+    protected override String[] GetRequiredImportColumns(IEntityFactory factory)
+        => factory == Factory ? [nameof(XCode.Membership.User.Name)] : [];
+
+    /// <inheritdoc />
+    protected override Int32 OnMerge(IEntityFactory factory, IList<IEntity> list, ImportContext context)
+        => factory == Factory && context.Fields != null
+            ? MergeImportByKey(factory, list, context, nameof(XCode.Membership.User.Name))
+            : base.OnMerge(factory, list, context);
+
     /// <summary>导入数据。批量导入绕过 Valid 直接批量写入，同样禁止非系统角色使用</summary>
     /// <param name="factory">实体工厂</param>
     /// <param name="list">新数据列表</param>

@@ -51,6 +51,8 @@ public class DefaultLovListDataProxy : ILovListDataProxy
                         queryParams.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value.ToString()!)}");
                 }
             }
+            if (request.SelectedValues is { Length: > 0 })
+                queryParams.Add($"selectedValues={Uri.EscapeDataString(String.Join(',', request.SelectedValues))}");
             if (config.Pageable)
             {
                 if (request.PageNum > 0 && !config.PageNumField.IsNullOrEmpty())
@@ -86,6 +88,8 @@ public class DefaultLovListDataProxy : ILovListDataProxy
                 foreach (var kv in request.Params)
                     bodyParams[kv.Key] = kv.Value!;
             }
+            if (request.SelectedValues is { Length: > 0 })
+                bodyParams["selectedValues"] = String.Join(',', request.SelectedValues);
             if (config.Pageable)
             {
                 if (request.PageNum > 0 && !config.PageNumField.IsNullOrEmpty())
@@ -132,11 +136,14 @@ public class DefaultLovListDataProxy : ILovListDataProxy
         // 将数据节点转换为原生 CLR 对象图（List/Dictionary/标量），保证后续任意 JSON 写入器都能序列化为数组。
         // 注意：NewLife 的 JsonParser.Decode 仅支持对象，对 JSON 数组会返回 null，故此处不能用其解析列表数据。
         var dataObj = dataElement.HasValue ? JsonElementToObject(dataElement.Value) : null;
-
+        var selectedRows = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("selectedRows", out var selectedElement)
+            ? JsonElementToObject(selectedElement)
+            : null;
         return new LovListDataProxyResult
         {
             Data = dataObj,
             Total = total,
+            SelectedRows = selectedRows,
         };
     }
 

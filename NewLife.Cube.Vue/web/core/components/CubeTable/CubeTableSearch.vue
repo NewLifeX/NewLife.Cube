@@ -19,7 +19,6 @@ import { buildSearchControls, showSearchToggle } from './cubeTable.logic';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
 import type { CubeEngineContext } from '../../engine/types';
 import type { FieldMeta } from '../../types/field';
-import { queryKeyOf } from '../../types/field';
 import type { CubeSearchControl } from './types';
 
 const props = withDefaults(

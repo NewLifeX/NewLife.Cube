@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'تمت قراءة {total} صفوف. تمت كتابة {success}. فشل {failed}. لم يُكتب {notWritten}.',
+  'engine.importUnchanged': 'لم يتغير {unchanged} من الصفوف.',
+  'grid.importRow': 'الصف {row}',
+  'grid.importBatch': 'خطأ في الدفعة',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -286,7 +291,7 @@ export default {
   'engine.notFileStream': 'استجابة التصدير ليست ملفًا',
   'engine.importFailed': 'فشل الاستيراد',
   'engine.importSuccess': 'تم الاستيراد',
-  'engine.importNothing': '{message}، لم يتم استيراد أي بيانات. يرجى التحقق من مطابقة رأس الجدول لقالب الاستيراد',
+  'engine.importNothing': 'لم يتم استيراد أي بيانات.',
 
   'response.invalidData': 'بيانات الاستجابة غير صالحة',
   'response.operationFailed': 'فشلت العملية',

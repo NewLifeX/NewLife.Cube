@@ -62,6 +62,7 @@ export async function fetchLovListData<T = Record<string, unknown>>(
   return {
     data: body.data ?? [],
     total: body.total ?? 0,
+    selectedRows: (body.selectedRows as T[] | undefined) ?? [],
   };
 }
 
@@ -116,6 +117,7 @@ export async function fetchLovListDataDirect(
 ): Promise<LovListDataResponse> {
   const method = (config.method || 'GET').toUpperCase();
   const params: Record<string, unknown> = { ...requestParams.params };
+  if (requestParams.selectedValues?.length) params.selectedValues = requestParams.selectedValues.join(',');
   const fixedParams: Record<string, string> = config.fixedParams || {};
 
   // 分页参数
@@ -128,21 +130,26 @@ export async function fetchLovListDataDirect(
     if (!(k in params)) params[k] = v;
   }
 
-  let res;
-  if (method === 'GET') {
-    res = await request.get(config.requestUrl, { params });
-  } else {
-    res = await request.post(config.requestUrl, params);
-  }
+  const fetchBody = async (queryParams: Record<string, unknown>) => {
+    const res = method === 'GET'
+      ? await request.get(config.requestUrl, { params: queryParams })
+      : await request.post(config.requestUrl, queryParams);
+    return (res.data ?? res) as Record<string, unknown>;
+  };
 
-  const body = (res.data ?? res) as Record<string, unknown>;
+  const body = await fetchBody(params);
   const data = (resolveJsonPath(body, config.dataPath) as unknown[]) || [];
   let total = 0;
   if (config.pageable && config.totalPath) {
     const t = resolveJsonPath(body, config.totalPath);
     total = typeof t === 'number' ? t : Number(t) || 0;
   }
-  return { data: data as Record<string, unknown>[], total };
+  const selectedRows = (body.selectedRows as Record<string, unknown>[] | undefined) ?? [];
+  return {
+    data: data as Record<string, unknown>[],
+    total,
+    selectedRows,
+  };
 }
 
 /**

@@ -5,7 +5,7 @@
  * 按 `meta.charts` 的一条声明渲染：进入视口才取数、`refresh` 秒轮询自身地址、
  * 独立的 loading / 空数据 / 错误状态。echarts 由画布组件懒加载，未出现图表时不进首屏包。
  */
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Refresh } from '@element-plus/icons-vue';
 import request from '../../utils/request';
@@ -13,8 +13,6 @@ import type { CubeChartItem } from '../../engine/types';
 import { chartUrl, layoutStyle, mergeQuery, stripQuery, unwrapData } from '../../utils/visual';
 import { localizeChartData, translateChartDeclaration } from './listChart.logic';
 import { resolveRenderer } from './renderers';
-
-const ChartCanvas = defineAsyncComponent(() => import('./ChartCanvas.vue'));
 
 const props = withDefaults(
   defineProps<{

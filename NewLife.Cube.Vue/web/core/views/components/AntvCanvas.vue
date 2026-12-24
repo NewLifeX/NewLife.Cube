@@ -20,43 +20,6 @@ interface AntvConfig {
   options?: Record<string, unknown>;
 }
 
-/**
- * 从当前页面读取主题色，喂给 G2Plot 的 theme。
- *
- * G2Plot 默认是白底深字的浅色主题；魔方后台可切深色，
- * 直接用默认主题会白底配白字、图看不见。这里读计算样式里的 Element Plus 变量，
- * 不硬编码颜色，跟随主题自动适配。
- */
-function readTheme(): Record<string, unknown> {
-  const style = getComputedStyle(document.documentElement);
-  const pick = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  const bg = pick('--el-bg-color', '#ffffff');
-  const text = pick('--el-text-color-regular', '#333333');
-  const primary = pick('--el-color-primary', '#409eff');
-
-  return {
-    // G2Plot 的 theme 接受对象，颜色按语义覆盖
-    styleSheet: {
-      backgroundColor: 'transparent',
-      brandColor: primary,
-      paletteQualitative10: [primary, '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#9B59B6', '#16A085', '#2C3E50'],
-    },
-    axis: {
-      label: { style: { fill: text, fontSize: 11 } },
-      line: { style: { stroke: text, opacity: 0.25 } },
-      tickLine: { style: { stroke: text, opacity: 0.25 } },
-      grid: { line: { style: { stroke: text, opacity: 0.15 } } },
-    },
-    legend: { text: { style: { fill: text } } },
-    label: { style: { fill: text } },
-    tooltip: {
-      domStyles: {
-        'g2-tooltip': { backgroundColor: bg, color: text },
-      },
-    },
-  };
-}
-
 const props = defineProps<{ option: Record<string, unknown> }>();
 
 const root = ref<HTMLElement | null>(null);

@@ -43,7 +43,7 @@ initAppRoutes(router).catch((error) => {
 });
 
 // 全局导航守卫
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, _from, next) => {
   // 为了调试，在全局对象上暴露状态检查函数
   if (typeof window !== 'undefined') {
     (window as unknown as Record<string, unknown>).microAppRouter = {

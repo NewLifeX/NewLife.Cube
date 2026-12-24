@@ -821,8 +821,23 @@ export function createCubeEngine(
         error.value = result.message ?? t('engine.importFailed');
         return result;
       }
-      // 0 行必须降级为警示：否则「提示导入成功但列表没多一条」会直接误导使用者
-      if (isZeroRowImport(result.message)) {
+      const counts = result.counts;
+      if (counts) {
+        const summary = t('engine.importCounts', counts);
+        result.summary = counts.unchanged > 0
+          ? `${summary} ${t('engine.importUnchanged', counts)}`
+          : summary;
+        if (counts.total === 0) {
+          deps.notify?.warning?.(t('engine.importNothing', { message: result.message ?? summary }));
+        } else if (counts.success === 0 && counts.failed > 0) {
+          deps.notify?.error?.(summary);
+        } else if (counts.success < counts.total || counts.notWritten > 0) {
+          deps.notify?.warning?.(result.summary);
+        } else {
+          deps.notify?.success?.(result.message ?? result.summary);
+        }
+      } else if (result.rows === 0 || isZeroRowImport(result.message)) {
+        // 0 行必须降级为警示：否则「提示导入成功但列表没多一条」会直接误导使用者
         deps.notify?.warning?.(t('engine.importNothing', { message: result.message ?? '' }));
       } else {
         deps.notify?.success?.(result.message ?? t('engine.importSuccess'));

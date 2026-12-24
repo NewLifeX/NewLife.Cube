@@ -1,14 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Collections;
+using NewLife.Cube.Areas.Admin.Controllers;
 using NewLife.Cube.Models;
 using NewLife.Cube.Tests.Membership;
+using NewLife.Cube.WebMiddleware;
+using NewLife.Common;
+using NewLife.IO;
 using NewLife.Serialization;
 using NewLife.Web;
 using XCode;
@@ -123,6 +128,15 @@ public class ImportControllerTests
         protected override void WriteLog(String action, Boolean success, String remark) { }
 
         public Int32 TestOnImport(IList<IEntity> list, ImportContext context) => OnImport(Factory, list, context);
+    }
+
+    private class UserImportController() : UserController(null!, null!, null!, null!)
+    {
+        protected override Pager GetCachePager() => null!;
+
+        protected override void WriteLog(String action, Boolean success, String remark) { }
+
+        public ImportReport Report => LastImportReport;
     }
     #endregion
 
@@ -340,7 +354,200 @@ public class ImportControllerTests
     }
     #endregion
 
+    [Fact(DisplayName = "通用导入无法识别任何表头时列出文件中的列名")]
+    public void ImportCsv_ReportsUnrecognizedHeader()
+    {
+        var ctrl = CreateController();
+        using var stream = ToStream("UnknownTitle,UnknownValue\r\nvalue,123\r\n");
+
+        var ex = Assert.Throws<NewLife.Remoting.ApiException>(() => ctrl.Import(ToFormFile(stream, "data.csv")));
+
+        Assert.Equal(CubeCode.ParamError.ToInt(), ex.Code);
+        Assert.Contains("UnknownTitle", ex.Message);
+        Assert.Contains("UnknownValue", ex.Message);
+        Assert.Empty(ctrl.Captured);
+    }
+
+    [Theory(DisplayName = "用户导入明确指出缺少和多余的列")]
+    [InlineData(".xlsx", "昵称", "所属部门拼错", true)]
+    [InlineData(".csv", "Name", "所属部门拼错", false)]
+    [InlineData(".csv", "昵称", null, true)]
+    [InlineData(".csv", "账号拼错", "所属部门拼错", true)]
+    public void ImportUsers_ReportsHeaderMismatch(String extension, String firstHeader, String? extraHeader, Boolean missingName)
+    {
+        var headers = extraHeader == null ? new[] { firstHeader } : [firstHeader, extraHeader];
+        var values = headers.Select(_ => Unique("header")).ToArray();
+        using var stream = new MemoryStream();
+        using var writer = extension == ".xlsx" ? new ExcelWriter(stream) : null;
+        if (writer != null)
+        {
+            writer.WriteHeader("Users", headers);
+            writer.WriteRows("Users", [values]);
+            writer.Save();
+        }
+        else
+        {
+            var csv = String.Join(",", headers) + "\r\n" + String.Join(",", values) + "\r\n";
+            stream.Write(Encoding.UTF8.GetBytes(csv));
+        }
+
+        var previousContext = _fx.Accessor.HttpContext;
+        var http = _fx.CreateContext();
+        var ctrl = new UserImportController { ControllerContext = new ControllerContext { HttpContext = http } };
+        var previousCulture = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-Hans");
+            stream.Position = 0;
+            var ex = Assert.Throws<NewLife.Remoting.ApiException>(() => ctrl.Import(ToFormFile(stream, "users" + extension)));
+
+            Assert.Equal(CubeCode.ParamError.ToInt(), ex.Code);
+            Assert.Contains($"[users{extension}] 表头不匹配", ex.Message);
+            Assert.Equal(missingName, ex.Message.Contains("缺少必需列：名称 (Name)", StringComparison.Ordinal));
+            Assert.Equal(extraHeader != null, ex.Message.Contains("多余或无法识别的列", StringComparison.Ordinal));
+            if (extraHeader != null) Assert.Contains(extraHeader, ex.Message);
+            if (firstHeader == "账号拼错") Assert.Contains(firstHeader, ex.Message);
+            Assert.Equal(0, ctrl.Report.Success);
+        }
+        finally
+        {
+            Localization.Culture = previousCulture;
+            _fx.Accessor.HttpContext = previousContext;
+        }
+    }
+
+    [Fact(DisplayName = "导入没有变更的账号时明确说明已读取数据但未写入")]
+    public void ImportUsers_UnchangedAccountReportsNoWrites()
+    {
+        var accountName = Unique("unchanged");
+        var account = new User { Name = accountName, RoleId = _fx.AdminUser.RoleId, Enable = true };
+        account.Insert();
+        using var stream = ToStream($"名称\r\n{accountName}\r\n");
+        var previousContext = _fx.Accessor.HttpContext;
+        var http = _fx.CreateContext();
+        var previousCulture = Localization.Culture;
+        var ctrl = new UserImportController { ControllerContext = new ControllerContext { HttpContext = http } };
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-Hans");
+            _fx.Provider.Current = account;
+            using var scope = FilterScope.EnterDataScope(DataScopeMiddleware.CreateHostScope(account));
+            var result = Assert.IsType<ContentResult>(ctrl.Import(ToFormFile(stream, "users.csv")));
+            var json = Assert.IsAssignableFrom<IDictionary<String, Object>>(new JsonParser(result.Content!).Decode());
+
+            Assert.Equal("已读取[users.csv]中的1行数据，现有记录未变更。", json["message"]);
+            Assert.Equal(1, ctrl.Report.Total);
+            Assert.Equal(0, ctrl.Report.Success);
+            Assert.Equal(1, ctrl.Report.Unchanged);
+            Assert.Equal(1, ctrl.Report.NotWritten);
+            Assert.Empty(ctrl.Report.Errors);
+        }
+        finally
+        {
+            Localization.Culture = previousCulture;
+            _fx.Accessor.HttpContext = previousContext;
+        }
+    }
+
     #region 写入策略
+    [Fact(DisplayName = "导入用户 Excel 时分别更新已有账号和新增其它账号")]
+    public void ImportExcel_MergesUsersByName()
+    {
+        var roleId = _fx.AdminUser.RoleId;
+        var accountName = Unique("account");
+        var account = new User { Name = accountName, DisplayName = "原昵称", RoleId = roleId, Enable = true };
+        account.Insert();
+
+        var newName = Unique("imported");
+        using var stream = new MemoryStream();
+        using var writer = new ExcelWriter(stream);
+        writer.WriteHeader("Users", ["昵称", "Name", "角色", "启用", "更新用户"]);
+        writer.WriteRows("Users", new Object[][]
+        {
+            ["已更新", accountName, roleId, true, account.Id],
+            ["新用户", newName, roleId, true, account.Id],
+        });
+        writer.Save();
+        stream.Position = 0;
+
+        var previousContext = _fx.Accessor.HttpContext;
+        var http = _fx.CreateContext();
+        var ctrl = new UserImportController { ControllerContext = new ControllerContext { HttpContext = http } };
+        try
+        {
+            _fx.Provider.Current = account;
+            using var scope = FilterScope.EnterDataScope(DataScopeMiddleware.CreateHostScope(account));
+            ctrl.Import(ToFormFile(stream, "users.xlsx"));
+        }
+        finally
+        {
+            _fx.Accessor.HttpContext = previousContext;
+        }
+
+        Assert.Empty(ctrl.Report.Errors);
+        Assert.Equal(2, ctrl.Report.Success);
+        var updated = Assert.IsType<User>(User.FindByIdFromDatabase(account.Id));
+        Assert.Equal(accountName, updated.Name);
+        Assert.Equal("已更新", updated.DisplayName);
+        var inserted = Assert.IsType<User>(User.FindByName(newName));
+        Assert.NotEqual(account.Id, inserted.Id);
+        Assert.Equal("新用户", inserted.DisplayName);
+    }
+
+    [Fact(DisplayName = "用户导入定位真实工作表行号与列名，并保存其余有效行")]
+    public void ImportExcel_ReportsPhysicalRowAndKeepsValidRows()
+    {
+        var existing = new User { Name = Unique("keep"), RoleId = _fx.AdminUser.RoleId, Enable = true };
+        existing.Insert();
+        var good = Unique("good");
+        var bad = Unique("bad");
+        const String sheet = "用户工作表";
+        using var stream = new MemoryStream();
+        using var writer = new ExcelWriter(stream);
+        writer.WriteHeader(sheet, ["说明：请填写名称和启用状态"]);
+        writer.WriteRows(sheet, new Object[][]
+        {
+            ["名称", "启用", "角色"],
+            [existing.Name, true, existing.RoleId],
+            [],
+            [good, true, existing.RoleId],
+            [],
+            [bad, "bad-boolean", existing.RoleId],
+        });
+        writer.Save();
+        stream.Position = 0;
+
+        var previousContext = _fx.Accessor.HttpContext;
+        var previousCulture = Localization.Culture;
+        var http = _fx.CreateContext();
+        var ctrl = new UserImportController { ControllerContext = new ControllerContext { HttpContext = http } };
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-Hans");
+            _fx.Provider.Current = _fx.AdminUser;
+            using var scope = FilterScope.EnterDataScope(DataScopeMiddleware.CreateHostScope(_fx.AdminUser));
+            ctrl.Import(ToFormFile(stream, "users.xlsx"));
+        }
+        finally
+        {
+            Localization.Culture = previousCulture;
+            _fx.Accessor.HttpContext = previousContext;
+        }
+
+        Assert.Equal(3, ctrl.Report.Total);
+        Assert.Equal(1, ctrl.Report.Success);
+        Assert.Equal(1, ctrl.Report.Failed);
+        Assert.Equal(1, ctrl.Report.Unchanged);
+        Assert.Equal(2, ctrl.Report.NotWritten);
+        var error = Assert.Single(ctrl.Report.Errors);
+        Assert.Equal(7, error.Row);
+        Assert.Equal(sheet, error.Sheet);
+        Assert.Equal("启用", error.Column);
+        Assert.Equal("值不是有效的布尔值", error.Message);
+        Assert.NotNull(User.FindByName(good));
+        Assert.Null(User.FindByName(bad));
+    }
+
     [Fact(DisplayName = "导入落库_空表批量插入")]
     public void OnImport_AutoMode_EmptyTable_BatchInserts()
     {
@@ -371,7 +578,14 @@ public class ImportControllerTests
         {
             new Parameter { Id = origin.Id, Category = category, Name = "Key", Value = "新值", Enable = true },
         };
-        var context = new ImportContext { Name = "data.csv", Mode = ImportMode.Merge, TotalCount = 1 };
+        // 表头中的扩展列没有对应的实体字段，合并应保留 Value 的更新。
+        var context = new ImportContext
+        {
+            Name = "data.csv",
+            Mode = ImportMode.Merge,
+            TotalCount = 1,
+            Fields = [Parameter.Meta.Factory.Fields.Single(field => field.Name == nameof(Parameter.Value)), null!],
+        };
 
         var rs = ctrl.TestOnImport(list, context);
 

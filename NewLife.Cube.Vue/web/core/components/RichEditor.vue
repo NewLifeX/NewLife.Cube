@@ -6,9 +6,7 @@
  *
  * v-model 绑定「HTML 字符串 / Markdown 字符串」（resolveControl 映射的 control = 'richHtml' / 'richMarkdown'）。
  */
-import { ref, shallowRef, onBeforeUnmount, watch, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { ElMessage } from 'element-plus';
+import { shallowRef, onBeforeUnmount, watch, computed } from 'vue';
 import '@wangeditor/editor/dist/css/style.css';
 // @ts-ignore
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
@@ -17,8 +15,6 @@ import { MdEditor } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
 import { sanitizeHtml } from '../utils/sanitize';
 import { sanitizeMermaidCode } from './ai/mermaidRenderer';
-
-const { t } = useI18n();
 
 const props = withDefaults(
   defineProps<{

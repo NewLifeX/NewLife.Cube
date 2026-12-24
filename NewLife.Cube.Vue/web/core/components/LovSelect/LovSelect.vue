@@ -51,6 +51,7 @@
       :width="dialogWidth"
       :height="dialogHeight"
       :size="size"
+      :fetch-list-data="props.fetchListData"
       @select="handleTableSelect"
       @confirm="handleTableMultiConfirm"
     />
@@ -99,7 +100,13 @@ import { Search } from '@element-plus/icons-vue';
 import LovSelectTable from '../LovSelectTable/index.vue';
 import { useLovSelect, type LovValue, type LovStaticOptions } from './useLovSelect';
 import { getSelectedLabel } from '@newlifex/cube-vue/core/components/LovSelect/lovStore';
-import type { LovValueType } from '@newlifex/cube-vue/core/types/lov';
+import type {
+  LovListConfig,
+  LovListDataRequest,
+  LovListDataResponse,
+  LovMetaResponse,
+  LovValueType,
+} from '@newlifex/cube-vue/core/types/lov';
 
 const props = withDefaults(
   defineProps<{
@@ -125,6 +132,13 @@ const props = withDefaults(
     dialogWidth?: string | number;
     /** 列表型弹窗表格高度（固定表头 + 滚动），不设置则随内容自适应 */
     dialogHeight?: string | number;
+    /** 测试/演示注入的元数据加载器，未传时走正常 request。 */
+    fetchMeta?: (code: string) => Promise<LovMetaResponse>;
+    /** 测试/演示注入的列表数据加载器，未传时走正常 request。 */
+    fetchListData?: (
+      config: LovListConfig,
+      request: LovListDataRequest,
+    ) => Promise<LovListDataResponse>;
   }>(),
   {
     placeholder: undefined,
@@ -147,7 +161,6 @@ const emit = defineEmits<{
 const {
   loading,
   resolvedType,
-  options,
   filteredOptions,
   selectedValue,
   selectedValues,
@@ -169,6 +182,7 @@ const {
   multiple: toRef(props, 'multiple'),
   parent: toRef(props, 'parent'),
   valueType: toRef(props, 'valueType'),
+  fetchMeta: props.fetchMeta,
 });
 
 // hook 不含生命周期，组件在挂载后显式加载元数据
@@ -198,6 +212,8 @@ const listTags = computed(() => {
     }
     return label;
   };
+  // labelCache 由异步列表接口登记，读取 revision 建立响应式依赖。
+  void displayText.value;
   if (props.multiple) {
     return selectedValues.value.map((v) => ({ value: v, label: fill(v) }));
   }

@@ -54,11 +54,6 @@ function selectLeaf(menu: TreeMenuItem) {
   emit('navigate');
 }
 
-function activate(menu: TreeMenuItem) {
-  if (hasVisibleChildren(menu)) toggleGroup(menu);
-  else selectLeaf(menu);
-}
-
 watch(
   () => menuStore.activeMenu?.id,
   () => {

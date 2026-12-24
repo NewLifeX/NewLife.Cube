@@ -8,6 +8,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import i18n from '../../../i18n';
 import { makeFakeCtx } from './fakeCtx';
 
 /**
@@ -16,11 +17,12 @@ import { makeFakeCtx } from './fakeCtx';
  */
 const stubs = vi.hoisted(() => ({
   confirm: vi.fn(),
+  alert: vi.fn(),
   saveBlob: vi.fn(),
 }));
 
 vi.mock('element-plus', () => ({
-  ElMessageBox: { confirm: (...args: unknown[]) => stubs.confirm(...args) },
+  ElMessageBox: { confirm: (...args: unknown[]) => stubs.confirm(...args), alert: (...args: unknown[]) => stubs.alert(...args) },
 }));
 vi.mock('../downloadFile', () => ({
   saveBlob: (...args: unknown[]) => stubs.saveBlob(...args),
@@ -33,6 +35,7 @@ const saveBlob = stubs.saveBlob;
 
 afterEach(() => {
   confirm.mockReset();
+  stubs.alert.mockReset();
   saveBlob.mockReset();
 });
 
@@ -93,6 +96,27 @@ describe('useCubeTableActions 删除确认', () => {
 });
 
 describe('useCubeTableActions 导入导出', () => {
+  it('应该在导入明细中保留来源、行号和列，并单独标记批次错误', async () => {
+    const ctx = makeFakeCtx();
+    ctx.importFile = vi.fn(async () => ({
+      ok: true, rows: 1, summary: 'summary',
+      failures: [
+        { sheet: '用户工作表', row: 7, column: '启用', message: '值不是有效的布尔值' },
+        { sheet: '用户工作表', batch: true, message: '本批数据保存失败' },
+      ],
+    }));
+    const input = { files: [new File(['x'], 'a.xlsx')], value: 'a.xlsx' } as unknown as HTMLInputElement;
+
+    await useCubeTableActions(ctx).onImportFileChange({ target: input } as unknown as Event);
+
+    const t = i18n.global.t;
+    const separator = t('grid.importDetailSeparator');
+    const detail = stubs.alert.mock.calls[0][0].children;
+    expect(detail).toContain(`用户工作表 · ${t('grid.importRow', { row: 7 })} · 启用${separator}值不是有效的布尔值`);
+    expect(detail).toContain(`用户工作表 · ${t('grid.importBatch')}${separator}本批数据保存失败`);
+    expect(input.value).toBe('');
+  });
+
   it('应该按入参覆盖导出格式 当页面指定 excel 时', async () => {
     const ctx = makeFakeCtx();
     const exportFile = vi.fn(async () => 'a.xls');

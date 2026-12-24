@@ -1,4 +1,9 @@
 export default {
+  'engine.importCounts': 'Filas leídas: {total}. Guardadas: {success}. Con errores: {failed}. Sin guardar: {notWritten}.',
+  'engine.importUnchanged': '{unchanged} filas no cambiaron.',
+  'grid.importRow': 'Fila {row}',
+  'grid.importBatch': 'Error de lote',
+  'grid.importDetailSeparator': ': ',
   'login.tenantBanner': 'Signing in to: {name}',
   'login.tenantSwitch': 'Switch tenant',
   'pageUnauthorized.tenantHint': 'You do not have permission to access this page in tenant {name}.',
@@ -293,7 +298,7 @@ export default {
   'engine.notFileStream': 'La respuesta de exportación no es un flujo de archivo',
   'engine.importFailed': 'Error de importación',
   'engine.importSuccess': 'Importado',
-  'engine.importNothing': '{message}, no se importaron datos. Compruebe si el encabezado de la tabla coincide con la plantilla de importación',
+  'engine.importNothing': 'No se importaron datos.',
 
   // Tratamiento de respuestas
   'response.invalidData': 'Datos de respuesta no válidos',

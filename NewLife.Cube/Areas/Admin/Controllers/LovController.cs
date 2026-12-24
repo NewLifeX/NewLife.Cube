@@ -170,6 +170,7 @@ public class LovController : ControllerBaseX
     /// <param name="lovCode">值集编码，逗号分隔</param>
     /// <returns>值集元数据集合</returns>
     [EntityAuthorize]
+    [HttpGet]
     [HttpGet("/api/[area]/[controller]/codes")]
     public Object Meta(String lovCode)
     {
@@ -251,6 +252,7 @@ public class LovController : ControllerBaseX
     /// <returns>代理查询结果</returns>
     /// <remarks>用户 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF（t72 审查已核）。</remarks>
     [HttpPost]
+    [HttpPost("/api/[area]/[controller]/ListData")]
     public async Task<Object> ListData([FromBody] LovListDataRequest request)
     {
         if (request == null || request.LovCode.IsNullOrEmpty())
@@ -268,6 +270,7 @@ public class LovController : ControllerBaseX
         {
             Data = result.Data,
             Total = result.Total,
+            SelectedRows = result.SelectedRows,
         };
     }
     #endregion

@@ -1,3 +1,4 @@
 packages:
   - 'packages/*'
   - 'NewLife.Cube.Vue/web'
+  - 'NewLife.Cube.Vue/web/demo'

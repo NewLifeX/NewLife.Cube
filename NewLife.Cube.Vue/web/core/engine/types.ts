@@ -416,9 +416,13 @@ export interface ImportResult {
   ok: boolean;
   /** 后端返回的结果文案 */
   message?: string;
-  /** 实际落库行数（由 `message` 解析，无法解析时为 null） */
+  /** 实际落库行数，优先读取结构化报告；无法识别时为 null */
   rows: number | null;
-  /** 失败行。后端给出行号或逐行原因时用于结果明细 */
+  /** 结构化报告中的行数 */
+  counts?: { total: number; success: number; failed: number; notWritten: number; unchanged: number };
+  /** 已格式化的结果摘要，可在错误明细中复用 */
+  summary?: string;
+  /** 具体数据行或批次的错误 */
   failures?: ImportFailureRow[];
   /** 原始响应 */
   raw?: unknown;
@@ -428,6 +432,12 @@ export interface ImportResult {
 export interface ImportFailureRow {
   /** 行号（从 1 计）。没有行号时只展示原因 */
   row?: number;
+  /** 工作表或文件名称 */
+  sheet?: string;
+  /** 文件中的原列名 */
+  column?: string;
+  /** 只能定位到批次 */
+  batch?: boolean;
   /** 失败原因 */
   message: string;
 }
