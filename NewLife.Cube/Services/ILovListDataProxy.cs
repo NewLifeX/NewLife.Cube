@@ -24,6 +24,9 @@ public class LovListDataProxyResult
     /// <summary>总数（分页场景有效）</summary>
     public Int32 Total { get; set; }
 
+    /// <summary>上游接口按 selectedValues 返回的已选行</summary>
+    public Object? SelectedRows { get; set; }
+
 }
 
 /// <summary>列表数据查询请求（代理转发时由前端经 /Admin/Lov/ListData 下发）</summary>

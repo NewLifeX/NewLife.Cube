@@ -132,6 +132,7 @@ export async function getListData(
         : await fetchLovListData({ lovCode, params: {}, pageNum: 1, pageSize: 9999, selectedValues });
       registerRows(lovCode, result.data || []);
       registerRows(lovCode, result.selectedRows || []);
+      listLoaded.set(lovCode, true);
       staleKeys.delete(lovCode);
       return result;
     } finally {
@@ -167,7 +168,6 @@ export function registerRows(lovCode: string, rows: Array<Record<string, unknown
     map.set(String(v), row);
     if (!labelCache.has(key)) labelCache.set(key, String(l));
   }
-  listLoaded.set(lovCode, true);
 }
 
 /** 登记单行（选择时调用，最高优先级，覆盖已有翻译以确保回显精确） */

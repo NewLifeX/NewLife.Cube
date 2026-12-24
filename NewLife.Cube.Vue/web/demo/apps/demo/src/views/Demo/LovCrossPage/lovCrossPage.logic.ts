@@ -58,7 +58,7 @@ export async function fetchDemoListData(
   return {
     data: rows,
     total: body.page?.totalCount ?? rows.length,
-    selectedRows: rows.filter((row) => selected.has(String(row.id ?? row.ID))),
+    selectedRows: rows.filter((row) => selected.has(String(row.id))),
   };
 }
 

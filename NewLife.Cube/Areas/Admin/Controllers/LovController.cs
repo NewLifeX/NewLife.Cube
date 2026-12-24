@@ -266,28 +266,11 @@ public class LovController : ControllerBaseX
         var proxy = HttpContext.RequestServices.GetRequiredService<ILovListDataProxy>();
         var result = await proxy.FetchAsync(config, request);
 
-        // 首次首页请求统一补取已选行。数据源仍返回普通列表响应，Lov 层负责包装 selectedRows，
-        // 业务接口无需增加 selectedRows 字段或处理 Lov 组件协议。
-        Object? selectedRows = null;
-        if (request.PageNum <= 1 && request.SelectedValues is { Length: > 0 })
-        {
-            var selectedRequest = new NewLife.Cube.Services.LovListDataRequest
-            {
-                LovCode = request.LovCode,
-                Params = request.Params,
-                PageNum = 1,
-                PageSize = Math.Max(request.SelectedValues.Length, 1),
-                SelectedValues = request.SelectedValues,
-            };
-            var selectedResult = await proxy.FetchAsync(config, selectedRequest);
-            selectedRows = selectedResult.Data;
-        }
-
         return new
         {
             Data = result.Data,
             Total = result.Total,
-            SelectedRows = selectedRows,
+            SelectedRows = result.SelectedRows,
         };
     }
     #endregion

@@ -126,4 +126,24 @@ describe('lovStore 回显契约（INV-5）', () => {
     await expect(resolveSelectedLabels('List.Test.User', [11, 12])).resolves.toEqual(['记录 11', '记录 12']);
     expect(fetchLovListData).toHaveBeenCalledWith(expect.objectContaining({ selectedValues: [11, 12] }));
   });
+
+  it('分页当前页登记后，回显缺失值仍会请求 selectedRows', async () => {
+    registerRows('List.Test.User', [{ id: 1, name: '当前页记录' }]);
+    vi.mocked(fetchLovMeta).mockResolvedValueOnce({
+      meta: [{
+        lovCode: 'List.Test.User', type: 'LIST', name: '用户', valueField: 'id', labelField: 'name',
+        listConfig: { requestUrl: '/api/test', method: 'GET', pageable: true, pageNumField: 'pageNum', pageSizeField: 'pageSize', dataPath: 'data', totalPath: 'total', fixedParams: null },
+        searchFields: [], tableColumns: [],
+      }],
+      inlineEnums: {},
+    });
+    vi.mocked(fetchLovListData).mockResolvedValueOnce({
+      data: [{ id: 2, name: '远页记录' }],
+      total: 20,
+      selectedRows: [{ id: 11, name: '跨页记录 11' }],
+    });
+
+    await expect(resolveSelectedLabel('List.Test.User', 11)).resolves.toBe('跨页记录 11');
+    expect(fetchLovListData).toHaveBeenCalledWith(expect.objectContaining({ selectedValues: [11] }));
+  });
 });

@@ -144,14 +144,7 @@ export async function fetchLovListDataDirect(
     const t = resolveJsonPath(body, config.totalPath);
     total = typeof t === 'number' ? t : Number(t) || 0;
   }
-  let selectedRows = (body.selectedRows as Record<string, unknown>[] | undefined) ?? [];
-  if (selectedRows.length === 0 && requestParams.pageNum === 1 && requestParams.selectedValues?.length) {
-    const selectedParams = { ...params };
-    if (config.pageNumField) selectedParams[config.pageNumField] = 1;
-    if (config.pageSizeField) selectedParams[config.pageSizeField] = requestParams.selectedValues.length;
-    const selectedBody = await fetchBody(selectedParams);
-    selectedRows = (resolveJsonPath(selectedBody, config.dataPath) as Record<string, unknown>[]) || [];
-  }
+  const selectedRows = (body.selectedRows as Record<string, unknown>[] | undefined) ?? [];
   return {
     data: data as Record<string, unknown>[],
     total,
