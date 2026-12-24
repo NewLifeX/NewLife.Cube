@@ -60,9 +60,21 @@ export default function vitePluginCubeFront() {
       return {
         // Cube 自身引用宿主虚拟模块，需经 Vite 插件链处理。
         // 提前优化其内部依赖，避免开发环境直接按浏览器 ESM 加载 CommonJS。
+        // 注意：exclude 掉自身后，Vite 扫描器不会跟进 cube-vue 内部的 import，
+        // 其嵌套依赖完全靠 include 白名单兜底（宿主清空 node_modules/.vite 后必现白屏）。
+        // 维护规则：cube-vue 顶层同步 import 的依赖（含其 CJS 依赖）必须逐条列在这里。
         optimizeDeps: {
           exclude: ['@newlifex/cube-vue'],
-          include: ['@newlifex/cube-vue > @newlifex/cube', '@newlifex/cube-vue > lodash'],
+          include: [
+            '@newlifex/cube-vue > @newlifex/cube',
+            '@newlifex/cube-vue > lodash',
+            // element-plus（peer 依赖，由宿主提供）内部含 CJS 依赖 dayjs，
+            // 未预打包时浏览器按 ESM 解析 dayjs 直接报
+            // "does not provide an export named 'default'" 并炸掉整个入口。
+            '@newlifex/cube-vue > element-plus',
+            '@newlifex/cube-vue > dayjs',
+            '@newlifex/cube-vue > @element-plus/icons-vue',
+          ],
         },
         // resolve: {
         //   alias: {
