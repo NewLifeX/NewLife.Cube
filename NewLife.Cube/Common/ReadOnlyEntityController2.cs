@@ -710,7 +710,7 @@ public partial class ReadOnlyEntityController<TEntity>
         };
         fields = fields.Clone();
 #if !MVC
-        if (kind == ViewKinds.Search && HttpContext.Items["userId"].ToInt() > 0)
+        if (kind == ViewKinds.Search && HttpContext?.Items["userId"].ToInt() > 0)
         {
             var user = fields.GetField("userId");
             if (user != null)
