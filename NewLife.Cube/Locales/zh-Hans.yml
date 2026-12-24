@@ -1625,7 +1625,7 @@
 "Existing users only": "仅已有用户"
 "Create missing users": "自动创建缺失用户"
 "Require user consent": "需用户同意"
-"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages; default false": "星尘浏览器埋点。向 SPA 入口页注入星尘 loader 与链路 meta；默认关闭"
+"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true": "星尘浏览器埋点。启用且配置了星尘服务端地址时，向 SPA 入口页注入星尘 loader 与链路 meta；默认开启"
 "Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint": "星尘浏览器埋点模式。浏览器直报由页面直接上报星尘；应用后端中经由当前应用的固定路径 /stardust/collect 转发"
 "Stardust browser app identifier. Empty uses StarSetting.Current.AppKey": "星尘浏览器应用标识。留空使用 StarSetting.Current.AppKey"
 "Stardust browser server URL. Empty uses StarSetting.Current.Server": "星尘浏览器服务端地址。留空使用 StarSetting.Current.Server"

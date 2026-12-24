@@ -133,7 +133,7 @@
 "Active users trend": "Active users trend"
 "Growth & activity": "Growth & activity"
 "Structure": "Structure"
-"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages; default false": "Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages; default false"
+"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true": "Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true"
 "Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint": "Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint"
 "Stardust browser app identifier. Empty uses StarSetting.Current.AppKey": "Stardust browser app identifier. Empty uses StarSetting.Current.AppKey"
 "Stardust browser server URL. Empty uses StarSetting.Current.Server": "Stardust browser server URL. Empty uses StarSetting.Current.Server"

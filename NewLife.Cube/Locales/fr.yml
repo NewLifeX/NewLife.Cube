@@ -1644,7 +1644,7 @@
 "Active users trend": "Utilisateurs actifs"
 "Growth & activity": "Croissance et activité"
 "Structure": "Répartition par rôle"
-"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages; default false": "Télémétrie navigateur Stardust. Injecte le chargeur Stardust et la balise meta traceparent dans les pages d’entrée SPA ; désactivé par défaut"
+"Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true": "Télémétrie navigateur Stardust. Injecte le chargeur Stardust et la balise meta traceparent dans les pages d’entrée SPA lorsqu’elle est activée et que l’adresse StarServer est configurée ; activée par défaut"
 "Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint": "Mode de télémétrie navigateur Stardust. Le rapport direct envoie la télémétrie du navigateur à Stardust ; le relais backend l’envoie via le point de terminaison fixe /stardust/collect de cette application"
 "Stardust browser app identifier. Empty uses StarSetting.Current.AppKey": "Identifiant d’application du navigateur Stardust. Vide utilise StarSetting.Current.AppKey"
 "Stardust browser server URL. Empty uses StarSetting.Current.Server": "URL du serveur de navigateur Stardust. Vide utilise StarSetting.Current.Server"

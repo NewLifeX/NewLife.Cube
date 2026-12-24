@@ -432,10 +432,10 @@ public class CubeSetting : Config<CubeSetting>
     #endregion
 
     #region 浏览器埋点
-    /// <summary>星尘浏览器埋点。启用后向 SPA 入口页注入 loader 与链路 meta；默认false</summary>
-    [Description("Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages; default false")]
+    /// <summary>星尘浏览器埋点。默认开启；启用且配置星尘服务端地址后，向 SPA 入口页注入 loader 与链路 meta</summary>
+    [Description("Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true")]
     [Category("Stardust")]
-    public Boolean StardustBrowserEnabled { get; set; }
+    public Boolean StardustBrowserEnabled { get; set; } = true;
 
     /// <summary>星尘浏览器埋点模式。direct=浏览器直报星尘（默认），relay=经当前应用后端 /stardust/collect 中转</summary>
     [Description("Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint")]
@@ -766,4 +766,3 @@ public class CubeSetting : Config<CubeSetting>
     }
     #endregion
 }
-

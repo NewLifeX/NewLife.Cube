@@ -21,7 +21,7 @@ using Xunit;
 namespace NewLife.Cube.Tests.Common;
 
 /// <summary>
-/// 星尘浏览器埋点测试。覆盖 SPA 入口页注入（默认关闭、直报、中转、转义、已有 loader、traceparent）、
+/// 星尘浏览器埋点测试。覆盖 SPA 入口页注入（默认开启、缺地址跳过、关闭开关、直报、中转、转义、已有 loader、traceparent）、
 /// 静态资源与缺失资源不回退，以及中转端点的转发、限流、来源校验和错误处理。
 /// 测试会改写全局 CubeSetting.Current/StarSetting.Current，统一放进 CubeSkin 串行集合。
 /// </summary>
@@ -259,12 +259,20 @@ public class StardustBrowserTests
             "StardustBrowserMode",
             "StardustBrowserServer",
         }, names);
+        Assert.True(new CubeSetting().StardustBrowserEnabled);
     }
 
-    [Fact(DisplayName = "星尘浏览器_默认关闭时入口页原样输出")]
+    [Fact(DisplayName = "星尘浏览器_开关关闭时入口页原样输出")]
     public async Task DefaultDisabled_DoesNotInject()
     {
-        using var scope = new Scope(new CubeSetting { SpaSkin = "StardustFake" });
+        var cube = new CubeSetting
+        {
+            SpaSkin = "StardustFake",
+            StardustBrowserEnabled = false,
+            StardustBrowserAppId = "MyWeb",
+            StardustBrowserServer = "https://star.example.com:6600",
+        };
+        using var scope = new Scope(cube, new StarSetting());
         var (app, client) = await StartAsync();
         try
         {
@@ -278,6 +286,52 @@ public class StardustBrowserTests
             Assert.Equal("no-cache", rs.Headers.CacheControl?.ToString());
             Assert.Equal("text/html", rs.Content.Headers.ContentType?.MediaType);
             Assert.Equal("utf-8", rs.Content.Headers.ContentType?.CharSet);
+        }
+        finally
+        {
+            await StopAsync(app, client);
+        }
+    }
+
+    [Fact(DisplayName = "星尘浏览器_默认开启但未配置星尘地址时静默跳过")]
+    public async Task DefaultEnabled_WithoutServer_SkipsInjection()
+    {
+        using var scope = new Scope(new CubeSetting { SpaSkin = "StardustFake" }, new StarSetting());
+        var (app, client) = await StartAsync();
+        try
+        {
+            var rs = await client.GetAsync("/");
+            var html = await rs.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, rs.StatusCode);
+            Assert.Contains("<div id=\"app\"></div>", html);
+            Assert.DoesNotContain("data-stardust", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("loader.js", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("name=\"traceparent\"", html, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            await StopAsync(app, client);
+        }
+    }
+
+    [Fact(DisplayName = "星尘浏览器_配置地址但缺少AppId时不注入")]
+    public async Task EnabledWithServerButNoAppId_SkipsInjection()
+    {
+        var cube = new CubeSetting
+        {
+            SpaSkin = "StardustFake",
+            StardustBrowserServer = "https://star.example.com:6600",
+        };
+        using var scope = new Scope(cube, new StarSetting());
+        var (app, client) = await StartAsync();
+        try
+        {
+            var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
+
+            Assert.Contains("<div id=\"app\"></div>", html);
+            Assert.DoesNotContain("data-stardust", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("name=\"traceparent\"", html, StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
@@ -327,7 +381,7 @@ public class StardustBrowserTests
     [Fact(DisplayName = "星尘浏览器_配置不全时入口页原样输出")]
     public async Task IncompleteConfig_ServesUnchanged()
     {
-        var cube = new CubeSetting { SpaSkin = "StardustFake", StardustBrowserEnabled = true };
+        var cube = new CubeSetting { SpaSkin = "StardustFake" };
         using var scope = new Scope(cube, new StarSetting());
         var (app, client) = await StartAsync();
         try
@@ -348,7 +402,7 @@ public class StardustBrowserTests
     public async Task Direct_DefaultsFromStarSetting_AndOverrides()
     {
         var star = new StarSetting { Server = "https://star.default:6600", AppKey = "DefaultApp", Secret = "secret" };
-        var cube = new CubeSetting { SpaSkin = "StardustFake", StardustBrowserEnabled = true };
+        var cube = new CubeSetting { SpaSkin = "StardustFake" };
 
         using var scope = new Scope(cube, star);
         var (app, client) = await StartAsync();

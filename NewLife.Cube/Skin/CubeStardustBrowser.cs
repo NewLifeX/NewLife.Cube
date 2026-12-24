@@ -47,7 +47,10 @@ internal static class CubeStardustBrowser
         var star = StarSetting.Current;
         var appId = FirstNonEmpty(setting.StardustBrowserAppId, star?.AppKey);
         var server = FirstNonEmpty(setting.StardustBrowserServer, star?.Server)?.TrimEnd('/');
-        if (appId.IsNullOrEmpty() || server.IsNullOrEmpty())
+        // 默认开启，但只有真正接入星尘的应用才注入；未配置服务地址时静默跳过，避免普通魔方站点刷告警
+        if (server.IsNullOrEmpty()) return null;
+
+        if (appId.IsNullOrEmpty())
         {
             WarnIncomplete();
             return null;
@@ -76,7 +79,7 @@ internal static class CubeStardustBrowser
     {
         if (Interlocked.Exchange(ref _incompleteWarned, 1) != 0) return;
 
-        XTrace.WriteLine(L.TLog("Stardust browser telemetry is enabled but AppId/Server is not configured; SPA pages are served unchanged"));
+        XTrace.WriteLine(L.TLog("Stardust browser telemetry is enabled but no AppId/AppKey is available; SPA pages are served unchanged"));
     }
     #endregion
 
