@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Services;
 using NewLife.Cube.Web;
+using NewLife.Cube.Tests.Common;
+using XCode;
 using XCode.DataAccessLayer;
 using Xunit;
 
@@ -15,6 +17,7 @@ namespace NewLife.Cube.Tests.Services;
 /// 验证存储类型写入 <see cref="Attachment.Storage"/> 字段。
 /// 注意：Attachment.Meta 为进程级静态缓存，绑定首个访问的Cube连接，因此本类测试共用同一个SQLite库与上传目录。
 /// </summary>
+[Collection("AttachmentSaveFile")]
 public class AttachmentSaveFileTests : IDisposable
 {
     /// <summary>本地缺失附件先从分布式存储请求</summary>
@@ -117,31 +120,16 @@ public class AttachmentSaveFileTests : IDisposable
         }
     }
 
-    // 静态共享：Attachment.Meta 静态缓存绑定首次访问的连接，所有测试方法必须共用同一SQLite库
-    private static readonly String _dbFile = Path.Combine(Path.GetTempPath(), $"CubeAttDb_{Guid.NewGuid():N}.db");
-    private static readonly String _uploadDir = Path.Combine(Path.GetTempPath(), $"CubeAttUp_{Guid.NewGuid():N}");
-
     private readonly String _oldUploadPath;
     private readonly AttachmentProvider _oldProvider;
-    private String? _oldCube;
 
-    public AttachmentSaveFileTests()
+    public AttachmentSaveFileTests(AttachmentSaveFileFixture fixture)
     {
         _oldUploadPath = CubeSetting.Current.UploadPath;
         _oldProvider = AttachmentProvider.Provider;
 
         // 上传目录指向临时目录
-        CubeSetting.Current.UploadPath = _uploadDir;
-
-        // 首次初始化时配置SQLite并建表
-        if (_oldCube == null)
-        {
-            String? oldCube = null;
-            var hadCube = DAL.ConnStrs != null && DAL.ConnStrs.TryGetValue("Cube", out oldCube);
-            if (hadCube) _oldCube = oldCube!;
-            DAL.AddConnStr("Cube", $"Data Source={_dbFile}", null, "SQLite");
-            DAL.CreateTable();
-        }
+        CubeSetting.Current.UploadPath = fixture.UploadDir;
     }
 
     public void Dispose()
@@ -217,6 +205,44 @@ public class AttachmentSaveFileTests : IDisposable
         Assert.Equal("Oss", dbAtt2!.Storage);
         dbAtt2!.Delete();
         Assert.False(await inner.ExistsAsync(att2.FilePath));
+    }
+}
+
+/// <summary>附件保存测试的独占 SQLite 夹具。先切换连接并清理 XCode 缓存，再显式建立 Attachment 表。</summary>
+[CollectionDefinition("AttachmentSaveFile", DisableParallelization = true)]
+public sealed class AttachmentSaveFileCollection : ICollectionFixture<AttachmentSaveFileFixture> { }
+
+public sealed class AttachmentSaveFileFixture : IDisposable
+{
+    private readonly String _dbFile = Path.Combine(Path.GetTempPath(), $"CubeAttDb_{Guid.NewGuid():N}.db");
+    private readonly String? _oldCube;
+
+    public String UploadDir { get; } = Path.Combine(Path.GetTempPath(), $"CubeAttUp_{Guid.NewGuid():N}");
+
+    public AttachmentSaveFileFixture()
+    {
+        DAL.ConnStrs?.TryGetValue("Cube", out _oldCube);
+        DAL.AddConnStr("Cube", $"Data Source={_dbFile}", null, "SQLite");
+        TestConnections.ResetCaches();
+
+        // 访问 Meta 以确保测试实体已注册，再显式只创建本测试需要的表。
+        DAL.Create("Cube").SetTables((IDataTable)Attachment.Meta.Table.DataTable.Clone());
+    }
+
+    public void Dispose()
+    {
+        if (_oldCube == null)
+            DAL.ConnStrs?.Remove("Cube");
+        else if (DAL.ConnStrs != null)
+            DAL.ConnStrs["Cube"] = _oldCube;
+
+        TestConnections.ResetCaches();
+        foreach (var file in new[] { _dbFile, _dbFile + "-wal", _dbFile + "-shm" })
+        {
+            try { if (File.Exists(file)) File.Delete(file); } catch { }
+        }
+
+        try { if (Directory.Exists(UploadDir)) Directory.Delete(UploadDir, true); } catch { }
     }
 }
 
