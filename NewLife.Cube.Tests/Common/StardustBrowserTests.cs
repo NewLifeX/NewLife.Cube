@@ -298,7 +298,8 @@ public class StardustBrowserTests
         {
             var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
 
-            Assert.Contains("<script src=\"https://star.example.com:6600/stardust/sdk/loader.js\"", html);
+            Assert.Contains("<script src=\"https://star.example.com:6600/loader.js\"", html);
+            Assert.DoesNotContain("/stardust/sdk/loader.js", html);
             Assert.Contains("data-stardust-app=\"My&quot;App&lt;&amp;\"", html);
             Assert.Contains("data-stardust-server=\"https://star.example.com:6600\"", html);
             Assert.Contains(" defer></script>", html);
@@ -355,7 +356,7 @@ public class StardustBrowserTests
         {
             var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
             Assert.Contains("data-stardust-app=\"DefaultApp\"", html);
-            Assert.Contains("src=\"https://star.default:6600/stardust/sdk/loader.js\"", html);
+            Assert.Contains("src=\"https://star.default:6600/loader.js\"", html);
             Assert.Contains("data-stardust-server=\"https://star.default:6600\"", html);
             Assert.DoesNotContain("data-stardust-sample", html);
 
@@ -363,7 +364,7 @@ public class StardustBrowserTests
             CubeSetting.Current.StardustBrowserServer = "https://star.override:6600/";
 
             html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
-            Assert.Contains("src=\"https://star.override:6600/stardust/sdk/loader.js\"", html);
+            Assert.Contains("src=\"https://star.override:6600/loader.js\"", html);
             Assert.Contains("data-stardust-app=\"OverrideApp\"", html);
             Assert.Contains("data-stardust-server=\"https://star.override:6600\"", html);
             Assert.DoesNotContain("data-stardust-config", html);
@@ -375,8 +376,8 @@ public class StardustBrowserTests
         }
     }
 
-    [Fact(DisplayName = "星尘浏览器_中转模式只注入mode与report")]
-    public async Task Relay_InjectsModeAndReport()
+    [Fact(DisplayName = "星尘浏览器_中转模式只额外注入mode")]
+    public async Task Relay_InjectsModeOnly()
     {
         var cube = NewCube("relay", "RelayApp", "https://star.example.com:6600");
 
@@ -386,7 +387,7 @@ public class StardustBrowserTests
         {
             var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
 
-            Assert.Contains("<script src=\"https://star.example.com:6600/stardust/sdk/loader.js\"", html);
+            Assert.Contains("<script src=\"https://star.example.com:6600/loader.js\"", html);
             Assert.Contains("data-stardust-app=\"RelayApp\"", html);
             Assert.Contains("data-stardust-mode=\"relay\"", html);
             Assert.Contains("data-stardust-server=\"https://star.example.com:6600\"", html);

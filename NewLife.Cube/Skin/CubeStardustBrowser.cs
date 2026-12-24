@@ -11,6 +11,7 @@ namespace NewLife.Cube;
 internal static class CubeStardustBrowser
 {
     #region 常量与字段
+    private const String SdkLoaderPath = "/loader.js";
     private const String DefaultReportPath = "/stardust/collect";
     private const Int32 DefaultMaxBodySize = 1024 * 1024;
     private const Int32 DefaultRateLimit = 120;
@@ -57,7 +58,7 @@ internal static class CubeStardustBrowser
         {
             AppId = appIdTrimmed,
             Server = server,
-            LoaderUrl = server + "/stardust/sdk/loader.js",
+            LoaderUrl = server + SdkLoaderPath,
             Relay = IsRelayMode(setting),
         };
     }
