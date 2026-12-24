@@ -461,6 +461,11 @@ public class CubeSetting : Config<CubeSetting>
     [Description("Stardust web. Stardust console URL; supports direct links to /trace?id={traceId} or /graph?id={traceId}")]
     [Category("UI")]
     public String StarWeb { get; set; }
+
+    /// <summary>星尘浏览器埋点模式。direct=浏览器直报星尘（默认），relay=经当前应用后端 /stardust/collect 中转</summary>
+    [Description("Stardust browser telemetry mode. Direct report sends telemetry to Stardust from the browser; backend relay sends it through this application's fixed /stardust/collect endpoint")]
+    [Category("Stardust")]
+    public String StardustBrowserMode { get; set; } = "direct";
     #endregion
 
     #region AI
@@ -783,5 +788,3 @@ public class CubeSetting : Config<CubeSetting>
     }
     #endregion
 }
-
-
