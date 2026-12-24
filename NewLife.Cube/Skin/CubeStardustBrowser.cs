@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -13,6 +12,8 @@ internal static class CubeStardustBrowser
 {
     #region 常量与字段
     private const String DefaultReportPath = "/stardust/collect";
+    private const Int32 DefaultMaxBodySize = 1024 * 1024;
+    private const Int32 DefaultRateLimit = 120;
     private static readonly Regex _traceparentRegex = new("^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex _traceparentMetaRegex = new(@"<meta[^>]*\bname\s*=\s*[""']?traceparent[""']?[^>]*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static Int32 _incompleteWarned;
@@ -31,35 +32,8 @@ internal static class CubeStardustBrowser
         /// <summary>loader 脚本地址</summary>
         public String LoaderUrl { get; init; }
 
-        /// <summary>直报模式配置端点</summary>
-        public String ConfigUrl { get; init; }
-
-        /// <summary>直报模式令牌端点</summary>
-        public String TokenUrl { get; init; }
-
-        /// <summary>中转模式上报路径</summary>
-        public String ReportUrl { get; init; }
-
         /// <summary>是否中转模式</summary>
         public Boolean Relay { get; init; }
-
-        /// <summary>采样率</summary>
-        public Double SampleRate { get; init; }
-
-        /// <summary>忽略的 URL 规则</summary>
-        public String IgnoreUrls { get; init; }
-
-        /// <summary>禁用的自动埋点类型</summary>
-        public String Disabled { get; init; }
-
-        /// <summary>跨域链路传播目标</summary>
-        public String TraceTargets { get; init; }
-
-        /// <summary>发布版本</summary>
-        public String Release { get; init; }
-
-        /// <summary>是否调试模式</summary>
-        public Boolean Debug { get; init; }
     }
 
     /// <summary>解析有效配置。未启用或缺少 AppId/Server 时返回空，并只记录一次告警</summary>
@@ -79,25 +53,12 @@ internal static class CubeStardustBrowser
         }
 
         var appIdTrimmed = appId.Trim();
-        var sampleRate = setting.StardustBrowserSampleRate;
-        if (Double.IsNaN(sampleRate)) sampleRate = 1;
-        sampleRate = Math.Clamp(sampleRate, 0, 1);
-
         return new BrowserConfig
         {
             AppId = appIdTrimmed,
             Server = server,
-            LoaderUrl = FirstNonEmpty(setting.StardustBrowserLoader, server + "/stardust/sdk/loader.js"),
-            ConfigUrl = EnsureAppId(FirstNonEmpty(setting.StardustBrowserConfigUrl, server + "/stardust/browser-config"), appIdTrimmed),
-            TokenUrl = FirstNonEmpty(setting.StardustBrowserTokenUrl, server + "/stardust/browser-token"),
-            ReportUrl = ResolveReportPath(setting),
+            LoaderUrl = server + "/stardust/sdk/loader.js",
             Relay = IsRelayMode(setting),
-            SampleRate = sampleRate,
-            IgnoreUrls = Clean(setting.StardustBrowserIgnoreUrls),
-            Disabled = Clean(setting.StardustBrowserDisabled),
-            TraceTargets = Clean(setting.StardustBrowserTraceTargets),
-            Release = Clean(setting.StardustBrowserRelease),
-            Debug = setting.StardustBrowserDebug,
         };
     }
 
@@ -108,48 +69,7 @@ internal static class CubeStardustBrowser
         setting != null && setting.StardustBrowserEnabled &&
         String.Equals(setting.StardustBrowserMode?.Trim(), "relay", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>解析中转上报路径。缺省或非法时回退 /stardust/collect</summary>
-    /// <param name="setting">魔方设置</param>
-    /// <returns></returns>
-    public static String ResolveReportPath(CubeSetting? setting)
-    {
-        var path = setting?.StardustBrowserReportPath?.Trim();
-        if (path.IsNullOrEmpty()) return DefaultReportPath;
-        if (!path.StartsWith('/')) path = "/" + path;
-        if (path == "/" || path.IndexOfAny(new[] { '?', '#', ' ', '\t', '\r', '\n' }) >= 0 || path.Contains("//"))
-            return DefaultReportPath;
-
-        return path;
-    }
-
     private static String? FirstNonEmpty(String? first, String? second) => !first.IsNullOrWhiteSpace() ? first.Trim() : (!second.IsNullOrWhiteSpace() ? second.Trim() : null);
-
-    private static String? Clean(String? value) => value.IsNullOrWhiteSpace() ? null : value.Trim();
-
-    /// <summary>给配置端点补上 appId 查询参数，已有同名参数时保持原样</summary>
-    private static String EnsureAppId(String url, String appId)
-    {
-        if (url.IsNullOrEmpty() || appId.IsNullOrEmpty()) return url;
-
-        var hash = url.IndexOf('#');
-        var body = hash >= 0 ? url[..hash] : url;
-        var fragment = hash >= 0 ? url[hash..] : "";
-        var queryIndex = body.IndexOf('?');
-        if (queryIndex >= 0)
-        {
-            var query = body[(queryIndex + 1)..];
-            foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var eq = pair.IndexOf('=');
-                var key = eq >= 0 ? pair[..eq] : pair;
-                if (key.EqualIgnoreCase("appId")) return url;
-            }
-
-            return body + (query.Length > 0 ? "&appId=" : "appId=") + Uri.EscapeDataString(appId) + fragment;
-        }
-
-        return body + "?appId=" + Uri.EscapeDataString(appId) + fragment;
-    }
 
     private static void WarnIncomplete()
     {
@@ -203,24 +123,8 @@ internal static class CubeStardustBrowser
 
             insertion.Append("<script src=\"").Append(Escape(config.LoaderUrl)).Append('"');
             AppendAttr(insertion, "data-stardust-app", config.AppId);
-            if (config.Relay)
-            {
-                AppendAttr(insertion, "data-stardust-mode", "relay");
-                AppendAttr(insertion, "data-stardust-report", config.ReportUrl);
-            }
-            else
-            {
-                AppendAttr(insertion, "data-stardust-config", config.ConfigUrl);
-                AppendAttr(insertion, "data-stardust-token", config.TokenUrl);
-                AppendAttr(insertion, "data-stardust-server", config.Server);
-            }
-            if (config.SampleRate < 1)
-                AppendAttr(insertion, "data-stardust-sample", config.SampleRate.ToString("0.####", CultureInfo.InvariantCulture));
-            AppendAttr(insertion, "data-stardust-ignore", config.IgnoreUrls);
-            AppendAttr(insertion, "data-stardust-disabled", config.Disabled);
-            AppendAttr(insertion, "data-stardust-trace-targets", config.TraceTargets);
-            AppendAttr(insertion, "data-stardust-release", config.Release);
-            if (config.Debug) AppendAttr(insertion, "data-stardust-debug", "true");
+            if (config.Relay) AppendAttr(insertion, "data-stardust-mode", "relay");
+            AppendAttr(insertion, "data-stardust-server", config.Server);
             insertion.Append(" defer></script>");
         }
 
@@ -254,14 +158,14 @@ internal static class CubeStardustBrowser
     #endregion
 
     #region 中转端点
-    /// <summary>注册中转上报端点。路径在启动时读取设置，处理时始终按当前设置判断是否启用 relay</summary>
+    /// <summary>注册固定路径的中转上报端点。处理时始终按当前设置判断是否启用 relay</summary>
     /// <param name="endpoints">端点路由构建器</param>
     public static void MapCollect(IEndpointRouteBuilder endpoints)
     {
         var limiter = new SlidingWindowRateLimiter();
         var clients = new RelayClientCache();
 
-        endpoints.Map(ResolveReportPath(CubeSetting.Current), context => HandleCollectAsync(context, clients, limiter));
+        endpoints.Map(DefaultReportPath, context => HandleCollectAsync(context, clients, limiter));
     }
 
     private static async Task HandleCollectAsync(HttpContext context, RelayClientCache clients, SlidingWindowRateLimiter limiter)
@@ -290,7 +194,7 @@ internal static class CubeStardustBrowser
         }
 
         var ip = ResolveClientIp(context);
-        if (!limiter.TryAcquire(ip, setting.StardustBrowserRateLimit))
+        if (!limiter.TryAcquire(ip, DefaultRateLimit))
         {
             context.Response.Headers["Retry-After"] = "60";
             context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -311,7 +215,7 @@ internal static class CubeStardustBrowser
             return;
         }
 
-        var max = setting.StardustBrowserMaxBodySize > 0 ? setting.StardustBrowserMaxBodySize : 1024 * 1024;
+        const Int32 max = DefaultMaxBodySize;
         if (context.Request.ContentLength > max)
         {
             context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
@@ -342,10 +246,11 @@ internal static class CubeStardustBrowser
         try
         {
             var client = clients.Get(config.Server, config.AppId, star.Secret, max);
-            await client.ForwardAsync(body, ip, context.RequestAborted);
+            var response = await client.ForwardAsync(body, ip, context.RequestAborted);
 
             context.Response.StatusCode = StatusCodes.Status200OK;
-            await WriteJsonAsync(context, new { code = 0 });
+            // 把星尘返回的采集策略带回浏览器，后续上报可按最新条数与忽略项继续裁剪
+            await WriteJsonAsync(context, new { code = 0, data = response });
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {

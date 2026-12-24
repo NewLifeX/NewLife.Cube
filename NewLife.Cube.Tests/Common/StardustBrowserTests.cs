@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -207,7 +208,7 @@ public class StardustBrowserTests
                     }
                     else
                     {
-                        json = "{\"code\":0,\"data\":{\"period\":60}}";
+                        json = "{\"code\":0,\"data\":{\"period\":60,\"maxSamples\":2,\"maxErrors\":5,\"excludes\":[\"/health\"]}}";
                     }
                 }
                 else
@@ -242,6 +243,24 @@ public class StardustBrowserTests
     #endregion
 
     #region 注入
+    [Fact(DisplayName = "星尘浏览器_魔方设置只保留四个接入项")]
+    public void CubeSetting_OnlyExposesFourBrowserProperties()
+    {
+        var names = typeof(CubeSetting).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(e => e.Name.StartsWith("StardustBrowser", StringComparison.Ordinal))
+            .Select(e => e.Name)
+            .OrderBy(e => e, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            "StardustBrowserAppId",
+            "StardustBrowserEnabled",
+            "StardustBrowserMode",
+            "StardustBrowserServer",
+        }, names);
+    }
+
     [Fact(DisplayName = "星尘浏览器_默认关闭时入口页原样输出")]
     public async Task DefaultDisabled_DoesNotInject()
     {
@@ -272,12 +291,6 @@ public class StardustBrowserTests
         var cube = NewCube();
         cube.StardustBrowserAppId = "My\"App<&";
         cube.StardustBrowserServer = "https://star.example.com:6600/";
-        cube.StardustBrowserSampleRate = 0.25;
-        cube.StardustBrowserIgnoreUrls = "/health,/metrics";
-        cube.StardustBrowserDisabled = "resource,error";
-        cube.StardustBrowserTraceTargets = "https://api.example.com";
-        cube.StardustBrowserRelease = "1.2.3";
-        cube.StardustBrowserDebug = true;
 
         using var scope = new Scope(cube);
         var (app, client) = await StartAsync();
@@ -287,17 +300,17 @@ public class StardustBrowserTests
 
             Assert.Contains("<script src=\"https://star.example.com:6600/stardust/sdk/loader.js\"", html);
             Assert.Contains("data-stardust-app=\"My&quot;App&lt;&amp;\"", html);
-            Assert.Contains("data-stardust-config=\"https://star.example.com:6600/stardust/browser-config?appId=My%22App%3C%26\"", html);
-            Assert.Contains("data-stardust-token=\"https://star.example.com:6600/stardust/browser-token\"", html);
             Assert.Contains("data-stardust-server=\"https://star.example.com:6600\"", html);
-            Assert.Contains("data-stardust-sample=\"0.25\"", html);
-            Assert.Contains("data-stardust-ignore=\"/health,/metrics\"", html);
-            Assert.Contains("data-stardust-disabled=\"resource,error\"", html);
-            Assert.Contains("data-stardust-trace-targets=\"https://api.example.com\"", html);
-            Assert.Contains("data-stardust-release=\"1.2.3\"", html);
-            Assert.Contains("data-stardust-debug=\"true\"", html);
             Assert.Contains(" defer></script>", html);
             Assert.DoesNotContain("data-stardust-mode", html);
+            Assert.DoesNotContain("data-stardust-config", html);
+            Assert.DoesNotContain("data-stardust-token", html);
+            Assert.DoesNotContain("data-stardust-sample", html);
+            Assert.DoesNotContain("data-stardust-ignore", html);
+            Assert.DoesNotContain("data-stardust-disabled", html);
+            Assert.DoesNotContain("data-stardust-trace-targets", html);
+            Assert.DoesNotContain("data-stardust-release", html);
+            Assert.DoesNotContain("data-stardust-debug", html);
             Assert.DoesNotContain("My\"App", html);
 
             var script = html.IndexOf("<script src=", StringComparison.OrdinalIgnoreCase);
@@ -343,28 +356,18 @@ public class StardustBrowserTests
             var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
             Assert.Contains("data-stardust-app=\"DefaultApp\"", html);
             Assert.Contains("src=\"https://star.default:6600/stardust/sdk/loader.js\"", html);
-            Assert.Contains("data-stardust-config=\"https://star.default:6600/stardust/browser-config?appId=DefaultApp\"", html);
-            Assert.Contains("data-stardust-token=\"https://star.default:6600/stardust/browser-token\"", html);
+            Assert.Contains("data-stardust-server=\"https://star.default:6600\"", html);
             Assert.DoesNotContain("data-stardust-sample", html);
 
             CubeSetting.Current.StardustBrowserAppId = "OverrideApp";
             CubeSetting.Current.StardustBrowserServer = "https://star.override:6600/";
-            CubeSetting.Current.StardustBrowserLoader = "https://cdn.example.com/loader.js";
-            CubeSetting.Current.StardustBrowserConfigUrl = "/custom/config?x=1";
-            CubeSetting.Current.StardustBrowserTokenUrl = "/custom/token";
 
             html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
-            Assert.Contains("src=\"https://cdn.example.com/loader.js\"", html);
+            Assert.Contains("src=\"https://star.override:6600/stardust/sdk/loader.js\"", html);
             Assert.Contains("data-stardust-app=\"OverrideApp\"", html);
-            Assert.Contains("data-stardust-config=\"/custom/config?x=1&amp;appId=OverrideApp\"", html);
-            Assert.Contains("data-stardust-token=\"/custom/token\"", html);
             Assert.Contains("data-stardust-server=\"https://star.override:6600\"", html);
-
-            // 自定义配置地址已经带 appId 时不重复追加
-            CubeSetting.Current.StardustBrowserConfigUrl = "/custom/config?appId=KeepMe";
-            html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
-            Assert.Contains("data-stardust-config=\"/custom/config?appId=KeepMe\"", html);
-            Assert.DoesNotContain("KeepMe&amp;appId", html);
+            Assert.DoesNotContain("data-stardust-config", html);
+            Assert.DoesNotContain("data-stardust-token", html);
         }
         finally
         {
@@ -376,7 +379,6 @@ public class StardustBrowserTests
     public async Task Relay_InjectsModeAndReport()
     {
         var cube = NewCube("relay", "RelayApp", "https://star.example.com:6600");
-        cube.StardustBrowserLoader = "/stardust/loader.js";
 
         using var scope = new Scope(cube);
         var (app, client) = await StartAsync();
@@ -384,14 +386,14 @@ public class StardustBrowserTests
         {
             var html = await (await client.GetAsync("/")).Content.ReadAsStringAsync();
 
-            Assert.Contains("<script src=\"/stardust/loader.js\"", html);
+            Assert.Contains("<script src=\"https://star.example.com:6600/stardust/sdk/loader.js\"", html);
             Assert.Contains("data-stardust-app=\"RelayApp\"", html);
             Assert.Contains("data-stardust-mode=\"relay\"", html);
-            Assert.Contains("data-stardust-report=\"/stardust/collect\"", html);
+            Assert.Contains("data-stardust-server=\"https://star.example.com:6600\"", html);
+            Assert.DoesNotContain("data-stardust-report", html);
             Assert.DoesNotContain("data-stardust-config", html);
             Assert.DoesNotContain("data-stardust-token", html);
-            Assert.DoesNotContain("data-stardust-server", html);
-            Assert.DoesNotContain("star.example.com", html);
+            Assert.DoesNotContain("data-stardust-sample", html);
         }
         finally
         {
@@ -605,7 +607,16 @@ public class StardustBrowserTests
 
             var response = await PostJsonAsync(client, "/stardust/collect", payload, origin: origin, xff: "203.0.113.7, 10.0.0.1");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal("{\"code\":0}", await response.Content.ReadAsStringAsync());
+            var responseBody = await response.Content.ReadAsStringAsync();
+            using (var doc = System.Text.Json.JsonDocument.Parse(responseBody))
+            {
+                var root = doc.RootElement;
+                Assert.Equal(0, root.GetProperty("code").GetInt32());
+                var data = root.GetProperty("data");
+                Assert.Equal(2, data.GetProperty("maxSamples").GetInt32());
+                Assert.Equal(5, data.GetProperty("maxErrors").GetInt32());
+                Assert.Contains("/health", data.GetProperty("excludes").EnumerateArray().Select(e => e.GetString()));
+            }
             Assert.Equal(1, stub.TokenCalls);
             Assert.Equal(1, stub.RelayCalls);
             Assert.Equal(payload, stub.LastBody);
@@ -637,7 +648,6 @@ public class StardustBrowserTests
     {
         using var stub = new RelayStub();
         var cube = NewCube("relay", "", "");
-        cube.StardustBrowserMaxBodySize = 128;
         using var scope = new Scope(cube, new StarSetting { Server = stub.Server, AppKey = "RelayApp", Secret = "relay-secret" });
         var (app, client) = await StartAsync();
         try
@@ -658,7 +668,7 @@ public class StardustBrowserTests
             var evilReferer = await PostJsonAsync(client, "/stardust/collect", payload, referer: "https://evil.example/page");
             Assert.Equal(HttpStatusCode.Forbidden, evilReferer.StatusCode);
 
-            var big = "{\"data\":\"" + new String('x', 512) + "\"}";
+            var big = "{\"data\":\"" + new String('x', 1024 * 1024 + 10) + "\"}";
             var oversize = await PostJsonAsync(client, "/stardust/collect", big, origin: origin);
             Assert.Equal(HttpStatusCode.RequestEntityTooLarge, oversize.StatusCode);
 
@@ -676,7 +686,6 @@ public class StardustBrowserTests
     {
         using var stub = new RelayStub();
         var cube = NewCube("relay", "", "");
-        cube.StardustBrowserRateLimit = 2;
         using var scope = new Scope(cube, new StarSetting { Server = stub.Server, AppKey = "RelayApp", Secret = "relay-secret" });
         var (app, client) = await StartAsync();
         try
@@ -684,7 +693,7 @@ public class StardustBrowserTests
             var origin = OriginOf(client);
             const String payload = "{\"appId\":\"Browser\"}";
 
-            for (var i = 0; i < 2; i++)
+            for (var i = 0; i < 120; i++)
             {
                 var ok = await PostJsonAsync(client, "/stardust/collect", payload, origin: origin, xff: "198.51.100.20");
                 Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
@@ -696,7 +705,7 @@ public class StardustBrowserTests
 
             var other = await PostJsonAsync(client, "/stardust/collect", payload, origin: origin, xff: "198.51.100.21");
             Assert.Equal(HttpStatusCode.OK, other.StatusCode);
-            Assert.Equal(3, stub.RelayCalls);
+            Assert.Equal(121, stub.RelayCalls);
             Assert.Equal(1, stub.TokenCalls);
         }
         finally
