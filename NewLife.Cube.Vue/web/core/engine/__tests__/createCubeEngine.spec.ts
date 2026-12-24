@@ -641,6 +641,22 @@ describe('createCubeEngine 导入导出', () => {
     expect(notify.success).not.toHaveBeenCalled();
   });
 
+  it('应该把空结构化报告降级为警示 当 total 与 success 都为 0 时', async () => {
+    const importFile = vi.fn(async () => ({
+      code: 0,
+      message: '导入[空模板.xlsx] 共0行',
+      data: { total: 0, success: 0, failed: 0, notWritten: 0, unchanged: 0 },
+    }));
+    const { deps, notify } = makeDeps({ importFile });
+    const ctx = createCubeEngine({ routePath: ROUTE }, deps);
+    await ctx.init();
+
+    await ctx.importFile(new File(['x'], 'empty.xlsx'));
+
+    expect(notify.warning).toHaveBeenCalledTimes(1);
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
   it('应该从结构化报告生成零写入摘要', async () => {
     const message = '已读取[用户导入模板.xlsx]中的5行数据，未写入任何记录。';
     const { deps, notify } = makeDeps({
