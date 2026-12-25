@@ -45,7 +45,7 @@
     "@vueuse/core": "^13.0.0",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "dayjs": "^1.11.21",
     "dompurify": "^3.5.1",
     "echarts": "^6.1.0",
