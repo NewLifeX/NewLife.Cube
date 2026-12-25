@@ -13,6 +13,8 @@
 import { inject, provide, defineAsyncComponent, computed, ref } from 'vue';
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
+import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import {
   FormContentKey,
   PageSectionRegistryKey,
@@ -52,18 +54,24 @@ const emit = defineEmits<{
   submitRequest: [];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 /** 查看模式下表单整体只读 */
 const readonly = computed(() => props.mode === 'view');
 
 const titleText = computed(() => {
   if (props.title) return props.title;
-  return props.mode === 'add'
-    ? t('engine.add')
-    : props.mode === 'edit'
-      ? t('engine.edit')
-      : t('engine.view');
+  const base =
+    props.mode === 'add' ? t('engine.add') : props.mode === 'edit' ? t('engine.edit') : t('engine.view');
+  let entity = '';
+  try {
+    const menu = useMenuStore().activeMenu;
+    entity = menu ? renderMenuTitle(menu) : '';
+  } catch {
+    entity = '';
+  }
+  if (!entity || base.includes(entity)) return base;
+  return String(locale.value).toLowerCase().startsWith('zh') ? `${base}${entity}` : `${base} ${entity}`;
 });
 
 /** 有必填字段时才展示底部必填图例 */

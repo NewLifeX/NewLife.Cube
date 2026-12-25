@@ -67,6 +67,7 @@
           </span>
           <div class="brand-copy">
             <p class="brand-name">{{ systemName }}</p>
+            <p class="brand-subtitle">{{ t('login.brandSubtitle') }}</p>
           </div>
         </div>
 
@@ -76,6 +77,11 @@
             <span v-for="(line, index) in brandTitleLines" :key="index" class="showcase-title-line">{{ line }}</span>
           </p>
           <p class="showcase-desc">{{ showcaseDescription }}</p>
+          <div class="showcase-tags">
+            <span><i></i>{{ t('login.tagIdentity') }}</span>
+            <span><i></i>{{ t('login.tagPermission') }}</span>
+            <span><i></i>{{ t('login.tagAudit') }}</span>
+          </div>
         </div>
 
         <div class="showcase-foot">
@@ -166,7 +172,7 @@ const siteConfig = computed(() => siteStore.config);
 /** 系统名称；未配置时使用默认名 */
 const systemName = computed(() => siteConfig.value?.name || t('login.defaultSystemName'));
 /** 左侧品牌说明；管理员配置了登录提示时优先使用 */
-const showcaseDescription = computed(() => props.brandDescription || t('login.formDescription'));
+const showcaseDescription = computed(() => props.brandDescription || t('login.brandDescription'));
 /** 品牌主标题：在中文逗号处断成两行，贴近设计稿的节奏；无逗号的语种保持单行 */
 const brandTitleLines = computed(() => {
   const title = t('login.brandTagline');
@@ -406,6 +412,39 @@ function onLanguageChange(language: string): void {
   line-height: 1.45;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  color: var(--wb-hero-muted, var(--el-color-white));
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.showcase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.showcase-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--wb-hero-text, var(--el-color-white)) 18%, transparent);
+  border-radius: 999px;
+  color: var(--wb-hero-text, var(--el-color-white));
+  font-size: 11px;
+}
+
+.showcase-tags i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wb-hero-sun, var(--el-color-warning));
 }
 
 .showcase-copy {

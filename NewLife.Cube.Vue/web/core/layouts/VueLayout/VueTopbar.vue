@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { Brush, Expand, Fold, Menu } from '@element-plus/icons-vue';
+import { Brush, Expand, Fold, Menu, QuestionFilled } from '@element-plus/icons-vue';
 import { useMenuStore } from '../../stores/menu';
 import { renderMenuTitle } from '../../utils/menuHelpers';
 import SearchBar from '../../components/SearchBar.vue';
@@ -39,6 +39,10 @@ const crumbTitles = computed(() => {
 function toggleSidebar() {
   if (props.isMobile) emit('toggle-mobile');
   else emit('toggle-sidebar');
+}
+
+function openHelp() {
+  window.open('https://newlifex.com/cube', '_blank', 'noopener,noreferrer');
 }
 
 /** Ctrl / ⌘ + K 聚焦顶栏全局搜索；不劫持浏览器其它快捷键。 */
@@ -83,6 +87,16 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
 
     <div class="vue-topbar-tools">
       <NotificationBell />
+      <button
+        type="button"
+        class="vue-icon-btn"
+        :title="t('topBar.help')"
+        :aria-label="t('topBar.help')"
+        data-testid="open-help"
+        @click="openHelp"
+      >
+        <el-icon><QuestionFilled /></el-icon>
+      </button>
       <span class="vue-tool-divider" aria-hidden="true" />
       <button
         type="button"

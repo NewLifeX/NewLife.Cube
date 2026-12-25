@@ -51,7 +51,7 @@ async function copyErrorCode(): Promise<void> {
 </script>
 
 <template>
-  <div class="state-page" :class="{ 'is-fullscreen': fullscreen }">
+  <div class="state-page" :class="{ 'is-fullscreen': fullscreen, 'page-not-found': code === '404' }">
     <article class="state-card" :class="`tone-${tone}`">
       <header class="state-card-head">
         <span class="state-icon status-badge" aria-hidden="true">

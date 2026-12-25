@@ -24,6 +24,7 @@ import epRu from 'element-plus/es/locale/lang/ru';
 import epKo from 'element-plus/es/locale/lang/ko';
 import epAr from 'element-plus/es/locale/lang/ar';
 import { USER_NAV_MESSAGES } from './userNav';
+import { SKIN_MESSAGES } from './skin';
 
 /** 支持的语言。前三位固定为简体中文、繁體中文、英文，其余与 README 语种顺序一致 */
 export const supportedLanguages = [
@@ -145,11 +146,11 @@ const SIDEBAR_MESSAGES: Record<
 > = {
   'zh-CN': {
     'menu.sidebarTitle': '导航菜单',
-    'login.workspaceBadge': '协同工作空间',
+    'login.workspaceBadge': '企业级统一管理平台',
     'login.brandTagline': '井然有序，从容协作',
-    'login.welcomeEyebrow': '欢迎使用',
-    'login.formHeading': '登录工作空间',
-    'login.formDescription': '请选择适合您的方式，验证身份后继续',
+    'login.welcomeEyebrow': '欢迎回来',
+    'login.formHeading': '登录你的工作空间',
+    'login.formDescription': '请输入账号信息，继续使用新生命用户中心。',
   },
   'zh-TW': {
     'menu.sidebarTitle': '導航選單',
@@ -161,11 +162,11 @@ const SIDEBAR_MESSAGES: Record<
   },
   'en-US': {
     'menu.sidebarTitle': 'Navigation',
-    'login.workspaceBadge': 'Collaboration workspace',
+    'login.workspaceBadge': 'Enterprise management platform',
     'login.brandTagline': 'A clear place for focused work',
-    'login.welcomeEyebrow': 'Welcome',
+    'login.welcomeEyebrow': 'Welcome back',
     'login.formHeading': 'Sign in to your workspace',
-    'login.formDescription': 'Choose a sign-in method to verify your identity and continue.',
+    'login.formDescription': 'Enter your account details to continue.',
   },
   'es-ES': {
     'menu.sidebarTitle': 'Navegación',
@@ -261,6 +262,10 @@ for (const [locale, messages] of Object.entries(SIDEBAR_MESSAGES)) {
 
 // 用户导航与用户详情页文案（Vue 皮肤特有，独立于共享包词表）
 for (const [locale, messages] of Object.entries(USER_NAV_MESSAGES)) {
+  i18n.global.mergeLocaleMessage(locale, messages);
+}
+
+for (const [locale, messages] of Object.entries(SKIN_MESSAGES)) {
   i18n.global.mergeLocaleMessage(locale, messages);
 }
 

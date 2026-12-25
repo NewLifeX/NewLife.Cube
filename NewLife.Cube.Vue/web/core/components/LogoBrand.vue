@@ -13,6 +13,8 @@ interface Props {
   collapsed?: boolean;
   /** logo 最大高度（px）：正方形 logo 按此值显示方框，长方形 logo 高度按此值等比缩放 */
   logoHeight?: number;
+  /** 标题下方的品牌副文案；折叠时隐藏 */
+  subtitle?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -67,7 +69,10 @@ const imgWrapStyle = computed(() => {
     <div v-if="brandLogo" class="logo-img-wrap" :style="imgWrapStyle">
       <img ref="logoImgRef" :src="brandLogo" :alt="brandTitle" @load="onLogoLoad" />
     </div>
-    <span v-if="showLogoTitle" class="logo-title">{{ brandTitle }}</span>
+    <span v-if="showLogoTitle" class="logo-copy">
+      <span class="logo-title">{{ brandTitle }}</span>
+      <span v-if="subtitle" class="logo-subtitle">{{ subtitle }}</span>
+    </span>
   </div>
 </template>
 
@@ -102,8 +107,14 @@ const imgWrapStyle = computed(() => {
   }
 }
 
-.logo-title {
+.logo-copy {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.logo-title {
   font-weight: 700;
   font-size: 14px;
   color: var(--el-text-color-primary);
@@ -111,6 +122,14 @@ const imgWrapStyle = computed(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
+}
+
+.logo-subtitle {
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

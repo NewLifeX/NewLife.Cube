@@ -1589,7 +1589,7 @@ export default {
   'userMenu.guest': 'Guest',
   'userMenu.user': 'User',
 
-  'topBar.searchMenu': 'Search menus...',
+  'topBar.searchMenu': 'Search menus, pages and features',
   'topBar.globalSearch': 'Global search',
   'topBar.noMatchingMenu': 'No matching menu',
   'topBar.expandMenu': 'Expand menu',

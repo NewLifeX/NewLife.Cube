@@ -30,6 +30,11 @@ import {
 export function useWorkbenchPage() {
   const router = useRouter();
   const { t } = useI18n();
+
+  /** 设计稿工作台提供 AI 诊断入口：打开壳层 AI 助手面板，不打断当前页 */
+  function openDiagnose() {
+    window.dispatchEvent(new Event('cube-ai-open'));
+  }
   const {
     data,
     loading,
@@ -223,5 +228,6 @@ export function useWorkbenchPage() {
     saveLayoutChanges,
     resetLayoutChanges,
     reload,
+    openDiagnose,
   });
 }

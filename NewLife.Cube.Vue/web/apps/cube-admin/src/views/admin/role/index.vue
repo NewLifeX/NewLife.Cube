@@ -20,7 +20,7 @@ const route = useRoute();
 </script>
 
 <template>
-  <CubeTable :key="route.path" :show-search="false" :show-add="false" :columns-setting="false">
+  <CubeTable :key="route.path" :show-search="false" :show-add="false" :show-import="false" :columns-setting="false">
     <template #header="{ ctx }">
       <RolePageHeader :ctx="ctx" />
     </template>
