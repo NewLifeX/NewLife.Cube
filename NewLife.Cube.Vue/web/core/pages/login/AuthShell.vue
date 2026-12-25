@@ -67,6 +67,7 @@
           </span>
           <div class="brand-copy">
             <p class="brand-name">{{ systemName }}</p>
+            <span class="brand-product">NewLife Cube</span>
           </div>
         </div>
 
@@ -76,6 +77,11 @@
             <span v-for="(line, index) in brandTitleLines" :key="index" class="showcase-title-line">{{ line }}</span>
           </p>
           <p class="showcase-desc">{{ showcaseDescription }}</p>
+          <div class="showcase-tags">
+            <span>{{ t('login.identity') }}</span>
+            <span>{{ t('login.permissions') }}</span>
+            <span>{{ t('login.audit') }}</span>
+          </div>
         </div>
 
         <div class="showcase-foot">
@@ -166,7 +172,7 @@ const siteConfig = computed(() => siteStore.config);
 /** 系统名称；未配置时使用默认名 */
 const systemName = computed(() => siteConfig.value?.name || t('login.defaultSystemName'));
 /** 左侧品牌说明；管理员配置了登录提示时优先使用 */
-const showcaseDescription = computed(() => props.brandDescription || t('login.formDescription'));
+const showcaseDescription = computed(() => props.brandDescription || t('login.brandDescription'));
 /** 品牌主标题：在中文逗号处断成两行，贴近设计稿的节奏；无逗号的语种保持单行 */
 const brandTitleLines = computed(() => {
   const title = t('login.brandTagline');
@@ -364,22 +370,26 @@ function onLanguageChange(language: string): void {
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--wb-hero-text, var(--el-color-white));
 }
 
 .brand-logo {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
 }
 
-.brand-logo--default {
-  width: 26px;
-  height: 26px;
+.brand-product {
+  display: block;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--wb-hero-text) 58%, transparent);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .brand-logo--default .logo-petal {
@@ -451,8 +461,37 @@ function onLanguageChange(language: string): void {
   display: block;
 }
 
+.showcase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.showcase-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--el-color-white) 16%, transparent);
+  border-radius: var(--el-border-radius-round);
+  background: color-mix(in srgb, var(--el-color-white) 7%, transparent);
+  color: color-mix(in srgb, var(--wb-hero-text) 86%, transparent);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+
+.showcase-tags span::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wb-hero-sun);
+}
+
 .showcase-desc {
-  margin: 0;
+  margin: 0 0 26px;
+  white-space: pre-line;
   color: var(--wb-hero-muted, var(--wb-hero-text, var(--el-color-white)));
   font-size: 12.5px;
   line-height: 1.95;
@@ -655,9 +694,11 @@ function onLanguageChange(language: string): void {
   }
 
   .showcase-desc {
+    white-space: normal;
     margin-bottom: 0;
   }
 
+  .showcase-tags,
   .showcase-foot {
     display: none;
   }

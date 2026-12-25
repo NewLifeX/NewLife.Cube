@@ -526,7 +526,7 @@ onUnmounted(() => {
 .notification-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
   width: 100%;
   max-width: var(--cube-layout-content-max-width, 1530px);
   min-width: 0;
@@ -539,7 +539,7 @@ onUnmounted(() => {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
@@ -549,8 +549,8 @@ onUnmounted(() => {
 
 .page-kicker {
   margin-bottom: 2px;
-  color: var(--el-color-primary);
-  font-size: 12px;
+  color: var(--cube-layout-menu-item-active-color);
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
 }
@@ -567,14 +567,14 @@ onUnmounted(() => {
 .page-subtitle {
   margin: 4px 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
 .page-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
 
   :deep(.el-button) {
@@ -582,14 +582,14 @@ onUnmounted(() => {
     margin-left: 0;
     padding: 0 13px;
     border-radius: 9px;
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
 .notifications-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -979,7 +979,7 @@ onUnmounted(() => {
 .notify-side {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
 }
 

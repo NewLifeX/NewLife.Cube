@@ -119,7 +119,8 @@ describe('ProfileSecurity', () => {
     expect(wrapper.get('.security-score').attributes('aria-label')).toContain('60');
     expect(wrapper.get('[data-cy="bind-github"]').text()).toContain('octocat');
 
-    // 改密表单初始折叠（既有 e2e 依赖先点 password-toggle 再断言 password-new 可见）
+    expect(wrapper.find('[data-cy="password-new"]').exists()).toBe(true);
+    await wrapper.get('[data-cy="password-toggle"]').trigger('click');
     expect(wrapper.find('[data-cy="password-new"]').exists()).toBe(false);
   });
 
@@ -127,6 +128,7 @@ describe('ProfileSecurity', () => {
     const wrapper = mountPage();
     await flushPromises();
 
+    await wrapper.get('[data-cy="password-toggle"]').trigger('click');
     await wrapper.get('[data-cy="password-toggle"]').trigger('click');
     await flushPromises();
     expect(wrapper.find('[data-cy="password-old"]').exists()).toBe(true);

@@ -127,8 +127,7 @@ function restore(): void {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 4px 4px 16px;
+  gap: 13px;
 }
 
 .settings-heading {
@@ -145,19 +144,19 @@ function restore(): void {
 }
 
 .settings-kicker {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   color: var(--el-color-primary);
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
 }
 
 .settings-title {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--el-text-color-primary);
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 650;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.015em;
 }
 
@@ -165,16 +164,19 @@ function restore(): void {
   max-width: 880px;
   margin: 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .settings-heading-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
-  padding-bottom: 2px;
+}
+
+.settings-heading-actions :deep(.el-button + .el-button) {
+  margin-inline-start: 0;
 }
 
 .settings-layout {

@@ -43,6 +43,7 @@ import {
   sortByOrder,
   defaultColumnsStorageKey,
   dialogShapeFor,
+  formSurfaceShape,
   isExpandableCell,
   isOverflowTooltipCell,
   shouldShowOverflowTooltip,
@@ -445,6 +446,14 @@ describe('CubeTable/logic 按实测宽度定操作列宽', () => {
 });
 
 describe('CubeTable/logic 弹窗分档', () => {
+  it('多页签使用双列并保留显式列数和自定义分组', () => {
+    const fields = Array.from({ length: 20 }, (_, i) => ({ category: i < 10 ? 'A' : 'B' }));
+    expect(formSurfaceShape(fields)).toEqual({ width: '790px', columns: 2, size: 'min(680px, 100vw)' });
+    expect(formSurfaceShape(fields, 3).columns).toBe(3);
+    expect(formSurfaceShape(fields, undefined, () => 'A').columns).toBe(3);
+  });
+
+
   it.each([
     [5, '700px', 2],
     [12, '860px', 2],

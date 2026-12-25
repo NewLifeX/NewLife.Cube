@@ -20,7 +20,7 @@ import { isRequiredField } from '../../utils/fieldControl';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
 import { confirmDiscardUnsaved } from '../../utils/formLeave';
 import { resolveKey } from '../../utils/url';
-import { dialogShapeFor } from './cubeTable.logic';
+import { formSurfaceShape } from './cubeTable.logic';
 import { readDraft, removeSavedDraft, removeDraft, writeDraft, type FormDraft } from '../../utils/formDraft';
 import type { CubeEngineContext } from '../../engine/types';
 
@@ -95,11 +95,9 @@ onBeforeUnmount(() => {
 
 /** 页面预设的表单布局；未配置时按字段数自适应 */
 const formPreset = computed(() => props.ctx.preset?.value?.form);
-const shape = computed(() => {
-  const base = dialogShapeFor(props.ctx.formFields.value.length);
-  const columns = formPreset.value?.columns;
-  return columns ? { ...base, columns } : base;
-});
+const shape = computed(() =>
+  formSurfaceShape(formFields.value, formPreset.value?.columns, formPreset.value?.groupBy),
+);
 
 /** 有必填字段时才展示底部必填图例 */
 const hasRequired = computed(() =>
@@ -119,7 +117,7 @@ const surface = computed(() => formSurface.value);
 const containerProps = computed(() =>
   surface.value === 'drawer'
     ? {
-        size: shape.value.columns >= 3 ? 'min(920px, 100vw)' : 'min(680px, 100vw)',
+        size: shape.value.size,
         direction: 'rtl' as const,
         withHeader: false,
         showClose: false,

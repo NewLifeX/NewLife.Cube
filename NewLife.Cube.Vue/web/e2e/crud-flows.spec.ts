@@ -80,8 +80,8 @@ test.describe('实体 CRUD 全流程', () => {
       const row = page.locator('.el-table__body tr', { hasText: name }).first();
       await expect(row).toBeVisible({ timeout: 20000 });
 
-      // 编辑：行内第一个动作是编辑
-      await row.locator('.ctg-actions button').first().click();
+      // 按动作标识定位，详情入口随元数据变化
+      await row.locator('[data-action="__edit"]').click();
       const edit = page.locator('.cube-form-surface:visible');
       await expect(edit.locator('.fmc-field').first()).toBeVisible({ timeout: 20000 });
       await expect(page.locator('#fmc-Name')).toHaveValue(name);
@@ -93,12 +93,12 @@ test.describe('实体 CRUD 全流程', () => {
       expect(updated, '编辑后接口应能查到新名称').toBeTruthy();
       expect(String(updated!.name ?? updated!.Name)).toBe(renamed);
 
-      // 删除：行内第二个动作是删除，确认后记录消失
+      // 删除后确认记录消失
       await page.reload();
       await search(page, renamed);
       const renamedRow = page.locator('.el-table__body tr', { hasText: renamed }).first();
       await expect(renamedRow).toBeVisible({ timeout: 20000 });
-      await renamedRow.locator('.ctg-actions button').nth(1).click();
+      await renamedRow.locator('[data-action="__remove"]').click();
       const confirm = page.locator('.el-message-box');
       await expect(confirm).toBeVisible({ timeout: 10000 });
 

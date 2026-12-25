@@ -398,14 +398,14 @@ onMounted(() => {
 .profile-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
 .page-heading {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
@@ -415,8 +415,8 @@ onMounted(() => {
 
 .page-kicker {
   margin-bottom: 2px;
-  color: var(--el-color-primary);
-  font-size: 12px;
+  color: var(--cube-layout-menu-item-active-color);
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
 }
@@ -434,7 +434,7 @@ onMounted(() => {
 .page-subtitle {
   margin: 4px 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -442,7 +442,7 @@ onMounted(() => {
 .page-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
 
   :deep(.el-button) {
@@ -450,7 +450,7 @@ onMounted(() => {
     margin-left: 0;
     padding: 0 13px;
     border-radius: 9px;
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
@@ -534,7 +534,7 @@ onMounted(() => {
 .profile-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 16px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -542,7 +542,7 @@ onMounted(() => {
 .profile-side {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
 }
 

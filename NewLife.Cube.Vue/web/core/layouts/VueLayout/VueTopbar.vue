@@ -30,6 +30,7 @@ const { openAppearance } = useVueShell();
 const searchHost = ref<HTMLElement | null>(null);
 
 const crumbTitles = computed(() => {
+  if (route.path === '/' || route.path === '/home') return [t('userMenu.workbench')];
   const chain = buildBreadcrumb(menuStore.activeMenu ?? undefined).map((item) => renderMenuTitle(item));
   if (chain.length) return chain;
   const metaTitle = route.meta?.title;
@@ -99,7 +100,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
         <LanguageSwitch />
       </div>
       <div class="vue-account">
-        <UserProfile variant="navbar" />
+        <UserProfile variant="navbar" show-role />
       </div>
     </div>
   </header>
@@ -108,21 +109,21 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
 <style scoped lang="scss">
 .vue-topbar {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(220px, 420px) minmax(280px, 1fr);
+  grid-template-columns: minmax(118px, max-content) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   height: var(--cube-layout-nav-height);
   flex: 0 0 var(--cube-layout-nav-height);
   box-sizing: border-box;
   padding: 0 22px;
-  border-bottom: 1px solid var(--cube-layout-nav-border-color);
+  border-bottom: 1px solid var(--el-border-color);
   background: var(--cube-layout-nav-bg);
 }
 
 .vue-topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -178,8 +179,21 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
 }
 
 .vue-global-search {
-  width: 100%;
+  justify-self: center;
+  width: min(310px, 100%);
   min-width: 0;
+
+  :deep(.sb-box:not(:focus-within):has(.sb-input:placeholder-shown))::after {
+    content: 'Ctrl K';
+    flex: none;
+    padding: 1px 5px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 5px;
+    background: var(--el-bg-color);
+    color: var(--el-text-color-secondary);
+    font-size: 9.5px;
+    line-height: 1.55;
+  }
 
   :deep(.sb-wrap) {
     position: relative;
@@ -193,9 +207,9 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
     width: 100%;
     height: 36px;
     box-sizing: border-box;
-    padding: 0 12px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: 10px;
+    padding: 0 9px 0 11px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 9px;
     background: var(--el-fill-color-light);
     box-shadow: none;
     transition:
@@ -338,8 +352,8 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown));
   }
 
   :deep(.avatar-wrapper) {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 9px;
     background: var(--wb-avatar-admin-bg);
     color: var(--wb-avatar-admin-ink);

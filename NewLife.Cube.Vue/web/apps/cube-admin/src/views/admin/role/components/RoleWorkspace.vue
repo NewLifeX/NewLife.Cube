@@ -352,11 +352,11 @@ function onMoreCommand(command: string): void {
   height: 100%;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
   gap: 14px;
   align-items: start;
   overflow-y: auto;
-  padding: 12px;
+  padding: 0;
 }
 
 .role-list-card,
@@ -397,7 +397,7 @@ function onMoreCommand(command: string): void {
   margin-bottom: 8px;
 }
 
-/* 把 CubeTableSearch 的元数据搜索嵌进 260px 侧栏：默认单列，展开后纵向铺开筛选条件 */
+/* 把 CubeTableSearch 的元数据搜索嵌进 角色侧栏：默认单列，展开后纵向铺开筛选条件 */
 .role-search-wrap :deep(.cts-wrap) {
   overflow: visible;
   border-bottom: 0;
@@ -407,6 +407,7 @@ function onMoreCommand(command: string): void {
 .role-search-wrap :deep(.cts-wrap .cts-grid) {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 8px;
   padding: 0;
   background: transparent;
@@ -424,6 +425,10 @@ function onMoreCommand(command: string): void {
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 6px;
+}
+
+.role-search-wrap :deep(.cts-keyword-cell) {
+  width: 100%;
 }
 
 .role-search-wrap :deep(.cts-wrap .cts-keyword) {

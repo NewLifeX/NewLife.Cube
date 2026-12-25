@@ -68,19 +68,19 @@ const canAdd = computed(
 }
 
 .role-kicker {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   color: var(--el-color-primary);
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
 }
 
 .role-title {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--el-text-color-primary);
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 650;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.015em;
 }
 
@@ -88,17 +88,17 @@ const canAdd = computed(
   max-width: 760px;
   margin: 0;
   color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .role-heading-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: none;
   flex-wrap: wrap;
-  padding-bottom: 2px;
+  :deep(.el-button + .el-button) { margin-inline-start: 0; }
 }
 
 @media (max-width: 760px) {

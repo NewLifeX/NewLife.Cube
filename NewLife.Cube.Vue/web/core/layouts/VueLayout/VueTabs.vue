@@ -15,6 +15,8 @@ defineOptions({ name: 'VueTabs' });
 const { t } = useI18n();
 const router = useRouter();
 const tabsStore = useTabsStore();
+// 从书签直接打开业务页时也要保留工作台，并让关闭最后一个业务页签有明确落点。
+tabsStore.ensureHome(t('userMenu.workbench'));
 const scroller = ref<HTMLElement | null>(null);
 const tabMenu = ref<InstanceType<typeof TabContextMenu> | null>(null);
 
@@ -77,7 +79,7 @@ watch(
           <HomeFilled v-if="isHome(tab)" />
           <Document v-else />
         </el-icon>
-        <span class="vue-tab-title">{{ tab.title || tab.path }}</span>
+        <span class="vue-tab-title">{{ isHome(tab) ? t('userMenu.workbench') : tab.title || tab.path }}</span>
         <button
           v-if="tab.closable"
           type="button"
@@ -102,18 +104,18 @@ watch(
   flex: 0 0 var(--cube-layout-tabsview-height);
   box-sizing: border-box;
   overflow: hidden;
-  border-bottom: 1px solid var(--cube-layout-tabsview-border-color);
   background: var(--cube-layout-tabsview-bg);
 }
 
 .vue-tabs-scroll {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 20px;
+  padding: 7px var(--cube-layout-content-padding) 0;
+  box-sizing: border-box;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -126,7 +128,7 @@ watch(
 .vue-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 29px;
   max-width: 190px;
   flex: 0 0 auto;
@@ -136,7 +138,7 @@ watch(
   border-radius: var(--cube-layout-tabsview-item-border-radius);
   background: var(--cube-layout-tabsview-item-bg);
   color: var(--cube-layout-tabsview-item-color);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -152,10 +154,10 @@ watch(
   }
 
   &.is-active {
-    border-color: var(--el-border-color-lighter);
+    border-color: var(--cube-layout-tabsview-item-border-color);
     background: var(--cube-layout-tabsview-item-active-bg);
     color: var(--cube-layout-tabsview-item-active-color);
-    font-weight: 600;
+    font-weight: 550;
     box-shadow: 0 1px 2px color-mix(in srgb, var(--el-text-color-primary) 4%, transparent);
 
     .vue-tab-icon {
@@ -203,7 +205,7 @@ watch(
 
 @media (max-width: 760px) {
   .vue-tabs-scroll {
-    padding: 0 12px;
+    padding: 7px 14px 0;
   }
 
   .vue-tab {

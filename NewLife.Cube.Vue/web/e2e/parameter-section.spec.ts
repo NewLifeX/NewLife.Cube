@@ -49,11 +49,10 @@ test.describe('参数管理（标准动态页）', () => {
 
   test('查看弹窗按元数据渲染字段与标签', async ({ page }) => {
     await page.goto(basePath);
-    const row = page.locator('.el-table__body tr').first();
+    const row = page.locator('.ctg .el-table__body tr.el-table__row').first();
     await expect(row).toBeVisible({ timeout: 20000 });
 
-    // 行内操作列的第一个按钮是「查看」（文案随语言变化，按位置取；当前 demo 角色只有查看权限）
-    await row.locator('.el-table__cell:last-child button').first().click();
+    await row.locator('[data-action="__view"]').click();
 
     const dialog = page.locator('.cube-form-surface').first();
     await expect(dialog).toBeVisible({ timeout: 15000 });

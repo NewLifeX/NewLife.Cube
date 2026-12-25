@@ -26,7 +26,7 @@ const routes: ConfigRoute[] = [
   // 放开给 AutoPage 会渲染成可编辑的单对象表单，这里显式接管为工作台页面
   {
     path: '/Admin/Index/Dashboard',
-    name: 'admin-dashboard',
+    name: 'admin-index-workbench',
     meta: titleOf('layout.dashboard'),
     component: () => import('../pages/PageHome.vue'),
   },

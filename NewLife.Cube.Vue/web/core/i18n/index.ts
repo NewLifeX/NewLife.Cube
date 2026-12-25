@@ -141,15 +141,27 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': string;
     'login.formHeading': string;
     'login.formDescription': string;
+    'login.brandDescription': string;
+    'login.identity': string;
+    'login.permissions': string;
+    'login.audit': string;
+    'login.noAccount': string;
+    'login.registerNow': string;
   }
 > = {
   'zh-CN': {
     'menu.sidebarTitle': '导航菜单',
-    'login.workspaceBadge': '协同工作空间',
-    'login.brandTagline': '井然有序，从容协作',
-    'login.welcomeEyebrow': '欢迎使用',
-    'login.formHeading': '登录工作空间',
-    'login.formDescription': '请选择适合您的方式，验证身份后继续',
+    'login.workspaceBadge': '企业级统一管理平台',
+    'login.brandTagline': '井然有序，从容协作。',
+    'login.welcomeEyebrow': '欢迎回来',
+    'login.formHeading': '登录你的工作空间',
+    'login.formDescription': '请输入账号信息，继续使用{site}。',
+    'login.brandDescription': '把成员、权限与业务入口安放得恰到好处，\n让每一次管理，都清晰而笃定。',
+    'login.identity': '统一身份',
+    'login.permissions': '细粒度权限',
+    'login.audit': '可追溯审计',
+    'login.noAccount': '还没有账号？',
+    'login.registerNow': '立即注册',
   },
   'zh-TW': {
     'menu.sidebarTitle': '導航選單',
@@ -158,6 +170,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': '歡迎使用',
     'login.formHeading': '登入工作空間',
     'login.formDescription': '請選擇適合您的方式，驗證身分後繼續',
+    'login.brandDescription': '集中管理成員、權限與業務入口。',
+    'login.identity': '統一身分',
+    'login.permissions': '細緻權限',
+    'login.audit': '可追溯稽核',
+    'login.noAccount': '還沒有帳號？',
+    'login.registerNow': '立即註冊',
   },
   'en-US': {
     'menu.sidebarTitle': 'Navigation',
@@ -166,6 +184,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Welcome',
     'login.formHeading': 'Sign in to your workspace',
     'login.formDescription': 'Choose a sign-in method to verify your identity and continue.',
+    'login.brandDescription': 'Manage people, permissions and apps in one place.',
+    'login.identity': 'Unified identity',
+    'login.permissions': 'Granular permissions',
+    'login.audit': 'Audit trail',
+    'login.noAccount': 'No account yet?',
+    'login.registerNow': 'Register now',
   },
   'es-ES': {
     'menu.sidebarTitle': 'Navegación',
@@ -174,6 +198,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Te damos la bienvenida',
     'login.formHeading': 'Inicia sesión en tu espacio',
     'login.formDescription': 'Elige una forma de acceso para verificar tu identidad y continuar.',
+    'login.brandDescription': 'Gestiona usuarios, permisos y aplicaciones en un solo lugar.',
+    'login.identity': 'Identidad única',
+    'login.permissions': 'Permisos detallados',
+    'login.audit': 'Auditoría',
+    'login.noAccount': '¿Sin cuenta?',
+    'login.registerNow': 'Regístrate',
   },
   'de-DE': {
     'menu.sidebarTitle': 'Navigation',
@@ -182,6 +212,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Willkommen',
     'login.formHeading': 'Im Arbeitsbereich anmelden',
     'login.formDescription': 'Wählen Sie eine Anmeldemethode, um Ihre Identität zu bestätigen.',
+    'login.brandDescription': 'Benutzer, Rechte und Anwendungen zentral verwalten.',
+    'login.identity': 'Eine Identität',
+    'login.permissions': 'Feine Rechte',
+    'login.audit': 'Prüfprotokoll',
+    'login.noAccount': 'Noch kein Konto?',
+    'login.registerNow': 'Jetzt registrieren',
   },
   'ja-JP': {
     'menu.sidebarTitle': 'ナビゲーション',
@@ -190,6 +226,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'ようこそ',
     'login.formHeading': 'ワークスペースにサインイン',
     'login.formDescription': 'サインイン方法を選択して、本人確認後に続けてください。',
+    'login.brandDescription': 'メンバー、権限、アプリをまとめて管理。',
+    'login.identity': '統一認証',
+    'login.permissions': '細かな権限',
+    'login.audit': '監査記録',
+    'login.noAccount': 'アカウントがない場合は',
+    'login.registerNow': '新規登録',
   },
   'fr-FR': {
     'menu.sidebarTitle': 'Navigation',
@@ -198,6 +240,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Bienvenue',
     'login.formHeading': 'Connectez-vous à votre espace',
     'login.formDescription': 'Choisissez une méthode de connexion pour vérifier votre identité.',
+    'login.brandDescription': 'Gérez membres, droits et applications au même endroit.',
+    'login.identity': 'Identité unique',
+    'login.permissions': 'Droits précis',
+    'login.audit': 'Journal d’audit',
+    'login.noAccount': 'Pas de compte ?',
+    'login.registerNow': 'Créer un compte',
   },
   'pt-BR': {
     'menu.sidebarTitle': 'Navegação',
@@ -206,6 +254,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Boas-vindas',
     'login.formHeading': 'Entre no seu espaço',
     'login.formDescription': 'Escolha uma forma de acesso para verificar sua identidade e continuar.',
+    'login.brandDescription': 'Gerencie membros, permissões e aplicativos em um só lugar.',
+    'login.identity': 'Identidade única',
+    'login.permissions': 'Permissões granulares',
+    'login.audit': 'Auditoria',
+    'login.noAccount': 'Não tem conta?',
+    'login.registerNow': 'Cadastre-se',
   },
   'ru-RU': {
     'menu.sidebarTitle': 'Навигация',
@@ -214,6 +268,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'Добро пожаловать',
     'login.formHeading': 'Вход в рабочее пространство',
     'login.formDescription': 'Выберите способ входа, чтобы подтвердить свою личность.',
+    'login.brandDescription': 'Управляйте пользователями, правами и приложениями в одном месте.',
+    'login.identity': 'Единый вход',
+    'login.permissions': 'Гибкие права',
+    'login.audit': 'Журнал аудита',
+    'login.noAccount': 'Нет аккаунта?',
+    'login.registerNow': 'Регистрация',
   },
   'ko-KR': {
     'menu.sidebarTitle': '탐색 메뉴',
@@ -222,6 +282,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': '환영합니다',
     'login.formHeading': '워크스페이스 로그인',
     'login.formDescription': '인증 방법을 선택하여 본인 확인 후 계속하세요.',
+    'login.brandDescription': '멤버, 권한 및 앱을 한곳에서 관리하세요.',
+    'login.identity': '통합 인증',
+    'login.permissions': '세부 권한',
+    'login.audit': '감사 기록',
+    'login.noAccount': '계정이 없으신가요?',
+    'login.registerNow': '회원가입',
   },
   'ar-SA': {
     'menu.sidebarTitle': 'التنقل',
@@ -230,6 +296,12 @@ const SIDEBAR_MESSAGES: Record<
     'login.welcomeEyebrow': 'مرحباً بك',
     'login.formHeading': 'تسجيل الدخول إلى مساحة العمل',
     'login.formDescription': 'اختر طريقة لتأكيد هويتك والمتابعة.',
+    'login.brandDescription': 'أدر الأعضاء والصلاحيات والتطبيقات في مكان واحد.',
+    'login.identity': 'هوية موحدة',
+    'login.permissions': 'صلاحيات دقيقة',
+    'login.audit': 'سجل التدقيق',
+    'login.noAccount': 'ليس لديك حساب؟',
+    'login.registerNow': 'سجل الآن',
   },
 };
 

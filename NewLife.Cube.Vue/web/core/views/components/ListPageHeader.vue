@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { buildBreadcrumb } from '../../layouts/ConsoleLayout/console.logic';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
@@ -15,6 +16,11 @@ const menuStore = useMenuStore();
 const { t } = useI18n();
 /** 列表页里由 CubeTable 提供引擎；脱离列表（独立页头）时没有上下文，只显示标题说明 */
 const ctx = tryUseCubeContext();
+
+const sectionTitle = computed(() => {
+  const chain = buildBreadcrumb(menuStore.activeMenu ?? undefined);
+  return chain.length > 1 ? renderMenuTitle(chain[chain.length - 2]) : '';
+});
 
 const pageTitle = computed(() => {
   if (props.title) return props.title;
@@ -35,6 +41,7 @@ const totalText = computed(() => {
 <template>
   <header class="list-page-header">
     <div class="lph-copy">
+      <div v-if="sectionTitle" class="lph-kicker">{{ sectionTitle }}</div>
       <h1 class="lph-title">{{ pageTitle }}</h1>
       <p v-if="description || totalText" class="lph-subtitle">
         <span v-if="description">{{ description }}</span>
@@ -55,6 +62,14 @@ const totalText = computed(() => {
 
 .lph-copy {
   min-width: 0;
+}
+
+.lph-kicker {
+  margin-bottom: 2px;
+  color: var(--cube-layout-menu-item-active-color);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .lph-title {

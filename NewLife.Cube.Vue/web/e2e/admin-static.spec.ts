@@ -67,12 +67,12 @@ test.describe('系统管理静态页', () => {
     expect(await row.locator('button').count()).toBeGreaterThanOrEqual(5);
 
     // 表结构弹窗：点行内「表数」链接
-    await row.locator('.el-link').nth(1).click();
-    await expect(page.locator('.schema-table').first()).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.schema-table .el-table').first()).toBeVisible();
+    await row.locator('.el-link:not(.conn-more)').nth(1).click();
+    await page.locator('.schema-body .el-collapse-item__header').first().click();
+    await expect(page.locator('.schema-body .el-table').first()).toBeVisible();
     // 关闭后内容仍留在 DOM（v-show），只能断言不可见
     await page.locator('.el-dialog__footer button').first().click();
-    await expect(page.locator('.schema-table').first()).toBeHidden({ timeout: 10000 });
+    await expect(page.locator('.schema-body').first()).toBeHidden({ timeout: 10000 });
 
     // 模型差异弹窗（动作列第一个按钮）：差异条目带 XML 片段
     await row.locator('button').nth(0).click();

@@ -24,6 +24,7 @@ interface Props {
   variant?: 'navbar' | 'sidebar';
   /** 下拉方向：默认向下，sidebar 底部使用时设 true 向上弹出 */
   dropup?: boolean;
+  showRole?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -124,7 +125,7 @@ onUnmounted(() => {
         <span v-else class="avatar-initial">{{ userInitial }}</span>
       </div>
       <!-- 用户名 -->
-      <span class="profile-username">{{ userName }}</span>
+      <span class="profile-username">{{ userName }}<small v-if="showRole && currentUser?.roleName">{{ currentUser.roleName }}</small></span>
       <!-- 展开箭头 -->
       <svg
         class="profile-chevron"
@@ -321,6 +322,17 @@ onUnmounted(() => {
 }
 
 /* ───────── 用户名 ───────── */
+.profile-username small {
+  display: block;
+  overflow: hidden;
+  color: var(--el-text-color-placeholder);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
 .profile-username {
   font-size: 13px;
   font-weight: 500;

@@ -243,9 +243,11 @@ export function createCubeEngine(
       .filter((f) => f.multiple || f.itemType === 'multipleSelect')
       .map((f) => queryKeyOf(f)),
   );
-  const formFields = computed(() =>
-    formMode.value === 'add' ? fields.value.addFields : fields.value.editFields,
-  );
+  const formFields = computed(() => {
+    if (formMode.value === 'add') return fields.value.addFields;
+    if (formMode.value === 'view' && fields.value.detailFields.length) return fields.value.detailFields;
+    return fields.value.editFields;
+  });
   const dialogTitle = computed(() =>
     formMode.value === 'add' ? t('engine.add') : formMode.value === 'edit' ? t('engine.edit') : t('engine.view'),
   );
@@ -873,6 +875,7 @@ export function createCubeEngine(
     retryList,
     preset: pagePreset,
     listFields,
+    hasDetail: computed(() => fields.value.detailFields.length > 0),
     searchFields,
     toolbar: computed(() => toolbarItems.value),
     formFields,

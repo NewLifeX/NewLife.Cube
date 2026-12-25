@@ -83,6 +83,7 @@ onMounted(async () => {
       :key="tab.controller"
       type="button"
       class="settings-nav-item"
+      :data-controller="tab.controller"
       :class="{ 'is-active': tab.controller === activeController }"
       :aria-current="tab.controller === activeController ? 'page' : undefined"
       @click="handleTabChange(tab.controller)"
@@ -114,7 +115,7 @@ onMounted(async () => {
 .settings-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
   padding: 9px 10px;
   border: 1px solid transparent;
@@ -154,7 +155,7 @@ onMounted(async () => {
 .settings-nav-copy strong {
   overflow: hidden;
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -163,7 +164,7 @@ onMounted(async () => {
 .settings-nav-copy small {
   overflow: hidden;
   color: var(--el-text-color-secondary);
-  font-size: 11.5px;
+  font-size: 9.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

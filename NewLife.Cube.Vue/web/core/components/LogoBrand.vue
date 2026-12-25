@@ -11,6 +11,7 @@ import { useSiteStore } from '@newlifex/cube-vue/core/stores/site';
 interface Props {
   /** 是否折叠（折叠时隐藏标题） */
   collapsed?: boolean;
+  subtitle?: string;
   /** logo 最大高度（px）：正方形 logo 按此值显示方框，长方形 logo 高度按此值等比缩放 */
   logoHeight?: number;
 }
@@ -67,7 +68,7 @@ const imgWrapStyle = computed(() => {
     <div v-if="brandLogo" class="logo-img-wrap" :style="imgWrapStyle">
       <img ref="logoImgRef" :src="brandLogo" :alt="brandTitle" @load="onLogoLoad" />
     </div>
-    <span v-if="showLogoTitle" class="logo-title">{{ brandTitle }}</span>
+    <span v-if="showLogoTitle" class="logo-title">{{ brandTitle }}<small v-if="subtitle">{{ subtitle }}</small></span>
   </div>
 </template>
 
@@ -100,6 +101,16 @@ const imgWrapStyle = computed(() => {
     height: 100%;
     object-fit: contain;
   }
+}
+
+.logo-title small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--el-text-color-placeholder);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.11em;
 }
 
 .logo-title {

@@ -172,8 +172,10 @@ function onFormKeydown(e: KeyboardEvent): void {
 
 /* 表单的内部控制统一由登录页外壳排版，覆盖 ElInput 的默认投影。 */
 .login-form :deep(.el-input__wrapper) {
+  box-sizing: border-box;
   height: 43px;
   min-height: 43px;
+  padding-block: 0;
   padding-inline: 12px;
   border: 1px solid var(--el-border-color-dark);
   border-radius: 10px;
@@ -203,6 +205,7 @@ function onFormKeydown(e: KeyboardEvent): void {
 }
 
 .login-form :deep(.el-input__inner) {
+  height: 41px;
   font-size: 13.5px;
   color: var(--el-text-color-primary);
 }
@@ -251,6 +254,7 @@ function onFormKeydown(e: KeyboardEvent): void {
   border: 0;
   border-radius: 10px;
   background: var(--el-color-primary);
+  box-shadow: var(--wb-shadow-btn);
   color: var(--el-color-white);
   font-family: inherit;
   font-size: 13.5px;

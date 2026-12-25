@@ -26,7 +26,7 @@
 <template>
   <AuthShell
     :title="activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading')"
-    :description="t('login.formDescription')"
+    :description="t('login.formDescription', { site: siteStore.config?.name || t('login.defaultSystemName') })"
     :eyebrow="t('login.welcomeEyebrow')"
     :brand-description="siteStore.config?.loginTip || ''"
     heading-id="login-form-heading"
@@ -278,6 +278,10 @@
                   </button>
                 </div>
               </div>
+              <p v-if="showRegister" class="login-note">
+                {{ t('login.noAccount') }}
+                <button type="button" @click="switchTab('register')">{{ t('login.registerNow') }}</button>
+              </p>
             </template>
           </template>
 
@@ -1346,6 +1350,28 @@ html.dark .login-btn {
 }
 
 /* 第三方登录：紧凑图标按钮，名称通过 title / aria-label 与视觉隐藏文本保留。 */
+.login-note {
+  margin: 15px 0 0;
+  color: var(--el-text-color-secondary);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.login-note button {
+  margin-inline-start: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--el-color-primary);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.login-note button:hover {
+  text-decoration: underline;
+}
+
 .oauth-section {
   margin-top: 4px;
 }

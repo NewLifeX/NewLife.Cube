@@ -486,7 +486,7 @@ const sending = ref(false);
 const verifyForm = reactive<{ account: string; code: string }>({ account: '', code: '' });
 
 /** 修改密码面板与表单 */
-const passwordOpen = ref(false);
+const passwordOpen = ref(true);
 const passwordSubmitting = ref(false);
 /** 是否需要校验旧密码。SSO 登录可免，普通登录必须；后端未响应该接口时按需要校验处理（保守） */
 const requireOldPass = ref(true);
@@ -872,14 +872,14 @@ onMounted(() => {
 .security-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
 .page-heading {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
@@ -889,8 +889,8 @@ onMounted(() => {
 
 .page-kicker {
   margin-bottom: 2px;
-  color: var(--el-color-primary);
-  font-size: 12px;
+  color: var(--cube-layout-menu-item-active-color);
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
 }
@@ -960,7 +960,7 @@ onMounted(() => {
   align-items: center;
   gap: 14px;
   overflow: hidden;
-  padding: 18px 22px;
+  padding: 14px 20px;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 16px;
   background: var(--el-bg-color);
@@ -1073,7 +1073,7 @@ onMounted(() => {
 .security-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.93fr);
-  gap: 16px;
+  gap: 14px;
   align-items: start;
 }
 
@@ -1338,7 +1338,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     min-height: 36px;
     padding: 7px 0;
     border-bottom: 1px solid var(--el-border-color-extra-light);

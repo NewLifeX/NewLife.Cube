@@ -86,6 +86,15 @@ export const useTabsStore = defineStore('tabs', {
   },
 
   actions: {
+    /** 固定首页在首位，保留当前业务页的激活状态。 */
+    ensureHome(title: string) {
+      const home = this.homeTab;
+      if (home && this.tabs[0] === home) return;
+      if (home) this.tabs.splice(this.tabs.indexOf(home), 1);
+      this.tabs.unshift(home ?? { id: '/', path: '/', fullPath: '/', title, closable: false });
+      saveTabs(this.tabs);
+    },
+
     /**
      * 根据路由对象添加标签
      * 如果已存在则激活，不存在则追加

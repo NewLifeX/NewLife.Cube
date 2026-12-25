@@ -172,16 +172,26 @@ const kickerText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs
  * `FormSurfaceShell` 统一渲染。类名由 openListFormDialog / CubeTableFormDialog
  * 挂到弹层根节点上；不修改全局 ModalContainer，避免影响 lov / 确认框等其它弹窗。
  */
+.el-overlay:has(.cube-form-surface.el-drawer) {
+  backdrop-filter: blur(2px);
+  background-color: color-mix(in srgb, var(--el-mask-color) 76%, transparent);
+}
+
+.el-overlay:has(.cube-form-surface.el-dialog) {
+  backdrop-filter: blur(4px);
+}
+
 .cube-form-surface.el-dialog {
   display: flex;
   flex-direction: column;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 48px);
+  max-width: calc(100vw - 48px);
+  max-height: min(820px, calc(100dvh - 48px));
   margin: 0 auto;
   padding: 0;
   overflow: hidden;
   background: var(--el-bg-color-overlay);
-  border-radius: 12px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 20px;
   box-shadow: var(--el-box-shadow-dark);
 }
 

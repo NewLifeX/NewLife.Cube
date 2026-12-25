@@ -95,7 +95,7 @@ const { elSize, collapsed, isMobile, mobileOpen, toggleCollapsed, toggleMobile, 
   gap: 16px;
   min-height: 0;
   box-sizing: border-box;
-  padding: var(--cube-layout-content-padding);
+  padding: 17px var(--cube-layout-content-padding) 22px;
   overflow: auto;
   scroll-behavior: auto;
 }

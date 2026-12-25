@@ -20,11 +20,11 @@ test.describe('安全中心修改密码', () => {
   test('两次输入不一致时前端拦截', async ({ page }) => {
     let requested = false;
     page.on('request', (r) => {
-      if (r.url().includes('/ChangePassword')) requested = true;
+      if (r.method() === 'POST' && r.url().includes('/ChangePassword')) requested = true;
     });
 
     await page.goto('/profile/security');
-    await page.locator('[data-cy="password-toggle"]').click();
+    await page.locator('[data-cy="password-old"]').fill('current-password');
     await expect(page.locator('[data-cy="password-new"]')).toBeVisible({ timeout: 20000 });
 
     await page.locator('[data-cy="password-new"]').fill('NewPass#2026');
@@ -41,7 +41,6 @@ test.describe('安全中心修改密码', () => {
     const before = readAdminPasswordHash();
 
     await page.goto('/profile/security');
-    await page.locator('[data-cy="password-toggle"]').click();
     await expect(page.locator('[data-cy="password-old"]')).toBeVisible({ timeout: 20000 });
 
     await page.locator('[data-cy="password-old"]').fill('definitely-wrong-old');

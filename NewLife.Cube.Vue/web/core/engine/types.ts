@@ -517,6 +517,8 @@ export interface CubeEngineContext {
   preset: Ref<PagePreset | null>;
   /** 列表字段（控件类型由 `resolveListControl` 在组件内解析） */
   listFields: ComputedRef<FieldMeta[]>;
+  /** 服务端是否下发独立的详情字段。 */
+  hasDetail?: ComputedRef<boolean>;
   /** 搜索字段（已过滤主键与 Guid） */
   searchFields: ComputedRef<FieldMeta[]>;
   /** 工具栏自定义按钮 */

@@ -1,124 +1,75 @@
-/**
- * 全局界面能力 E2E：深浅色、主题、布局、全局菜单搜索。
- *
- * 每项都验证「操作生效 → 刷新仍保持」，测试结束恢复现场，避免污染后续用例。
- *
- * 运行：pnpm test:e2e --grep "全局界面能力"
- */
 import { test, expect } from '@playwright/test';
 
-test.describe('全局界面能力', () => {
-  test('深浅色模式切换后刷新仍保持', async ({ page }) => {
+// Playwright 为每项测试创建独立的浏览器上下文，外观偏好只写入该上下文。
+test.describe('Vue 全局界面能力', () => {
+  test('六套主题的明暗模式保持壳层尺寸，刷新后恢复偏好', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('.tn-acts')).toBeVisible({ timeout: 20000 });
-
-    const readMode = () =>
-      page.evaluate(() => ({
-        dark: document.documentElement.classList.contains('dark'),
-        stored: localStorage.getItem('cube-mode'),
-      }));
-
-    const before = await readMode();
-    const expected = before.stored === 'dark' ? 'light' : 'dark';
-
-    const modeButton = page.locator('.tn-acts .action-btn').nth(1);
-    await modeButton.click();
-    await expect.poll(async () => (await readMode()).stored, { timeout: 10000 }).toBe(expected);
-    expect((await readMode()).dark).toBe(expected === 'dark');
-
+    await expect(page.locator('.wb-hero')).toBeVisible({ timeout: 20000 });
+    await page.getByTestId('open-appearance').click();
+    const root = page.locator('html');
+    const geometry = () => page.evaluate(() =>
+      ['.vue-sidebar', '.vue-topbar', '.vue-tabs', '.wb-hero'].map(selector => {
+        const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+        return [x, y, width, height];
+      }),
+    );
+    const baseline = await geometry();
+    expect(baseline[0][2]).toBe(232);
+    expect(baseline[1][3]).toBe(64);
+    expect(baseline[2][3]).toBe(42);
+    expect(baseline[3].slice(0, 2)).toEqual([256, 123]);
+    const colors = new Set<string>();
+    for (const family of ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo']) {
+      await page.getByTestId('theme-' + family).click();
+      await expect(root).toHaveAttribute('data-theme', family);
+      for (const mode of ['light', 'dark']) {
+        await page.getByTestId('mode-' + mode).click();
+        await expect(root).toHaveCSS('color-scheme', mode);
+        colors.add(await root.evaluate(el => getComputedStyle(el).getPropertyValue('--el-color-primary')));
+        expect(await geometry()).toEqual(baseline);
+      }
+    }
+    expect(colors.size).toBe(12);
     await page.reload();
-    await expect.poll(async () => (await readMode()).stored, { timeout: 15000 }).toBe(expected);
-
-    // 恢复现场
-    await page.evaluate((mode) => localStorage.setItem('cube-mode', mode), before.stored ?? 'dark');
+    await expect(root).toHaveAttribute('data-theme', 'chapo');
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    await expect(page.locator('.wb-hero')).toBeVisible();
+    expect(await geometry()).toEqual(baseline);
   });
 
-  test('主题切换后刷新仍保持', async ({ page }) => {
-    await page.goto('/');
-    const trigger = page.locator('.tn-acts .sw-drop .sw-trigger').first();
-    await expect(trigger).toBeVisible({ timeout: 20000 });
-
-    const original = await page.evaluate(() => localStorage.getItem('cube-theme'));
-    await trigger.click();
-
-    const items = page.locator('.tn-acts .sw-drop').first().locator('.sw-item');
-    await expect(items.first()).toBeVisible({ timeout: 10000 });
-    const count = await items.count();
-    test.skip(count < 2, '当前只注册了一个主题');
-
-    const currentIndex = await items.evaluateAll((list) => list.findIndex((el) => el.classList.contains('active')));
-    const beforeTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    await items.nth(currentIndex === 0 ? 1 : 0).click();
-
-    await expect
-      .poll(async () => page.evaluate(() => document.documentElement.getAttribute('data-theme')), { timeout: 10000 })
-      .not.toBe(beforeTheme);
-
-    const switched = await page.evaluate(() => localStorage.getItem('cube-theme'));
+  test('紧凑密度独立持久化，恢复默认后回到舒适档', async ({ page }) => {
+    await page.goto('/Admin/User');
+    await page.getByTestId('open-appearance').click();
+    await page.getByTestId('density-compact').click();
     await page.reload();
-    await expect
-      .poll(async () => page.evaluate(() => localStorage.getItem('cube-theme')), { timeout: 15000 })
-      .toBe(switched);
-
-    if (original) await page.evaluate((theme) => localStorage.setItem('cube-theme', theme), original);
+    await expect(page.locator('html')).toHaveAttribute('data-skin-density', 'compact');
+    await page.getByTestId('open-appearance').click();
+    await page.getByTestId('appearance-reset').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin-density', 'comfortable');
   });
 
-  test('布局切换后刷新仍保持', async ({ page }) => {
-    await page.goto('/');
-    const trigger = page.locator('.tn-acts .sw-drop .sw-trigger').nth(1);
-    await expect(trigger).toBeVisible({ timeout: 20000 });
-
-    const original = await page.evaluate(() => localStorage.getItem('cube-layout'));
-    await trigger.click();
-
-    const items = page.locator('.tn-acts .sw-drop').nth(1).locator('.sw-item');
-    await expect(items.first()).toBeVisible({ timeout: 10000 });
-    const count = await items.count();
-    test.skip(count < 2, '当前只注册了一个布局');
-
-    const currentIndex = await items.evaluateAll((list) => list.findIndex((el) => el.classList.contains('active')));
-    await items.nth(currentIndex === 0 ? 1 : 0).click();
-
-    await expect
-      .poll(async () => page.evaluate(() => localStorage.getItem('cube-layout')), { timeout: 10000 })
-      .not.toBe(original);
-
-    const switched = await page.evaluate(() => localStorage.getItem('cube-layout'));
-    await page.reload();
-    await expect
-      .poll(async () => page.evaluate(() => localStorage.getItem('cube-layout')), { timeout: 15000 })
-      .toBe(switched);
-
-    if (original) await page.evaluate((layout) => localStorage.setItem('cube-layout', layout), original);
+  test('直接打开业务页时固定工作台，关闭当前页返回工作台', async ({ page }) => {
+    await page.goto('/Admin/User');
+    const tabs = page.locator('.vue-tab');
+    await expect(tabs.first()).toHaveClass(/is-home/);
+    await expect(tabs.first().locator('.vue-tab-close')).toHaveCount(0);
+    await page.locator('.vue-tab.is-active .vue-tab-close').click();
+    await expect(page.locator('.wb-hero')).toBeVisible();
+    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('全局搜索按路径定位菜单并跳转', async ({ page }) => {
+  test('全局搜索按路径定位菜单并连续跳转', async ({ page }) => {
     await page.goto('/');
-    const search = page.locator('.tn-acts .action-btn').first();
-    await expect(search).toBeVisible({ timeout: 20000 });
-    test.skip((await page.locator('.tn-acts .action-btn').count()) < 1, '菜单搜索未启用');
-
-    /** 结果行展示的是「分组 › 菜单名」面包屑，用末段精确匹配，避免命中 User link/token 等同名前缀项 */
-    const openAndPick = async (keyword: string, leafName: string, expectedPath: string) => {
-      await search.click();
-      const dialog = page.locator('.menu-search-dialog');
-      await expect(dialog).toBeVisible({ timeout: 15000 });
-      await dialog.locator('.ms-input').fill(keyword);
-
-      const target = dialog
-        .locator('.ms-item')
-        .filter({ has: page.locator('.ms-item-path', { hasText: new RegExp(`${leafName}$`) }) })
-        .first();
-      await expect(target).toBeVisible({ timeout: 15000 });
-      await target.click();
-      await expect(page).toHaveURL(new RegExp(`${expectedPath}$`), { timeout: 20000 });
-    };
-
-    await openAndPick('User', 'User', '/Admin/User');
-    await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
-
-    // 同一会话内再跳一次，验证重复打开搜索与 SPA 内二次导航
-    await openAndPick('Role', 'Role', '/Admin/Role');
-    await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
+    const input = page.locator('.vue-global-search input');
+    await expect(input).toBeVisible({ timeout: 20000 });
+    for (const name of ['User', 'Role']) {
+      await page.keyboard.press('Control+k');
+      await expect(input).toBeFocused();
+      await input.fill(name);
+      await page.locator('.sb-item-path').filter({ hasText: new RegExp(name + '$', 'i') }).first().click();
+      await expect(page).toHaveURL(new RegExp('/Admin/' + name + '$', 'i'));
+      await expect(page.locator('.cube-table')).toBeVisible();
+    }
   });
 });

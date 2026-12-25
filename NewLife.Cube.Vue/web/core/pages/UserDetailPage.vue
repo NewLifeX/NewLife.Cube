@@ -413,7 +413,7 @@ watch(
 .user-detail-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
   min-width: 0;
 }
 
@@ -421,7 +421,7 @@ watch(
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
@@ -431,7 +431,7 @@ watch(
 
 .page-kicker {
   margin-bottom: 4px;
-  color: var(--el-color-primary);
+  color: var(--cube-layout-menu-item-active-color);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.08em;
@@ -456,7 +456,7 @@ watch(
 .page-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 

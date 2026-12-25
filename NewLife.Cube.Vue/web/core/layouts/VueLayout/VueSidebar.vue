@@ -79,7 +79,7 @@ watch(
     :aria-label="t('menu.navigation')"
   >
     <div class="vue-brand">
-      <LogoBrand :collapsed="collapsed && !isMobile" :logo-height="30" />
+      <LogoBrand :collapsed="collapsed && !isMobile" :logo-height="32" subtitle="NewLife Cube" />
     </div>
 
     <div v-show="!collapsed && !isMobile" class="vue-tenant">
@@ -91,11 +91,12 @@ watch(
         type="button"
         class="vue-nav-item vue-home-item"
         :class="{ 'is-active': isHomeActive }"
-        :title="collapsed && !isMobile ? t('menu.home') : ''"
+        :title="collapsed && !isMobile ? t('userMenu.workbench') : ''"
         @click="goHome"
       >
         <span class="vue-nav-icon"><el-icon><HomeFilled /></el-icon></span>
-        <span class="vue-nav-text">{{ t('menu.home') }}</span>
+        <span class="vue-nav-text">{{ t('userMenu.workbench') }}</span>
+        <span v-if="!collapsed || isMobile" class="vue-home-badge">{{ t('menu.home') }}</span>
       </button>
 
       <div v-for="group in menuGroups" :key="group.id" class="vue-nav-group">
@@ -192,7 +193,7 @@ watch(
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
-  border-right: 1px solid var(--cube-layout-sidebar-border-color);
+  border-right: 1px solid var(--el-border-color);
   background: var(--cube-layout-sidebar-bg);
   transition:
     width var(--cube-layout-transition-duration) var(--cube-layout-transition-timing),
@@ -219,9 +220,10 @@ watch(
 
   :deep(.logo-title) {
     color: var(--el-text-color-primary);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: 0.015em;
+    line-height: 1.35;
   }
 }
 
@@ -236,7 +238,7 @@ watch(
 
 .vue-tenant {
   flex: none;
-  padding: 0 13px 10px;
+  padding: 1px 14px 10px;
 
   :deep(.tenant-switcher) {
     display: block;
@@ -247,14 +249,14 @@ watch(
     display: flex;
     width: 100%;
     max-width: none;
-    height: 34px;
+    height: 32px;
     box-sizing: border-box;
     justify-content: flex-start;
     gap: 7px;
-    padding: 0 11px;
-    border: 1px solid var(--el-border-color-lighter);
+    padding: 0 9px;
+    border: 1px solid var(--el-border-color);
     border-radius: 9px;
-    background: var(--el-fill-color-light);
+    background: var(--el-bg-color);
     color: var(--el-text-color-regular);
     font-size: 12px;
     font-weight: 500;
@@ -289,7 +291,7 @@ watch(
 .vue-nav {
   flex: 1;
   min-height: 0;
-  padding: 6px 10px 14px;
+  padding: 2px 12px 10px;
   overflow-x: hidden;
   overflow-y: auto;
 
@@ -298,15 +300,16 @@ watch(
   }
 }
 
-.vue-nav-group + .vue-nav-group {
-  margin-top: 2px;
+.vue-home-badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--el-color-primary-light-9);
+  color: var(--cube-layout-menu-item-active-color);
+  font-size: 10px;
 }
 
-.vue-home-item {
-  margin: 1px 0 5px;
-  min-height: 38px;
-  color: var(--el-text-color-regular);
-  font-size: 12.5px;
+.vue-nav-group + .vue-nav-group {
+  margin-top: 2px;
 }
 
 .vue-group-head,
@@ -346,9 +349,9 @@ watch(
     &::before {
       content: '';
       position: absolute;
-      left: 0;
-      top: 9px;
-      bottom: 9px;
+      left: -12px;
+      top: 11px;
+      bottom: 11px;
       width: 3px;
       border-radius: 0 3px 3px 0;
       background: var(--el-color-primary);
@@ -423,15 +426,15 @@ watch(
 .vue-subnav {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 1px 0 4px;
+  gap: 0;
 }
 
 .vue-nav-item {
-  min-height: 38px;
-  padding-left: 12px;
+  min-height: 39px;
+  margin: 2px 0;
+  gap: 10px;
   color: var(--cube-layout-menu-item-color);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .vue-nav-leaf {
@@ -459,8 +462,11 @@ watch(
 
 .is-collapsed {
   .vue-nav {
-    padding-left: 9px;
-    padding-right: 9px;
+    padding-inline: 10px;
+  }
+
+  .vue-nav-item.is-active::before {
+    left: -10px;
   }
 
   .vue-group-head,

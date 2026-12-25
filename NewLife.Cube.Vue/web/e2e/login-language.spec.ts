@@ -129,7 +129,7 @@ test.describe('登录页语言切换', () => {
     await expect(page.getByText('System', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('用户', { exact: true })).toHaveCount(0);
 
-    const quickLinks = page.locator('.wb-link');
+    const quickLinks = page.locator('.wb-quick-link');
     await expect(quickLinks.first()).toBeVisible();
     await expect(quickLinks.filter({ hasText: 'User' }).first()).toBeVisible();
   });

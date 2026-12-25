@@ -74,7 +74,7 @@ test.describe('动态页（/meta 驱动）', () => {
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 15000 });
     const toolbarTexts = await page.locator('.cube-table button').allInnerTexts();
     expect(toolbarTexts.some((text) => text.trim().length > 0)).toBe(true);
-    await expect(page.locator('.el-table__footer')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.ctg tfoot')).toBeVisible({ timeout: 15000 });
   });
 
   test('列表支持批量禁用/启用（后端 enableSelect/disableSelect）', async ({ page }) => {
@@ -211,14 +211,14 @@ test.describe('动态页（/meta 驱动）', () => {
     // 登记进菜单的路由走列表页给说明（.ct-unsupported）；未登记的由 catch-all 落到 404 页。
     for (const path of ['/vTest1/Mfa', '/vTest1/Cube']) {
       await page.goto(path);
-      await expect(page.locator('.ct-unsupported, .autopage-unsupported, .page-not-found')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.ct-unsupported, .autopage-unsupported, [data-cy="not-found-home"]')).toBeVisible({ timeout: 20000 });
       expect(await page.locator('.cube-table .el-table').count()).toBe(0);
     }
   });
 
   test('设置中心混排单对象配置与列表型配置，各页独立路由', async ({ page }) => {
     await page.goto('/Admin/Cube');
-    const tabs = page.locator('.settings-tabs .el-tabs__item');
+    const tabs = page.locator('.settings-nav-item');
     await expect(tabs.first()).toBeVisible({ timeout: 15000 });
 
     // 五个单对象配置页 + 三个列表型配置实体（短信/邮件/OAuth）平铺在同一导航里；访问规则已移出设置中心
@@ -233,12 +233,12 @@ test.describe('动态页（/meta 驱动）', () => {
     await expect(page.locator('.fmc-field').first()).toBeVisible({ timeout: 15000 });
 
     // 切换 Tab 走独立路由，而不是 ?tab= 查询参数
-    await tabs.nth(0).click();
+    await page.locator('.settings-nav-item[data-controller="Core"]').click();
     await expect(page).toHaveURL(/\/Admin\/Core$/);
     await expect(page.locator('.fmc-field').first()).toBeVisible({ timeout: 15000 });
 
     // 列表型配置页同样带设置导航，并以元数据渲染表格
-    await page.locator('.settings-tabs .el-tabs__item').nth(6).click();
+    await page.locator('.settings-nav-item[data-controller="MailConfig"]').click();
     await expect(page).toHaveURL(/\/Admin\/MailConfig$/);
     await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
   });
@@ -246,7 +246,7 @@ test.describe('动态页（/meta 驱动）', () => {
   test('旧设置中心 ?tab= 深链重定向到独立路由', async ({ page }) => {
     await page.goto('/Admin/Cube?tab=Sys');
     await expect(page).toHaveURL(/\/Admin\/Sys$/);
-    await expect(page.locator('.settings-tabs .el-tabs__item.is-active').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.settings-nav-item.is-active').first()).toBeVisible({ timeout: 15000 });
   });
 
   test('/Cube 区域列表同样按元数据渲染', async ({ page }) => {
@@ -299,7 +299,7 @@ test.describe('动态页（/meta 驱动）', () => {
     // 系统信息卡片应展开为字段行，而不是把 {code,data,traceId} 当字段打印
     await expect(page.locator('.el-descriptions').first()).toBeVisible({ timeout: 20000 });
     const descriptions = await page.locator('.el-descriptions').first().innerText();
-    expect(descriptions).toContain('System');
+    expect(descriptions).toMatch(/Operating system/i);
     expect(descriptions.toLowerCase()).not.toContain('traceid');
     expect(descriptions.length).toBeGreaterThan(10);
 

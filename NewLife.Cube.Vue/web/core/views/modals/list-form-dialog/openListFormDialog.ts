@@ -27,6 +27,7 @@
  */
 import { reactive, shallowReactive } from 'vue';
 import { useModal, type ModalInstance } from '@newlifex/cube-vue/core/composables/useModal';
+import { formSurfaceShape } from '../../../components/CubeTable/cubeTable.logic';
 import { useFormSurface } from '@newlifex/cube-vue/core/composables/useFormSurface';
 import { serializeSubmitModel } from '@newlifex/cube-vue/core/utils/fieldControl';
 import { resolveKey } from '@newlifex/cube-vue/core/utils/url';
@@ -180,24 +181,19 @@ export function openListFormDialog(options: OpenListFormDialogOptions): Promise<
       submitting: false,
     });
 
-    // 布局按「全局打开方式 + 字段数量」决定：
-    //   drawer：右侧抽屉，680px（> 15 字段时 920px + 3 列），保留列表上下文
-    //   modal：居中弹窗，沿用现有居中弹层逻辑，字段多时加宽
-    // 两种形态手机端都由外层样式收为全屏单栏（见 FormSurfaceShell 的全局样式）。
-    const fieldCount = options.fields.length;
-    const wide = fieldCount > 15;
-    contentProps.columns = wide ? 3 : 2;
+    const shape = formSurfaceShape(options.fields);
+    contentProps.columns = shape.columns;
     const container =
       surface === 'drawer'
         ? {
             type: 'drawer' as const,
-            size: wide ? 'min(920px, 100vw)' : 'min(680px, 100vw)',
+            size: shape.size,
             direction: 'rtl' as const,
             withHeader: false,
           }
         : {
             type: 'dialog' as const,
-            width: wide ? '960px' : fieldCount > 10 ? '860px' : '700px',
+            width: shape.width,
             alignCenter: true,
           };
 

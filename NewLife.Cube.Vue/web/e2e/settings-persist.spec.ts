@@ -96,7 +96,7 @@ async function save(page: Page, controller: string) {
       (item) => item.url().includes(`/api/Admin/${controller}`) && item.request().method() === 'PUT',
       { timeout: 20000 },
     ),
-    page.locator('.form-actions .fa-btn--primary').click(),
+    page.getByTestId('settings-save').click(),
   ]);
   expect(response.ok()).toBeTruthy();
 }

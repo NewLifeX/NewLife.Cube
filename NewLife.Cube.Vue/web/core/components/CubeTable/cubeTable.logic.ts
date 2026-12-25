@@ -425,13 +425,23 @@ export interface ToolbarFlags {
   readOnly: boolean;
 }
 
-/**
- * 弹窗形态按字段数自适应（窄弹窗里塞 20 个字段等于没法用）。
- *
- * 与 `openListFormDialog.ts:198-204` 的分档同源，但统一用 `el-dialog` 承载：
- * 抽屉（`el-drawer`）需要为两种容器各写一遍表单体，收益不抵重复；
- * 需要换抽屉的业务页可以直接用 `#form` 整块替换（见 README「插槽」）。
- */
+/** 分组表单一次只显示一个页签，沿用设计稿的双列布局。平铺时按字段数分档。 */
+export function formSurfaceShape<T extends { category?: string }>(
+  fields: readonly T[],
+  columns?: number,
+  groupBy?: 'category' | ((field: T) => string),
+) {
+  const groups = fields.map(field => (typeof groupBy === 'function' ? groupBy(field) : field.category)?.trim() || '');
+  const hasTabs = new Set(groups).size > 1;
+  const base = hasTabs ? { width: '790px', columns: 2 } : dialogShapeFor(fields.length);
+  const count = columns ?? base.columns;
+  return {
+    columns: count,
+    width: count >= 3 ? '960px' : base.width,
+    size: count >= 3 ? 'min(920px, 100vw)' : 'min(680px, 100vw)',
+  };
+}
+
 export function dialogShapeFor(fieldCount: number): { width: string; columns: number } {
   if (fieldCount > 15) return { width: '960px', columns: 3 };
   if (fieldCount > 10) return { width: '860px', columns: 2 };

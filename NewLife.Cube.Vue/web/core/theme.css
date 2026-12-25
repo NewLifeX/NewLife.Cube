@@ -26,13 +26,13 @@
   /* 固定壳层几何：主题只改颜色，不改这些尺寸。 */
   --cube-layout-sidebar-width: 232px;
   --cube-layout-sidebar-collapsed-width: 76px;
-  --cube-layout-sidebar-logo-height: 72px;
+  --cube-layout-sidebar-logo-height: 68px;
   --cube-layout-nav-height: 64px;
   --cube-layout-tabsview-height: 42px;
   --cube-layout-content-padding: 24px;
   --cube-layout-content-max-width: 1530px;
   --cube-layout-tabsview-item-border-radius: 8px;
-  --cube-layout-menu-item-border-radius: 9px;
+  --cube-layout-menu-item-border-radius: 10px;
   --cube-layout-menu-item-active-border-width: 3px;
   --cube-layout-menu-item-active-border-color: var(--el-color-primary);
   --cube-layout-transition-duration: 220ms;

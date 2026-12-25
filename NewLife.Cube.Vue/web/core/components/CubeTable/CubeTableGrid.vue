@@ -330,19 +330,16 @@ const slotName = (column: CubeColumnView) => `col-${column.key}`;
 /** 后端下发 view 名时优先交给已注册的字段渲染器，未注册则回退内置控件 */
 const fieldRendererOf = (column: CubeColumnView) => resolveFieldRenderer(column.field);
 
-/**
- * 内置行操作：首键在「编辑 / 查看」里二选一，删除走确认层不直连引擎。
- *
- * 有写权限的用户点开的就是编辑弹窗，再摆一个只读的「查看」是重复入口；
- * 没写权限（或整页只读，后端没有写入端点）时首键退回「查看」，保留详情入口。
- */
+/** 有独立详情时保留只读查看入口，编辑、删除仍按权限显示。 */
 const builtinRowActions = computed<CubeRowAction[]>(() => {
   const canEdit = !flags.value.readOnly && permissions.canUpdate.value;
-  const actions: CubeRowAction[] = [
-    canEdit
-      ? { key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) }
-      : { key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) },
-  ];
+  const actions: CubeRowAction[] = [];
+  if (!canEdit || props.ctx.hasDetail?.value) {
+    actions.push({ key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) });
+  }
+  if (canEdit) {
+    actions.push({ key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) });
+  }
   if (!flags.value.readOnly && permissions.canDelete.value) {
     actions.push({ key: '__remove', label: t('button.delete'), icon: Delete, type: 'danger', onClick: (row) => void props.actions.removeRow(row) });
   }
@@ -676,6 +673,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
           <el-button
             v-for="action in splitOf(scope.row).direct"
             :key="action.key"
+            :data-action="action.key"
             link
             :type="action.type ?? 'primary'"
             :icon="action.icon"
