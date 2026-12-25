@@ -163,7 +163,9 @@ public partial class ReadOnlyEntityController<TEntity>
         {
             p.RetrieveTotalCount = true;
             hasNext = false;
-            return SearchData(p);
+
+            // 列表视图通过动态 Model 读取 Count 和 foreach，必须物化为公开列表，避免编译器合成的内部只读集合触发运行时绑定异常
+            return SearchData(p).ToList();
         }
 
         // 免查总数：多取一条探测下一页，随后裁掉探测行，避免列表多出一行
