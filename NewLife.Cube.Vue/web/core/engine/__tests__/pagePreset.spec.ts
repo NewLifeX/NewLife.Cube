@@ -170,5 +170,9 @@ describe('preset 注册表', () => {
       url: '/Admin/User/Detail?Id={Id}',
       target: '_self',
     });
+    expect(getPagePreset('/Admin/User')?.list?.patch?.DisplayName).toMatchObject({
+      url: '/Admin/User/Detail?Id={Id}',
+      target: '_self',
+    });
   });
 });

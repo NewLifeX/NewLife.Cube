@@ -8,7 +8,7 @@
  * 运行：pnpm test:e2e --grep "列表元数据渲染"
  */
 import { test, expect } from '@playwright/test';
-import { readListHeaders } from './metaHelper';
+import { readListFields } from './metaHelper';
 
 const basePath = '/Admin/User';
 
@@ -18,13 +18,18 @@ test.describe('列表元数据渲染', () => {
     await expect(page.locator('.el-table th').nth(2)).toBeVisible({ timeout: 20000 });
 
     // 列头文案来自后端元数据（按界面语言本地化），先取 /meta 再逐列比对，避免写死中文/英文
-    const expected = await readListHeaders(page, '/api/Admin/User/meta');
-    expect(expected.length).toBeGreaterThan(5);
+    const fields = await readListFields(page, '/api/Admin/User/meta');
+    expect(fields.length).toBeGreaterThan(5);
 
+    const identity = (await page.locator('.ctg-identity').count()) > 0;
     const headers = (await page.locator('.el-table th').allInnerTexts()).join('|');
-    for (const name of expected) {
-      expect(headers).toContain(name);
+    for (const field of fields) {
+      const key = field.name.toLowerCase();
+      // 身份列把头像与账号收进昵称单元格，独立列头不再出现
+      if (identity && (key === 'avatar' || key === 'avatarimage' || key === 'name')) continue;
+      expect(headers).toContain(field.header);
     }
+    if (identity) await expect(page.locator('.ctg-identity').first()).toBeVisible();
   });
 
   test('播种的用户出现在列表中', async ({ page, request }) => {

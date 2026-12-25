@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n';
 import zhCN from '../../i18n/locales/zh-CN';
 import enUS from '../../i18n/locales/en-US';
+import { SKIN_MESSAGES } from '../../i18n/skin';
 
 /**
  * 组件测试用 i18n 插件。
@@ -15,6 +16,10 @@ export const testI18n = createI18n({
   fallbackLocale: 'en-US',
   messages: { 'zh-CN': zhCN, 'en-US': enUS },
 });
+
+for (const [locale, messages] of Object.entries(SKIN_MESSAGES)) {
+  testI18n.global.mergeLocaleMessage(locale, messages);
+}
 
 /** 便于在 mount 的 global.plugins 里直接展开 */
 export const testI18nPlugins = [testI18n];

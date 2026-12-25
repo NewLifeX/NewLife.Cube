@@ -3,8 +3,9 @@
  * 新壳层侧栏：232px / 折叠 76px。菜单数据、路由跳转复用框架 store，
  * 图标与激活判断复用 ConsoleLayout 的纯逻辑（不复制第二套菜单数据）。
  */
-import { computed, reactive, watch } from 'vue';
-import { ArrowDown, HomeFilled } from '@element-plus/icons-vue';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { ArrowDown, ArrowRight, HomeFilled, MagicStick } from '@element-plus/icons-vue';
+import { useSiteStore } from '../../stores/site';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import LogoBrand from '../../components/LogoBrand.vue';
@@ -30,7 +31,17 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const menuStore = useMenuStore();
+const siteStore = useSiteStore();
 const menuGroups = computed(() => filterVisibleMenus(menuStore.treeMenus ?? []));
+const versionText = computed(() => siteStore.config?.version || t('layout.version'));
+
+function openAi() {
+  window.dispatchEvent(new Event('cube-ai-open'));
+}
+
+onMounted(() => {
+  void siteStore.load();
+});
 const openMap = reactive<Record<string, boolean>>({});
 const isHomeActive = computed(() => route.path === '/' || route.path === '/home');
 
@@ -79,7 +90,11 @@ watch(
     :aria-label="t('menu.navigation')"
   >
     <div class="vue-brand">
-      <LogoBrand :collapsed="collapsed && !isMobile" :logo-height="30" />
+      <LogoBrand
+        :collapsed="collapsed && !isMobile"
+        :logo-height="30"
+        :subtitle="collapsed && !isMobile ? '' : t('layout.brandSubtitle')"
+      />
     </div>
 
     <div v-show="!collapsed && !isMobile" class="vue-tenant">
@@ -168,6 +183,23 @@ watch(
 
       <div v-if="!menuGroups.length" class="vue-nav-empty">{{ t('layout.menuEmpty') }}</div>
     </nav>
+
+    <div class="vue-sidebar-foot">
+      <button
+        type="button"
+        class="vue-ai-entry"
+        :title="t('layout.aiAssistant')"
+        @click="openAi"
+      >
+        <span class="vue-ai-mark"><el-icon><MagicStick /></el-icon></span>
+        <span v-if="!(collapsed && !isMobile)" class="vue-ai-copy">
+          <strong>{{ t('layout.aiAssistant') }}</strong>
+          <span>{{ t('layout.aiAssistantHint') }}</span>
+        </span>
+        <el-icon v-if="!(collapsed && !isMobile)" class="vue-ai-arrow"><ArrowRight /></el-icon>
+      </button>
+      <div v-if="!(collapsed && !isMobile)" class="vue-sidebar-meta">{{ versionText }}</div>
+    </div>
 
     <button
       v-if="isMobile"
@@ -512,6 +544,73 @@ watch(
       transform: translateY(-50%);
     }
   }
+}
+
+.vue-sidebar-foot {
+  flex: none;
+  padding: 10px 12px 13px;
+}
+
+.vue-ai-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vue-ai-entry:hover {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+}
+
+.vue-ai-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--el-color-primary-light-8);
+  color: var(--el-color-primary);
+}
+
+.vue-ai-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vue-ai-copy strong {
+  font-size: 12px;
+}
+
+.vue-ai-copy span {
+  color: var(--el-text-color-secondary);
+  font-size: 10.5px;
+}
+
+.vue-ai-arrow {
+  color: var(--el-text-color-secondary);
+}
+
+.vue-sidebar-meta {
+  padding-top: 10px;
+  color: var(--el-text-color-placeholder);
+  font-size: 10px;
+  text-align: center;
+}
+
+.is-collapsed .vue-ai-entry {
+  justify-content: center;
+  padding: 8px 0;
 }
 
 .vue-mobile-close {

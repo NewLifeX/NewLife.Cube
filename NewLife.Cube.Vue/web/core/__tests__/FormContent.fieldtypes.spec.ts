@@ -374,7 +374,8 @@ describe('FormContent 字段类型 → 控件渲染矩阵（§3.2 全矩阵）',
       global: { plugins: [ElementPlus, testI18n] },
     });
     await flushPromises();
-    expect(w.findAll('.fmc-field').length).toBe(19);
+    expect(w.find('.fmc-avatar-card').exists()).toBe(true);
+    expect(w.findAll('.fmc-field').length).toBe(18);
     // 关键控件组件数量
     expect(w.findComponent(LovSelect).exists()).toBe(true);
     expect(w.findComponent(Uploader).exists()).toBe(true);

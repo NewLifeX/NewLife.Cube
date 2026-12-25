@@ -295,6 +295,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside, true
         @input="handleInput"
         @focus="showResults = searchResults.length > 0"
       />
+      <kbd class="sb-kbd">{{ t('topBar.searchShortcut') }}</kbd>
       <button v-if="searchText" class="sb-clear" @mousedown.prevent="clearSearch">
         <svg
           width="11"
@@ -514,6 +515,16 @@ onUnmounted(() => document.removeEventListener('mousedown', onClickOutside, true
 }
 
 /* ── 输入框 ── */
+.sb-kbd {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 10px;
+  line-height: 16px;
+}
+
 .sb-box {
   display: flex;
   align-items: center;

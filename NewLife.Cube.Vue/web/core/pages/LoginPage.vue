@@ -292,6 +292,11 @@
             @send-code="handleSendCode"
           />
 
+          <p v-if="showRegister && activeTab === 'login'" class="login-note">
+            {{ t('login.noAccount') }}
+            <button type="button" class="text-link" @click="switchTab('register')">{{ t('login.registerNow') }}</button>
+          </p>
+
           <!-- 配置加载失败提示 -->
           <div v-if="configError" class="config-error">
             {{ configError }}
@@ -1286,6 +1291,23 @@ html.dark .login-btn {
 
 .link-btn:hover {
   text-decoration: underline;
+}
+
+.login-note {
+  margin: 16px 0 0;
+  color: var(--el-text-color-secondary);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.login-note .text-link {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--el-color-primary);
+  font: inherit;
+  cursor: pointer;
 }
 
 .forgot-link,

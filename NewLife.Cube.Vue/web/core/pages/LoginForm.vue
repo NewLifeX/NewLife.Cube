@@ -90,7 +90,7 @@ function onFormKeydown(e: KeyboardEvent): void {
         id="login-username"
         data-cy="username"
         v-model="form.username"
-        :placeholder="t('register.usernamePlaceholder')"
+        :placeholder="t('login.usernamePlaceholder')"
         size="large"
         :prefix-icon="User"
         clearable
@@ -122,10 +122,15 @@ function onFormKeydown(e: KeyboardEvent): void {
       <span v-if="errors.password" class="input-error">{{ errors.password }}</span>
     </div>
 
-    <div v-if="rememberEnabled" class="login-options">
-      <el-checkbox :model-value="remember" @update:model-value="updateRemember">
+    <div class="login-options">
+      <el-checkbox
+        v-if="rememberEnabled"
+        :model-value="remember"
+        @update:model-value="updateRemember"
+      >
         {{ t('login.rememberMe') }}
       </el-checkbox>
+      <span class="safe-tip">{{ t('login.secureTransfer') }}</span>
     </div>
 
     <!-- 登录按钮 -->
@@ -219,7 +224,15 @@ function onFormKeydown(e: KeyboardEvent): void {
 .login-options {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-height: 20px;
+}
+
+.safe-tip {
+  margin-left: auto;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .login-form :deep(.el-checkbox) {

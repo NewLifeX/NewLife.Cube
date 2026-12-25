@@ -22,6 +22,12 @@ const pageTitle = computed(() => {
   return (active && renderMenuTitle(active)) || '';
 });
 
+/** 页头小标题取上级菜单名，对齐设计稿「成员与权限」这类分组眉题 */
+const pageKicker = computed(() => {
+  const parent = menuStore.activeMenu?.parentMenu;
+  return parent ? renderMenuTitle(parent) : '';
+});
+
 // 说明文字：优先取传入 subtitle，否则取当前菜单的本地化描述（后端按当前语言下发 remark）
 const description = computed(() => props.subtitle ?? menuStore.activeMenu?.remark ?? '');
 /** 列表总数并入说明行，与设计稿「说明 + 共 N 条」同一行；未加载时留空 */
@@ -35,6 +41,7 @@ const totalText = computed(() => {
 <template>
   <header class="list-page-header">
     <div class="lph-copy">
+      <div v-if="pageKicker" class="lph-kicker">{{ pageKicker }}</div>
       <h1 class="lph-title">{{ pageTitle }}</h1>
       <p v-if="description || totalText" class="lph-subtitle">
         <span v-if="description">{{ description }}</span>
@@ -55,6 +62,13 @@ const totalText = computed(() => {
 
 .lph-copy {
   min-width: 0;
+}
+
+.lph-kicker {
+  margin: 0 0 4px;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .lph-title {

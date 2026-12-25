@@ -151,7 +151,7 @@ onMounted(() => loadDatabases());
                 <span class="muted">({{ item.tableName }}) [{{ item.count }}]</span>
               </span>
             </template>
-            <el-table :data="item.columns" size="small" border max-height="360">
+            <el-table class="schema-table" :data="item.columns" size="small" border max-height="360">
             <el-table-column prop="name" :label="t('db.columnName')" min-width="140" show-overflow-tooltip />
             <el-table-column prop="displayName" :label="t('db.displayName')" min-width="140" show-overflow-tooltip />
             <el-table-column prop="type" :label="t('db.dataType')" width="120" />

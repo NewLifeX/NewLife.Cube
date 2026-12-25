@@ -337,7 +337,40 @@ describe('CubeTableGrid 字段级渲染器', () => {
       list: [{ Name: '泵体' }],
     });
     const wrapper = await mountGrid(ctx);
-    expect(wrapper.find('.custom-badge').text()).toContain('标签:泵体');
+    expect(wrapper.find('.el-table__body .custom-badge').text()).toContain('标签:泵体');
+  });
+
+  it('应该把头像与名称收成身份列 当列表同时有 AvatarImage 与 DisplayName 时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [
+        { name: 'AvatarImage', displayName: '头像', typeName: 'String', itemType: 'image' },
+        FIELDS.name,
+        { name: 'DisplayName', displayName: '昵称', typeName: 'String' },
+      ],
+      list: [{ AvatarImage: '', Name: 'admin', DisplayName: '管理员' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    expect(wrapper.find('.el-table__body .ctg-identity').exists()).toBe(true);
+    expect(wrapper.find('.el-table__body .ctg-identity').text()).toContain('管理员');
+    expect(wrapper.find('.el-table__body .ctg-identity').text()).toContain('@admin');
+    expect(wrapper.findAll('.el-table th').map((th) => th.text())).not.toContain('头像');
+    expect(wrapper.findAll('.el-table th').map((th) => th.text())).not.toContain('名称');
+  });
+
+  it('应该让身份列沿用名称列的详情链接 当 DisplayName 自身没有 url 时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [
+        { name: 'AvatarImage', displayName: '头像', typeName: 'String', itemType: 'image' },
+        { ...FIELDS.name, url: '/Admin/User/Detail?Id={Id}' },
+        { name: 'DisplayName', displayName: '昵称', typeName: 'String' },
+        FIELDS.id,
+      ],
+      list: [{ Id: 1, AvatarImage: '', Name: 'admin', DisplayName: '管理员' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const link = wrapper.find('.el-table__body a.ctg-identity');
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toContain('/Admin/User/Detail?Id=1');
   });
 
   it('应该回退内置控件 当 view 名称未注册时', async () => {
@@ -380,10 +413,10 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }, { Name: 'b' }] });
     const text = await textOf(ctx);
     expect(text).toContain('操作');
-    // 两行数据 → 每行一组按钮；有写权限时首键是编辑，不再重复摆一个只读的查看
+    // 两行数据 → 每行一组按钮；设计稿操作列同时给出查看、编辑、删除
+    expect(text.match(/查看/g)?.length).toBe(2);
     expect(text.match(/编辑/g)?.length).toBe(2);
     expect(text.match(/删除/g)?.length).toBe(2);
-    expect(text).not.toContain('查看');
   });
 
   it('应该在无编辑权限时把首键换成查看 当用户只有查看权限时', async () => {
@@ -466,15 +499,14 @@ describe('CubeTableGrid 勾选列与操作列', () => {
   });
 
   it('应该按动作文案自适应列宽 当未显式指定 actionWidth 时', async () => {
-    // 内置两键（编辑/删除）按中文文案估算出 152（旧固定 168 会把「删除」裁成只剩图标，
-    // 而固定 56/单元又放不下英文的 Delete / 德文的 Löschen）
+    // 内置三键（查看/编辑/删除）按中文文案估算；固定 56/单元放不下英文 Delete
     const ctx = makeFakeCtx({
       listFields: [{ ...FIELDS.name, minWidth: 120, maxWidth: 160 }],
       list: [{ Name: 'a' }],
     });
     const wrapper = await mountGrid(ctx);
-    expect(actionWidthOf(wrapper)).toBe(152);
-    expect(actionMinWidthOf(wrapper)).toBe(152);
+    expect(actionWidthOf(wrapper)).toBe(220);
+    expect(actionMinWidthOf(wrapper)).toBe(220);
     expect(actionClassNameOf(wrapper)).toBe('ctg-action-column');
     expect(wrapper.findComponent({ name: 'ElTable' }).props('tableLayout')).toBe('auto');
   });
@@ -489,11 +521,10 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
     const extra = { key: 'dispatch', label: '派工', onClick: vi.fn() };
     const wrapper = await mountGrid(ctx, { props: { extraRowActions: [extra] } });
-    // 3 个动作还没到直显上限：编辑 / 删除 / 派工 全部铺在行里，不出现「更多」
-    expect(wrapper.text()).toContain('派工');
-    expect(wrapper.text()).not.toContain('更多');
-    // 列宽按 3 个按钮的文案估算：24 + 3 × 60 + 2 × 8 = 220
-    expect(actionWidthOf(wrapper)).toBe(220);
+    // 内置已是查看/编辑/删除三键，追加「派工」后进入更多菜单
+    expect(wrapper.text()).toContain('查看');
+    expect(wrapper.text()).toContain('更多');
+    expect(actionWidthOf(wrapper)).toBe(288);
   });
 
   it('应该只露前 3 个加更多 当单行动作超过 3 个时', async () => {
@@ -503,13 +534,14 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const wrapper = await mountGrid(ctx, { props: { extraRowActions: [dispatch, suspend] } });
     const text = wrapper.text();
     expect(text).toContain('更多');
-    expect(text).toContain('派工');
-    // 第 4 个不再直接铺在行里，而是收进下拉（popper 未展开不渲染）
+    expect(text).toContain('查看');
+    // 追加动作收进下拉（popper 未展开不渲染）
     expect(text).not.toContain('停用');
+    expect(text).not.toContain('派工');
     // 列宽按 4 个单元封顶（3 个直接动作 + 「更多」），不再随动作数继续增长
     expect(actionWidthOf(wrapper)).toBe(288);
     // 下拉 command 接回原动作回调，带的是本行数据
-    wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', 0);
+    wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', 1);
     await nextTick();
     expect(suspend.onClick).toHaveBeenCalledWith({ Name: 'a' });
     expect(dispatch.onClick).not.toHaveBeenCalled();

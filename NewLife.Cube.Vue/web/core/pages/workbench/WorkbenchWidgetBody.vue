@@ -176,7 +176,7 @@ const plainText = computed(() => {
           v-for="(link, index) in quickLinks"
           :key="`${link.url}-${index}`"
           :to="link.url"
-          class="wb-quick-link"
+          class="wb-quick-link wb-link"
           :class="quickTone(index)"
         >
           <span class="wb-quick-icon" aria-hidden="true">

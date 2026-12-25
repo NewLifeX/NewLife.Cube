@@ -1584,7 +1584,7 @@ export default {
   'userMenu.guest': '游客',
   'userMenu.user': '用户',
 
-  'topBar.searchMenu': '搜索菜单...',
+  'topBar.searchMenu': '搜索菜单、页面与功能',
   'topBar.globalSearch': '全局搜索',
   'topBar.noMatchingMenu': '未找到匹配菜单',
   'topBar.expandMenu': '展开菜单',
