@@ -253,4 +253,23 @@ describe('FormContent 字段说明', () => {
     const input = wrapper.find('input.el-input__inner');
     expect(input.attributes('placeholder')).toBe('请输入...');
   });
+
+  it('头像卡片保留必填星号，提交校验失败时展示字段错误', async () => {
+    const wrapper = mount(FormContent, {
+      props: {
+        fields: [
+          { name: 'AvatarImage', displayName: '头像', typeName: 'String', itemType: 'image', required: true },
+          { name: 'Name', displayName: '名称', typeName: 'String' },
+        ],
+        modelValue: { AvatarImage: '', Name: 'admin' },
+      },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+
+    expect(wrapper.find('.fmc-avatar-card .fmc-required').exists()).toBe(true);
+    expect((wrapper.vm as unknown as { validate: () => boolean }).validate()).toBe(false);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.fmc-avatar-card .fmc-error').exists()).toBe(true);
+    expect(wrapper.find('.fmc-avatar-card .fmc-error').text().length).toBeGreaterThan(0);
+  });
 });

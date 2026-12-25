@@ -21,6 +21,8 @@ import { CubeEngineKey, useCubeEngine } from '../../engine/useCubeEngine';
 import { readDraft, draftPayload, formDraftScope, type FormDraft } from '../../utils/formDraft';
 import { useCubeTableActions } from './useCubeTableActions';
 import { useCubeTableColumns } from './useCubeTableColumns';
+import { resolveToolbarFlags } from './cubeTable.logic';
+import { usePagePermissions } from '../../composables/usePagePermissions';
 import type { CubeEngineContext } from '../../engine/types';
 import type { CubeTableProps } from './types';
 import CubeTableToolbar from './CubeTableToolbar.vue';
@@ -106,6 +108,17 @@ const toolbarFlags = computed(() => ({
   exportFile: props.showExport,
   advanced: props.showAdvanced,
 }));
+const permissions = usePagePermissions(ctx);
+/** 页头导入与高级菜单同一套闸门：导入开关、只读、新增权限、高级菜单 */
+const canPageImport = computed(() => {
+  const flags = resolveToolbarFlags(toolbarFlags.value, ctx.pageSetting.value, {
+    add: permissions.canAdd.value,
+    delete: permissions.canDelete.value,
+    export: permissions.canExport.value,
+  });
+  return flags.importFile && !flags.readOnly && flags.advanced && permissions.canAdd.value;
+});
+const importAcceptValue = computed(() => props.importAccept ?? '.xlsx,.xls,.csv,.json,.zip');
 const importInputRef = ref<HTMLInputElement | null>(null);
 const actions = useCubeTableActions(ctx, {
   confirmDelete: props.confirmDelete === undefined ? undefined : () => props.confirmDelete === true,
@@ -190,7 +203,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         <slot name="header" :ctx="ctx" />
       </div>
       <el-button
-        v-if="toolbarFlags.importFile !== false && !ctx.pageSetting.value?.isReadOnly"
+        v-if="canPageImport"
         class="ct-page-import"
         data-role="import"
         :icon="Upload"
@@ -203,6 +216,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         class="ct-page-import-input"
         type="file"
         hidden
+        :accept="importAcceptValue"
         @change="actions.onImportFileChange"
       />
     </div>

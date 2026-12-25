@@ -7,6 +7,7 @@
  */
 import { useI18n } from 'vue-i18n';
 import { Check, MagicStick, Operation, Refresh, RefreshLeft, Sunny } from '@element-plus/icons-vue';
+import { useAiEnabled } from '../../composables/useAiEnabled';
 
 defineOptions({ name: 'WorkbenchHero' });
 
@@ -40,6 +41,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const aiEnabled = useAiEnabled();
 </script>
 
 <template>
@@ -78,6 +80,7 @@ const { t } = useI18n();
 
     <div class="wb-hero-actions">
       <el-button
+        v-if="aiEnabled"
         class="wb-hero-btn"
         data-cy="workbench-ai-diagnose"
         @click="emit('diagnose')"

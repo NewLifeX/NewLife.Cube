@@ -133,7 +133,7 @@ function findColumnKey(keys: string[], candidates: string[]): string {
   return keys.find((key) => wanted.includes(key.toLowerCase())) ?? '';
 }
 
-/** 有头像且有名称列时，把身份收成一列复合单元格，避免头像/名称拆成碎片 */
+/** 用户类列表同时有头像和昵称时，把身份收成一列复合单元格 */
 const identityAvatarKey = computed(() =>
   findColumnKey(
     rawColumns.value.map((column) => column.key),
@@ -143,8 +143,11 @@ const identityAvatarKey = computed(() =>
 
 const identityNameKey = computed(() => {
   if (!identityAvatarKey.value) return '';
-  const keys = rawColumns.value.map((column) => column.key);
-  return findColumnKey(keys, ['DisplayName']) || findColumnKey(keys, ['Name']);
+  // 只用 DisplayName 识别用户身份列，避免把带 Avatar 的普通实体名称列收成 @账号
+  return findColumnKey(
+    rawColumns.value.map((column) => column.key),
+    ['DisplayName'],
+  );
 });
 
 /** 身份列优先沿用名称列上的详情链接（用户列表 preset 把 url 打在 Name 上） */
@@ -609,6 +612,14 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             v-else-if="column.key === identityNameKey"
             class="ctg-identity"
             :href="identityLinkColumn?.field.url ? linkOf(scope.row, identityLinkColumn) || undefined : undefined"
+            :target="
+              identityLinkColumn?.field.url && linkHasValue(scope.row, identityLinkColumn)
+                ? identityLinkColumn.field.target === '_blank'
+                  ? '_blank'
+                  : '_self'
+                : undefined
+            "
+            :title="identityLinkColumn ? titleOf(scope.row, identityLinkColumn) || undefined : undefined"
             @click="identityLinkColumn?.field.url ? onCellClick($event, scope.row, identityLinkColumn) : undefined"
           >
             <img

@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router';
 import LogoBrand from '../../components/LogoBrand.vue';
 import TenantSwitcher from '../../components/TenantSwitcher.vue';
 import { useMenuStore, type TreeMenuItem } from '../../stores/menu';
+import { useAiEnabled } from '../../composables/useAiEnabled';
 import { openMenuTab } from '../../utils/menuTab';
 import { renderMenuTitle } from '../../utils/menuHelpers';
 import {
@@ -34,6 +35,7 @@ const menuStore = useMenuStore();
 const siteStore = useSiteStore();
 const menuGroups = computed(() => filterVisibleMenus(menuStore.treeMenus ?? []));
 const versionText = computed(() => siteStore.config?.version || t('layout.version'));
+const aiEnabled = useAiEnabled();
 
 function openAi() {
   window.dispatchEvent(new Event('cube-ai-open'));
@@ -186,6 +188,7 @@ watch(
 
     <div class="vue-sidebar-foot">
       <button
+        v-if="aiEnabled"
         type="button"
         class="vue-ai-entry"
         :title="t('layout.aiAssistant')"

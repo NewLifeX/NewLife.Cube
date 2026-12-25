@@ -402,7 +402,10 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           <span v-else>{{ Array.from(String(getValue('DisplayName') ?? getValue('Name') ?? '?'))[0] || '?' }}</span>
         </div>
         <div class="fmc-avatar-copy">
-          <strong>{{ avatarField.displayName || avatarField.name }}</strong>
+          <strong>
+            {{ avatarField.displayName || avatarField.name }}
+            <span v-if="!props.disabled && isRequired(avatarField)" class="fmc-required" aria-hidden="true">*</span>
+          </strong>
           <p v-if="avatarField.description">{{ avatarField.description }}</p>
           <Uploader
             kind="image"
@@ -411,6 +414,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
             :model-value="String(getValue(avatarField.name) ?? '')"
             @update:model-value="(v: string) => updateField(avatarField!.name, v)"
           />
+          <div v-if="errors[avatarField.name]" class="fmc-error" role="alert">{{ errors[avatarField.name] }}</div>
         </div>
       </section>
       <section v-for="group in displayGroups" :key="group.key" class="fmc-group">

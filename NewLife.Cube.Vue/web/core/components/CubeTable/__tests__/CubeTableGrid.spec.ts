@@ -361,7 +361,7 @@ describe('CubeTableGrid 字段级渲染器', () => {
     const ctx = makeFakeCtx({
       listFields: [
         { name: 'AvatarImage', displayName: '头像', typeName: 'String', itemType: 'image' },
-        { ...FIELDS.name, url: '/Admin/User/Detail?Id={Id}' },
+        { ...FIELDS.name, url: '/Admin/User/Detail?Id={Id}', target: '_blank', title: '查看用户' },
         { name: 'DisplayName', displayName: '昵称', typeName: 'String' },
         FIELDS.id,
       ],
@@ -371,6 +371,22 @@ describe('CubeTableGrid 字段级渲染器', () => {
     const link = wrapper.find('.el-table__body a.ctg-identity');
     expect(link.exists()).toBe(true);
     expect(link.attributes('href')).toContain('/Admin/User/Detail?Id=1');
+    expect(link.attributes('target')).toBe('_blank');
+    expect(link.attributes('title')).toBe('查看用户');
+  });
+
+  it('应该保持头像与名称分列 当列表有 Avatar 但没有 DisplayName 时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [
+        { name: 'Avatar', displayName: '头像', typeName: 'String', itemType: 'image' },
+        FIELDS.name,
+      ],
+      list: [{ Avatar: '', Name: '泵体' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    expect(wrapper.find('.el-table__body .ctg-identity').exists()).toBe(false);
+    expect(wrapper.findAll('.el-table th').map((th) => th.text())).toContain('头像');
+    expect(wrapper.findAll('.el-table th').map((th) => th.text())).toContain('名称');
   });
 
   it('应该回退内置控件 当 view 名称未注册时', async () => {
