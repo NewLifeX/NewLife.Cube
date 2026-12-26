@@ -43,6 +43,14 @@ layui.use(['element_cube', 'layer', 'util'], function () {
         }
     });
 
+    // 菜单按钮是 li[role=button]，补齐键盘触发；触屏和鼠标仍走 Layui 的点击事件
+    $('[lay-header-event="menuLeft"]').on('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
+    });
+
     // 遮罩层事件
     util.event('layui-layer-shade-event', {
         shadeClose: function (othis) {

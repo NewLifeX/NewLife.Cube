@@ -31,14 +31,14 @@
     <!-- 左侧内容 -->
     <ul class="layui-nav layui-layout-left">
         <!-- 系统菜单按钮（仅移动端显示） -->
-        <li class="layui-nav-item layui-show-xs-inline-block layui-hide-sm" lay-header-event="menuLeft">
-            <i class="layui-icon layui-icon-spread-left"></i>
+        <li class="layui-nav-item cube-mobile-menu-toggle" role="button" tabindex="0" aria-label="@L.T("Toggle navigation")" lay-header-event="menuLeft">
+            <i class="layui-icon layui-icon-spread-left" aria-hidden="true"></i>
         </li>
         
         <!-- 模块菜单移动端切换按钮 -->
         @if (ms.Count > 1)
         {
-            <li class="layui-nav-item layui-show-xs-inline-block layui-hide-sm module-toggler-item">
+            <li class="layui-nav-item module-toggler-item">
                 <a href="javascript:void(0);" id="module-toggler">
                     <i class="layui-icon layui-icon-app"></i>
                 </a>
@@ -280,6 +280,11 @@
 </script>
 
 <style type="text/css">
+    /* 仅窄屏显示的菜单按钮。layui 自带的 xs/sm 响应式类以 768px 为界，和外框 992px 的移动端断点不一致，这里用独立类控制。 */
+    .cube-mobile-menu-toggle {
+        display: none !important;
+    }
+
     /* PC端布局 */
     @@media (min-width: 992px) {
         .layui-header {
@@ -336,11 +341,32 @@
             display: flex;
             align-items: center;
             height: 60px;
-            position: relative;
+            /* layui.css 对左右导航使用了 position:absolute!important，这里必须同样加 !important 才能回到 flex 流内 */
+            position: relative !important;
+            top: 0;
             left: 0 !important;
             margin-left: 0 !important;
             transform: none !important;
         }
+
+            .layui-layout-left .cube-mobile-menu-toggle {
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 44px;
+                height: 60px;
+                margin: 0;
+                cursor: pointer;
+            }
+
+                .cube-mobile-menu-toggle .layui-icon {
+                    font-size: 20px;
+                }
+
+            .module-toggler-item {
+                display: inline-flex !important;
+                align-items: center;
+            }
 
             .layui-layout-left .layui-nav-item {
                 margin: 0 2px;
@@ -355,10 +381,13 @@
 
         .logo-mobile {
             display: block !important;
-            flex: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 60px;
             text-align: center;
             font-size: 16px;
             color: #fff;
+            background-color: transparent !important;
             line-height: 60px;
             padding: 0 10px;
             overflow: hidden;
@@ -377,11 +406,19 @@
             display: flex;
             align-items: center;
             height: 60px;
-            position: relative;
+            position: relative !important;
+            top: 0;
             right: 0 !important;
             margin-right: 0 !important;
             transform: none !important;
         }
+
+            /* 窄屏只保留通知与用户入口；搜索、刷新、全屏、语言让位给菜单按钮和品牌，避免挤压或遮挡 */
+            .layui-layout-right > .cube-icon-item,
+            .layui-layout-right > .cube-lang-item,
+            .layui-layout-right > .cube-menu-search-item {
+                display: none !important;
+            }
 
             .layui-layout-right .layui-nav-item {
                 height: 60px;

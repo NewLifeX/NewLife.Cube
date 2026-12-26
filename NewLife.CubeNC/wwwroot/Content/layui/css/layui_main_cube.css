@@ -1,6 +1,6 @@
  /* 移动端 */
  
- @media screen and (max-width: 768px) {
+ @media screen and (max-width: 991px) {
      .layui-layout .layui-side {
          z-index: 1100;
      }
