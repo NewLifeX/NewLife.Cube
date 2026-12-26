@@ -10,10 +10,10 @@
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
  * props / 插槽命名沿用 MES ListPage，业务页两边平移时不用改称呼。
  */
-import { computed, inject, provide, useSlots, watch } from 'vue';
+import { computed, inject, provide, ref, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
-import { Files } from '@element-plus/icons-vue';
+import { Files, Upload } from '@element-plus/icons-vue';
 import type { PagePreset } from '../../engine/pagePreset';
 import { resolveRelation } from '../../engine/relationNavigation';
 import { pickQueryParams } from '../../utils/url';
@@ -106,6 +106,7 @@ const toolbarFlags = computed(() => ({
   exportFile: props.showExport,
   advanced: props.showAdvanced,
 }));
+const importInputRef = ref<HTMLInputElement | null>(null);
 const actions = useCubeTableActions(ctx, {
   confirmDelete: props.confirmDelete === undefined ? undefined : () => props.confirmDelete === true,
   exportFormat: () => props.exportFormat,
@@ -188,6 +189,22 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
       <div class="ct-page-heading">
         <slot name="header" :ctx="ctx" />
       </div>
+      <el-button
+        v-if="toolbarFlags.importFile !== false && !ctx.pageSetting.value?.isReadOnly"
+        class="ct-page-import"
+        data-role="import"
+        :icon="Upload"
+        @click="actions.openFilePicker(importInputRef)"
+      >
+        {{ t('grid.import') }}
+      </el-button>
+      <input
+        ref="importInputRef"
+        class="ct-page-import-input"
+        type="file"
+        hidden
+        @change="actions.onImportFileChange"
+      />
     </div>
     <slot name="header-extra" :ctx="ctx" />
 

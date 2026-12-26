@@ -13,20 +13,21 @@ const dbPath = process.env.E2E_DB_PATH || path.resolve(process.cwd(), '../../Bin
 /** 直接读取 SQLite 中 admin 的密码哈希，避免失败改密后登录接口短暂不可用影响断言 */
 function readAdminPasswordHash(): string {
   const script = `import sqlite3,sys; con=sqlite3.connect(sys.argv[1]); print(con.execute("select Password from User where Name='admin'").fetchone()[0]); con.close()`;
-  return execFileSync('python', ['-c', script, dbPath], { encoding: 'utf8' }).trim();
+  return execFileSync('python3', ['-c', script, dbPath], { encoding: 'utf8' }).trim();
 }
 
 test.describe('安全中心修改密码', () => {
   test('两次输入不一致时前端拦截', async ({ page }) => {
     let requested = false;
     page.on('request', (r) => {
-      if (r.url().includes('/ChangePassword')) requested = true;
+      if (r.url().includes('/ChangePassword') && !r.url().includes('ChangePasswordPolicy')) requested = true;
     });
 
     await page.goto('/profile/security');
     await page.locator('[data-cy="password-toggle"]').click();
     await expect(page.locator('[data-cy="password-new"]')).toBeVisible({ timeout: 20000 });
 
+    await page.locator('[data-cy="password-old"]').fill('admin');
     await page.locator('[data-cy="password-new"]').fill('NewPass#2026');
     await page.locator('[data-cy="password-confirm"]').fill('OtherPass#2026');
     await page.locator('[data-cy="password-submit"]').click();

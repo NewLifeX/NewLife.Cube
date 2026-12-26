@@ -11,7 +11,10 @@
  * 表单体复用 `FormContent.vue`（字段 → 控件的唯一分发点），本组件只管容器与动作。
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ElDialog, ElDrawer } from 'element-plus';
+import { useMenuStore } from '../../stores/menu';
+import { renderMenuTitle } from '../../utils/menuHelpers';
 import FormContent from '../../views/components/FormContent.vue';
 import FormSurfaceShell from '../../views/components/FormSurfaceShell.vue';
 import FormSurfaceFooter from '../../views/components/FormSurfaceFooter.vue';
@@ -66,6 +69,29 @@ const dialogTitle = props.ctx.dialogTitle;
 const formLoading = props.ctx.formLoading;
 const formFields = props.ctx.formFields;
 const submitting = props.ctx.submitting;
+const { locale } = useI18n();
+
+/** 设计稿标题是「新增用户」这类动作 + 当前菜单名，菜单名来自服务端而不是前端字段词表 */
+const surfaceTitle = computed(() => {
+  const base = dialogTitle.value;
+  let entity = '';
+  try {
+    const menu = useMenuStore().activeMenu;
+    entity = menu ? renderMenuTitle(menu) : '';
+  } catch {
+    entity = '';
+  }
+  if (!entity || base.includes(entity)) return base;
+  return String(locale.value).toLowerCase().startsWith('zh') ? `${base}${entity}` : `${base} ${entity}`;
+});
+
+const surfaceSubtitle = computed(() => {
+  try {
+    return useMenuStore().activeMenu?.remark ?? '';
+  } catch {
+    return '';
+  }
+});
 
 const readonly = computed(() => props.ctx.formMode.value === 'view');
 
@@ -171,13 +197,13 @@ function onModelInput(value: Record<string, unknown>): void {
     :is="surface === 'drawer' ? ElDrawer : ElDialog"
     v-model="dialogVisible"
     v-bind="containerProps"
-    :title="dialogTitle"
+    :title="surfaceTitle"
     :before-close="beforeClose"
     :close-on-click-modal="false"
     append-to-body
     :class="['ctfd', 'cube-form-surface', `cube-form-surface--${surface}`]"
   >
-    <FormSurfaceShell :title="dialogTitle" @close="requestClose">
+    <FormSurfaceShell :title="surfaceTitle" :subtitle="surfaceSubtitle || undefined" @close="requestClose">
       <!-- 详情回源中：此时渲染表单会让用户先敲进默认值、再被回包覆盖（静默丢数据） -->
       <el-skeleton v-if="formLoading" :rows="skeletonRows" animated />
       <FormContent

@@ -66,10 +66,15 @@ test.describe('系统管理静态页', () => {
     // 表/实体数量列本身可点开结构页，动作列只保留差异、压缩、备份、备份压缩、下载表结构
     expect(await row.locator('button').count()).toBeGreaterThanOrEqual(5);
 
-    // 表结构弹窗：点行内「表数」链接
-    await row.locator('.el-link').nth(1).click();
+    // 表结构弹窗：点行内「表数」链接；表较多时默认折叠，先展开第一项再看列清单
+    await row.locator('.el-link').last().click();
+    await expect(page.locator('.el-dialog').filter({ hasText: /Table structure|表结构/ })).toBeVisible({ timeout: 20000 });
+    const schemaItem = page.locator('.el-dialog .el-collapse-item').first();
+    await expect(schemaItem).toBeVisible({ timeout: 20000 });
+    if (!(await schemaItem.locator('.schema-table').isVisible().catch(() => false))) {
+      await schemaItem.locator('.el-collapse-item__header').click();
+    }
     await expect(page.locator('.schema-table').first()).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.schema-table .el-table').first()).toBeVisible();
     // 关闭后内容仍留在 DOM（v-show），只能断言不可见
     await page.locator('.el-dialog__footer button').first().click();
     await expect(page.locator('.schema-table').first()).toBeHidden({ timeout: 10000 });

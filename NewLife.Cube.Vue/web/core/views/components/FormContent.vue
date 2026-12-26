@@ -29,7 +29,7 @@ import {
   resolveNumberStep,
 } from '../../utils/fieldControl';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
-import { resolveKey } from '../../utils/url';
+import { resolveAssetUrl, resolveKey } from '../../utils/url';
 import { parseJsonText } from '@newlifex/cube';
 import LovSelect from '../../components/LovSelect/index.vue';
 import AreaSelect from '../../components/AreaSelect/index.vue';
@@ -99,12 +99,20 @@ const visibleFields = computed(() =>
   props.fields.filter((field) => isFormFieldVisible(field, props.modelValue ?? {})),
 );
 
+/** 头像类图片字段提到表单顶部卡片，字段名仍取 /meta */
+function isAvatarField(field: FieldMeta): boolean {
+  const name = field.name.toLowerCase();
+  return (name === 'avatar' || name === 'avatarimage') && resolveControl(field) === 'image';
+}
+
+const avatarField = computed(() => visibleFields.value.find(isAvatarField) ?? null);
+
 /** 按 Category 分组；没有分类时保持一个默认分组，模板结构不变 */
 const groups = computed(() => {
-  const fields = visibleFields.value;
+  const fields = visibleFields.value.filter((field) => !isAvatarField(field));
   const hasCategory = fields.some((f) => !!f.category?.trim());
   if (props.groupBy === 'none' || (props.groupBy === 'auto' && !hasCategory)) {
-    return [{ key: '', title: '', fields }];
+    return fields.length ? [{ key: '', title: '', fields }] : [];
   }
 
   const map = new Map<string, typeof fields>();
@@ -117,12 +125,14 @@ const groups = computed(() => {
   }
   // 未分类字段归入默认组并置首，其余分组保持首次出现顺序
   const entries = [...map.entries()].sort(([a], [b]) => (a ? 1 : 0) - (b ? 1 : 0));
-  return entries.map(([key, fields]) => ({
-    key,
-    // 分区模式沿用「其他」，Tab 模式在 groupTabTitle 里换成「默认选项」
-    title: key || defaultGroup.value,
-    fields,
-  }));
+  return entries
+    .map(([key, groupFields]) => ({
+      key,
+      // 分区模式沿用「其他」，Tab 模式在 groupTabTitle 里换成「默认选项」
+      title: key || defaultGroup.value,
+      fields: groupFields,
+    }))
+    .filter((group) => group.fields.length);
 });
 
 /** 空分类分组的 Tab name（不能为空字符串） */
@@ -382,6 +392,27 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
       <h2 class="fmc-title">{{ titleText }}</h2>
     </div>
     <div class="fmc-body">
+      <section v-if="avatarField" class="fmc-avatar-card">
+        <div class="fmc-avatar-preview" aria-hidden="true">
+          <img
+            v-if="String(getValue(avatarField.name) ?? '')"
+            :src="resolveAssetUrl(String(getValue(avatarField.name) ?? ''))"
+            :alt="avatarField.displayName || avatarField.name"
+          />
+          <span v-else>{{ Array.from(String(getValue('DisplayName') ?? getValue('Name') ?? '?'))[0] || '?' }}</span>
+        </div>
+        <div class="fmc-avatar-copy">
+          <strong>{{ avatarField.displayName || avatarField.name }}</strong>
+          <p v-if="avatarField.description">{{ avatarField.description }}</p>
+          <Uploader
+            kind="image"
+            :api-prefix="apiPrefix"
+            :disabled="props.disabled"
+            :model-value="String(getValue(avatarField.name) ?? '')"
+            @update:model-value="(v: string) => updateField(avatarField!.name, v)"
+          />
+        </div>
+      </section>
       <section v-for="group in displayGroups" :key="group.key" class="fmc-group">
         <div v-if="group.title && (!useTabs || group.key)" class="fmc-group-head">
           <h3 class="fmc-group-title">{{ group.title }}</h3>
@@ -879,6 +910,57 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
   flex: none;
   color: var(--el-text-color-secondary);
   font-size: 11px;
+  line-height: 1.5;
+}
+
+.fmc-avatar-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 14px;
+  background: var(--el-fill-color-light);
+}
+
+.fmc-avatar-preview {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--el-color-primary-light-8);
+  color: var(--el-color-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.fmc-avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fmc-avatar-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fmc-avatar-copy strong {
+  color: var(--el-text-color-primary);
+  font-size: 13px;
+}
+
+.fmc-avatar-copy p {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
   line-height: 1.5;
 }
 

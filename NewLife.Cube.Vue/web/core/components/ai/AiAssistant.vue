@@ -103,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
@@ -517,7 +517,16 @@ async function loadConfig() {
     // 配置获取失败时保持默认配色，且不显示浮窗（AISwitch 默认关闭）
   }
 }
-onMounted(loadConfig);
+function openFromShell() {
+  if (!enabled.value) return;
+  visible.value = true;
+}
+
+onMounted(() => {
+  void loadConfig();
+  window.addEventListener('cube-ai-open', openFromShell);
+});
+onUnmounted(() => window.removeEventListener('cube-ai-open', openFromShell));
 </script>
 
 <style scoped>

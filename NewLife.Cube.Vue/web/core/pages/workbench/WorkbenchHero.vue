@@ -6,7 +6,7 @@
  * 布局编辑态就在原地展开保存 / 恢复默认，不改变页面位置。
  */
 import { useI18n } from 'vue-i18n';
-import { Check, Operation, Refresh, RefreshLeft, Sunny } from '@element-plus/icons-vue';
+import { Check, MagicStick, Operation, Refresh, RefreshLeft, Sunny } from '@element-plus/icons-vue';
 
 defineOptions({ name: 'WorkbenchHero' });
 
@@ -36,6 +36,7 @@ const emit = defineEmits<{
   save: [];
   reset: [];
   refresh: [];
+  diagnose: [];
 }>();
 
 const { t } = useI18n();
@@ -76,6 +77,14 @@ const { t } = useI18n();
     </div>
 
     <div class="wb-hero-actions">
+      <el-button
+        class="wb-hero-btn"
+        data-cy="workbench-ai-diagnose"
+        @click="emit('diagnose')"
+      >
+        <el-icon :size="13" aria-hidden="true"><MagicStick /></el-icon>
+        <span>{{ t('workbench.aiDiagnose') }}</span>
+      </el-button>
       <el-button
         class="wb-hero-btn"
         :aria-pressed="editing"

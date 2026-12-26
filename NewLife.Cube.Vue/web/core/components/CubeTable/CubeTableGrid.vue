@@ -38,7 +38,7 @@ import { ElMessage } from 'element-plus';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { ArrowDown, Delete, Edit, View } from '@element-plus/icons-vue';
 import request from '../../utils/request';
-import { resolveAssetUrl } from '../../utils/url';
+import { getValueByKey, resolveAssetUrl } from '../../utils/url';
 import { sanitizeHtml } from '../../utils/sanitize';
 import { isBlankCell } from '../../engine/logic';
 import {
@@ -121,12 +121,72 @@ const permissions = usePagePermissions(props.ctx);
 /** 业务页自写了列定义，元数据生成列就整块让位 */
 const customColumns = computed(() => Boolean(slots.default));
 
-const columns = computed(() =>
+const rawColumns = computed(() =>
   buildColumnViews(props.ctx.listFields.value, props.visibility, {
     order: props.columnOrder,
     fixed: props.columnFixed,
   }),
 );
+
+function findColumnKey(keys: string[], candidates: string[]): string {
+  const wanted = candidates.map((item) => item.toLowerCase());
+  return keys.find((key) => wanted.includes(key.toLowerCase())) ?? '';
+}
+
+/** 有头像且有名称列时，把身份收成一列复合单元格，避免头像/名称拆成碎片 */
+const identityAvatarKey = computed(() =>
+  findColumnKey(
+    rawColumns.value.map((column) => column.key),
+    ['Avatar', 'AvatarImage'],
+  ),
+);
+
+const identityNameKey = computed(() => {
+  if (!identityAvatarKey.value) return '';
+  const keys = rawColumns.value.map((column) => column.key);
+  return findColumnKey(keys, ['DisplayName']) || findColumnKey(keys, ['Name']);
+});
+
+/** 身份列优先沿用名称列上的详情链接（用户列表 preset 把 url 打在 Name 上） */
+const identityLinkColumn = computed(() => {
+  const current = rawColumns.value.find((column) => column.key === identityNameKey.value);
+  if (current?.field.url) return current;
+  return (
+    rawColumns.value.find((column) => column.key.toLowerCase() === 'name' && column.field.url) ?? current ?? null
+  );
+});
+
+const columns = computed(() => {
+  if (!identityNameKey.value) return rawColumns.value;
+  const hideName =
+    identityNameKey.value.toLowerCase() === 'displayname' &&
+    Boolean(findColumnKey(rawColumns.value.map((column) => column.key), ['Name']));
+  return rawColumns.value.filter((column) => {
+    if (column.key === identityAvatarKey.value) return false;
+    if (hideName && column.key.toLowerCase() === 'name') return false;
+    return true;
+  });
+});
+
+function identityTitle(row: Record<string, unknown>): string {
+  return String(getValueByKey(row, 'DisplayName') ?? getValueByKey(row, 'Name') ?? '').trim();
+}
+
+function identityAccount(row: Record<string, unknown>): string {
+  const account = String(getValueByKey(row, 'Name') ?? '').trim();
+  return account ? `@${account}` : '';
+}
+
+function identityAvatar(row: Record<string, unknown>): string {
+  const rawAvatar = identityAvatarKey.value
+    ? getValueByKey(row, identityAvatarKey.value)
+    : (getValueByKey(row, 'AvatarImage') ?? getValueByKey(row, 'Avatar'));
+  return resolveAssetUrl(String(rawAvatar ?? ''));
+}
+
+function identityInitial(row: Record<string, unknown>): string {
+  return Array.from(identityTitle(row) || identityAccount(row).slice(1))[0]?.toUpperCase() || '?';
+}
 
 /** 存在列宽区间的列时切 auto 布局：fixed 布局会忽略 min/max，区间自适应完全失效 */
 const hasWidthRange = computed(() => columns.value.some((c) => c.tableLayout === 'auto'));
@@ -339,10 +399,11 @@ const fieldRendererOf = (column: CubeColumnView) => resolveFieldRenderer(column.
 const builtinRowActions = computed<CubeRowAction[]>(() => {
   const canEdit = !flags.value.readOnly && permissions.canUpdate.value;
   const actions: CubeRowAction[] = [
-    canEdit
-      ? { key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) }
-      : { key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) },
+    { key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) },
   ];
+  if (canEdit) {
+    actions.push({ key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) });
+  }
   if (!flags.value.readOnly && permissions.canDelete.value) {
     actions.push({ key: '__remove', label: t('button.delete'), icon: Delete, type: 'danger', onClick: (row) => void props.actions.removeRow(row) });
   }
@@ -543,6 +604,25 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             :row="scope.row"
             :ctx="ctx"
           />
+          <component
+            :is="identityLinkColumn?.field.url && linkHasValue(scope.row, identityLinkColumn) ? 'a' : 'div'"
+            v-else-if="column.key === identityNameKey"
+            class="ctg-identity"
+            :href="identityLinkColumn?.field.url ? linkOf(scope.row, identityLinkColumn) || undefined : undefined"
+            @click="identityLinkColumn?.field.url ? onCellClick($event, scope.row, identityLinkColumn) : undefined"
+          >
+            <img
+              v-if="identityAvatar(scope.row)"
+              class="ctg-identity-avatar"
+              :src="identityAvatar(scope.row)"
+              :alt="identityTitle(scope.row)"
+            />
+            <span v-else class="ctg-identity-fallback">{{ identityInitial(scope.row) }}</span>
+            <span class="ctg-identity-copy">
+              <strong>{{ identityTitle(scope.row) || '—' }}</strong>
+              <span v-if="identityAccount(scope.row)">{{ identityAccount(scope.row) }}</span>
+            </span>
+          </component>
 
           <!-- 列表链接：支持 {字段} 与 {page:参数} 占位符，dataAction 时走 AJAX 后刷新 -->
           <el-link
@@ -858,6 +938,49 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   gap: 4px;
 }
 /* 操作列单元格：按钮与「更多」同排流式布局 */
+.ctg-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ctg-identity-avatar,
+.ctg-identity-fallback {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ctg-identity-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--el-color-primary-light-8);
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ctg-identity-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ctg-identity-copy strong,
+.ctg-identity-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ctg-identity-copy span {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
 .ctg-actions {
   display: inline-flex;
   align-items: center;

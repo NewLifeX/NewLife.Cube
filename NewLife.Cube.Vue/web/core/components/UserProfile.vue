@@ -44,6 +44,9 @@ const userId = computed(() => currentUser.value?.id);
 const userName = computed(
   () => currentUser.value?.displayName || currentUser.value?.name || t('userMenu.user'),
 );
+const userRole = computed(
+  () => currentUser.value?.roleName || currentUser.value?.roleNames || '',
+);
 const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
 // 头像地址后端以 / 开头返回时，统一拼接 baseUrl
 const avatarUrl = computed(() =>
@@ -123,8 +126,11 @@ onUnmounted(() => {
         />
         <span v-else class="avatar-initial">{{ userInitial }}</span>
       </div>
-      <!-- 用户名 -->
-      <span class="profile-username">{{ userName }}</span>
+      <!-- 用户名与角色 -->
+      <span class="profile-copy">
+        <span class="profile-username">{{ userName }}</span>
+        <span v-if="userRole" class="profile-role">{{ userRole }}</span>
+      </span>
       <!-- 展开箭头 -->
       <svg
         class="profile-chevron"
@@ -321,10 +327,22 @@ onUnmounted(() => {
 }
 
 /* ───────── 用户名 ───────── */
+.profile-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
 .profile-username {
   font-size: 13px;
   font-weight: 500;
   color: inherit;
+}
+
+.profile-role {
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
 }
 
 /* ───────── 箭头 ───────── */
