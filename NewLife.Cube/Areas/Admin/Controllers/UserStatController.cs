@@ -96,8 +96,8 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
             "trend" or "logins" or "peak" => 0,
             "box" => 1,
             "candle" => 2,
-            // 卡片点开的单指标趋势：新增与活跃两条线同屏，便于对照
-            "actives" or "news" => 3,
+            "news" => 3,
+            "actives" => 4,
             _ => -1,
         };
         if (index < 0) return null;
@@ -250,27 +250,35 @@ public class UserStatController : ReadOnlyEntityController<UserStat>
             },
         };
 
-        return [chart, box, candle, BuildFocusChart(list)];
+        // 卡片点开的单指标趋势各用一张图，避免同组弹窗出现标题不同、内容却相同的曲线
+        return
+        [
+            chart,
+            box,
+            candle,
+            BuildMetricTrend(list, L.T("New users"), static e => e.News),
+            BuildMetricTrend(list, L.T("Active users"), static e => e.Actives),
+        ];
     }
 
-    /// <summary>卡片点开的关注趋势：新增用户与活跃用户两条线同屏，对照增长与活跃度</summary>
+    /// <summary>卡片点开的单指标趋势。只保留一条曲线，避免与主趋势图或同组其它卡片重复</summary>
     /// <param name="list">按日期升序的统计列表</param>
+    /// <param name="name">系列名称</param>
+    /// <param name="selector">从每日统计里取指标值</param>
     /// <returns>ECharts option</returns>
-    private static Object BuildFocusChart(List<UserStat> list)
+    private static Object BuildMetricTrend(List<UserStat> list, String name, Func<UserStat, Int32> selector)
     {
         var dates = list.Select(e => e.Date.ToString("MM-dd")).ToArray();
 
         return new
         {
             tooltip = new { trigger = "axis" },
-            legend = new { type = "scroll", top = 0, data = new[] { L.T("New users"), L.T("Active") } },
-            grid = new { left = "3%", right = "4%", top = 36, bottom = "3%", containLabel = true },
+            grid = new { left = "3%", right = "4%", top = 24, bottom = "3%", containLabel = true },
             xAxis = new { type = "category", data = dates, boundaryGap = false },
             yAxis = new { type = "value", minInterval = 1, splitLine = new { lineStyle = new { type = "dashed", opacity = 0.4 } } },
             series = new Object[]
             {
-                new { name = L.T("New users"), type = "line", smooth = true, symbolSize = 4, areaStyle = new { opacity = 0.15 }, data = list.Select(e => e.News).ToArray() },
-                new { name = L.T("Active"), type = "line", smooth = true, symbolSize = 4, data = list.Select(e => e.Actives).ToArray() },
+                new { name, type = "line", smooth = true, symbolSize = 4, areaStyle = new { opacity = 0.18 }, data = list.Select(selector).ToArray() },
             },
         };
     }

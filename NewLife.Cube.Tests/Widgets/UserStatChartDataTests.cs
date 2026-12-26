@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using NewLife.Cube.Areas.Admin.Controllers;
 using NewLife.Cube.Entity;
+using NewLife.Cube.ViewModels;
 using XCode.DataAccessLayer;
 using Xunit;
 
@@ -68,6 +69,12 @@ public class UserStatChartDataTests : IDisposable
     {
         /// <summary>暴露 OnGetCharts 供测试（protected override 无法直接调用）</summary>
         public Object[] TestOnGetCharts(IEnumerable<UserStat> data) => OnGetCharts(data);
+
+        /// <summary>暴露卡片声明供契约测试</summary>
+        public IList<CardItem> TestGetCardItems() => GetCardItems();
+
+        /// <summary>暴露图表声明供契约测试</summary>
+        public IList<ChartItem> TestGetChartItems() => GetChartItems();
     }
     #endregion
 
@@ -100,15 +107,15 @@ public class UserStatChartDataTests : IDisposable
     private static JsonElement ToJson(Object obj)
         => JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(obj)).RootElement;
 
-    [Fact(DisplayName = "OnGetCharts_有数据_返回4个图表")]
-    public void OnGetCharts_HasData_Returns3Charts()
+    [Fact(DisplayName = "OnGetCharts_有数据_返回5个图表")]
+    public void OnGetCharts_HasData_ReturnsFiveCharts()
     {
         var ctrl = new TestUserStatController();
         var list = BuildData(5);
 
         var rs = ctrl.TestOnGetCharts(list);
 
-        Assert.Equal(4, rs.Length);
+        Assert.Equal(5, rs.Length);
 
         // 主折线图
         var chart = ToJson(rs[0]!);
@@ -136,11 +143,34 @@ public class UserStatChartDataTests : IDisposable
         Assert.Equal(5, candleData.GetArrayLength());
         Assert.Equal(4, candleData[0].GetArrayLength());
 
-        // 卡片点开的关注趋势：新增/活跃两条线，与卡片 Chart 标识对应
-        var focus = ToJson(rs[3]!);
-        Assert.Equal("category", focus.GetProperty("xAxis").GetProperty("type").GetString());
-        Assert.Equal(2, focus.GetProperty("series").GetArrayLength());
-        Assert.Equal(5, focus.GetProperty("xAxis").GetProperty("data").GetArrayLength());
+        // 卡片点开的单指标趋势：新增与活跃各一张图，各只画自己的那条线，避免同组出现重复图
+        var news = ToJson(rs[3]!);
+        Assert.Equal("category", news.GetProperty("xAxis").GetProperty("type").GetString());
+        Assert.Equal(1, news.GetProperty("series").GetArrayLength());
+        Assert.Equal(list.Select(e => e.News), news.GetProperty("series")[0].GetProperty("data").EnumerateArray().Select(e => e.GetInt32()));
+        Assert.Equal(5, news.GetProperty("xAxis").GetProperty("data").GetArrayLength());
+
+        var actives = ToJson(rs[4]!);
+        Assert.Equal(1, actives.GetProperty("series").GetArrayLength());
+        Assert.Equal(list.Select(e => e.Actives), actives.GetProperty("series")[0].GetProperty("data").EnumerateArray().Select(e => e.GetInt32()));
+        Assert.Equal(5, actives.GetProperty("xAxis").GetProperty("data").GetArrayLength());
+    }
+
+    [Fact(DisplayName = "用户统计卡片与图表声明_键名一致且同组趋势图不重复")]
+    public void VisualDeclarations_CardsAndCharts_Match()
+    {
+        var ctrl = new TestUserStatController();
+        var cards = ctrl.TestGetCardItems();
+        var charts = ctrl.TestGetChartItems();
+
+        Assert.Equal(["logins", "actives", "news", "peak"], cards.Select(e => e.Key));
+        Assert.All(cards, e => Assert.Equal("stats/kpi", e.Url));
+        var chartKeys = charts.Select(e => e.Key).ToHashSet();
+        Assert.All(cards, e => Assert.Contains(e.Chart!, chartKeys));
+        // 「统计趋势」分组内每个 key 必须对应独立数据；news/actives 不再共用同一张图
+        Assert.Equal(["logins", "news", "actives"], charts.Where(e => !String.IsNullOrEmpty(e.Group)).Select(e => e.Key));
+        Assert.Equal(["logins", "news", "actives"], charts.Take(3).Select(e => e.Key));
+        Assert.Equal("box", cards.Single(e => e.Key == "peak").Chart);
     }
 
     [Fact(DisplayName = "OnGetCharts_有数据_主折线含三Y轴与系列名")]

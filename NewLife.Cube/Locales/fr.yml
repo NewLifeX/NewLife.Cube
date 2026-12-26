@@ -1651,3 +1651,4 @@
 "Direct report": "Rapport direct"
 "App backend relay": "Relais backend de l’application"
 "Object storage prefix. Directory inside the bucket, such as idp/test/windows/important; empty puts objects at the bucket root": "Préfixe de stockage d’objets. Répertoire dans le compartiment, par exemple idp/test/windows/important ; vide place les objets à la racine du compartiment"
+"Active users": "Utilisateurs actifs"

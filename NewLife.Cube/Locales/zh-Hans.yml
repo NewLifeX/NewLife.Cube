@@ -1792,3 +1792,4 @@
 "The value must be at most {0} characters.": "值不能超过 {0} 个字符"
 "Check the value and format for this column.": "请检查此列的值和格式"
 "Check the values and formats in this row.": "请检查此行的值和格式"
+"Active users": "活跃用户"
