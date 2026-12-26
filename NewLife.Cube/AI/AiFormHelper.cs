@@ -68,7 +68,8 @@ public static class AiFormHelper
            || name.EndsWith("ApiKey", StringComparison.OrdinalIgnoreCase)
            || name.EndsWith("Password", StringComparison.OrdinalIgnoreCase)
            || name.EndsWith("Token", StringComparison.OrdinalIgnoreCase)
-           || name.EndsWith("ConnStr", StringComparison.OrdinalIgnoreCase);
+           || name.EndsWith("ConnStr", StringComparison.OrdinalIgnoreCase)
+           || name.EndsWith("MapKey", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>解析 fill_form 的字段值参数。兼容 JSON 对象 {\"Name\":\"张三\"} 与扁平键值数组 [\"Name\",\"张三\"] 两种格式</summary>
     /// <remarks>

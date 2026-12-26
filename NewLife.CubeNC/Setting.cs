@@ -468,6 +468,23 @@ public class CubeSetting : Config<CubeSetting>
     public String StardustBrowserMode { get; set; } = "direct";
     #endregion
 
+    #region 地图
+    /// <summary>地图服务商。默认离线地图，使用随包中国地图数据且不需要密钥；百度地图与天地图需要配置各自的浏览器端密钥</summary>
+    [Description("Map provider. Offline map uses the bundled China map data without any key; Baidu Map and Tianditu require their browser-side keys")]
+    [Category("Map")]
+    public MapProviders MapProvider { get; set; } = MapProviders.Offline;
+
+    /// <summary>百度地图浏览器端 AK。在百度地图开放平台申请浏览器端密钥并配置本站域名白名单</summary>
+    [Description("Baidu Map browser-side key. The AK for the Baidu Map JavaScript API; apply for a browser-side key and restrict it to this site's domain in the Baidu LBS console")]
+    [Category("Map")]
+    public String BaiduMapKey { get; set; }
+
+    /// <summary>天地图浏览器端 tk。在天地图开放平台申请浏览器端密钥并配置本站域名白名单</summary>
+    [Description("Tianditu browser-side key. The tk for the Tianditu JavaScript API; apply for a browser-side key and configure this site's domain whitelist in the Tianditu console")]
+    [Category("Map")]
+    public String TiandituMapKey { get; set; }
+    #endregion
+
     #region AI
     /// <summary>AI 总开关。启用后可使用日志分析、通知润色等 AI 辅助功能，默认false</summary>
     [Description("AI master switch. Enables AI features such as log analysis and notification polishing, default false")]
