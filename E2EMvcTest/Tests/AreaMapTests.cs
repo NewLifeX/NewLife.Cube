@@ -73,4 +73,45 @@ public sealed class AreaMapTests : IAsyncLifetime
         Assert.True(await _page.Locator("#main canvas").CountAsync() > 0, "离线地图应由 ECharts 绘制到画布");
         Assert.Empty(externalRequests);
     }
+
+    [Fact(DisplayName = "TC-MVCMAP-003 地图密钥输入框跟随服务商切换且保留另一家密钥")]
+    [Trait("Category", "MvcView")]
+    [Trait("Priority", "P0")]
+    public async Task TC_MVCMAP_003_MapKeyFieldsFollowProvider()
+    {
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Cube");
+        await PageHelpers.AssertNoServerErrorAsync(_page, "TC-MVCMAP-003");
+        await _page.WaitForSelectorAsync("[data-map-key-provider]", new PageWaitForSelectorOptions { State = WaitForSelectorState.Attached, Timeout = 10_000 });
+
+        var provider = _page.Locator("select[name=MapProvider]");
+        Assert.Equal(1, await provider.CountAsync());
+        Assert.Equal(2, await _page.Locator("[data-map-key-provider]").CountAsync());
+
+        // 隐藏的密钥输入框仍是可提交状态：先写入两个不同的值
+        await _page.Locator("#BaiduMapKey").EvaluateAsync("el => { el.value = 'ui-baidu-key'; }");
+        await _page.Locator("#TiandituMapKey").EvaluateAsync("el => { el.value = 'ui-tianditu-key'; }");
+
+        async Task SetProviderAsync(String value)
+        {
+            await provider.EvaluateAsync("(el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }", value);
+        }
+
+        async Task<String[]> VisibleRowsAsync() => await _page.EvaluateAsync<String[]>("() => Array.from(document.querySelectorAll('[data-map-key-provider]')).filter(r => getComputedStyle(r).display !== 'none').map(r => r.getAttribute('data-map-key-provider'))");
+
+        await SetProviderAsync("Offline");
+        Assert.Empty(await VisibleRowsAsync());
+
+        await SetProviderAsync("Baidu");
+        Assert.Equal(["Baidu"], await VisibleRowsAsync());
+
+        await SetProviderAsync("Tianditu");
+        Assert.Equal(["Tianditu"], await VisibleRowsAsync());
+
+        await SetProviderAsync("Offline");
+        Assert.Empty(await VisibleRowsAsync());
+
+        // 来回切换不能清空任一密钥输入框，否则只改服务商保存时会丢失另一家的密钥
+        Assert.Equal("ui-baidu-key", await _page.Locator("#BaiduMapKey").EvaluateAsync<String>("el => el.value"));
+        Assert.Equal("ui-tianditu-key", await _page.Locator("#TiandituMapKey").EvaluateAsync<String>("el => el.value"));
+    }
 }

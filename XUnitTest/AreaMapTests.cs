@@ -201,6 +201,42 @@ public class AreaMapTests
         Assert.Contains(resources, e => e.EndsWith("wwwroot.Content.js.area-map.js", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact(DisplayName = "地图设置表单 - 各 MVC 主题按所选服务商显示对应密钥且不禁用隐藏输入")]
+    public void SettingForms_ShowOnlySelectedProviderKey()
+    {
+        var root = FindRepoRoot();
+        var forms = new[]
+        {
+            "NewLife.CubeNC/Views/Shared/ObjectForm.cshtml",
+            "NewLife.CubeNC/Views/Tabler/ObjectForm.cshtml",
+            "NewLife.CubeNC/Views/layui/ObjectForm.cshtml",
+            "NewLife.Cube.LayuiAdmin/Views/LayuiAdmin/ObjectForm.cshtml",
+            "NewLife.Cube.Metronic/Views/Metronic3/ObjectForm.cshtml",
+            "NewLife.Cube.Metronic8/Views/Metronic8/ObjectForm.cshtml",
+        };
+        foreach (var form in forms)
+        {
+            var view = File.ReadAllText(Path.Combine(root, form));
+            Assert.Contains("_Object_MapSetting", view);
+            Assert.Contains("CubeSetting.MapProvider", view);
+        }
+
+        var partial = File.ReadAllText(Path.Combine(root, "NewLife.CubeNC/Views/Shared/_Object_MapSetting.cshtml"));
+        Assert.Contains("BaiduMapKey", partial);
+        Assert.Contains("TiandituMapKey", partial);
+        Assert.Contains("'Baidu'", partial);
+        Assert.Contains("'Tianditu'", partial);
+        Assert.Contains("style.setProperty('display', 'none', 'important')", partial);
+        // 只隐藏行不禁用控件，表单才能继续提交被隐藏一方的密钥
+        Assert.DoesNotContain("disabled", partial);
+        Assert.DoesNotContain("removeAttribute('value')", partial);
+
+        var element = File.ReadAllText(Path.Combine(root, "NewLife.Cube.ElementUI/Views/ElementUI/ObjectForm.cshtml"));
+        Assert.Contains("v-show", element);
+        Assert.Contains("modelForm.MapProvider === 'Baidu'", element);
+        Assert.Contains("modelForm.MapProvider === 'Tianditu'", element);
+    }
+
     private static String FindRepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
