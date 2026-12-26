@@ -727,27 +727,46 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .page-heading h1 { margin: 0; color: var(--text-primary); font-size: 24px; font-weight: 650; line-height: 1.28; letter-spacing: -.01em; }
 .page-heading p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12.5px; line-height: 1.6; }
 .page-heading p strong { color: var(--text-regular); font-weight: 600; font-variant-numeric: tabular-nums; }
+.list-page .page-heading.list-page-heading { align-items: baseline; flex-direction: row; flex-wrap: nowrap; gap: 16px; margin-bottom: 8px; }
+.list-heading-main { display: flex; align-items: baseline; gap: 10px; flex: 0 1 auto; min-width: 0; }
+.list-heading-main .page-kicker { flex: none; margin: 0; font-size: 11px; letter-spacing: .08em; line-height: 1; white-space: nowrap; }
+.list-heading-main h1 { flex: 0 1 auto; min-width: 4em; font-size: 24px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-heading-right { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; flex: 0 1 auto; min-width: 0; margin-left: auto; color: var(--text-secondary); font-size: 12.5px; line-height: 1.5; }
+.list-heading-desc { min-width: 0; margin: 0; color: inherit; font-size: inherit; line-height: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-heading-sep { flex: none; color: var(--text-muted); }
+.list-heading-total { flex: none; color: var(--text-regular); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list-page .page-heading.list-page-heading .page-actions { flex: none; }
+.list-page .page-heading.list-page-heading .page-actions .btn { height: 32px; padding: 0 10px; }
 .page-actions { display: flex; align-items: center; gap: 7px; flex: none; }
 .page-actions .btn { height: 36px; font-size: 12px; }
-.filter-card { display: grid; grid-template-columns: minmax(190px, 1.35fr) minmax(120px, .85fr) minmax(120px, .85fr) minmax(105px, .7fr) auto; gap: 11px; align-items: end; margin-bottom: 12px; padding: 12px 15px 13px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
-.filter-field { gap: 5px; }
-.filter-field .field-label { color: var(--text-secondary); font-size: 11.5px; font-weight: 500; }
-.filter-field .input-shell, .filter-field .select-shell { min-height: 36px; border-color: var(--border); border-radius: 8px; background: var(--surface-2); }
+.filter-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
+.filter-field { display: flex; flex-direction: row; align-items: center; flex: 1 1 170px; gap: 6px; min-width: 0; }
+.filter-field.filter-keyword { flex: 1.35 1 210px; }
+.filter-field .field-label { flex: none; color: var(--text-secondary); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.filter-field .input-shell, .filter-field .select-shell { flex: 1 1 auto; min-width: 0; min-height: 32px; border-color: var(--border); border-radius: 8px; background: var(--surface-2); }
 .filter-field .input-shell:hover, .filter-field .select-shell:hover { border-color: var(--border-strong); }
 .filter-field .input-shell:focus-within, .filter-field .select-shell:focus-within { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); }
-.filter-field input, .filter-field select { height: 34px; font-size: 12.5px; }
-.filter-actions { display: flex; align-items: center; gap: 4px; height: 36px; }
-.filter-actions .btn { height: 36px; padding: 0 13px; border-radius: 8px; font-size: 12px; box-shadow: none; }
+.filter-field .input-shell input { height: 30px; padding: 0 10px; font-size: 12px; }
+.filter-field .select-shell select { height: 30px; padding: 0 30px 0 10px; font-size: 12px; }
+.filter-actions { display: flex; align-items: center; gap: 4px; height: 32px; flex: none; margin-left: auto; }
+.filter-actions .btn { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; box-shadow: none; }
 .filter-actions .btn-ghost { padding: 0 8px; }
-.filter-more { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 3px 0 4px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
+.filter-more { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 3px 0 4px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
 .filter-more:hover { color: var(--primary-ink); }
 
 .table-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow-card); }
-.table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 13px; height: 51px; flex: none; padding: 0 15px 0 17px; border-bottom: 1px solid var(--divider); }
-.table-toolbar-left { display: flex; align-items: center; min-width: 0; }
+.table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 44px; flex: none; padding: 6px 14px; border-bottom: 1px solid var(--divider); }
+.table-toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .list-title { display: flex; align-items: center; gap: 7px; }
 .list-title h2 { margin: 0; color: var(--text-primary); font-size: 13.5px; font-weight: 600; }
 .count-chip { padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); font-size: 9.5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+.list-metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.metric-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 11px; line-height: 1; white-space: nowrap; transition: border-color .15s, background-color .15s, color .15s; }
+.metric-chip:hover { border-color: var(--border-strong); background: var(--surface-2); color: var(--text-regular); }
+.metric-chip-icon { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border-radius: 50%; }
+.metric-chip-icon .ico { width: 11px; height: 11px; }
+.metric-label { min-width: 0; max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
+.metric-chip b { flex: none; color: var(--text-primary); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .bulk-tools { display: flex; align-items: center; gap: 2px; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
 .bulk-tools > span { margin-right: 5px; }
 .bulk-tools b { color: var(--primary-ink); font-weight: 600; }
@@ -807,6 +826,16 @@ html[data-density="compact"] .data-table th { height: 35px; }
 html[data-density="compact"] .table-toolbar { height: 46px; }
 html[data-density="compact"] .table-footer { height: 48px; }
 html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; padding-bottom: 9px; }
+
+@media (max-width: 760px) {
+  .list-page .page-heading.list-page-heading { gap: 8px; }
+  .list-heading-main .page-kicker,
+  .list-heading-desc,
+  .list-heading-sep { display: none; }
+  .list-heading-main h1 { font-size: 20px; line-height: 1.3; }
+  .list-page .page-heading.list-page-heading .page-actions { width: auto; }
+  .list-page .page-heading.list-page-heading .page-actions .btn { flex: none; height: 32px; padding: 0 10px; }
+}
 
 /* ---------- 09 设置中心 ---------- */
 .settings-page { max-width: 1330px; }
@@ -1114,9 +1143,9 @@ body:not(.clean) .workbench-bottom > .card { height: 220px; }
   .help-btn, .top-divider, .profile-copy { display: none; }
   .tabsbar { padding-left: 14px; }
   .content { padding-left: 16px; padding-right: 16px; }
-  .filter-card { grid-template-columns: 1fr 1fr; align-items: end; }
+  .filter-card { grid-template-columns: 1fr 1fr; align-items: center; }
   .filter-keyword { grid-column: 1 / -1; }
-  .filter-actions { grid-column: 1 / -1; height: 34px; }
+  .filter-actions { grid-column: 1 / -1; height: 32px; }
   .login-shell { grid-template-columns: 1fr; width: min(560px, 100%); height: auto; min-height: 0; }
   .login-showcase { min-height: 238px; padding: 26px 30px 24px; }
   .showcase-copy { margin: 31px 0 0; padding: 0; }
@@ -2692,7 +2721,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     <div class="review-id">
       <span class="review-seal">新</span>
       <strong>Vue 皮肤 · 全套设计稿</strong>
-      <span class="review-version">v2.1</span>
+      <span class="review-version">v2.2</span>
     </div>
     <div class="review-page-picker">
       <button type="button" class="review-page-btn" id="reviewPageBtn" aria-haspopup="true" aria-expanded="false">
@@ -3058,11 +3087,15 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <!-- 用户列表 -->
           <section class="app-view" data-page="list" hidden>
             <div class="list-page">
-              <header class="page-heading">
-                <div class="page-heading-copy">
-                  <div class="page-kicker">成员与权限</div>
-                  <h1>用户管理</h1>
-                  <p>管理组织成员、角色与访问状态，共 <strong>9,940</strong> 位用户。</p>
+              <header class="page-heading list-page-heading">
+                <div class="list-heading-main">
+                  <span class="page-kicker">成员与权限</span>
+                  <h1 title="用户管理">用户管理</h1>
+                </div>
+                <div class="list-heading-right">
+                  <p class="list-heading-desc" title="管理组织成员、角色与访问状态">管理组织成员、角色与访问状态</p>
+                  <span class="list-heading-sep" aria-hidden="true">·</span>
+                  <span class="list-heading-total">共 9,940 条</span>
                 </div>
                 <div class="page-actions">
                   <button type="button" class="btn btn-secondary" data-toast="演示稿：导入沿用同一上传抽屉，支持 Excel / JSON / Zip"><span class="ico ico-sm" data-icon="upload"></span><span>导入</span></button>
@@ -3098,6 +3131,12 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   <div class="table-toolbar-left">
                     <button type="button" class="btn btn-primary" id="openUserDrawer"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span></button>
                     <div class="list-title"><h2>用户列表</h2><span class="count-chip">9,940</span></div>
+                    <div class="list-metrics" aria-label="用户指标">
+                      <button type="button" class="metric-chip" title="用户总数" data-toast="演示稿：点击查看用户总数趋势"><span class="metric-chip-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="metric-label">用户总数</span><b>9,940</b></button>
+                      <button type="button" class="metric-chip" title="本月新增" data-toast="演示稿：点击查看本月新增趋势"><span class="metric-chip-icon tone-jade"><span class="ico" data-icon="user"></span></span><span class="metric-label">本月新增</span><b>128</b></button>
+                      <button type="button" class="metric-chip" title="当前在线" data-toast="演示稿：点击查看当前在线趋势"><span class="metric-chip-icon tone-teal"><span class="ico" data-icon="monitor"></span></span><span class="metric-label">当前在线</span><b>36</b></button>
+                      <button type="button" class="metric-chip" title="待激活" data-toast="演示稿：点击查看待激活趋势"><span class="metric-chip-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span class="metric-label">待激活</span><b>12</b></button>
+                    </div>
                     <div class="bulk-tools" id="bulkTools" hidden><span>已选择 <b id="bulkCount">0</b> 项</span><button type="button" data-toast="演示稿：批量启用所选用户">批量启用</button><button type="button" data-toast="演示稿：导出所选用户">导出所选</button><button type="button" class="danger-text" data-toast="演示稿：删除前需要二次确认">删除</button><button type="button" id="clearSelection">取消选择</button></div>
                   </div>
                   <div class="table-toolbar-right">

@@ -17,6 +17,10 @@ pnpm run test:unit
 pnpm build
 ```
 
+### 嵌入 DLL 后验证本站已换新包
+
+`NewLife.Cube.Vue.dll` 会把 `wwwroot` 下的全部产物嵌进程序集，`Bin/UserCenter` 运行的是这份 DLL，而不是源码目录里的静态文件。因此跑完 `pnpm build` 后，必须重新执行完整的 `dotnet build UserCenter/UserCenter.csproj`（不要加 `--no-dependencies`），再重启正在运行的 UserCenter，并核对首页返回的 `index.html` 所引用的 `assets/index-*.js` 与 `NewLife.Cube.Vue/wwwroot/index.html` 一致。只重建后端或只刷新浏览器不会换掉旧前端，常见表现是接口已正常、页面仍在使用旧版本的卡片地址或图表 key。
+
 ## npm 包
 
 在 `web/` 目录执行 `pnpm pack:npm`。该命令生成预编译 npm 包，包含 ESM、类型声明及 CSS。
