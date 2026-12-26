@@ -186,4 +186,69 @@ public sealed class AuditLogDetailTests : IAsyncLifetime
             DatabaseHelper.DeleteAuditLog(id);
         }
     }
+
+    [Fact(DisplayName = "TC-LOG-004 ACE 审计日志中文表头且详情列不挤出右侧列")]
+    [Trait("Category", "AuditLog")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LOG_004_AceListHeaderAndRemarkWidth()
+    {
+        const String testId = "TC-LOG-004";
+        var unique = $"E2E-LONG-{DateTime.Now:HHmmssfff}";
+        var remark = $"{unique} https://example.invalid/audit/{new String('a', 360)} {new String('长', 120)}";
+        var id = DatabaseHelper.SeedAuditLog(remark);
+
+        // 固定中文界面与 1366 宽笔记本视口，避免系统语言或宽屏掩盖表头回退英文和详情列溢出
+        await _context.AddCookiesAsync(new[]
+        {
+            new Cookie { Name = ".AspNet.Culture", Value = "zh-CN", Url = AppFixture.BaseUrl },
+        });
+        await _page.SetViewportSizeAsync(1366, 768);
+
+        try
+        {
+            // 按用户实际路径进入 ACE 外壳，再从左侧菜单在 iframe 中打开审计日志
+            await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+            var menu = _page.Locator(".nav-list a[data-url='/Admin/Log']").First;
+            Assert.True(await menu.CountAsync() > 0, $"[{testId}] 左侧菜单缺少审计日志入口");
+            await menu.EvaluateAsync("el => el.click()");
+
+            var frame = _page.FrameLocator(".cube-tab-pane.active iframe");
+            var table = frame.Locator("table.cube-log-table").First;
+            await table.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+            var row = table.Locator($"tbody tr:has-text('{unique}')").First;
+            await row.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+
+            var headers = await table.Locator("thead th").AllInnerTextsAsync();
+            Assert.Contains("详细内容", headers);
+            Assert.DoesNotContain("Detail content", headers);
+
+            // 详情列吸收剩余宽度：表格与容器等宽，最右侧表头仍在容器可视范围内
+            var metrics = await table.EvaluateAsync<Double[]>("""
+                t => {
+                    const wrap = t.closest('.table-responsive');
+                    const wr = wrap.getBoundingClientRect();
+                    const tr = t.getBoundingClientRect();
+                    const ths = [...t.querySelectorAll('thead th')];
+                    return [wrap.clientWidth, wrap.scrollWidth, wr.right, tr.right, ...ths.map(th => th.getBoundingClientRect().right)];
+                }
+                """);
+            Assert.True(metrics[1] <= metrics[0] + 1, $"[{testId}] 审计日志表格仍横向溢出：{metrics[0]}/{metrics[1]}");
+            Assert.True(metrics[3] <= metrics[2] + 1, $"[{testId}] 审计日志表格宽于容器：{metrics[2]:0.0}/{metrics[3]:0.0}");
+            for (var i = 4; i < metrics.Length; i++)
+                Assert.True(metrics[i] <= metrics[2] + 1, $"[{testId}] 第 {i - 3} 列表头被挤出容器：right={metrics[i]:0.0} > {metrics[2]:0.0}");
+
+            // 长正文仍在列内单行省略，完整内容保留在悬停提示并可进入详情
+            var remarkCell = row.Locator("td.cube-log-remark").First;
+            Assert.Equal(remark, await remarkCell.GetAttributeAsync("title"));
+            var clip = await remarkCell.Locator(".cube-cell-clip").EvaluateAsync<Boolean>(
+                "s => s.scrollWidth > s.clientWidth && getComputedStyle(s).textOverflow === 'ellipsis'");
+            Assert.True(clip, $"[{testId}] 长详情没有在列内单行省略");
+            Assert.Equal(1, await row.Locator("a[href*='/Admin/Log/Detail/']").CountAsync());
+        }
+        finally
+        {
+            DatabaseHelper.DeleteAuditLog(id);
+        }
+    }
 }

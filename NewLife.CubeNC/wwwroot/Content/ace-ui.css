@@ -2902,3 +2902,20 @@ body.skin-3 #sidebar .sidebar-collapse-label {
             font-size: 12.5px;
         }
 }
+
+/* ============================================================
+   审计日志列表：详情列自适应剩余宽度
+   自动表格布局下，最长正文会把详情列撑到固定上限，继而把右侧列挤出视口；
+   这里让详情列吸收剩余空间并在列内单行省略，窄屏仍由 .table-responsive 横向滚动兜底。
+   ============================================================ */
+.theme-ace .cube-log-table > tbody > tr > td.cube-log-remark {
+    width: 100%;
+    max-width: 0;
+}
+
+.theme-ace .cube-log-table > tbody > tr > td.cube-log-remark .cube-cell-clip {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}

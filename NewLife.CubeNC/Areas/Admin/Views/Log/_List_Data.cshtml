@@ -9,7 +9,7 @@
     var set = ViewBag.PageSetting as PageSetting ?? PageSetting.Global;
     var today = DateTime.Today.ToString("yyyy-MM-dd ");
 }
-<table class="table table-bordered table-hover table-striped table-condensed">
+<table class="table table-bordered table-hover table-striped table-condensed cube-log-table">
     <thead>
         <tr>
             @if (set.EnableSelect)
@@ -19,7 +19,7 @@
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Category"))">@L.T("Category")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Action"))">@L.T("Operation")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Success"))">@L.T("Succeeded")</a></th>
-            <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("Remark"))">@L.T("Detail content")</a></th>
+            <th class="text-center cube-log-remark"><a href="@Html.Raw(page.GetSortUrl("Remark"))">@L.T("Detail content")</a></th>
             <th class="text-center" title="@L.T("Trace id. Records the call chain trace id for locating the chain in APM")"><a href="@Html.Raw(page.GetSortUrl("TraceId"))">@L.T("Trace")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("UserName"))">@L.T("User name")</a></th>
             <th class="text-center"><a href="@Html.Raw(page.GetSortUrl("CreateIP"))">@L.T("IP address")</a></th>
@@ -41,7 +41,7 @@
                 <td class="text-center">
                     @await Html.PartialAsync("_Icon_Boolean", entity.Success)
                 </td>
-                <td title="@entity.Remark">
+                <td class="cube-log-remark" title="@entity.Remark">
                     <span class="cube-cell-clip" style="min-width:320px;max-width:1200px;">
                         @if (this.Has(PermissionFlags.Detail))
                         {
