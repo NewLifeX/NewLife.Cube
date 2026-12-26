@@ -264,6 +264,33 @@ public class CubeLocalizationTests
         }
     }
 
+    [Fact(DisplayName = "星尘浏览器埋点设置 - 中文分类与下拉选项均有译文")]
+    public void StardustBrowserModeLocalized()
+    {
+        var prev = Localization.Culture;
+        try
+        {
+            Localization.Culture = CultureInfo.GetCultureInfo("zh-CN");
+
+            var property = typeof(CubeSetting).GetProperty(nameof(CubeSetting.StardustBrowserMode));
+            Assert.NotNull(property);
+            var category = property.GetCustomAttribute<CategoryAttribute>()?.Category;
+            Assert.NotNull(category);
+            Assert.Equal("星尘", CubeLocalization.T(category));
+
+            var field = new DataField { Name = nameof(CubeSetting.StardustBrowserMode) };
+            NewLife.Cube.CubeSettingFields.Apply([field]);
+            var dataSource = field.DataSource?.Invoke(null);
+            Assert.NotNull(dataSource);
+            Assert.Equal("浏览器直报", dataSource["direct"]);
+            Assert.Equal("应用后端中转", dataSource["relay"]);
+        }
+        finally
+        {
+            Localization.Culture = prev;
+        }
+    }
+
     [Fact(DisplayName = "系统名 - 英文取Name，其它语言取翻译后的DisplayName")]
     public void SystemNameByCulture()
     {
