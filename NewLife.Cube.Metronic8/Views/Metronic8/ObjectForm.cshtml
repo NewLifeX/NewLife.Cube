@@ -152,4 +152,9 @@
     </div>
 </div>
 
+@if (fields.Any(e => e.Name == nameof(NewLife.Cube.CubeSetting.MapProvider)))
+{
+    @await Html.PartialAsync("_Object_MapSetting")
+}
+
 

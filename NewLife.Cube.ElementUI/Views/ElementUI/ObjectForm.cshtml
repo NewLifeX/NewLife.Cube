@@ -55,9 +55,15 @@
                 var dis = pi.DisplayName;
                 var des = pi.Description;
                 var dataSource = pi.DataSource;
+                // 地图密钥按所选服务商显示；枚举可能以名称或数字序列化，两种取值都兼容
+                var showMapKey = name == nameof(NewLife.Cube.CubeSetting.BaiduMapKey)
+                    ? "modelForm.MapProvider === 'Baidu' || Number(modelForm.MapProvider) === 1"
+                    : name == nameof(NewLife.Cube.CubeSetting.TiandituMapKey)
+                        ? "modelForm.MapProvider === 'Tianditu' || Number(modelForm.MapProvider) === 2"
+                        : "true";
 
 
-                <el-form-item label="@dis" prop="@name">
+                <el-form-item label="@dis" prop="@name" v-show="@showMapKey">
 
                     @if (dataSource != null)
                     {

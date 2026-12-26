@@ -1,0 +1,71 @@
+@* 地图设置：只显示当前服务商对应的浏览器端密钥；隐藏的密钥控件仍随表单提交，切换服务商不会清空另一家的密钥 *@
+<script type="text/javascript">
+    (function () {
+        'use strict';
+
+        var providerSelect = document.getElementById('MapProvider') || document.querySelector('select[name="MapProvider"]');
+        if (!providerSelect) return;
+
+        var keyFields = [
+            { provider: 'Baidu', name: 'BaiduMapKey' },
+            { provider: 'Tianditu', name: 'TiandituMapKey' }
+        ];
+
+        function findControl(name) {
+            return document.getElementById(name) || document.getElementsByName(name)[0];
+        }
+
+        function findRow(control) {
+            if (!control) return null;
+
+            // 按 label 的 for 找到同一字段行，兼容各主题不同的行样式
+            var label = control.id ? document.querySelector('label[for="' + control.id + '"]') : null;
+            var node = control.parentElement;
+            while (node && node !== document.body) {
+                if (label && node.contains(label)) return node;
+                node = node.parentElement;
+            }
+            return null;
+        }
+
+        var items = [];
+        for (var i = 0; i < keyFields.length; i++) {
+            var row = findRow(findControl(keyFields[i].name));
+            if (row) {
+                row.setAttribute('data-map-key-provider', keyFields[i].provider);
+                items.push({ provider: keyFields[i].provider, row: row });
+            }
+        }
+        if (!items.length) return;
+
+        function sync() {
+            var selected = providerSelect.value;
+            for (var j = 0; j < items.length; j++) {
+                var item = items[j];
+                if (item.provider === selected) {
+                    item.row.style.removeProperty('display');
+                    item.row.removeAttribute('aria-hidden');
+                } else {
+                    item.row.style.setProperty('display', 'none', 'important');
+                    item.row.setAttribute('aria-hidden', 'true');
+                }
+            }
+        }
+
+        providerSelect.addEventListener('change', sync);
+        // bootstrap-multiselect 等 jQuery 下拉通过 jQuery 的 change 事件回写原生 select
+        if (window.jQuery) window.jQuery(providerSelect).on('change', sync);
+        if (window.layui && window.layui.use) {
+            window.layui.use('form', function () {
+                if (window.layui.form && window.layui.form.on) {
+                    try { window.layui.form.on('select(MapProvider)', sync); } catch (e) { }
+                }
+                sync();
+            });
+        }
+
+        sync();
+        // 个别主题会在 DOM 就绪后再次渲染下拉，延迟同步一次即可
+        window.setTimeout(sync, 0);
+    })();
+</script>
