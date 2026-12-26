@@ -51,6 +51,43 @@
             }
         }
     }
+
+    // 地图服务商与密钥全部取自魔方设置；未配密钥或未知服务商时回退离线地图，页面不内置任何一方的密钥
+    var map = MapProviderHelper.Resolve(set);
+    var configuredProvider = set.MapProvider;
+    var mapProvider = map.Provider;
+    var mapKey = map.Key ?? "";
+    var fallbackNotice = "";
+    if (map.IsFallback)
+    {
+        var providerName = map.FallbackFrom == MapProviders.Baidu ? L.T("Baidu Map") : L.T("Tianditu");
+        fallbackNotice = L.T("No {0} key has been configured. Showing the offline map instead. Configure the map provider and key in Cube settings.", providerName);
+    }
+    var mapScriptUrl = mapProvider switch
+    {
+        MapProviders.Baidu => "https://api.map.baidu.com/api?v=2.0&ak=" + Uri.EscapeDataString(mapKey),
+        MapProviders.Tianditu => "https://api.tianditu.gov.cn/api?v=4.0&tk=" + Uri.EscapeDataString(mapKey),
+        _ => null,
+    };
+    var mapConfig = new
+    {
+        provider = mapProvider.ToString(),
+        locale = echartsLocale,
+        title = L.T("Air quality of major cities - simulated data"),
+        subtext = L.T("Cube rapid development platform"),
+        sublink = "http://cube.newlifex.com",
+        seriesName = "pm2.5",
+        topSeriesName = "Top 5",
+        data,
+        topData = data2,
+        offlineMapUrl = res + "/echarts/china.json?v=" + ver,
+        messages = new
+        {
+            baiduLoadFailed = L.T("Failed to load {0}. Showing the offline map instead. Check the network connection or the key configuration.", L.T("Baidu Map")),
+            tiandituLoadFailed = L.T("Failed to load {0}. Showing the offline map instead. Check the network connection or the key configuration.", L.T("Tianditu")),
+            offlineLoadFailed = L.T("Failed to load the offline map data. Please try again later."),
+        },
+    };
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" style="height: 100%">
@@ -67,200 +104,77 @@
     <script src="@res/js/jquery-3.6.0.min.js?v=@ver"></script>
     <script src="@res/echarts/echarts.min.js?v=@ver"></script>
     <script src="@res/echarts/dataTool.min.js?v=@ver"></script>
-    <script src="@res/echarts/bmap.min.js?v=@ver"></script>
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js?v=@ver"></script>*@
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/dataTool.min.js?v=@ver"></script>*@
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-gl@2/dist/echarts-gl.min.js?v=@ver"></script>*@
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-stat@latest/dist/ecStat.min.js?v=@ver"></script>*@
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js?v=@ver"></script>*@
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js?v=@ver"></script>*@
-    <script type="text/javascript" src="https://api.map.baidu.com/api?v=2.0&ak=1oZMeCCk9B0EzP5CrzaT4S7i6VFH0o2b"></script>
+    @if (mapProvider == MapProviders.Baidu)
+    {
+        <script src="@res/echarts/bmap.min.js?v=@ver"></script>
+        @* 百度地图浏览器端 AK 来自魔方设置，禁止在此写死 *@
+        <script type="text/javascript" src="@mapScriptUrl"></script>
+    }
+    else if (mapProvider == MapProviders.Tianditu)
+    {
+        @* 天地图浏览器端 tk 来自魔方设置，禁止在此写死 *@
+        <script type="text/javascript" src="@mapScriptUrl"></script>
+    }
     @*<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5/dist/extension/bmap.min.js?v=@ver"></script>*@
 
     <style type="text/css">
         .anchorBL {
             display: none
         }
+
+        .cube-map-notice {
+            display: none;
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 20;
+            max-width: 70%;
+            padding: 8px 12px;
+            border: 1px solid #f0c36d;
+            border-radius: 4px;
+            background: #fff8e1;
+            color: #7a4f01;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .cube-map-notice.is-visible {
+            display: block;
+        }
+
+        .cube-map-caption {
+            display: none;
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            padding: 6px 14px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .cube-map-caption.is-visible {
+            display: block;
+        }
     </style>
 </head>
-<body style="height: 100%; margin: 0">
+<body style="height: 100%; margin: 0" data-map-requested="@configuredProvider" data-map-provider="@mapProvider">
     <div id="main" style="height: 100%;"></div>
+    <div id="map-caption" class="cube-map-caption"></div>
+    <div id="map-notice" class="cube-map-notice@(fallbackNotice.IsNullOrEmpty() ? "" : " is-visible")" role="status">@fallbackNotice</div>
     <script type="text/javascript">
-        var chartDom = document.getElementById('main');
-        var myChart = echarts.init(chartDom, null, { locale: '@echartsLocale' });
-        var option;
-
-        var data = @Html.Raw(data.ToJson(true));
-        var data2 = @Html.Raw(data2.ToJson(true));
-
-        option = {
-            title: {
-                text: '@L.T("Air quality of major cities - simulated data")',
-                subtext: '@L.T("Cube rapid development platform")',
-                sublink: 'http://cube.newlifex.com',
-                left: 'center'
-            },
-            tooltip: {
-                trigger: 'item'
-            },
-            bmap: {
-                center: [104.114129, 37.550339],
-                zoom: 5,
-                roam: true,
-                mapStyle: {
-                    styleJson: [{
-                        'featureType': 'water',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#d1d1d1'
-                        }
-                    }, {
-                        'featureType': 'land',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#f3f3f3'
-                        }
-                    }, {
-                        'featureType': 'railway',
-                        'elementType': 'all',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'highway',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#fdfdfd'
-                        }
-                    }, {
-                        'featureType': 'highway',
-                        'elementType': 'labels',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'arterial',
-                        'elementType': 'geometry',
-                        'stylers': {
-                            'color': '#fefefe'
-                        }
-                    }, {
-                        'featureType': 'arterial',
-                        'elementType': 'geometry.fill',
-                        'stylers': {
-                            'color': '#fefefe'
-                        }
-                    }, {
-                        'featureType': 'poi',
-                        'elementType': 'all',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'green',
-                        'elementType': 'all',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'subway',
-                        'elementType': 'all',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'manmade',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#d1d1d1'
-                        }
-                    }, {
-                        'featureType': 'local',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#d1d1d1'
-                        }
-                    }, {
-                        'featureType': 'arterial',
-                        'elementType': 'labels',
-                        'stylers': {
-                            'visibility': 'off'
-                        }
-                    }, {
-                        'featureType': 'boundary',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#fefefe'
-                        }
-                    }, {
-                        'featureType': 'building',
-                        'elementType': 'all',
-                        'stylers': {
-                            'color': '#d1d1d1'
-                        }
-                    }, {
-                        'featureType': 'label',
-                        'elementType': 'labels.text.fill',
-                        'stylers': {
-                            'color': '#999999'
-                        }
-                    }]
-                }
-            },
-            series: [
-                {
-                    name: 'pm2.5',
-                    type: 'scatter',
-                    coordinateSystem: 'bmap',
-                    data: data,
-                    symbolSize: function(val) {
-                        return val[2] / 10;
-                    },
-                    encode: {
-                        value: 2
-                    },
-                    label: {
-                        formatter: '{b}',
-                        position: 'right',
-                        show: false
-                    },
-                    emphasis: {
-                        label: {
-                            show: true
-                        }
-                    }
-                },
-                {
-                    name: 'Top 5',
-                    type: 'effectScatter',
-                    coordinateSystem: 'bmap',
-                    data: data2,
-                    symbolSize: function(val) {
-                        return val[2] / 10;
-                    },
-                    encode: {
-                        value: 2
-                    },
-                    showEffectOn: 'render',
-                    rippleEffect: {
-                        brushType: 'stroke'
-                    },
-                    hoverAnimation: true,
-                    label: {
-                        formatter: '{b}',
-                        position: 'right',
-                        show: true
-                    },
-                    itemStyle: {
-                        shadowBlur: 10,
-                        shadowColor: '#333'
-                    },
-                    zlevel: 1
-                }
-            ]
-        };
-
-        option && myChart.setOption(option);
+        window.CubeAreaMapConfig = @Html.Raw(mapConfig.ToJson());
     </script>
+    <script src="@res/js/area-map.js?v=@ver"></script>
 </body>
 </html>
