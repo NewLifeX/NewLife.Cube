@@ -431,6 +431,24 @@ public class CubeSetting : Config<CubeSetting>
     public String StarWeb { get; set; }
     #endregion
 
+    #region 地图
+    /// <summary>地图服务商。默认离线地图，使用随包中国地图数据且不需要密钥；百度地图与天地图需要配置各自的浏览器端密钥</summary>
+    /// <remarks>API 版以字符串保存 Offline/Baidu/Tianditu，与 SettingFields 下拉键一致，也避免 API 默认 JSON 把枚举序列化为数字导致下拉无法回显</remarks>
+    [Description("Map provider. Offline map uses the bundled China map data without any key; Baidu Map and Tianditu require their browser-side keys")]
+    [Category("Map")]
+    public String MapProvider { get; set; } = "Offline";
+
+    /// <summary>百度地图浏览器端 AK。在百度地图开放平台申请浏览器端密钥并配置本站域名白名单</summary>
+    [Description("Baidu Map browser-side key. The AK for the Baidu Map JavaScript API; apply for a browser-side key and restrict it to this site's domain in the Baidu LBS console")]
+    [Category("Map")]
+    public String BaiduMapKey { get; set; }
+
+    /// <summary>天地图浏览器端 tk。在天地图开放平台申请浏览器端密钥并配置本站域名白名单</summary>
+    [Description("Tianditu browser-side key. The tk for the Tianditu JavaScript API; apply for a browser-side key and configure this site's domain whitelist in the Tianditu console")]
+    [Category("Map")]
+    public String TiandituMapKey { get; set; }
+    #endregion
+
     #region 浏览器埋点
     /// <summary>星尘浏览器埋点。默认开启；启用且配置星尘服务端地址后，向 SPA 入口页注入 loader 与链路 meta</summary>
     [Description("Stardust browser telemetry. Injects the Stardust loader and traceparent meta into SPA entry pages when enabled and the StarServer address is configured; default true")]
@@ -690,6 +708,7 @@ public class CubeSetting : Config<CubeSetting>
 
         //if (AvatarPath.IsNullOrEmpty()) AvatarPath = web ? "..\\Avatars" : "Avatars";
         if (DefaultRole.IsNullOrEmpty() || DefaultRole == "3") DefaultRole = "普通用户";
+        if (MapProvider.IsNullOrEmpty()) MapProvider = "Offline";
 
         if (JwtSecret.IsNullOrEmpty() || JwtSecret.Split(':').Length != 2) JwtSecret = $"HS256:{Rand.NextString(16)}";
 

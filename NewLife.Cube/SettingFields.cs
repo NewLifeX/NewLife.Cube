@@ -123,7 +123,7 @@ public static class CubeSettingFields
             ["EasyIO"] = T("EasyIO"),
         });
 
-        // 地图服务商（仅 MVC 版提供该配置项；离线地图使用随包数据，不需要密钥）
+        // 地图服务商（离线地图使用随包数据，不需要密钥；Vue 与 MVC 设置共用）
         Set(fields, "MapProvider", () => new Dictionary<String, String>
         {
             ["Offline"] = T("Offline map"),

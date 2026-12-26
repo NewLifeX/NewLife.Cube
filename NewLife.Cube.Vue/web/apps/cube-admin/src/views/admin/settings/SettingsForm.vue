@@ -18,7 +18,7 @@ import { backendFieldsToFormFields } from '@newlifex/cube-vue/core/utils/fieldMe
 import { useFormSurface, type FormSurface } from '@newlifex/cube-vue/core/composables/useFormSurface';
 import FormContent from '@newlifex/cube-vue/core/views/components/FormContent.vue';
 import FormSurfacePreference from './FormSurfacePreference.vue';
-import { cloneSettingsModel, isSettingsModelDirty } from './settings.logic';
+import { cloneSettingsModel, isSettingsModelDirty, withMapKeyVisibility } from './settings.logic';
 import { installSettingsMessages } from './settings.messages';
 import type { BackendField } from '@newlifex/cube-vue/core/engine/types';
 
@@ -40,8 +40,9 @@ const { t } = useI18n();
 const { formSurface, setFormSurface } = useFormSurface();
 
 const apiPrefix = computed(() => routeToApiPrefix(String(route.path)));
+/** 地图服务商只显示对应密钥框；隐藏不影响模型与提交字段（见 withMapKeyVisibility） */
 const fields = computed(() =>
-  backendFieldsToFormFields((props.meta?.form ?? []) as BackendField[]),
+  withMapKeyVisibility(backendFieldsToFormFields((props.meta?.form ?? []) as BackendField[])),
 );
 /** 是否存在必填项。配置页字段全部可选时为 false，不再展示「* 为必填字段」图例 */
 const hasRequiredField = computed(() => fields.value.some((field) => isRequiredField(field)));
