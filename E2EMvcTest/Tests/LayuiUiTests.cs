@@ -369,4 +369,120 @@ public sealed class LayuiUiTests : IAsyncLifetime
         DatabaseHelper.SetSkin("");
         await _fixture.RestartServerAsync();
     }
+
+    [Fact(DisplayName = "TC-LAYUI-015 窄屏顶栏：菜单按钮可见可点、品牌不被遮挡、搜索框在桌面端显示")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P0")]
+    public async Task TC_LAYUI_015_MobileNavbarLayout()
+    {
+        const String testId = "TC-LAYUI-015";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 覆盖手机、横屏/平板和紧邻桌面断点的宽度；CSS 外框断点为 992px
+        foreach (var width in new[] { 320, 390, 595, 667, 768, 900, 991 })
+        {
+            await _page.SetViewportSizeAsync(width, 800);
+            await _page.WaitForTimeoutAsync(150);
+
+            var problems = await _page.EvaluateAsync<String[]>(
+                """
+                () => {
+                    const problems = [];
+                    const box = el => {
+                        const r = el.getBoundingClientRect();
+                        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+                    };
+                    const visible = el => {
+                        if (!el) return false;
+                        const s = getComputedStyle(el);
+                        return s.display !== 'none' && s.visibility !== 'hidden';
+                    };
+
+                    const menu = document.querySelector('.layui-header .cube-mobile-menu-toggle');
+                    const left = document.querySelector('.layui-header .layui-layout-left');
+                    const brand = document.querySelector('.layui-header .logo-mobile');
+                    const right = document.querySelector('.layui-header .layui-layout-right');
+                    const search = document.querySelector('.layui-header .cube-menu-search-item');
+                    if (!menu || !left || !brand || !right || !search) return ['外壳顶栏结构不完整'];
+
+                    const m = box(menu);
+                    const l = box(left);
+                    const b = box(brand);
+                    const r = box(right);
+                    const s = box(search);
+                    if (!visible(menu) || m.width < 44 || m.height < 44)
+                        problems.push(`菜单按钮应可见且至少 44×44，实际 ${m.width}×${m.height}`);
+                    else {
+                        const hit = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2);
+                        if (!hit || !menu.contains(hit))
+                            problems.push(`菜单按钮中心被 ${hit ? hit.tagName + '.' + hit.className : '空'} 占用`);
+                    }
+
+                    if (!visible(brand) || b.width <= 0)
+                        problems.push('移动端品牌区不可见');
+                    else if (b.left < l.right - 1 || b.right > r.left + 1)
+                        problems.push(`品牌区与两侧导航重叠：brand=${b.left.toFixed(1)}..${b.right.toFixed(1)}，left=${l.right.toFixed(1)}，right=${r.left.toFixed(1)}`);
+
+                    if (r.left < -1 || r.right > innerWidth + 1) problems.push('右侧导航超出视口');
+                    if (visible(search) || s.width > 0) problems.push('窄屏仍显示菜单搜索框');
+                    if (document.documentElement.scrollWidth > innerWidth) problems.push('窄屏顶栏产生横向溢出');
+
+                    const lowPriority = Array.from(right.querySelectorAll(':scope > .cube-icon-item, :scope > .cube-lang-item')).filter(visible);
+                    if (lowPriority.length)
+                        problems.push(`窄屏仍显示低优先级入口：${lowPriority.map(x => x.className).join('、')}`);
+
+                    return problems;
+                }
+                """);
+            Assert.True(problems.Length == 0, $"[{testId}] {width}px 顶栏布局异常：{String.Join("；", problems)}");
+
+            // 每个断点都实际点开并关闭侧栏，保证不是只“看得见”按钮而是真能点中
+            await _page.Locator(".layui-header .cube-mobile-menu-toggle").ClickAsync();
+            await _page.WaitForFunctionAsync("() => !document.querySelector('.layui-layout').classList.contains('cube-layout-admin')");
+            Assert.True(await _page.EvaluateAsync<Boolean>(
+                "() => { const el = document.querySelector('.layui-index-shade'); return !!el && el.classList.contains('layui-layer-shade') && getComputedStyle(el).display !== 'none'; }"),
+                $"[{testId}] {width}px 点击菜单后未显示侧栏遮罩");
+
+            // 点击遮罩右侧空白处关闭侧栏（窄屏下遮罩中心可能被滑出的侧栏盖住）
+            await _page.Mouse.ClickAsync(width - 20, 200);
+            await _page.WaitForFunctionAsync("() => document.querySelector('.layui-layout').classList.contains('cube-layout-admin')");
+        }
+
+        // 桌面端保持原布局：移动菜单按钮隐藏，搜索框与完整工具入口显示且不重叠
+        await _page.SetViewportSizeAsync(1280, 800);
+        await _page.WaitForTimeoutAsync(150);
+        var desktopProblems = await _page.EvaluateAsync<String[]>(
+            """
+            () => {
+                const problems = [];
+                const box = el => {
+                    const r = el.getBoundingClientRect();
+                    return { left: r.left, right: r.right, width: r.width, height: r.height };
+                };
+                const visible = el => {
+                    if (!el) return false;
+                    const s = getComputedStyle(el);
+                    return s.display !== 'none' && s.visibility !== 'hidden';
+                };
+
+                const menu = document.querySelector('.layui-header .cube-mobile-menu-toggle');
+                const brand = document.querySelector('.layui-header .logo-pc');
+                const right = document.querySelector('.layui-header .layui-layout-right');
+                const search = document.querySelector('.layui-header .cube-menu-search-item');
+                if (!menu || !brand || !right || !search) return ['桌面端顶栏结构不完整'];
+                if (visible(menu)) problems.push('桌面端仍显示移动菜单按钮');
+                if (!visible(search) || box(search).width <= 0) problems.push('桌面端菜单搜索框不可见');
+                if (!visible(brand)) problems.push('桌面端品牌区不可见');
+                else if (box(brand).right > box(right).left + 1) problems.push('桌面端品牌区与右侧导航重叠');
+                if (box(right).right > innerWidth + 1) problems.push('桌面端右侧导航超出视口');
+                for (const selector of ['#cubeRefresh', '#cubeFullscreen', '.cube-lang-item']) {
+                    if (!visible(document.querySelector(selector))) problems.push(`桌面端缺少入口：${selector}`);
+                }
+                if (document.documentElement.scrollWidth > innerWidth) problems.push('桌面端顶栏产生横向溢出');
+                return problems;
+            }
+            """);
+        Assert.True(desktopProblems.Length == 0, $"[{testId}] 1280px 桌面端顶栏异常：{String.Join("；", desktopProblems)}");
+    }
 }
