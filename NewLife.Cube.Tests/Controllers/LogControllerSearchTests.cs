@@ -124,11 +124,35 @@ public class LogControllerSearchTests
         var remark = Assert.IsType<ListField>(fields.GetField("Remark"));
         Assert.Equal("Detail content", remark.DisplayName);
         Assert.Equal("Detail content", remark.Header);
-        Assert.Equal(320, remark.MinWidth);
-        Assert.Equal(1200, remark.MaxWidth);
+        Assert.Equal(260, remark.MinWidth);
+        Assert.Equal(300, remark.MaxWidth);
 
         var trace = Assert.IsType<ListField>(fields.GetField("TraceId"));
         Assert.Equal("Trace", trace.Header);
+    }
+
+    [Fact(DisplayName = "日志列表：列宽区间让详情列收窄，1440 视口九列可同屏")]
+    public void ListFields_WidthRangesKeepDetailCompact()
+    {
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(LogController).TypeHandle);
+
+        var prop = typeof(LogController).GetProperty(
+            "ListFields",
+            BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        var fields = Assert.IsType<FieldCollection>(prop!.GetValue(null));
+        var widths = fields.Select(e => Assert.IsType<ListField>(e)).ToList();
+
+        Assert.Equal([84, 88, 84, 260, 60, 92, 110, 124, 80], widths.Select(e => e.MinWidth));
+        Assert.Equal([140, 140, 104, 300, 100, 130, 140, 150, 160], widths.Select(e => e.MaxWidth));
+
+        var remark = widths.Single(e => e.Name == "Remark");
+        Assert.InRange(remark.MinWidth, 240, 300);
+        Assert.InRange(remark.MaxWidth, 280, 360);
+
+        // 选择列 46、行操作列 84 是 Vue CubeTableGrid 的固定占位；1440 视口内容宽约 1158。
+        // 其余列按最小宽、详情按最大宽也放得下，保证长详情不会把后段列挤出视口。
+        var budget = widths.Where(e => e.Name != "Remark").Sum(e => e.MinWidth) + remark.MaxWidth + 46 + 84;
+        Assert.True(budget <= 1158, $"审计日志列宽预算 {budget}px 超过 1440 视口内容宽度 1158px");
     }
 
     private sealed class StubIpResolver : IIPResolver

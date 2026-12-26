@@ -227,10 +227,27 @@ function flexStyle(column: CubeColumnView): Record<string, string> | undefined {
   return style;
 }
 
-/** 单元格样式：区间列的 min/max 以行内变量下发，作用在 td 上才会生效（列上的 style 不会透传） */
-function cellStyle(column: CubeColumnView): Record<string, string> | undefined {
-  if (column.tableLayout !== 'auto') return undefined;
-  return flexStyle(column);
+/** 区间列宽变量按列名索引：Element Plus 的 cell-style / header-cell-style 回调只带列对象，需按 property 找回变量 */
+const widthRangeStyles = computed(() => {
+  const styles: Record<string, Record<string, string>> = {};
+  // 自写列自带宽度定义，不再套用元数据下发的区间
+  if (customColumns.value) return styles;
+  for (const column of columns.value) {
+    if (column.tableLayout !== 'auto') continue;
+    const style = flexStyle(column);
+    if (style) styles[column.key.toLowerCase()] = style;
+  }
+  return styles;
+});
+
+/**
+ * 区间列宽下发。
+ * Element Plus 的 el-table-column style 只会落到隐藏列 DOM 上，真实 th/td 需要
+ * 通过 el-table 的 cell-style / header-cell-style 回调写 CSS 变量。
+ */
+function widthRangeStyle(data: { column?: { property?: string } }): Record<string, string> | undefined {
+  const key = data.column?.property?.toLowerCase();
+  return key ? widthRangeStyles.value[key] : undefined;
 }
 
 function flexClass(column: CubeColumnView): string {
@@ -537,6 +554,8 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :default-expand-all="treeMode ? (treeExpandAll ?? true) : false"
     :row-class-name="rowClassName"
     :row-style="{ height: 'var(--cube-density-row-height)' }"
+    :cell-style="widthRangeStyle"
+    :header-cell-style="widthRangeStyle"
     :cell-class-name="cellClassName"
     :show-summary="!!statRow"
     :summary-method="summaryMethod"
@@ -576,7 +595,6 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
         :align="column.align"
         :fixed="column.fixed"
         :class-name="flexClass(column)"
-        :style="cellStyle(column)"
         :show-overflow-tooltip="column.tableLayout === 'auto' ? false : shouldShowOverflowTooltip(column)"
       >
         <!-- 单单元格插槽：有页面自定义时整格替换；区间列外面按内容宽度收缩，让单元格按真实文本宽度参与定宽 -->
@@ -1045,12 +1063,12 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
 
 /* auto 布局下 Element Plus 不认 minWidth，改用 CSS 单元格最小宽度兜住区间下限，超过上限再省略 */
 /* 区间由列上的 CSS 变量给出，未声明时回退到 Element Plus 的 80px 默认下限 */
-.ctg :deep(.el-table__header th.ctg-flex) {
+.ctg :deep(th.ctg-flex) {
   min-width: var(--ctg-min-width, 80px);
   max-width: var(--ctg-max-width, none);
 }
 
-.ctg :deep(.el-table__body td.ctg-flex) {
+.ctg :deep(td.ctg-flex) {
   min-width: var(--ctg-min-width, 80px);
   max-width: var(--ctg-max-width, none);
   overflow: hidden;
@@ -1070,13 +1088,13 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
   white-space: nowrap;
 }
 
-.ctg :deep(.el-table__header th.ctg-flex .cell) {
+.ctg :deep(th.ctg-flex .cell) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ctg :deep(.el-table__body td.ctg-flex .cell) {
+.ctg :deep(td.ctg-flex .cell) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

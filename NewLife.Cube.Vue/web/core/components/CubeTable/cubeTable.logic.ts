@@ -181,11 +181,14 @@ export function resolveColumnRange(column: {
   width: number | string;
   field: FieldMeta;
 }): { minWidth?: number; maxWidth?: number } {
+  // 字段显式声明的区间优先于按控件推导的默认宽度，对日期、布尔等定宽控件同样生效；
+  // 只有字段显式写了数字 width 才视为固定列，不再参与区间（与 resolveColumnLayout 同口径）
+  if (typeof column.field.width !== 'number') {
+    // 区间归一走共享包：单端补齐默认上下限、写反自动交换、两端等价固定宽度
+    const declared = resolveWidthRange(column.field);
+    if (declared) return { minWidth: declared.min, maxWidth: declared.max };
+  }
   if (column.width !== 'auto') return {};
-
-  // 区间归一走共享包：单端补齐默认上下限、写反自动交换、两端等价固定宽度
-  const declared = resolveWidthRange(column.field);
-  if (declared) return { minWidth: declared.min, maxWidth: declared.max };
 
   // 仅文本类可伸缩；JSON/HTML 折叠列有固定预览宽度，不参与撑开
   if (column.control === 'text' || column.control === 'lov') {
@@ -204,7 +207,7 @@ export function resolveColumnRange(column: {
  * @returns Element Plus 的 `table-layout` 取值
  */
 function resolveColumnLayout(field: FieldMeta, controlWidth: number | string): 'fixed' | 'auto' {
-  if (field.width !== undefined && field.width !== null) return 'fixed';
+  if (typeof field.width === 'number') return 'fixed';
   if (field.minWidth || field.maxWidth) return 'auto';
   return controlWidth === 'auto' ? 'auto' : 'fixed';
 }

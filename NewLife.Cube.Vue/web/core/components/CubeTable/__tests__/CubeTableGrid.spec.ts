@@ -116,6 +116,52 @@ describe('CubeTableGrid 列渲染', () => {
     expect(column.props('minWidth')).toBe(120);
     expect(wrapper.findAll('.ctg-cell-slot-auto').some((n) => n.find('.probe').exists())).toBe(true);  });
 
+  it('应该把区间宽度变量下发到真实表头与单元格 当列声明上下限区间时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [
+        { ...FIELDS.name, minWidth: 120, maxWidth: 200 },
+        { ...FIELDS.enable, minWidth: 84, maxWidth: 104 },
+        { ...FIELDS.time, minWidth: 80, maxWidth: 160 },
+        FIELDS.count,
+      ],
+      list: [{ Name: '泵体', Enable: true, Time: '2026-12-27 01:12:33', Count: 3 }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const table = wrapper.findComponent({ name: 'ElTable' });
+
+    // el-table-column 的 style 只会落到隐藏列 div，真正生效的是 el-table 的两条样式回调
+    for (const prop of ['cellStyle', 'headerCellStyle'] as const) {
+      const resolve = table.props(prop) as (data: {
+        column: { property?: string };
+      }) => Record<string, string> | undefined;
+      expect(typeof resolve).toBe('function');
+      expect(resolve({ column: { property: 'Name' } })).toEqual({
+        '--ctg-min-width': '120px',
+        '--ctg-max-width': '200px',
+      });
+      expect(resolve({ column: { property: 'Enable' } })).toEqual({
+        '--ctg-min-width': '84px',
+        '--ctg-max-width': '104px',
+      });
+      expect(resolve({ column: { property: 'Time' } })).toEqual({
+        '--ctg-min-width': '80px',
+        '--ctg-max-width': '160px',
+      });
+      expect(resolve({ column: { property: 'Count' } })).toBeUndefined();
+      expect(resolve({ column: {} })).toBeUndefined();
+    }
+
+    const headerCell = wrapper.findAll('thead th.ctg-flex').find((th) => th.text() === '名称');
+    expect(headerCell).toBeTruthy();
+    expect((headerCell!.element as HTMLElement).style.getPropertyValue('--ctg-min-width')).toBe('120px');
+    expect((headerCell!.element as HTMLElement).style.getPropertyValue('--ctg-max-width')).toBe('200px');
+
+    const bodyCell = wrapper.findAll('tbody td.ctg-flex').find((td) => td.text().includes('泵体'));
+    expect(bodyCell).toBeTruthy();
+    expect((bodyCell!.element as HTMLElement).style.getPropertyValue('--ctg-min-width')).toBe('120px');
+    expect((bodyCell!.element as HTMLElement).style.getPropertyValue('--ctg-max-width')).toBe('200px');
+  });
+
   it('应该给空值一个占位而不是留白 当单元格为空时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: null }] });
     expect(await textOf(ctx)).toContain('—');

@@ -261,6 +261,42 @@ describe('CubeTable/logic 列视图', () => {
     expect(column.maxWidth).toBe(100);
   });
 
+  it('应该让显式区间优先于控件默认宽度 当日期或布尔列声明区间时', () => {
+    const time = view({ ...FIELDS.time, minWidth: 80, maxWidth: 160 });
+    expect(time.tableLayout).toBe('auto');
+    expect(time.width).toBe(165);
+    expect(time.minWidth).toBe(80);
+    expect(time.maxWidth).toBe(160);
+
+    const flag = view({ ...FIELDS.enable, minWidth: 84, maxWidth: 104 });
+    expect(flag.tableLayout).toBe('auto');
+    expect(flag.width).toBe(90);
+    expect(flag.minWidth).toBe(84);
+    expect(flag.maxWidth).toBe(104);
+  });
+
+  it('应该保持日期与布尔列原有定宽 当没有声明区间时', () => {
+    expect(view(FIELDS.time)).toMatchObject({ width: 165, tableLayout: 'fixed' });
+    expect(view(FIELDS.time).minWidth).toBeUndefined();
+    expect(view(FIELDS.enable)).toMatchObject({ width: 90, tableLayout: 'fixed' });
+    expect(view(FIELDS.enable).minWidth).toBeUndefined();
+  });
+
+  it('应该让显式固定宽度优先于区间 当同时给出 width 与 min/max 时', () => {
+    const column = view({ ...FIELDS.name, width: 180, minWidth: 120, maxWidth: 420 });
+    expect(column.tableLayout).toBe('fixed');
+    expect(column.width).toBe(180);
+    expect(column.minWidth).toBeUndefined();
+    expect(column.maxWidth).toBeUndefined();
+  });
+
+  it('应该把 width=auto 当作自适应列 当未声明区间时', () => {
+    const column = view({ ...FIELDS.name, width: 'auto' });
+    expect(column.tableLayout).toBe('auto');
+    expect(column.minWidth).toBe(120);
+    expect(column.maxWidth).toBe(420);
+  });
+
   it('应该只保留现存列并追加新列 当合并历史列序时', () => {
     expect(mergeColumnOrder(['Name', 'Count', 'Enable'], ['count', 'Removed', 'Name'])).toEqual([
       'Count',

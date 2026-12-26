@@ -28,22 +28,29 @@ public class LogController : ReadOnlyEntityController<XLog>
         // 精简列表：去掉扩展字段与冗余的用户相关字段；保留「成功/失败」作为日志结论列
         ListFields.RemoveField("Ex1", "Ex2", "Ex3", "Ex4", "Ex5", "Ex6", "CreateUserId", "CreateUser", "CreateUserName");
 
-        // 日志的行宽重心在「详细内容」：给足区间，宽屏时按内容撑开，避免 640px 上限提前舍弃可读空间
+        // 日志的行宽重心在「详细内容」，但详情列不能把其它列挤出视口：
+        // 1440 视口内容宽约 1158，九列最小宽 + 选择列 46 + 操作列 84 需 ≤ 1158；
+        // 超出上限后单行省略，悬停 title 可看全文，操作列仍保留查看详情入口。
+        if (ListFields.GetField("Category") is ListField categoryField)
+        {
+            categoryField.MinWidth = 84;
+            categoryField.MaxWidth = 140;
+        }
         if (ListFields.GetField("Remark") is ListField remarkField)
         {
             remarkField.DisplayName = "Detail content";
             remarkField.Header = "Detail content";
-            remarkField.MinWidth = 320;
-            remarkField.MaxWidth = 1200;
+            remarkField.MinWidth = 260;
+            remarkField.MaxWidth = 300;
         }
         if (ListFields.GetField("Action") is ListField actionField)
         {
-            actionField.MinWidth = 120;
-            actionField.MaxWidth = 220;
+            actionField.MinWidth = 88;
+            actionField.MaxWidth = 140;
         }
         if (ListFields.GetField("CreateTime") is ListField timeField)
         {
-            timeField.MinWidth = 90;
+            timeField.MinWidth = 80;
             timeField.MaxWidth = 160;
         }
 
@@ -60,9 +67,9 @@ public class LogController : ReadOnlyEntityController<XLog>
                 df.GetClass = e => (e as XLog).Success ? "success" : "danger";
                 // 日志结论列要看结论本身，不是可切换的开关：直接给出成功/失败文字
                 df.ItemType = "outcome";
-                // 结论只有两三个字；给区间让列宽稳定在文字宽度，避免被压成竖排
-                df.MinWidth = 90;
-                df.MaxWidth = 120;
+                // 结论只有两三个字；给区间让列宽稳定在徽章宽度，避免被压成竖排
+                df.MinWidth = 84;
+                df.MaxWidth = 104;
             }
         }
 
@@ -78,9 +85,15 @@ public class LogController : ReadOnlyEntityController<XLog>
                 df.Target = "_blank";
                 df.DataVisible = e => !(e as XLog).TraceId.IsNullOrEmpty();
 
-                df.MinWidth = 80;
-                df.MaxWidth = 160;
+                df.MinWidth = 60;
+                df.MaxWidth = 100;
             }
+        }
+
+        if (ListFields.GetField("UserName") is ListField userNameField)
+        {
+            userNameField.MinWidth = 92;
+            userNameField.MaxWidth = 130;
         }
 
         // 审计日志的 IP 与物理地址（对齐 MVC 列表的 IPToAddress 展示）。
@@ -92,7 +105,7 @@ public class LogController : ReadOnlyEntityController<XLog>
                 ip.DisplayName = "IP address";
                 ip.Header = "IP address";
                 ip.MinWidth = 110;
-                ip.MaxWidth = 180;
+                ip.MaxWidth = 140;
             }
 
             var address = ListFields.AddDataField("CreateAddress", "TraceId") as ListField;
@@ -102,8 +115,8 @@ public class LogController : ReadOnlyEntityController<XLog>
                 address.Header = "Physical address";
                 address.Type = typeof(String);
                 address.GetValue = e => e is XLog log ? log.CreateIP.IPToAddress() : String.Empty;
-                address.MinWidth = 120;
-                address.MaxWidth = 220;
+                address.MinWidth = 124;
+                address.MaxWidth = 150;
             }
         }
 
