@@ -791,6 +791,7 @@
 "Application {0} is not configured": "アプリケーション {0} が構成されていません"
 "Single sign-on": "シングル サインオン"
 "Details": "詳細"
+"Detail content": "詳細"
 "Avatar": "アバター"
 "Token": "トークン"
 "For security reasons, acting on behalf of a system administrator is not allowed": "セキュリティ上の理由から、システム管理者の代理として操作することはできません"

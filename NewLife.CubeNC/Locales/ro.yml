@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Aplicația {0} nu este configurată"
 "Single sign-on": "Autentificare unică"
 "Details": "Detalii"
+"Detail content": "Detalii"
 "Avatar": "Avatar"
 "Token": "token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Din motive de securitate, nu este permisă acționarea în numele unui administrator de sistem"

@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Sovellusta {0} ei ole määritetty"
 "Single sign-on": "Kertakirjautuminen"
 "Details": "Tiedot"
+"Detail content": "Tiedot"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Turvallisuussyistä järjestelmänvalvojan puolesta toimiminen ei ole sallittua"

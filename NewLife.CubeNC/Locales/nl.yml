@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Applicatie {0} is niet geconfigureerd"
 "Single sign-on": "Eenmalige aanmelding"
 "Details": "Details"
+"Detail content": "Details"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Uit veiligheidsoverwegingen is het niet toegestaan namens een systeembeheerder op te treden"

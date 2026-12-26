@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Aplikace {0} není nakonfigurována"
 "Single sign-on": "Jednotné přihlášení"
 "Details": "Podrobnosti"
+"Detail content": "Podrobnosti"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Z bezpečnostních důvodů není jednání jménem správce systému povoleno"

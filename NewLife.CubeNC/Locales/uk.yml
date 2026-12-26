@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Застосунок {0} не налаштовано"
 "Single sign-on": "Єдиний вхід"
 "Details": "Подробиці"
+"Detail content": "Подробиці"
 "Avatar": "Аватар"
 "Token": "Токен"
 "For security reasons, acting on behalf of a system administrator is not allowed": "З міркувань безпеки діяти від імені системного адміністратора заборонено"

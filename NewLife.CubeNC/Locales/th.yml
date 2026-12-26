@@ -791,6 +791,7 @@
 "Application {0} is not configured": "แอปพลิเคชัน {0} ยังไม่ได้กำหนดค่า"
 "Single sign-on": "การลงชื่อเข้าใช้ครั้งเดียว"
 "Details": "รายละเอียด"
+"Detail content": "รายละเอียด"
 "Avatar": "อวตาร"
 "Token": "โทเค็น"
 "For security reasons, acting on behalf of a system administrator is not allowed": "ด้วยเหตุผลด้านความปลอดภัย ไม่อนุญาตให้กระทำการในนามของผู้ดูแลระบบ"

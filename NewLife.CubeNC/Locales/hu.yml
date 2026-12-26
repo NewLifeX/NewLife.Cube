@@ -791,6 +791,7 @@
 "Application {0} is not configured": "A(z) {0} alkalmazás nincs konfigurálva"
 "Single sign-on": "Egyszeri bejelentkezés"
 "Details": "Részletek"
+"Detail content": "Részletek"
 "Avatar": "Profilkép"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Biztonsági okokból nem engedélyezett egy rendszergazda nevében eljárni"

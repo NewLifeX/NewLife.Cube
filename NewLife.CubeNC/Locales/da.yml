@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Programmet {0} er ikke konfigureret"
 "Single sign-on": "Enkeltlogon"
 "Details": "Detaljer"
+"Detail content": "Detaljer"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Af sikkerhedshensyn er det ikke tilladt at handle på vegne af en systemadministrator"

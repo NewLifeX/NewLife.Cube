@@ -791,6 +791,7 @@
 "Application {0} is not configured": "Η εφαρμογή {0} δεν έχει ρυθμιστεί"
 "Single sign-on": "Ενιαία σύνδεση"
 "Details": "Λεπτομέρειες"
+"Detail content": "Λεπτομέρειες"
 "Avatar": "Άβαταρ"
 "Token": "token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Για λόγους ασφαλείας, δεν επιτρέπεται η ενέργεια εκ μέρους διαχειριστή συστήματος"

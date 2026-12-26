@@ -791,6 +791,7 @@
 "Application {0} is not configured": "האפליקציה {0} אינה מוגדרת"
 "Single sign-on": "כניסה חד-פעמית"
 "Details": "פרטים"
+"Detail content": "פרטים"
 "Avatar": "תמונת פרופיל"
 "Token": "אסימון"
 "For security reasons, acting on behalf of a system administrator is not allowed": "מטעמי אבטחה, אין לפעול בשם מנהל מערכת"

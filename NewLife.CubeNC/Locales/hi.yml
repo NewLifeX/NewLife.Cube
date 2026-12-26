@@ -791,6 +791,7 @@
 "Application {0} is not configured": "एप्लिकेशन {0} कॉन्फ़िगर नहीं है"
 "Single sign-on": "सिंगल साइन-ऑन"
 "Details": "विवरण"
+"Detail content": "विवरण"
 "Avatar": "अवतार"
 "Token": "टोकन"
 "For security reasons, acting on behalf of a system administrator is not allowed": "सुरक्षा कारणों से सिस्टम प्रशासक की ओर से कार्य करने की अनुमति नहीं है"

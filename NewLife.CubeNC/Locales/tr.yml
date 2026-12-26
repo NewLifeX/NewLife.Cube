@@ -791,6 +791,7 @@
 "Application {0} is not configured": "{0} uygulaması yapılandırılmamış"
 "Single sign-on": "Tek oturum açma"
 "Details": "Ayrıntılar"
+"Detail content": "Ayrıntılar"
 "Avatar": "Avatar"
 "Token": "Token"
 "For security reasons, acting on behalf of a system administrator is not allowed": "Güvenlik nedeniyle, bir sistem yöneticisi adına işlem yapılmasına izin verilmez"
