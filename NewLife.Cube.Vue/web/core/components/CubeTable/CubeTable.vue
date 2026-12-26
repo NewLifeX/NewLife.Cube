@@ -369,21 +369,28 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   padding: 0;
 }
 
-/* 页头一行：标题/说明在左；新增统一放在下方工具栏最左侧 */
+/* 页头一行：标题在左、说明与总数在右；导入按钮跟随页头，超窄时允许整体换行 */
 .ct-page-head {
   flex-shrink: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 .ct-page-heading {
-  flex: 1 1 auto;
+  flex: 1 1 240px;
   min-width: 0;
+}
+.ct-page-import {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
 }
 .ct-share-banner {
   margin-bottom: 0;
@@ -484,11 +491,6 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 }
 
 @media (max-width: 760px) {
-  .ct-page-head {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 11px;
-  }
   .ct-filter,
   .ct-panel {
     border-radius: 14px;

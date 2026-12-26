@@ -187,16 +187,18 @@ watch(queryText, () => {
       @keydown.enter.self="onClick(item)"
     >
       <div class="cv-cards__icon" :style="{ backgroundColor: item.color || 'var(--el-color-primary)' }">
-        <el-icon v-if="item.icon" :size="18"><CardIcon :name="item.icon" /></el-icon>
+        <el-icon v-if="item.icon" :size="compact ? 11 : 18"><CardIcon :name="item.icon" /></el-icon>
       </div>
       <div class="cv-cards__main">
-        <div class="cv-cards__title">{{ item.title || item.key }}</div>
+        <div class="cv-cards__title" :title="failed ? t('chart.loadFailed') : (item.title || item.key)">
+          {{ item.title || item.key }}
+        </div>
         <div class="cv-cards__value">
           <template v-if="display(item).value != null">{{ display(item).value }}</template>
           <span v-else-if="failed" class="cv-cards__value--error" role="alert">
             <el-button link type="primary" :title="t('chart.loadFailed')" :loading="loading" @click.stop="load">{{ t('grid.retryList') }}</el-button>
           </span>
-          <el-skeleton v-else-if="(loading || initial) && item.value == null" :rows="0" animated style="width: 60px" />
+          <el-skeleton v-else-if="(loading || initial) && item.value == null" :rows="0" animated class="cv-cards__skeleton" />
           <template v-else>0</template>
           <span v-if="display(item).change" class="cv-cards__change" :class="display(item).changeType">
             {{ display(item).change }}
@@ -230,11 +232,12 @@ watch(queryText, () => {
 }
 .cv-cards--compact {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  overflow: visible;
   flex: 0 1 auto;
+  min-width: 0;
   max-width: 100%;
   margin-bottom: 0;
 }
@@ -244,27 +247,53 @@ watch(queryText, () => {
 }
 .cv-cards--compact .cv-cards__item {
   flex: 0 0 auto;
-  min-width: 132px;
-  padding: 6px 10px;
-  gap: 8px;
-  border-radius: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  gap: 5px;
+  border-radius: 999px;
+  box-sizing: border-box;
 }
 .cv-cards--compact .cv-cards__icon {
-  width: 28px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.cv-cards--compact .cv-cards__main {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .cv-cards--compact .cv-cards__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 8em;
   font-size: 11px;
-  line-height: 15px;
+  line-height: 16px;
 }
 .cv-cards--compact .cv-cards__value {
-  margin-top: 1px;
-  font-size: 15px;
-  line-height: 20px;
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .cv-cards--compact .cv-cards__change {
-  margin-left: 4px;
-  font-size: 11px;
+  margin-left: 0;
+  font-size: 10px;
+}
+.cv-cards--compact .cv-cards__chevron {
+  font-size: 12px;
+}
+.cv-cards--compact .cv-cards__skeleton {
+  width: 32px;
 }
 .cv-cards__item {
   min-width: 0;
@@ -331,6 +360,9 @@ watch(queryText, () => {
   font-size: 12px;
   font-weight: 400;
 }
+.cv-cards__skeleton {
+  width: 60px;
+}
 .cv-cards__change {
   margin-left: 6px;
   font-size: 12px;
@@ -352,6 +384,15 @@ watch(queryText, () => {
   .cv-cards > * {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
+  }
+}
+@media (max-width: 760px) {
+  .cv-cards--compact {
+    flex: 1 1 0;
+  }
+  .cv-cards--compact .cv-cards__item {
+    flex: 0 1 auto;
+    max-width: 100%;
   }
 }
 </style>

@@ -121,8 +121,8 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
         </div>
 
         <div v-for="c in expanded ? controls : controls.slice(0, 2)" :key="c.key" class="cts-item cts-cell">
-          <span class="cts-label">
-            {{ c.field.displayName || c.field.name }}
+          <span class="cts-label" :title="c.field.displayName || c.field.name">
+            <span class="cts-label-text">{{ c.field.displayName || c.field.name }}</span>
             <el-tooltip
               v-if="fieldDescription(c.field)"
               :content="fieldDescription(c.field)"
@@ -320,20 +320,26 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 </template>
 
 <style scoped>
-/* 外层 `.ct-filter` 提供卡片边框；搜索区自身只负责排版 */
+/* 外层 `.ct-filter` 提供卡片边框；搜索区自身只负责排版。
+   用容器查询决定换行：侧栏展开 / 浏览器缩放时按筛选卡自己的宽度算，不再被视口宽度误伤。 */
 .cts-wrap {
   flex-shrink: 0;
   background: transparent;
   overflow: hidden;
+  container-type: inline-size;
+  container-name: cts;
 }
-/* 关键字固定第一格，条件按元数据铺格，动作格固定右侧；窄屏逐级降列 */
+/* 关键字固定第一格，条件按元数据铺格，动作格固定右侧；容器真正变窄时才逐级降列。
+   筛选用 32px 控件（与工具栏按钮同高），标签与控件同行，减少一整行标签高度。 */
 .cts-grid {
+  --el-component-size: 32px;
+  --cube-select-height: 32px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   grid-auto-flow: row;
-  align-items: end;
-  gap: 11px 12px;
-  padding: 12px 14px 13px;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 6px 12px;
 }
 /* 只有关键字、没有其它条件时：关键字吃满，动作格贴右 */
 .cts-grid--solo {
@@ -350,17 +356,25 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 .cts-cell {
   min-width: 0;
 }
-/* 条件格：标签在上、控件在下，与设计稿的筛选卡一致 */
+/* 条件格：标签在左、控件在右，横向排布保持筛选卡单行高度 */
 .cts-item,
 .cts-keyword-cell {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
 }
 .cts-keyword {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.cts-item-body {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .cts-keyword :deep(.el-input__inner) {
   font-size: 13px;
@@ -375,24 +389,32 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
   border-top: 1px solid var(--el-border-color-lighter);
 }
 .cts-ctl {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   width: 100%;
 }
 .cts-label {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 17px;
+  max-width: 96px;
   font-size: 11.5px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.4;
   color: var(--el-text-color-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cts-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cts-help {
+  flex: none;
   color: var(--el-text-color-placeholder);
   font-size: 14px;
   cursor: help;
@@ -431,36 +453,33 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
   flex-wrap: wrap;
   gap: 4px;
 }
-/* 查询主按钮 36px 高、圆角 8px；重置/更多为文字按钮（设计稿的轻量动作） */
+/* 查询主按钮 32px 高、圆角 8px；重置/更多为文字按钮（设计稿的轻量动作） */
 .cts-actions :deep(.el-button) {
-  height: 36px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   margin-left: 0;
 }
 .cts-actions :deep(.el-button.is-text) {
-  padding: 0 8px;
+  padding: 0 7px;
 }
-@media (max-width: 1100px) {
-  .cts-grid {
+/* 按筛选卡自身宽度降列：桌面缩小 / 侧栏展开时，常见宽度仍保持一行「关键字+条件+查询」。 */
+@container cts (max-width: 640px) {
+  .cts-grid:not(.cts-grid--solo) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cts-grid--solo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cts-cell--end {
+  .cts-grid:not(.cts-grid--solo) .cts-cell--end {
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 760px) {
-  .cts-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: 12px;
-  }
+@container cts (max-width: 520px) {
+  .cts-grid:not(.cts-grid--solo),
   .cts-grid--solo {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px 9px;
   }
-  .cts-cell--end {
+  .cts-grid:not(.cts-grid--solo) .cts-cell--end,
+  .cts-grid--solo .cts-cell--end {
     grid-column: auto;
   }
   .cts-actions {

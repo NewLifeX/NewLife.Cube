@@ -311,7 +311,7 @@ describe('CubeTable 新增入口', () => {
     });
     await nextTick();
     await nextTick();
-    expect(wrapper.find('.lph-subtitle').text()).toContain('1,234');
+    expect(wrapper.find('.lph-right').text()).toContain('1,234');
   });
 
   it('应该隐藏页头写入口 当页面只读时', async () => {

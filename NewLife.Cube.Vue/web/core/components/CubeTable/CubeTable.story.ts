@@ -13,6 +13,7 @@ import { defineComponent, h, markRaw, type VNodeChild } from 'vue';
 import { ElButton } from 'element-plus';
 import { Cpu, DocumentCopy, Edit, FolderAdd, SwitchButton, VideoPlay, View, Warning } from '@element-plus/icons-vue';
 import CubeTable from './CubeTable.vue';
+import CardRow from '../../views/components/CardRow.vue';
 import { createCubeEngine } from '../../engine/createCubeEngine';
 import type { CubeEngineContext, CubeEngineDeps, CubePageMeta } from '../../engine/types';
 import type { CubeRowAction, CubeTableMetric } from './types';
@@ -312,6 +313,24 @@ const slotIcon = slotActionsStory((ctx) => [
   h(ElButton, { link: true, type: 'warning', icon: SwitchButton, title: '停用', 'aria-label': '停用' }),
 ]);
 
+/** 工具栏紧凑指标：4 个单行 chip 与工具栏按钮同排，验证窄屏时自动换行 */
+const inlineCardsStory = defineComponent({
+  name: 'CubeTableInlineCardsStory',
+  props: { context: { type: Object, required: true } },
+  setup(props) {
+    const cards = [
+      { key: 'all', title: '设备总数', icon: 'box', color: 'var(--el-color-primary)', value: '3' },
+      { key: 'run', title: '运行中', icon: 'video-play', color: 'var(--el-color-success)', value: '2' },
+      { key: 'stop', title: '停机待检', icon: 'warning', color: 'var(--el-color-warning)', value: '1' },
+      { key: 'zero', title: '今日新增', icon: 'data-line', color: 'var(--el-color-info)', value: '0' },
+    ];
+    return () =>
+      h(CubeTable as never, { context: props.context } as never, {
+        'inline-cards': () => h(CardRow, { compact: true, items: cards }),
+      });
+  },
+});
+
 export const stories = [
   // 测试状态：搜索栏 + 合并工具栏（操作 + 指标 + 视图控制）+ 主面板（表格 + 分页）；3 行数据、6 个搜索条件但未展开
   { id: 'CubeTable/Default', component: CubeTable, props: { context: engine() } },
@@ -327,6 +346,9 @@ export const stories = [
 
   // 测试状态：统计指标 —— 三个指标（含图标与环比）合并进工具栏左侧，右侧设置列齿轮 + 刷新
   { id: 'CubeTable/Metrics', component: CubeTable, props: { context: engine(), metrics: METRICS } },
+
+  // 测试状态：工具栏紧凑指标卡 —— 4 个单行 chip 与新增/视图控制同排
+  { id: 'CubeTable/InlineCards', component: inlineCardsStory, props: { context: engine() } },
 
   // 测试状态：只有 1 个搜索条件 —— 与 6 个条件同一套一体式搜索栏，差异只在展开后的行数
   { id: 'CubeTable/OneFilter', component: CubeTable, props: { context: engine({ searchLimit: 1 }) } },

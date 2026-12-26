@@ -138,10 +138,10 @@ const visible = computed(
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px 10px;
   flex-wrap: wrap;
-  min-height: var(--cube-density-toolbar-height, 54px);
-  padding: 6px 16px;
+  min-height: 44px;
+  padding: 4px 14px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--el-border-color-lighter);
   background: transparent;
@@ -149,10 +149,10 @@ const visible = computed(
 .ctt-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   flex-wrap: wrap;
   min-width: 0;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
 }
 .ctt-controls {
   display: flex;
@@ -181,9 +181,14 @@ const visible = computed(
 @media (max-width: 760px) {
   .ctt {
     align-items: flex-start;
-    padding: 8px 12px;
+    padding: 6px 12px;
+  }
+  .ctt-actions {
+    align-items: flex-start;
+    flex-basis: 100%;
   }
   .ctt-controls {
+    margin-left: 0;
     flex-wrap: wrap;
   }
   .cube-table .ctt-controls :deep(.el-button:not(.is-link):not(.is-text)) {

@@ -40,67 +40,118 @@ const totalText = computed(() => {
 
 <template>
   <header class="list-page-header">
-    <div class="lph-copy">
-      <div v-if="pageKicker" class="lph-kicker">{{ pageKicker }}</div>
-      <h1 class="lph-title">{{ pageTitle }}</h1>
-      <p v-if="description || totalText" class="lph-subtitle">
-        <span v-if="description">{{ description }}</span>
-        <span v-if="description && totalText" class="lph-sep" aria-hidden="true">·</span>
-        <span v-if="totalText" class="lph-total">{{ totalText }}</span>
-      </p>
+    <div class="lph-left">
+      <span v-if="pageKicker" class="lph-kicker">{{ pageKicker }}</span>
+      <h1 class="lph-title" :title="pageTitle">{{ pageTitle }}</h1>
+    </div>
+    <div v-if="description || totalText" class="lph-right">
+      <span v-if="description" class="lph-desc" :title="description">{{ description }}</span>
+      <span v-if="description && totalText" class="lph-sep" aria-hidden="true">·</span>
+      <span v-if="totalText" class="lph-total">{{ totalText }}</span>
     </div>
   </header>
 </template>
 
 <style lang="scss" scoped>
 /**
- * 页头：左对齐标题 + 说明；右侧动作由 CubeTable 的页头动作区承载（导入 / 新增）。
+ * 页头：严格单行。左侧分组眉题 + 标题；右侧说明 + 总数。
+ * 说明与标题都不换行，超长省略；窄屏隐藏说明与眉题，只留标题和总数。
+ * 导入按钮由 CubeTable 的页头动作区承载，与页头独立。
  */
 .list-page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
   min-width: 0;
 }
 
-.lph-copy {
+.lph-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
 .lph-kicker {
-  margin: 0 0 4px;
+  flex: none;
   color: var(--el-color-primary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .lph-title {
+  flex: 0 1 auto;
+  min-width: 4em;
   font-family: var(--el-font-family);
   font-size: 24px;
   font-weight: 650;
   color: var(--el-text-color-primary);
   letter-spacing: -0.01em;
   margin: 0;
-  line-height: 1.28;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.lph-subtitle {
+.lph-right {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  gap: 5px;
+  min-width: 0;
+  margin-left: auto;
   font-family: var(--el-font-family);
   font-size: 13px;
   font-weight: 400;
+  line-height: 1.5;
+}
+
+.lph-desc {
+  min-width: 0;
   color: var(--el-text-color-secondary);
-  margin: 4px 0 0;
-  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lph-sep {
+  flex: none;
   color: var(--el-text-color-placeholder);
 }
 
 .lph-total {
+  flex: none;
+  white-space: nowrap;
   color: var(--el-text-color-regular);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .list-page-header {
+    gap: 10px;
+  }
+
+  .lph-kicker,
+  .lph-desc,
+  .lph-sep {
+    display: none;
+  }
+
+  .lph-title {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .lph-right {
+    font-size: 12px;
+  }
 }
 </style>
