@@ -19,6 +19,19 @@ public class UserControllerSearchTests
     private sealed class ProbeUserTokenController : UserTokenController
     {
         public FieldCollection GetSearchFields() => OnGetFields(ViewKinds.Search, null!);
+        public FieldCollection GetListFields() => OnGetFields(ViewKinds.List, null!);
+    }
+
+    [Fact(DisplayName = "用户令牌列表_令牌列宽限制在300到360像素")]
+    public void UserTokenList_TokenColumn_HasWidthRange()
+    {
+        RuntimeHelpers.RunClassConstructor(typeof(UserTokenController).TypeHandle);
+        var controller = new ProbeUserTokenController();
+
+        var field = Assert.IsType<ListField>(controller.GetListFields().GetField("Token"));
+
+        Assert.Equal(300, field.MinWidth);
+        Assert.Equal(360, field.MaxWidth);
     }
 
     [Fact(DisplayName = "用户列表不再出现自指的用户搜索项，且已登录时保留关键字")]

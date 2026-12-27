@@ -158,6 +158,35 @@ public static class DatabaseHelper
             ("@p", provider), ("@openid", openid), ("@uid", userId), ("@now", now));
     }
 
+    /// <summary>写入一条用户令牌，返回记录编号</summary>
+    /// <param name="token">令牌值</param>
+    /// <param name="userId">归属用户编号</param>
+    /// <param name="url">地址</param>
+    /// <param name="tokenType">令牌类型</param>
+    /// <param name="expire">过期时间</param>
+    /// <returns>记录编号</returns>
+    public static Int32 SeedUserToken(String token, Int32 userId, String url, Int32 tokenType, DateTime expire)
+    {
+        const String sql = """
+            INSERT INTO UserToken (Token, Url, UserId, TokenType, Expire, Enable, Times, CreateUserId, CreateTime, UpdateUserId, UpdateTime)
+            VALUES (@token, @url, @uid, @type, @expire, 1, 0, @uid, @now, @uid, @now);
+            SELECT last_insert_rowid();
+            """;
+        var now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql,
+            ("@token", token), ("@url", url), ("@uid", userId), ("@type", tokenType),
+            ("@expire", expire.ToString("yyyy-MM-dd HH:mm:ss")), ("@now", now));
+    }
+
+    /// <summary>删除指定用户令牌（测试清理）</summary>
+    /// <param name="token">令牌值</param>
+    /// <returns>受影响行数</returns>
+    public static Int32 DeleteUserToken(String token)
+    {
+        const String sql = "DELETE FROM UserToken WHERE Token = @token; SELECT changes();";
+        return ExecuteScalarWrite<Int32>(MembershipWriteConnStr, sql, ("@token", token));
+    }
+
     #endregion
 
     #region OAuthLog 表查询

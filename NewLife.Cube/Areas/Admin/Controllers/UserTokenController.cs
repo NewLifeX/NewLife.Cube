@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NewLife.Cube.Entity;
+using NewLife.Cube.ViewModels;
 using NewLife.Web;
 using XCode.Membership;
 
@@ -14,6 +15,15 @@ namespace NewLife.Cube.Areas.Admin.Controllers;
 [Menu(0, false)]
 public class UserTokenController : EntityController<UserToken, UserTokenModel>
 {
+    static UserTokenController()
+    {
+        if (ListFields.GetField("Token") is ListField tokenField)
+        {
+            tokenField.MinWidth = 300;
+            tokenField.MaxWidth = 360;
+        }
+    }
+
     /// <summary>搜索数据集</summary>
     /// <param name="p">分页和筛选。</param>
     /// <returns></returns>

@@ -43,6 +43,7 @@
     <tbody>
         @foreach (var entity in Model)
         {
+            var isShare = entity.IsShareToken();
             var url = entity.Url + "";
             var query = "";
             var p = url.IndexOf('?');
@@ -61,13 +62,60 @@
                 {
                     <td class="text-center"><input type="checkbox" name="keys" value="@entity.Id" /></td>
                 }
-                <td>@entity.Token</td>
+                <td>
+                    <span style="display:block;max-width:360px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" title="@entity.Token">@entity.Token</span>
+                </td>
                 <td style="max-width:400px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;" title="@entity.Url">@entity.Url</td>
-                <td class="text-center"><a href="@(url+"/Html"+query)" target="_blank">@L.T("Page")</a></td>
-                <td class="text-center"><a href="@(url+"/Json"+query)" target="_blank">@L.T("Json data")</a></td>
-                <td class="text-center"><a href="@(url+"/Xml"+query)" target="_blank">@L.T("Xml data")</a></td>
-                <td class="text-center"><a href="@(url+"/Csv"+query)" target="_blank">@L.T("Csv data")</a></td>
-                <td class="text-center"><a href="@(url+"/Excel"+query)" target="_blank">@L.T("Excel data")</a></td>
+                <td class="text-center">
+                    @if (isShare)
+                    {
+                        <a href="@(url+"/Html"+query)" target="_blank">@L.T("Page")</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (isShare)
+                    {
+                        <a href="@(url+"/Json"+query)" target="_blank">@L.T("Json data")</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (isShare)
+                    {
+                        <a href="@(url+"/Xml"+query)" target="_blank">@L.T("Xml data")</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (isShare)
+                    {
+                        <a href="@(url+"/Csv"+query)" target="_blank">@L.T("Csv data")</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (isShare)
+                    {
+                        <a href="@(url+"/Excel"+query)" target="_blank">@L.T("Excel data")</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
                 <td class="text-center">@entity.UserName</td>
                 <td class="text-center">@entity.Expire.ToFullString("")</td>
                 <td class="text-center">

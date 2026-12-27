@@ -45,6 +45,7 @@
                 <tbody>
                     @foreach (var entity in Model)
                     {
+                        var isShare = entity.IsShareToken();
                         var url = entity.Url + "";
                         var query = "";
                         var p = url.IndexOf('?');
@@ -68,20 +69,65 @@
                                 </td>
                             }
                             <td>
-                                <span style="width:270px">
+                                <span style="display:block;width:360px;max-width:360px;">
                                     <div class="d-flex align-items-center">
                                         <div class="ml-4">
-                                            <div class="text-dark-75 fs-4 fw-bold mb-0">@entity.Token</div>
-                                            <a class="text-muted">@entity.Url</a>
+                                            <div class="text-dark-75 fs-4 fw-bold mb-0" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" title="@entity.Token">@entity.Token</div>
+                                            <a class="text-muted" style="display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" title="@entity.Url">@entity.Url</a>
                                         </div>
                                     </div>
                                 </span>
                             </td>
-                            <td><a href="@(url+"/Html"+query)" target="_blank">页面</a></td>
-                            <td><a href="@(url+"/Json"+query)" target="_blank">Json数据</a></td>
-                            <td><a href="@(url+"/Xml"+query)" target="_blank">Xml数据</a></td>
-                            <td><a href="@(url+"/Csv"+query)" target="_blank">Csv数据</a></td>
-                            <td><a href="@(url+"/Excel"+query)" target="_blank">Excel数据</a></td>
+                            <td>
+                                @if (isShare)
+                                {
+                                    <a href="@(url+"/Html"+query)" target="_blank">页面</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isShare)
+                                {
+                                    <a href="@(url+"/Json"+query)" target="_blank">Json数据</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isShare)
+                                {
+                                    <a href="@(url+"/Xml"+query)" target="_blank">Xml数据</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isShare)
+                                {
+                                    <a href="@(url+"/Csv"+query)" target="_blank">Csv数据</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isShare)
+                                {
+                                    <a href="@(url+"/Excel"+query)" target="_blank">Excel数据</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
                             <td>@entity.UserName</td>
                             <td>
                                 <span style="width:240px">
