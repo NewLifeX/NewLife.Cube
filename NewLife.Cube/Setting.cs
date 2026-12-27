@@ -669,10 +669,20 @@ public class CubeSetting : Config<CubeSetting>
     [Category("Storage")]
     public String ObjectStorageSecret { get; set; }
 
-    /// <summary>数据保留时间。审计日志与OAuth日志，默认30天</summary>
-    [Description("Data retention. Days to keep audit and OAuth logs, default 30")]
+    /// <summary>数据保留时间。无用户关联的系统日志，默认30天</summary>
+    [Description("System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup")]
     [Category("System")]
     public Int32 DataRetention { get; set; } = 30;
+
+    /// <summary>OAuth匿名日志保留时间。无用户关联的OAuth日志，默认7天</summary>
+    [Description("Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup")]
+    [Category("System")]
+    public Int32 OAuthLogRetention { get; set; } = 7;
+
+    /// <summary>用户相关数据保留时间。用户日志、通知记录和验证码记录，默认365天</summary>
+    [Description("User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely")]
+    [Category("System")]
+    public Int32 UserDataRetention { get; set; } = 365;
 
     /// <summary>文件保留时间。备份文件保留时间，默认15天</summary>
     [Description("File retention. Days to keep backup files, default 15")]

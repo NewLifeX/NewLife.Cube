@@ -620,5 +620,13 @@
   "When the password in the database is empty, any password can sign in",
   "Widget failed to load:",
   "Width",
-  "Xml data"
+  "Xml data",
+  "Data retention. Days to keep audit and OAuth logs, default 30",
+  "Anonymous OAuth log retention",
+  "Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup",
+  "OAuth log retention",
+  "System log retention",
+  "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup",
+  "User data retention",
+  "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely"
 ]

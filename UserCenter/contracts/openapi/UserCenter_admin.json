@@ -14402,7 +14402,25 @@
               "integer",
               "string"
             ],
-            "description": "数据保留时间。审计日志与OAuth日志，默认30天",
+            "description": "数据保留时间。无用户关联的系统日志，默认30天",
+            "format": "int32"
+          },
+          "oAuthLogRetention": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "OAuth匿名日志保留时间。无用户关联的OAuth日志，默认7天",
+            "format": "int32"
+          },
+          "userDataRetention": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "用户相关数据保留时间。用户日志、通知记录和验证码记录，默认365天",
             "format": "int32"
           },
           "fileRetention": {

@@ -69,6 +69,33 @@ public class ConfigAndDbTests
         // 配置对象本身同步生效
         Assert.Equal(old, CubeSetting.Current.TokenExpire);
     }
+
+    [Fact(DisplayName = "系统配置_分级保留天数保存为独立参数")]
+    public void CubeSetting_Retention_SavesIndependently()
+    {
+        var set = CubeSetting.Current;
+        var oldOAuth = set.OAuthLogRetention;
+        var oldUser = set.UserDataRetention;
+        try
+        {
+            set.OAuthLogRetention = 9;
+            set.UserDataRetention = 400;
+            set.Save();
+
+            var oauth = Parameter.FindByUserIdAndCategoryAndName(0, "Cube", nameof(CubeSetting.OAuthLogRetention));
+            var user = Parameter.FindByUserIdAndCategoryAndName(0, "Cube", nameof(CubeSetting.UserDataRetention));
+            Assert.NotNull(oauth);
+            Assert.NotNull(user);
+            Assert.Contains("9", oauth.Value);
+            Assert.Contains("400", user.Value);
+        }
+        finally
+        {
+            set.OAuthLogRetention = oldOAuth;
+            set.UserDataRetention = oldUser;
+            set.Save();
+        }
+    }
     #endregion
 
     #region SYS-4 数据库管理
@@ -109,4 +136,3 @@ public class ConfigAndDbTests
     }
     #endregion
 }
-

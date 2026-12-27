@@ -668,7 +668,14 @@
     "Welcome back",
     "When the password in the database is empty",
     "Widget failed to load",
-    "Xml接口"
+    "Xml接口",
+    "Anonymous OAuth log retention",
+    "Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup",
+    "OAuth log retention",
+    "System log retention",
+    "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup",
+    "User data retention",
+    "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely"
   ],
   "perLanguage": {
     "ar": [],

@@ -303,7 +303,14 @@
     "OAuth登录。OAuth总登录数",
     "OAuth配置。需要连接的OAuth认证方",
     "OAuth日志。用于记录OAuth客户端请求，同时Id作为state，避免向OAuthServer泄漏本机Url",
-    "URL路径。支持*模糊匹配，多个逗号隔开"
+    "URL路径。支持*模糊匹配，多个逗号隔开",
+    "Anonymous OAuth log retention",
+    "Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup",
+    "OAuth log retention",
+    "System log retention",
+    "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup",
+    "User data retention",
+    "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely"
   ],
   "perLanguage": {
     "ar": [],
