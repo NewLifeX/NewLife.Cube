@@ -1,4 +1,4 @@
-﻿using NewLife.Cube.Entity;
+using NewLife.Cube.Entity;
 using NewLife.Log;
 using NewLife.Security;
 using NewLife.Threading;
@@ -15,7 +15,11 @@ namespace NewLife.Cube.Services;
 /// <param name="tracer">链路追踪器</param>
 public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHostedService
 {
+    private const Int32 BatchSize = 1000;
+    private const Int32 MaxRowsPerBucket = 10000;
     private TimerX _timer;
+    private readonly CancellationTokenSource _stop = new();
+    private Int32 _running;
 
     /// <summary>
     /// 开始
@@ -39,6 +43,7 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
     /// <returns>释放定时器后完成的异步任务</returns>
     public Task StopAsync(CancellationToken cancellationToken)
     {
+        _stop.Cancel();
         _timer.TryDispose();
 
         return Task.CompletedTask;
@@ -46,37 +51,108 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
 
     private void DoWork(Object state)
     {
-        TrimData();
-        TrimFile();
-    }
+        if (_stop.IsCancellationRequested) return;
+        if (Interlocked.Exchange(ref _running, 1) != 0) return;
 
-    private void TrimData()
-    {
-        var set = setting;
-        if (set.DataRetention <= 0) return;
-
-        // 保留数据的起点
-        var time = DateTime.Now.AddDays(-set.DataRetention);
-
-        using var span = tracer?.NewSpan("DataRetention", new { time });
         try
         {
-            var rs = OAuthLog.DeleteBefore(time, 10000);
-            XTrace.WriteLine(L.TLog("Deleted OAuthLog rows before [{0}]: {1:n0}", time.ToFullString(), rs));
+            TrimDataCore(DateTime.Now, _stop.Token, BatchSize, MaxRowsPerBucket);
+            TrimFile();
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _running, 0);
+        }
+    }
 
-            rs = AppLog.DeleteBefore(time);
-            XTrace.WriteLine(L.TLog("Deleted AppLog rows before [{0}]: {1:n0}", time.ToFullString(), rs));
+    private Int32 TrimDataCore(DateTime now, CancellationToken cancellationToken, Int32 batchSize, Int32 maxRowsPerBucket)
+    {
+        if (batchSize <= 0) batchSize = BatchSize;
+        if (maxRowsPerBucket <= 0) maxRowsPerBucket = MaxRowsPerBucket;
 
-            rs = DeleteLogBefore(time);
-            XTrace.WriteLine(L.TLog("Deleted Log rows before [{0}]: {1:n0}", time.ToFullString(), rs));
+        using var span = tracer?.NewSpan("DataRetention", new { now, batchSize, maxRowsPerBucket });
+        var total = 0;
+
+        // 系统日志：无用户关联的应用日志、审计日志
+        if (setting.DataRetention > 0)
+        {
+            var cutoff = now.AddDays(-setting.DataRetention);
+            total += TrimBucket("AppLog.System", cutoff, batchSize, maxRowsPerBucket, AppLog.DeleteSystemBefore, cancellationToken);
+            total += TrimBucket("Log.System", cutoff, batchSize, maxRowsPerBucket, DeleteLogSystemBefore, cancellationToken);
+        }
+
+        // 无用户的 OAuth 外部访问日志，单独采用更短的保留时间
+        if (setting.OAuthLogRetention > 0)
+        {
+            var cutoff = now.AddDays(-setting.OAuthLogRetention);
+            total += TrimBucket("OAuthLog.Anonymous", cutoff, batchSize, maxRowsPerBucket, OAuthLog.DeleteAnonymousBefore, cancellationToken);
+        }
+
+        // 用户相关日志和业务记录共用较长保留期
+        if (setting.UserDataRetention > 0)
+        {
+            var cutoff = now.AddDays(-setting.UserDataRetention);
+            total += TrimBucket("OAuthLog.User", cutoff, batchSize, maxRowsPerBucket, OAuthLog.DeleteUserBefore, cancellationToken);
+            total += TrimBucket("AppLog.User", cutoff, batchSize, maxRowsPerBucket, AppLog.DeleteUserBefore, cancellationToken);
+            total += TrimBucket("Log.User", cutoff, batchSize, maxRowsPerBucket, DeleteLogUserBefore, cancellationToken);
+            total += TrimBucket("NotificationRecord", cutoff, batchSize, maxRowsPerBucket, NotificationRecord.DeleteClosedBefore, cancellationToken);
+            total += TrimBucket("VerifyCodeRecord", cutoff, batchSize, maxRowsPerBucket, (date, rows) => VerifyCodeRecord.DeleteExpiredBefore(date, now, rows), cancellationToken);
+        }
+
+        return total;
+    }
+
+#pragma warning disable XC0001 // 保持对当前 XCode NuGet 包的编译兼容，清理条件集中在数据保留服务内
+    private static Int32 DeleteLogSystemBefore(DateTime date, Int32 maximumRows) => DeleteLogBefore(date, false, maximumRows);
+
+    private static Int32 DeleteLogUserBefore(DateTime date, Int32 maximumRows) => DeleteLogBefore(date, true, maximumRows);
+
+    private static Int32 DeleteLogBefore(DateTime date, Boolean userRelated, Int32 maximumRows)
+    {
+        var snow = XLog.Meta.Factory.Snow;
+        Expression exp = snow != null ? XLog._.Id < snow.GetId(date) : XLog._.CreateTime < date;
+        exp &= userRelated ? XLog._.CreateUserId > 0 : XLog._.CreateUserId <= 0;
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return XLog.Delete(exp, maximumRows);
+    }
+#pragma warning restore XC0001
+
+    private Int32 TrimBucket(String bucket, DateTime cutoff, Int32 batchSize, Int32 maxRows, Func<DateTime, Int32, Int32> delete, CancellationToken cancellationToken)
+    {
+        var total = 0;
+        using var span = tracer?.NewSpan("DataRetention." + bucket, new { cutoff, batchSize, maxRows });
+
+        try
+        {
+            while (total < maxRows && !cancellationToken.IsCancellationRequested)
+            {
+                var limit = Math.Min(batchSize, maxRows - total);
+                var rows = delete(cutoff, limit);
+                if (rows <= 0) break;
+
+                total += rows;
+                if (rows < limit) break;
+
+                if (total < maxRows && !cancellationToken.IsCancellationRequested)
+                {
+                    var interval = XCodeSetting.Current.BatchInterval;
+                    if (interval > 0 && cancellationToken.WaitHandle.WaitOne(interval)) break;
+                }
+            }
+
+            XTrace.WriteLine("DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}{4}",
+                bucket, total, cutoff.ToFullString(), maxRows, total >= maxRows ? " (capped)" : "");
         }
         catch (Exception ex)
         {
             span?.SetError(ex, null);
+            XTrace.WriteLine("DataRetention {0}: failed after deleting {1:n0} rows: {2}", bucket, total, ex.Message);
+            XTrace.WriteException(ex);
         }
-    }
 
-    static Int32 DeleteLogBefore(DateTime date) => XLog.DeleteBefore(date);
+        return total;
+    }
 
     private void TrimFile()
     {

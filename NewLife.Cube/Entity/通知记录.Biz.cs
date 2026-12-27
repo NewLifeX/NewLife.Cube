@@ -696,4 +696,27 @@ public partial class NotificationRecord : Entity<NotificationRecord>
         return FindAll(exp, page);
     }
     #endregion
+
+    #region 数据清理
+    /// <summary>删除指定日期之前的终态通知记录</summary>
+    /// <remarks>待发送、发送中以及仍可重试的失败记录不删除；已软删、成功、跳过或重试耗尽的失败记录可以清理。</remarks>
+    /// <param name="date">保留时间点</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteClosedBefore(DateTime date, Int32 maximumRows = 0)
+    {
+        // 2=成功，3=失败，4=跳过；0待发送和1发送中不是终态
+        var success = 2;
+        var failed = 3;
+        var skipped = 4;
+        var exp = _.Id < Meta.Factory.Snow.GetId(date)
+            & (_.Deleted == true
+                | _.Status == success
+                | _.Status == skipped
+                | (_.Status == failed & _.Attempts >= 3));
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(exp, maximumRows);
+    }
+    #endregion
 }

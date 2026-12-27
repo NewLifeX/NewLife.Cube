@@ -137,4 +137,20 @@ public partial class VerifyCodeRecord : Entity<VerifyCodeRecord>
     }
 
     #endregion
+
+    #region 数据清理
+    /// <summary>删除指定日期之前已经过期的验证码记录</summary>
+    /// <param name="date">保留时间点</param>
+    /// <param name="now">当前时间，用于判断验证码是否过期</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteExpiredBefore(DateTime date, DateTime now, Int32 maximumRows = 0)
+    {
+        var exp = _.Id < Meta.Factory.Snow.GetId(date)
+            & (_.ExpireTime.IsNull() | _.ExpireTime <= now);
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(exp, maximumRows);
+    }
+    #endregion
 }

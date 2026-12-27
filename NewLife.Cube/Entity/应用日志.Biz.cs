@@ -109,9 +109,38 @@ public partial class AppLog : Entity<AppLog>
         return log;
     }
 
+    /// <summary>删除指定日期之前的系统应用日志</summary>
+    /// <remarks>包括未完成的匿名授权、外部请求留下的空动作和应用凭证日志，不依赖会被自动填充的创建者字段。</remarks>
+    /// <param name="date">保留时间点</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteSystemBefore(DateTime date, Int32 maximumRows = 0)
+    {
+        var where = _.Id < Meta.Factory.Snow.GetId(date)
+            & (_.Action.IsNullOrEmpty() | _.Action == "Authorize" | _.Action == "ClientCredentials");
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(where, maximumRows);
+    }
+
+    /// <summary>删除指定日期之前的用户应用日志</summary>
+    /// <remarks>除明确的未完成授权、应用凭证和空动作外均视为用户相关，未知的新动作不会被提前清理。</remarks>
+    /// <param name="date">保留时间点</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteUserBefore(DateTime date, Int32 maximumRows = 0)
+    {
+        var where = _.Id < Meta.Factory.Snow.GetId(date)
+            & _.Action.NotIsNullOrEmpty() & _.Action != "Authorize" & _.Action != "ClientCredentials";
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(where, maximumRows);
+    }
+
     /// <summary>删除指定日期之前的数据</summary>
     /// <param name="date"></param>
     /// <returns></returns>
+    [Obsolete("Use DeleteSystemBefore or DeleteUserBefore to apply the configured retention policy.")]
     public static Int32 DeleteBefore(DateTime date) => Delete(_.Id < Meta.Factory.Snow.GetId(date) & _.Action == "Authorize" & _.CreateUser.IsNull());
     #endregion
 }

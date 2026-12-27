@@ -76,8 +76,8 @@ public class OAuthLogTests
         Assert.DoesNotContain(outside, e => e.Id == hit.Id);
     }
 
-    [Fact(DisplayName = "OAuth日志_按时间批量清理旧日志并保留最近记录")]
-    public void OAuthLog_DeleteBefore_RemovesOldRows()
+    [Fact(DisplayName = "OAuth日志_受限清理匿名旧日志并保留最近记录")]
+    public void OAuthLog_DeleteAnonymousBefore_RemovesOldRows()
     {
         using var _ = TestConnections.Use("Cube", "MapTo=Membership");
         var provider = Unique("DingTalk");
@@ -87,7 +87,7 @@ public class OAuthLogTests
         var recent = new OAuthLog { Id = OAuthLog.Meta.Factory.Snow.GetId(now.AddDays(-2)), Provider = provider, UserId = 0, Success = true, CreateTime = now.AddDays(-2) };
         recent.Insert();
 
-        var count = OAuthLog.DeleteBefore(now.AddDays(-10), 1000);
+        var count = OAuthLog.DeleteAnonymousBefore(now.AddDays(-10), 1000);
 
         Assert.True(count >= 1);
         Assert.Null(OAuthLog.FindById(old.Id));

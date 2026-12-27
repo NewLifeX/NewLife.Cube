@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
 using System.Threading;
 using NewLife.Cube.Entity;
@@ -160,36 +159,43 @@ public class ApplicationManagementTests
         Assert.Equal(2, byApp.Count);
     }
 
-    [Fact(DisplayName = "应用日志_按日期清理只删除旧匿名授权日志")]
-    public void AppLog_DeleteBefore_OnlyOldAnonymousAuthorize()
+    [Fact(DisplayName = "应用日志保留_按动作区分系统与用户并忽略自动创建者")]
+    public void AppLog_DeleteBefore_SeparatesSystemAndUserActions()
     {
         using var _ = TestConnections.Use("Cube", "MapTo=Membership");
 
         var app = CreateApp();
         var now = DateTime.Now;
-        var cutoff = now.AddDays(-10);
+        var systemCutoff = now.AddDays(-10);
+        var userCutoff = now.AddDays(-20);
 
         // 旧日志用远小于雪崩编号的随机区间编号，避免与其它用例产生的行冲突
         var baseId = NewLife.Security.Rand.Next(1_000_000, 9_000_000);
         var oldAuthorize = new AppLog { Id = baseId, AppId = app.Id, Action = "Authorize", Success = true, CreateTime = now.AddDays(-30) };
         oldAuthorize.Insert();
-        var oldToken = new AppLog { Id = baseId + 1, AppId = app.Id, Action = "Token", Success = true, CreateTime = now.AddDays(-30) };
-        oldToken.Insert();
+        var oldUser = new AppLog { Id = baseId + 1, AppId = app.Id, Action = "GetResult", Success = true, CreateTime = now.AddDays(-30) };
+        oldUser.Insert();
         var recent = new AppLog { Id = AppLog.Meta.Factory.Snow.GetId(DateTime.Now), AppId = app.Id, Action = "Authorize", Success = true, CreateTime = now.AddDays(-1) };
         recent.Insert();
-        var oldBound = new AppLog { Id = baseId + 2, AppId = app.Id, Action = "Authorize", Success = true, CreateTime = now.AddDays(-30), CreateUser = "tester" };
-        oldBound.Insert();
+        var recentUser = new AppLog { Id = AppLog.Meta.Factory.Snow.GetId(DateTime.Now), AppId = app.Id, Action = "GetResult", Success = true, CreateTime = now.AddDays(-1) };
+        recentUser.Insert();
 
-        // 匿名授权日志必须没有创建者；用户拦截器可能补上当前登录用户，这里直接改库还原匿名态
-        AppLog.Meta.Session.Dal.Execute($"Update AppLog Set CreateUser=null Where Id={baseId}", CommandType.Text);
+        // 真实写入路径会自动填 CreateUser，旧授权日志仍应作为系统日志清理
+        Assert.False(AppLog.FindById(oldAuthorize.Id).CreateUser.IsNullOrEmpty());
 
-        var count = AppLog.DeleteBefore(cutoff);
+        var systemCount = AppLog.DeleteSystemBefore(systemCutoff, 1000);
 
-        Assert.True(count >= 1, $"应至少删除 1 条旧匿名授权日志，实际 {count}");
-        Assert.Null(AppLog.FindById(oldAuthorize.Id));
-        Assert.NotNull(AppLog.FindById(oldToken.Id));
+        Assert.True(systemCount >= 1, $"应至少删除 1 条旧授权日志，实际 {systemCount}");
+        Assert.Equal(0, AppLog.FindCount(AppLog._.Id == oldAuthorize.Id));
+        Assert.NotNull(AppLog.FindById(oldUser.Id));
         Assert.NotNull(AppLog.FindById(recent.Id));
-        Assert.NotNull(AppLog.FindById(oldBound.Id));
+        Assert.NotNull(AppLog.FindById(recentUser.Id));
+
+        var userCount = AppLog.DeleteUserBefore(userCutoff, 1000);
+
+        Assert.True(userCount >= 1, $"应至少删除 1 条旧用户日志，实际 {userCount}");
+        Assert.Equal(0, AppLog.FindCount(AppLog._.Id == oldUser.Id));
+        Assert.NotNull(AppLog.FindById(recentUser.Id));
     }
     #endregion
 
@@ -238,8 +244,6 @@ public class ApplicationManagementTests
     }
     #endregion
 }
-
-
 
 
 

@@ -8,12 +8,12 @@ using Xunit;
 namespace NewLife.Cube.Tests.Services;
 
 /// <summary>
-/// 覆盖 <see cref="OAuthLog"/> 的保留清理逻辑，验证旧日志会按批次删除且保留最近日志。
+/// 覆盖 <see cref="OAuthLog"/> 的保留清理逻辑，验证匿名与用户关联记录分开清理。
 /// </summary>
 public class OAuthLogRetentionTests
 {
     [Fact]
-    public void DeleteBefore_DeletesOldRowsInBatches()
+    public void DeleteByRetention_SeparatesAnonymousAndUserRows()
     {
         var dbFile = Path.Combine(Path.GetTempPath(), $"OAuthLogRetentionTests_{Guid.NewGuid():N}.db");
         // 用连接作用域临时把 Cube 指向独立库：切换时会清掉 DAL 与实体会话缓存，
@@ -54,11 +54,17 @@ public class OAuthLogRetentionTests
             };
             recent.Insert();
 
-            var count = OAuthLog.DeleteBefore(now.AddDays(-10), 100);
+            var anonymous = OAuthLog.DeleteAnonymousBefore(now.AddDays(-10), 100);
 
-            Assert.Equal(2, count);
-            Assert.Null(OAuthLog.FindById(oldAnonymous.Id));
-            Assert.Null(OAuthLog.FindById(oldBound.Id));
+            Assert.Equal(1, anonymous);
+            Assert.Equal(0, OAuthLog.FindCount(OAuthLog._.Id == oldAnonymous.Id));
+            Assert.NotNull(OAuthLog.FindById(oldBound.Id));
+            Assert.NotNull(OAuthLog.FindById(recent.Id));
+
+            var user = OAuthLog.DeleteUserBefore(now.AddDays(-10), 100);
+
+            Assert.Equal(1, user);
+            Assert.Equal(0, OAuthLog.FindCount(OAuthLog._.Id == oldBound.Id));
             Assert.NotNull(OAuthLog.FindById(recent.Id));
         }
         finally
@@ -74,6 +80,4 @@ public class OAuthLogRetentionTests
         }
     }
 }
-
-
 

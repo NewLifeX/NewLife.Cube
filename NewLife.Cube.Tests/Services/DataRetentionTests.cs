@@ -1,84 +1,543 @@
 using System;
-using System.Data;
+using System.IO;
 using System.Reflection;
-using System.Threading.Tasks;
+using System.Threading;
 using NewLife.Cube;
 using NewLife.Cube.Entity;
 using NewLife.Cube.Services;
+using NewLife.Cube.Services.Notifications;
 using NewLife.Cube.Tests.Common;
-using NewLife.Cube.Tests.Membership;
+using XCode;
+using XCode.DataAccessLayer;
 using XCode.Membership;
 using Xunit;
+using XLog = XCode.Membership.Log;
 
 namespace NewLife.Cube.Tests.Services;
 
 /// <summary>
-/// BASE-6 数据保留策略测试。覆盖按保留天数清理 OAuth 日志、应用日志与系统日志，以及关闭保留时不删除数据。
-/// 清理入口为后台服务私有方法，这里通过反射直接调用，避免等待定时器。
+/// BASE-6 数据保留策略测试。覆盖三个保留窗口、按记录分类、通知终态、验证码过期、独立开关、预算和异常隔离。
 /// </summary>
 [Collection("TenantAuth")]
 public class DataRetentionTests
 {
-    private readonly TenantAuthFixture _fx;
+    private const String Provider = "RetentionTest";
+    private static Int32 _idSequence;
 
-    /// <summary>实例化</summary>
-    /// <param name="fixture">多租户认证夹具。复用其 SQLite 库</param>
-    public DataRetentionTests(TenantAuthFixture fixture) => _fx = fixture;
-
-    private static void TrimData(DataRetentionService service)
+    #region 辅助
+    private sealed class RetentionDb : IDisposable
     {
-        var method = typeof(DataRetentionService).GetMethod("TrimData", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(method);
-        method.Invoke(service, null);
+        private readonly IDisposable _cube;
+        private readonly IDisposable _log;
+        private readonly String _file;
+
+        public DAL Dal { get; }
+
+        public RetentionDb()
+        {
+            _file = Path.Combine(Path.GetTempPath(), $"CubeRetentionTests_{Guid.NewGuid():N}.db");
+            _cube = TestConnections.Use("Cube", $"Data Source={_file}");
+            _log = TestConnections.Use("Log", "MapTo=Cube");
+            Dal = DAL.Create("Cube");
+            Dal.SetTables(
+                (IDataTable)App.Meta.Table.DataTable.Clone(),
+                (IDataTable)AppLog.Meta.Table.DataTable.Clone(),
+                (IDataTable)OAuthLog.Meta.Table.DataTable.Clone(),
+                (IDataTable)NotificationRecord.Meta.Table.DataTable.Clone(),
+                (IDataTable)VerifyCodeRecord.Meta.Table.DataTable.Clone(),
+                (IDataTable)XLog.Meta.Table.DataTable.Clone());
+        }
+
+        public void Dispose()
+        {
+            _log.Dispose();
+            _cube.Dispose();
+            foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
+            {
+                try
+                {
+                    var file = _file + suffix;
+                    if (File.Exists(file)) File.Delete(file);
+                }
+                catch
+                {
+                    // 临时库清理失败不影响测试结论
+                }
+            }
+        }
     }
 
-    [Fact(DisplayName = "数据保留_按天数清理过期日志并保留最近数据")]
-    public void TrimData_DeletesOldAndKeepsRecent()
+    private static CubeSetting CreateSetting(Int32 data = 30, Int32 oauth = 7, Int32 user = 365) => new()
     {
-        using var _ = TestConnections.Use("Cube", "MapTo=Membership");
+        DataRetention = data,
+        OAuthLogRetention = oauth,
+        UserDataRetention = user,
+    };
 
-        var set = CubeSetting.Current;
-        var oldRetention = set.DataRetention;
-        set.DataRetention = 1;
+    private static DateTime NextIdTime(DateTime time) => time.AddMilliseconds(Interlocked.Increment(ref _idSequence));
+
+    private static Int32 TrimData(DataRetentionService service, DateTime now, CancellationToken cancellationToken = default, Int32 batchSize = 1000, Int32 maxRows = 10000)
+    {
+        var method = typeof(DataRetentionService).GetMethod("TrimDataCore", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(method);
+
         try
         {
-            var now = DateTime.Now;
-            var app = new App { Name = "ret_" + Guid.NewGuid().ToString("N")[..8], DisplayName = "保留策略测试", Enable = true };
-            app.Insert();
+            return (Int32)method!.Invoke(service, [now, cancellationToken, batchSize, maxRows])!;
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            throw ex.InnerException;
+        }
+    }
 
-            // 应用日志：仅“匿名 + Authorize”才在清理范围内
-            var oldAppLog = new AppLog { Id = AppLog.Meta.Factory.Snow.GetId(now.AddDays(-30).AddMinutes(-1)), AppId = app.Id, Action = "Authorize", Success = true, CreateTime = now.AddDays(-30) };
-            oldAppLog.Insert();
-            var recentAppLog = new AppLog { Id = AppLog.Meta.Factory.Snow.GetId(now.AddMinutes(1)), AppId = app.Id, Action = "Authorize", Success = true, CreateTime = now };
-            recentAppLog.Insert();
-            AppLog.Meta.Session.Dal.Execute($"Update AppLog Set CreateUser=null Where Id={oldAppLog.Id}", CommandType.Text);
+    private static App CreateApp(RetentionDb db)
+    {
+        var app = new App { Name = "ret_" + Guid.NewGuid().ToString("N")[..8], DisplayName = "保留策略测试", Enable = true };
+        app.Insert();
+        return app;
+    }
 
-            // OAuth 日志
-            var oldOAuthLog = new OAuthLog { Id = OAuthLog.Meta.Factory.Snow.GetId(now.AddDays(-30)), Provider = "RetentionTest", Success = true, CreateTime = now.AddDays(-30) };
-            oldOAuthLog.Insert();
-            var recentOAuthLog = new OAuthLog { Id = OAuthLog.Meta.Factory.Snow.GetId(now.AddMinutes(-1)), Provider = "RetentionTest", Success = true, CreateTime = now.AddMinutes(-1) };
-            recentOAuthLog.Insert();
+    private static OAuthLog InsertOAuth(DateTime time, Int32 userId = 0, Int32 connectId = 0, Boolean success = false)
+    {
+        var log = new OAuthLog
+        {
+            Id = OAuthLog.Meta.Factory.Snow.GetId(NextIdTime(time)),
+            Provider = Provider,
+            UserId = userId,
+            ConnectId = connectId,
+            Action = "Login",
+            Success = success,
+            CreateTime = time,
+            CreateIP = "127.0.0.1",
+        };
+        log.Insert();
+        return log;
+    }
 
-            // 系统日志（无创建者的旧日志）
-            var oldLog = new XCode.Membership.Log { Id = (Int32)(XCode.Membership.Log.Meta.Factory.Snow.GetId(now.AddDays(-30).AddMinutes(-2)) % Int32.MaxValue), Action = "RetentionTest", Success = true, CreateTime = now.AddDays(-30) };
-            oldLog.Insert();
-            var recentLog = new XCode.Membership.Log { Action = "RetentionTest", Success = true, CreateTime = now };
-            recentLog.Insert();
+    private static AppLog InsertAppLog(App app, DateTime time, String action, Boolean success = true)
+    {
+        var log = new AppLog
+        {
+            Id = AppLog.Meta.Factory.Snow.GetId(NextIdTime(time)),
+            AppId = app.Id,
+            Action = action,
+            Success = success,
+            ClientId = "RetentionTest",
+            CreateTime = time,
+        };
+        log.Insert();
+        return log;
+    }
 
-            TrimData(new DataRetentionService(set, null!));
+    private static XLog InsertLog(DateTime time, Int32 userId, String action)
+    {
+        var log = new XLog
+        {
+            Id = XLog.Meta.Factory.Snow.GetId(NextIdTime(time)),
+            Category = "RetentionTest",
+            Action = action,
+            Success = true,
+            CreateUserId = userId,
+            CreateUser = userId > 0 ? "tester" : null,
+            CreateTime = time,
+            Remark = action,
+        };
+        log.Insert();
 
-            Assert.Null(AppLog.FindById(oldAppLog.Id));
-            Assert.NotNull(AppLog.FindById(recentAppLog.Id));
-            Assert.Null(OAuthLog.FindById(oldOAuthLog.Id));
-            Assert.NotNull(OAuthLog.FindById(recentOAuthLog.Id));
-            // 系统日志表主键为自增编号，与按雪崩时间比较的清理条件不可比，这里只验证清理流程不因它中断
+        // UserFilter 可能按当前测试用户覆盖创建者，这里明确还原系统/用户两类记录
+        DAL.Create("Log").Execute($"Update Log Set CreateUserId={userId}, CreateUser={(userId > 0 ? "'tester'" : "Null")} Where Id={log.Id}");
+        return log;
+    }
+
+    private static NotificationRecord InsertNotification(DateTime time, NotificationStatus status, Boolean deleted = false, Int32 attempts = 0, Boolean read = false)
+    {
+        var record = new NotificationRecord
+        {
+            Id = NotificationRecord.Meta.Factory.Snow.GetId(NextIdTime(time)),
+            TenantId = 1,
+            BizId = "ret_" + Guid.NewGuid().ToString("N"),
+            Action = "RetentionTest",
+            Channel = NotificationChannels.InApp,
+            UserId = 1,
+            Title = "保留策略测试",
+            Status = (Int32)status,
+            Attempts = attempts,
+            Deleted = deleted,
+            Read = read,
+            Success = status == NotificationStatus.Success,
+            CreateTime = time,
+            ExpireTime = time.AddYears(100),
+        };
+        record.Insert();
+        return record;
+    }
+
+    private static VerifyCodeRecord InsertVerify(DateTime time, DateTime expireTime)
+    {
+        var record = new VerifyCodeRecord
+        {
+            Id = VerifyCodeRecord.Meta.Factory.Snow.GetId(NextIdTime(time)),
+            TenantId = 1,
+            Action = "login",
+            Channel = NotificationChannels.Sms,
+            UserId = 0,
+            Target = "13800000000",
+            Success = true,
+            ExpireTime = expireTime,
+            CreateTime = time,
+        };
+        record.Insert();
+        return record;
+    }
+
+    private static Boolean ExistsOAuth(Int64 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return OAuthLog.FindCount(OAuthLog._.Id == id) > 0;
+    }
+
+    private static Boolean ExistsAppLog(Int64 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return AppLog.FindCount(AppLog._.Id == id) > 0;
+    }
+
+    private static Boolean ExistsLog(Int64 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return XLog.FindCount(XLog._.Id == id) > 0;
+    }
+
+    private static Boolean ExistsNotification(Int64 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return NotificationRecord.FindCount(NotificationRecord._.Id == id) > 0;
+    }
+
+    private static Boolean ExistsVerify(Int64 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return VerifyCodeRecord.FindCount(VerifyCodeRecord._.Id == id) > 0;
+    }
+    #endregion
+
+    #region 配置
+    [Fact(DisplayName = "保留策略_默认值为系统30天匿名OAuth7天用户数据365天")]
+    public void RetentionDefaults_AreConfiguredAsPlanned()
+    {
+        var set = new CubeSetting();
+
+        Assert.Equal(30, set.DataRetention);
+        Assert.Equal(7, set.OAuthLogRetention);
+        Assert.Equal(365, set.UserDataRetention);
+    }
+    #endregion
+
+    #region 日志分类
+    [Fact(DisplayName = "保留策略_三类日志按记录归属采用30天7天和365天窗口")]
+    public void TrimData_LogTablesFollowPerRecordPolicy()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting();
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+
+        // OAuthLog：匿名7天，用户关联365天
+        var anonOld = InsertOAuth(now.AddDays(-8));
+        var anonRecent = InsertOAuth(now.AddDays(-6));
+        var anonVeryOld = InsertOAuth(now.AddDays(-400));
+        var userWithin = InsertOAuth(now.AddDays(-8), userId: 7, success: true);
+        var userOld = InsertOAuth(now.AddDays(-400), userId: 7, success: true);
+        var connectOld = InsertOAuth(now.AddDays(-400), connectId: 9);
+        var userWithinLong = InsertOAuth(now.AddDays(-200), userId: 8, success: true);
+
+        // AppLog：明确的系统/外部动作30天；其余动作（包括未知动作）365天
+        var authorizeOld = InsertAppLog(app, now.AddDays(-31), "Authorize");
+        var authorizeStored = AppLog.FindById(authorizeOld.Id);
+        Assert.False(authorizeStored.CreateUser.IsNullOrEmpty());
+        var clientOld = InsertAppLog(app, now.AddDays(-31), "ClientCredentials");
+        var emptyOld = InsertAppLog(app, now.AddDays(-31), "");
+        var systemRecent = InsertAppLog(app, now.AddDays(-29), "Authorize");
+        var getResultWithin = InsertAppLog(app, now.AddDays(-31), "GetResult");
+        var getResultOld = InsertAppLog(app, now.AddDays(-400), "GetResult");
+        var getTokenOld = InsertAppLog(app, now.AddDays(-400), "GetToken");
+        var passwordOld = InsertAppLog(app, now.AddDays(-400), "Password", false);
+        var refreshOld = InsertAppLog(app, now.AddDays(-400), "RefreshToken");
+        var futureWithin = InsertAppLog(app, now.AddDays(-200), "FutureAction");
+        var futureOld = InsertAppLog(app, now.AddDays(-400), "FutureAction");
+
+        // XLog：CreateUserId=0 的系统日志30天，用户审计365天
+        var systemLogOld = InsertLog(now.AddDays(-31), 0, "SystemOld");
+        var systemLogRecent = InsertLog(now.AddDays(-29), 0, "SystemRecent");
+        var userLogWithin = InsertLog(now.AddDays(-200), 7, "UserWithin");
+        var userLogOld = InsertLog(now.AddDays(-400), 7, "UserOld");
+
+        var deleted = TrimData(service, now);
+        Assert.True(deleted >= 11);
+
+        Assert.False(ExistsOAuth(anonOld.Id));
+        Assert.False(ExistsOAuth(anonVeryOld.Id));
+        Assert.True(ExistsOAuth(anonRecent.Id));
+        Assert.True(ExistsOAuth(userWithin.Id));
+        Assert.False(ExistsOAuth(userOld.Id));
+        Assert.False(ExistsOAuth(connectOld.Id));
+        Assert.True(ExistsOAuth(userWithinLong.Id));
+
+        Assert.False(ExistsAppLog(authorizeOld.Id));
+        Assert.False(ExistsAppLog(clientOld.Id));
+        Assert.False(ExistsAppLog(emptyOld.Id));
+        Assert.True(ExistsAppLog(systemRecent.Id));
+        Assert.True(ExistsAppLog(getResultWithin.Id));
+        Assert.False(ExistsAppLog(getResultOld.Id));
+        Assert.False(ExistsAppLog(getTokenOld.Id));
+        Assert.False(ExistsAppLog(passwordOld.Id));
+        Assert.False(ExistsAppLog(refreshOld.Id));
+        Assert.True(ExistsAppLog(futureWithin.Id));
+        Assert.False(ExistsAppLog(futureOld.Id));
+
+        Assert.False(ExistsLog(systemLogOld.Id));
+        Assert.True(ExistsLog(systemLogRecent.Id));
+        Assert.True(ExistsLog(userLogWithin.Id));
+        Assert.False(ExistsLog(userLogOld.Id));
+    }
+    #endregion
+
+    #region 通知与验证码
+    [Fact(DisplayName = "保留策略_通知只清终态并保留待发送发送中和可重试失败")]
+    public void TrimData_NotificationsFollowClosedStatePolicy()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 0, oauth: 0, user: 365);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+
+        var successOld = InsertNotification(now.AddDays(-366), NotificationStatus.Success, read: false);
+        var successWithin = InsertNotification(now.AddDays(-200), NotificationStatus.Success);
+        var skippedOld = InsertNotification(now.AddDays(-366), NotificationStatus.Skipped);
+        var failedExhausted = InsertNotification(now.AddDays(-366), NotificationStatus.Failed, attempts: 3);
+        var failedRetryable = InsertNotification(now.AddDays(-400), NotificationStatus.Failed, attempts: 2);
+        var pendingOld = InsertNotification(now.AddDays(-400), NotificationStatus.Pending);
+        var sendingOld = InsertNotification(now.AddDays(-400), NotificationStatus.Sending, attempts: 1);
+        var deletedOld = InsertNotification(now.AddDays(-400), NotificationStatus.Pending, deleted: true);
+
+        TrimData(service, now);
+
+        Assert.False(ExistsNotification(successOld.Id));
+        Assert.True(ExistsNotification(successWithin.Id));
+        Assert.False(ExistsNotification(skippedOld.Id));
+        Assert.False(ExistsNotification(failedExhausted.Id));
+        Assert.True(ExistsNotification(failedRetryable.Id));
+        Assert.True(ExistsNotification(pendingOld.Id));
+        Assert.True(ExistsNotification(sendingOld.Id));
+        Assert.False(ExistsNotification(deletedOld.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_验证码只清超过保留期且已经过期的记录")]
+    public void TrimData_VerificationCodesRequireExpiry()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 0, oauth: 0, user: 365);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+
+        var expiredOld = InsertVerify(now.AddDays(-366), now.AddDays(-365));
+        var expiredWithin = InsertVerify(now.AddDays(-200), now.AddDays(-199));
+        var activeOld = InsertVerify(now.AddDays(-366), now.AddDays(1));
+        var expiredRecent = InsertVerify(now.AddDays(-1), now.AddHours(-1));
+        var noExpiryOld = InsertVerify(now.AddDays(-366), DateTime.MinValue);
+
+        TrimData(service, now);
+
+        Assert.False(ExistsVerify(expiredOld.Id));
+        Assert.True(ExistsVerify(expiredWithin.Id));
+        Assert.True(ExistsVerify(activeOld.Id));
+        Assert.True(ExistsVerify(expiredRecent.Id));
+        Assert.False(ExistsVerify(noExpiryOld.Id));
+    }
+    #endregion
+
+    #region 开关与预算
+    [Theory(DisplayName = "保留策略_关闭用户数据保留不影响系统和匿名OAuth清理")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void TrimData_DisabledUserDataKeepsUserRecordsButStillCleansSystemAndOAuth(Int32 retention)
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 30, oauth: 7, user: retention);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+
+        var oauthAnon = InsertOAuth(now.AddDays(-8));
+        var oauthUser = InsertOAuth(now.AddDays(-400), userId: 7);
+        var appSystem = InsertAppLog(app, now.AddDays(-31), "Authorize");
+        var appUser = InsertAppLog(app, now.AddDays(-400), "GetResult");
+        var logUser = InsertLog(now.AddDays(-400), 7, "UserOld");
+        var notice = InsertNotification(now.AddDays(-400), NotificationStatus.Success);
+        var verify = InsertVerify(now.AddDays(-400), now.AddDays(-399));
+
+        TrimData(service, now);
+
+        Assert.False(ExistsOAuth(oauthAnon.Id));
+        Assert.False(ExistsAppLog(appSystem.Id));
+        Assert.True(ExistsOAuth(oauthUser.Id));
+        Assert.True(ExistsAppLog(appUser.Id));
+        Assert.True(ExistsLog(logUser.Id));
+        Assert.True(ExistsNotification(notice.Id));
+        Assert.True(ExistsVerify(verify.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_匿名OAuth保留为0时只跳过匿名OAuth清理")]
+    public void TrimData_DisabledOAuthRetentionKeepsAnonymousOAuth()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 30, oauth: 0, user: 365);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+
+        var anon = InsertOAuth(now.AddDays(-400));
+        var user = InsertOAuth(now.AddDays(-400), userId: 7);
+        var appSystem = InsertAppLog(app, now.AddDays(-31), "Authorize");
+
+        TrimData(service, now);
+
+        Assert.True(ExistsOAuth(anon.Id));
+        Assert.False(ExistsOAuth(user.Id));
+        Assert.False(ExistsAppLog(appSystem.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_系统日志保留为0时仍清匿名OAuth和用户数据")]
+    public void TrimData_DisabledSystemRetentionStillCleansOtherCategories()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 0, oauth: 7, user: 365);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+
+        var appSystem = InsertAppLog(app, now.AddDays(-31), "Authorize");
+        var logSystem = InsertLog(now.AddDays(-31), 0, "SystemOld");
+        var anon = InsertOAuth(now.AddDays(-8));
+        var user = InsertOAuth(now.AddDays(-400), userId: 7);
+
+        TrimData(service, now);
+
+        Assert.True(ExistsAppLog(appSystem.Id));
+        Assert.True(ExistsLog(logSystem.Id));
+        Assert.False(ExistsOAuth(anon.Id));
+        Assert.False(ExistsOAuth(user.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_每桶按批和总预算删除并把剩余留给下一轮")]
+    public void TrimData_RespectsPerBucketBudget()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 30, oauth: 0, user: 0);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+        var ids = new Int64[25];
+        for (var i = 0; i < ids.Length; i++) ids[i] = InsertAppLog(app, now.AddDays(-31), "Authorize").Id;
+
+        var first = TrimData(service, now, batchSize: 5, maxRows: 12);
+        var remaining = 0;
+        foreach (var id in ids)
+            if (ExistsAppLog(id)) remaining++;
+        Assert.Equal(12, first);
+        Assert.Equal(13, remaining);
+
+        var second = TrimData(service, now, batchSize: 5, maxRows: 12);
+        remaining = 0;
+        foreach (var id in ids)
+            if (ExistsAppLog(id)) remaining++;
+        Assert.Equal(12, second);
+        Assert.Equal(1, remaining);
+
+        var third = TrimData(service, now, batchSize: 5, maxRows: 12);
+        remaining = 0;
+        foreach (var id in ids)
+            if (ExistsAppLog(id)) remaining++;
+        Assert.Equal(1, third);
+        Assert.Equal(0, remaining);
+    }
+
+    [Fact(DisplayName = "保留策略_已取消时不再开始删除")]
+    public void TrimData_CanceledDoesNotDelete()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 30, oauth: 0, user: 0);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+        var row = InsertAppLog(app, now.AddDays(-31), "Authorize");
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var deleted = TrimData(service, now, cts.Token);
+
+        Assert.Equal(0, deleted);
+        Assert.True(ExistsAppLog(row.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_上一轮未结束时跳过重入")]
+    public void DoWork_SkipsWhenAlreadyRunning()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting(data: 30, oauth: 0, user: 0);
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+        var row = InsertAppLog(app, now.AddDays(-31), "Authorize");
+
+        var field = typeof(DataRetentionService).GetField("_running", BindingFlags.Instance | BindingFlags.NonPublic);
+        var method = typeof(DataRetentionService).GetMethod("DoWork", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        Assert.NotNull(method);
+        field!.SetValue(service, 1);
+        try
+        {
+            method!.Invoke(service, [null]);
         }
         finally
         {
-            set.DataRetention = oldRetention;
+            field.SetValue(service, 0);
         }
+
+        Assert.True(ExistsAppLog(row.Id));
     }
 
+    [Fact(DisplayName = "保留策略_单桶异常不影响其他桶继续清理")]
+    public void TrimData_OneBucketFailureDoesNotBlockOthers()
+    {
+        using var db = new RetentionDb();
+        var set = CreateSetting();
+        var service = new DataRetentionService(set, null!);
+        var now = DateTime.Now;
+        var app = CreateApp(db);
+
+        var appSystem = InsertAppLog(app, now.AddDays(-31), "Authorize");
+        var anon = InsertOAuth(now.AddDays(-8));
+        var appUser = InsertAppLog(app, now.AddDays(-400), "GetResult");
+        var verify = InsertVerify(now.AddDays(-400), now.AddDays(-399));
+        var logSystem = InsertLog(now.AddDays(-31), 0, "SystemOld");
+
+        // 只移除审计日志表，Log.System/Log.User 会失败；后续通知和验证码桶仍必须继续
+        db.Dal.Execute("Drop Table Log");
+        var deleted = TrimData(service, now);
+
+        Assert.Equal(4, deleted);
+        Assert.False(ExistsAppLog(appSystem.Id));
+        Assert.False(ExistsOAuth(anon.Id));
+        Assert.False(ExistsAppLog(appUser.Id));
+        Assert.False(ExistsVerify(verify.Id));
+        Assert.NotNull(logSystem);
+    }
+    #endregion
+
+    #region 备份时间解析
     [Theory(DisplayName = "保留期文件名解析_兼容zip库文件与journal附属文件")]
     [InlineData("Cube_20261210000005.zip", 2026, 12, 10)]
     [InlineData("Cube_20261210000005.db", 2026, 12, 10)]
@@ -98,32 +557,5 @@ public class DataRetentionTests
 
         Assert.Equal(fallback, DataRetentionService.GetBackupTime("download-1234abcd", fallback));
     }
-
-    [Fact(DisplayName = "数据保留_关闭保留策略时不删除任何数据")]
-    public void TrimData_Disabled_KeepsAll()
-    {
-        using var _ = TestConnections.Use("Cube", "MapTo=Membership");
-
-        var set = CubeSetting.Current;
-        var oldRetention = set.DataRetention;
-        set.DataRetention = 0;
-        try
-        {
-            var log = new OAuthLog { Id = OAuthLog.Meta.Factory.Snow.GetId(DateTime.Now.AddDays(-90)), Provider = "RetentionOff", Success = true, CreateTime = DateTime.Now.AddDays(-90) };
-            log.Insert();
-
-            TrimData(new DataRetentionService(set, null!));
-
-            Assert.NotNull(OAuthLog.FindById(log.Id));
-        }
-        finally
-        {
-            set.DataRetention = oldRetention;
-        }
-    }
+    #endregion
 }
-
-
-
-
-

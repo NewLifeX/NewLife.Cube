@@ -149,10 +149,37 @@ public partial class OAuthLog : Entity<OAuthLog>
     #endregion
 
     #region 业务操作
+    /// <summary>删除指定日期之前的匿名 OAuth 日志</summary>
+    /// <remarks>仅清理未关联任何用户的请求，例如失败的第三方登录和未完成授权。</remarks>
+    /// <param name="date">保留时间点</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteAnonymousBefore(DateTime date, Int32 maximumRows = 0)
+    {
+        var where = _.Id < Meta.Factory.Snow.GetId(date) & _.UserId <= 0 & _.ConnectId <= 0;
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(where, maximumRows);
+    }
+
+    /// <summary>删除指定日期之前的用户 OAuth 日志</summary>
+    /// <remarks>已关联用户或第三方绑定连接的记录按用户数据保留策略清理。</remarks>
+    /// <param name="date">保留时间点</param>
+    /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+    /// <returns>清理行数</returns>
+    public static Int32 DeleteUserBefore(DateTime date, Int32 maximumRows = 0)
+    {
+        var where = _.Id < Meta.Factory.Snow.GetId(date) & (_.UserId > 0 | _.ConnectId > 0);
+
+        using var scope = EntityFilterScope.SuppressAll();
+        return Delete(where, maximumRows);
+    }
+
     /// <summary>删除指定日期之前的数据</summary>
     /// <param name="date">保留时间点</param>
     /// <param name="maximumRows">每次清理最多删除的行数，0 表示不限制</param>
     /// <returns></returns>
+    [Obsolete("Use DeleteAnonymousBefore or DeleteUserBefore to apply the configured retention policy.")]
     public static Int32 DeleteBefore(DateTime date, Int32 maximumRows = 0)
     {
         var where = _.Id < Meta.Factory.Snow.GetId(date);
