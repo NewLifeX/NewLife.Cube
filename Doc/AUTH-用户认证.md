@@ -334,6 +334,7 @@ UserService.ResetPassword
 - JWT：`accessToken` + `refreshToken`；`POST /Auth/Refresh` 刷新（自动轮换 + 旧令牌黑名单防重放）
 - 登录令牌的 `UserToken.Expire` 取访问令牌与刷新令牌中较晚的到期时间：记住登录为 365 天，普通登录为刷新令牌的 7 天（刷新令牌自身签名期限不变）。访问校验同时检查 JWT 未过期和令牌记录未停用、未过期；旧记录不按 JWT 反推，仍以库里的 `Expire` 为准
 - 用户令牌通过 `TokenType` 区分登录、列表分享、附件分享和手工接口令牌；注销、强制下线、刷新轮换和分享撤销在把 `Enable` 改为 false 后，会清除实体缓存和单对象缓存，后续校验重新读取数据库
+- 在线服务另有独立定时任务，每 10 分钟把已过期的有限有效期用户令牌改为停用，不依赖在线统计；数据保留服务按 `UserDataRetention`（默认 365 天）删除过期或已停用超过保留期的令牌。会话访问仍以 `Expire` 和启用状态为准
 - 官方 Vue 皮肤在 `configs/config.ts` 启用 `auth.tokenRefresh`：访问令牌过期收到 401 后，用刷新令牌与用户名换取新令牌并重放原请求一次；SSO 回跳认证片段同时携带 `refresh_token` 与 `u`，SSO 登录同样具备刷新资格（`SsoSafeDomains` 需只包含可信站点）；密码登录需勾选“记住我”
 - 滑动续期仅对纯 Cookie 来源的令牌生效；Bearer 请求由前端持有访问令牌并走 `/Auth/Refresh`，避免服务端静默轮换 Cookie 时吊销当前令牌
 - MVC Cookie：`token-{系统名}`（`TokenCookie` 控制）；`LogoutAll` 支持全局注销

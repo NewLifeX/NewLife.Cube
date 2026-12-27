@@ -1,6 +1,6 @@
 # 数据保留
 
-魔方内置 `DataRetentionService` 定时清理过期日志、通知记录和验证码记录，并清理过期备份文件。服务随应用启动，无需额外注册。
+魔方内置 `DataRetentionService` 定时清理过期日志、通知记录、验证码记录和已失效用户令牌，并清理过期备份文件。服务随应用启动，无需额外注册。
 
 ## 执行方式
 
@@ -19,7 +19,7 @@
 |---|---:|---:|---|
 | `DataRetention` | Int32 | 30 | 无用户关联的系统日志：普通 `AppLog` 系统/外部动作、`Log` 表中 `CreateUserId<=0` 的记录 |
 | `OAuthLogRetention` | Int32 | 7 | 仅无用户关联的 `OAuthLog`（`UserId<=0` 且 `ConnectId<=0`） |
-| `UserDataRetention` | Int32 | 365 | 用户关联的 `OAuthLog`、`AppLog`、`Log` 用户审计，以及 `NotificationRecord`、`VerifyCodeRecord` |
+| `UserDataRetention` | Int32 | 365 | 用户关联的 `OAuthLog`、`AppLog`、`Log` 用户审计，`NotificationRecord`、`VerifyCodeRecord`，以及已失效的 `UserToken` |
 | `FileRetention` | Int32 | 15 | 备份文件保留天数 |
 | `FileRetentionSize` | Int32 | 1024 | 备份文件保留大小下限，单位 KB；小于该值的文件不删除 |
 
@@ -65,6 +65,12 @@
 
 只清理同时满足“超过 `UserDataRetention`”且已验证过期的记录：`ExpireTime` 为空或早于当前时间。仍有效的验证码无论配置多短都不删。短信/邮件验证码的实际校验使用缓存，数据库记录用于生命周期和审计，清理旧记录不影响验证码功能。
 
+## 用户令牌
+
+`OnlineService` 用独立定时器每 10 分钟停用有限有效期且已经到期的 `UserToken`，默认首次在启动约 10 秒后执行。这个定时器不复用在线会话清理，不受在线人数、在线统计开关或 `UserDataRetention` 影响；它只更新管理状态，过期校验仍由访问和刷新流程负责。
+
+`DataRetentionService` 在 `UserDataRetention>0` 时，以“当前时间减保留天数”为截止点清理 `UserToken`：`Expire` 早于截止点的过期记录，或者 `Enable=false` 且 `UpdateTime` 早于截止点的已停用记录。仍有效的令牌、永不过期令牌，以及已停用但未超过保留期的记录都不删除。停用和删除后都会清除实体缓存和单对象缓存，让后续校验重新读取数据库。
+
 ## 限量与批处理
 
 SQLite 的 `BuildDeleteSql` 使用 `rowid IN (SELECT rowid ... LIMIT n)` 实现真正的分批删除。此前 SQLite 方言没有重写该方法，`maximumRows` 被忽略，会退化为一条无上限 `DELETE`，大表清理时长时间占用写锁。
@@ -76,10 +82,10 @@ SQLite 的 `BuildDeleteSql` 使用 `rowid IN (SELECT rowid ... LIMIT n)` 实现�
 | 每批行数 | 1,000 |
 | 批间暂停 | 100ms，复用 `XCodeSetting.BatchInterval` |
 | 每个清理桶每轮上限 | 10,000 行 |
-| 清理桶数量 | 8 个（三张日志表各系统/用户 + 通知 + 验证码） |
-| 每轮总上限 | 最多 80,000 行 |
+| 清理桶数量 | 9 个（三张日志表各系统/用户 + 通知 + 验证码 + 用户令牌） |
+| 每轮总上限 | 最多 90,000 行 |
 
-删除桶为：`OAuthLog.Anonymous`、`OAuthLog.User`、`AppLog.System`、`AppLog.User`、`Log.System`、`Log.User`、`NotificationRecord`、`VerifyCodeRecord`。删不完的旧记录留给下一轮；每桶记录实际删除数、是否达到预算和异常。预算不足时不会一次删除整张表。
+删除桶为：`OAuthLog.Anonymous`、`OAuthLog.User`、`AppLog.System`、`AppLog.User`、`Log.System`、`Log.User`、`NotificationRecord`、`VerifyCodeRecord`、`UserToken`。删不完的旧记录留给下一轮；每桶记录实际删除数、是否达到预算和异常。预算不足时不会一次删除整张表。
 
 ## 备份文件清理
 
