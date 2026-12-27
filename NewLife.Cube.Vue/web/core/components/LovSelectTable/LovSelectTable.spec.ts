@@ -128,7 +128,7 @@ function buildLovMeta(): LovListMeta {
   };
 }
 
-// 打开弹窗并等待异步取数完成（watch(dialogVisible) → fetchListData）
+// 打开弹窗并等待异步取数完成（watch(dialogVisible) → loadListData）
 async function openDialog(
   wrapper: ReturnType<typeof mount>,
   multiple = false,

@@ -100,11 +100,11 @@
         :page-sizes="[10, 20, 50, 100]"
         :size="size"
         layout="total, sizes, prev, pager, next, jumper"
-        @current-change="fetchListData"
+        @current-change="loadListData"
         @size-change="
           (s: number) => {
             pageSize = s;
-            fetchListData();
+            loadListData();
           }
         "
       />
@@ -268,23 +268,23 @@ watch(
         currentValue.value = props.modelValue as string | number | undefined;
       }
       currentPage.value = 1;
-      fetchListData();
+      loadListData();
     }
   },
 );
 
 function searchData() {
   currentPage.value = 1;
-  fetchListData();
+  loadListData();
 }
 
 function resetSearch() {
   searchParams.value = {};
   currentPage.value = 1;
-  fetchListData();
+  loadListData();
 }
 
-async function fetchListData() {
+async function loadListData() {
   tableLoading.value = true;
   try {
     const listConfig = props.lovMeta?.listConfig || null;
