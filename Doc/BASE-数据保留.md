@@ -1,251 +1,97 @@
 # 数据保留
 
-魔方内置数据保留服务（`DataRetentionService`），定时清理过期的日志数据和备份文件，防止数据库和磁盘空间无限增长。该服务实现 `IHostedService`，随应用启动自动运行，无需额外配置。
+魔方内置 `DataRetentionService` 定时清理过期日志、通知记录和验证码记录，并清理过期备份文件。服务随应用启动，无需额外注册。
 
-## 服务架构
+## 执行方式
 
-`DataRetentionService` 位于 `NewLife.CubeNC/Services/DataRetentionService.cs`，使用 `TimerX` 定时器驱动。
+- 启动约 10 秒后先执行一次，此后按小时周期执行。
+- 同一进程内不允许上一轮尚未结束时重入。
+- 每轮只取一次当前时间，再为各类数据计算独立截止时间。
+- 停止服务时在批次之间检查取消信号；已开始的单批删除允许完成提交。
+- 各类清理独立执行、独立计数、独立捕获异常。某张表失败不影响其它类别。
+- 数据清理和备份文件清理互不影响，可分别关闭。
 
-```csharp
-public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHostedService
-{
-    private TimerX _timer;
+## 保留配置
 
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        // 每天随机时刻执行，间隔1小时
-        _timer = new TimerX(DoWork, null,
-            DateTime.Today.AddMinutes(Rand.Next(60)),
-            3600 * 1000)
-        { Async = true };
+配置位于魔方设置中心“系统”分组，由 `CubeSetting` 提供，运行时通过 `DbConfigProvider` 保存到参数表（`Category=Cube`）。
 
-        // 启动后10秒临时执行一次
-        TimerX.Delay(DoWork, 10_000);
+| 配置项 | 类型 | 默认值 | 适用范围 |
+|---|---:|---:|---|
+| `DataRetention` | Int32 | 30 | 无用户关联的系统日志：普通 `AppLog` 系统/外部动作、`Log` 表中 `CreateUserId<=0` 的记录 |
+| `OAuthLogRetention` | Int32 | 7 | 仅无用户关联的 `OAuthLog`（`UserId<=0` 且 `ConnectId<=0`） |
+| `UserDataRetention` | Int32 | 365 | 用户关联的 `OAuthLog`、`AppLog`、`Log` 用户审计，以及 `NotificationRecord`、`VerifyCodeRecord` |
+| `FileRetention` | Int32 | 15 | 备份文件保留天数 |
+| `FileRetentionSize` | Int32 | 1024 | 备份文件保留大小下限，单位 KB；小于该值的文件不删除 |
 
-        return Task.CompletedTask;
-    }
+每个数据保留项 `<=0` 只关闭对应类别清理；`FileRetention<=0` 只关闭备份文件清理。`DataRetention` 保留旧的配置名和值，用于普通系统日志；OAuth 匿名外部记录不再跟随它，而由 `OAuthLogRetention` 单独控制。
 
-    public Task StopAsync(CancellationToken cancellationToken)
-    {
-        _timer.TryDispose();
-        return Task.CompletedTask;
-    }
+## 按记录分类
 
-    private void DoWork(Object state)
-    {
-        TrimData();    // 清理日志数据
-        TrimFile();    // 清理备份文件
-    }
-}
-```
+不能按表名或 `CreateUser` 判断是否用户日志：三张日志表都同时存在外部噪声和用户记录，且 `AppLog` 的 `CreateUser` 会被 `UserFilter` 在写入时自动填充，匿名授权也会带非空创建者。
 
-### 执行策略
+| 数据 | 系统/外部规则 | 用户规则 |
+|---|---|---|
+| `OAuthLog` | `UserId<=0` 且 `ConnectId<=0`，按 `OAuthLogRetention`（7 天） | `UserId>0` 或 `ConnectId>0`，按 `UserDataRetention`（365 天） |
+| `AppLog` | `Action` 为空、`Authorize` 或 `ClientCredentials`，按 `DataRetention`（30 天） | 其余动作（`GetResult`、`GetToken`、`Password`、`RefreshToken` 及未知新动作），按 `UserDataRetention` |
+| `Log`（XCode 审计日志） | `CreateUserId<=0`，按 `DataRetention` | `CreateUserId>0`，按 `UserDataRetention` |
 
-| 参数 | 值 | 说明 |
-|------|-----|------|
-| 首次执行 | 启动后 10 秒 | 通过 `TimerX.Delay` 快速触发一次 |
-| 定时执行 | 每天随机分钟 | `DateTime.Today.AddMinutes(Rand.Next(60))` 避免集群同时执行 |
-| 执行间隔 | 3600 秒 | 每小时检查一次 |
-| 异步执行 | 是 | `Async = true` 不阻塞其他定时任务 |
+- `GetResult` 会让授权记录从 `Authorize` 转为用户流程，`GetToken` 再更新动作；清理只处理窗口外的旧记录，因此不会删除正在进行的流程。
+- 未知 `AppLog` 动作默认归用户数据，避免新增业务日志被提前清理。
+- 旧授权记录即使被 `UserFilter` 自动填了 `CreateUser`，仍按 `Action=Authorize` 作为系统/外部记录清理，不再依赖 `CreateUser Is Null`。
+- 按雪花 `Id` 的截止值定位旧记录，保留主键范围条件；已有的旧小整数编号都小于新的雪花截止值，同样可以清理。
 
-## 配置参数
+## 通知记录与验证码
 
-| 配置项 | 类型 | 默认值 | 说明 |
-|--------|------|--------|------|
-| `DataRetention` | Int32 | 30 | 日志数据保留天数。0 或负数表示不清理 |
-| `FileRetention` | Int32 | 15 | 备份文件保留天数。0 或负数表示不清理 |
-| `FileRetentionSize` | Int32 | 1024 | 保留文件最小大小（KB）。小于此值的文件不删除 |
+`NotificationRecord` 与 `VerifyCodeRecord` 位于日志库（`ConnName=Log`），默认与主业务库分离。它们和用户关联日志共用 `UserDataRetention`（默认 365 天），但必须先满足业务状态条件。
 
-### appsettings.json 配置示例
+### NotificationRecord
 
-```json
-{
-  "CubeSetting": {
-    "DataRetention": 30,
-    "FileRetention": 15,
-    "FileRetentionSize": 1024
-  }
-}
-```
+只清理超过保留期且属于终态的记录：
 
-## 日志数据清理
+- `Deleted=true`（已软删）；
+- `Status=2`（成功，包含站内信）；
+- `Status=4`（跳过）；
+- `Status=3`（失败）且 `Attempts>=3`（已耗尽重试）。
 
-`TrimData()` 方法清理以下日志表的过期数据：
+以下记录无论多旧都不自动删除：
 
-### 清理目标
+- `Status=0`（待发送）；
+- `Status=1`（发送中）；
+- `Status=3`（失败）且 `Attempts<3`（仍可重试）。
 
-| 实体 | 说明 | 清理条件 |
-|------|------|---------|
-| `OAuthLog` | OAuth 认证日志 | `CreateTime < 保留时间点` |
-| `AppLog` | 应用操作日志 | `CreateTime < 保留时间点` |
-| `Log`（XLog） | 系统日志 | `ID < SnowFlakeId(保留时间点)` |
+清理不会处理卡死的待发送/发送中记录；这类积压应由监控告警或人工处置。`Success` 包含站内信，所以超过保留期的未读站内信也会被清理。
 
-### 清理实现
+### VerifyCodeRecord
 
-```csharp
-private void TrimData()
-{
-    var set = setting;
-    if (set.DataRetention <= 0) return;  // 禁用时跳过
+只清理同时满足“超过 `UserDataRetention`”且已验证过期的记录：`ExpireTime` 为空或早于当前时间。仍有效的验证码无论配置多短都不删。短信/邮件验证码的实际校验使用缓存，数据库记录用于生命周期和审计，清理旧记录不影响验证码功能。
 
-    var time = DateTime.Now.AddDays(-set.DataRetention);
+## 限量与批处理
 
-    using var span = tracer?.NewSpan("DataRetention", new { time });
-    try
-    {
-        // 1. 清理 OAuth 日志
-        var rs = OAuthLog.DeleteBefore(time);
-        XTrace.WriteLine("删除[{0}]之前的 OAuthLog 共：{1:n0}",
-            time.ToFullString(), rs);
+SQLite 的 `BuildDeleteSql` 使用 `rowid IN (SELECT rowid ... LIMIT n)` 实现真正的分批删除。此前 SQLite 方言没有重写该方法，`maximumRows` 被忽略，会退化为一条无上限 `DELETE`，大表清理时长时间占用写锁。
 
-        // 2. 清理应用日志
-        rs = AppLog.DeleteBefore(time);
-        XTrace.WriteLine("删除[{0}]之前的 AppLog 共：{1:n0}",
-            time.ToFullString(), rs);
+清理服务在 SQLite 修复之上限制每轮总工作量：
 
-        // 3. 清理系统日志（使用 SnowFlake ID 优化）
-        rs = DeleteLogBefore(time);
-        XTrace.WriteLine("删除[{0}]之前的 Log 共：{1:n0}",
-            time.ToFullString(), rs);
-    }
-    catch (Exception ex)
-    {
-        span?.SetError(ex, null);
-    }
-}
-```
+| 项目 | 值 |
+|---|---:|
+| 每批行数 | 1,000 |
+| 批间暂停 | 100ms，复用 `XCodeSetting.BatchInterval` |
+| 每个清理桶每轮上限 | 10,000 行 |
+| 清理桶数量 | 8 个（三张日志表各系统/用户 + 通知 + 验证码） |
+| 每轮总上限 | 最多 80,000 行 |
 
-### SnowFlake ID 优化
-
-系统日志表使用雪花算法（SnowFlake）生成 ID，ID 中包含时间信息。清理时通过 ID 范围过滤代替时间字段过滤，充分利用主键索引，性能远超按时间字段查询。
-
-```csharp
-static Int32 DeleteLogBefore(DateTime date)
-{
-    // 通过 SnowFlake 工厂将时间转换为 ID 范围
-    var where = XLog._.Id < XLog.Meta.Factory.Snow.GetId(date)
-               & XLog._.CreateUserId == 0;
-
-    try
-    {
-        return XLog.Delete(where);
-    }
-    catch (XSqlException)
-    {
-        // SQLite 大量删除可能异常，自动降级为分批删除
-        var rs = 0;
-        for (var i = 0; i < 100; i++)
-        {
-            var list = XLog.FindAll(where, null, null, 0, 10000);
-            if (list.Count == 0) break;
-            rs += list.Delete();
-        }
-        return rs;
-    }
-}
-```
-
-### SQLite 降级处理
-
-SQLite 数据库在执行大批量 DELETE 时可能抛出异常（锁超时、日志溢出等）。`DeleteLogBefore` 方法自动捕获 `XSqlException` 并降级为分批删除模式：
-
-| 参数 | 值 | 说明 |
-|------|-----|------|
-| 每批大小 | 10,000 条 | 每次查询并删除 10,000 条记录 |
-| 最大循环 | 100 次 | 最多循环 100 次（即最多清理 100 万条） |
-| 退出条件 | 查询结果为空 | 所有符合条件的记录已清理完毕 |
+删除桶为：`OAuthLog.Anonymous`、`OAuthLog.User`、`AppLog.System`、`AppLog.User`、`Log.System`、`Log.User`、`NotificationRecord`、`VerifyCodeRecord`。删不完的旧记录留给下一轮；每桶记录实际删除数、是否达到预算和异常。预算不足时不会一次删除整张表。
 
 ## 备份文件清理
 
-`TrimFile()` 方法清理过期的数据库备份文件。
+`TrimFile()` 在 `FileRetention>0` 时递归扫描备份目录，删除早于保留期且不小于 `FileRetentionSize` KB 的文件。时间优先取文件名中的 `yyyyMMddHHmmss` 后缀，兼容 `.db`、`.zip`、`.db-journal`、`.db-shm` 等；解析不到时退回文件最后写入时间。文件删除失败只记日志，不阻断其它文件或数据清理。
 
-### 清理逻辑
+## 与 VACUUM 的关系
 
-```csharp
-private void TrimFile()
-{
-    var set = setting;
-    if (set.FileRetention <= 0) return;  // 禁用时跳过
+日志和记录清理只删除逻辑数据，SQLite 会保留已释放的空闲页供后续写入复用，主库文件不会自动变小。`DataRetentionService` 不执行 `VACUUM`。需要回收磁盘空间时：
 
-    // 获取备份目录
-    var di = NewLife.Setting.Current.BackupPath.AsDirectory();
-    if (!di.Exists) return;
+1. 先验证数据库备份和恢复能力；
+2. 确认管理员有数据库压缩权限；
+3. 预留至少约一个数据库大小的磁盘临时空间；
+4. 在低峰或停写维护窗口执行 `VACUUM`，避免与外部写入争抢 SQLite 写锁。
 
-    var minSize = set.FileRetentionSize * 1024;  // 最小保护大小
-    var time = DateTime.Now.AddDays(-set.FileRetention);
-
-    using var span = tracer?.NewSpan("FileRetention", new { time });
-    try
-    {
-        foreach (var fi in di.GetAllFiles("*.*", false))
-        {
-            // 保护小于限制大小的文件
-            if (minSize > 0 && fi.Length < minSize) continue;
-
-            // 解析文件名中的日期
-            var name = fi.Name;
-            var p = name.LastIndexOf('_');
-            if (p > 0)
-            {
-                var p2 = name.LastIndexOf('.');
-                if (p2 > 0)
-                {
-                    var dt = name.Substring(p + 1, p2 - p - 1).ToDateTime();
-
-                    if (dt.Year > 2000 && dt < time)
-                    {
-                        XTrace.WriteLine($"删除[{time.ToFullString()}]之前的备份文件：{fi.Name}");
-                        LogProvider.Provider?.WriteLog("FileRetention", "Delete",
-                            true, $"删除备份文件：{fi.Name}");
-                        try { fi.Delete(); }
-                        catch (Exception ex) { XTrace.WriteLine(ex.Message); }
-                    }
-                }
-            }
-        }
-    }
-    catch (Exception ex)
-    {
-        span?.SetError(ex, null);
-    }
-}
-```
-
-### 文件命名约定
-
-备份文件需遵循命名规则 `{名称}_{yyyyMMdd}.{扩展名}`，服务通过解析文件名中最后一个下划线后的日期来判断文件年龄。
-
-| 文件名示例 | 解析日期 | 说明 |
-|-----------|---------|------|
-| `MyDB_20250101.bak` | 2025-01-01 | 数据库备份 |
-| `Log_20241215.zip` | 2024-12-15 | 日志压缩包 |
-| `config.json` | 无法解析 | 不含日期，跳过 |
-
-### 保护机制
-
-| 保护条件 | 说明 |
-|---------|------|
-| 文件大小 < `FileRetentionSize` KB | 小文件不删除（如配置文件、小型备份） |
-| 文件名不含日期 | 无法解析日期的文件跳过 |
-| 日期年份 < 2000 | 无效日期跳过 |
-| 删除失败 | 捕获异常并记录，不中断后续清理 |
-
-## 链路追踪
-
-`DataRetentionService` 集成了链路追踪（Tracer），每次清理操作会创建追踪 Span：
-
-| Span 名称 | 参数 | 说明 |
-|-----------|------|------|
-| `DataRetention` | `{ time }` | 日志数据清理 |
-| `FileRetention` | `{ time }` | 备份文件清理 |
-
-清理结果通过 `XTrace.WriteLine` 输出到日志，可在管理后台查看。
-
-## 最佳实践
-
-1. **生产环境推荐**：`DataRetention=30`（日志保留 30 天），`FileRetention=15`（备份保留 15 天）
-2. **磁盘敏感环境**：适当缩短保留天数，如 `DataRetention=7`
-3. **审计合规**：如需长期保留日志，设置较大的 `DataRetention` 值或设为 0 禁用清理
-4. **SQLite 用户**：无需额外配置，服务自动处理 SQLite 的批量删除限制
-5. **备份保护**：通过 `FileRetentionSize` 保护重要的小型配置备份，默认保护 1MB 以下文件
-6. **集群部署**：各节点独立执行清理，通过随机延迟避免同时操作数据库
+“备份并压缩”只处理备份副本，不能代替对在线库的 `VACUUM`。

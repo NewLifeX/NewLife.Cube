@@ -384,4 +384,4 @@ dotnet test NewLife.Cube.Tests\NewLife.Cube.Tests.csproj --filter "FullyQualifie
 
 ## 17. 数据存储
 
-`NotificationRecord` 与 `VerifyCodeRecord` 均使用日志库（`ConnName=Log`），与主业务库分离，便于独立备份、清理与性能隔离；过期数据由 `DataRetentionService` 按保留策略清理。
+`NotificationRecord` 与 `VerifyCodeRecord` 均使用日志库（`ConnName=Log`），与主业务库分离，便于独立备份、清理与性能隔离。两者共用 `UserDataRetention`（默认 365 天），由 `DataRetentionService` 定时清理：通知只清已软删、成功、跳过或重试次数已耗尽的失败记录，`Pending`、`Sending` 和仍可重试的 `Failed` 不自动删除；验证码只清已经过期且超过保留期的记录，仍有效的验证码不删。保留值 `<=0` 只关闭这一类清理。

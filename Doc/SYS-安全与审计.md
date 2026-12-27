@@ -1,4 +1,4 @@
-﻿# 第11章 安全与审计
+# 第11章 安全与审计
 
 > 本章介绍魔方的安全功能和审计机制，帮助系统满足安全合规要求。
 > 
@@ -558,9 +558,11 @@ public class CubeSetting
     public Int32 SessionTimeout { get; set; } = 30;
     public Int32 MaxConcurrentSessions { get; set; } = 3;
     
-    // 审计日志
+    // 数据保留（与当前 CubeSetting 字段同名）
     public Boolean EnableAuditLog { get; set; } = true;
-    public Int32 LogRetentionDays { get; set; } = 180;
+    public Int32 DataRetention { get; set; } = 30;       // 无用户的系统/外部日志
+    public Int32 OAuthLogRetention { get; set; } = 7;    // 匿名 OAuth 外部记录
+    public Int32 UserDataRetention { get; set; } = 365;  // 用户日志、通知与验证码记录
 }
 ```
 
