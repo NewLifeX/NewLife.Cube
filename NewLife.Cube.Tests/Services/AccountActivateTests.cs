@@ -38,6 +38,17 @@ public class AccountActivateTests
         Assert.Equal("", AccountActivateService.MaskTarget(""));
         Assert.Equal("a****", AccountActivateService.MaskTarget("ab")); // 超短值统一脱敏
     }
+
+    [Theory(DisplayName = "换绑手机号_相同号码判定")]
+    [InlineData("13800138000", "13800138000", true)]
+    [InlineData(" 13800138000 ", "13800138000", true)]
+    [InlineData("13800138000", "13900139000", false)]
+    [InlineData(null, "13800138000", false)]
+    [InlineData("13800138000", null, false)]
+    public void IsSameMobile_ChecksCurrentAndTarget(String? current, String? target, Boolean expected)
+    {
+        Assert.Equal(expected, AccountActivateService.IsSameMobile(current, target));
+    }
     #endregion
 
     #region 模型

@@ -269,6 +269,11 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
         if (account.IsNullOrEmpty()) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Mobile number or email is required.") };
         if (code.IsNullOrEmpty()) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Verification code is required.") };
 
+        var entity = User.FindById(user.Id);
+        if (entity == null) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("User does not exist.") };
+        if (channel.EqualIgnoreCase("Sms") && IsSameMobile(entity.Mobile, account))
+            return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("The new mobile number is the same as the currently bound mobile number.") };
+
         // 校验 bind 验证码（用户通过 SendCode action=bind 获取）
         var codeKey = channel.EqualIgnoreCase("Sms")
             ? $"{AuthCacheKeys.SmsBindCodePrefix}{account}"
@@ -278,9 +283,6 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
         if (!cached.EqualIgnoreCase(code)) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Incorrect verification code.") };
 
         // 目标联系方式不得被其他账号占用
-        var entity = User.FindById(user.Id);
-        if (entity == null) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("User does not exist.") };
-
         var changed = false;
         if (channel.EqualIgnoreCase("Sms"))
         {
@@ -355,6 +357,13 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
     #endregion
 
     #region 辅助
+    /// <summary>判断新手机号是否与当前绑定手机号相同</summary>
+    /// <param name="current">当前绑定手机号</param>
+    /// <param name="account">待绑定手机号</param>
+    /// <returns>相同返回 true</returns>
+    public static Boolean IsSameMobile(String? current, String? account)
+        => !current.IsNullOrEmpty() && !account.IsNullOrEmpty() && current.Trim().EqualIgnoreCase(account.Trim());
+
     /// <summary>发送邮箱激活：生成一次性令牌与激活链接，发送激活邮件（链接+验证码）</summary>
     /// <param name="mail">邮箱</param>
     /// <param name="userId">用户编号</param>

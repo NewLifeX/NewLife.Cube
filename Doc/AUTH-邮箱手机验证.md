@@ -31,6 +31,7 @@
 | 重发激活 | 激活邮件/短信丢失或过期，未激活账号重新发送 | `POST /Auth/SendActivateCode`（登录页「未激活？重新发送」） |
 | 未激活登录 | 未激活账号登录时明确提示「账号未激活」，而非「密码错误」 | `POST /Auth/Login` |
 | 已注册再验证 | 已登录用户（如用户名注册未验证邮箱/手机）补充并验证联系方式 | `POST /Auth/VerifyContact`（安全中心） |
+| 已绑定手机号换绑 | 已登录用户将当前手机号更换为不同的新手机号 | `POST /Auth/SendCode` 发码 + `POST /Auth/VerifyContact` 提交 |
 | 推送 | 已验证邮箱/手机后续可用于推送信息 | `NotificationRecord`（短信息表，见 §4.2） |
 
 > **SSO 传递**：SSO 登录暂不向下传递邮箱/手机验证状态（issue 明确暂不做）。
@@ -180,7 +181,13 @@
 { "channel": "mail", "account": "new@example.com", "code": "123456" }
 ```
 
-行为：校验验证码（`action=bind` 场景，通过 `POST /Auth/SendCode` 发送）→ 更新 `Mail`/`Mobile`（与当前不同时）→ 标记 `MailVerified`/`MobileVerified=true`。
+行为：校验验证码（`action=bind` 场景，通过 `POST /Auth/SendCode` 发送）→ 确认新手机号与当前绑定号码不同 → 更新 `Mail`/`Mobile`（与当前不同时）→ 标记 `MailVerified`/`MobileVerified=true`。
+
+相同号码约束：
+
+- `POST /Auth/SendCode`：当 `action=bind`、`channel=sms` 时，若 `username` 与当前登录用户的 `Mobile` 相同，直接拒绝发码。
+- `POST /Auth/VerifyContact`：当 `channel=sms` 时，若 `account` 与当前登录用户的 `Mobile` 相同，直接拒绝提交，不校验更改流程。
+- 比较前会去除首尾空格；手机号内容一致时按相同号码处理。
 
 **成功**：
 

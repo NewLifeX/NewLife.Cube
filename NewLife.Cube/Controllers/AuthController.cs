@@ -105,6 +105,14 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
     [RateLimit(Limit = 10)]
     public async Task<ApiResponse<Int64>> SendCode(VerifyCodeModel model)
     {
+        if (model.Action.EqualIgnoreCase("bind") &&
+            model.Channel.EqualIgnoreCase("Sms") &&
+            ManageProvider.User is User user &&
+            AccountActivateService.IsSameMobile(user.Mobile, model.Username))
+        {
+            return 0L.ToFailApiResponse(L.T("The new mobile number is the same as the currently bound mobile number."));
+        }
+
         try
         {
             var ip = UserHost;
