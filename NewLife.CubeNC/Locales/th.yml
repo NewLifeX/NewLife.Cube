@@ -2318,3 +2318,7 @@
 "Light (default)": "สว่าง (ค่าเริ่มต้น)"
 "Dark (extension)": "มืด (ส่วนขยาย)"
 "ACE does not support dark theme yet": "ACE ยังไม่รองรับธีมมืด"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "การเก็บรักษาข้อมูล {0}: ลบแล้ว {1:n0} แถวที่เก่ากว่า [{2}] ขีดจำกัด {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "การเก็บรักษาข้อมูล {0}: ลบแล้ว {1:n0} แถวที่เก่ากว่า [{2}] ขีดจำกัด {3:n0} (ถึงขีดจำกัดแล้ว)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "การเก็บรักษาข้อมูล {0}: ล้มเหลวหลังลบ {1:n0} แถว: {2}"
+"Deleting backup file dated before [{0}]: {1}": "กำลังลบไฟล์สำรองที่มีวันที่ก่อน [{0}]: {1}"

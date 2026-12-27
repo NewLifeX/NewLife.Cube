@@ -1523,3 +1523,7 @@
 "Sort by size": "Sort by size"
 "Sort by modify time": "Sort by modify time"
 "Toggle directory": "Toggle directory"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Διατήρηση δεδομένων {0}: διαγράφηκαν {1:n0} γραμμές παλαιότερες από [{2}], όριο {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Διατήρηση δεδομένων {0}: διαγράφηκαν {1:n0} γραμμές παλαιότερες από [{2}], όριο {3:n0} (έχει επιτευχθεί το όριο)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Διατήρηση δεδομένων {0}: αποτυχία μετά τη διαγραφή {1:n0} γραμμών: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Διαγραφή εφεδρικού αρχείου με ημερομηνία πριν από [{0}]: {1}"

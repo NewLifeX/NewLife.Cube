@@ -1568,3 +1568,7 @@
 "Active users trend": "アクティブユーザー"
 "Growth & activity": "増加とアクティブ"
 "Structure": "構造分布"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "データ保持 {0}: [{2}] より前の {1:n0} 行を削除、上限 {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "データ保持 {0}: [{2}] より前の {1:n0} 行を削除、上限 {3:n0}（上限に達しました）"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "データ保持 {0}: {1:n0} 行の削除後に失敗: {2}"
+"Deleting backup file dated before [{0}]: {1}": "[{0}] より前の日付のバックアップファイルを削除: {1}"

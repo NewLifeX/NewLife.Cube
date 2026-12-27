@@ -2340,3 +2340,7 @@
 "No {0} key has been configured. Showing the offline map instead. Configure the map provider and key in Cube settings.": "Aucune clé {0} n'est configurée. La carte hors ligne est affichée à la place. Configurez le fournisseur de carte et la clé dans les paramètres de Cube."
 "Failed to load {0}. Showing the offline map instead. Check the network connection or the key configuration.": "Impossible de charger {0}. La carte hors ligne est affichée à la place. Vérifiez la connexion réseau ou la configuration de la clé."
 "Failed to load the offline map data. Please try again later.": "Impossible de charger les données de la carte hors ligne. Veuillez réessayer plus tard."
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Conservation des données {0} : {1:n0} lignes antérieures à [{2}] supprimées, limite {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Conservation des données {0} : {1:n0} lignes antérieures à [{2}] supprimées, limite {3:n0} (limite atteinte)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Conservation des données {0} : échec après la suppression de {1:n0} lignes : {2}"
+"Deleting backup file dated before [{0}]: {1}": "Suppression du fichier de sauvegarde antérieur à [{0}] : {1}"

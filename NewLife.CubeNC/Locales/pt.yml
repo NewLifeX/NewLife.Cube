@@ -2318,3 +2318,7 @@
 "Light (default)": "Claro (padrão)"
 "Dark (extension)": "Escuro (extensão)"
 "ACE does not support dark theme yet": "O ACE ainda não suporta o tema escuro"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Retenção de dados {0}: {1:n0} linhas anteriores a [{2}] excluídas, limite {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Retenção de dados {0}: {1:n0} linhas anteriores a [{2}] excluídas, limite {3:n0} (limite atingido)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Retenção de dados {0}: falha após excluir {1:n0} linhas: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Excluindo arquivo de backup anterior a [{0}]: {1}"

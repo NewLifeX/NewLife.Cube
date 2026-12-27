@@ -1536,3 +1536,7 @@
 "Active users trend": "Usuarios activos"
 "Growth & activity": "Crecimiento y actividad"
 "Structure": "Estructura"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Retención de datos {0}: se eliminaron {1:n0} filas anteriores a [{2}], límite {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Retención de datos {0}: se eliminaron {1:n0} filas anteriores a [{2}], límite {3:n0} (límite alcanzado)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Retención de datos {0}: error tras eliminar {1:n0} filas: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Eliminando archivo de copia de seguridad anterior a [{0}]: {1}"

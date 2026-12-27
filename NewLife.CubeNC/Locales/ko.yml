@@ -2318,3 +2318,7 @@
 "Light (default)": "라이트(기본)"
 "Dark (extension)": "다크(확장)"
 "ACE does not support dark theme yet": "ACE는 아직 다크 테마를 지원하지 않습니다"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "데이터 보존 {0}: [{2}] 이전의 {1:n0}개 행을 삭제했습니다, 한도 {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "데이터 보존 {0}: [{2}] 이전의 {1:n0}개 행을 삭제했습니다, 한도 {3:n0} (한도 도달)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "데이터 보존 {0}: {1:n0}개 행을 삭제한 후 실패: {2}"
+"Deleting backup file dated before [{0}]: {1}": "[{0}] 이전 날짜의 백업 파일 삭제: {1}"

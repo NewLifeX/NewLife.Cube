@@ -2318,3 +2318,7 @@
 "Light (default)": "Светлая (по умолчанию)"
 "Dark (extension)": "Тёмная (расширение)"
 "ACE does not support dark theme yet": "ACE пока не поддерживает тёмную тему"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Хранение данных {0}: удалено {1:n0} строк старше [{2}], лимит {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Хранение данных {0}: удалено {1:n0} строк старше [{2}], лимит {3:n0} (достигнут лимит)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Хранение данных {0}: сбой после удаления {1:n0} строк: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Удаление файла резервной копии старше [{0}]: {1}"

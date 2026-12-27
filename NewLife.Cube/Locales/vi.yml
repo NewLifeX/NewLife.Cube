@@ -1523,3 +1523,7 @@
 "Sort by size": "Sort by size"
 "Sort by modify time": "Sort by modify time"
 "Toggle directory": "Toggle directory"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Lưu giữ dữ liệu {0}: đã xóa {1:n0} dòng có thời gian trước [{2}], giới hạn {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Lưu giữ dữ liệu {0}: đã xóa {1:n0} dòng có thời gian trước [{2}], giới hạn {3:n0} (đã đạt giới hạn)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Lưu giữ dữ liệu {0}: thất bại sau khi xóa {1:n0} dòng: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Đang xóa tệp sao lưu có ngày trước [{0}]: {1}"

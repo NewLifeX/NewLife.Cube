@@ -2318,3 +2318,7 @@
 "Light (default)": "Terang (bawaan)"
 "Dark (extension)": "Gelap (ekstensi)"
 "ACE does not support dark theme yet": "ACE belum mendukung tema gelap"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}": "Retensi data {0}: {1:n0} baris sebelum [{2}] dihapus, batas {3:n0}"
+"DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Retensi data {0}: {1:n0} baris sebelum [{2}] dihapus, batas {3:n0} (mencapai batas)"
+"DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Retensi data {0}: gagal setelah menghapus {1:n0} baris: {2}"
+"Deleting backup file dated before [{0}]: {1}": "Menghapus file cadangan bertanggal sebelum [{0}]: {1}"

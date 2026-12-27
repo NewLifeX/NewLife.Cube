@@ -142,13 +142,15 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
                 }
             }
 
-            XTrace.WriteLine("DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}{4}",
-                bucket, total, cutoff.ToFullString(), maxRows, total >= maxRows ? " (capped)" : "");
+            if (total >= maxRows)
+                XTrace.WriteLine(L.TLog("DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)", bucket, total, cutoff.ToFullString(), maxRows));
+            else
+                XTrace.WriteLine(L.TLog("DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0}", bucket, total, cutoff.ToFullString(), maxRows));
         }
         catch (Exception ex)
         {
             span?.SetError(ex, null);
-            XTrace.WriteLine("DataRetention {0}: failed after deleting {1:n0} rows: {2}", bucket, total, ex.Message);
+            XTrace.WriteLine(L.TLog("DataRetention {0}: failed after deleting {1:n0} rows: {2}", bucket, total, ex.Message));
             XTrace.WriteException(ex);
         }
 
@@ -181,7 +183,7 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
                 var dt = GetBackupTime(fi.Name, fi.LastWriteTime);
                 if (dt < time)
                 {
-                    var msg = $"删除[{time.ToFullString()}]之前的备份文件：{fi.FullName}";
+                    var msg = L.TLog("Deleting backup file dated before [{0}]: {1}", time.ToFullString(), fi.FullName);
                     XTrace.WriteLine(msg);
                     LogProvider.Provider?.WriteLog("FileRetention", "Delete", true, msg);
 
