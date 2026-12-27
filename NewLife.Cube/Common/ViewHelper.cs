@@ -937,12 +937,14 @@ public static class ViewHelper
 
         var url = $"attachment:{attachment.Id}";
         var list = UserToken.FindAllByUserId(userId);
-        var ut = list.FirstOrDefault(e => e.Url.EqualIgnoreCase(url) && e.Enable && e.Expire > DateTime.Now);
+        var now = DateTime.Now;
+        var ut = list.FirstOrDefault(e => e.Url.EqualIgnoreCase(url) && e.Enable && !e.IsExpired(now));
         ut ??= new UserToken { UserId = userId, Url = url };
 
         if (ut.Token.IsNullOrEmpty()) ut.Token = Rand.NextString(8);
+        ut.TokenType = UserTokenTypes.AttachmentShare;
         ut.Enable = true;
-        ut.Expire = DateTime.Now.AddSeconds(CubeSetting.Current.ShareExpire);
+        ut.Expire = now.AddSeconds(CubeSetting.Current.ShareExpire);
         ut.Save();
 
         var ext = attachment.Extension;

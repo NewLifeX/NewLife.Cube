@@ -24,6 +24,9 @@ public partial class UserTokenModel
     /// <summary>用户。本地用户</summary>
     public Int32 UserId { get; set; }
 
+    /// <summary>令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌</summary>
+    public UserTokenTypes TokenType { get; set; }
+
     /// <summary>过期时间</summary>
     public DateTime Expire { get; set; }
 
@@ -76,6 +79,7 @@ public partial class UserTokenModel
         Token = model.Token;
         Url = model.Url;
         UserId = model.UserId;
+        TokenType = model.TokenType;
         Expire = model.Expire;
         Enable = model.Enable;
         Times = model.Times;

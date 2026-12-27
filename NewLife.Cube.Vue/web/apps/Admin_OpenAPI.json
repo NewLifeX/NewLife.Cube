@@ -5262,6 +5262,9 @@
             "description": "用户。本地用户",
             "format": "int32"
           },
+          "tokenType": {
+            "$ref": "#/components/schemas/NewLife.Cube.Entity.UserTokenTypes"
+          },
           "expire": {
             "type": "string",
             "description": "过期时间",
@@ -5358,6 +5361,9 @@
             "description": "用户。本地用户",
             "format": "int32"
           },
+          "tokenType": {
+            "$ref": "#/components/schemas/NewLife.Cube.Entity.UserTokenTypes"
+          },
           "expire": {
             "type": "string",
             "description": "过期时间",
@@ -5430,6 +5436,18 @@
         },
         "additionalProperties": false,
         "description": "用户令牌。授权指定用户访问接口数据，支持有效期"
+      },
+      "NewLife.Cube.Entity.UserTokenTypes": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "description": "用户令牌场景",
+        "format": "int32"
       },
       "NewLife.Cube.ViewModels.DataField": {
         "type": "object",

@@ -123,14 +123,7 @@ public static class ManagerProviderHelper
 
                                     // 吊销旧令牌对应 UserToken，防止滑动续期不断累积不可吊销的令牌
                                     if (!jwt.Id.IsNullOrEmpty() && Int32.TryParse(jwt.Id, out var oldId))
-                                    {
-                                        var oldUt = UserToken.FindByIdNoCache(oldId);
-                                        if (oldUt != null && oldUt.Enable)
-                                        {
-                                            oldUt.Enable = false;
-                                            oldUt.SaveAsync(3_000);
-                                        }
-                                    }
+                                        UserToken.RevokeByTokenId(oldId);
 
                                     provider.SaveCookie(user, expire, context);
 
@@ -227,7 +220,7 @@ public static class ManagerProviderHelper
             if (utId > 0)
             {
                 var ut = UserToken.FindByIdNoCache(utId);
-                if (ut == null || !ut.Enable)
+                if (ut == null || !ut.Enable || ut.IsExpired(DateTime.Now))
                 {
                     span?.AppendTag(L.TLog("UserToken revoked: {0}", utId));
                     XTrace.WriteLine(L.TLog("UserToken revoked: {0}", utId));
@@ -781,18 +774,24 @@ public static class ManagerProviderHelper
         if (!existingAccess.IsNullOrEmpty() && !existingRefresh.IsNullOrEmpty())
             return new TokenModel { AccessToken = existingAccess, RefreshToken = existingRefresh, ExpireIn = expire.TotalSeconds.ToInt() };
 
+        var now = DateTime.Now;
+        var accessExpire = now.Add(expire.TotalSeconds > 0 ? expire : TimeSpan.FromHours(2));
+        var refreshExpire = now.AddDays(7);
+
         // 1. 创建刷新令牌（纯字符串，尚未入库）并插入 UserToken 记录（获取自增 Id）
         String refreshToken = null;
         UserToken ut = null;
         if (user != null)
         {
-            refreshToken = CreateRefreshToken(user, DateTime.Now.AddDays(7));
+            refreshToken = CreateRefreshToken(user, refreshExpire);
             ut = new UserToken
             {
                 Token = refreshToken,
                 UserId = user.Id,
+                TokenType = UserTokenTypes.Login,
                 Enable = true,
-                Expire = DateTime.Now.AddDays(7),
+                // 记录过期时间覆盖访问令牌与刷新令牌中较晚的一个，清理不能早于仍可使用的凭据
+                Expire = accessExpire > refreshExpire ? accessExpire : refreshExpire,
                 CreateIP = context.GetUserHost(),
             };
             ut.Insert();
@@ -802,10 +801,9 @@ public static class ManagerProviderHelper
         String accessToken = null;
         if (user != null)
         {
-            var exp = DateTime.Now.Add(expire.TotalSeconds > 0 ? expire : TimeSpan.FromHours(2));
             var jwt = GetJwt();
             jwt.Subject = user.Name;
-            jwt.Expire = exp;
+            jwt.Expire = accessExpire;
             if (ut != null) jwt.Id = ut.Id.ToString();
             accessToken = jwt.Encode(null);
         }
@@ -870,12 +868,11 @@ public static class ManagerProviderHelper
 
         // 刷新令牌必须仍然有效：存在、未吊销、未过期，否则视为重放
         var oldUt = UserToken.FindByToken(refresh_token);
-        if (oldUt == null || !oldUt.Enable || oldUt.Expire <= DateTime.Now)
+        if (oldUt == null || !oldUt.Enable || oldUt.IsExpired(DateTime.Now))
             throw new ApiException(CubeCode.LogOff.ToInt(), L.T("refresh_token has expired; please sign in again."));
 
         // 吊销旧令牌，实现令牌旋转
-        oldUt.Enable = false;
-        oldUt.Update();
+        UserToken.RevokeByTokenId(oldUt.Id);
 
         return context.IssueLoginToken(user, TimeSpan.FromSeconds(set.TokenExpire));
     }
@@ -920,7 +917,7 @@ public static class ManagerProviderHelper
             if (utId > 0)
             {
                 var ut = UserToken.FindByIdNoCache(utId);
-                if (ut == null || !ut.Enable)
+                if (ut == null || !ut.Enable || ut.IsExpired(DateTime.Now))
                 {
                     XTrace.WriteLine(L.TLog("UserToken revoked: {0}", utId));
                     return null;

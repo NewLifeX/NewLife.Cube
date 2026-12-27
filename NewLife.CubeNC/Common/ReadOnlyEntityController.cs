@@ -849,6 +849,7 @@ public partial class ReadOnlyEntityController<TEntity> : ControllerBaseX, IEntit
         ut ??= new UserToken { UserId = userId, Url = url };
 
         if (ut.Token.IsNullOrEmpty()) ut.Token = Rand.NextString(8);
+        ut.TokenType = UserTokenTypes.ListShare;
         ut.Enable = true;
         ut.Expire = DateTime.Now.AddSeconds(CubeSetting.Current.ShareExpire);
         ut.Save();

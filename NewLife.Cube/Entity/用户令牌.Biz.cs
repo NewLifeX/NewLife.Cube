@@ -9,6 +9,25 @@ using XCode.Membership;
 
 namespace NewLife.Cube.Entity
 {
+    /// <summary>用户令牌场景</summary>
+    public enum UserTokenTypes
+    {
+        /// <summary>未知。历史记录未记录来源</summary>
+        Unknown = 0,
+
+        /// <summary>登录令牌。访问令牌与刷新令牌共用一条记录</summary>
+        Login = 1,
+
+        /// <summary>列表分享令牌</summary>
+        ListShare = 2,
+
+        /// <summary>附件分享令牌</summary>
+        AttachmentShare = 3,
+
+        /// <summary>手工创建的接口令牌</summary>
+        Api = 4,
+    }
+
     /// <summary>用户令牌。授权其他人直接拥有指定用户的身份，支持有效期，支持数据接口</summary>
     public partial class UserToken : Entity<UserToken>
     {
@@ -108,6 +127,24 @@ namespace NewLife.Cube.Entity
         #endregion
 
         #region 业务操作
+        /// <summary>判断令牌在指定时间是否已经过期。空值或 2000 年及以前的过期时间表示永不过期</summary>
+        /// <param name="now">当前时间</param>
+        /// <returns>已过期时为 true</returns>
+        public Boolean IsExpired(DateTime now) => Expire.Year > 2000 && Expire <= now;
+
+        /// <summary>是否页面分享令牌。地址必须是站内单级或两级页面路径，登录令牌和附件令牌不属于页面分享</summary>
+        /// <returns>是页面分享令牌时为 true</returns>
+        public Boolean IsShareToken()
+        {
+            if (Url.IsNullOrEmpty() || !Url.StartsWith('/')) return false;
+
+            var path = Url;
+            var q = path.IndexOf('?');
+            if (q >= 0) path = path.Substring(0, q);
+            var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length is 1 or 2;
+        }
+
         /// <summary>验证token是否可用</summary>
         /// <param name="token"></param>
         /// <param name="ip"></param>
@@ -131,7 +168,7 @@ namespace NewLife.Cube.Entity
 
             if (!ut.Enable || ut.UserId <= 0) throw new Exception(L.T("The token is disabled."));
 
-            if (ut.Expire.Year > 2000 && ut.Expire < DateTime.Now) throw new Exception(L.T("The token has expired."));
+            if (ut.IsExpired(DateTime.Now)) throw new Exception(L.T("The token has expired."));
 
             //var user = ManageProvider.Provider.FindById(ut.UserId) as IUser;
             var user = ut.User;
@@ -157,6 +194,8 @@ namespace NewLife.Cube.Entity
                 item.Update();
             }
 
+            if (list.Count > 0) ClearTokenCache("吊销用户令牌");
+
             return list.Count;
         }
 
@@ -170,8 +209,17 @@ namespace NewLife.Cube.Entity
 
             ut.Enable = false;
             ut.Update();
+            ClearTokenCache("吊销用户令牌");
 
             return true;
+        }
+
+        /// <summary>清除实体缓存和单对象缓存，让下一次校验重新从数据库加载令牌</summary>
+        /// <param name="reason">清除原因</param>
+        public static void ClearTokenCache(String reason)
+        {
+            Meta.Cache.Clear(reason, true);
+            Meta.SingleCache.Clear(reason);
         }
         #endregion
     }

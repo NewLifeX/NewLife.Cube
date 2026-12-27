@@ -171,14 +171,7 @@ public static class ListShare
     /// <param name="token">用户令牌</param>
     /// <returns>Url 是站内页面路径时为 true</returns>
     public static Boolean IsShareToken(UserToken token)
-    {
-        if (token == null || token.Url.IsNullOrEmpty() || !token.Url.StartsWith('/')) return false;
-        var path = token.Url;
-        var q = path.IndexOf('?');
-        if (q >= 0) path = path.Substring(0, q);
-        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length is 1 or 2;
-    }
+        => token != null && token.IsShareToken();
 
     /// <summary>为当前用户创建或延长一条分享令牌。同一范围复用原令牌</summary>
     /// <param name="userId">分享者编号</param>
@@ -194,6 +187,7 @@ public static class ListShare
         var ut = list.FirstOrDefault(e => e.Url.EqualIgnoreCase(scopeUrl));
         ut ??= new UserToken { UserId = userId, Url = scopeUrl };
         if (ut.Token.IsNullOrEmpty()) ut.Token = Rand.NextString(8);
+        ut.TokenType = UserTokenTypes.ListShare;
         ut.Enable = true;
         ut.Expire = DateTime.Now.AddSeconds(expireSeconds > 0 ? expireSeconds : 7200);
         ut.Save();
@@ -211,9 +205,7 @@ public static class ListShare
         var ut = UserToken.FindByToken(token);
         if (ut == null || ut.UserId != userId || !IsShareToken(ut)) return false;
 
-        ut.Enable = false;
-        ut.Update();
-        return true;
+        return UserToken.RevokeByTokenId(ut.Id);
     }
 }
 

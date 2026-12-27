@@ -135,7 +135,7 @@ public class CubeController(PageService pageService, TokenService tokenService, 
             if (!logined)
             {
                 var ut = UserToken.FindByToken(token);
-                if (ut != null && ut.Enable && ut.Expire > DateTime.Now)
+                if (ut != null && ut.Enable && !ut.IsExpired(DateTime.Now))
                 {
                     var utUrl = ut.Url + "";
                     // attachment: 前缀令牌仅限附件访问（由 CheckAttachmentAccess 处理），此处不放行
@@ -961,7 +961,7 @@ public class CubeController(PageService pageService, TokenService tokenService, 
             // 只追加到当前请求埋点，不新增网络请求，不记录令牌原文。
             var tokenResult = GetAttachmentTokenResult(ut, att.Id, DateTime.Now);
             DefaultSpan.Current?.AppendTag(new { attachmentId = att.Id, attachmentTokenResult = tokenResult, tokenPresent = true });
-            if (ut != null && ut.Enable && ut.Expire > DateTime.Now && ut.Url.EqualIgnoreCase($"attachment:{att.Id}"))
+            if (ut != null && ut.Enable && !ut.IsExpired(DateTime.Now) && ut.Url.EqualIgnoreCase($"attachment:{att.Id}"))
             {
                 // 更新使用统计
                 var ip = HttpContext.GetUserHost() + "";

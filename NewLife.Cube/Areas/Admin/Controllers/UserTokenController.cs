@@ -35,6 +35,9 @@ public class UserTokenController : EntityController<UserToken, UserTokenModel>
     /// <returns></returns>
     protected override Boolean ValidPermission(UserToken entity, DataObjectMethodType type, Boolean post)
     {
+        if (type == DataObjectMethodType.Insert && entity.TokenType == UserTokenTypes.Unknown)
+            entity.TokenType = UserTokenTypes.Api;
+
         var user = ManageProvider.Provider?.Current;
 
         // 系统角色拥有特权

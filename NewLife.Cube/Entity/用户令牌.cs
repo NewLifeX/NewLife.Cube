@@ -56,6 +56,14 @@ public partial class UserToken : IEntity<UserTokenModel>
     [BindColumn("UserId", "用户。本地用户", "")]
     public Int32 UserId { get => _UserId; set { if (OnPropertyChanging("UserId", value)) { _UserId = value; OnPropertyChanged("UserId"); } } }
 
+    private UserTokenTypes _TokenType;
+    /// <summary>令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌</summary>
+    [DisplayName("令牌类型")]
+    [Description("令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌")]
+    [DataObjectField(false, false, false, 0)]
+    [BindColumn("TokenType", "令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌", "")]
+    public UserTokenTypes TokenType { get => _TokenType; set { if (OnPropertyChanging("TokenType", value)) { _TokenType = value; OnPropertyChanged("TokenType"); } } }
+
     private DateTime _Expire;
     /// <summary>过期时间</summary>
     [DisplayName("过期时间")]
@@ -185,6 +193,7 @@ public partial class UserToken : IEntity<UserTokenModel>
         Token = model.Token;
         Url = model.Url;
         UserId = model.UserId;
+        TokenType = model.TokenType;
         Expire = model.Expire;
         Enable = model.Enable;
         Times = model.Times;
@@ -214,6 +223,7 @@ public partial class UserToken : IEntity<UserTokenModel>
             "Token" => _Token,
             "Url" => _Url,
             "UserId" => _UserId,
+            "TokenType" => _TokenType,
             "Expire" => _Expire,
             "Enable" => _Enable,
             "Times" => _Times,
@@ -238,6 +248,7 @@ public partial class UserToken : IEntity<UserTokenModel>
                 case "Token": _Token = Convert.ToString(value); break;
                 case "Url": _Url = Convert.ToString(value); break;
                 case "UserId": _UserId = value.ToInt(); break;
+                case "TokenType": _TokenType = (UserTokenTypes)value.ToInt(); break;
                 case "Expire": _Expire = value.ToDateTime(); break;
                 case "Enable": _Enable = value.ToBoolean(); break;
                 case "Times": _Times = value.ToInt(); break;
@@ -332,6 +343,9 @@ public partial class UserToken : IEntity<UserTokenModel>
         /// <summary>用户。本地用户</summary>
         public static readonly Field UserId = FindByName("UserId");
 
+        /// <summary>令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌</summary>
+        public static readonly Field TokenType = FindByName("TokenType");
+
         /// <summary>过期时间</summary>
         public static readonly Field Expire = FindByName("Expire");
 
@@ -391,6 +405,9 @@ public partial class UserToken : IEntity<UserTokenModel>
 
         /// <summary>用户。本地用户</summary>
         public const String UserId = "UserId";
+
+        /// <summary>令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌</summary>
+        public const String TokenType = "TokenType";
 
         /// <summary>过期时间</summary>
         public const String Expire = "Expire";

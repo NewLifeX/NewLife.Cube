@@ -145,6 +145,7 @@
         <Column Name="Token" DataType="String" Length="200" Description="令牌" />
         <Column Name="Url" DataType="String" Length="200" Description="地址。锁定该令牌只能访问该资源路径" />
         <Column Name="UserId" DataType="Int32" Description="用户。本地用户" />
+        <Column Name="TokenType" DataType="Int32" Type="UserTokenTypes" ShowIn="None" Description="令牌类型。0未知，1登录，2列表分享，3附件分享，4接口令牌" />
         <Column Name="Expire" DataType="DateTime" Description="过期时间" />
         <Column Name="Enable" DataType="Boolean" Description="启用" />
         <Column Name="Times" DataType="Int32" Description="次数。该令牌使用次数" />

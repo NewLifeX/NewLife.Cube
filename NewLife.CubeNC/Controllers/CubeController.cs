@@ -120,7 +120,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
             if (!logined)
             {
                 var ut = UserToken.FindByToken(token);
-                if (ut != null && ut.Enable && ut.Expire > DateTime.Now)
+                if (ut != null && ut.Enable && !ut.IsExpired(DateTime.Now))
                 {
                     var utUrl = ut.Url + "";
                     // attachment: 前缀令牌仅限附件访问（由 CheckAttachmentAccess 处理），此处不放行
@@ -656,7 +656,7 @@ public class CubeController(IFileStorage fileStorage, TokenService tokenService,
         if (!shareToken.IsNullOrEmpty())
         {
             var ut = UserToken.FindByToken(shareToken);
-            if (ut != null && ut.Enable && ut.Expire > DateTime.Now && ut.Url.EqualIgnoreCase($"attachment:{att.Id}"))
+            if (ut != null && ut.Enable && !ut.IsExpired(DateTime.Now) && ut.Url.EqualIgnoreCase($"attachment:{att.Id}"))
             {
                 // 更新使用统计
                 var ip = HttpContext.GetUserHost() + "";
