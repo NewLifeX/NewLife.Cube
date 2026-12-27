@@ -83,6 +83,10 @@ public class AccountActivateTests
         Assert.Equal("sms", verify.Channel);
         Assert.Equal("13800138000", verify.Account);
         Assert.Equal("5678", verify.Code);
+
+        var unbind = new UnbindContactModel { Account = "13800138000", Code = "5678" };
+        Assert.Equal("13800138000", unbind.Account);
+        Assert.Equal("5678", unbind.Code);
     }
     #endregion
 }

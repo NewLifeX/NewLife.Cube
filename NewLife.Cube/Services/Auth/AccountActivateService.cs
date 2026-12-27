@@ -313,6 +313,45 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
             Data = new VerifyStatusModel { MailVerified = entity.MailVerified, MobileVerified = entity.MobileVerified },
         };
     }
+
+    /// <summary>解绑已登录用户的手机号。需校验绑定手机号收到的验证码</summary>
+    /// <param name="user">当前用户</param>
+    /// <param name="account">当前绑定的手机号</param>
+    /// <param name="code">绑定验证码</param>
+    /// <param name="ip">客户端IP</param>
+    /// <returns>更新后的验证状态</returns>
+    public ServiceResult<VerifyStatusModel> UnbindMobile(User user, String account, String code, String ip)
+    {
+        using var span = tracer?.NewSpan(nameof(UnbindMobile), new { account, ip });
+
+        if (user == null || user.Id <= 0) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Please sign in first.") };
+        if (account.IsNullOrEmpty()) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Mobile number is required.") };
+        if (code.IsNullOrEmpty()) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Verification code is required.") };
+
+        var entity = User.FindById(user.Id);
+        if (entity == null) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("User does not exist.") };
+        if (!entity.Mobile.EqualIgnoreCase(account))
+            return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("The mobile number does not match the bound account.") };
+
+        var codeKey = $"{AuthCacheKeys.SmsBindCodePrefix}{account}";
+        var cached = _cache.Get<String>(codeKey);
+        if (cached.IsNullOrEmpty()) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Verification code has expired or does not exist. Please request a new one.") };
+        if (!cached.EqualIgnoreCase(code)) return new ServiceResult<VerifyStatusModel> { IsSuccess = false, Message = L.T("Incorrect verification code.") };
+
+        entity.Mobile = null;
+        entity.MobileVerified = false;
+        (entity as IEntity).Update();
+        _cache.Remove(codeKey);
+
+        LogProvider.Provider.WriteLog(typeof(User), "Unbind mobile", true, L.T("Target: {0}", account), entity.Id, entity + "", ip);
+
+        return new ServiceResult<VerifyStatusModel>
+        {
+            IsSuccess = true,
+            Message = L.T("Mobile number unbound."),
+            Data = new VerifyStatusModel { MailVerified = entity.MailVerified, MobileVerified = false },
+        };
+    }
     #endregion
 
     #region 辅助

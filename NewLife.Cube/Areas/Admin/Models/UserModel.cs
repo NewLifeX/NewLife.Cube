@@ -177,6 +177,16 @@ public class VerifyContactModel
     public String Code { get; set; }
 }
 
+/// <summary>解绑手机号模型。需使用绑定手机号收到的验证码二次确认</summary>
+public class UnbindContactModel
+{
+    /// <summary>当前绑定的手机号</summary>
+    public String Account { get; set; }
+
+    /// <summary>验证码（经 SendCode action=bind 发送）</summary>
+    public String Code { get; set; }
+}
+
 /// <summary>OAuth回跳待注册信息</summary>
 public class OAuthPendingInfoModel : ICubeModel
 {

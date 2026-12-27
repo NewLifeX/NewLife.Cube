@@ -474,6 +474,19 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         return Json(result.IsSuccess ? 0 : 1, result.Message, result.Data);
     }
 
+    /// <summary>解绑已登录用户的手机号。需校验绑定手机号收到的验证码</summary>
+    /// <param name="model">解绑模型，含当前绑定手机号和验证码</param>
+    /// <returns>更新后的验证状态</returns>
+    [HttpPost]
+    [EntityAuthorize]
+    public ActionResult UnbindMobile(UnbindContactModel model)
+    {
+        if (ManageProvider.User is not User user) throw new Exception(L.T("The current user is invalid."));
+
+        var result = accountActivate.UnbindMobile(user, model.Account, model.Code, UserHost);
+        return Json(result.IsSuccess ? 0 : 1, result.Message, result.Data);
+    }
+
     /// <summary>注销账号（依据《个人信息保护法》提供账号注销功能）。禁用账号并清空个性化数据，吊销令牌、解绑三方，并通知下游清理业务数据</summary>
     /// <returns>注销结果</returns>
     [HttpPost]
