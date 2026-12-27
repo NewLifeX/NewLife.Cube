@@ -703,8 +703,8 @@ public class CubeSetting : Config<CubeSetting>
     [Category("System")]
     public Int32 OAuthLogRetention { get; set; } = 7;
 
-    /// <summary>用户相关数据保留时间。用户日志、通知记录和验证码记录，默认365天</summary>
-    [Description("User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely")]
+    /// <summary>用户相关数据保留时间。用户日志、通知记录、验证码记录和已失效用户令牌，默认365天</summary>
+    [Description("User data retention. Days to keep user-related logs, notification records, verification-code records and retired user tokens, default 365; 0 keeps them indefinitely")]
     [Category("System")]
     public Int32 UserDataRetention { get; set; } = 365;
 

@@ -628,5 +628,6 @@
   "System log retention",
   "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup",
   "User data retention",
-  "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely"
+  "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely",
+  "User data retention. Days to keep user-related logs, notification records, verification-code records and retired user tokens, default 365; 0 keeps them indefinitely"
 ]

@@ -592,6 +592,7 @@
 "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup": "資料保留時間。無使用者關聯的系統日誌保留天數，預設 30 天；0 表示不清理"
 "Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup": "OAuth 匿名日誌保留時間。無使用者關聯的 OAuth 日誌保留天數，預設 7 天；0 表示不清理"
 "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely": "使用者相關資料保留時間。使用者日誌、通知記錄和驗證碼記錄的保留天數，預設 365 天；0 表示不清理"
+"User data retention. Days to keep user-related logs, notification records, verification-code records and retired user tokens, default 365; 0 keeps them indefinitely": "使用者相關資料保留時間。使用者日誌、通知記錄、驗證碼記錄和已失效使用者權杖的保留天數，預設 365 天；0 表示不清理"
 "File retention. Days to keep backup files, default 15": "檔案保留時間。備份檔案保留時間，預設 15 天"
 "Retention size floor. Files smaller than this (KB) are never deleted even after the retention period, default 1024K": "保留檔案大小。小於該大小的檔案將不會被刪除，即使超過保留時間，單位 K 位元組，預設 1024K"
 "Maximum export rows. Maximum rows a page may export, default 10_000_000": "最大匯出列數。頁面允許匯出的最大列數，預設 10_000_000"

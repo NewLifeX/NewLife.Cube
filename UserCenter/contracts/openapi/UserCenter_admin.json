@@ -14420,7 +14420,7 @@
               "integer",
               "string"
             ],
-            "description": "用户相关数据保留时间。用户日志、通知记录和验证码记录，默认365天",
+            "description": "用户相关数据保留时间。用户日志、通知记录、验证码记录和已失效用户令牌，默认365天",
             "format": "int32"
           },
           "fileRetention": {
