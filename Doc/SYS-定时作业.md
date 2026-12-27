@@ -82,6 +82,7 @@ public class DataSyncService : CubeJobBase<SyncArgument>
 - 默认 Cron：`5 0 0 * * ? *`（每天 00:00:05）
 - 参数：连接名（多个用逗号分隔）
 - 仅支持 SQLite 数据库
+- 备份副本会收缩并切回单文件日志模式，再压缩为 zip；成功后删除裸库及 `-wal`、`-shm`、`-journal` 旁路文件，压缩失败会清理半截 zip 并记录为失败
 
 ### HTTP 请求（HttpService）
 
