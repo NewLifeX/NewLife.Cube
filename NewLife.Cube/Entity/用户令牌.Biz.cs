@@ -31,6 +31,7 @@ namespace NewLife.Cube.Entity
     /// <summary>用户令牌。授权其他人直接拥有指定用户的身份，支持有效期，支持数据接口</summary>
     public partial class UserToken : Entity<UserToken>
     {
+        private static readonly DateTime _expireFloor = new(2001, 1, 1);
 
         #region 对象操作
         static UserToken()
@@ -220,6 +221,62 @@ namespace NewLife.Cube.Entity
         {
             Meta.Cache.Clear(reason, true);
             Meta.SingleCache.Clear(reason);
+        }
+
+        /// <summary>停用到期的令牌，并按批次处理避免一次更新过多记录</summary>
+        /// <param name="now">当前时间</param>
+        /// <param name="batchSize">每批读取的行数</param>
+        /// <param name="maximumRows">本次最多处理的行数，0 表示不限制</param>
+        /// <returns>本次停用的令牌数</returns>
+        public static Int32 DisableExpired(DateTime now, Int32 batchSize = 1000, Int32 maximumRows = 0)
+        {
+            if (batchSize <= 0) batchSize = 1000;
+
+            var total = 0;
+            using var scope = EntityFilterScope.SuppressAll();
+            try
+            {
+                while (maximumRows <= 0 || total < maximumRows)
+                {
+                    var limit = maximumRows > 0 ? Math.Min(batchSize, maximumRows - total) : batchSize;
+                    if (limit <= 0) break;
+
+                    var exp = _.Enable == true & _.Expire >= _expireFloor & _.Expire <= now;
+                    var list = FindAll(exp, _.Id.Asc(), null, 0, limit);
+                    if (list.Count == 0) break;
+
+                    foreach (var item in list)
+                    {
+                        item.Enable = false;
+                        if (item.Update() > 0) total++;
+                    }
+
+                    if (list.Count < limit) break;
+                }
+            }
+            finally
+            {
+                if (total > 0) ClearTokenCache("停用过期令牌");
+            }
+
+            return total;
+        }
+
+        /// <summary>删除已超过保留期的失效令牌</summary>
+        /// <remarks>只删除已过期，或者已停用且最后更新超过保留期的记录；仍有效的令牌和永不过期令牌不删除。</remarks>
+        /// <param name="date">保留时间点，过期或停用更新时间早于该时间才删除</param>
+        /// <param name="maximumRows">最大删除行数，0 表示不限制</param>
+        /// <returns>删除行数</returns>
+        public static Int32 DeleteRetiredBefore(DateTime date, Int32 maximumRows = 0)
+        {
+            var exp = (_.Expire >= _expireFloor & _.Expire < date)
+                | (_.Enable == false & _.UpdateTime >= _expireFloor & _.UpdateTime < date);
+
+            using var scope = EntityFilterScope.SuppressAll();
+            var count = Delete(exp, maximumRows);
+            if (count > 0) ClearTokenCache("删除过期或已停用令牌");
+
+            return count;
         }
         #endregion
     }

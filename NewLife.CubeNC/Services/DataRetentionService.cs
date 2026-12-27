@@ -97,6 +97,7 @@ public class DataRetentionService(CubeSetting setting, ITracer tracer) : IHosted
             total += TrimBucket("Log.User", cutoff, batchSize, maxRowsPerBucket, DeleteLogUserBefore, cancellationToken);
             total += TrimBucket("NotificationRecord", cutoff, batchSize, maxRowsPerBucket, NotificationRecord.DeleteClosedBefore, cancellationToken);
             total += TrimBucket("VerifyCodeRecord", cutoff, batchSize, maxRowsPerBucket, (date, rows) => VerifyCodeRecord.DeleteExpiredBefore(date, now, rows), cancellationToken);
+            total += TrimBucket("UserToken", cutoff, batchSize, maxRowsPerBucket, UserToken.DeleteRetiredBefore, cancellationToken);
         }
 
         return total;

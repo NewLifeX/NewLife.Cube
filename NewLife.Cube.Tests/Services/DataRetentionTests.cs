@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using NewLife.Cube;
@@ -29,6 +30,7 @@ public class DataRetentionTests
     {
         private readonly IDisposable _cube;
         private readonly IDisposable _log;
+        private readonly IDisposable _membership;
         private readonly String _file;
 
         public DAL Dal { get; }
@@ -38,6 +40,8 @@ public class DataRetentionTests
             _file = Path.Combine(Path.GetTempPath(), $"CubeRetentionTests_{Guid.NewGuid():N}.db");
             _cube = TestConnections.Use("Cube", $"Data Source={_file}");
             _log = TestConnections.Use("Log", "MapTo=Cube");
+            _membership = TestConnections.Use("Membership", "MapTo=Cube");
+            UserToken.ClearTokenCache("Retention test init");
             Dal = DAL.Create("Cube");
             Dal.SetTables(
                 (IDataTable)App.Meta.Table.DataTable.Clone(),
@@ -45,11 +49,14 @@ public class DataRetentionTests
                 (IDataTable)OAuthLog.Meta.Table.DataTable.Clone(),
                 (IDataTable)NotificationRecord.Meta.Table.DataTable.Clone(),
                 (IDataTable)VerifyCodeRecord.Meta.Table.DataTable.Clone(),
+                (IDataTable)UserToken.Meta.Table.DataTable.Clone(),
                 (IDataTable)XLog.Meta.Table.DataTable.Clone());
         }
 
         public void Dispose()
         {
+            UserToken.ClearTokenCache("Retention test cleanup");
+            _membership.Dispose();
             _log.Dispose();
             _cube.Dispose();
             foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
@@ -189,6 +196,32 @@ public class DataRetentionTests
         };
         record.Insert();
         return record;
+    }
+
+    private static UserToken InsertToken(String name, DateTime expire, DateTime updateTime, Boolean enable = true, UserTokenTypes tokenType = UserTokenTypes.Unknown)
+    {
+        var token = new UserToken
+        {
+            Token = "ret_" + name + "_" + Guid.NewGuid().ToString("N"),
+            UserId = 1,
+            TokenType = tokenType,
+            Enable = enable,
+            Expire = expire,
+            CreateTime = updateTime,
+            UpdateTime = updateTime,
+            CreateIP = "127.0.0.1",
+        };
+        token.Insert();
+
+        // 自动时间字段可能覆盖写入值，清理按最后更新判断时固定到测试时间
+        UserToken.Meta.Session.Dal.Execute($"Update UserToken Set UpdateTime='{updateTime:yyyy-MM-dd HH:mm:ss}' Where Id={token.Id}");
+        return token;
+    }
+
+    private static Boolean ExistsToken(Int32 id)
+    {
+        using var scope = EntityFilterScope.SuppressAll();
+        return UserToken.FindCount(UserToken._.Id == id) > 0;
     }
 
     private static Boolean ExistsOAuth(Int64 id)
@@ -355,6 +388,118 @@ public class DataRetentionTests
         Assert.True(ExistsVerify(activeOld.Id));
         Assert.True(ExistsVerify(expiredRecent.Id));
         Assert.False(ExistsVerify(noExpiryOld.Id));
+    }
+    #endregion
+
+    #region 用户令牌
+    [Fact(DisplayName = "保留策略_只删除超过保留期的过期或已停用用户令牌")]
+    public void TrimData_RetiredUserTokensFollowRetention()
+    {
+        using var db = new RetentionDb();
+        var now = DateTime.Now;
+        var service = new DataRetentionService(CreateSetting(data: 0, oauth: 0, user: 365), null!);
+
+        var expiredOld = InsertToken("expired-old", now.AddDays(-400), now, tokenType: UserTokenTypes.Login);
+        var expiredWithin = InsertToken("expired-within", now.AddDays(-200), now, tokenType: UserTokenTypes.ListShare);
+        var activeLong = InsertToken("active-long", now.AddYears(10), now.AddYears(-5), tokenType: UserTokenTypes.Api);
+        var neverExpire = InsertToken("never-expire", DateTime.MinValue, now.AddYears(-5), tokenType: UserTokenTypes.Api);
+        var disabledOld = InsertToken("disabled-old", now.AddYears(1), now.AddDays(-400), false, UserTokenTypes.Login);
+        var disabledWithin = InsertToken("disabled-within", now.AddYears(1), now.AddDays(-200), false, UserTokenTypes.Login);
+
+        // 预热缓存，删除后下一次查询必须重新从数据库读取
+        Assert.NotNull(UserToken.FindByToken(expiredOld.Token));
+
+        var deleted = TrimData(service, now);
+
+        Assert.Equal(2, deleted);
+        Assert.False(ExistsToken(expiredOld.Id));
+        Assert.False(ExistsToken(disabledOld.Id));
+        Assert.True(ExistsToken(expiredWithin.Id));
+        Assert.True(ExistsToken(activeLong.Id));
+        Assert.True(ExistsToken(neverExpire.Id));
+        Assert.True(ExistsToken(disabledWithin.Id));
+        Assert.Null(UserToken.FindByToken(expiredOld.Token));
+    }
+
+    [Fact(DisplayName = "令牌清理_独立定时任务只停用已过期的有限有效期令牌")]
+    public void DisableExpiredTokens_OnlyDisablesExpiredEnabledTokens()
+    {
+        using var db = new RetentionDb();
+        var now = DateTime.Now;
+
+        var expired1 = InsertToken("expired-1", now.AddMinutes(-2), now, tokenType: UserTokenTypes.Login);
+        var expired2 = InsertToken("expired-2", now.AddMinutes(-1), now, tokenType: UserTokenTypes.ListShare);
+        var active = InsertToken("active", now.AddYears(1), now, tokenType: UserTokenTypes.Api);
+        var neverExpire = InsertToken("never-expire-online", DateTime.MinValue, now, tokenType: UserTokenTypes.Api);
+        var alreadyDisabled = InsertToken("disabled", now.AddMinutes(-10), now, false, UserTokenTypes.Login);
+
+        var cached = UserToken.FindByToken(expired1.Token);
+        Assert.NotNull(cached);
+        Assert.True(cached.Enable);
+
+        var disabled = new OnlineService(null!).DisableExpiredTokens(batchSize: 1);
+
+        Assert.Equal(2, disabled);
+        var reloaded = UserToken.FindByIdNoCache(expired1.Id);
+        Assert.NotNull(reloaded);
+        Assert.False(reloaded.Enable);
+        Assert.NotSame(cached, reloaded);
+        Assert.False(UserToken.FindByIdNoCache(expired2.Id)!.Enable);
+        Assert.True(UserToken.FindByIdNoCache(active.Id)!.Enable);
+        Assert.True(UserToken.FindByIdNoCache(neverExpire.Id)!.Enable);
+        Assert.False(UserToken.FindByIdNoCache(alreadyDisabled.Id)!.Enable);
+    }
+
+    [Fact(DisplayName = "令牌清理_过期停用按批次和单轮上限分批推进")]
+    public void DisableExpiredTokens_RespectsPerRunLimit()
+    {
+        using var db = new RetentionDb();
+        var now = DateTime.Now;
+        var tokens = Enumerable.Range(0, 5).Select(i => InsertToken("disable-budget-" + i, now.AddMinutes(-1), now)).ToArray();
+
+        var first = UserToken.DisableExpired(now, batchSize: 1, maximumRows: 2);
+        Assert.Equal(2, first);
+        Assert.Equal(2, tokens.Count(e => UserToken.FindByIdNoCache(e.Id)?.Enable == false));
+        Assert.Equal(3, tokens.Count(e => UserToken.FindByIdNoCache(e.Id)?.Enable == true));
+
+        var rest = new OnlineService(null!).DisableExpiredTokens(batchSize: 2);
+        Assert.Equal(3, rest);
+        Assert.All(tokens, e => Assert.False(UserToken.FindByIdNoCache(e.Id)!.Enable));
+    }
+
+    [Theory(DisplayName = "保留策略_关闭用户数据保留时不删除失效用户令牌")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void TrimData_DisabledUserTokenRetentionKeepsRecords(Int32 retention)
+    {
+        using var db = new RetentionDb();
+        var now = DateTime.Now;
+        var service = new DataRetentionService(CreateSetting(data: 0, oauth: 0, user: retention), null!);
+        var expired = InsertToken("keep-expired", now.AddDays(-400), now);
+        var disabled = InsertToken("keep-disabled", now.AddYears(1), now.AddDays(-400), false);
+
+        var deleted = TrimData(service, now);
+
+        Assert.Equal(0, deleted);
+        Assert.True(ExistsToken(expired.Id));
+        Assert.True(ExistsToken(disabled.Id));
+    }
+
+    [Fact(DisplayName = "保留策略_用户令牌桶按批次和每轮预算删除")]
+    public void TrimData_UserTokenBucketRespectsBudget()
+    {
+        using var db = new RetentionDb();
+        var now = DateTime.Now;
+        var service = new DataRetentionService(CreateSetting(data: 0, oauth: 0, user: 365), null!);
+        var ids = Enumerable.Range(0, 5).Select(i => InsertToken("budget-" + i, now.AddDays(-400), now).Id).ToArray();
+
+        var first = TrimData(service, now, batchSize: 2, maxRows: 3);
+        Assert.Equal(3, first);
+        Assert.Equal(2, ids.Count(ExistsToken));
+
+        var second = TrimData(service, now, batchSize: 2, maxRows: 3);
+        Assert.Equal(2, second);
+        Assert.Equal(0, ids.Count(ExistsToken));
     }
     #endregion
 

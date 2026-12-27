@@ -20,9 +20,12 @@ public class OnlineService(ITracer tracer) : IHostedService
     private const Int32 ClearInterval = 60 * 1000;
     private const Int32 RepairStartupDelay = 10 * 1000;
     private const Int32 RepairInterval = 60 * 60 * 1000;
+    private const Int32 TokenCleanupInterval = 10 * 60 * 1000;
+    private const Int32 MaxExpiredTokensPerRun = 10000;
 
     private TimerX _timer;
     private TimerX _repairTimer;
+    private TimerX _tokenTimer;
     private Int32 _onlines;
     private Int32 _lastOnlineTotal;
 
@@ -43,6 +46,7 @@ public class OnlineService(ITracer tracer) : IHostedService
     {
         _timer.TryDispose();
         _repairTimer.TryDispose();
+        _tokenTimer.TryDispose();
 
         return Task.CompletedTask;
     }
@@ -60,6 +64,7 @@ public class OnlineService(ITracer tracer) : IHostedService
 
             _timer = new TimerX(DoWork, null, 1000, ClearInterval) { Async = true };
             _repairTimer = new TimerX(s => RepairOnlineState(), null, RepairStartupDelay, RepairInterval) { Async = true };
+            _tokenTimer = new TimerX(s => DisableExpiredTokens(), null, RepairStartupDelay, TokenCleanupInterval) { Async = true };
         }
     }
 
@@ -81,6 +86,30 @@ public class OnlineService(ITracer tracer) : IHostedService
         catch (Exception ex)
         {
             XTrace.WriteException(ex);
+        }
+    }
+    #endregion
+
+    #region 令牌清理
+    /// <summary>停用已经过期的用户令牌。独立于在线会话清理，不受在线人数和在线统计开关影响</summary>
+    /// <param name="batchSize">每批处理的令牌数</param>
+    /// <returns>本次停用的令牌数</returns>
+    public Int32 DisableExpiredTokens(Int32 batchSize = 1000)
+    {
+        using var span = tracer?.NewSpan("DisableExpiredUserTokens");
+        try
+        {
+            var count = UserToken.DisableExpired(DateTime.Now, batchSize, MaxExpiredTokensPerRun);
+            span?.Value = count;
+            if (count > 0) XTrace.WriteLine("Disabled {0} expired user tokens", count);
+
+            return count;
+        }
+        catch (Exception ex)
+        {
+            span?.SetError(ex, null);
+            XTrace.WriteException(ex);
+            return 0;
         }
     }
     #endregion
