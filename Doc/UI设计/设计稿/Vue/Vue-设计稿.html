@@ -839,7 +839,11 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 }
 
 /* ---------- 09 设置中心 ---------- */
-.settings-page { max-width: 1330px; }
+.settings-page { max-width: 1330px; container-type: inline-size; }
+.page-heading.settings-heading { align-items: center; flex-wrap: nowrap; gap: 8px 24px; }
+.settings-heading .settings-heading-copy { flex: none; min-width: 0; }
+.settings-heading > .settings-heading-desc { flex: 0 1 auto; min-width: 0; max-width: 840px; margin: 0 0 0 auto; line-height: 1.65; text-wrap: balance; }
+.page-heading.settings-heading .settings-heading-actions { gap: 8px; }
 .settings-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 14px; align-items: start; }
 .settings-nav { display: flex; flex-direction: column; gap: 3px; padding: 8px; border-radius: 15px; }
 .settings-nav button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-regular); text-align: left; transition: background-color .15s; }
@@ -855,9 +859,10 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 .settings-nav button.is-active .settings-nav-icon { background: var(--surface); color: var(--primary-ink); box-shadow: 0 2px 8px rgba(23, 41, 44, .06); }
 .settings-nav button.is-active > .ico { color: var(--primary-ink); }
 .settings-form { padding: 18px 22px 0; border-radius: 15px; }
-.settings-form-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 14px; }
-.settings-form-head h2 { margin: 0 0 3px; color: var(--text-primary); font-size: 15px; font-weight: 600; }
-.settings-form-head p { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.65; }
+.settings-form-head { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; column-gap: 16px; row-gap: 4px; padding-bottom: 14px; }
+.settings-form-head h2 { grid-column: 1; margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 600; }
+.settings-form-head p { grid-column: 2; justify-self: end; min-width: 0; margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.65; text-wrap: balance; }
+.settings-form-head .settings-status { grid-column: 3; justify-self: end; }
 .settings-status { padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: 10px; white-space: nowrap; }
 .settings-block { padding: 16px 0; }
 .settings-block-title { margin-bottom: 12px; }
@@ -885,6 +890,26 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 .settings-switches .switch-row { padding: 8px 0; }
 .settings-switches .switch-row:first-child { padding-top: 0; }
 .settings-switches .switch-row:last-child { padding-bottom: 0; }
+
+@container (max-width: 760px) {
+  .page-heading.settings-heading { align-items: center; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; }
+  .settings-heading .page-kicker { display: none; }
+  .page-heading.settings-heading .settings-heading-copy { flex: none; }
+  .page-heading.settings-heading .settings-heading-desc { order: 3; flex: 1 0 100%; max-width: none; margin-left: 0; line-height: 1.6; }
+  .page-heading.settings-heading .page-actions { width: auto; margin-left: auto; flex: none; flex-wrap: nowrap; gap: 8px; }
+  .settings-heading .settings-heading-actions .btn { flex: none; margin-left: 0; }
+}
+
+@media (max-width: 760px) {
+  .settings-form-head { grid-template-columns: minmax(0, 1fr) max-content; column-gap: 12px; row-gap: 4px; }
+  .settings-form-head h2 { grid-column: 1; grid-row: 1; }
+  .settings-form-head p { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .settings-form-head .settings-status { grid-column: 2; grid-row: 1; }
+}
+
+@media (max-width: 380px) {
+  .settings-heading .settings-heading-actions .btn { padding-left: 8px; padding-right: 8px; }
+}
 
 /* ---------- 10 设计系统画板 ---------- */
 body[data-view="design"] .sidebar,
@@ -3271,9 +3296,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <!-- 设置中心 -->
           <section class="app-view" data-page="settings" hidden>
             <div class="settings-page">
-              <header class="page-heading">
-                <div class="page-heading-copy"><div class="page-kicker">系统配置</div><h1>设置中心</h1><p>站点级配置：品牌、表单打开方式与登录页，保存后对所有成员生效。主题、明暗和密度由成员保存在各自浏览器。</p></div>
-                <div class="page-actions"><button type="button" class="btn btn-secondary" id="resetSettingsDraft">恢复上次保存</button><button type="button" class="btn btn-primary" id="saveSettings"><span class="ico ico-sm" data-icon="check"></span><span>保存设置</span></button></div>
+              <header class="page-heading settings-heading">
+                <div class="page-heading-copy settings-heading-copy"><div class="page-kicker">系统配置</div><h1>设置中心</h1></div>
+                <p class="settings-heading-desc">站点级配置：品牌、表单打开方式与登录页，保存后对所有成员生效。主题、明暗和密度由成员保存在各自浏览器。</p>
+                <div class="page-actions settings-heading-actions"><button type="button" class="btn btn-secondary" id="resetSettingsDraft"><span class="ico ico-sm" data-icon="refresh"></span><span>恢复上次保存</span></button><button type="button" class="btn btn-primary" id="saveSettings"><span class="ico ico-sm" data-icon="check"></span><span>保存设置</span></button></div>
               </header>
               <div class="settings-layout">
                 <nav class="settings-nav card" aria-label="设置分类">
@@ -3283,7 +3309,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   <button type="button" data-toast="演示稿：存储配置沿用同样分组布局"><span class="settings-nav-icon"><span class="ico" data-icon="database"></span></span><span><strong>存储与附件</strong><small>对象存储、上传限制</small></span><span class="ico ico-xs" data-icon="chevron-right"></span></button>
                 </nav>
                 <section class="card settings-form">
-                  <header class="settings-form-head"><div><h2>站点外观</h2><p>这些信息会展示在登录页、浏览器标题与侧边栏品牌区。</p></div><span class="settings-status" id="settingsStatus">已保存</span></header>
+                  <header class="settings-form-head"><h2>站点外观</h2><p>这些信息会展示在登录页、浏览器标题与侧边栏品牌区。</p><span class="settings-status" id="settingsStatus">已保存</span></header>
                   <div class="settings-block">
                     <div class="settings-block-title"><h3>基础信息</h3><p>用于识别当前站点，建议使用清晰、简短的名称。</p></div>
                     <div class="settings-form-grid">
