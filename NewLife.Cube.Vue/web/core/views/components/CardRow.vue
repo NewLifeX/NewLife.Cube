@@ -4,13 +4,15 @@
  *
  * 按 `meta.cards` 渲染 4~6 个指标卡：值由后端格式化，环比颜色由后端给出语义（哪边算好）。
  * 同一 `url` 的卡片合并为一次 `stats` 请求；`refresh` 秒轮询。
- * 卡片声明了 `chart` 时点击打开对应图表弹窗，优先于跳转链接。
+ * 卡片声明了 `chart` 时点击打开对应图表弹窗，优先于跳转链接；
+ * 跳转链接在新浏览器标签打开，保留当前列表和已打开的应用内页签。
  */
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TrendCharts } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import { useCardCharts } from '../../composables/useCardCharts';
+import { openLink } from '../../utils/navigation';
 import CardIcon from './CardIcon';
 import type { CubeCardItem, CubeCardValue, CubeChartItem } from '../../engine/types';
 import { cardUrl, layoutStyle, mergeQuery, resolveCardLink, stripQuery, unwrapData } from '../../utils/visual';
@@ -138,7 +140,7 @@ function onClick(item: CubeCardItem) {
     return;
   }
   const link = resolveCardLink(item.link ?? display(item).url, values.value);
-  if (link) window.location.assign(link);
+  if (link) openLink(link, { newTab: true });
 }
 
 function onVisibilityChange() {
