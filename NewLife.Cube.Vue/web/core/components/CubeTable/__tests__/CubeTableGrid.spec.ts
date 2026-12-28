@@ -28,9 +28,14 @@ const lovStubs = vi.hoisted(() => ({
 }));
 
 const requestStub = vi.hoisted(() => vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined));
+const openLinkStub = vi.hoisted(() => vi.fn());
 vi.mock('../../../utils/request', () => ({
   default: (...args: unknown[]) => requestStub(...args),
 }));
+vi.mock('../../../utils/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../utils/navigation')>();
+  return { ...actual, openLink: (...args: unknown[]) => openLinkStub(...args) };
+});
 
 vi.mock('../../LovSelect/lovStore', () => ({
   getColumnLabel: (...args: unknown[]) => lovStubs.getColumnLabel(...(args as [string, string])),
@@ -861,6 +866,74 @@ describe('CubeTableGrid 链接列单元格', () => {
     expect(link.attributes('target')).toBe('_blank');
     // 没写 text 时回退显示名，且只出现一次
     expect(link.text()).toBe('下载');
+  });
+
+  it('应该由站内路由打开链接 当链接列目标为当前标签时', async () => {
+    openLinkStub.mockClear();
+    const detailField: FieldMeta = {
+      name: 'Detail',
+      displayName: '详情',
+      typeName: 'String',
+      url: '/Admin/User/Detail/{Id}',
+      target: '_self',
+    };
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.id, detailField],
+      list: [{ Id: 7, Detail: '查看' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const link = wrapper.find('tbody a');
+
+    await link.trigger('click');
+
+    expect(openLinkStub).toHaveBeenCalledWith('/Admin/User/Detail/7');
+    expect(link.attributes('href')).toBe('/Admin/User/Detail/7');
+  });
+
+  it('应该保留浏览器原生跳转 当链接列配置 _blank 或点击带修饰键时', async () => {
+    openLinkStub.mockClear();
+    const detailField: FieldMeta = {
+      name: 'Detail',
+      displayName: '详情',
+      typeName: 'String',
+      url: '/Admin/User/Detail/{Id}',
+    };
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.id, detailField],
+      list: [{ Id: 7, Detail: '查看' }],
+    });
+    const wrapper = await mountGrid(ctx);
+    const link = wrapper.find('tbody a');
+
+    let preventedByComponent = true;
+    link.element.addEventListener('click', (e) => {
+      preventedByComponent = e.defaultPrevented;
+      e.preventDefault();
+    });
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    link.element.dispatchEvent(event);
+    await nextTick();
+
+    expect(preventedByComponent).toBe(false);
+    expect(openLinkStub).not.toHaveBeenCalled();
+
+    const newTabWrapper = await mountGrid(makeFakeCtx({
+      listFields: [FIELDS.id, linkField],
+      list: [{ Id: 7 }],
+    }));
+    const newTabLink = newTabWrapper.find('tbody a');
+    const newTabEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+    let newTabPreventedByComponent = true;
+    newTabLink.element.addEventListener('click', (e) => {
+      newTabPreventedByComponent = e.defaultPrevented;
+      e.preventDefault();
+    });
+    newTabLink.element.dispatchEvent(newTabEvent);
+    await nextTick();
+
+    expect(newTabLink.attributes('target')).toBe('_blank');
+    expect(newTabPreventedByComponent).toBe(false);
+    expect(openLinkStub).not.toHaveBeenCalled();
   });
 
   it('应该保留布尔结论列的图标状态 当同一行还有链接列时', async () => {

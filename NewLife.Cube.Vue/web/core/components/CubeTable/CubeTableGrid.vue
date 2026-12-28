@@ -39,6 +39,7 @@ import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { ArrowDown, Delete, Edit, View } from '@element-plus/icons-vue';
 import request from '../../utils/request';
 import { getValueByKey, resolveAssetUrl } from '../../utils/url';
+import { isInAppUrl, openLink } from '../../utils/navigation';
 import { sanitizeHtml } from '../../utils/sanitize';
 import { isBlankCell } from '../../engine/logic';
 import {
@@ -325,30 +326,44 @@ const titleOf = (row: Record<string, unknown>, column: CubeColumnView) =>
 const linkHasValue = (row: Record<string, unknown>, column: CubeColumnView) =>
   linkTemplateHasValue(column.field.url ?? '', row);
 
-/** 单元格 AJAX 动作：dataAction 存在时阻止跳转，先请求再刷新列表 */
+/**
+ * 单元格链接点击。
+ *
+ * dataAction 存在时阻止跳转，先请求再刷新列表；
+ * 其余站内同标签链接改用 vue-router，不重建整个页面。带修饰键的点击和 _blank
+ * 仍交给浏览器，保留新标签打开等原生行为。
+ */
 async function onCellClick(
   event: MouseEvent,
   row: Record<string, unknown>,
   column: CubeColumnView,
 ): Promise<void> {
-  if (!column.field.dataAction) return;
-  event.preventDefault();
   const url = linkOf(row, column);
-  if (!url) return;
+  if (column.field.dataAction) {
+    event.preventDefault();
+    if (!url) return;
 
-  try {
-    const method = column.field.dataAction.toLowerCase() === 'post' ? 'post' : 'get';
-    const res = (await request({ url, method })) as
-      | { message?: string; data?: { message?: string } }
-      | undefined;
-    // 兼容裸对象与 ApiResponse 包裹两种返回形态
-    const message = res?.message ?? res?.data?.message;
-    if (message) ElMessage.success(message);
-    await props.ctx.refresh();
-  } catch (err) {
-    // 请求层已统一提示错误，这里兜底避免未捕获 rejection
-    console.error('[CubeTable] cell action failed:', err);
+    try {
+      const method = column.field.dataAction.toLowerCase() === 'post' ? 'post' : 'get';
+      const res = (await request({ url, method })) as
+        | { message?: string; data?: { message?: string } }
+        | undefined;
+      // 兼容裸对象与 ApiResponse 包裹两种返回形态
+      const message = res?.message ?? res?.data?.message;
+      if (message) ElMessage.success(message);
+      await props.ctx.refresh();
+    } catch (err) {
+      // 请求层已统一提示错误，这里兜底避免未捕获 rejection
+      console.error('[CubeTable] cell action failed:', err);
+    }
+    return;
   }
+
+  if (!url || column.field.target === '_blank' || !isInAppUrl(url)) return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  event.preventDefault();
+  openLink(url);
 }
 /** `Enable` 列是否渲染可点击的启用/停用开关 */
 const inlineSwitch = (column: CubeColumnView) =>
@@ -637,6 +652,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
             v-else-if="column.key === identityNameKey"
             class="ctg-identity"
             :href="identityLinkColumn?.field.url ? linkOf(scope.row, identityLinkColumn) || undefined : undefined"
+            :target="identityLinkColumn?.field.target === '_blank' ? '_blank' : undefined"
             @click="identityLinkColumn?.field.url ? onCellClick($event, scope.row, identityLinkColumn) : undefined"
           >
             <img
