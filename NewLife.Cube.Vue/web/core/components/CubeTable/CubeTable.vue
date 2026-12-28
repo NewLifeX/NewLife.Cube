@@ -30,6 +30,7 @@ import CubeTableGrid from './CubeTableGrid.vue';
 import CubeTablePagination from './CubeTablePagination.vue';
 import CubeTableFormDialog from './CubeTableFormDialog.vue';
 import { density } from './useCubeDisplayDensity';
+import { FOCUS_OVERVIEW_IDS, focusOverviewIdsKey, useFocusMode } from '../../composables/useFocusMode';
 
 /** 本组件自己消费的插槽；其余（default / append 等）原样转给表格区 */
 const RESERVED_SLOTS = [
@@ -96,6 +97,7 @@ const ctx: CubeEngineContext =
   });
 // 显式传入的 context 也向下提供，保证页头/插槽里的 `tryUseCubeContext()` 能读到同一份引擎
 provide(CubeEngineKey, ctx);
+const { active: focusActive } = useFocusMode();
 
 const slots = useSlots();
 /** 新增固定在表格工具栏最左侧；页头不再承接新增按钮 */
@@ -167,6 +169,16 @@ const mergedRowActions = computed(() => [
  * 此时不渲染工具栏/表格/分页——否则是一张空表加一排点了就报错的按钮，与 MVC 侧「没有这个页面」等价。
  */
 const metaMissing = computed(() => ctx.metaMissing?.value === true);
+/** 当前列表页实际渲染的概览区 id，供页头专注按钮的 aria-controls 精确关联。 */
+const focusOverviewIds = computed(() => {
+  if (metaMissing.value) return [];
+  const ids: string[] = [];
+  if (slots['header-extra']) ids.push(FOCUS_OVERVIEW_IDS.listCards);
+  if (slots['inline-cards']) ids.push(FOCUS_OVERVIEW_IDS.listInline);
+  if (slots['below-table']) ids.push(FOCUS_OVERVIEW_IDS.listBelow);
+  return ids;
+});
+provide(focusOverviewIdsKey, focusOverviewIds);
 const listState = computed<'loading' | 'error' | 'ready' | 'empty'>(() => ctx.loading.value ? 'loading' : (ctx.listFailed?.value ?? Boolean(ctx.error.value)) ? 'error' : ctx.list.value.length ? 'ready' : 'empty');
 /** 表格空态文案：列表加载失败给重试提示，带错误但未判定加载失败时沿用错误原因 */
 const emptyMessage = computed(() => {
@@ -187,7 +199,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     </div>
   </div>
 
-  <div v-else class="cube-table">
+  <div v-else class="cube-table" :class="{ 'cube-table--focus': focusActive }">
     <!-- ⓪ 页头：只放标题/说明；新增固定在最左侧工具栏，不重复摆按钮 -->
     <div v-if="slots.header" class="ct-page-head">
       <div class="ct-page-heading">
@@ -210,7 +222,11 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         @change="actions.onImportFileChange"
       />
     </div>
-    <slot name="header-extra" :ctx="ctx" />
+    <template v-if="slots['header-extra']">
+      <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listCards" class="ct-overview">
+        <slot name="header-extra" :ctx="ctx" />
+      </div>
+    </template>
 
     <div v-if="ctx.listFailed?.value" class="ct-load-state" role="alert">
       <span>{{ t('grid.listLoadRetry', { reason: ctx.error.value ?? t('engine.requestFailed') }) }}</span>
@@ -345,9 +361,11 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     </div>
 
     <!-- 表格下方的补充区：承接次级指标卡、说明与辅助图表，不占用表格内部空间 -->
-    <div v-if="slots['below-table']" class="ct-below">
-      <slot name="below-table" :ctx="ctx" />
-    </div>
+    <template v-if="slots['below-table']">
+      <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listBelow" class="ct-below">
+        <slot name="below-table" :ctx="ctx" />
+      </div>
+    </template>
 
     <slot name="form" :ctx="ctx">
       <CubeTableFormDialog :ctx="ctx" :draft-scope="formKey" :restored-draft="restoredDraft" @discarded="emit('draftDiscarded')" @approved-saved="emit('draftSaved')">
@@ -375,6 +393,14 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   flex-direction: column;
   gap: 8px;
   padding: 0;
+}
+.cube-table--focus {
+  gap: 6px;
+}
+
+/* 页头下方概览卡片 / 图表：保持原有排布（display: contents 不生成盒子），专注态整块收起。 */
+.ct-overview {
+  display: contents;
 }
 
 /* 页头一行：标题在左、说明与总数在右；导入按钮跟随页头，超窄时允许整体换行 */

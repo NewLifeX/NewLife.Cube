@@ -6,6 +6,7 @@
  * 性能监控卡按 5 秒轮询 `Admin/Index/MonitorData`。页面只组合模板，
  * 数据 / 轮询 / 布局编排集中在 `useWorkbenchPage` 与 `workbench/*` 子组件。
  */
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import WorkbenchHero from './workbench/WorkbenchHero.vue';
 import WorkbenchKpiGrid from './workbench/WorkbenchKpiGrid.vue';
@@ -14,15 +15,21 @@ import WorkbenchMonitor from './workbench/WorkbenchMonitor.vue';
 import WorkbenchWidgetBody from './workbench/WorkbenchWidgetBody.vue';
 import WorkbenchHiddenCards from './workbench/WorkbenchHiddenCards.vue';
 import { useWorkbenchPage } from './workbench/useWorkbenchPage';
+import { FOCUS_OVERVIEW_IDS, useFocusMode } from '../composables/useFocusMode';
 
 defineOptions({ name: 'PageHome' });
 
 const { t } = useI18n();
 const page = useWorkbenchPage();
+const { active: focusActive, toggle: toggleFocus } = useFocusMode();
+/** 专注态收起欢迎文案与 KPI 概览；工作台部件和快捷入口始终保留。 */
+const overviewControls = computed(() =>
+  [FOCUS_OVERVIEW_IDS.workbenchHero, ...(page.kpis.length ? [FOCUS_OVERVIEW_IDS.workbenchKpis] : [])].join(' '),
+);
 </script>
 
 <template>
-  <div class="workbench" data-cy="workbench">
+  <div class="workbench" :class="{ 'workbench--focus': focusActive }" data-cy="workbench">
     <div v-if="page.loading && !page.data" class="wb-skeleton" aria-busy="true">
       <el-skeleton animated>
         <template #template>
@@ -57,10 +64,13 @@ const page = useWorkbenchPage();
         :saving="page.savingLayout"
         :dirty="page.layoutDirty"
         :loading="page.loading"
+        :focus-active="focusActive"
+        :overview-controls="overviewControls"
         @toggle-edit="page.toggleLayoutEditing"
         @save="page.saveLayoutChanges"
         @reset="page.resetLayoutChanges"
         @refresh="page.reload"
+        @toggle-focus="toggleFocus"
       />
 
       <el-alert
@@ -73,7 +83,12 @@ const page = useWorkbenchPage();
         :closable="false"
       />
 
-      <WorkbenchKpiGrid v-if="page.kpis.length" :kpis="page.kpis" @open="page.openKpi" />
+      <WorkbenchKpiGrid
+        v-show="!focusActive"
+        :id="FOCUS_OVERVIEW_IDS.workbenchKpis"
+        :kpis="page.kpis"
+        @open="page.openKpi"
+      />
 
       <el-alert
         v-if="page.layoutEditing"
@@ -126,6 +141,10 @@ const page = useWorkbenchPage();
   min-width: 0;
   margin: 0 auto;
   color: var(--el-text-color-primary);
+}
+
+.workbench--focus {
+  gap: 10px;
 }
 
 .wb-skeleton {

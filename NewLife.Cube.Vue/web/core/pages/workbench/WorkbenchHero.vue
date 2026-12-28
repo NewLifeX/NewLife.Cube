@@ -6,7 +6,8 @@
  * 布局编辑态就在原地展开保存 / 恢复默认，不改变页面位置。
  */
 import { useI18n } from 'vue-i18n';
-import { Check, Operation, Refresh, RefreshLeft, Sunny } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowUp, Check, Operation, Refresh, RefreshLeft, Sunny } from '@element-plus/icons-vue';
+import { FOCUS_OVERVIEW_IDS } from '../../composables/useFocusMode';
 
 defineOptions({ name: 'WorkbenchHero' });
 
@@ -27,23 +28,29 @@ interface Props {
   dirty: boolean;
   /** 是否正在刷新聚合数据 */
   loading: boolean;
+  /** 是否处于专注态：欢迎文案与装饰收起，只保留操作条 */
+  focusActive: boolean;
+  /** 专注按钮 aria-controls 指向的概览区容器 id 列表 */
+  overviewControls?: string;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), { overviewControls: undefined });
 
 const emit = defineEmits<{
   'toggle-edit': [];
   save: [];
   reset: [];
   refresh: [];
+  'toggle-focus': [];
 }>();
 
 const { t } = useI18n();
 </script>
 
 <template>
-  <section class="wb-hero" data-cy="workbench-banner">
+  <section class="wb-hero" :class="{ 'wb-hero--focus': focusActive }" data-cy="workbench-banner">
     <svg
+      v-show="!focusActive"
       class="wb-hero-scene"
       viewBox="0 0 560 140"
       preserveAspectRatio="xMidYMax slice"
@@ -66,7 +73,7 @@ const { t } = useI18n();
       </g>
     </svg>
 
-    <div class="wb-hero-copy">
+    <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.workbenchHero" class="wb-hero-copy">
       <div class="wb-hero-date">
         <el-icon :size="13" aria-hidden="true"><Sunny /></el-icon>
         <span>{{ today }}</span>
@@ -76,6 +83,23 @@ const { t } = useI18n();
     </div>
 
     <div class="wb-hero-actions">
+      <button
+        type="button"
+        class="wb-hero-btn wb-hero-focus-btn"
+        :class="{ 'is-focus': focusActive }"
+        data-cy="workbench-focus-toggle"
+        :aria-expanded="!focusActive"
+        :aria-controls="overviewControls"
+        :title="t('focus.toggleHint')"
+        @click="emit('toggle-focus')"
+      >
+        <el-icon :size="13" aria-hidden="true">
+          <ArrowDown v-if="focusActive" />
+          <ArrowUp v-else />
+        </el-icon>
+        <span>{{ focusActive ? t('focus.expandOverview') : t('focus.collapseOverview') }}</span>
+      </button>
+
       <el-button
         class="wb-hero-btn"
         :aria-pressed="editing"
@@ -137,6 +161,14 @@ const { t } = useI18n();
   color: var(--wb-hero-text);
   box-shadow: var(--wb-shadow-card);
   box-sizing: border-box;
+}
+
+.wb-hero--focus {
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
 }
 
 .wb-hero-scene {
@@ -227,6 +259,35 @@ const { t } = useI18n();
     border-color 0.15s;
 }
 
+.wb-hero-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--wb-hero-text) 20%, transparent);
+  background: color-mix(in srgb, var(--wb-hero-text) 10%, transparent);
+  color: var(--wb-hero-text);
+  font-family: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.wb-hero-focus-btn:hover,
+.wb-hero-focus-btn.is-focus {
+  border-color: color-mix(in srgb, var(--wb-hero-text) 32%, transparent);
+  background: color-mix(in srgb, var(--wb-hero-text) 20%, transparent);
+}
+
+.wb-hero-focus-btn:focus-visible {
+  outline: 2px solid var(--wb-hero-text);
+  outline-offset: 2px;
+}
+
 .wb-hero-btn--strong {
   --el-button-text-color: var(--wb-tooltip-bg);
   --el-button-bg-color: color-mix(in srgb, var(--wb-hero-text) 92%, transparent);
@@ -273,6 +334,26 @@ const { t } = useI18n();
   }
 
   .wb-hero-btn--icon {
+    flex: 0 0 34px;
+  }
+
+  .wb-hero--focus {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .wb-hero--focus .wb-hero-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .wb-hero--focus .wb-hero-btn {
+    flex: 0 1 auto;
+  }
+
+  .wb-hero--focus .wb-hero-btn--icon {
     flex: 0 0 34px;
   }
 }

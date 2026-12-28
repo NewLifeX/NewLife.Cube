@@ -12,13 +12,14 @@
  * 运行：pnpm test:unit core/__tests__/PageHome.spec.ts
  */
 import '../components/CubeTable/__tests__/domShims';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import ElementPlus from 'element-plus';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import PageHome from '../pages/PageHome.vue';
 import { testI18n } from './helpers/i18n';
+import { FOCUS_OVERVIEW_IDS, useFocusMode } from '../composables/useFocusMode';
 
 const h = vi.hoisted(() => ({
   getAction: vi.fn(),
@@ -453,6 +454,106 @@ describe('PageHome — 卡片布局编辑', () => {
     expect(h.postAction).toHaveBeenCalledWith('ResetWidgetLayout');
     expect(widgetNames(wrapper)).toEqual(DESIGN_ORDER);
     expect(wrapper.find('[data-cy="workbench-hidden"]').text()).toContain('没有被隐藏的卡片');
+
+    wrapper.unmount();
+  });
+});
+
+describe('PageHome — 专注操作模式', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+    useFocusMode().setActive(false);
+    sessionStorage.clear();
+    h.postAction.mockResolvedValue({ code: 0, message: '', data: 'ok' });
+    h.getAction.mockImplementation((action: string) => {
+      if (action === 'Dashboard') return Promise.resolve({ code: 0, message: '', data: dashboardData });
+      return Promise.resolve({
+        code: 0,
+        message: '',
+        data: { xs: ['10:00:00'], series: [[10], [20]], memUsed: 512, memTotal: 1024 },
+      });
+    });
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+    useFocusMode().setActive(false);
+    sessionStorage.clear();
+  });
+
+  it('默认舒展：欢迎文案、KPI 与专注入口均可见', async () => {
+    const { wrapper } = await mountHome();
+    const toggle = wrapper.find('[data-cy="workbench-focus-toggle"]');
+
+    expect(toggle.element.tagName).toBe('BUTTON');
+    expect(toggle.attributes('type')).toBe('button');
+    expect(toggle.text()).toBe('收起概览');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(toggle.attributes('title')).toBe('专注操作：收起非操作内容，留出更多操作空间');
+
+    const controls = (toggle.attributes('aria-controls') ?? '').split(/\s+/);
+    expect(controls).toEqual([FOCUS_OVERVIEW_IDS.workbenchHero, FOCUS_OVERVIEW_IDS.workbenchKpis]);
+    for (const id of controls) {
+      expect(wrapper.find(`#${id}`).exists(), id).toBe(true);
+    }
+    expect(wrapper.find('.wb-hero-copy').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-banner"]').text()).toContain('管理员');
+    expect(sessionStorage.getItem('cube-focus-mode')).toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it('点击收起概览：欢迎文案与 KPI 不占位，操作入口和全部工作台部件仍可用', async () => {
+    const { wrapper } = await mountHome();
+
+    await wrapper.find('[data-cy="workbench-focus-toggle"]').trigger('click');
+
+    const toggle = wrapper.find('[data-cy="workbench-focus-toggle"]');
+    expect(toggle.text()).toBe('展开概览');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(sessionStorage.getItem('cube-focus-mode')).toBe('1');
+
+    expect(wrapper.find('.wb-hero-copy').isVisible()).toBe(false);
+    expect(wrapper.find('.wb-hero-scene').isVisible()).toBe(false);
+    expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(false);
+    expect(wrapper.find('[data-cy="workbench-banner"]').classes()).toContain('wb-hero--focus');
+    expect(wrapper.find('[data-cy="workbench"]').classes()).toContain('workbench--focus');
+
+    // 操作入口仍可访问，欢迎区的布局编辑 / 刷新没有随展示内容一起消失
+    expect(toggle.isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-layout-toggle"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-refresh"]').isVisible()).toBe(true);
+
+    // 全部工作台部件与内部操作仍在
+    expect(widgetNames(wrapper)).toEqual(DESIGN_ORDER);
+    expect(wrapper.find('[data-cy="workbench-monitor"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-monitor"] button').isVisible()).toBe(true);
+    expect(wrapper.find('[data-widget="QuickLink"] a.wb-quick-link').isVisible()).toBe(true);
+
+    // 进入布局编辑后，保存 / 恢复 / 隐藏卡片入口仍然可达
+    await wrapper.find('[data-cy="workbench-layout-toggle"]').trigger('click');
+    expect(wrapper.find('[data-cy="workbench-layout-save"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-layout-reset"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-hidden"]').isVisible()).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  it('再次点击恢复舒展态，并写回会话记忆', async () => {
+    const { wrapper } = await mountHome();
+    const toggle = () => wrapper.find('[data-cy="workbench-focus-toggle"]');
+
+    await toggle().trigger('click');
+    await toggle().trigger('click');
+
+    expect(toggle().text()).toBe('收起概览');
+    expect(toggle().attributes('aria-expanded')).toBe('true');
+    expect(wrapper.find('.wb-hero-copy').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(true);
+    expect(wrapper.find('[data-cy="workbench-banner"]').classes()).not.toContain('wb-hero--focus');
+    expect(sessionStorage.getItem('cube-focus-mode')).toBe('0');
 
     wrapper.unmount();
   });

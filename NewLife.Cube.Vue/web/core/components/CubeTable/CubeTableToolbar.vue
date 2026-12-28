@@ -15,6 +15,7 @@ import CubeTableAdvancedMenu from './CubeTableAdvancedMenu.vue';
 import CubeTableMetricList from './CubeTableMetricList.vue';
 import { resolveToolbarFlags } from './cubeTable.logic';
 import { usePagePermissions } from '../../composables/usePagePermissions';
+import { FOCUS_OVERVIEW_IDS, useFocusMode } from '../../composables/useFocusMode';
 import type { CubeEngineContext } from '../../engine/types';
 import type { CubeTableActions as CubeTableActionsApi, CubeTableMetric, CubeToolbarFlags } from './types';
 
@@ -52,6 +53,7 @@ const props = withDefaults(
 const slots = useSlots();
 const { t } = useI18n();
 const permissions = usePagePermissions(props.ctx);
+const { active: focusActive } = useFocusMode();
 
 const resolvedFlags = computed(() =>
   resolveToolbarFlags(
@@ -75,14 +77,13 @@ const resolvedFlags = computed(() =>
 const hasMetrics = computed(() => Boolean(slots.metrics) || (props.metrics?.length ?? 0) > 0);
 const visible = computed(
   () =>
-    hasMetrics.value ||
+    (!focusActive.value && (hasMetrics.value || Boolean(slots['inline-cards']))) ||
     props.showRefresh ||
     props.showColumnSetting ||
     Boolean(
       slots.actions ||
         slots['actions-extra'] ||
         slots['toolbar-extra'] ||
-    slots['inline-cards'] ||
         slots['column-setting'],
     ) ||
     resolvedFlags.value.add ||
@@ -99,14 +100,20 @@ const visible = computed(
           <slot name="actions" v-bind="scope" />
         </template>
       </CubeTableActions>
-      <slot name="inline-cards" :ctx="ctx" />
+      <template v-if="slots['inline-cards']">
+        <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listInline" class="ct-inline-overview">
+          <slot name="inline-cards" :ctx="ctx" />
+        </div>
+      </template>
     </div>
 
-    <CubeTableMetricList v-if="hasMetrics" :ctx="ctx" :metrics="metrics" :density="density" :rows="rows">
-      <template v-if="slots.metrics" #metrics="scope">
-        <slot name="metrics" v-bind="scope" />
-      </template>
-    </CubeTableMetricList>
+    <template v-if="hasMetrics">
+      <CubeTableMetricList v-show="!focusActive" :ctx="ctx" :metrics="metrics" :density="density" :rows="rows">
+        <template v-if="slots.metrics" #metrics="scope">
+          <slot name="metrics" v-bind="scope" />
+        </template>
+      </CubeTableMetricList>
+    </template>
 
     <div class="ctt-controls">
       <slot name="actions-extra" :ctx="ctx" />
@@ -153,6 +160,9 @@ const visible = computed(
   flex-wrap: wrap;
   min-width: 0;
   flex: 1 1 auto;
+}
+.ct-inline-overview {
+  display: contents;
 }
 .ctt-controls {
   display: flex;

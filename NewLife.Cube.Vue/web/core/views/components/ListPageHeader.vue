@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ElIcon } from 'element-plus';
+import { ArrowDown, ArrowUp } from '@element-plus/icons-vue';
 import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
 import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import { tryUseCubeContext } from '@newlifex/cube-vue/core/engine/useCubeEngine';
+import {
+  FOCUS_OVERVIEW_IDS,
+  focusOverviewIdsKey,
+  useFocusMode,
+} from '../../composables/useFocusMode';
 
 interface Props {
   title?: string;
@@ -36,18 +43,52 @@ const totalText = computed(() => {
   if (total <= 0) return '';
   return t('grid.total', { total: total.toLocaleString(), unit: t('grid.unit') });
 });
+
+/** 列表页专注操作：页头说明、眉题与下方概览卡片共享同一个会话开关。 */
+const { active: focusActive, toggle: toggleFocus } = useFocusMode();
+const tableOverviewIds = inject(focusOverviewIdsKey, null);
+const focusControls = computed(() => {
+  const ids: string[] = [];
+  if (description.value) ids.push(FOCUS_OVERVIEW_IDS.listHeader);
+  if (tableOverviewIds) ids.push(...tableOverviewIds.value);
+  return ids.join(' ') || undefined;
+});
 </script>
 
 <template>
   <header class="list-page-header">
     <div class="lph-left">
-      <span v-if="pageKicker" class="lph-kicker">{{ pageKicker }}</span>
+      <template v-if="pageKicker">
+        <span v-show="!focusActive" class="lph-kicker">{{ pageKicker }}</span>
+      </template>
       <h1 class="lph-title" :title="pageTitle">{{ pageTitle }}</h1>
     </div>
-    <div v-if="description || totalText" class="lph-right">
-      <span v-if="description" class="lph-desc" :title="description">{{ description }}</span>
-      <span v-if="description && totalText" class="lph-sep" aria-hidden="true">·</span>
-      <span v-if="totalText" class="lph-total">{{ totalText }}</span>
+    <div class="lph-side">
+      <div v-if="description || totalText" class="lph-right">
+        <template v-if="description">
+          <span v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listHeader" class="lph-desc-group">
+            <span class="lph-desc" :title="description">{{ description }}</span>
+            <span v-if="totalText" class="lph-sep" aria-hidden="true">·</span>
+          </span>
+        </template>
+        <span v-if="totalText" class="lph-total">{{ totalText }}</span>
+      </div>
+      <button
+        type="button"
+        class="lph-focus-btn"
+        :class="{ 'is-focus': focusActive }"
+        data-role="focus-toggle"
+        :aria-expanded="!focusActive"
+        :aria-controls="focusControls"
+        :title="t('focus.toggleHint')"
+        @click="toggleFocus"
+      >
+        <ElIcon :size="13" aria-hidden="true">
+          <ArrowDown v-if="focusActive" />
+          <ArrowUp v-else />
+        </ElIcon>
+        <span>{{ focusActive ? t('focus.expandOverview') : t('focus.collapseOverview') }}</span>
+      </button>
     </div>
   </header>
 </template>
@@ -106,11 +147,27 @@ const totalText = computed(() => {
   flex: 0 1 auto;
   gap: 5px;
   min-width: 0;
-  margin-left: auto;
   font-family: var(--el-font-family);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
+}
+
+.lph-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  gap: 12px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.lph-desc-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
 }
 
 .lph-desc {
@@ -134,6 +191,43 @@ const totalText = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.lph-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  height: 30px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  background: var(--el-fill-color-blank);
+  color: var(--el-text-color-regular);
+  font-family: var(--el-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.lph-focus-btn:hover,
+.lph-focus-btn.is-focus {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+}
+
+.lph-focus-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
   .list-page-header {
     gap: 10px;
@@ -145,6 +239,10 @@ const totalText = computed(() => {
     display: none;
   }
 
+  .lph-desc-group {
+    display: none;
+  }
+
   .lph-title {
     font-size: 20px;
     line-height: 1.3;
@@ -152,6 +250,16 @@ const totalText = computed(() => {
 
   .lph-right {
     font-size: 12px;
+  }
+
+  .lph-side {
+    gap: 8px;
+  }
+
+  .lph-focus-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11px;
   }
 }
 </style>

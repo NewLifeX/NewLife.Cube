@@ -23,6 +23,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': '填写资料后保存，即可创建记录。',
     'formSurface.hintEdit': '修改后保存，更新立即生效。',
     'formSurface.hintView': '只读资料，内容不可修改。',
+    'focus.collapseOverview': '收起概览',
+    'focus.expandOverview': '展开概览',
+    'focus.toggleHint': '专注操作：收起非操作内容，留出更多操作空间',
   },
   'zh-TW': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -43,6 +46,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': '填寫資料後儲存，即可建立記錄。',
     'formSurface.hintEdit': '修改後儲存，更新立即生效。',
     'formSurface.hintView': '唯讀資料，內容不可修改。',
+    'focus.collapseOverview': '收起概覽',
+    'focus.expandOverview': '展開概覽',
+    'focus.toggleHint': '專注操作：收起非操作內容，留出更多操作空間',
   },
   'en-US': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -63,6 +69,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'Fill in the details and save to create the record.',
     'formSurface.hintEdit': 'Save your changes to apply them immediately.',
     'formSurface.hintView': 'Read-only details. Content cannot be changed.',
+    'focus.collapseOverview': 'Collapse overview',
+    'focus.expandOverview': 'Expand overview',
+    'focus.toggleHint': 'Focus mode: hide non-operational content to leave more room for actions',
   },
   'es-ES': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -83,6 +92,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'Completa los datos y guarda para crear el registro.',
     'formSurface.hintEdit': 'Guarda los cambios para aplicarlos de inmediato.',
     'formSurface.hintView': 'Datos de solo lectura. El contenido no se puede cambiar.',
+    'focus.collapseOverview': 'Contraer resumen',
+    'focus.expandOverview': 'Expandir resumen',
+    'focus.toggleHint': 'Modo concentración: oculta el contenido no operativo y deja más espacio para actuar',
   },
   'de-DE': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -103,6 +115,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'Angaben ausfüllen und speichern, um den Datensatz zu erstellen.',
     'formSurface.hintEdit': 'Änderungen speichern, damit sie sofort gelten.',
     'formSurface.hintView': 'Schreibgeschützte Angaben. Der Inhalt kann nicht geändert werden.',
+    'focus.collapseOverview': 'Übersicht ausblenden',
+    'focus.expandOverview': 'Übersicht einblenden',
+    'focus.toggleHint': 'Fokusmodus: Nicht-operative Inhalte ausblenden und mehr Platz für Aktionen schaffen',
   },
   'ja-JP': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -123,6 +138,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': '内容を入力して保存すると、レコードを作成します。',
     'formSurface.hintEdit': '変更を保存すると、すぐに反映されます。',
     'formSurface.hintView': '閲覧専用の情報です。内容は変更できません。',
+    'focus.collapseOverview': '概要を折りたたむ',
+    'focus.expandOverview': '概要を展開',
+    'focus.toggleHint': '集中操作：操作に関係しない内容を畳み、操作スペースを広げます',
   },
   'fr-FR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -144,6 +162,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
       'Renseignez les informations et enregistrez pour créer l’enregistrement.',
     'formSurface.hintEdit': 'Enregistrez vos modifications pour les appliquer immédiatement.',
     'formSurface.hintView': 'Informations en lecture seule. Le contenu ne peut pas être modifié.',
+    'focus.collapseOverview': 'Réduire l’aperçu',
+    'focus.expandOverview': 'Développer l’aperçu',
+    'focus.toggleHint': 'Mode focus : masquez le contenu non opérationnel pour libérer de l’espace d’action',
   },
   'pt-BR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -164,6 +185,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'Preencha os dados e salve para criar o registro.',
     'formSurface.hintEdit': 'Salve as alterações para aplicá-las imediatamente.',
     'formSurface.hintView': 'Informações somente leitura. O conteúdo não pode ser alterado.',
+    'focus.collapseOverview': 'Recolher visão geral',
+    'focus.expandOverview': 'Expandir visão geral',
+    'focus.toggleHint': 'Modo foco: oculte o conteúdo não operacional e libere mais espaço para ações',
   },
   'ru-RU': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -184,6 +208,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'Заполните данные и сохраните, чтобы создать запись.',
     'formSurface.hintEdit': 'Сохраните изменения, чтобы они вступили в силу сразу.',
     'formSurface.hintView': 'Данные только для чтения. Содержимое изменить нельзя.',
+    'focus.collapseOverview': 'Свернуть обзор',
+    'focus.expandOverview': 'Развернуть обзор',
+    'focus.toggleHint': 'Режим фокуса: скройте неоперационное содержимое и освободите место для действий',
   },
   'ko-KR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -204,6 +231,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': '내용을 입력하고 저장하면 레코드가 생성됩니다.',
     'formSurface.hintEdit': '변경 사항을 저장하면 즉시 반영됩니다.',
     'formSurface.hintView': '읽기 전용 정보입니다. 내용을 수정할 수 없습니다.',
+    'focus.collapseOverview': '개요 접기',
+    'focus.expandOverview': '개요 펼치기',
+    'focus.toggleHint': '집중 모드: 비조작 콘텐츠를 숨겨 작업 공간을 더 확보합니다',
   },
   'ar-SA': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -224,5 +254,8 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'formSurface.hintAdd': 'املأ البيانات واحفظها لإنشاء السجل.',
     'formSurface.hintEdit': 'احفظ التغييرات لتصبح سارية فورًا.',
     'formSurface.hintView': 'بيانات للقراءة فقط. لا يمكن تعديل المحتوى.',
+    'focus.collapseOverview': 'طي النظرة العامة',
+    'focus.expandOverview': 'توسيع النظرة العامة',
+    'focus.toggleHint': 'وضع التركيز: أخفِ المحتوى غير التشغيلي واترك مساحة أكبر للإجراءات',
   },
 };
