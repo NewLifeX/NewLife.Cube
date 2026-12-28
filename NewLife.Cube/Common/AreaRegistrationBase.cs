@@ -91,9 +91,6 @@ public class AreaBase : AreaAttribute, IApiDescriptionGroupNameProvider
 
         // 初始化数据库
         _ = Menu.Meta.Count;
-        //_ = ModelTable.Meta.Count;
-        //_ = ModelColumn.Meta.Count;
-
         var menus = MenuHelper.ScanController(mf, areaName, areaType);
 
         // 区域根菜单：显示名为空时才写入区域显示名，已有值保持不动

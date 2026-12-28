@@ -80,17 +80,6 @@ public partial class ReadOnlyEntityController<TEntity>
                 whereExpression &= masterTime.Between(start, end);
         }
 
-        //// 根据模型列设置，拼接作为搜索字段的字段
-        //var modelTable = ModelTable;
-        //var modelCols = modelTable?.GetColumns()?.Where(w => w.ShowInSearch)?.ToList() ?? new List<ModelColumn>();
-
-        //foreach (var col in modelCols)
-        //{
-        //    var val = p[col.Name];
-        //    if (val.IsNullOrWhiteSpace()) continue;
-        //    whereExpression &= col.Field == val;
-        //}
-
         // 添加映射字段查询。多选搜索项按逗号拆分后使用 In，其余保持等值匹配
         var searchFields = OnGetFields(ViewKinds.Search, null);
         foreach (var field in Factory.Fields)
