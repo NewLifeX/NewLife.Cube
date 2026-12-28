@@ -1006,6 +1006,10 @@ html[data-mode="dark"] .overlay { background: rgba(0, 0, 0, .57); }
 .drawer-kicker span { margin: 0 3px; color: var(--text-muted); }
 .drawer-head h2 { margin: 0 0 5px; color: var(--text-primary); font-size: 21px; font-weight: 650; line-height: 1.33; letter-spacing: -.005em; }
 .drawer-head p { max-width: 545px; margin: 0; color: var(--text-secondary); font-size: 11.5px; line-height: 1.65; }
+.form-drawer .drawer-head { align-items: center; padding-top: 17px; padding-bottom: 14px; }
+.form-drawer .drawer-head > div:first-child { display: flex; flex: 1; align-items: center; gap: 14px; min-width: 0; }
+.form-drawer .drawer-head h2 { flex: none; margin: 0; }
+.form-drawer .drawer-head p { flex: 0 1 auto; min-width: 0; max-width: none; margin: 0 0 0 auto; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 10px; }
 .drawer-tabs { position: sticky; top: 0; z-index: 3; display: inline-flex; align-items: center; gap: 2px; margin-bottom: 16px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .drawer-tabs button { height: 29px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font-size: 12px; transition: background-color .15s, color .15s, box-shadow .15s; }
@@ -1043,8 +1047,23 @@ html[data-mode="dark"] .overlay { background: rgba(0, 0, 0, .57); }
 .foot-hint { color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
 .foot-hint .mut { margin: 0 3px; color: var(--text-muted); }
 .foot-hint b { color: var(--text-regular); font-weight: 550; }
-.drawer-foot-actions { display: flex; align-items: center; gap: 7px; }
+.drawer-foot-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
 .drawer-foot .btn { height: 35px; min-width: 72px; font-size: 12.5px; }
+
+/* 只读查看：值以文字读取，不再借用灰态输入框或可交互控件。 */
+.ro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--divider); }
+.ro-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 11px 14px 12px; background: var(--surface); }
+.ro-field--full { grid-column: 1 / -1; }
+.ro-field dt { color: var(--text-secondary); font-size: 10.5px; line-height: 1.55; }
+.ro-field dd { margin: 0; color: var(--text-primary); font-size: 12.5px; font-weight: 550; line-height: 1.65; overflow-wrap: anywhere; }
+.ro-field dd.is-empty { color: var(--text-muted); font-weight: 400; }
+.ro-flag { display: inline-flex; align-items: center; gap: 6px; }
+.ro-flag::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--text-muted); }
+.ro-flag.is-on::before { background: var(--success); }
+.avatar-readonly { padding-bottom: 14px; margin-bottom: 15px; border-bottom: 1px solid var(--divider); }
+.avatar-readonly .avatar { border: 1px solid var(--border); }
+.avatar-readonly strong { margin: 0; font-size: 14px; }
+.avatar-readonly span { color: var(--text-secondary); font-size: 11px; line-height: 1.6; }
 
 .appearance-body { padding-top: 1px; }
 .appearance-section { margin-bottom: 20px; }
@@ -1235,9 +1254,13 @@ body:not(.clean) .workbench-bottom > .card { height: 220px; }
   .login-panel-foot { flex-direction: column; gap: 3px; margin-top: 16px; text-align: center; }
   .form-drawer { width: 100vw; border-left: 0; }
   .drawer-head { padding: 18px 18px 13px; }
+  .form-drawer .drawer-head { align-items: flex-start; padding-top: 16px; padding-bottom: 12px; }
+  .form-drawer .drawer-head > div:first-child { flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
+  .form-drawer .drawer-head p { flex: 1 0 100%; order: 3; margin-left: 0; overflow: visible; text-align: left; text-overflow: clip; white-space: normal; }
   .drawer-body { padding: 0 18px 10px; }
   .drawer-foot { padding: 0 18px; }
   .form-grid { grid-template-columns: 1fr; }
+  .ro-grid { grid-template-columns: 1fr; }
   .field-full { grid-column: auto; }
   .design-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .design-badges { justify-content: flex-start; }
@@ -2783,6 +2806,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <button type="button" data-view-target="navigation"><span class="ico ico-sm" data-icon="layers"></span><span>壳层与导航</span><small>框架、搜索、标签与账户</small></button>
           <button type="button" data-view-target="list"><span class="ico ico-sm" data-icon="users"></span><span>用户列表</span><small>筛选、表格与批量</small></button>
           <button type="button" data-view-target="form"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span><small>弹窗 / 抽屉共用表单</small></button>
+          <button type="button" data-view-target="user-view"><span class="ico ico-sm" data-icon="eye-off"></span><span>查看用户</span><small>只读资料 · 无编辑控件</small></button>
+          <button type="button" data-view-target="user-edit"><span class="ico ico-sm" data-icon="sliders"></span><span>编辑用户</span><small>短提示同排 · 保留完整表单</small></button>
         </div>
         <div class="review-page-col">
           <span class="review-page-group">消息与账号</span>
@@ -4074,24 +4099,24 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
 
       <div class="overlay" id="drawerOverlay" hidden></div>
 
-      <!-- 新增用户抽屉 -->
+      <!-- 用户表单：新增 / 查看 / 编辑共用同一弹层表面 -->
       <aside class="drawer form-drawer" id="userDrawer" aria-label="新增用户" aria-hidden="true">
         <header class="drawer-head">
-          <div><div class="drawer-kicker">用户管理 <span>/</span> 新增用户</div><h2>新增用户</h2><p>填写成员的基础资料与登录方式，完成后即可分配到对应角色。</p></div>
+          <div><h2 id="userFormTitle">新增用户</h2><p id="userFormHint">填写成员的基础资料与登录方式，完成后即可分配到对应角色。</p></div>
           <button type="button" class="icon-btn drawer-close" data-close-drawer aria-label="关闭"><span class="ico" data-icon="x"></span></button>
         </header>
         <div class="drawer-body">
-          <div class="drawer-tabs" role="tablist" aria-label="表单分组">
+          <div class="drawer-tabs" id="userFormTabs" role="tablist" aria-label="表单分组">
             <button type="button" class="is-active" data-form-tab="basic">基本信息</button>
             <button type="button" data-form-tab="account">账号与安全</button>
             <button type="button" data-form-tab="extended">扩展信息</button>
           </div>
+          <div class="avatar-upload" id="userFormAvatar">
+            <span class="avatar avatar-xl avatar-upload-preview" id="formAvatarPreview">陈</span>
+            <div><strong>头像</strong><p>支持常见图片，单个不超过 10 MB；未上传时使用名称首字。</p><button type="button" class="btn btn-secondary btn-sm" data-toast="演示稿：上传入口与原图片上传能力一致"><span class="ico ico-sm" data-icon="upload"></span>更换头像</button></div>
+          </div>
           <form id="userForm" novalidate>
             <div class="form-panel is-active" data-form-panel="basic">
-              <div class="avatar-upload">
-                <span class="avatar avatar-xl avatar-upload-preview" id="formAvatarPreview">陈</span>
-                <div><strong>用户头像</strong><p>支持 JPG、PNG，建议 256 × 256 px，不超过 2 MB。</p><button type="button" class="btn btn-secondary btn-sm" data-toast="演示稿：上传入口与原图片上传能力一致"><span class="ico ico-sm" data-icon="upload"></span>上传头像</button></div>
-              </div>
               <div class="form-section-title"><h3>基本资料</h3><span>带 <i>*</i> 的字段为必填项</span></div>
               <div class="form-grid">
                 <label class="field"><span class="field-label">名称 <i>*</i></span><span class="input-shell"><input type="text" id="userNameInput" value="陈知遥" placeholder="请输入姓名或登录名"></span></label>
@@ -4128,10 +4153,55 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
               </div>
             </div>
           </form>
+          <div id="userReadonly" hidden>
+            <div class="drawer-tabs" role="tablist" aria-label="资料分组">
+              <button type="button" class="is-active" data-readonly-tab="basic">基本信息</button>
+              <button type="button" data-readonly-tab="account">账号与安全</button>
+              <button type="button" data-readonly-tab="extended">扩展信息</button>
+            </div>
+            <div class="avatar-upload avatar-readonly">
+              <span class="avatar avatar-xl">陈</span>
+              <div><strong>头像</strong><span>该成员已上传头像</span></div>
+            </div>
+            <div class="form-panel is-active" data-readonly-panel="basic">
+              <div class="form-section-title"><h3>基本资料</h3><span>只读资料，不会随点击更改</span></div>
+              <dl class="ro-grid">
+                <div class="ro-field"><dt>名称</dt><dd>陈知遥</dd></div>
+                <div class="ro-field"><dt>昵称</dt><dd>知遥</dd></div>
+                <div class="ro-field"><dt>性别</dt><dd>女</dd></div>
+                <div class="ro-field"><dt>手机号</dt><dd>138 0013 8000</dd></div>
+                <div class="ro-field"><dt>邮箱</dt><dd>zhiyao.chen@newlife.cn</dd></div>
+                <div class="ro-field"><dt>角色</dt><dd><span class="role-tag primary">普通用户</span></dd></div>
+                <div class="ro-field"><dt>部门</dt><dd>产品研发部</dd></div>
+                <div class="ro-field"><dt>地区</dt><dd>浙江 · 杭州</dd></div>
+                <div class="ro-field ro-field--full"><dt>个人简介</dt><dd>负责用户中心与权限模块的产品设计，关注复杂系统的清晰表达。</dd></div>
+              </dl>
+            </div>
+            <div class="form-panel" data-readonly-panel="account">
+              <div class="form-section-title"><h3>登录凭证</h3><span>只读资料</span></div>
+              <dl class="ro-grid">
+                <div class="ro-field"><dt>登录用户名</dt><dd>zhiyao.chen</dd></div>
+                <div class="ro-field"><dt>初始密码</dt><dd>••••••••</dd></div>
+                <div class="ro-field"><dt>账号立即启用</dt><dd><span class="ro-flag is-on">是</span></dd></div>
+                <div class="ro-field"><dt>首次登录修改密码</dt><dd><span class="ro-flag is-on">是</span></dd></div>
+                <div class="ro-field"><dt>要求绑定手机号</dt><dd><span class="ro-flag">否</span></dd></div>
+              </dl>
+            </div>
+            <div class="form-panel" data-readonly-panel="extended">
+              <div class="form-section-title"><h3>扩展资料</h3><span>只读资料</span></div>
+              <dl class="ro-grid">
+                <div class="ro-field"><dt>员工编号</dt><dd>NL-2086</dd></div>
+                <div class="ro-field"><dt>办公地点</dt><dd>杭州 · 西溪</dd></div>
+                <div class="ro-field"><dt>生日</dt><dd>1996-08-18</dd></div>
+                <div class="ro-field"><dt>入职日期</dt><dd>2026-11-03</dd></div>
+                <div class="ro-field ro-field--full"><dt>备注</dt><dd class="is-empty">—</dd></div>
+              </dl>
+            </div>
+          </div>
         </div>
         <footer class="drawer-foot">
-          <span class="foot-hint"><i>*</i> 为必填项 <span class="mut">·</span> 其他分组可稍后补充</span>
-          <div class="drawer-foot-actions"><button type="button" class="btn btn-secondary" data-close-drawer>取消</button><button type="button" class="btn btn-primary" id="saveUserBtn">保存用户</button></div>
+          <span class="foot-hint" id="userFootHint"><i>*</i> 为必填项 <span class="mut">·</span> 其他分组可稍后补充</span>
+          <div class="drawer-foot-actions"><button type="button" class="btn btn-secondary" id="cancelUserBtn" data-close-drawer>取消</button><button type="button" class="btn btn-primary" id="saveUserBtn">保存用户</button></div>
         </footer>
       </aside>
 
@@ -4278,7 +4348,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const SITE_KEY = 'newlife-vue-redesign-site-v2';
   const VALID_FAMILIES = ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo'];
   const VALID_MODES = ['light', 'dark'];
-  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
+  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'user-view', 'user-edit', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
+  const USER_FORM_VIEWS = ['form', 'user-view', 'user-edit'];
 
   const state = {
     view: 'login',
@@ -4287,6 +4358,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     density: 'comfortable',
     formSurface: 'drawer',
     formSurfaceDraft: 'drawer',
+    formMode: 'add',
     clean: params.get('clean') === '1',
     drawer: '',
   };
@@ -4466,7 +4538,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   };
   const TAB_PAGES = Object.keys(TAB_META);
   const VIEW_LABEL = {
-    login: '登录', workbench: '工作台', navigation: '壳层与导航', list: '用户列表', form: '新增用户', notifications: '通知中心',
+    login: '登录', workbench: '工作台', navigation: '壳层与导航', list: '用户列表', form: '新增用户', 'user-view': '查看用户', 'user-edit': '编辑用户', notifications: '通知中心',
     profile: '个人中心', security: '安全中心', 'user-nav': '用户导航', roles: '角色权限', settings: '站点设置', states: '状态与反馈', design: '设计系统',
   };
   const CRUMBS = {
@@ -4510,8 +4582,9 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   }
   function setView(view, options = {}) {
     view = normalizeView(view);
+    const userFormView = USER_FORM_VIEWS.includes(view);
     state.view = view;
-    if (view !== 'form') state.drawer = '';
+    if (!userFormView) state.drawer = '';
     document.body.dataset.view = view;
     document.body.classList.remove('nav-open');
     closeDrawer({ keepView: true });
@@ -4533,7 +4606,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     appView.hidden = false;
 
     let page = view;
-    if (view === 'form') page = 'list';
+    if (userFormView) page = 'list';
     pages.forEach((p) => { p.hidden = p.dataset.page !== page; });
 
     if (options.fromReview) openTabs = ['workbench'];
@@ -4541,7 +4614,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     renderTabs(page);
     updateChrome(page, view);
 
-    if (view === 'form') {
+    if (userFormView) {
+      applyUserFormMode(view === 'form' ? 'add' : view === 'user-view' ? 'view' : 'edit');
       openDrawer($('#userDrawer'));
     } else {
       closeDrawer({ keepView: true });
@@ -4565,7 +4639,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     crumbRoot?.parentElement?.querySelector('.ico')?.toggleAttribute('hidden', !leafText);
 
     // 侧边栏高亮与逻辑视图片区保持一致
-    const navKey = logicalView === 'form' ? 'list' : page;
+    const navKey = USER_FORM_VIEWS.includes(logicalView) ? 'list' : page;
     $$('.nav-item[data-go]').forEach((item) => item.classList.toggle('is-active', item.dataset.go === navKey));
   }
 
@@ -4587,7 +4661,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     drawer.style.zIndex = drawer === appearanceDrawer ? '120' : '90';
     if (drawer === appearanceDrawer) {
       state.drawer = 'appearance';
-    } else if (state.view === 'form') {
+    } else if (USER_FORM_VIEWS.includes(state.view)) {
       state.drawer = 'user';
     }
     if (!state.clean && state.view !== 'login') syncUrl();
@@ -4600,7 +4674,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     }
     if (overlay) overlay.hidden = true;
     state.drawer = '';
-    if (!options.keepView && state.view === 'form') {
+    if (!options.keepView && USER_FORM_VIEWS.includes(state.view)) {
       setView('list');
       return;
     }
@@ -4847,9 +4921,51 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   }
 
   /* ---------- 表单与选择 ---------- */
+  const USER_FORM_COPY = {
+    add: { title: '新增用户', hint: '填写资料后保存，即可创建记录。', save: '保存用户', cancel: '取消' },
+    edit: { title: '编辑用户', hint: '修改后保存，更新立即生效。', save: '保存修改', cancel: '取消' },
+    view: { title: '查看用户', hint: '只读资料，内容不可修改。', save: '', cancel: '关闭' },
+  };
+  function applyUserFormMode(mode) {
+    state.formMode = ['add', 'edit', 'view'].includes(mode) ? mode : 'add';
+    const copy = USER_FORM_COPY[state.formMode];
+    const isView = state.formMode === 'view';
+    const title = $('#userFormTitle');
+    const hint = $('#userFormHint');
+    if (title) title.textContent = copy.title;
+    if (hint) hint.textContent = copy.hint;
+    userDrawer?.setAttribute('aria-label', copy.title);
+    const formTabs = $('#userFormTabs');
+    const formAvatar = $('#userFormAvatar');
+    const form = $('#userForm');
+    const readonly = $('#userReadonly');
+    if (formTabs) formTabs.hidden = isView;
+    if (formAvatar) formAvatar.hidden = isView;
+    if (form) form.hidden = isView;
+    if (readonly) readonly.hidden = !isView;
+    const footHint = $('#userFootHint');
+    const save = $('#saveUserBtn');
+    const cancel = $('#cancelUserBtn');
+    if (footHint) footHint.hidden = isView;
+    if (save) {
+      save.hidden = isView;
+      if (copy.save) save.textContent = copy.save;
+    }
+    if (cancel) cancel.textContent = copy.cancel;
+    if (isView) switchReadonlyTab('basic');
+    else switchFormTab('basic');
+    const body = userDrawer?.querySelector('.drawer-body');
+    if (body) body.scrollTop = 0;
+  }
   function switchFormTab(tab) {
-    $$('.drawer-tabs [data-form-tab]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.formTab === tab));
-    $$('.form-panel').forEach((panel) => panel.classList.toggle('is-active', panel.dataset.formPanel === tab));
+    $$('#userFormTabs [data-form-tab]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.formTab === tab));
+    $$('#userForm .form-panel').forEach((panel) => panel.classList.toggle('is-active', panel.dataset.formPanel === tab));
+    const body = userDrawer?.querySelector('.drawer-body');
+    if (body) body.scrollTop = 0;
+  }
+  function switchReadonlyTab(tab) {
+    $$('#userReadonly [data-readonly-tab]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.readonlyTab === tab));
+    $$('#userReadonly [data-readonly-panel]').forEach((panel) => panel.classList.toggle('is-active', panel.dataset.readonlyPanel === tab));
     const body = userDrawer?.querySelector('.drawer-body');
     if (body) body.scrollTop = 0;
   }
@@ -4875,7 +4991,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     // 保存后回到列表，并演示一条轻量反馈
     closeDrawer({ keepView: true });
     setView('list');
-    showToast(`用户「${createdName}」已保存（设计演示）`);
+    showToast(`用户「${createdName}」${state.formMode === 'edit' ? '已更新' : '已保存'}（设计演示）`);
   }
 
   function updateSelection() {
@@ -5247,6 +5363,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       }
 
       if (target.closest('#openUserDrawer')) { setView('form'); return; }
+      if (target.closest('#editUserSample')) { setView('user-edit'); return; }
       if (target.closest('#openAppearance')) { openDrawer(appearanceDrawer); return; }
       if (target.closest('[data-open-appearance]')) {
         closePopovers();
@@ -5299,6 +5416,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       if (authJump) { setAuthTab(authJump.dataset.authJump); return; }
       const formTab = target.closest('[data-form-tab]');
       if (formTab) { switchFormTab(formTab.dataset.formTab); return; }
+      const readonlyTab = target.closest('[data-readonly-tab]');
+      if (readonlyTab) { switchReadonlyTab(readonlyTab.dataset.readonlyTab); return; }
       const radio = target.closest('.radio-segment button');
       if (radio) {
         $$('button', radio.closest('.radio-segment')).forEach((btn) => {
