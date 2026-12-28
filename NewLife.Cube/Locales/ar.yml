@@ -1540,3 +1540,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "الاحتفاظ بالبيانات {0}: تم حذف {1:n0} صفوف قبل [{2}]، الحد الأقصى {3:n0} (بلغ الحد الأقصى)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "الاحتفاظ بالبيانات {0}: فشل بعد حذف {1:n0} صفوف: {2}"
 "Deleting backup file dated before [{0}]: {1}": "حذف ملف النسخ الاحتياطي المؤرخ قبل [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "لم يتم إعداد التطبيق {1} للـ Tenant {0}، لذا لا يمكن التسجيل"

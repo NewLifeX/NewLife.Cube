@@ -149,3 +149,4 @@
 "Baidu Map": "Baidu Map"
 "Tianditu": "Tianditu"
 "Active users": "Active users"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Tenant [{0}] is not configured for application [{1}]; cannot register."

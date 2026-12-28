@@ -1812,3 +1812,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "数据保留 {0}：已删除 {1:n0} 行（早于 [{2}]），上限 {3:n0}（已达上限）"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "数据保留 {0}：删除 {1:n0} 行后失败：{2}"
 "Deleting backup file dated before [{0}]: {1}": "删除早于 [{0}] 的备份文件：{1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "租户[{0}]未配置应用[{1}]，无法注册"

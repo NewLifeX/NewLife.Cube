@@ -1527,3 +1527,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "نگهداری داده {0}: {1:n0} سطر قبل از [{2}] حذف شد، سقف {3:n0} (به سقف رسید)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "نگهداری داده {0}: پس از حذف {1:n0} سطر ناموفق بود: {2}"
 "Deleting backup file dated before [{0}]: {1}": "حذف فایل پشتیبان با تاریخ قبل از [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "مشتری {0} تنظیمات برنامه {1} را ندارد و نمی‌تواند ثبت‌نام کند"

@@ -1527,3 +1527,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "डेटा प्रतिधारण {0}: [{2}] से पहले की {1:n0} पंक्तियाँ हटाई गईं, सीमा {3:n0} (सीमा पूरी हुई)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "डेटा प्रतिधारण {0}: {1:n0} पंक्तियाँ हटाने के बाद विफल: {2}"
 "Deleting backup file dated before [{0}]: {1}": "[{0}] से पहले की तिथि वाली बैकअप फ़ाइल हटाई जा रही है: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "लेन-देन [{0}] में ऐप [{1}] की विनिर्देशना नहीं है, इसलिए रजिस्ट्रेशन संभव नहीं है।"

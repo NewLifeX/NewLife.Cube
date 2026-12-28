@@ -1527,3 +1527,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Retencja danych {0}: usunięto {1:n0} wierszy starszych niż [{2}], limit {3:n0} (osiągnięto limit)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Retencja danych {0}: błąd po usunięciu {1:n0} wierszy: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Usuwanie pliku kopii zapasowej starszego niż [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Właściciel {0} nie ma skonfigurowanego aplikacji {1}, co uniemożliwia rejestrację"

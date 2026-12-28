@@ -1527,3 +1527,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Conservazione dei dati {0}: eliminate {1:n0} righe precedenti a [{2}], limite {3:n0} (limite raggiunto)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Conservazione dei dati {0}: errore dopo aver eliminato {1:n0} righe: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Eliminazione del file di backup precedente a [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Il tenant {0} non ha configurato l'applicazione {1}, quindi non è possibile registrarlo"
