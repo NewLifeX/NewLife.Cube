@@ -21,25 +21,35 @@ import FormSurfaceFooter from '../../views/components/FormSurfaceFooter.vue';
 import { useFormSurface } from '../../composables/useFormSurface';
 import { isRequiredField } from '../../utils/fieldControl';
 import { registerAiFillTarget } from '../ai/aiFormBridge';
-import { confirmDiscardUnsaved } from '../../utils/formLeave';
+import { confirmDiscardUnsaved, formSnapshot, isFormDirty } from '../../utils/formLeave';
 import { resolveKey } from '../../utils/url';
 import { dialogShapeFor } from './cubeTable.logic';
 import { readDraft, removeSavedDraft, removeDraft, writeDraft, type FormDraft } from '../../utils/formDraft';
 import type { CubeEngineContext } from '../../engine/types';
 
-const props = defineProps<{ ctx: CubeEngineContext; draftScope?: string }>();
+const props = defineProps<{
+  ctx: CubeEngineContext;
+  draftScope?: string;
+  /** 父级本次打开实际恢复出的草稿；草稿本身属于未保存内容 */
+  restoredDraft?: FormDraft | null;
+}>();
 const emit = defineEmits<{ discarded: []; approvedSaved: [] }>();
 const { formSurface } = useFormSurface();
 
 /** FormContent 暴露的校验入口 */
 const formRef = ref<{ validate?: () => boolean } | null>(null);
-// 保存请求未返回时关闭弹窗不会清草稿；只有点击取消才丢弃当前草稿。
+// 保存进行中或未修改退出都不清草稿；只有存在未保存内容且用户确认放弃后才丢弃当前草稿。
 
 const saving = ref(false);
+/** 打开并完成回填后的干净基线；只在关闭时与当前模型比较 */
+const baselineSnapshot = ref('');
+const baselineReady = ref(false);
+const restoredDraftDirty = ref(false);
 
 async function submit(): Promise<void> {
   if (formRef.value?.validate && !formRef.value.validate()) return;
   const scope = props.draftScope;
+  const submittedSnapshot = formSnapshot(props.ctx.formModel);
   let attempted: FormDraft | undefined;
   try {
     if (scope) {
@@ -55,6 +65,8 @@ async function submit(): Promise<void> {
   if (succeeded) {
     if (scope && attempted && readDraft(sessionStorage, scope)?.revision === attempted.revision) removeSavedDraft(sessionStorage, scope, attempted.revision);
     if (scope) emit('approvedSaved');
+    baselineSnapshot.value = submittedSnapshot;
+    restoredDraftDirty.value = false;
   }
 }
 
@@ -94,6 +106,32 @@ const surfaceSubtitle = computed(() => {
 });
 
 const readonly = computed(() => props.ctx.formMode.value === 'view');
+
+/**
+ * 只有当前值偏离基线，或本次打开恢复了未保存草稿，才需要确认离开。
+ * post 时机保证详情回填、父组件恢复草稿与子控件初始回写都已落到模型。
+ */
+watch(
+  [dialogVisible, formLoading],
+  ([open, loading]) => {
+    if (!open || loading) {
+      baselineReady.value = false;
+      restoredDraftDirty.value = false;
+      return;
+    }
+    baselineSnapshot.value = formSnapshot(props.ctx.formModel);
+    restoredDraftDirty.value = Boolean(props.restoredDraft);
+    baselineReady.value = true;
+  },
+  { immediate: true, flush: 'post' },
+);
+
+const hasUnsavedChanges = computed(
+  () =>
+    !readonly.value &&
+    baselineReady.value &&
+    (restoredDraftDirty.value || isFormDirty(props.ctx.formModel, baselineSnapshot.value)),
+);
 
 /** AI 填表：弹窗打开且可写时注册目标，关闭/卸载时注销，fill_form 只作用于当前弹窗表单 */
 let unregisterFill: (() => void) | null = null;
@@ -157,31 +195,35 @@ const containerProps = computed(() =>
       },
 );
 
-async function beforeClose(done: () => void): Promise<void> {
-  if (submitting.value || saving.value || readonly.value) {
-    done();
-    return;
-  }
-  if (await confirmDiscardUnsaved()) done();
+async function confirmLeave(): Promise<boolean> {
+  if (submitting.value || saving.value || readonly.value || !hasUnsavedChanges.value) return true;
+  return confirmDiscardUnsaved();
 }
 
-/** 页头关闭按钮：与点遮罩 / ESC 走同一套未保存确认 */
+/** 用户主动离开且通过确认后清理当前草稿；保存未完成或外部直接关闭时不清理，便于失败恢复。 */
+function cleanupAfterLeave(): void {
+  if (readonly.value || submitting.value || saving.value || !hasUnsavedChanges.value) return;
+  if (props.draftScope) removeDraft(sessionStorage, props.draftScope);
+  emit('discarded');
+}
+
+async function beforeClose(done: () => void): Promise<void> {
+  if (!(await confirmLeave())) return;
+  cleanupAfterLeave();
+  done();
+}
+
+/** 页头关闭按钮：与点遮罩 / ESC、底部取消共用同一条确认与草稿清理链路 */
 async function requestClose(): Promise<void> {
-  if (submitting.value || saving.value || readonly.value) {
-    dialogVisible.value = false;
-    return;
-  }
-  if (await confirmDiscardUnsaved()) dialogVisible.value = false;
+  if (!(await confirmLeave())) return;
+  cleanupAfterLeave();
+  dialogVisible.value = false;
 }
 
 async function onCancel(): Promise<void> {
   if (submitting.value || saving.value) return;
-  if (!readonly.value) {
-    if (!(await confirmDiscardUnsaved())) return;
-    const scope = props.draftScope;
-    if (scope) removeDraft(sessionStorage, scope);
-    emit('discarded');
-  }
+  if (!(await confirmLeave())) return;
+  cleanupAfterLeave();
   props.ctx.closeDialog();
 }
 

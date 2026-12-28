@@ -6,8 +6,9 @@
  */
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import request from '@newlifex/cube-vue/core/utils/request';
+import { confirmDiscardUnsaved } from '@newlifex/cube-vue/core/utils/formLeave';
 import { getValueByKey } from '@newlifex/cube-vue/core/utils/url';
 import { usePagePermissions } from '@newlifex/cube-vue/core/composables/usePagePermissions';
 import { useCubeTableActions } from '@newlifex/cube-vue/core/components/CubeTable/useCubeTableActions';
@@ -156,15 +157,7 @@ export function useRoleWorkspace(ctx: CubeEngineContext) {
   /** 选择角色；有未保存权限修改时先确认是否放弃 */
   async function selectRole(id: number): Promise<void> {
     if (id === selectedId.value) return;
-    if (dirty.value) {
-      try {
-        await ElMessageBox.confirm(t('form.unsavedConfirm'), t('form.unsavedTitle'), {
-          type: 'warning',
-        });
-      } catch {
-        return;
-      }
-    }
+    if (dirty.value && !(await confirmDiscardUnsaved())) return;
     selectedId.value = id;
   }
 

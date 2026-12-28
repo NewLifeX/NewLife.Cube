@@ -134,7 +134,10 @@ const columns = useCubeTableColumns(() => ctx.listFields.value, {
   resetToRecommended: true,
 });
 const formKey = computed(() => formDraftScope({ namespace: globalThis.location?.origin || 'local', collection: ctx.apiPrefix.value, key: ctx.formId.value, mode: ctx.formMode.value }));
+/** 本次打开实际恢复出的草稿；即使内容恰好等于服务端值，也要让关闭动作按未保存处理。 */
+const restoredDraft = ref<FormDraft | null>(null);
 watch(() => ctx.dialogVisible.value, open => {
+  restoredDraft.value = null;
   if (!open || ctx.formMode.value === 'view' || ctx.formLoading.value) return;
   let draft: FormDraft | null;
   try { draft = readDraft(sessionStorage, formKey.value); } catch { return; }
@@ -142,6 +145,7 @@ watch(() => ctx.dialogVisible.value, open => {
   const restored = draftPayload(draft, ctx.formFields.value);
   if (!Object.keys(restored).length) return;
   Object.assign(ctx.formModel, restored);
+  restoredDraft.value = draft;
   emit('draftRestored', draft);
 }, { flush: 'sync' });
 const columnsChanged = computed(() => props.columnsSetting && Boolean(ctx.preset?.value?.columns?.recommendation) && !columns.recommended());
@@ -346,7 +350,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
     </div>
 
     <slot name="form" :ctx="ctx">
-      <CubeTableFormDialog :ctx="ctx" :draft-scope="formKey" @discarded="emit('draftDiscarded')" @approved-saved="emit('draftSaved')">
+      <CubeTableFormDialog :ctx="ctx" :draft-scope="formKey" :restored-draft="restoredDraft" @discarded="emit('draftDiscarded')" @approved-saved="emit('draftSaved')">
       <template v-if="slots['form-footer']" #form-footer="scope"><slot name="form-footer" v-bind="scope" /></template>
     </CubeTableFormDialog>
     </slot>

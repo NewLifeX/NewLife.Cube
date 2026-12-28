@@ -7,6 +7,11 @@ import { onBeforeUnmount, onMounted } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
 import i18n from '../i18n';
+import { FORM_LEAVE_MESSAGES } from '../i18n/formLeave';
+
+for (const [locale, messages] of Object.entries(FORM_LEAVE_MESSAGES)) {
+  i18n.global.mergeLocaleMessage(locale, messages);
+}
 
 /** 表单快照。键排序后比较，避免字段写入顺序造成误报 */
 export function formSnapshot(model: Record<string, unknown> | null | undefined): string {
@@ -20,14 +25,20 @@ export function isFormDirty(model: Record<string, unknown> | null | undefined, s
   return formSnapshot(model) !== snapshot;
 }
 
-/** 询问是否丢弃未保存修改。确定离开返回 true */
+/** 询问是否丢弃未保存修改：默认聚焦“继续编辑”，确认按钮用危险色标明放弃。返回 true 表示确定离开 */
 export async function confirmDiscardUnsaved(): Promise<boolean> {
   try {
-    await ElMessageBox.confirm(i18n.global.t('form.unsavedConfirm'), i18n.global.t('form.unsavedTitle'), {
-      type: 'warning',
-      confirmButtonText: i18n.global.t('button.confirm'),
-      cancelButtonText: i18n.global.t('button.cancel'),
-    });
+    await ElMessageBox.confirm(
+      i18n.global.t('formLeave.message'),
+      i18n.global.t('formLeave.title'),
+      {
+        type: 'warning',
+        confirmButtonText: i18n.global.t('formLeave.discard'),
+        cancelButtonText: i18n.global.t('formLeave.keepEditing'),
+        confirmButtonClass: 'el-button--danger',
+        closeOnClickModal: false,
+      },
+    );
     return true;
   } catch {
     return false;

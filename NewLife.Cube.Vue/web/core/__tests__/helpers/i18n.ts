@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n';
 import zhCN from '../../i18n/locales/zh-CN';
 import enUS from '../../i18n/locales/en-US';
 import { SKIN_MESSAGES } from '../../i18n/skin';
+import { FORM_LEAVE_MESSAGES } from '../../i18n/formLeave';
 
 /**
  * 组件测试用 i18n 插件。
@@ -18,6 +19,9 @@ export const testI18n = createI18n({
 });
 
 for (const [locale, messages] of Object.entries(SKIN_MESSAGES)) {
+  testI18n.global.mergeLocaleMessage(locale, messages);
+}
+for (const [locale, messages] of Object.entries(FORM_LEAVE_MESSAGES)) {
   testI18n.global.mergeLocaleMessage(locale, messages);
 }
 
