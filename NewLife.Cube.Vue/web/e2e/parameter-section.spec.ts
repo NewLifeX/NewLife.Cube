@@ -47,13 +47,23 @@ test.describe('参数管理（标准动态页）', () => {
     }
   });
 
-  test('查看弹窗按元数据渲染字段与标签', async ({ page }) => {
+  test('只读列表只保留查看并打开元数据详情弹窗', async ({ page }) => {
+    // 可写管理员的行操作只有「编辑」；把本次请求的 meta.setting.isReadOnly 改成 true，
+    // 覆盖只读或无编辑权限时只保留「查看」的入口（业务数据仍来自真实后端）。
+    await page.route(/\/api\/Admin\/Parameter\/meta(?:\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.data = { ...body.data, setting: { ...(body.data?.setting ?? {}), isReadOnly: true } };
+      await route.fulfill({ response, json: body });
+    });
     await page.goto(basePath);
     const row = page.locator('.el-table__body tr.el-table__row').first();
     await expect(row).toBeVisible({ timeout: 20000 });
 
-    // 行内操作列的第一个按钮是「查看」（文案随语言变化，按位置取）
-    await row.locator('.ctg-actions button').first().click();
+    // 只读页行操作只保留「查看」，编辑/删除都不应出现（文案随语言变化，按数量与位置取）
+    const rowActions = row.locator('.ctg-actions button');
+    await expect(rowActions).toHaveCount(1);
+    await rowActions.first().click();
 
     const dialog = page.locator('.cube-form-surface').first();
     await expect(dialog).toBeVisible({ timeout: 15000 });
