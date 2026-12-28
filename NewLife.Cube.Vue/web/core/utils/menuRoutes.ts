@@ -173,12 +173,9 @@ function pickBestMatch(
 ): ComponentLoader {
   if (matches.length > 0) {
     matches.sort((a, b) => a.priority - b.priority);
-    const best = matches[0];
-    console.log(`[ViewResolver] Matched: ${appName}/${viewPathSegments.join('/')}`);
-    return best.loader;
+    return matches[0].loader;
   }
 
-  console.log(`[ViewResolver] No match for ${appName}/${viewPathSegments.join('/')}, using fallback`);
   return getFallbackComponent('index');
 }
 
@@ -191,12 +188,9 @@ function pickDirectMatch(
 ): ComponentLoader {
   if (matches.length > 0) {
     matches.sort((a, b) => a.priority - b.priority);
-    const best = matches[0];
-    console.log(`[ViewResolver] Matched: ${segments.join('/')}`);
-    return best.loader;
+    return matches[0].loader;
   }
 
-  console.log(`[ViewResolver] No match for ${segments.join('/')}, using fallback`);
   return getFallbackComponent('index');
 }
 
@@ -317,8 +311,6 @@ export function registerMenuRoutes(
   menus: FlatMenuItem[],
   currentPath?: string,
 ): RegisterMenuRoutesResult {
-  console.log('Registering menu routes...');
-
   // 读取路由命名风格配置
   const { router: { routeNamingStyle } } = getConfig();
   const toStyle: RouteNamingStyle = routeNamingStyle === 'kebab' ? 'kebab' : 'pascal';
@@ -374,9 +366,6 @@ export function registerMenuRoutes(
   const currentPathNeedsRefresh = !!(
     currentPath && pendingNavigations.includes(normalizeMenuUrl(currentPath, toStyle))
   );
-  if (currentPathNeedsRefresh) {
-    console.log(`Current path needs refresh: ${currentPath}`);
-  }
 
   return { currentPathNeedsRefresh };
 }

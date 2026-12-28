@@ -6,11 +6,13 @@
  *
  * 运行：pnpm test:unit core/utils/__tests__/menuRoutes.spec.ts
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hasMatchingCustomView, resolvePageComponent } from '../menuRoutes';
 import AutoPage from '../../views/AutoPage.vue';
 
 const loadDefault = async (loader: () => Promise<{ default: unknown }>) => (await loader()).default;
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('menuRoutes 自定义视图解析', () => {
   it('应该解析到业务自定义页 当存在 admin/file/index.vue 时', async () => {
@@ -62,5 +64,22 @@ describe('menuRoutes 自定义视图解析', () => {
     expect(hasMatchingCustomView('/Admin/File')).toBe(true);
     expect(hasMatchingCustomView('/Admin/NotExists')).toBe(false);
     expect(hasMatchingCustomView('')).toBe(false);
+  });
+});
+
+describe('menuRoutes 调试输出', () => {
+  it('应该保持控制台安静 当解析命中与未命中视图时', async () => {
+    const spies = [
+      vi.spyOn(console, 'log'),
+      vi.spyOn(console, 'info'),
+      vi.spyOn(console, 'debug'),
+    ].map((spy) => spy.mockImplementation(() => undefined));
+    vi.resetModules();
+    const fresh = await import('../menuRoutes');
+
+    fresh.resolvePageComponent('/Admin/File');
+    fresh.resolvePageComponent(`/Admin/NoDebug-${Date.now()}`);
+
+    expect(spies.map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0]);
   });
 });

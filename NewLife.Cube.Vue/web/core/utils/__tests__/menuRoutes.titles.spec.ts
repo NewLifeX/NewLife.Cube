@@ -3,7 +3,7 @@
  *
  * 运行：pnpm test:unit core/utils/__tests__/menuRoutes.titles.spec.ts
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import type { FlatMenuItem } from '../../stores/menu';
 import { registerMenuRoutes } from '../menuRoutes';
@@ -20,6 +20,8 @@ function makeMenu(overrides: Partial<FlatMenuItem> = {}): FlatMenuItem {
     ...overrides,
   };
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('registerMenuRoutes — 菜单元数据补全静态接管路由', () => {
   it('静态路由保留原组件与名称，只补上菜单标题和图标', () => {
@@ -68,5 +70,20 @@ describe('registerMenuRoutes — 菜单元数据补全静态接管路由', () =>
     const resolved = router.resolve('/Admin/User');
     expect(resolved.name).toBe('menu-User');
     expect(resolved.meta.title).toBe('用户');
+  });
+
+  it('注册菜单路由与当前路径刷新时不写控制台调试输出', () => {
+    const spies = [
+      vi.spyOn(console, 'log'),
+      vi.spyOn(console, 'info'),
+      vi.spyOn(console, 'debug'),
+    ].map((spy) => spy.mockImplementation(() => undefined));
+    const router = createRouter({ history: createMemoryHistory(), routes: [] });
+    const path = `/Admin/QuietCheck${Date.now()}`;
+
+    const result = registerMenuRoutes(router, [makeMenu({ path, name: 'QuietCheck' })], path);
+
+    expect(result.currentPathNeedsRefresh).toBe(true);
+    expect(spies.map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0]);
   });
 });

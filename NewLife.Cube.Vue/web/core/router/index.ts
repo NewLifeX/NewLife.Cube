@@ -70,7 +70,6 @@ router.beforeEach(async (to, _from, next) => {
   // 检查微应用路由是否已初始化完成
   if (!isRoutesInitialized()) {
     // 可以选择显示加载页面或重定向到特定页面
-    console.log('Waiting for micro-app route initialization...');
     // 可以添加一个加载中的页面
     return next({ path: '/loading', query: { redirect: to.fullPath } });
   }

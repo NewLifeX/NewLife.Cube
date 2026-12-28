@@ -63,7 +63,6 @@ export function registerAppRoutes(
   if (existingApp) {
     // 合并路由而不是覆盖
     existingApp.routes.push(...routes);
-    console.log(`Routes of app ${appName} merged, ${routes.length} route(s) added`);
   } else {
     // 注册新应用信息
     appRegistry.set(appName, {
@@ -83,8 +82,6 @@ export function registerAppRoutes(
     // 避免晚注册的微应用路由抢占业务声明的路径。
     addFrameworkRoute(route, router);
   });
-
-  console.log(`Routes of app ${appName} registered successfully`);
 }
 
 /**
@@ -141,7 +138,6 @@ export function isRoutesInitialized(): boolean {
 export async function initAppRoutes(router: Router): Promise<void> {
   // 重置初始化标记
   routesInitialized = false;
-  console.log('Initializing micro-app routes...', microAppConfigs);
   try {
     // 遍历所有微应用配置
     for (const appConfig of microAppConfigs) {
@@ -150,8 +146,6 @@ export async function initAppRoutes(router: Router): Promise<void> {
         const appModule = await appConfig.module();
 
         if (appModule.routes) {
-          console.log('App module loaded', appConfig.name, appModule);
-
           // 注册应用路由
           registerAppRoutes(
             appConfig.name,
@@ -170,7 +164,6 @@ export async function initAppRoutes(router: Router): Promise<void> {
 
     // 所有应用路由加载完成
     routesInitialized = true;
-    console.log('All micro-app routes initialized');
   } catch (error) {
     console.error('Failed to initialize micro-app routes:', error);
     throw error;
