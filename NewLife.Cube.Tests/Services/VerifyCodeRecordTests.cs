@@ -54,6 +54,23 @@ public class VerifyCodeRecordTests
         public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
     }
 
+    private class FakeMail : IMailVerifyCode
+    {
+        public String? LastCode { get; private set; }
+
+        public Task<String> SendLogin(String mail, String code, Int32 expire, MailVerifyCodeOptions? options = null)
+        {
+            LastCode = code;
+            return Task.FromResult("OK");
+        }
+
+        public Task<String> SendReset(String mail, String code, Int32 expire, MailVerifyCodeOptions? options = null) => SendLogin(mail, code, expire, options);
+
+        public Task<String> SendBind(String mail, String code, Int32 expire, MailVerifyCodeOptions? options = null) => SendLogin(mail, code, expire, options);
+
+        public Task<String> SendActivate(String mail, String link, String code, Int32 expire, MailVerifyCodeOptions? options = null) => SendLogin(mail, code, expire, options);
+    }
+
     private static SmsConfigModel SmsConfig(Int32 id) => new()
     {
         Id = id,
@@ -116,6 +133,48 @@ public class VerifyCodeRecordTests
     #endregion
 
     #region 邮件记录
+    [Fact(DisplayName = "邮件验证码发送_按渠道配置的CodeLength生成")]
+    public async Task SendVerifyCode_Mail_UsesConfiguredCodeLength()
+    {
+        var set = CubeSetting.Current;
+        var enableMail = set.EnableMail;
+        var scene = set.CaptchaScene;
+        var config = new MailConfig
+        {
+            TenantId = 0,
+            Name = "LengthTest_" + Guid.NewGuid().ToString("N")[..8],
+            Provider = "Fake",
+            Enable = true,
+            Priority = Int32.MaxValue,
+            CodeLength = 6,
+            Expire = 300,
+        };
+        config.Insert();
+        var fake = new FakeMail();
+        var configKey = "MailConfig:0:login";
+        var providerKey = $"MailVerify:{config.Provider}:{config.Id}";
+        _cache.InnerCache.Set(providerKey, fake, 600);
+        _cache.InnerCache.Remove(configKey);
+        set.EnableMail = true;
+        set.CaptchaScene = 0;
+        try
+        {
+            var record = await _verify.SendVerifyCode(new VerifyCodeModel { Username = "user@example.com", Channel = "Mail", Action = "login" }, "127.0.0.1");
+
+            Assert.True(record.Success);
+            Assert.NotNull(fake.LastCode);
+            Assert.Equal(6, fake.LastCode.Length);
+        }
+        finally
+        {
+            set.EnableMail = enableMail;
+            set.CaptchaScene = scene;
+            _cache.InnerCache.Remove(configKey);
+            _cache.InnerCache.Remove(providerKey);
+            config.Delete();
+        }
+    }
+
     [Fact(DisplayName = "邮件渠道不支持_发送失败但记录落库含异常信息")]
     public async Task SendVerifyCode_Mail_UnsupportedProvider_RecordsFailure()
     {

@@ -201,13 +201,13 @@ public class MailService(ICacheProvider cacheProvider)
     }
 
     /// <summary>默认验证码长度</summary>
-    public const Int32 DefaultCodeLength = 4;
+    public const Int32 DefaultCodeLength = 6;
 
     /// <summary>默认有效期（分钟）</summary>
     public const Int32 DefaultExpireMinutes = 5;
 
     /// <summary>生成验证码</summary>
-    /// <param name="codeLength">验证码长度。默认4位</param>
+    /// <param name="codeLength">验证码长度。默认6位</param>
     /// <returns>验证码字符串</returns>
     public static String GenerateVerifyCode(Int32 codeLength = DefaultCodeLength)
     {

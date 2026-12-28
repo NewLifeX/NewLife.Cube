@@ -249,7 +249,7 @@ public class VerifyCodeService(SmsService smsService, MailService mailService, I
         try
         {
             // 发送邮件验证码
-            var code = MailService.GenerateVerifyCode();
+            var code = MailService.GenerateVerifyCode(config.CodeLength);
             var rs = await mailService.SendVerifyCode(model.Action, mail, code, config, link);
             if (rs == null || !rs.Success) throw new XException("Failed to send the email.");
 
