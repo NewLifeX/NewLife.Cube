@@ -779,9 +779,10 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .tool-btn.icon-only { width: 31px; padding: 0; justify-content: center; }
 .tool-divider { width: 1px; height: 15px; margin: 0 3px; background: var(--border); }
 .table-scroll { overflow-x: auto; overflow-y: hidden; flex: 1; min-height: 0; }
-.data-table { width: 100%; min-width: 1040px; border-collapse: separate; border-spacing: 0; table-layout: auto; }
+.data-table { width: 100%; min-width: 1090px; border-collapse: separate; border-spacing: 0; table-layout: auto; }
 .data-table th { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary); font-size: 11.5px; font-weight: 550; letter-spacing: .02em; text-align: left; white-space: nowrap; }
 .data-table td { height: 51px; padding: 0 12px; border-bottom: 1px solid var(--divider); background: var(--surface); color: var(--text-regular); font-size: 12.5px; white-space: nowrap; transition: background-color .12s; }
+.data-table td.cell-empty { color: var(--text-muted); }
 .data-table th.col-check, .data-table td.col-check { width: 42px; padding-left: 17px; padding-right: 5px; }
 .data-table th.col-user { width: 218px; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
@@ -2309,6 +2310,24 @@ body[data-view="states"] .content { padding: 23px 28px 32px; }
 .states-footnote { display: flex; align-items: flex-start; gap: 6px; margin: 11px 2px 0; color: var(--text-secondary); font-size: 9.5px; line-height: 1.65; }
 .states-footnote .ico { flex: none; margin-top: 1px; color: var(--text-muted); }
 
+/* ---------- 列表局部加载（列表与状态页共用口径） ---------- */
+.list-loading-rule { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: center; gap: 18px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
+.list-loading-copy h2 { margin: 0 0 4px; color: var(--text-primary); font-size: 13px; font-weight: 600; }
+.list-loading-copy p { max-width: 660px; margin: 0; color: var(--text-secondary); font-size: 10.5px; line-height: 1.7; }
+.list-loading-preview { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.llp-toolbar { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-bottom: 1px solid var(--divider); }
+.llp-toolbar i { display: block; width: 36px; height: 7px; border-radius: 4px; background: var(--surface-3); }
+.llp-toolbar i:first-child { width: 58px; background: var(--primary-soft); }
+.llp-table { position: relative; overflow: hidden; }
+.llp-row { display: grid; grid-template-columns: 1.3fr 1fr .8fr .65fr; gap: 12px; align-items: center; height: 28px; padding: 0 9px; border-bottom: 1px solid var(--divider); background: var(--surface); }
+.llp-row:last-of-type { border-bottom: 0; }
+.llp-row i { display: block; width: 70%; height: 6px; border-radius: 3px; background: var(--surface-3); }
+.llp-head { background: var(--surface-2); }
+.llp-head i { height: 5px; background: var(--border-strong); }
+.llp-loading { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 90%, transparent); }
+html[data-mode="dark"] .llp-loading { background: rgba(0, 0, 0, .8); }
+.llp-loading .loading-spinner { width: 22px; height: 22px; border-width: 2px; }
+
 /* ---------- 壳层与导航导览 ---------- */
 body[data-view="navigation"] .sidebar,
 body[data-view="navigation"] .topbar,
@@ -2517,6 +2536,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   .states-chips { justify-content: flex-start; }
   .states-grid { grid-template-columns: 1fr; }
   .states-more-grid { grid-template-columns: 1fr; }
+  .list-loading-rule { grid-template-columns: 1fr; }
   body[data-view="navigation"] .content { padding: 18px 14px 28px; }
   .navigation-grid { grid-template-columns: 1fr; }
   .shell-mock { height: 318px; grid-template-columns: 128px minmax(0, 1fr); }
@@ -3153,6 +3173,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <th class="col-check"><label class="nice-check alone"><input type="checkbox" id="checkAll"><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">全选</span></label></th>
                         <th class="col-user">用户</th>
+                        <th>性别</th>
                         <th>角色</th>
                         <th>部门</th>
                         <th>手机号</th>
@@ -3166,6 +3187,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择林知夏</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-1">林</span><div><strong>林知夏</strong><span>@linzhixia</span></div></div></td>
+                        <td>女</td>
                         <td><span class="role-tag primary">系统管理员</span></td><td>产品研发部</td><td class="num">138 0013 8000</td><td>浙江 · 杭州</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">刚刚</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看林知夏的资料">查看</button><button type="button" class="link-btn" id="editUserSample" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="林知夏"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3173,6 +3195,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择周予安</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-2">周</span><div><strong>周予安</strong><span>@zhouyuan</span></div></div></td>
+                        <td>男</td>
                         <td><span class="role-tag">普通用户</span></td><td>产品研发部</td><td class="num">138 0013 1026</td><td>上海 · 浦东</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">8 分钟前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看周予安的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="周予安"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3180,6 +3203,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择陈书宁</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-3">陈</span><div><strong>陈书宁</strong><span>@chenshuning</span></div></div></td>
+                        <td>女</td>
                         <td><span class="role-tag">运营主管</span></td><td>市场运营部</td><td class="num">139 0000 6721</td><td>北京 · 朝阳</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">24 分钟前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看陈书宁的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="陈书宁"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3187,6 +3211,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择沈闻溪</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-4">沈</span><div><strong>沈闻溪</strong><span>@shenwenxi</span></div></div></td>
+                        <td class="cell-empty" title="未填写">—</td>
                         <td><span class="role-tag">普通用户</span></td><td>平台技术部</td><td class="num">137 0013 3418</td><td>广东 · 深圳</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">1 小时前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看沈闻溪的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="沈闻溪"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3194,6 +3219,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择陆知行</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-5">陆</span><div><strong>陆知行</strong><span>@luzhixing</span></div></div></td>
+                        <td>男</td>
                         <td><span class="role-tag">审计员</span></td><td>财务合规部</td><td class="num">136 0000 7720</td><td>浙江 · 杭州</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">3 小时前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看陆知行的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="陆知行"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3201,6 +3227,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择顾云舒</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-6">顾</span><div><strong>顾云舒</strong><span>@guyunshu</span></div></div></td>
+                        <td class="cell-empty" title="未填写">—</td>
                         <td><span class="role-tag">普通用户</span></td><td>客户成功部</td><td class="num">135 0013 9063</td><td>江苏 · 南京</td>
                         <td><span class="status-pill pending"><i></i>待激活</span></td><td class="time-cell">昨天 18:42</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看顾云舒的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="顾云舒"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3208,6 +3235,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择江晚舟</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-7">江</span><div><strong>江晚舟</strong><span>@jiangwanzhou</span></div></div></td>
+                        <td>女</td>
                         <td><span class="role-tag">普通用户</span></td><td>产品研发部</td><td class="num">188 0013 1556</td><td>四川 · 成都</td>
                         <td><span class="status-pill disabled"><i></i>已停用</span></td><td class="time-cell">12-16 09:30</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看江晚舟的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="江晚舟"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3215,6 +3243,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <tr>
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择许清和</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-8">许</span><div><strong>许清和</strong><span>@xuqinghe</span></div></div></td>
+                        <td>男</td>
                         <td><span class="role-tag">运营专员</span></td><td>市场运营部</td><td class="num">186 0013 2160</td><td>湖北 · 武汉</td>
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">2 天前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：查看许清和的资料">查看</button><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="许清和"><span class="ico" data-icon="more"></span></button></div></td>
@@ -3842,7 +3871,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                 </article>
                 <article class="state-card state-loading">
                   <div class="state-loading-art"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div><div class="skeleton-rows"><i></i><i></i><i></i></div></div>
-                  <div class="state-copy"><span class="state-kicker">加载中</span><h2>正在整理数据</h2><p>首次打开使用骨架屏，避免页面跳动；翻页、筛选等局部更新只显示轻量加载，不会让整页闪一下。</p></div>
+                  <div class="state-copy"><span class="state-kicker">加载中</span><h2>正在整理数据</h2><p>页面级首次加载使用骨架屏，避免布局跳动；列表取数（包括首次进入）只在表格区域显示轻量加载，不遮住页头、筛选和工具栏。</p></div>
                   <div class="state-loading-tip"><span class="loading-spinner"></span>已等待 3 秒，很快就好</div>
                 </article>
               </div>
@@ -3854,7 +3883,24 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   <button type="button" class="mini-state" data-toast="演示稿：网络断开，保留已填写内容，显示重连状态"><span class="mini-state-code"><span class="ico ico-sm" data-icon="globe"></span></span><span><strong>网络已断开</strong><small>保留已填写内容，恢复连接后继续提交。</small></span><span class="ico ico-sm" data-icon="arrow-right"></span></button>
                 </div>
               </div>
-              <footer class="states-footnote"><span class="ico ico-sm" data-icon="info"></span><span>失败时保留输入和筛选条件；空态给出“清除筛选 / 新建”入口；500 只展示可复制的错误编号，不暴露内部异常细节。</span></footer>
+              <footer class="states-footnote"><span class="ico ico-sm" data-icon="info"></span><span>失败时保留输入和筛选条件；空态给出“清除筛选 / 新建”入口；500 只展示可复制的错误编号，不暴露内部异常细节。列表空值与未填写的性别统一显示为弱化的「—」，不改变筛选和导出的原始值。</span></footer>
+              <div class="list-loading-rule">
+                <div class="list-loading-copy">
+                  <span class="page-kicker">列表局部加载</span>
+                  <h2>只覆盖表格区域，浅色主题不再闪黑</h2>
+                  <p>首次打开、翻页、筛选或刷新列表时，只给表格区域加一层加载遮罩，页头、筛选卡和工具栏保持可见。浅色主题用浅色半透明遮罩，深色主题沿用 Element Plus 的深色默认值；移动端侧栏与弹窗才用深色遮罩。</p>
+                </div>
+                <div class="list-loading-preview" role="img" aria-label="列表局部加载示意：工具栏保持可见，表格区域覆盖浅色半透明遮罩并显示转圈">
+                  <div class="llp-toolbar" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="llp-table" aria-hidden="true">
+                    <div class="llp-row llp-head"><i></i><i></i><i></i><i></i></div>
+                    <div class="llp-row"><i></i><i></i><i></i><i></i></div>
+                    <div class="llp-row"><i></i><i></i><i></i><i></i></div>
+                    <div class="llp-row"><i></i><i></i><i></i><i></i></div>
+                    <div class="llp-loading"><span class="loading-spinner"></span></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 

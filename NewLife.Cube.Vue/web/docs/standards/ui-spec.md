@@ -30,6 +30,7 @@
 - 当前主题族在 `core/themes/`：六套气质 `qinglan`（默认）、`qingchuan`、`songmo`、`mushan`、`xuansu`、`chapo`，各含浅 / 深；切换逻辑在 `core/composables/useTheme.ts`，默认清岚浅色。
 - 新主题只覆盖 Element Plus 语义变量，并在 `core/themes/index.ts` 与 `useTheme.ts` 注册；不要新增 `--app-*` 或其他平行色彩 token。
 - 主题只换颜色、表面、边线、阴影、图表与插画色调，不改布局和尺寸；用户本机保存主题 / 明暗 / 密度，管理员站点设置负责全站表单打开方式（抽屉 / 弹窗）。
+- 遮罩变量分工：`--el-mask-color` 用于 Element Plus 的加载遮罩等组件，浅色下保持浅色半透明、深色下用深色默认值；移动端侧栏与弹窗遮罩用 `--el-overlay-color-lighter`，不要把 `--el-mask-color` 覆写为黑色。
 
 常用 Tailwind 映射：`bg-primary`、`bg-bg-page`、`bg-bg-overlay`、`bg-fill`、`text-text-primary`、`text-text-regular`、`text-text-secondary`、`border-border`。
 
@@ -44,8 +45,9 @@
 
 | 场景             | 规则                                                  |
 | ---------------- | ----------------------------------------------------- |
-| 首次加载         | `el-skeleton`，避免布局跳动                           |
+| 首次加载         | 页面级初始内容使用 `el-skeleton`，避免布局跳动；列表取数沿用表格局部 `v-loading` |
 | 刷新、翻页、筛选 | 局部 `v-loading`；表格优先复用 `CbTable`/默认页面能力 |
+| 列表空值         | 普通空值与未填写的性别（`SexKinds` 未知）统一显示弱化的 `—`，不留白；只在列表展示层处理，筛选、表单、接口与导出保留原值 |
 | 初始空态         | `el-empty` + 创建入口                                 |
 | 筛选空态         | `el-empty` + 清除筛选入口                             |
 | 页面级错误       | `el-alert` + 重试                                     |

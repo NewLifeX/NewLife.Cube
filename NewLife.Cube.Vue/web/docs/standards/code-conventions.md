@@ -35,6 +35,7 @@
 - 网络请求统一走 `core/utils/request.ts`；不要在页面中另建 Axios 实例。
 - 标准 API 响应、分页和错误处理遵守 [api-contract.md](./api-contract.md)。
 - 异步代码使用 `async`/`await`，边界处处理异常；不要吞掉错误后继续假装成功。
+- 生产路径禁止无条件 `console.log` 调试日志（尤其是路由切换、页签、请求等高频路径）；临时排查信息放在 `import.meta.env.DEV` 或统一调试开关后，验证后移除。
 
 ## 样式
 
