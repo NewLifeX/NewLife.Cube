@@ -90,7 +90,6 @@ const formRef = ref<{ validate?: () => boolean } | null>(null);
 async function fetchPageMeta() {
   if (!auto.value) return;
   try {
-    console.log('[DefaultForm] meta:', apiPrefix.value + '/meta');
     const res = await request({ url: apiPrefix.value + '/meta', method: 'get' });
     const meta = (res?.data ?? res) as {
       form?: BackendField[];
@@ -139,7 +138,6 @@ async function fetchDetail() {
   const id = route.query.id;
   try {
     const url = apiPrefix.value + '/' + id;
-    console.log('[DefaultForm] Detail:', url);
     const res: any = await request({ url, method: 'get' });
     const data = res?.data ?? res ?? {};
     // 将字符串 "true"/"false" 转换为布尔值（Enable 等），并剔除大小写重复键

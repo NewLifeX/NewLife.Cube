@@ -48,8 +48,6 @@ function closeMenu() {
 function handleOptionClick(option: MenuOption) {
   if (option.id === 'logout') {
     userStore.logout();
-  } else if (option.id === 'profile') {
-    console.info('[UserMenu] Navigate to profile');
   } else if (option.id === 'security') {
     router.push('/profile/security');
   }
