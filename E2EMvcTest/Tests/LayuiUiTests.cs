@@ -522,4 +522,73 @@ public sealed class LayuiUiTests : IAsyncLifetime
             await context.DisposeAsync();
         }
     }
+
+    [Fact(DisplayName = "TC-LAYUI-017 设置页：每个复选框和下拉框只保留一套 Layui 控件")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_017_SettingsControls()
+    {
+        const String testId = "TC-LAYUI-017";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/Cube");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var form = _page.Locator("#cube_panel form.layui-form");
+        Assert.True(await form.CountAsync() == 1, $"[{testId}] 未找到唯一的设置表单");
+        Assert.True(await form.Locator("input[type=checkbox]").CountAsync() > 0, $"[{testId}] 设置表单缺少复选框");
+        Assert.True(await form.Locator("select").CountAsync() > 0, $"[{testId}] 设置表单缺少下拉框");
+
+        var problems = await form.EvaluateAsync<String[]>("""
+            form => {
+                const visible = el => {
+                    const rect = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+                };
+                const problems = [];
+                for (const control of form.querySelectorAll('input[type=checkbox], select')) {
+                    const row = control.closest('.layui-form-item');
+                    if (!row) continue;
+                    const label = row.querySelector('.layui-form-label');
+                    const name = control.getAttribute('name') || control.id || '';
+                    const title = label ? label.textContent.trim() : name;
+                    if (control.matches('input[type=checkbox]')) {
+                        const widgets = [...row.querySelectorAll('input[type=checkbox], .bootstrap-switch, .layui-form-switch, .layui-form-checkbox')].filter(visible);
+                        if (widgets.length !== 1) problems.push(`${title}(${name}) 可见开关 ${widgets.length} 个`);
+                        if (row.querySelectorAll('.bootstrap-switch').length !== 0) problems.push(`${title}(${name}) 仍初始化了 Bootstrap 开关`);
+                    } else {
+                        const widgets = [...row.querySelectorAll('select, .multiselect.dropdown-toggle, .layui-form-select')].filter(visible);
+                        if (widgets.length !== 1) problems.push(`${title}(${name}) 可见下拉框 ${widgets.length} 个`);
+                        if (row.querySelectorAll('.multiselect.dropdown-toggle').length !== 0) problems.push(`${title}(${name}) 仍初始化了 Bootstrap 多选下拉`);
+                    }
+                }
+                return problems;
+            }
+            """);
+        Assert.True(problems.Length == 0, $"[{testId}] 设置页控件重复：{String.Join("；", problems)}");
+
+        // 开关和下拉框的点击都由 Layui 接管，并正确回写原生表单控件
+        var debugInput = form.Locator("input[type=checkbox][name=Debug]");
+        var debugRow = debugInput.Locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' layui-form-item ')][1]");
+        var debugSwitch = debugRow.Locator(".layui-form-switch");
+        Assert.Equal(1, await debugSwitch.CountAsync());
+        var checkedBefore = await debugInput.IsCheckedAsync();
+        await debugSwitch.ClickAsync();
+        Assert.NotEqual(checkedBefore, await debugInput.IsCheckedAsync());
+        await debugSwitch.ClickAsync();
+        Assert.Equal(checkedBefore, await debugInput.IsCheckedAsync());
+
+        var tableStyle = form.Locator("select[name=TableStyle]");
+        var tableStyleRow = tableStyle.Locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' layui-form-item ')][1]");
+        var tableStyleWidget = tableStyleRow.Locator(".layui-form-select");
+        Assert.Equal(1, await tableStyleWidget.CountAsync());
+        var original = await tableStyle.InputValueAsync();
+        var optionValues = await tableStyle.Locator("option").EvaluateAllAsync<String[]>("options => options.map(option => option.value)");
+        var target = optionValues.First(value => !String.Equals(value, original, StringComparison.Ordinal));
+        await tableStyleWidget.Locator(".layui-select-title").ClickAsync();
+        await tableStyleWidget.Locator($"dd[lay-value='{target}']").ClickAsync();
+        Assert.Equal(target, await tableStyle.InputValueAsync());
+        await tableStyleWidget.Locator(".layui-select-title").ClickAsync();
+        await tableStyleWidget.Locator($"dd[lay-value='{original}']").ClickAsync();
+        Assert.Equal(original, await tableStyle.InputValueAsync());
+    }
 }

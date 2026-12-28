@@ -180,6 +180,8 @@
         {
             <text>
             $('.multiselect').each(function () {
+                // layui 对象表单由 layui.form 渲染下拉，跳过 Bootstrap 多选下拉，避免同一字段出现两套控件
+                if ($(this).closest('form.layui-form').length > 0) return;
                 // 只读详情页在 fieldset[disabled] 内；跳过禁用控件，保持原生只读外观
                 if (this.disabled || $(this).closest('fieldset[disabled]').length > 0) return;
                 $(this).multiselect({
@@ -208,7 +210,11 @@
     <script src="@res/bootstrap_switch/bootstrap-switch.min.js?v=@ver"></script>
     <script>
         $(function () {
-            $("input.chkSwitch").bootstrapSwitch();
+            $("input.chkSwitch").each(function () {
+                // layui 对象表单内的开关由 layui.form 渲染，跳过 Bootstrap 开关，避免同一字段出现两套控件
+                if ($(this).closest('form.layui-form').length > 0) return;
+                $(this).bootstrapSwitch();
+            });
         })
     </script>
     @if (dbclickEnable)
