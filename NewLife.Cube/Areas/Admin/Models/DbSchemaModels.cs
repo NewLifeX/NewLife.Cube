@@ -59,7 +59,7 @@ public class DbSchemaColumn
     public String Description { get; set; }
 }
 
-/// <summary>模型差异条目：数据库表相对实体模型多出来的字段</summary>
+/// <summary>模型差异条目：数据库表相对实体模型多出来的字段，或缺少实体模型的完整表结构</summary>
 public class DbDiffTable
 {
     /// <summary>名称。有实体模型时取实体类名，否则取数据库表名</summary>
@@ -77,6 +77,6 @@ public class DbDiffTable
     /// <summary>多出来的列名集合</summary>
     public String[] ExtraColumns { get; set; } = [];
 
-    /// <summary>可直接粘贴进 Model.xml 的 Column 片段</summary>
+    /// <summary>可直接粘贴进 Model.xml 的 XML 片段。有实体模型时为新增 Column 片段，无实体模型时为完整 Table（含 Columns 与 Indexes）</summary>
     public String XmlFragment { get; set; }
 }

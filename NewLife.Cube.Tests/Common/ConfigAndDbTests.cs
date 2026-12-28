@@ -1,10 +1,15 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NewLife;
 using NewLife.Cube;
 using NewLife.Cube.Areas.Admin.Controllers;
 using NewLife.Cube.Tests.Membership;
+using XCode.DataAccessLayer;
 using XCode.Membership;
 using Xunit;
 
@@ -143,6 +148,64 @@ public class ConfigAndDbTests
         var entities = Content(controller.ShowEntities("Membership"));
         Assert.Contains("用户令牌", entities);
         Assert.Contains("Parameter", entities);
+    }
+
+    [Fact(DisplayName = "数据库管理_无实体模型返回完整Table XML并带索引")]
+    public void DbController_ModelDiff_ReturnsFullTableXmlWithIndexes()
+    {
+        var connName = "ModelDiffUnit";
+        var dbFile = Path.Combine(Path.GetTempPath(), $"CubeModelDiff_{Guid.NewGuid():N}.db");
+        DAL.AddConnStr(connName, $"Data Source={dbFile}", null, "SQLite");
+        try
+        {
+            var dal = DAL.Create(connName);
+            dal.Execute("Create Table LegacyModel (Id Integer Primary Key AutoIncrement, LegacyCode Text Not Null, Remark Text)");
+            dal.Execute("Create Unique Index IX_LegacyModel_LegacyCode On LegacyModel(LegacyCode)");
+            dal.Reset();
+
+            var controller = CreateDbController();
+            var content = Content(controller.ModelDiff(connName));
+
+            using var doc = JsonDocument.Parse(content);
+            var data = doc.RootElement.GetProperty("data");
+            var item = Assert.Single(data.EnumerateArray());
+            Assert.Equal("LegacyModel", item.GetProperty("tableName").GetString());
+            Assert.False(item.GetProperty("hasEntityModel").GetBoolean());
+
+            var xml = item.GetProperty("xmlFragment").GetString();
+            Assert.NotNull(xml);
+            var root = XDocument.Parse(xml).Root;
+            Assert.NotNull(root);
+            Assert.Equal("Table", root.Name.LocalName);
+
+            var columns = root.Element("Columns");
+            Assert.NotNull(columns);
+            Assert.Contains(columns.Elements("Column"), e => e.Attribute("Name")?.Value == "LegacyCode");
+            Assert.Contains(columns.Elements("Column"), e => e.Attribute("Name")?.Value == "Id");
+
+            var indexes = root.Element("Indexes");
+            Assert.NotNull(indexes);
+            Assert.Contains(indexes.Elements("Index"), e =>
+                e.Attribute("Columns")?.Value == "LegacyCode" && e.Attribute("Unique")?.Value == "True");
+        }
+        finally
+        {
+            DAL.ConnStrs?.TryRemove(connName, out _);
+            foreach (var file in Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(dbFile) + "*"))
+            {
+                try { File.Delete(file); } catch { }
+            }
+        }
+    }
+
+    [Fact(DisplayName = "数据库管理_SQLite模型差异跳过sqlite_sequence")]
+    public void DbController_ModelDiff_SkipsSqliteSequence()
+    {
+        var controller = CreateDbController();
+
+        var content = Content(controller.ModelDiff("Membership"));
+
+        Assert.DoesNotContain("sqlite_sequence", content);
     }
 
     [Fact(DisplayName = "数据库管理_非法连接名被拒绝")]

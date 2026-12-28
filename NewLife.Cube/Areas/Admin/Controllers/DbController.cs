@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Text;
+using System.Xml;
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.AI;
 using NewLife.Cube.Areas.Admin.Models;
@@ -232,7 +233,7 @@ public class DbController : ControllerBaseX, IPageDataContext
         return Json(0, null, list.OrderBy(e => e.Name).ToList());
     }
 
-    /// <summary>模型差异。对比数据库与实体类的表架构，返回数据库多出来的字段</summary>
+    /// <summary>模型差异。对比数据库与实体类的表架构，返回数据库多出来的字段；无实体模型时返回完整 Table 片段</summary>
     /// <param name="name">连接名</param>
     /// <returns>差异列表</returns>
     [EntityAuthorize(PermissionFlags.Detail)]
@@ -260,6 +261,9 @@ public class DbController : ControllerBaseX, IPageDataContext
         var list = new List<DbDiffTable>();
         foreach (var dbTable in dbTables.OrderBy(t => t.Name))
         {
+            // SQLite 的 sqlite_sequence 是 AUTOINCREMENT 自动维护的内部表，不是业务表，不参与模型差异
+            if (dal.DbType == DatabaseType.SQLite && dbTable.TableName.EqualIgnoreCase("sqlite_sequence")) continue;
+
             List<IDataColumn> extraColumns;
             var hasEntityModel = entityTables.TryGetValue(dbTable.TableName, out var entityInfo);
 
@@ -291,7 +295,7 @@ public class DbController : ControllerBaseX, IPageDataContext
                 DisplayName = dbTable.DisplayName,
                 HasEntityModel = hasEntityModel,
                 ExtraColumns = extraColumns.Select(e => e.Name).ToArray(),
-                XmlFragment = BuildColumnsXml(extraColumns),
+                XmlFragment = hasEntityModel ? BuildColumnsXml(extraColumns) : BuildTableXml(dbTable),
             });
         }
 
@@ -353,6 +357,26 @@ public class DbController : ControllerBaseX, IPageDataContext
             }
 
             sb.AppendLine(" />");
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>将数据表序列化为 XCode Model.xml 格式的完整 Table XML 片段（含列与索引）</summary>
+    /// <param name="table">数据表</param>
+    /// <returns>完整 Table XML 片段</returns>
+    private static String BuildTableXml(IDataTable table)
+    {
+        var sb = new StringBuilder();
+        using (var writer = XmlWriter.Create(new StringWriter(sb), new XmlWriterSettings
+        {
+            Indent = true,
+            OmitXmlDeclaration = true,
+        }))
+        {
+            writer.WriteStartElement("Table");
+            table.WriteXml(writer);
+            writer.WriteEndElement();
+            writer.Flush();
         }
         return sb.ToString();
     }
