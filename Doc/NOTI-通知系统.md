@@ -373,7 +373,9 @@ dotnet test NewLife.Cube.Tests\NewLife.Cube.Tests.csproj --filter "FullyQualifie
 
 ## 15. 验证码记录
 
-验证码与通知共用投递渠道，但使用独立实体 `VerifyCodeRecord`，记录验证码的发送与校验生命周期（`Action`、`Channel`、`Code`、`ExpireTime`、`VerifyTimes`、`LastVerifyResult` 等）。它不参与通知调度，避免验证码被重试或站内信化。
+验证码与通知共用投递渠道，但使用独立实体 `VerifyCodeRecord`，记录验证码的发送与校验生命周期（`Action`、`Channel`、`ExpireTime`、`VerifyTimes`、`LastVerifyResult` 等）。它不参与通知调度，避免验证码被重试或站内信化。
+
+`VerifyCodeRecord.Code`、`VerifyCodeRecord.Content` 与 `OAuthLog.AccessToken`、`OAuthLog.RefreshToken` 默认不落库。仅在 `CubeSetting.RecordSensitiveData` 开启时写入明文，供临时排障；关闭后新记录不再保存这些字段，历史记录中的敏感内容不会自动清除。
 
 ## 16. 管理后台
 
