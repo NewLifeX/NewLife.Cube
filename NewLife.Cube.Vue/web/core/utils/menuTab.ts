@@ -83,6 +83,4 @@ export function openMenuTab(options: { url: string; title?: string; newWindow?: 
       redirectedFrom: undefined,
     } as any);
   }
-
-  console.log(`Opening tab: ${title || url}`);
 }

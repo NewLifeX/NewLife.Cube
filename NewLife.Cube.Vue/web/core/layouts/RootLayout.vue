@@ -22,7 +22,6 @@ const route = useRoute();
 const userStore = useUserStore();
 const menuStore = useMenuStore();
 const tabsStore = useTabsStore();
-console.log('routes', router.getRoutes());
 
 // 通过 useLayout 获取当前注册的布局组件，无注册时回退到新统一壳层
 const { currentComponent } = useLayout();
@@ -72,13 +71,7 @@ function checkLogin() {
 // 监听整个路由对象变化
 watch(
   route,
-  (newRoute, oldRoute) => {
-    console.log('Route changed', {
-      newPath: newRoute.path,
-      oldPath: oldRoute?.path,
-      newMeta: newRoute.meta,
-      oldMeta: oldRoute.meta,
-    });
+  (newRoute) => {
     // 路由变化时自动将页面加入标签页
     // 排除登录页和无布局页面
     if (
