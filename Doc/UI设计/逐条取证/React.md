@@ -2,10 +2,10 @@
 
 > 审计日期：2026-12-04 | 仓库：`C:\X\NewLife.Cube.React`（web=`NewLife.Cube.React/web`）
 > 基准：`C:\X\NewLife.Cube\Doc\UI设计\皮肤功能清单.md` v2.1（§3 全部条目 + §5.5 不适用）
-> 判定：✅ 有真实实现且覆盖该条全部子能力；N/A 属 §5.5 不适用；⚠️ 缺子能力/空壳（本次已修复的另行标注）
+> 判定：✅ 有真实实现且覆盖该条全部子能力；N/A 属 §5.5 不适用；⚠️ 缺子能力/空壳（本次已修复的另行标注）；已废弃并移除（禁止恢复）
 > 证据口径：路径相对 `web/src`；"共享包"仅作数据来源说明，皮肤侧接线与 UI 必须能指到文件。
 
-**结论：✅ 60 条 / N/A 0 条 / 修复 1 条（J-04 详情 HTML 净化）。**
+**结论：✅ 59 条 / 已废弃并移除 1 条（E-03，禁止恢复）/ N/A 0 条 / 修复 1 条（J-04 详情 HTML 净化）。**
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |------|------|:----:|------------------------|------|
@@ -48,7 +48,7 @@
 | D-06 | 单对象配置页 | ✅ | `views/config/ConfigPage.tsx`：`api.page.getPage` + `api.client.put`；`views/config/ConfigNav.tsx` 配置路由清单 | 读取/编辑/保存；按 Category Tabs；设置页复用同一组件 |
 | E-01 | 工作台渲染 | ✅ | `pages/Home/index.tsx`：`createWorkbenchLoader/buildWorkbenchView/appendMonitorPoint`、KPI/快捷入口/系统信息/个人信息 | KPI/内容卡/监控曲线/快捷入口/个人信息/系统信息 |
 | E-02 | 卡片布局 | ✅ | `pages/Home/index.tsx`：`createWidgetLayoutLoader`、`moveWidget`、隐藏/恢复、即时保存 | 拖动排序、隐藏/恢复、保存/重置 |
-| E-03 | AI 诊断 | ✅ | `components/ai/AiDiagnose.tsx`：`/Admin/Index/AiDiagnose` SSE、管理员可见、Markdown 渲染 | 入口在工作台，仅管理员 |
+| E-03 | AI 诊断（独立入口） | 已废弃并移除（禁止恢复） | 原 `components/ai/AiDiagnose.tsx`、`pages/Home` 独立入口与专用 `/Admin/Index/AiDiagnose` SSE 已删除；系统健康诊断统一由 `components/ai/AiAssistant.tsx` 的「系统诊断」快捷指令（`POST /Ai/AiChat`）承接 | 工作台不再提供独立按钮/卡片/弹窗/抽屉或专用 SSE；回归见 `pages/Home/__tests__/HomePage.test.tsx`、`e2e/home.spec.ts`；**禁止恢复** |
 | F-01 | 通知铃铛 | ✅ | `components/NotificationBell.tsx`：`notifyApi.count/recent`、`Badge`、查看全部 | 未读数 + 最近消息 + 查看全部 |
 | F-02 | 消息中心 | ✅ | `views/notify/NotifyCenterPage.tsx`：分类/已读/时间/关键字筛选、标记已读/全部已读/处理/删除/通知偏好 | `/Notify/*` 直连 |
 | F-03 | SSE 实时流 | ✅ | `hooks/useNotifyStream.ts`：`POST /Notify/StreamTicket` → `EventSource(/Notify/Stream?ticket=)`、指数退避重连、轮询兜底 | 断线重连 + 轮询 |
@@ -75,3 +75,9 @@
 | 问题 | 文件 | 修复方式 | 验证 |
 |------|------|----------|------|
 | 详情弹窗的 HTML 字段用 `dangerouslySetInnerHTML` 直接注入，未做 XSS 净化（J-04 子能力"HTML 清理"） | `web/src/views/form/detailValue.tsx`、`web/src/utils/safeLink.ts` | 新增 `sanitizeRichHtml`（DOMPurify，保留 style、禁止 script/iframe/object/embed/form 与 on* 事件），详情 HTML 分支改用之；补单测 | `vitest safeLink` 4/4、`pnpm build`、E2E 185 passed |
+
+## 本次移除（E-03 独立 AI 诊断入口）
+
+| 项 | 位置 | 处理 | 验证 |
+|----|------|------|------|
+| 独立 AI 诊断入口、组件、专用 SSE 与仅为其服务的文案 | `web/src/pages/Home/index.tsx`、`web/src/components/ai/AiDiagnose.tsx`、`web/src/i18n/app/*.ts`、`web/src/i18n/__tests__/size.test.ts`、`Doc/*` | 删除工作台入口、抽屉组件、专用 `/Admin/Index/AiDiagnose` SSE 调用与 10 个专用文案键；保留 `components/ai/AiAssistant.tsx` 的「系统诊断」快捷指令；设计稿/设计说明/功能清单/架构设计/需求文档明确已废弃并禁止恢复；同步更新中英文工作台/暗色/移动端 README 截图（旧画面含已移除入口） | `HomePage.test.tsx` 7/7（含无独立入口断言）；全量单测 150 文件 1187/1187；`pnpm type-check`、`pnpm build` 通过；`home.spec.ts` 首页首例（含无独立入口断言）通过；浏览器验证 AI 助手「系统诊断」快捷指令仍可见 |

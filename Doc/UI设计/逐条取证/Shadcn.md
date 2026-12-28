@@ -3,7 +3,8 @@
 > 日期：2026-12-04
 > 仓库：`C:\X\NewLife.Cube.Shadcn`（`NewLife.Cube.Shadcn/web`）
 > 方法：逐条对照 `Doc/UI设计/皮肤功能清单.md` §3 与 §5.5；证据只取皮肤 `web/src` 内的真实实现，不以共享包代证。
-> 本轮结论：60 条全部 ✅，未发现需要修复的 ❌/⚠️。
+> 本轮结论：独立 AI 诊断（E-03）已废弃并移除，禁止恢复；其余 59 条 ✅，未发现需要修复的 ❌/⚠️。
+> 2026-12-28 更新：E-03 工作台入口、`components/ai/AiDiagnoseDialog.tsx`、`lib/diagnose.ts` 与专用文案已删除；系统健康诊断统一由 AI 助手「系统诊断」快捷指令承接。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |---|---|---|---|---|
@@ -46,7 +47,7 @@
 | D-06 | 单对象配置页 | ✅ | `pages/dynamic/ConfigPage.tsx:load/save(PUT apiPrefix)`、`pages/admin/SettingsCenter.tsx` | 设置中心 5 单对象 + 4 列表型 |
 | E-01 | 工作台渲染 | ✅ | `pages/home/Home.tsx:buildWorkbenchView/createWorkbenchLoader/appendMonitorPoint` | KPI/内容卡/监控曲线/快捷入口/系统信息 |
 | E-02 | 卡片布局保存 | ✅ | `pages/home/Home.tsx:createWidgetLayoutLoader/mergeWidgetsWithLayout/moveWidget/saveLayoutChanges/resetLayoutChanges` | 拖动排序、隐藏恢复、保存/重置 |
-| E-03 | AI 诊断 | ✅ | `components/ai/AiDiagnoseDialog.tsx`、`lib/diagnose.ts`（SSE `/Admin/Index/AiDiagnose`） | 管理员触发，流式报告 |
+| E-03 | AI 诊断 | ⛔ 已移除（禁止恢复） | —（原 `components/ai/AiDiagnoseDialog.tsx`、`lib/diagnose.ts`、`pages/home/Home.tsx` 入口已删除） | 独立 AI 诊断已废弃并移除，禁止恢复；系统健康诊断统一由 AI 助手「系统诊断」快捷指令承接（I-01） |
 | F-01 | 通知铃铛 | ✅ | `components/notify/NotifyBell.tsx`、`lib/notify.ts:getNotifyCount/getRecentNotifications` | 未读数 + 最近消息 + 查看全部 |
 | F-02 | 消息中心 | ✅ | `pages/notify/NotifyCenter.tsx:load/markRead/markAll/preferences/category/keyword`、`lib/notify.ts` | 分类/已读/时间/关键字 + 偏好 |
 | F-03 | SSE 实时流 | ✅ | `lib/notify.ts:getStreamTicket/createNotifyStream/buildStreamUrl/nextReconnectDelay`、`lib/sse.ts` | 一次 ticket + 退避重连 + 轮询兜底 |
@@ -72,7 +73,8 @@
 
 | 判定 | 数量 |
 |---|---:|
-| ✅ | 60 |
+| ✅ | 59 |
+| ⛔ 已移除（E-03，禁止恢复） | 1 |
 | N/A | 0 |
 | ❌/⚠️ 未修复 | 0 |
 

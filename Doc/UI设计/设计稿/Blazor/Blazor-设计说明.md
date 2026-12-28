@@ -125,7 +125,7 @@ Blazor 皮肤是魔方第二代 MVC 体系里的**实验冻结皮肤**，用 .NE
 - 登录与账号：`/Admin/User/Login`、`/Admin/User/Register`、`/Admin/User/GetLoginKey`、`/Admin/User/Logout`、`/Admin/Cube/GetLoginConfig`
 - 壳层：`/Admin/Index/GetMenuTree`（`CubeIndex.cshtml` 的 `ViewBag.Menus` / `ViewBag.MenuSearch`）、`/Admin?TenantId={id}`
 - 实体列表/表单：`EntityController` 的 `Index/Add/Edit/Detail/Delete`、`Export/Import/DeleteSelect/DeleteAll`
-- 工作台：`/Admin/Index/Dashboard`、`/Admin/Index/MonitorData`、`/Admin/Index/SaveOrder`、`/Admin/Index/HideWidget`、`/Admin/Index/ResetLayout`、`/Admin/Index/AiDiagnose`
+- 工作台：`/Admin/Index/Dashboard`、`/Admin/Index/MonitorData`、`/Admin/Index/SaveOrder`、`/Admin/Index/HideWidget`、`/Admin/Index/ResetLayout`（独立 AI 诊断已废弃并禁止恢复，系统诊断由 AI 助手承接）
 - 通知：`/Admin/NotificationRecord/NotifyCount`、`NotifyRecent`、`NotifyMarkRead`、`NotifyMarkAllRead`
 - 个人中心：`/Admin/User/Info/{id}`、`/Admin/User/ChangePassword`、`/Admin/User/Binds`、`/Admin/User/CloseAccount`
 - 系统管理：`/Admin/Role`、`/Admin/Menu`、`/Admin/User/Info`、`/Admin/Cube`、`/Admin/Core`、`/Admin/Sys`、`/Admin/MailConfig`、`/Admin/SmsConfig`、`/Admin/OAuthConfig`、`/Admin/File/*`

@@ -1,6 +1,7 @@
 # TDesign 皮肤 · 《皮肤功能清单》60 条逐条取证
 
 > 日期：2026-12-04
+> 2026-12-28 更新：独立 AI 诊断（E-03）已废弃并移除，禁止恢复；系统健康诊断统一由 AI 助手内的「系统诊断」快捷指令承接。
 > 仓库：`C:\X\NewLife.Cube.TDesign`（`NewLife.Cube.TDesign/web`）
 > 方法：逐条对照 `Doc/UI设计/皮肤功能清单.md` §3 与 §5.5；证据只取皮肤 `web/src` 内的真实实现，不以共享包代证。
 > 本轮修复：J-01（新增 `utils/i18n.ts` + 1155 条词表 + 全局 `$t`，模板/静态消息全部走词表）；H-06（新增 `views/admin/tools.vue` 数据库结构与值集页）。
@@ -44,9 +45,9 @@
 | D-04 | 校验/fieldErrors/未保存确认 | ✅ | `DynamicPage.vue:isRequired/formErrors/formatFieldErrors/ApiError.fieldErrors/formDirty/requestCloseForm/onBeforeUnload` | 必填逐字段提示，服务端字段错误回填，关闭前确认 |
 | D-05 | 附件上传/预览/下载 | ✅ | `FieldInput.vue:upload(api.page.uploadFile)/图片预览/附件下载`、`DynamicPage.vue:detailLink` | `/Cube/Image`、`/Cube/File` 回填 |
 | D-06 | 单对象配置页 | ✅ | `DynamicPage.vue:configMode/loadConfigData/saveConfig`、`views/admin/settings.vue:loadMeta/save` | 设置中心复用同一配置渲染 |
-| E-01 | 工作台渲染 | ✅ | `views/home/index.vue:createWorkbenchView/buildWorkbenchView/appendMonitorPoint`、`components/AiDiagnose.vue` | KPI/内容卡/监控曲线/快捷入口/系统信息 |
+| E-01 | 工作台渲染 | ✅ | `views/home/index.vue:createWorkbenchView/buildWorkbenchView/appendMonitorPoint` | KPI/内容卡/监控曲线/快捷入口/系统信息 |
 | E-02 | 卡片布局保存 | ✅ | `views/home/index.vue:createWidgetLayoutLoader/mergeWidgetsWithLayout/moveWidget/buildWidgetLayout/hiddenWidgets` | 拖动排序、隐藏/恢复、保存/重置 |
-| E-03 | AI 诊断 | ✅ | `components/AiDiagnose.vue`（`GET /api/Admin/Index/AiDiagnose` SSE）、`views/home/index.vue` 入口 | 管理员触发，流式报告 |
+| E-03 | AI 诊断（已废弃） | 已移除 | 已删除 `components/AiDiagnose.vue`、`views/home/index.vue` 挂载与专用 SSE/文案；系统健康诊断改由 `components/AiAssistant.vue:quickActions` 的「系统诊断」快捷指令承接 | 不提供独立 AI 诊断入口、卡片、弹窗、抽屉或专用 SSE 调用；禁止恢复 |
 | F-01 | 通知铃铛 | ✅ | `components/NotificationBell.vue`、`stores/notification.ts:recent/unread` | 未读数 + 最近消息 + 查看全部 |
 | F-02 | 消息中心 | ✅ | `views/notify/index.vue:markRead/markAllRead/remove/preferences、category/keyword 筛选` | 分类/已读/时间/关键字 + 偏好 |
 | F-03 | SSE 实时流 | ✅ | `stores/notification.ts:POST /Notify/StreamTicket→EventSource(/Notify/Stream)/reconnectCount/startPolling` | 断线退避重连，失败降级 60 秒轮询 |
@@ -61,7 +62,7 @@
 | H-05 | 文件管理 | ✅ | `views/admin/files.vue:Upload/Download/Delete/Mkdir/Rename/Compress/Decompress/Copy/Paste/Move` | 浏览/下载/压缩/解压/复制/移动全量 |
 | H-06 | 数据库/值集/作业/部件/通知 | ✅ | `views/admin/tools.vue:loadDatabases/loadSchema/runDbAction/loadLov`、`views/admin/notification-send.vue`、`/Cube/CronJob`、`/Cube/Widget` | **本轮新增**系统工具页；作业/部件走实体页 |
 | H-07 | 无 meta 降级 | ✅ | `DynamicPage.vue:metaError「页面暂不支持」+ reloadMeta/copyAddress`、`router/index.ts:NotFound` | 不白屏、不 404 |
-| I-01 | AI 助手 | ✅ | `components/AiAssistant.vue`、`utils/aiChat.ts`、`utils/aiFormBridge.ts`、`utils/aiMarkdown.ts`/`mermaidRenderer.ts` | SSE 对话、页面上下文、表单桥接、Markdown/Mermaid |
+| I-01 | AI 助手 | ✅ | `components/AiAssistant.vue`、`utils/aiChat.ts`、`utils/aiFormBridge.ts`、`utils/aiMarkdown.ts`/`mermaidRenderer.ts` | SSE 对话、页面上下文、表单桥接、Markdown/Mermaid；内置「系统诊断」快捷指令 |
 | J-01 | 全页面多语言 | ✅ | `utils/i18n.ts:translate/setLocale/dictionarySize`、`i18n/dict.ts`（1155 条）、`i18n/index.ts:setupI18n`、`utils/language.ts:applyHtmlLanguage(RTL)`、`components/LanguageSwitch.vue` | **本轮补齐**：模板文本/静态消息全部 `$t`，后端菜单/字段随 `Accept-Language`；E2E 断言静态按钮切换 |
 | J-02 | 状态/反馈/确认/权限显隐 | ✅ | `DynamicPage.vue:t-skeleton/t-empty/t-alert(重试)/openDanger/confirmDanger`、`components/StatusPage.vue`、`MessagePlugin`、`showX 权限计算` | 危险操作二次确认，权限按钮显隐 |
 | J-03 | 401/403/429/令牌/SSE ticket | ✅ | `api/index.ts:onUnauthorized/onResponseError(403/429)`、`stores/notification.ts:StreamTicket`、`main.ts:extractTokenFromHash` | 令牌仅 Authorization，SSE 一次性 ticket |
@@ -72,7 +73,8 @@
 
 | 判定 | 数量 |
 |---|---:|
-| ✅ | 60 |
+| ✅ | 59 |
+| 已废弃/已移除 | 1 |
 | N/A | 0 |
 | ❌/⚠️ 未修复 | 0 |
 

@@ -4,6 +4,7 @@
 > 仓库：`C:\X\NewLife.Cube.Soybean`（`NewLife.Cube.Soybean/web`）
 > 方法：逐条对照 `Doc/UI设计/皮肤功能清单.md` §3 与 §5.5；证据只取皮肤 `web/src` 内的真实实现，不以共享包代证。
 > 本轮修复：J-01（登录页品牌/卖点文案与用户详情标签并入 `page.login.*`/既有词条，zh/en 双语 + 类型声明）。
+> 2026-12-28：E-03 独立 AI 诊断入口已废弃并移除（工作台按钮、`diagnoseVisible`/`startDiagnose`/`openDiagnose`、诊断弹窗、专用 SSE 与专用词条已删除），禁止恢复；系统健康诊断统一由 AI 助手内的「系统诊断」快捷指令（`page.ai.diagnose`）承接。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |---|---|---|---|---|
@@ -46,7 +47,7 @@
 | D-06 | 单对象配置页 | ✅ | `views/dynamic/settings/settings-page.vue:entryTitle/handleTabChange`、`settings-form.vue:apiPrefix/resolveWidgets/save` | 5 单对象 + 4 列表型 |
 | E-01 | 工作台渲染 | ✅ | `views/workbench/index.vue:buildWorkbenchView/appendMonitorPoint`、`kpi-card.vue/monitor-chart.vue` | KPI/内容卡/曲线/快捷入口 |
 | E-02 | 卡片布局保存 | ✅ | `views/workbench/index.vue:createWidgetLayoutLoader/mergeWidgetsWithLayout/moveWidget/saveLayoutChanges/resetLayoutChanges` | 拖动/隐藏/保存/重置 |
-| E-03 | AI 诊断 | ✅ | `views/workbench/index.vue:startDiagnose/diagnoseVisible（SSE）` | 管理员触发 |
+| E-03 | AI 诊断入口（管理员 SSE 报告） | 🚫 已废弃（已移除，禁止恢复） | 原 `views/workbench/index.vue` 的 `diagnoseVisible`、`startDiagnose`、`openDiagnose`、诊断弹窗与 `/api/Admin/Index/AiDiagnose` SSE 已删除；`layouts/modules/ai-assistant/index.vue:quickPrompts` 保留「系统诊断」快捷指令，经 `/Ai/AiChat` 承接 | 独立入口禁止恢复；单测 `tests/workbench-ai-diagnosis.test.ts` 防回归 |
 | F-01 | 通知铃铛 | ✅ | `global-header/components/notification-bell.vue:notifyStore/unread/recent` | 未读数 + 最近消息 |
 | F-02 | 消息中心 | ✅ | `views/notify/index.vue:markRead/markAllRead/selectCategory/keyword/preferences` | 分类/已读/时间/关键字 |
 | F-03 | SSE 实时流 | ✅ | `shared/notify.ts:createNotifyStream/parseSseBlock`、`store/modules/notify/index.ts:startStream/issueTicket` | ticket + 退避重连 + 轮询兜底 |
@@ -72,7 +73,8 @@
 
 | 判定 | 数量 |
 |---|---:|
-| ✅ | 60 |
+| ✅ | 59 |
+| 🚫 已废弃（已移除，禁止恢复） | 1 |
 | N/A | 0 |
 | ❌/⚠️ 未修复 | 0 |
 

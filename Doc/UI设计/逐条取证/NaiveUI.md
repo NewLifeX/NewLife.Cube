@@ -2,6 +2,8 @@
 
 > 审计日期：2026-12-04 | 仓库：C:\X\NewLife.Cube.NaiveUI | 代码根：`NewLife.Cube.NaiveUI/web/src`
 > 判定口径：✅ = `web/src` 内真实实现且覆盖该条全部子能力；N/A = 清单 §5.5 明确不适用。
+>
+> 2026-12-28：E-03 独立 AI 诊断入口已废弃并移除（`canDiagnose`、`openDiagnose`、诊断弹窗、`/api/Admin/Index/AiDiagnose` 专用 SSE 与专用词条均已删除），禁止恢复；系统健康诊断统一由 AI 助手内的「系统诊断」快捷指令承接。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |---|---|---|---|---|
@@ -42,9 +44,9 @@
 | D-04 | 必填/fieldErrors/只读/说明/保存反馈/未保存确认 | ✅ | `DynamicPage.submitForm`（`validateFields`/`formatFieldErrors`/`ApiError.fieldErrors`）、`requestCloseForm`、`onBeforeRouteLeave`、`onBeforeUnload` | 保存成功/失败均有 message |
 | D-05 | 附件上传/预览/下载/回填 | ✅ | `components/UploadField.vue`: `maxSizeMb`/`sizeExceeded`/`accept`；`DynamicPage` 详情文件链接、`cubeApi.page.uploadFile` | 图片显示缩略图 |
 | D-06 | 单对象配置页（读取/编辑/保存/设置中心） | ✅ | `DynamicPage.configMode`/`loadConfigData`/`saveConfig`（PUT `typePath`）+ `components/ConfigPanel.vue`；`views/admin/Settings.vue`（5 单对象 + 4 列表） | 无编辑权限显示只读提示 |
-| E-01 | 工作台渲染（KPI/卡片/监控/快捷/个人/系统） | ✅ | `views/home/index.vue`: `createWorkbenchLoader`、`buildWorkbenchView`、`appendMonitorPoint`、`kpis`/`monitorPoints`/`quickLinks`/`profile` | — |
+| E-01 | 工作台渲染（KPI/卡片/监控/快捷/个人/系统） | ✅ | `views/home/index.vue`: `createWorkbenchLoader`、`buildWorkbenchView`、`appendMonitorPoint`、`kpis`/`monitorPoints`/`quickLinks`/`profile` | 不设独立 AI 诊断入口（E-03 已废弃并移除，禁止恢复） |
 | E-02 | 卡片布局（拖动/隐藏/恢复/保存/重置） | ✅ | `views/home/index.vue`: `createWidgetLayoutLoader`、`mergeWidgetsWithLayout`、`moveWidget`、`onDragStart`/`onDropOn`、`hideWidget`/`restoreWidget`、`saveLayoutChanges`/`resetLayoutChanges` | 编辑态显隐卡片 |
-| E-03 | AI 诊断入口（管理员 SSE 报告） | ✅ | `views/home/index.vue`: `canDiagnose`、`openDiagnose`、`/api/Admin/Index/AiDiagnose` | 管理员可见 |
+| E-03 | AI 诊断入口（已废弃，禁止恢复） | 🚫 已废弃（已移除，禁止恢复） | 原 `views/home/index.vue` 的 `canDiagnose`、`openDiagnose`、诊断弹窗与 `/api/Admin/Index/AiDiagnose` SSE 已删除；`components/AiAssistant.vue` 保留「系统诊断」快捷指令，经 `/Ai/AiChat` 承接 | 独立入口禁止恢复；单测 `sys-info` 防回归 |
 | F-01 | 铃铛（未读数/最近消息/查看全部） | ✅ | `components/NotificationBell.vue`: `notifyStore.unread`/`recent`、`markAll`/`markRead`、查看全部 | SSE 状态标识 |
 | F-02 | 消息中心（分类/已读/时间/关键字/偏好） | ✅ | `views/notify/index.vue`: 分类/已读/时间/关键字筛选、`markRead`/`markAllRead`/`remove`/`handle`、`preferences`/`savePreferences` | 三栏为主，窄屏降级 |
 | F-03 | SSE 实时流 + 断线重连 + 轮询兜底 | ✅ | `stores/notify.ts`: `createNotifyStream`、`reconnect`、`fetchCount`/`fetchRecent`；`utils/notify.ts`: `streamTicket`、`parseCountEvent` | 一次性 ticket，令牌不进 URL |
@@ -59,7 +61,7 @@
 | H-05 | 文件管理（浏览/上传/下载/压缩/解压/复制/移动/删除） | ✅ | `views/admin/FileManager.vue`: `/Admin/File*` 系列接口；`router/index.ts`: `Admin/File` → `/admin/files` | 本次修复：菜单路径映射 |
 | H-06 | 数据库/模型/值集/作业/部件/通知发送 | ✅ | `views/admin/DbPage.vue`、`LovPage.vue`、`WidgetsPage.vue`、`NotifySendPage.vue`；model/jobs 复用 `DynamicPage`；`router/index.ts` 映射 `/Cube/Widget`、`/Admin/NotificationSend` | 本次修复：两条菜单路径映射 |
 | H-07 | 特殊页降级（无 meta 不白屏/404） | ✅ | `DynamicPage.metaError` 降级卡片 + `views/admin/SpecialPage.vue` 专用页清单；E2E `/Demo/Unsupported` | 有返回/复制地址/回首页 |
-| I-01 | AI 助手（开关/SSE/上下文/表单桥/Markdown/Mermaid） | ✅ | `components/AiAssistant.vue`: `enabled`、`/Ai/AiChat`、`/Ai/OperationResult`；`utils/aiContext.ts`、`aiFormBridge.ts`、`aiMarkdown.ts`、`mermaidRenderer.ts` | 按 `Site.features.ai.enabled` 显示 |
+| I-01 | AI 助手（开关/SSE/上下文/表单桥/Markdown/Mermaid） | ✅ | `components/AiAssistant.vue`: `enabled`、`/Ai/AiChat`、`/Ai/OperationResult`；`utils/aiContext.ts`、`aiFormBridge.ts`、`aiMarkdown.ts`、`mermaidRenderer.ts` | 按 `Site.features.ai.enabled` 显示；系统诊断由对话内「系统诊断」快捷指令承接 |
 | J-01 | 全页面多语言 + 后端下发 + RTL | ✅ | `utils/i18n.ts`（zh-CN/zh-TW/en-US/ar-SA，en-US 回退）、`utils/language.ts`: `applyDocumentLanguage`/`languageHeaders`、`api/index.ts` 附加 Accept-Language；`App.vue`: `NConfigProvider :locale/:date-locale` | 菜单/字段/枚举随请求语言由后端下发 |
 | J-02 | 加载/空/错误/重试/反馈/危险确认/权限显隐 | ✅ | `DynamicPage`: `n-spin`/`loading`、`#empty`、`dataError` + 重试、`message`/`dialog.warning`、`showAdd/...`；`utils/auth` `hasPermissionAction` | 本次修复：空态与重试入口 |
 | J-03 | 401/403/429 + 令牌只走 Authorization + SSE ticket | ✅ | `components/ApiErrorListener.vue`（403/429/5xx）；`api/index.ts`: `headers.Authorization`；`utils/notify.ts`: `POST /Notify/StreamTicket` + `EventSource` 仅 ticket | 401 由共享请求层跳登录 |

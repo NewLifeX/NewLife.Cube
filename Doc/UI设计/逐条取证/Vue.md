@@ -45,7 +45,7 @@
 | D-06 | 单对象配置页 | `core/views/object.vue`；`apps/cube-admin/src/views/admin/settings/SettingsForm.vue` |
 | E-01 | 工作台渲染 | `core/pages/PageHome.vue`；`core/pages/workbench/*` |
 | E-02 | 卡片布局保存 | `core/pages/workbench/layout.ts`；`core/utils/...` 布局加载器 |
-| E-03 | AI 诊断 | `apps/cube-admin/src/views/admin/index/index.vue`: `openAiDiagnose`（SSE `/Admin/Index/AiDiagnose`） |
+| E-03 | AI 诊断（已废弃，禁止恢复） | 不提供独立入口；系统诊断由 I-01 `core/components/ai/AiAssistant.vue` 的「系统诊断」快捷指令承接 |
 | F-01 | 通知铃铛 | `core/components/NotificationBell.vue`；`core/stores/notification.ts` |
 | F-02 | 消息中心 | `core/pages/NotificationPage.vue`；`core/stores/notification.ts` |
 | F-03 | SSE 实时流 | `core/stores/notification.ts`: `StreamTicket` / `connect` / `startPolling` |

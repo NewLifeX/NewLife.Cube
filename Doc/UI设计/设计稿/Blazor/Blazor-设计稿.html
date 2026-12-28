@@ -2796,7 +2796,7 @@
                  屏 5：工作台
                  实现：MVC 版 IndexController.Dashboard + WidgetManager 组件；
                  监控曲线轮询 /Admin/Index/MonitorData；布局保存 /SaveOrder、
-                 隐藏 /HideWidget、重置 /ResetLayout；AI 诊断 /AiDiagnose。
+                 隐藏 /HideWidget、重置 /ResetLayout；独立 AI 诊断已废弃并禁止恢复。
                  设计稿图表用 ECharts 6.1.0 预览，落地可复用 BootstrapBlazor Chart。
                  ============================================================ -->
             <section class="screen" id="screen-workbench" aria-labelledby="wb-title">
@@ -2825,7 +2825,6 @@
                         <div class="wb-actions">
                             <button type="button" class="btn btn-sm"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 刷新</button>
                             <button type="button" class="btn btn-sm"><i class="bi bi-sliders" aria-hidden="true"></i> 布局</button>
-                            <button type="button" class="btn btn-brand btn-sm" title="系统管理员可见（AiDiagnose）"><i class="bi bi-heart-pulse" aria-hidden="true"></i> AI 系统诊断</button>
                         </div>
                     </div>
 
@@ -3004,7 +3003,7 @@
 
                     <div class="callout" style="margin-top:14px;">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
-                        <div><b>实现映射：</b>工作台对应 <code>IndexController.Dashboard</code> 与 <code>WidgetManager</code> 组件；KPI/列表/自定义卡按 Widget 元数据渲染。监控卡轮询 <code>/Admin/Index/MonitorData</code>，布局操作走 <code>SaveOrder</code>、<code>HideWidget</code>、<code>ResetLayout</code>；AI 诊断走 <code>/Admin/Index/AiDiagnose</code>（SSE）。ECharts 图表仅设计稿预览，落地可改用 BootstrapBlazor <code>Chart</code> 统一组件。</div>
+                        <div><b>实现映射：</b>工作台对应 <code>IndexController.Dashboard</code> 与 <code>WidgetManager</code> 组件；KPI/列表/自定义卡按 Widget 元数据渲染。监控卡轮询 <code>/Admin/Index/MonitorData</code>，布局操作走 <code>SaveOrder</code>、<code>HideWidget</code>、<code>ResetLayout</code>；独立 AI 诊断入口已废弃并禁止恢复，系统诊断由 AI 助手承接。ECharts 图表仅设计稿预览，落地可改用 BootstrapBlazor <code>Chart</code> 统一组件。</div>
                     </div>
                 </div>
             </section>

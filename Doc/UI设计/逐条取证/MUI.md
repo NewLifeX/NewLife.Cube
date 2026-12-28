@@ -1,11 +1,13 @@
 # MUI 皮肤 ·《皮肤功能清单》60 条逐条取证
 
-> 审计日期：2026-12-04 | 仓库：`C:\X\NewLife.Cube.MUI`（web=`NewLife.Cube.MUI/web`）
+> 审计日期：2026-12-04 | 修订：2026-12-28（E-03 独立 AI 诊断移除） | 仓库：`C:\X\NewLife.Cube.MUI`（web=`NewLife.Cube.MUI/web`）
 > 基准：`C:\X\NewLife.Cube\Doc\UI设计\皮肤功能清单.md` v2.1（§3 全部条目 + §5.5 不适用）
 > 判定：✅ 有真实实现且覆盖该条全部子能力；N/A 属 §5.5 不适用；⚠️ 缺子能力/空壳（本次已修复的另行标注）
 > 证据口径：路径相对 `web/src`；"共享包"仅作数据来源说明，皮肤侧接线与 UI 必须能指到文件。
 
-**结论：✅ 60 条 / N/A 0 条 / 修复 1 条（B-09 内容最大宽 2240）。**
+**结论：✅ 59 条 / 已移除 1 条（E-03，禁止恢复）/ N/A 0 条 / 修复 1 条（B-09 内容最大宽 2240）。**
+
+> 2026-12-28 决策：独立 AI 诊断（E-03）已废弃并移除，禁止恢复；系统健康诊断统一由 AI 助手（I-01）内的「系统诊断」快捷指令承接，不设独立卡片、弹窗、抽屉或专用 SSE 调用。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |------|------|:----:|------------------------|------|
@@ -48,7 +50,7 @@
 | D-06 | 单对象配置页 | ✅ | `pages/config/ConfigPage.tsx`：`api.page.getPage` + `api.client.put`、Category Tabs；`pages/admin/SettingsCenter.tsx` 复用 | 读取/编辑/保存；设置中心复用 |
 | E-01 | 工作台渲染 | ✅ | `pages/home/Home.tsx`：`createWorkbenchLoader/buildWorkbenchView`、KPI/快捷/个人信息/系统信息/监控 | 六类部件 |
 | E-02 | 卡片布局 | ✅ | `pages/home/Home.tsx`：`createWidgetLayoutLoader/mergeWidgetsWithLayout/moveWidget`、隐藏/恢复/保存/重置 | 拖动排序 + 隐藏恢复 + 持久化 |
-| E-03 | AI 诊断 | ✅ | `components/AiDiagnoseCard.tsx`：`/Admin/Index/AiDiagnose` SSE、管理员门控、Markdown 渲染 | 工作台入口 |
+| E-03 | AI 诊断 | 已废弃（已移除，禁止恢复） | 原 `components/AiDiagnoseCard.tsx`（工作台卡片/弹窗、管理员门控、`/Admin/Index/AiDiagnose` SSE）与专用词条已移除；`pages/home/Home.tsx` 不再挂载；系统健康诊断统一由 `components/ai/AiAssistant.tsx` 的「系统诊断」快捷指令承接 | 不再提供独立入口；禁止恢复独立按钮/卡片/弹窗/抽屉/专用 SSE |
 | F-01 | 通知铃铛 | ✅ | `components/NotificationBell.tsx`：`Badge unreadBadge`、`recent`、`刷新`、查看全部 | 未读数 + 最近 + 查看全部 |
 | F-02 | 消息中心 | ✅ | `pages/notify/NotifyCenter.tsx`：分类/已读/时间/关键字筛选、已读/全部已读/处理/删除、偏好/设备 Tab | 三栏/偏好矩阵 |
 | F-03 | SSE 实时流 | ✅ | `hooks/useNotifyStream.ts`：`streamTicket` → `EventSource(/Notify/Stream?ticket=)`、30s 轮询兜底 | 断线重连 + 轮询 |
@@ -75,6 +77,7 @@
 | 问题 | 文件 | 修复方式 | 验证 |
 |------|------|----------|------|
 | 2K/4K 下内容区无限拉伸，与 `MUI-设计说明.md` §“2,560 宽度下 `--content-max` 提到 2240；落地用容器最大宽”不一致（B-09 子能力） | `web/src/layouts/Layout.tsx` | `main` 容器加 `width:'100%'`、`maxWidth:2240`、`mx:'auto'` | `pnpm build`、E2E 54 passed |
+| 独立 AI 诊断（E-03）仍作为工作台卡片存在，与「系统健康诊断统一由 AI 助手承接」的决策不一致 | `web/src/components/AiDiagnoseCard.tsx`、`web/src/pages/home/Home.tsx`、`web/src/i18n/index.ts`、`web/src/utils/sse.ts` | 删除独立卡片/弹窗、管理员门控、专用 SSE 调用与仅服务该入口的 `utils/sse.ts`/`sse.spec.ts` 及专用词条，保留 AI 助手「系统诊断」快捷指令；新增 `web/src/__tests__/home.spec.tsx` 与 E2E 断言；重拍工作台相关 README 截图 | `pnpm test:unit` 通过（含 `home.spec.tsx` 3 用例）；`pnpm build` 通过；E2E `workbench.spec.ts` + `ai.spec.ts` 4 通过 |
 
 ## 备注（非缺口）
 

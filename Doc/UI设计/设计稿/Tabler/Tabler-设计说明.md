@@ -123,7 +123,8 @@ Tabler 覆盖：`--tblr-primary:#206bc4`、`--tblr-primary-rgb:32,107,196`（1.8
 ### 4.1 功能编号映射
 
 - 已覆盖：A-01~A-08、B-01~B-09、C-01~C-11、D-01~D-06、E-01~E-02、F-01~F-03、G-01~G-03、H-01~H-07、J-01~J-04。
-- 明确不实现（MVC 不适用或 API 版专属）：B-05 多标签、B-10 手机深度适配（只做基础兼容）、C-12 图表视图切换、C-13 自定义 preset、E-03 AI 诊断、F-03 SSE、F-04 移动推送、H-06 特殊页细节、I-01 AI 助手。
+- 明确不实现（MVC 不适用或 API 版专属）：B-05 多标签、B-10 手机深度适配（只做基础兼容）、C-12 图表视图切换、C-13 自定义 preset、F-03 SSE、F-04 移动推送、H-06 特殊页细节、I-01 AI 助手。
+- 已废弃并禁止恢复：E-03 独立 AI 诊断入口（系统诊断统一由 AI 助手承接）。
 - 按配置：A-03 找回、A-04 激活、A-05 MFA、A-06 OAuth 回跳注册、A-07 SSO、B-04 租户、G-03 MFA/关闭账号。
 
 ### 4.2 关键取舍
@@ -392,4 +393,3 @@ Tabler 覆盖：`--tblr-primary:#206bc4`、`--tblr-primary-rgb:32,107,196`（1.8
 | 设置中心页签 | 页签容器无卡片样式，选中态不明显 | `cube-tabler.css` 为 `_Object_Nav` 的 `.navbar` 补卡片、圆角与主色选中态 |
 
 - 验证：`dotnet build CubeSSO -c Debug` 0 警告 0 错误；E2E `Category=TablerUi` 17 例通过（含新增 TC-TABLER-012 用户菜单、TC-TABLER-013 页脚、TC-TABLER-014 表格档位）。
-

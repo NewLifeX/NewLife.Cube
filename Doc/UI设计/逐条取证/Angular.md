@@ -2,10 +2,11 @@
 
 > 审计日期：2026-12-04 | 仓库：`C:\X\NewLife.Cube.Angular`（web=`NewLife.Cube.Angular/web`）
 > 基准：`C:\X\NewLife.Cube\Doc\UI设计\皮肤功能清单.md` v2.1（§3 全部条目 + §5.5 不适用）
-> 判定：✅ 有真实实现且覆盖该条全部子能力；N/A 属 §5.5 不适用；⚠️ 缺子能力/空壳
+> 判定：✅ 有真实实现且覆盖该条全部子能力；已废弃 = 能力已移除且禁止恢复；N/A 属 §5.5 不适用；⚠️ 缺子能力/空壳
 > 证据口径：路径相对 `web/src/app`；"共享包"仅作数据来源说明，皮肤侧接线与 UI 必须能指到文件。
+> 2026-12-28 复核：独立 AI 诊断（原 E-03）已废弃并移除，禁止恢复；工作台无独立入口，系统健康诊断改由 AI 助手「系统诊断」快捷指令承接（`components/ai-assistant.component.ts`，`ai.quickDiagnose`/`ai.promptDiagnose`）。
 
-**结论：✅ 60 条 / N/A 0 条 / ⚠️ 0 条（J-01 已于 2026-12-04 补齐：`TranslatePipe` + 849 条 zh/en 词表，其余 9 语言回落 en-US）。**
+**结论：✅ 59 条 / 已废弃并移除 1 条（E-03，禁止恢复）/ N/A 0 条 / ⚠️ 0 条（J-01 已于 2026-12-04 补齐：`TranslatePipe` + 849 条 zh/en 词表，其余 9 语言回落 en-US）。**
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |------|------|:----:|------------------------|------|
@@ -48,7 +49,7 @@
 | D-06 | 单对象配置页 | ✅ | `dynamic-page`：`configMode` + `handleConfigSave`（PUT）；`pages/admin/settings.component.ts` 设置中心复用 | 读取/编辑/保存；`GET {type}` + `PUT {type}` |
 | E-01 | 工作台渲染 | ✅ | `pages/home/home.component.ts`：`createWorkbenchLoader/buildWorkbenchView`、KPI/监控/快捷入口/个人信息/系统信息 | 六类部件齐全 |
 | E-02 | 卡片布局 | ✅ | `pages/home/home.component.ts`：`createWidgetLayoutLoader/buildWidgetLayout/mergeWidgetsWithLayout/moveWidget`、编辑布局/保存/重置/隐藏 | 拖动排序 + 隐藏/恢复 + 保存/重置 |
-| E-03 | AI 诊断 | ✅ | `pages/home/home.component.ts`：AI 系统诊断卡；`services/ai.service.ts diagnose()`：`/api/Admin/Index/AiDiagnose` SSE | 管理员触发，Markdown 增量渲染 |
+| E-03 | AI 诊断（已废弃） | 已废弃 / 已移除 | 工作台 `pages/home/home.component.ts` 无诊断按钮、卡片或专用 SSE 调用；`services/ai.service.ts` 无 `diagnose()`；`utils/i18n.ts` 已清除专用词条；`tests/home-ai-diagnose.test.ts` 回归断言 | 2026-12-28 废弃并移除，禁止恢复；系统健康诊断由 AI 助手「系统诊断」快捷指令（`components/ai-assistant.component.ts`，`ai.quickDiagnose`/`ai.promptDiagnose`）承接 |
 | F-01 | 通知铃铛 | ✅ | `components/notify-bell.component.ts` + `services/notify.service.ts`：`count/recent`、未读徽标、查看全部 | 未读数 + 最近消息 + 全部已读 |
 | F-02 | 消息中心 | ✅ | `pages/notify/notify.component.ts`：分类/已读/时间/关键字筛选、标记已读/全部已读/处理/删除/通知偏好矩阵 | 三栏布局 + 偏好保存 |
 | F-03 | SSE 实时流 | ✅ | `services/notify.service.ts`：`startStream` → `POST /Notify/StreamTicket` + `EventSource(/Notify/Stream?ticket=)`、断线重连、轮询兜底 | 一次性票据；`lastId` 增量 |
@@ -76,6 +77,12 @@
 |------|--------|------|
 | J-01 | 页面自有文案未走词表（login ~51 处、dynamic ~55 处、security ~62 处、home/notify/admin 同类硬编码） | 新增 `utils/translate.pipe.ts`（管道名 `t`，非 pure，切换即时刷新）；`utils/i18n.ts` 补到 zh-CN/en-US **849 条**（新增 664），其余 9 语言缺词条回落 en-US→zh-CN；跨 18 个页面/组件（login/register/forgot/activate/oauth-register/mfa/dynamic/detail/home/notify/account/admin/cube/error/AI）把文案改为词条；校验工具、单元格布尔、导入失败 CSV 列头同样本地化；补单测断言"缺词条不显示 key"。E2E 新增 2 条（登录页正文、登录后正文随语言切换） |
 | J-02 相关 | 受限用户工具栏权限竞态：用户信息晚到导致按钮全显 | `auth`/`layout` 改为拿到用户信息后再判定 `can*`，E2E 稳定 |
+
+## 2026-12-28 复核修正
+
+| 编号 | 修正 | 依据 |
+|------|------|------|
+| E-03 | 判定由「✅ 已实现」改为「已废弃 / 已移除」，并明确禁止恢复 | 独立 AI 诊断入口、`/api/Admin/Index/AiDiagnose` 调用与专用词条已从 Angular 皮肤移除；工作台无独立诊断按钮或卡片；`tests/home-ai-diagnose.test.ts` 与 E2E `workbench.spec.ts` 增加回归断言；系统健康诊断由 AI 助手「系统诊断」快捷指令承接 |
 
 ## 备注（非缺口）
 

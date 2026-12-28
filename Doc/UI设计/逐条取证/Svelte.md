@@ -4,6 +4,7 @@
 > 仓库：`C:\X\NewLife.Cube.Svelte`（`NewLife.Cube.Svelte/web`）
 > 方法：逐条对照 `Doc/UI设计/皮肤功能清单.md` §3 与 §5.5；证据只取皮肤 `web/src` 内的真实实现，不以共享包代证。
 > 本轮修复：J-01（登录页品牌文案补入词表，`$t` 覆盖最后 1 处静态文案）。
+> 本轮变更（2026-12-28）：独立 AI 诊断（E-03）已废弃并移除，禁止恢复；工作台不再提供独立入口、弹窗或专用 SSE，系统健康诊断统一由 AI 助手内的「系统诊断」快捷指令承接。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |---|---|---|---|---|
@@ -46,7 +47,7 @@
 | D-06 | 单对象配置页 | ✅ | `+page.svelte:configMode/loadConfigData/saveConfig`、`routes/admin/settings/+page.svelte` | 5 单对象 + 4 列表型 |
 | E-01 | 工作台渲染 | ✅ | `routes/+page.svelte:buildWorkbenchView/appendMonitorPoint` | KPI/内容卡/监控/快捷入口/系统信息 |
 | E-02 | 卡片布局保存 | ✅ | `routes/+page.svelte:createWidgetLayoutLoader/mergeWidgetsWithLayout/moveWidget/saveLayoutChanges/resetLayoutChanges` | 拖动、隐藏恢复、保存重置 |
-| E-03 | AI 诊断 | ✅ | `routes/+page.svelte:runDiagnose(/api/Admin/Index/AiDiagnose SSE)` | 管理员触发 |
+| E-03 | AI 诊断（独立入口） | ⛔ 已废弃并移除 | `lib/components/AiAssistant.svelte:quickActions`（保留「🩺 系统诊断」快捷指令） | 独立按钮、弹窗、SSE、状态与专用文案已删除，禁止恢复；系统健康诊断统一由 AI 助手承接 |
 | F-01 | 通知铃铛 | ✅ | `lib/components/NotifyBell.svelte`、`lib/stores/notify.ts:count/recent` | 未读数 + 最近消息 |
 | F-02 | 消息中心 | ✅ | `routes/notify/+page.svelte:markRead/markAllRead/preferences/devices`、`lib/utils/notify.ts` | 分类/关键字/偏好 |
 | F-03 | SSE 实时流 | ✅ | `lib/utils/notify.ts:fetchNotifyStreamTicket/buildNotifyStreamUrl`、`lib/stores/notify.ts` | ticket + 重连 + 轮询兜底 |
@@ -72,7 +73,8 @@
 
 | 判定 | 数量 |
 |---|---:|
-| ✅ | 60 |
+| ✅ | 59 |
+| ⛔ 已废弃并移除 | 1 |
 | N/A | 0 |
 | ❌/⚠️ 未修复 | 0 |
 

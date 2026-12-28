@@ -2,6 +2,7 @@
 
 > 审计日期：2026-12-04 | 仓库：C:\X\NewLife.Cube.Vuetify | 代码根：`NewLife.Cube.Vuetify/web/src`
 > 判定口径：✅ = `web/src` 内真实实现且覆盖该条全部子能力；N/A = 清单 §5.5 明确不适用。
+> 2026-12-28：E-03 独立 AI 诊断入口已废弃并移除（`diagnoseVisible`、`components/AiDiagnose.vue`、专用 SSE 与专用词条均已删除），禁止恢复；系统健康诊断统一由 AI 助手内的「系统诊断」快捷指令承接。
 
 | 编号 | 能力 | 判定 | 证据（文件:关键符号） | 备注 |
 |---|---|---|---|---|
@@ -44,7 +45,7 @@
 | D-06 | 单对象配置页（读取/编辑/保存/设置中心） | ✅ | `DynamicPage.configMode`/`loadConfigData`/`saveConfig` + `components/ConfigNav.vue`；`views/admin/settings.vue`（5 单对象 + 4 列表） | 设置中心复用 |
 | E-01 | 工作台渲染（KPI/卡片/监控/快捷/个人/系统） | ✅ | `views/home/index.vue`: `createWorkbenchLoader`/`buildWorkbenchView`/`appendMonitorPoint`、KPI/监控/快捷入口/个人卡片 | — |
 | E-02 | 卡片布局（拖动/隐藏/恢复/保存/重置） | ✅ | `views/home/index.vue`: `createWidgetLayoutLoader`/`mergeWidgetsWithLayout`/`moveWidget`、`onDragStart`/`onDropOn`、`hiddenWidgets`、`saveLayoutChanges`/`resetLayoutChanges` | — |
-| E-03 | AI 诊断入口（管理员 SSE 报告） | ✅ | `views/home/index.vue`: `diagnoseVisible` + `components/AiDiagnose.vue` | 管理员可见 |
+| E-03 | AI 诊断入口（管理员 SSE 报告） | 🚫 已废弃（已移除，禁止恢复） | 原 `views/home/index.vue` 的 `diagnoseVisible`、`components/AiDiagnose.vue` 与 `/Admin/Index/AiDiagnose` SSE 已删除；`components/AiAssistant.vue` 保留「系统诊断」快捷指令，经 `/Ai/AiChat` 承接 | 独立入口禁止恢复；单测 `page-purpose` 防回归 |
 | F-01 | 铃铛（未读数/最近消息/查看全部） | ✅ | `components/NotifyBell.vue` + `api/notify.ts`: `count`/`recent`、已读/全部已读 | — |
 | F-02 | 消息中心（分类/已读/时间/关键字/偏好） | ✅ | `views/notify/index.vue`: 分类/已读/时间/关键字筛选、`markRead`/`markAllRead`/`remove`/`handle`、`preferences` | 三栏布局 |
 | F-03 | SSE 实时流 + 断线重连 + 轮询兜底 | ✅ | `utils/notifyStream.ts`（`createNotifyStream`/重连/轮询）、`api/notify.ts`: `streamTicket` | 令牌不进 URL |
