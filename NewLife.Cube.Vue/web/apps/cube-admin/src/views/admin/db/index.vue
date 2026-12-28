@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
 import type { DbColumnView, DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
+import ModelDiffDialog from './components/ModelDiffDialog.vue';
 import { useDbAdmin } from './useDbAdmin';
 
 const { t } = useI18n();
@@ -177,24 +178,7 @@ onMounted(() => loadDatabases());
       </template>
     </el-dialog>
 
-    <el-dialog v-model="diffVisible" :title="t('db.diffTitle')" width="70%" top="6vh">
-      <div v-loading="diffLoading" class="diff-body">
-        <el-empty v-if="!diffs.length" :description="t('db.diffEmpty')" />
-        <div v-for="item in diffs" :key="item.tableName" class="diff-item">
-          <h3 class="schema-title">
-            {{ item.name }} <span class="muted">({{ item.tableName }})</span>
-            <el-tag v-if="!item.hasEntityModel" size="small" type="warning">
-              {{ t('db.noEntityModel') }}
-            </el-tag>
-          </h3>
-          <p class="diff-columns">{{ t('db.extraColumns') }}: {{ item.extraColumns.join(', ') }}</p>
-          <pre class="diff-xml">{{ item.xmlFragment }}</pre>
-        </div>
-      </div>
-      <template #footer>
-        <el-button @click="diffVisible = false">{{ t('button.close') }}</el-button>
-      </template>
-    </el-dialog>
+    <ModelDiffDialog v-model="diffVisible" :items="diffs" :loading="diffLoading" />
   </div>
 </template>
 
@@ -238,27 +222,6 @@ onMounted(() => loadDatabases());
   font-size: 12px;
   font-weight: 400;
   color: var(--el-text-color-secondary);
-}
-
-.diff-item + .diff-item {
-  margin-top: 16px;
-}
-
-.diff-columns {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-}
-
-.diff-xml {
-  margin: 0;
-  padding: 12px;
-  max-height: 280px;
-  overflow: auto;
-  font-size: 12px;
-  line-height: 1.6;
-  background: var(--el-fill-color-light);
-  border-radius: var(--el-border-radius-base);
 }
 
 .conn-cell {

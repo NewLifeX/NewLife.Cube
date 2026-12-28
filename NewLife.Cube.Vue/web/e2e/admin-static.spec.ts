@@ -79,9 +79,77 @@ test.describe('系统管理静态页', () => {
     await page.locator('.el-dialog__footer button').first().click();
     await expect(page.locator('.schema-table').first()).toBeHidden({ timeout: 10000 });
 
-    // 模型差异弹窗（动作列第一个按钮）：差异条目带 XML 片段
+    // 模型差异弹窗（动作列第一个按钮）：用稳定的两类差异验证默认折叠、展开与复制
+    const fullTableXml = [
+      '<Table Name="LegacyTable" TableName="LegacyTable">',
+      '  <Columns>',
+      '    <Column Name="Id" DataType="Int32" PrimaryKey="True" />',
+      '  </Columns>',
+      '  <Indexes>',
+      '    <Index Name="IX_LegacyTable_Code" Columns="Code" Unique="True" />',
+      '  </Indexes>',
+      '</Table>',
+    ].join('\n');
+    await page.route('**/api/Admin/Db/diff*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          code: 0,
+          data: [
+            {
+              name: 'User',
+              tableName: 'User',
+              displayName: '用户',
+              hasEntityModel: true,
+              extraColumns: ['LegacyCode'],
+              xmlFragment: '<Column Name="LegacyCode" DataType="String" />',
+            },
+            {
+              name: 'LegacyTable',
+              tableName: 'LegacyTable',
+              displayName: '遗留表',
+              hasEntityModel: false,
+              extraColumns: ['Id', 'Code'],
+              xmlFragment: fullTableXml,
+            },
+          ],
+        }),
+      });
+    });
     await row.locator('button').nth(0).click();
-    await expect(page.locator('.diff-item').first()).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.diff-xml').first()).toBeVisible();
+    const diffDialog = page.locator('.el-dialog').filter({ hasText: /Model differences|模型差异/ });
+    await expect(diffDialog.locator('.diff-list .el-collapse-item').first()).toBeVisible({ timeout: 20000 });
+    const diffItems = diffDialog.locator('.diff-list .el-collapse-item');
+    await expect(diffItems).toHaveCount(2);
+    // 默认全部收起：XML 尚未展示
+    await expect(diffDialog.locator('.diff-xml').first()).toBeHidden();
+
+    // 无实体模型的行展开后显示整个 Table XML（含索引）
+    const legacyRow = diffItems.filter({ hasText: 'LegacyTable' });
+    await legacyRow.locator('.el-collapse-item__header').click();
+    await expect(legacyRow.locator('.diff-xml')).toContainText('<Table Name="LegacyTable"');
+    await expect(legacyRow.locator('.diff-xml')).toContainText('<Indexes>');
+    await expect(legacyRow.locator('.diff-xml')).toContainText('IX_LegacyTable_Code');
+
+    // 全部展开 / 全部收起
+    await diffDialog.locator('.diff-toolbar-summary .el-button').click();
+    await expect(diffDialog.locator('.diff-xml')).toHaveCount(2);
+    await expect(diffDialog.locator('.diff-xml').nth(1)).toBeVisible();
+    await diffDialog.locator('.diff-toolbar-summary .el-button').click();
+    await expect(diffDialog.locator('.diff-xml').first()).toBeHidden();
+
+    // 按表名筛选后只保留目标表，且全部展开按钮作用于可见结果
+    await diffDialog.locator('.diff-filter input').fill('LegacyTable');
+    await expect(diffItems).toHaveCount(1);
+    await diffDialog.locator('.diff-toolbar-summary .el-button').click();
+    await expect(diffDialog.locator('.diff-xml')).toBeVisible();
+
+    // 复制的是当前行完整 XML
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await diffDialog.locator('.diff-detail-head button').click();
+    await expect
+      .poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'))
+      .toBe(fullTableXml.trim());
   });
 });
