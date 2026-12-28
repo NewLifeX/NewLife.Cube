@@ -8,6 +8,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { ElNotification } from 'element-plus';
 import request from '../utils/request';
+import { openLink } from '../utils/navigation';
 import { getConfig } from '../configure';
 import { resolveRequestUrl } from '@newlifex/cube';
 
@@ -143,7 +144,7 @@ export const useNotificationStore = defineStore('notification', () => {
       });
       notice.onclick = () => {
         window.focus();
-        if (item.link) window.location.assign(item.link);
+        if (item.link) openLink(item.link);
       };
       return;
     }
@@ -155,7 +156,7 @@ export const useNotificationStore = defineStore('notification', () => {
       message: item.content,
       duration: 6000,
       onClick: () => {
-        if (item.link) window.location.assign(item.link);
+        if (item.link) openLink(item.link);
       },
     });
   }
