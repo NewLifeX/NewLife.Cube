@@ -2714,6 +2714,62 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     .usernav-spec-grid { grid-template-columns: 1fr; }
   }
 
+  /* ---------- 专注操作空间（Focus workspace） ---------- */
+  .list-focus-toggle.is-focus {
+    border-color: var(--primary);
+    background: var(--primary-soft-2);
+    color: var(--primary-ink);
+  }
+  .hero-btn.workbench-focus-toggle.is-focus {
+    border-color: rgba(255, 255, 255, .42);
+    background: rgba(255, 255, 255, .22);
+  }
+
+  /* 列表页：收起眉题、说明、重复分区标题与纯概览指标 chip，保留标题、总数与全部操作 */
+  body.focus-mode #appView .list-page .page-kicker,
+  body.focus-mode #appView .list-page .list-heading-desc,
+  body.focus-mode #appView .list-page .list-heading-sep,
+  body.focus-mode #appView .list-page .list-title,
+  body.focus-mode #appView .list-page .list-metrics { display: none !important; }
+  body.focus-mode #appView .list-page .page-heading.list-page-heading {
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+  body.focus-mode #appView [data-page="list"],
+  body.focus-mode #appView [data-page="workbench"] { padding-top: 10px; }
+
+  /* 工作台：欢迎文案、装饰与 KPI 概览不占位，操作收成一条紧凑工具条；部件全部保留 */
+  body.focus-mode #appView [data-page="workbench"] .hero-scene,
+  body.focus-mode #appView [data-page="workbench"] .hero-copy,
+  body.focus-mode #appView [data-page="workbench"] .kpi-grid { display: none; }
+  body.focus-mode #appView [data-page="workbench"] .hero-card {
+    height: auto;
+    min-height: 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  body.focus-mode #appView [data-page="workbench"] .hero-actions {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  body.focus-mode #appView [data-page="workbench"] .hero-btn { flex: 0 0 auto; }
+  body.focus-mode #appView [data-page="workbench"] .workbench-main { margin-top: 10px; }
+  body.focus-mode #appView [data-page="workbench"] .workbench-bottom { margin-top: 10px; }
+
+  @media (max-width: 760px) {
+    body.focus-mode #appView [data-page="workbench"] .hero-card {
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    body.focus-mode #appView [data-page="workbench"] .hero-actions { width: 100%; }
+    .list-focus-toggle { padding-left: 8px; padding-right: 8px; }
+  }
+
   </style>
 </head>
 <body>
@@ -2766,6 +2822,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.2 4.3 4.3L19.2 6.6"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></symbol>
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M9.7 9a2.5 2.5 0 1 1 4.2 1.9c-1.2.9-1.9 1.4-1.9 3"/><circle cx="12" cy="17.1" r=".9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.2h6V7M6.5 7l.9 13h9.2l.9-13M10 11v5.3M14 11v5.3"/></symbol>
@@ -3039,18 +3097,19 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                     <path d="M250 132c54-17 91-21 128-8 35 12 66 12 104-1 30-11 58-20 94-24"/>
                   </g>
                 </svg>
-                <div class="hero-copy">
+                <div class="hero-copy" id="workbench-hero-overview">
                   <div class="hero-date"><span class="ico ico-sm" data-icon="sun"></span><span>2026年12月19日 · 星期六</span><span class="hero-weather">杭州 · 晴</span></div>
                   <h1>下午好，管理员</h1>
                   <p>欢迎回来。这里是今天的系统概览与工作入口。</p>
                 </div>
                 <div class="hero-actions">
+                  <button type="button" class="hero-btn workbench-focus-toggle" data-focus-toggle="workbench" aria-expanded="true" aria-controls="workbench-hero-overview workbench-kpis" title="专注操作：收起非操作内容，留出更多操作空间"><span class="ico ico-sm" data-icon="arrow-up"></span><span data-focus-label>收起概览</span></button>
                   <button type="button" class="hero-btn" data-toast="演示稿：布局编辑进入卡片排序模式"><span class="ico ico-sm" data-icon="sliders"></span><span>编辑布局</span></button>
                   <button type="button" class="hero-icon-btn" title="刷新数据" data-toast="已刷新（设计演示）"><span class="ico" data-icon="refresh"></span></button>
                 </div>
               </section>
 
-              <section class="kpi-grid" aria-label="关键指标">
+              <section class="kpi-grid" id="workbench-kpis" aria-label="关键指标">
                 <article class="kpi-card">
                   <div class="kpi-head"><span class="kpi-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="kpi-label">用户总数</span></div>
                   <strong class="kpi-value">9,940</strong>
@@ -3158,15 +3217,16 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
             <div class="list-page">
               <header class="page-heading list-page-heading">
                 <div class="list-heading-main">
-                  <span class="page-kicker">成员与权限</span>
+                  <span class="page-kicker" id="list-heading-kicker">成员与权限</span>
                   <h1 title="用户管理">用户管理</h1>
                 </div>
                 <div class="list-heading-right">
-                  <p class="list-heading-desc" title="管理组织成员、角色与访问状态">管理组织成员、角色与访问状态</p>
+                  <p class="list-heading-desc" id="list-heading-desc" title="管理组织成员、角色与访问状态">管理组织成员、角色与访问状态</p>
                   <span class="list-heading-sep" aria-hidden="true">·</span>
                   <span class="list-heading-total">共 9,940 条</span>
                 </div>
                 <div class="page-actions">
+                  <button type="button" class="btn btn-secondary list-focus-toggle" data-focus-toggle="list" aria-expanded="true" aria-controls="list-heading-kicker list-heading-desc list-overview-metrics list-title" title="专注操作：收起非操作内容，留出更多操作空间"><span class="ico ico-sm" data-icon="arrow-up"></span><span data-focus-label>收起概览</span></button>
                   <button type="button" class="btn btn-secondary" data-toast="演示稿：导入沿用同一上传抽屉，支持 Excel / JSON / Zip"><span class="ico ico-sm" data-icon="upload"></span><span>导入</span></button>
                 </div>
               </header>
@@ -3199,8 +3259,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                 <header class="table-toolbar">
                   <div class="table-toolbar-left">
                     <button type="button" class="btn btn-primary" id="openUserDrawer"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span></button>
-                    <div class="list-title"><h2>用户列表</h2><span class="count-chip">9,940</span></div>
-                    <div class="list-metrics" aria-label="用户指标">
+                    <div class="list-title" id="list-title"><h2>用户列表</h2><span class="count-chip">9,940</span></div>
+                    <div class="list-metrics" id="list-overview-metrics" aria-label="用户指标">
                       <button type="button" class="metric-chip" title="用户总数" data-toast="演示稿：点击查看用户总数趋势"><span class="metric-chip-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="metric-label">用户总数</span><b>9,940</b></button>
                       <button type="button" class="metric-chip" title="本月新增" data-toast="演示稿：点击查看本月新增趋势"><span class="metric-chip-icon tone-jade"><span class="ico" data-icon="user"></span></span><span class="metric-label">本月新增</span><b>128</b></button>
                       <button type="button" class="metric-chip" title="当前在线" data-toast="演示稿：点击查看当前在线趋势"><span class="metric-chip-icon tone-teal"><span class="ico" data-icon="monitor"></span></span><span class="metric-label">当前在线</span><b>36</b></button>
@@ -4346,6 +4406,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const params = new URLSearchParams(location.search);
   const STORAGE_KEY = 'newlife-vue-redesign-preview-v2';
   const SITE_KEY = 'newlife-vue-redesign-site-v2';
+  const FOCUS_KEY = 'cube-focus-mode';
   const VALID_FAMILIES = ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo'];
   const VALID_MODES = ['light', 'dark'];
   const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'user-view', 'user-edit', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
@@ -4361,6 +4422,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     formMode: 'add',
     clean: params.get('clean') === '1',
     drawer: '',
+    focus: false,
   };
   let openTabs = ['workbench'];
   let activeNotifyFilter = 'all';
@@ -4428,6 +4490,35 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       el.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
       el.dataset.iconReady = '1';
     }
+  }
+
+  /* ---------- 专注操作空间（Focus workspace） ---------- */
+  let focusMemory = false;
+  function readFocusMode() {
+    try { return sessionStorage.getItem(FOCUS_KEY) === '1'; } catch { return focusMemory; }
+  }
+  function applyFocusMode(active, persist = false) {
+    state.focus = Boolean(active);
+    focusMemory = state.focus;
+    document.body.classList.toggle('focus-mode', state.focus);
+    $$('[data-focus-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', state.focus ? 'false' : 'true');
+      btn.classList.toggle('is-focus', state.focus);
+      const label = btn.querySelector('[data-focus-label]');
+      if (label) label.textContent = state.focus ? '展开概览' : '收起概览';
+      const ico = btn.querySelector('.ico');
+      if (ico) setIcon(ico, state.focus ? 'arrow-down' : 'arrow-up');
+    });
+    if (persist) {
+      try {
+        sessionStorage.setItem(FOCUS_KEY, state.focus ? '1' : '0');
+      } catch {
+        // 隐私模式 / 会话存储不可用：仅在本次页面生命周期内保留内存状态。
+      }
+    }
+  }
+  function toggleFocusMode() {
+    applyFocusMode(!state.focus, true);
   }
 
   /* ---------- 主题 ---------- */
@@ -5253,6 +5344,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     readInitialState();
     document.body.classList.toggle('clean', state.clean);
     if (state.clean) document.body.classList.add('clean');
+    applyFocusMode(readFocusMode());
     applyAppearance();
     applyFormSurface();
     wireResizeObservers();
@@ -5309,6 +5401,9 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     document.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
+
+      const focusToggle = target.closest('[data-focus-toggle]');
+      if (focusToggle) { toggleFocusMode(); return; }
 
       const toastTrigger = target.closest('[data-toast]');
       if (toastTrigger) {
