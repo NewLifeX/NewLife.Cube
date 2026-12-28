@@ -9,7 +9,11 @@
 import './domShims';
 import { describe, expect, it, vi } from 'vitest';
 
+const openLinkStub = vi.hoisted(() => vi.fn());
 const requestStub = vi.hoisted(() => vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined));
+vi.mock('../../../utils/navigation', () => ({
+  openLink: (...args: unknown[]) => openLinkStub(...args),
+}));
 vi.mock('../../../utils/request', () => ({
   default: (...args: unknown[]) => requestStub(...args),
 }));
@@ -266,6 +270,40 @@ describe('CubeTableActions 后端声明的工具栏按钮', () => {
     const btn = wrapper.findAll('button').filter((b) => b.text().includes('批量刷新'))[0];
 
     expect(btn.attributes('disabled')).toBeUndefined();
+  });
+
+  it('应该用新浏览器标签打开链接按钮 当目标为 _blank 时', async () => {
+    openLinkStub.mockClear();
+    const wrapper = await mountWithToolbar([{ Id: 1 }]);
+    const btn = wrapper.findAll('button').filter((b) => b.text().includes('导入数据'))[0];
+
+    await btn.trigger('click');
+
+    expect(openLinkStub).toHaveBeenCalledWith('/School/Student/Import', { newTab: true });
+  });
+
+  it('应该交给站内路由打开默认链接按钮 当目标为当前标签时', async () => {
+    openLinkStub.mockClear();
+    const wrapper = await mountWithToolbar([{ Id: 1 }], [
+      { name: '查看汇总', displayName: '查看汇总', kind: 'link' as const, url: '/Admin/Report', target: '_self' },
+    ]);
+    const btn = wrapper.findAll('button').filter((b) => b.text().includes('查看汇总'))[0];
+
+    await btn.trigger('click');
+
+    expect(openLinkStub).toHaveBeenCalledWith('/Admin/Report');
+  });
+
+  it('应该交给站内路由打开请求返回的地址 当 toolbar 动作要求跳转时', async () => {
+    openLinkStub.mockClear();
+    requestStub.mockClear();
+    requestStub.mockResolvedValueOnce({ data: { url: '/Admin/Report?done=1', delay: 0 } });
+    const wrapper = await mountWithToolbar([{ Id: 1 }]);
+    const btn = wrapper.findAll('button').filter((b) => b.text().includes('批量刷新'))[0];
+
+    await btn.trigger('click');
+
+    await vi.waitFor(() => expect(openLinkStub).toHaveBeenCalledWith('/Admin/Report?done=1'));
   });
 
   it('应该按 action 发请求并携带选中主键 当点 request 按钮时', async () => {

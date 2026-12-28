@@ -12,6 +12,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import { Download, Plus, Upload } from '@element-plus/icons-vue';
 import request from '../../utils/request';
+import { openLink } from '../../utils/navigation';
 import {
   buildToolbarPayload,
   parseToolbarResult,
@@ -121,7 +122,13 @@ async function onToolbar(item: BackendToolbarItem): Promise<void> {
       const qs = toolbarQueryString(props.ctx.keyword.value, currentQuery());
       if (qs) url += (url.includes('?') ? '&' : '?') + qs;
     }
-    window.open(url, item.target || '_self');
+    if (item.target === '_blank') {
+      openLink(url, { newTab: true });
+    } else if (item.target && item.target !== '_self') {
+      window.open(url, item.target);
+    } else {
+      openLink(url);
+    }
     return;
   }
   if (item.kind === 'upload') {
@@ -212,7 +219,7 @@ function applyToolbarResult(res?: { message?: string; data?: Record<string, unkn
   if (result.url) {
     const url = result.url;
     window.setTimeout(() => {
-      window.location.href = url;
+      openLink(url);
     }, result.delay);
   }
 }
