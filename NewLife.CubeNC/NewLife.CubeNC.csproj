@@ -61,7 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="NewLife.AI" Version="1.8.2026.1221-beta1707" />
+    <PackageReference Include="NewLife.AI" Version="2.0.2026.1228-beta1112" />
     <PackageReference Include="NewLife.Core" Version="12.1.2026.1209-beta0232" />
     <PackageReference Include="NewLife.IP" Version="2.6.2026.1222-beta0009" />
     <PackageReference Include="NewLife.Office" Version="1.6.2026.1209-beta0807" />
