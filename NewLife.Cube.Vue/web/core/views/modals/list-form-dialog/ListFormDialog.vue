@@ -59,10 +59,20 @@ const { t, locale } = useI18n();
 /** 查看模式下表单整体只读 */
 const readonly = computed(() => props.mode === 'view');
 
+/** 弹层右侧提示只说明本次动作，不再复述所属模块的简介。 */
+const surfaceHint = computed(() => {
+  if (props.mode === 'view') return t('formSurface.hintView');
+  return t(props.mode === 'edit' ? 'formSurface.hintEdit' : 'formSurface.hintAdd');
+});
+
 const titleText = computed(() => {
   if (props.title) return props.title;
   const base =
-    props.mode === 'add' ? t('engine.add') : props.mode === 'edit' ? t('engine.edit') : t('engine.view');
+    props.mode === 'add'
+      ? t('engine.add')
+      : props.mode === 'edit'
+        ? t('engine.edit')
+        : t('engine.view');
   let entity = '';
   try {
     const menu = useMenuStore().activeMenu;
@@ -71,7 +81,9 @@ const titleText = computed(() => {
     entity = '';
   }
   if (!entity || base.includes(entity)) return base;
-  return String(locale.value).toLowerCase().startsWith('zh') ? `${base}${entity}` : `${base} ${entity}`;
+  return String(locale.value).toLowerCase().startsWith('zh')
+    ? `${base}${entity}`
+    : `${base} ${entity}`;
 });
 
 /** 有必填字段时才展示底部必填图例 */
@@ -113,7 +125,7 @@ const FormContentComp = inject(FormContentKey, DefaultFormContent);
 </script>
 
 <template>
-  <FormSurfaceShell :title="titleText" @close="handleCancel">
+  <FormSurfaceShell :title="titleText" :subtitle="surfaceHint" @close="handleCancel">
     <!-- 详情加载中先出骨架，避免「先渲染空表单再回填」造成的闪烁与误输入 -->
     <el-skeleton v-if="loading" :rows="Math.min(fields.length || 4, 8)" animated />
     <component
@@ -125,6 +137,7 @@ const FormContentComp = inject(FormContentKey, DefaultFormContent);
       :api-prefix="apiPrefix"
       :columns="columns"
       :disabled="readonly"
+      :readonly="readonly"
       description-mode="help"
       embedded
       @update:model-value="emit('update:modelValue', $event)"

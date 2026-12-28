@@ -31,6 +31,8 @@ const props = withDefaults(
     /** 接口前缀（动态类型，由路由计算得，如 /Device/DeviceProfile）。优先级高于 action 默认值 */
     apiPrefix?: string;
     disabled?: boolean;
+    /** 头像卡内的紧凑形态：图片由外层统一预览，这里只保留移除与上传操作及一次提示 */
+    compact?: boolean;
   }>(),
   {
     modelValue: '',
@@ -38,6 +40,7 @@ const props = withDefaults(
     action: '/api/Test/TestUpload/Upload',
     apiPrefix: '',
     disabled: false,
+    compact: false,
   },
 );
 
@@ -118,9 +121,9 @@ function clearFile() {
 </script>
 
 <template>
-  <div class="uploader">
+  <div class="uploader" :class="{ 'uploader--compact': compact }">
     <!-- 图片预览 -->
-    <div v-if="isImage && modelValue" class="uploader__preview">
+    <div v-if="isImage && modelValue && !compact" class="uploader__preview">
       <img :src="displayUrl" :alt="fileName" class="uploader__img" />
       <el-button size="small" text type="danger" :disabled="disabled" @click="clearFile">
         {{ t('uploader.remove') }}
@@ -136,6 +139,18 @@ function clearFile() {
         {{ t('uploader.remove') }}
       </el-button>
     </div>
+
+    <el-button
+      v-if="compact && modelValue"
+      class="uploader__remove"
+      size="small"
+      text
+      type="danger"
+      :disabled="disabled"
+      @click="clearFile"
+    >
+      {{ t('uploader.remove') }}
+    </el-button>
 
     <!-- 上传按钮 -->
     <el-upload
@@ -165,6 +180,15 @@ function clearFile() {
   width: 100%;
   color: var(--el-text-color-secondary);
   font-size: 12px;
+}
+
+.uploader--compact {
+  gap: 4px 8px;
+}
+
+.uploader--compact .uploader__hint {
+  font-size: 11.5px;
+  line-height: 1.55;
 }
 
 .uploader__preview {

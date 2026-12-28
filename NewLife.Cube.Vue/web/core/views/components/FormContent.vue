@@ -30,6 +30,9 @@ import {
 } from '../../utils/fieldControl';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
 import { resolveAssetUrl, resolveKey } from '../../utils/url';
+import { sanitizeHtml } from '../../utils/sanitize';
+import { formatReadonlyField, type ReadonlyFieldView } from '../../utils/formReadonly';
+import { getSelectedLabel, resolveColumnLabels } from '../../components/LovSelect/lovStore';
 import { parseJsonText } from '@newlifex/cube';
 import LovSelect from '../../components/LovSelect/index.vue';
 import AreaSelect from '../../components/AreaSelect/index.vue';
@@ -54,6 +57,8 @@ interface Props {
   columns?: number;
   /** 是否禁用所有表单控件（查看详情模式只读） */
   disabled?: boolean;
+  /** 只读资料模式：用语义化描述网格展示值，不创建任何输入、选择或上传控件 */
+  readonly?: boolean;
   /** 分组方式：auto=有多个分类时按分类分区，category=强制按分类，none=平铺，函数=自定义分组 */
   groupBy?: 'auto' | 'category' | 'none' | ((field: FieldMeta) => string);
   /** 分组呈现：tabs=分类 Tab（默认），sections=标题分区 */
@@ -74,6 +79,8 @@ const props = withDefaults(defineProps<Props>(), {
   groupDisplay: 'tabs',
   descriptionMode: 'tooltip',
   embedded: false,
+  disabled: false,
+  readonly: false,
 });
 
 const { t } = useI18n();
@@ -217,7 +224,7 @@ function isRequired(field: FieldMeta): boolean {
 
 /** 当前分组是否存在必填字段：有才展示「* 为必填字段」提示 */
 function groupHasRequired(group: { fields: FieldMeta[] }): boolean {
-  return !props.disabled && group.fields.some((field) => isRequired(field));
+  return !props.disabled && !props.readonly && group.fields.some((field) => isRequired(field));
 }
 
 /**
@@ -265,7 +272,7 @@ function isEmptyValue(value: unknown): boolean {
  */
 function validate(): boolean {
   const next: Record<string, string> = {};
-  if (!props.disabled) {
+  if (!props.disabled && !props.readonly) {
     for (const field of visibleFields.value) {
       // JSON 字段：非空时必须可解析，非法内容阻止提交
       if (controlOf(field) === 'json') {
@@ -362,6 +369,63 @@ function mapKeyOf(field: FieldMeta): string {
   return mapValueKey(field);
 }
 
+/** 头像卡的说明与字段名相同时只保留一条，避免出现“头像 / 头像”。 */
+function avatarDescription(field: FieldMeta): string {
+  const description = (field.description ?? '').trim();
+  const label = (field.displayName || field.name).trim();
+  return description && description !== label ? description : '';
+}
+
+/** 只读展示取值的字段键：映射 / 用户 / 值集可能把真实值放在关联键上。 */
+function readonlyRawOf(field: FieldMeta): unknown {
+  const control = controlOf(field);
+  if (control === 'mapSelect') {
+    const mapped = resolveMapSelectValue(field, getValue);
+    if (mapped !== undefined && mapped !== null && mapped !== '') return mapped;
+  }
+  if (control === 'mapInput' || control === 'user' || control === 'lov' || control === 'lovMulti') {
+    return getValue(mapKeyOf(field));
+  }
+  return getValue(field.name);
+}
+
+/** 值集远程标签缓存更新后递增，驱动只读网格重新读取标签；不参与提交。 */
+const lovRevision = ref(0);
+
+watch(
+  [() => props.readonly, visibleFields, () => props.modelValue],
+  ([isReadonly, fields]) => {
+    if (!isReadonly) return;
+    for (const field of fields) {
+      const control = controlOf(field);
+      if (!field.lovCode || (control !== 'lov' && control !== 'lovMulti')) continue;
+      const raw = readonlyRawOf(field);
+      if (isEmptyValue(raw)) continue;
+      void resolveColumnLabels(field.lovCode, raw).then(() => {
+        lovRevision.value += 1;
+      });
+    }
+  },
+  { immediate: true },
+);
+
+/** 分组保留字段顺序与全宽规则，值在渲染前已完成纯函数格式化。 */
+const readonlyGroups = computed(() => {
+  if (!props.readonly) return [];
+  void lovRevision.value;
+  return displayGroups.value.map((group) => ({
+    ...group,
+    items: group.fields.map((field) => ({
+      field,
+      full: isFullWidthControl(controlOf(field)),
+      view: formatReadonlyField(field, readonlyRawOf(field), {
+        lovLabel: (code, value) =>
+          getSelectedLabel(code, typeof value === 'number' ? value : String(value ?? '')),
+      }) as ReadonlyFieldView,
+    })),
+  }));
+});
+
 /**
  * 字典多选值归一：逗号串 / 数组 → 与选项同型的数组。
  * 后端 dataSource 的键是字符串，选项值经 enumOptionValue 转成数字；
@@ -392,7 +456,94 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
       <h2 class="fmc-title">{{ titleText }}</h2>
     </div>
     <div class="fmc-body">
-      <section v-if="avatarField" class="fmc-avatar-card">
+      <!-- 查看态：只渲染文字、状态、图片与附件链接，不挂载编辑控件。 -->
+      <template v-if="props.readonly">
+        <section v-if="avatarField" class="fmc-avatar-card fmc-avatar-card--readonly">
+          <div class="fmc-avatar-preview" aria-hidden="true">
+            <img
+              v-if="String(getValue(avatarField.name) ?? '')"
+              :src="resolveAssetUrl(String(getValue(avatarField.name) ?? ''))"
+              alt=""
+            />
+            <span v-else>{{ Array.from(String(getValue('DisplayName') ?? getValue('Name') ?? '?'))[0] || '?' }}</span>
+          </div>
+          <div class="fmc-avatar-copy">
+            <strong>{{ avatarField.displayName || avatarField.name }}</strong>
+            <p v-if="avatarDescription(avatarField)">{{ avatarDescription(avatarField) }}</p>
+          </div>
+        </section>
+        <section v-for="group in readonlyGroups" :key="group.key" class="fmc-group">
+          <div v-if="group.title && (!useTabs || group.key)" class="fmc-group-head">
+            <h3 class="fmc-group-title">{{ group.title }}</h3>
+          </div>
+          <dl
+            class="fmc-readonly-grid"
+            :style="{ gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` }"
+          >
+            <div
+              v-for="item in group.items"
+              :key="item.field.name"
+              class="fmc-readonly-field"
+              :class="{ 'fmc-readonly-field--full': item.full }"
+            >
+              <dt class="fmc-readonly-label">{{ item.field.displayName || item.field.name }}</dt>
+              <dd class="fmc-readonly-value" :class="{ 'fmc-readonly-value--empty': item.view.kind === 'empty' }">
+                <template v-if="item.view.kind === 'empty'">—</template>
+                <span
+                  v-else-if="item.view.kind === 'boolean'"
+                  class="fmc-readonly-flag"
+                  :class="{ 'is-positive': item.view.bool }"
+                >
+                  {{ item.view.bool ? t('common.yes') : t('common.no') }}
+                </span>
+                <span v-else-if="item.view.kind === 'tags'" class="fmc-readonly-tags">
+                  <span
+                    v-for="(tag, index) in item.view.items || []"
+                    :key="`${tag}-${index}`"
+                    class="fmc-readonly-tag"
+                  >
+                    {{ tag }}
+                  </span>
+                </span>
+                <el-image
+                  v-else-if="item.view.kind === 'image'"
+                  class="fmc-readonly-image"
+                  :src="resolveAssetUrl(item.view.url)"
+                  :preview-src-list="[resolveAssetUrl(item.view.url)]"
+                  fit="cover"
+                  preview-teleported
+                  :alt="item.field.displayName || item.field.name"
+                />
+                <a
+                  v-else-if="item.view.kind === 'file'"
+                  class="fmc-readonly-file"
+                  :href="resolveAssetUrl(item.view.url)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {{ item.view.text }}
+                </a>
+                <div
+                  v-else-if="item.view.kind === 'html'"
+                  class="fmc-readonly-rich"
+                  v-html="sanitizeHtml(item.view.text || '')"
+                ></div>
+                <span v-else-if="item.view.kind === 'color'">
+                  <i
+                    class="fmc-readonly-swatch"
+                    :style="{ backgroundColor: item.view.color }"
+                    aria-hidden="true"
+                  ></i>{{ item.view.text }}
+                </span>
+                <span v-else>{{ item.view.text }}</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </template>
+
+      <!-- 新增 / 编辑态：保留完整输入、校验与帮助说明。 -->
+      <section v-if="!props.readonly && avatarField" class="fmc-avatar-card">
         <div class="fmc-avatar-preview" aria-hidden="true">
           <img
             v-if="String(getValue(avatarField.name) ?? '')"
@@ -403,9 +554,10 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
         </div>
         <div class="fmc-avatar-copy">
           <strong>{{ avatarField.displayName || avatarField.name }}</strong>
-          <p v-if="avatarField.description">{{ avatarField.description }}</p>
+          <p v-if="avatarDescription(avatarField)">{{ avatarDescription(avatarField) }}</p>
           <Uploader
             kind="image"
+            compact
             :api-prefix="apiPrefix"
             :disabled="props.disabled"
             :model-value="String(getValue(avatarField.name) ?? '')"
@@ -413,6 +565,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           />
         </div>
       </section>
+      <template v-if="!props.readonly">
       <section v-for="group in displayGroups" :key="group.key" class="fmc-group">
         <div v-if="group.title && (!useTabs || group.key)" class="fmc-group-head">
           <h3 class="fmc-group-title">{{ group.title }}</h3>
@@ -500,6 +653,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           <el-select
             v-else-if="controlOf(field) === 'select'"
             class="fmc-select"
+            :disabled="props.disabled"
             :placeholder="hintOf(field, 'form.placeholderSelect')"
             :model-value="asScalar(getValue(field.name))"
             @update:model-value="(v: string | number) => updateField(field.name, v)"
@@ -766,6 +920,7 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
           </div>
         </div>
       </section>
+      </template>
     </div>
   </div>
 </template>
@@ -964,6 +1119,146 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
   line-height: 1.5;
 }
 
+.fmc-avatar-card--readonly {
+  background: var(--el-fill-color-lighter);
+}
+
+.fmc-avatar-card--readonly .fmc-avatar-preview {
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.fmc-avatar-card--readonly .fmc-avatar-copy {
+  gap: 2px;
+  justify-content: center;
+}
+
+/* 查看态：值是可读取的文字，不和可输入控件共用灰底输入框。 */
+.fmc-readonly-grid {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--el-bg-color-overlay);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+}
+
+.fmc-readonly-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px 12px;
+  background: var(--el-bg-color-overlay);
+  /* 只画上 / 左分隔线；最后一行未填满时，空位保持表面底色，不出现假单元格。 */
+  box-shadow:
+    -1px 0 0 var(--el-border-color-lighter),
+    0 -1px 0 var(--el-border-color-lighter);
+
+  &--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.fmc-readonly-label {
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.fmc-readonly-value {
+  min-width: 0;
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  &--empty {
+    color: var(--el-text-color-placeholder);
+    font-weight: 400;
+  }
+}
+
+.fmc-readonly-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--el-text-color-placeholder);
+    content: '';
+  }
+
+  &.is-positive::before {
+    background: var(--el-color-success);
+  }
+}
+
+.fmc-readonly-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fmc-readonly-tag {
+  padding: 1px 8px;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+  background: var(--el-color-primary-light-9);
+  border-radius: 6px;
+}
+
+.fmc-readonly-image {
+  display: block;
+  max-width: 120px;
+  max-height: 120px;
+  overflow: hidden;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.fmc-readonly-file {
+  color: var(--el-color-primary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.fmc-readonly-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 4px;
+}
+
+.fmc-readonly-rich {
+  white-space: normal;
+
+  :deep(p) {
+    margin: 0 0 6px;
+  }
+
+  :deep(img) {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 .fmc-grid {
   display: grid;
   gap: 14px 20px;
@@ -1075,6 +1370,10 @@ function toMultiSelectValue(field: FieldMeta, val: unknown): Array<string | numb
 @media (max-width: 760px) {
   /* 手机端字段收成单列：inline 的 gridTemplateColumns 需要 !important 才能覆盖 */
   .fmc-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .fmc-readonly-grid {
     grid-template-columns: 1fr !important;
   }
 

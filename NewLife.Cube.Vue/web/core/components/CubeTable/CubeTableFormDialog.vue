@@ -81,7 +81,7 @@ const dialogTitle = props.ctx.dialogTitle;
 const formLoading = props.ctx.formLoading;
 const formFields = props.ctx.formFields;
 const submitting = props.ctx.submitting;
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 
 /** 设计稿标题是「新增用户」这类动作 + 当前菜单名，菜单名来自服务端而不是前端字段词表 */
 const surfaceTitle = computed(() => {
@@ -97,12 +97,11 @@ const surfaceTitle = computed(() => {
   return String(locale.value).toLowerCase().startsWith('zh') ? `${base}${entity}` : `${base} ${entity}`;
 });
 
+/** 弹层右侧只提示本次动作，列表所属模块的简介留在列表页。 */
 const surfaceSubtitle = computed(() => {
-  try {
-    return useMenuStore().activeMenu?.remark ?? '';
-  } catch {
-    return '';
-  }
+  const mode = props.ctx.formMode.value;
+  if (mode === 'view') return t('formSurface.hintView');
+  return t(mode === 'edit' ? 'formSurface.hintEdit' : 'formSurface.hintAdd');
 });
 
 const readonly = computed(() => props.ctx.formMode.value === 'view');
@@ -257,6 +256,7 @@ function onModelInput(value: Record<string, unknown>): void {
         :columns="shape.columns"
         :group-by="formPreset?.groupBy ?? 'auto'"
         :disabled="readonly"
+        :readonly="readonly"
         description-mode="help"
         embedded
         @update:model-value="onModelInput"

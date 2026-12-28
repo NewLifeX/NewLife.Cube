@@ -3,26 +3,24 @@
  * 表单弹层（右侧抽屉 / 居中弹窗）共用的页头、滚动表单区与底部操作区。
  *
  * 弹层本身由 `el-drawer` / `el-dialog`（或列表页的全局 ModalContainer）承载，
- * 这里只负责两者一致的内部节奏：分组路径 + 标题 + 说明、可关闭的页头、
+ * 这里只负责两者一致的内部节奏：标题 + 一句操作提示、可关闭的页头、
  * 中间滚动区、底部不随内容滚走的操作条。
+ *
+ * 弹层里不再展示面包屑：遮罩已经隔离了列表上下文，眉题既不可导航，
+ * 也和当前动作标题竞争层级。标题与提示在桌面同排、提示靠右，窄屏下移到下一行。
  */
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Close } from '@element-plus/icons-vue';
-import { formBreadcrumbText, useFormBreadcrumbs } from './useFormBreadcrumbs';
 
 interface Props {
   /** 弹层标题，必填，用于 `<h2>` 与可访问性 */
   title: string;
-  /** 标题下的补充说明 */
+  /** 标题右侧的一句操作提示；窄屏自动换到标题下方 */
   subtitle?: string;
-  /** 自定义分组路径，缺省时按当前菜单自动生成 */
-  kicker?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   subtitle: undefined,
-  kicker: undefined,
 });
 
 const emit = defineEmits<{
@@ -30,17 +28,16 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const breadcrumbs = useFormBreadcrumbs();
-const kickerText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs.value));
 </script>
 
 <template>
   <div class="form-surface-shell">
     <header class="fss-head">
       <div class="fss-head-main">
-        <div v-if="kickerText" class="fss-kicker">{{ kickerText }}</div>
         <h2 class="fss-title">{{ props.title }}</h2>
-        <p v-if="props.subtitle" class="fss-subtitle">{{ props.subtitle }}</p>
+        <p v-if="props.subtitle" class="fss-subtitle" :title="props.subtitle">
+          {{ props.subtitle }}
+        </p>
       </div>
       <button
         type="button"
@@ -75,26 +72,23 @@ const kickerText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs
 .fss-head {
   display: flex;
   flex: none;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 24px 14px;
+  padding: 16px 24px 14px;
 }
 
 .fss-head-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
 }
 
-.fss-kicker {
-  margin-bottom: 5px;
-  color: var(--el-text-color-secondary);
-  font-size: 11px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-}
-
 .fss-title {
-  margin: 0 0 5px;
+  flex: none;
+  margin: 0;
   color: var(--el-text-color-primary);
   font-size: 21px;
   font-weight: 650;
@@ -103,11 +97,16 @@ const kickerText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs
 }
 
 .fss-subtitle {
-  max-width: 560px;
-  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  overflow: hidden;
   color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 1.65;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fss-close {
@@ -153,7 +152,26 @@ const kickerText = computed(() => props.kicker ?? formBreadcrumbText(breadcrumbs
 
 @media (max-width: 760px) {
   .fss-head {
+    align-items: flex-start;
     padding: 16px 18px 12px;
+  }
+
+  .fss-head-main {
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: 2px;
+  }
+
+  .fss-subtitle {
+    display: -webkit-box;
+    flex: 1 0 100%;
+    order: 3;
+    margin: 2px 0 0;
+    overflow: hidden;
+    text-align: left;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .fss-body {

@@ -24,7 +24,15 @@ import { testI18n } from '../../../__tests__/helpers/i18n';
 vi.mock('@newlifex/cube-vue/core/views/components/FormContent.vue', () => ({
   default: {
     name: 'FormContentMock',
-    props: ['fields', 'modelValue', 'apiPrefix', 'columns'],
+    props: [
+      'fields',
+      'modelValue',
+      'apiPrefix',
+      'columns',
+      'disabled',
+      'readonly',
+      'descriptionMode',
+    ],
     data: () => ({ valid: true }),
     methods: {
       validate(this: { valid: boolean }): boolean {
@@ -260,6 +268,10 @@ describe('ListFormDialog 弹层页头与操作条', () => {
     expect(buttons).toHaveLength(1);
     expect(buttons[0].text()).toBe('关闭');
     expect(wrapper.find('.fsf-hint').exists()).toBe(false);
+    const content = wrapper.findComponent({ name: 'FormContentMock' });
+    expect(content.props('readonly')).toBe(true);
+    expect(content.props('disabled')).toBe(true);
+    expect(wrapper.find('.fss-subtitle').text()).toBe('只读资料，内容不可修改。');
 
     await buttons[0].trigger('click');
     expect(wrapper.emitted('cancelRequest')).toHaveLength(1);

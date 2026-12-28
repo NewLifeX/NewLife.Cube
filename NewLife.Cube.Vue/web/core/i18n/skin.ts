@@ -20,6 +20,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': '魔方 AI 助手',
     'layout.aiAssistantHint': '诊断问题 · 查找功能',
     'layout.version': '新生命魔方',
+    'formSurface.hintAdd': '填写资料后保存，即可创建记录。',
+    'formSurface.hintEdit': '修改后保存，更新立即生效。',
+    'formSurface.hintView': '只读资料，内容不可修改。',
   },
   'zh-TW': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -37,6 +40,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': '魔方 AI 助手',
     'layout.aiAssistantHint': '診斷問題 · 查找功能',
     'layout.version': '新生命魔方',
+    'formSurface.hintAdd': '填寫資料後儲存，即可建立記錄。',
+    'formSurface.hintEdit': '修改後儲存，更新立即生效。',
+    'formSurface.hintView': '唯讀資料，內容不可修改。',
   },
   'en-US': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -54,6 +60,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI assistant',
     'layout.aiAssistantHint': 'Diagnose issues · Find features',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'Fill in the details and save to create the record.',
+    'formSurface.hintEdit': 'Save your changes to apply them immediately.',
+    'formSurface.hintView': 'Read-only details. Content cannot be changed.',
   },
   'es-ES': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -71,6 +80,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Asistente de IA',
     'layout.aiAssistantHint': 'Diagnosticar · Buscar funciones',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'Completa los datos y guarda para crear el registro.',
+    'formSurface.hintEdit': 'Guarda los cambios para aplicarlos de inmediato.',
+    'formSurface.hintView': 'Datos de solo lectura. El contenido no se puede cambiar.',
   },
   'de-DE': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -88,6 +100,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube-KI-Assistent',
     'layout.aiAssistantHint': 'Probleme prüfen · Funktionen finden',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'Angaben ausfüllen und speichern, um den Datensatz zu erstellen.',
+    'formSurface.hintEdit': 'Änderungen speichern, damit sie sofort gelten.',
+    'formSurface.hintView': 'Schreibgeschützte Angaben. Der Inhalt kann nicht geändert werden.',
   },
   'ja-JP': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -105,6 +120,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI アシスタント',
     'layout.aiAssistantHint': '問題診断 · 機能検索',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': '内容を入力して保存すると、レコードを作成します。',
+    'formSurface.hintEdit': '変更を保存すると、すぐに反映されます。',
+    'formSurface.hintView': '閲覧専用の情報です。内容は変更できません。',
   },
   'fr-FR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -122,6 +140,10 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Assistant IA Cube',
     'layout.aiAssistantHint': 'Diagnostiquer · Trouver une fonction',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd':
+      'Renseignez les informations et enregistrez pour créer l’enregistrement.',
+    'formSurface.hintEdit': 'Enregistrez vos modifications pour les appliquer immédiatement.',
+    'formSurface.hintView': 'Informations en lecture seule. Le contenu ne peut pas être modifié.',
   },
   'pt-BR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -139,6 +161,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Assistente de IA',
     'layout.aiAssistantHint': 'Diagnosticar · Localizar recursos',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'Preencha os dados e salve para criar o registro.',
+    'formSurface.hintEdit': 'Salve as alterações para aplicá-las imediatamente.',
+    'formSurface.hintView': 'Informações somente leitura. O conteúdo não pode ser alterado.',
   },
   'ru-RU': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -156,6 +181,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'ИИ-помощник Cube',
     'layout.aiAssistantHint': 'Диагностика · Поиск функций',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'Заполните данные и сохраните, чтобы создать запись.',
+    'formSurface.hintEdit': 'Сохраните изменения, чтобы они вступили в силу сразу.',
+    'formSurface.hintView': 'Данные только для чтения. Содержимое изменить нельзя.',
   },
   'ko-KR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -173,6 +201,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI 도우미',
     'layout.aiAssistantHint': '문제 진단 · 기능 찾기',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': '내용을 입력하고 저장하면 레코드가 생성됩니다.',
+    'formSurface.hintEdit': '변경 사항을 저장하면 즉시 반영됩니다.',
+    'formSurface.hintView': '읽기 전용 정보입니다. 내용을 수정할 수 없습니다.',
   },
   'ar-SA': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -190,5 +221,8 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'مساعد الذكاء الاصطناعي',
     'layout.aiAssistantHint': 'تشخيص المشكلات · العثور على الميزات',
     'layout.version': 'NewLife Cube',
+    'formSurface.hintAdd': 'املأ البيانات واحفظها لإنشاء السجل.',
+    'formSurface.hintEdit': 'احفظ التغييرات لتصبح سارية فورًا.',
+    'formSurface.hintView': 'بيانات للقراءة فقط. لا يمكن تعديل المحتوى.',
   },
 };

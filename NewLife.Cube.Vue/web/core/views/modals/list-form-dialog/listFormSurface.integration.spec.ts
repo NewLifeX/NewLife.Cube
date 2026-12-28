@@ -18,14 +18,27 @@ import { testI18n } from '../../../__tests__/helpers/i18n';
 import { openListFormDialog } from './openListFormDialog';
 import type { FieldMeta } from '../../../types/field';
 
+const getDetailMock = vi.hoisted(() => vi.fn(async () => ({ data: { Sex: 2, Name: '小牧' } })));
+
 vi.mock('@newlifex/cube-vue/core/utils/request', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@newlifex/cube-vue/core/utils/request')>()),
   default: vi.fn(async () => undefined),
 }));
 
+vi.mock('@newlifex/cube-vue/core/composables/useCubeApi', () => ({
+  default: { page: { getDetail: getDetailMock } },
+}));
+
 const FIELDS: FieldMeta[] = [
   // 选填：聚焦「点击保存 → 校验通过 → useModal 确认链路」，必填拦截已有专门用例覆盖
-  { name: 'Name', displayName: '名称', typeName: 'String', length: 50, nullable: true, required: false },
+  {
+    name: 'Name',
+    displayName: '名称',
+    typeName: 'String',
+    length: 50,
+    nullable: true,
+    required: false,
+  },
   { name: 'Enable', displayName: '启用', typeName: 'Boolean' },
 ];
 
@@ -141,6 +154,57 @@ describe('列表表单全局打开方式（真实 ModalContainer）', () => {
       data: { Enable: false },
     });
 
+    wrapper.unmount();
+  });
+
+  it('查看模式：真实 FormContent 渲染只读资料，性别下拉与输入控件消失', async () => {
+    const wrapper = mount(ModalContainer, {
+      attachTo: document.body,
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    const fields: FieldMeta[] = [
+      {
+        name: 'Sex',
+        displayName: '性别',
+        typeName: 'String',
+        dataSource: { 1: '男', 2: '女' },
+      },
+      { name: 'Name', displayName: '名称', typeName: 'String' },
+    ];
+
+    const promise = openListFormDialog({
+      title: '查看用户',
+      fields,
+      apiPrefix: '/api/test',
+      mode: 'view',
+      id: 7,
+    });
+    await settle();
+    await settle();
+
+    const drawer = document.body.querySelector<HTMLElement>('.cube-form-surface.el-drawer');
+    expect(drawer).not.toBeNull();
+    expect(drawer!.querySelector('.fss-title')?.textContent).toBe('查看用户');
+    expect(drawer!.querySelector('.fss-subtitle')?.textContent).toBe('只读资料，内容不可修改。');
+    expect(drawer!.querySelector('.fss-kicker')).toBeNull();
+    expect(drawer!.querySelector('.fmc-readonly-grid')).not.toBeNull();
+    expect(drawer!.querySelector('.el-select')).toBeNull();
+    expect(
+      drawer!.querySelector('.fmc-body')!.querySelectorAll('input, select, textarea, button'),
+    ).toHaveLength(0);
+    expect(getDetailMock).toHaveBeenCalledWith('/api/test', 7);
+    expect(
+      [...drawer!.querySelectorAll('.fmc-readonly-field')].map((item) =>
+        item.textContent?.replace(/\s+/g, ''),
+      ),
+    ).toEqual(['性别女', '名称小牧']);
+    expect(buttonTexts(drawer!)).toEqual(['关闭']);
+
+    const close = [...drawer!.querySelectorAll<HTMLButtonElement>('.fsf-actions button')].find(
+      (button) => button.textContent?.trim() === '关闭',
+    )!;
+    close.click();
+    await expect(promise).resolves.toBe(false);
     wrapper.unmount();
   });
 });
