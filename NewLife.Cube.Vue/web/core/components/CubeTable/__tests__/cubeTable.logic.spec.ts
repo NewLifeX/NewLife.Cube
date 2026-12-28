@@ -43,6 +43,7 @@ import {
   sortByOrder,
   defaultColumnsStorageKey,
   dialogShapeFor,
+  isDisplayBlankCell,
   isExpandableCell,
   isOverflowTooltipCell,
   shouldShowOverflowTooltip,
@@ -581,6 +582,28 @@ describe('CubeTable/logic 单元格渲染', () => {
     expect(dictLabel(kindEnum, 21)).toBe('列表');
     expect(dictLabel(kindEnum, 99)).toBe('');
     expect(dictLabel(FIELDS.name, 'x')).toBe('');
+  });
+
+  it('应该只在展示层把性别未知归为空值 当字段是 SexKinds 时', () => {
+    const sex: FieldMeta = {
+      name: 'Sex',
+      displayName: '性别',
+      typeName: 'SexKinds',
+      dataSource: { '0': '未知', '1': '男', '2': '女' },
+    };
+    expect(isDisplayBlankCell(sex, 0)).toBe(true);
+    expect(isDisplayBlankCell(sex, '0')).toBe(true);
+    expect(isDisplayBlankCell(sex, 1)).toBe(false);
+    expect(cellText(view(sex), 0)).toBe('');
+    expect(cellText(view(sex), '0')).toBe('');
+    expect(cellParts(view(sex), 0)).toEqual([]);
+    expect(cellText(view(sex), 1)).toBe('男');
+    // 字典保持原值，筛选与表单仍能拿到“未知”
+    expect(dictLabel(sex, 0)).toBe('未知');
+    // 其他同样带“未知”字典值的字段不应被误伤
+    const other: FieldMeta = { ...sex, name: 'Source', typeName: 'String' };
+    expect(isDisplayBlankCell(other, 0)).toBe(false);
+    expect(cellText(view(other), 0)).toBe('未知');
   });
 
   it('应该只给纯文本类列开溢出提示 当列形态各异时', () => {

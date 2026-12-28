@@ -586,6 +586,24 @@ export function dictLabel(field: FieldMeta, raw: unknown): string {
 }
 
 /**
+ * 列表展示时按空值处理的值。
+ *
+ * 性别 `SexKinds.Unknown`（0）表示未填写，后端 `dataSource` 会把它翻译成“未知”。
+ * 列表里反复出现“未知”会把未填写渲染成异常状态，因此仅在展示层把它归为空值，
+ * 由视图统一呈现弱化的 `—`。`dataSource`、筛选、表单与导出保持原值不变。
+ *
+ * @param field 列表字段元数据
+ * @param raw 行数据里的原始值
+ * @returns 是否按空值展示
+ */
+export function isDisplayBlankCell(field: FieldMeta, raw: unknown): boolean {
+  if (raw !== 0 && raw !== '0') return false;
+  const typeName = (field.typeName ?? '').trim().toLowerCase();
+  const isSexField = typeName.endsWith('sexkinds') || (field.name ?? '').trim().toLowerCase() === 'sex';
+  return isSexField && Boolean(field.dataSource && Object.prototype.hasOwnProperty.call(field.dataSource, '0'));
+}
+
+/**
  * 单元格的「片段数组」：值集列返回逐项标签（多值渲染成标签），其它列返回单元素数组。
  * 文本渲染与标签渲染共用它，避免两条分支对值集的处理漂移。
  */
@@ -597,6 +615,7 @@ export function cellParts(
   },
 ): string[] {
   if (raw === null || raw === undefined || raw === '') return [];
+  if (isDisplayBlankCell(column.field, raw)) return [];
   if (column.control === 'lov') {
     const values = normalizeMulti(raw);
     const code = column.field.lovCode;

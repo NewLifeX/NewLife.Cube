@@ -167,6 +167,30 @@ describe('CubeTableGrid 列渲染', () => {
     expect(await textOf(ctx)).toContain('—');
   });
 
+  it('应该把性别未知显示为弱化横杠 当性别枚举值为零时', async () => {
+    const sex: FieldMeta = {
+      name: 'Sex',
+      displayName: '性别',
+      typeName: 'SexKinds',
+      dataSource: { '0': '未知', '1': '男', '2': '女' },
+    };
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.name, sex],
+      list: [
+        { Name: '甲', Sex: 0 },
+        { Name: '乙', Sex: 1 },
+        { Name: '丙', Sex: '0' },
+      ],
+    });
+    const wrapper = await mountGrid(ctx);
+    const body = wrapper.find('.el-table__body');
+    const blanks = body.findAll('.ctg-blank');
+    expect(blanks).toHaveLength(2);
+    expect(blanks.every((cell) => cell.text() === '—')).toBe(true);
+    expect(body.text()).toContain('男');
+    expect(body.text()).not.toContain('未知');
+  });
+
   it('应该把 0 当有效值显示 当数值列为零时', async () => {
     // 0 / false 被当成「空」是列表最常见的误读来源
     const ctx = makeFakeCtx({ listFields: [FIELDS.count], list: [{ Count: 0 }] });

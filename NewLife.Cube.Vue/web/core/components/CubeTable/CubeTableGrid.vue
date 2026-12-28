@@ -51,6 +51,7 @@ import {
   cellRawValue,
   cellText,
   cellTitle,
+  isDisplayBlankCell,
   isExpandableCell,
   linkTemplateHasValue,
   shouldShowOverflowTooltip,
@@ -299,7 +300,10 @@ const text = (row: Record<string, unknown>, column: CubeColumnView) =>
   cellText(column, raw(row, column), { lovLabel: lov.lovLabel, row, page: pageParams.value });
 const parts = (row: Record<string, unknown>, column: CubeColumnView) =>
   cellParts(column, raw(row, column), { lovLabel: lov.lovLabel });
-const blank = (row: Record<string, unknown>, column: CubeColumnView) => isBlankCell(raw(row, column));
+const blank = (row: Record<string, unknown>, column: CubeColumnView) => {
+  const value = raw(row, column);
+  return isBlankCell(value) || isDisplayBlankCell(column.field, value);
+};
 
 /** 结论类布尔列的文字：后端用 GetClass 标了 success/danger，就按成功/失败呈现，否则返回空串走开关分支 */
 function conclusionText(row: Record<string, unknown>, column: CubeColumnView): string {
