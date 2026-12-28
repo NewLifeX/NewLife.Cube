@@ -20,7 +20,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': '魔方 AI 助手',
     'layout.aiAssistantHint': '诊断问题 · 查找功能',
     'layout.version': '新生命魔方',
-    'workbench.aiDiagnose': 'AI 诊断',
   },
   'zh-TW': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -38,7 +37,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': '魔方 AI 助手',
     'layout.aiAssistantHint': '診斷問題 · 查找功能',
     'layout.version': '新生命魔方',
-    'workbench.aiDiagnose': 'AI 診斷',
   },
   'en-US': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -56,7 +54,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI assistant',
     'layout.aiAssistantHint': 'Diagnose issues · Find features',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'AI diagnose',
   },
   'es-ES': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -74,7 +71,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Asistente de IA',
     'layout.aiAssistantHint': 'Diagnosticar · Buscar funciones',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'Diagnóstico IA',
   },
   'de-DE': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -92,7 +88,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube-KI-Assistent',
     'layout.aiAssistantHint': 'Probleme prüfen · Funktionen finden',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'KI-Diagnose',
   },
   'ja-JP': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -110,7 +105,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI アシスタント',
     'layout.aiAssistantHint': '問題診断 · 機能検索',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'AI 診断',
   },
   'fr-FR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -128,7 +122,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Assistant IA Cube',
     'layout.aiAssistantHint': 'Diagnostiquer · Trouver une fonction',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'Diagnostic IA',
   },
   'pt-BR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -146,7 +139,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Assistente de IA',
     'layout.aiAssistantHint': 'Diagnosticar · Localizar recursos',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'Diagnóstico de IA',
   },
   'ru-RU': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -164,7 +156,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'ИИ-помощник Cube',
     'layout.aiAssistantHint': 'Диагностика · Поиск функций',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'ИИ-диагностика',
   },
   'ko-KR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -182,7 +173,6 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'Cube AI 도우미',
     'layout.aiAssistantHint': '문제 진단 · 기능 찾기',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'AI 진단',
   },
   'ar-SA': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -200,6 +190,5 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'layout.aiAssistant': 'مساعد الذكاء الاصطناعي',
     'layout.aiAssistantHint': 'تشخيص المشكلات · العثور على الميزات',
     'layout.version': 'NewLife Cube',
-    'workbench.aiDiagnose': 'تشخيص الذكاء الاصطناعي',
   },
 };

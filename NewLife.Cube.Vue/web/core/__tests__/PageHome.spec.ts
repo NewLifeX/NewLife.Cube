@@ -191,6 +191,17 @@ describe('PageHome — 工作台真实数据渲染', () => {
     wrapper.unmount();
   });
 
+  it('不渲染已废弃的独立 AI 诊断入口，诊断统一由 AI 助手承接', async () => {
+    const { wrapper } = await mountHome();
+    const banner = wrapper.find('[data-cy="workbench-banner"]');
+
+    expect(banner.find('[data-cy="workbench-ai-diagnose"]').exists()).toBe(false);
+    expect(banner.findAll('button').map((button) => button.text())).not.toContain('AI 诊断');
+    expect(banner.text()).not.toMatch(/AI\s*诊断/);
+
+    wrapper.unmount();
+  });
+
   it('个人信息卡把角色放在展示名下，离线状态在右侧 当部件 roleNames 为空且 online 为 false', async () => {
     const widgets = dashboardData.widgets.map((widget) => {
       if (widget.name !== 'Profile') return widget;

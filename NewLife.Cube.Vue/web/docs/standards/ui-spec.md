@@ -55,6 +55,7 @@
 | 单一轻量确认     | `el-popconfirm`                                       |
 | 不可逆或批量操作 | `el-dialog` 或 `ElMessageBox.confirm`                 |
 | 图标             | 统一 `@element-plus/icons-vue`                        |
+| 工作台入口       | 不设独立「AI 诊断」按钮、卡片、弹窗或抽屉（原 E-03 已废弃，禁止恢复）；系统诊断统一由 AI 助手的「系统诊断」快捷指令承接 |
 
 表单使用 `el-form` / `el-form-item`：默认 label 在上方，失焦和提交时校验，错误信息保留在字段下方。图标按钮必须有 `aria-label` 或 `el-tooltip`。
 

@@ -48,6 +48,9 @@ test.describe('Vue 工作台（真实数据）', () => {
     await expect(page.locator('[data-cy="workbench-widget"]').first()).toBeVisible({ timeout: 20000 });
     // 失败态由页面内的错误提示节点体现，语言无关
     await expect(page.locator('[data-cy="workbench-error"]')).toHaveCount(0);
+    // 独立 AI 诊断入口已废弃，系统诊断统一由 AI 助手承接
+    await expect(page.locator('[data-cy="workbench-banner"]')).not.toContainText(/AI\s*诊断/);
+    await expect(page.locator('[data-cy="workbench-ai-diagnose"]')).toHaveCount(0);
   });
 
   test('点击刷新后工作台仍正常渲染', async ({ page }) => {

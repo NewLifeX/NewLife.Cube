@@ -61,7 +61,6 @@ const page = useWorkbenchPage();
         @save="page.saveLayoutChanges"
         @reset="page.resetLayoutChanges"
         @refresh="page.reload"
-        @diagnose="page.openDiagnose"
       />
 
       <el-alert
