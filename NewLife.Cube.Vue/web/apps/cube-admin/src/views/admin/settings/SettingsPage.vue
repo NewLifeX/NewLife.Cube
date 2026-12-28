@@ -63,8 +63,8 @@ function restore(): void {
       <div class="settings-heading-copy">
         <p class="settings-kicker">{{ t('settingsPage.kicker') }}</p>
         <h1 class="settings-title">{{ pageTitle }}</h1>
-        <p class="settings-subtitle">{{ t('settingsPage.subtitle') }}</p>
       </div>
+      <p class="settings-subtitle">{{ t('settingsPage.subtitle') }}</p>
       <div v-if="showActions" class="settings-heading-actions">
         <el-button
           :icon="RefreshLeft"
@@ -90,10 +90,8 @@ function restore(): void {
       <SettingsTabs class="settings-nav-slot" />
       <section class="settings-panel" :class="{ 'is-list': !isFormEntry }">
         <header class="settings-panel-head">
-          <div class="settings-panel-copy">
-            <h2>{{ panelTitle }}</h2>
-            <p v-if="panelHint">{{ panelHint }}</p>
-          </div>
+          <h2 class="settings-panel-title">{{ panelTitle }}</h2>
+          <p v-if="panelHint" class="settings-panel-hint">{{ panelHint }}</p>
           <span
             v-if="isFormEntry"
             class="settings-status"
@@ -129,18 +127,19 @@ function restore(): void {
   flex-direction: column;
   gap: 16px;
   padding: 4px 4px 16px;
+  container-type: inline-size;
 }
 
 .settings-heading {
   flex: none;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: nowrap;
 }
 
 .settings-heading-copy {
+  flex: none;
   min-width: 0;
 }
 
@@ -153,7 +152,7 @@ function restore(): void {
 }
 
 .settings-title {
-  margin: 0 0 6px;
+  margin: 0;
   color: var(--el-text-color-primary);
   font-size: 28px;
   font-weight: 650;
@@ -162,11 +161,14 @@ function restore(): void {
 }
 
 .settings-subtitle {
-  max-width: 880px;
-  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 840px;
+  margin: 0 0 0 auto;
   color: var(--el-text-color-secondary);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.65;
+  text-wrap: balance;
 }
 
 .settings-heading-actions {
@@ -174,7 +176,10 @@ function restore(): void {
   align-items: center;
   gap: 8px;
   flex: none;
-  padding-bottom: 2px;
+}
+
+.settings-heading-actions :deep(.el-button + .el-button) {
+  margin-inline-start: 0;
 }
 
 .settings-layout {
@@ -212,33 +217,38 @@ function restore(): void {
 }
 
 .settings-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
   margin-bottom: 14px;
 }
 
-.settings-panel-copy {
+.settings-panel-title {
+  grid-column: 1;
   min-width: 0;
-}
-
-.settings-panel-copy h2 {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--el-text-color-primary);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.settings-panel-copy p {
+.settings-panel-hint {
+  grid-column: 2;
+  justify-self: end;
+  min-width: 0;
   margin: 0;
   color: var(--el-text-color-secondary);
   font-size: 12.5px;
   line-height: 1.65;
+  text-wrap: balance;
 }
 
 .settings-status {
+  grid-column: 3;
+  justify-self: end;
   flex: none;
   padding: 2px 9px;
   border-radius: 999px;
@@ -295,6 +305,29 @@ function restore(): void {
   height: auto;
 }
 
+@container (max-width: 760px) {
+  .settings-heading {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .settings-kicker {
+    display: none;
+  }
+
+  .settings-heading-actions {
+    margin-left: auto;
+  }
+
+  .settings-subtitle {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+    margin-left: 0;
+    line-height: 1.6;
+  }
+}
+
 @media (max-width: 992px) {
   .settings-page {
     height: auto;
@@ -329,16 +362,36 @@ function restore(): void {
     font-size: 24px;
   }
 
-  .settings-heading {
-    align-items: flex-start;
+  .settings-panel-head {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 12px;
+    margin-bottom: 12px;
   }
 
-  .settings-heading-actions {
-    flex-wrap: wrap;
+  .settings-panel-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .settings-panel-hint {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .settings-status {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .settings-panel {
     padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .settings-heading-actions :deep(.el-button) {
+    padding-inline: 8px;
   }
 }
 </style>

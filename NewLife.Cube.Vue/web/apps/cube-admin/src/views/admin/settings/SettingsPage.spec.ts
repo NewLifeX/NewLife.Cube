@@ -77,7 +77,7 @@ describe('SettingsPage 设置中心页面', () => {
     expect(wrapper.find('.settings-title').exists()).toBe(true);
     expect(wrapper.findAll('.settings-nav-item')).toHaveLength(9);
     expect(wrapper.find('.settings-nav-item.is-active').text()).toContain('设置-Cube');
-    expect(wrapper.find('.settings-panel-copy h2').text()).toBe('站点外观');
+    expect(wrapper.find('.settings-panel-title').text()).toBe('站点外观');
     // 9 个分类都通过 /meta 取标题，当前页同时取详情
     expect(
       h.request.mock.calls.filter(([config]) => String((config as { url?: string }).url).endsWith('/meta')),
@@ -93,13 +93,41 @@ describe('SettingsPage 设置中心页面', () => {
     wrapper.unmount();
   });
 
+  it('页头说明与卡片说明应分别紧随标题，放在同行的右侧区域', async () => {
+    const { wrapper } = await mountPage();
+
+    const headingChildren = Array.from(
+      (wrapper.find('.settings-heading').element as HTMLElement).children,
+    );
+    expect(headingChildren.map((node) => node.className)).toEqual([
+      'settings-heading-copy',
+      'settings-subtitle',
+      'settings-heading-actions',
+    ]);
+    expect(wrapper.find('.settings-subtitle').text()).toContain(
+      '表单打开方式当前仅保存在本浏览器',
+    );
+
+    const panelChildren = Array.from(
+      (wrapper.find('.settings-panel-head').element as HTMLElement).children,
+    );
+    expect(panelChildren.map((node) => node.className)).toEqual([
+      'settings-panel-title',
+      'settings-panel-hint',
+      'settings-status',
+    ]);
+    expect(wrapper.find('.settings-panel-hint').text()).toBe('站点品牌、表单打开方式与登录设置');
+
+    wrapper.unmount();
+  });
+
   it('魔方设置之后应出现 Vue 皮肤设置，并按 /Cube/Vue 读取 meta 与保存', async () => {
     const { wrapper } = await mountPage('/Cube/Vue');
 
     const titles = wrapper.findAll('.settings-nav-copy strong').map((node) => node.text());
     expect(titles.indexOf('设置-Vue')).toBe(titles.indexOf('设置-Cube') + 1);
     expect(wrapper.find('.settings-nav-item.is-active').text()).toContain('设置-Vue');
-    expect(wrapper.find('.settings-panel-copy h2').text()).toBe('设置-Vue');
+    expect(wrapper.find('.settings-panel-title').text()).toBe('设置-Vue');
     await wrapper.find('[data-testid="settings-save"]').trigger('click');
     await flushPromises();
     const putCall = h.request.mock.calls.find(
