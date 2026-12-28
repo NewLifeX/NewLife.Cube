@@ -63,6 +63,14 @@ vue-router 的匹配是「matchers 数组中首个命中者胜出」，同形态
 
 单元测试：`core/__tests__/routeOverride.spec.ts`。
 
+## 站内链接导航
+
+站内链接统一通过 `core/utils/navigation.ts` 的 `openLink` 打开，不要在业务代码中直接对站内页面使用 `window.location.assign`。默认情况下，站内相对地址按 `routeNamingStyle` 归一化后走 vue-router，由 `RootLayout` 自动新增或激活应用内页签，不重建 Vue 应用；站外地址整页打开。
+
+- 新浏览器标签：传 `{ newTab: true }`，使用 `noopener,noreferrer`，当前浏览器页签及其应用内状态保持不变。数字卡片的 `link` 采用此方式。
+- 表格链接单元格的站内同标签链接、后端工具栏的站内 `link` 按钮，以及 `request` 动作返回的站内 `url` 默认走 vue-router。`_blank`、点击时带 Ctrl/Cmd/Shift/Alt 或中键仍交给浏览器，保留新标签行为；`dataAction` 仍优先执行 AJAX 动作。
+- 租户/语言切换、OAuth、SSO 绑定等依赖服务端重新渲染或整页状态的入口，仍保留整页跳转或刷新。
+
 ## Section 覆盖
 
 `cubeFront()` 插件扫描子应用 `src/views/` 中首字母大写的 `.vue` 文件，生成 `virtual:@newlifex/cube-vue-sections`。`initApp()` 将其注册为 `PageSectionRegistryKey`。
