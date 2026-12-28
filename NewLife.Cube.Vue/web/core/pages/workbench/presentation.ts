@@ -40,6 +40,11 @@ export function isLiveKpi(kpi: WorkbenchKpi): boolean {
   return kpi.name === 'OnlineCount';
 }
 
+/** KPI 是否带可跳转地址；专注态只把可跳转 KPI 压成紧凑入口，纯信息 KPI 收起 */
+export function isLinkedKpi(kpi: WorkbenchKpi): boolean {
+  return Boolean(kpi.url?.trim());
+}
+
 /** 是否为性能监控卡（只有它消费 MonitorData 轮询） */
 export function isMonitorWidget(widget: WorkbenchWidget): boolean {
   return widget.widgetType === 'Chart' && widget.name === 'Monitor';

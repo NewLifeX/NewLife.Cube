@@ -4,23 +4,34 @@
  *
  * 指标名称、数值、趋势与跳转地址全部来自 Dashboard 聚合响应；
  * 这里只按语义配色渲染浅底图标，并在有 url 时允许点击跳转。
+ * 专注态（Focus workspace）只收起纯信息 KPI，把带 url 的 KPI 压成紧凑入口。
  */
-import type { Component } from 'vue';
+import { computed, type Component } from 'vue';
+import { ArrowRight } from '@element-plus/icons-vue';
 import type { WorkbenchKpi } from '../../types/workbench';
+import { FOCUS_OVERVIEW_IDS } from '../../composables/useFocusMode';
 import { iconForKpi } from './icons';
-import { isLiveKpi, isNumericKpiValue } from './presentation';
+import { isLinkedKpi, isLiveKpi, isNumericKpiValue } from './presentation';
 import { normalizeKpiColor } from './widget';
 
 defineOptions({ name: 'WorkbenchKpiGrid' });
 
-defineProps<{
-  /** 可见 KPI 列表 */
-  kpis: WorkbenchKpi[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** 可见 KPI 列表 */
+    kpis: WorkbenchKpi[];
+    /** 专注态：隐藏纯信息 KPI 卡，把带 url 的 KPI 压成紧凑可点击入口 */
+    focusActive?: boolean;
+  }>(),
+  { focusActive: false },
+);
 
 const emit = defineEmits<{
   open: [kpi: WorkbenchKpi];
 }>();
+
+/** 带 url 的 KPI 才保留为可点击入口；继续通过 @open 走父级的 openKpi 行为 */
+const linkedKpis = computed(() => props.kpis.filter(isLinkedKpi));
 
 function kpiIcon(kpi: WorkbenchKpi): Component {
   return iconForKpi(kpi);
@@ -28,45 +39,160 @@ function kpiIcon(kpi: WorkbenchKpi): Component {
 </script>
 
 <template>
-  <section v-if="kpis.length" class="wb-kpis" data-cy="workbench-kpis">
-    <button
-      v-for="kpi in kpis"
-      :key="kpi.name"
-      type="button"
-      class="wb-kpi"
-      :class="`wb-tone-${normalizeKpiColor(kpi.color)}`"
-      :disabled="!kpi.url"
-      :data-cy="`workbench-kpi-${kpi.name}`"
-      @click="emit('open', kpi)"
-    >
-      <span class="wb-kpi-head">
-        <span class="wb-kpi-icon" aria-hidden="true">
-          <el-icon :size="15"><component :is="kpiIcon(kpi)" /></el-icon>
-        </span>
-        <span class="wb-kpi-label" :title="kpi.label">{{ kpi.label }}</span>
-      </span>
-      <strong
-        class="wb-kpi-value"
-        :class="{ 'wb-kpi-value--text': !isNumericKpiValue(kpi.value) }"
-        :title="String(kpi.value)"
+  <div v-if="kpis.length" class="wb-kpi-region">
+    <section v-show="!focusActive" class="wb-kpis" :id="FOCUS_OVERVIEW_IDS.workbenchKpis" data-cy="workbench-kpis">
+      <button
+        v-for="kpi in kpis"
+        :key="kpi.name"
+        type="button"
+        class="wb-kpi"
+        :class="`wb-tone-${normalizeKpiColor(kpi.color)}`"
+        :disabled="!isLinkedKpi(kpi)"
+        :data-cy="`workbench-kpi-${kpi.name}`"
+        @click="emit('open', kpi)"
       >
-        {{ kpi.value }}
-      </strong>
-      <span v-if="kpi.trend || isLiveKpi(kpi)" class="wb-kpi-foot">
-        <span v-if="isLiveKpi(kpi)" class="wb-live-dot" aria-hidden="true" />
-        <span class="wb-kpi-trend" :title="kpi.trend">{{ kpi.trend }}</span>
-      </span>
-    </button>
-  </section>
+        <span class="wb-kpi-head">
+          <span class="wb-kpi-icon" aria-hidden="true">
+            <el-icon :size="15"><component :is="kpiIcon(kpi)" /></el-icon>
+          </span>
+          <span class="wb-kpi-label" :title="kpi.label">{{ kpi.label }}</span>
+        </span>
+        <strong
+          class="wb-kpi-value"
+          :class="{ 'wb-kpi-value--text': !isNumericKpiValue(kpi.value) }"
+          :title="String(kpi.value)"
+        >
+          {{ kpi.value }}
+        </strong>
+        <span v-if="kpi.trend || isLiveKpi(kpi)" class="wb-kpi-foot">
+          <span v-if="isLiveKpi(kpi)" class="wb-live-dot" aria-hidden="true" />
+          <span class="wb-kpi-trend" :title="kpi.trend">{{ kpi.trend }}</span>
+        </span>
+      </button>
+    </section>
+
+    <template v-if="linkedKpis.length">
+      <div
+        v-show="focusActive"
+        class="wb-kpi-links"
+        data-cy="workbench-kpi-links"
+      >
+        <button
+          v-for="kpi in linkedKpis"
+          :key="kpi.name"
+          type="button"
+          class="wb-kpi-link"
+          :class="`wb-tone-${normalizeKpiColor(kpi.color)}`"
+          :data-cy="`workbench-kpi-link-${kpi.name}`"
+          :title="`${kpi.label}：${kpi.value}`"
+          @click="emit('open', kpi)"
+          @keydown.enter.prevent="emit('open', kpi)"
+          @keydown.space.prevent="emit('open', kpi)"
+        >
+          <span class="wb-kpi-link-icon" aria-hidden="true">
+            <el-icon :size="11"><component :is="kpiIcon(kpi)" /></el-icon>
+          </span>
+          <span class="wb-kpi-link-label">{{ kpi.label }}</span>
+          <strong class="wb-kpi-link-value">{{ kpi.value }}</strong>
+          <el-icon class="wb-kpi-link-arrow" :size="11" aria-hidden="true"><ArrowRight /></el-icon>
+        </button>
+      </div>
+    </template>
+  </div>
 </template>
 
 <style lang="scss" scoped>
 @use './tones';
 
+.wb-kpi-region {
+  display: contents;
+}
+
 .wb-kpis {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
+}
+
+/* 专注态：可跳转 KPI 收成一行紧凑按钮，只保留标签 + 数值，视觉让位给工作区。 */
+.wb-kpi-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wb-kpi-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--el-border-color);
+  border-radius: 999px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.wb-kpi-link:hover {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+}
+
+.wb-kpi-link:focus-visible {
+  outline: 2px solid var(--wb-tone-color);
+  outline-offset: 2px;
+}
+
+.wb-kpi-link-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--wb-tone-soft);
+  color: var(--wb-tone-color);
+}
+
+.wb-kpi-link-label {
+  min-width: 0;
+  max-width: 9em;
+  overflow: hidden;
+  color: var(--el-text-color-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.wb-kpi-link-value {
+  flex: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-kpi-link-arrow {
+  flex: none;
+  color: var(--el-text-color-placeholder);
+}
+
+.wb-kpi-link:hover .wb-kpi-link-arrow {
+  color: var(--el-color-primary);
 }
 
 .wb-kpi {
@@ -200,6 +326,21 @@ function kpiIcon(kpi: WorkbenchKpi): Component {
 
   .wb-kpi-value--text {
     font-size: 19px;
+  }
+
+  .wb-kpi-link {
+    height: 28px;
+    padding: 0 8px 0 5px;
+    font-size: 11px;
+  }
+
+  .wb-kpi-link-label {
+    max-width: 8em;
+    font-size: 10.5px;
+  }
+
+  .wb-kpi-link-value {
+    font-size: 12px;
   }
 }
 

@@ -21,6 +21,16 @@ import PageHome from '../pages/PageHome.vue';
 import { testI18n } from './helpers/i18n';
 import { FOCUS_OVERVIEW_IDS, useFocusMode } from '../composables/useFocusMode';
 
+/** jsdom 会缓存 getComputedStyle；沿父链检查 v-show 写入的内联 display。 */
+function isShown(target: { element: Element }): boolean {
+  let current: Element | null = target.element;
+  while (current) {
+    if (current instanceof HTMLElement && current.style.display === 'none') return false;
+    current = current.parentElement;
+  }
+  return true;
+}
+
 const h = vi.hoisted(() => ({
   getAction: vi.fn(),
   postAction: vi.fn(),
@@ -499,6 +509,7 @@ describe('PageHome — 专注操作模式', () => {
     }
     expect(wrapper.find('.wb-hero-copy').isVisible()).toBe(true);
     expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(true);
+    expect(isShown(wrapper.find('[data-cy="workbench-kpi-links"]'))).toBe(false);
     expect(wrapper.find('[data-cy="workbench-banner"]').text()).toContain('管理员');
     expect(sessionStorage.getItem('cube-focus-mode')).toBeNull();
 
@@ -517,7 +528,16 @@ describe('PageHome — 专注操作模式', () => {
 
     expect(wrapper.find('.wb-hero-copy').isVisible()).toBe(false);
     expect(wrapper.find('.wb-hero-scene').isVisible()).toBe(false);
-    expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(false);
+    expect(isShown(wrapper.find('[data-cy="workbench-kpis"]'))).toBe(false);
+    expect(isShown(wrapper.find('[data-cy="workbench-kpi-OnlineCount"]'))).toBe(false);
+    const compactLink = wrapper.find('[data-cy="workbench-kpi-link-UserCount"]');
+    expect(compactLink.exists()).toBe(true);
+    expect(isShown(compactLink)).toBe(true);
+    expect(compactLink.element.tagName).toBe('BUTTON');
+    expect(compactLink.attributes('type')).toBe('button');
+    expect(compactLink.text()).toContain('用户总数');
+    expect(compactLink.text()).toContain('12');
+    expect(wrapper.find('[data-cy="workbench-kpi-link-OnlineCount"]').exists()).toBe(false);
     expect(wrapper.find('[data-cy="workbench-banner"]').classes()).toContain('wb-hero--focus');
     expect(wrapper.find('[data-cy="workbench"]').classes()).toContain('workbench--focus');
 
@@ -554,6 +574,75 @@ describe('PageHome — 专注操作模式', () => {
     expect(wrapper.find('[data-cy="workbench-kpis"]').isVisible()).toBe(true);
     expect(wrapper.find('[data-cy="workbench-banner"]').classes()).not.toContain('wb-hero--focus');
     expect(sessionStorage.getItem('cube-focus-mode')).toBe('0');
+
+    wrapper.unmount();
+  });
+
+  it('可跳转 KPI 紧凑入口沿用 openKpi：点击、Enter 与 Space 都可跳转', async () => {
+    const { wrapper, router } = await mountHome();
+    await wrapper.find('[data-cy="workbench-focus-toggle"]').trigger('click');
+    const link = () => wrapper.find('[data-cy="workbench-kpi-link-UserCount"]');
+
+    await link().trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/Admin/User');
+
+    await router.push('/');
+    await flushPromises();
+    await link().trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/Admin/User');
+
+    await router.push('/');
+    await flushPromises();
+    await link().trigger('keydown', { key: ' ' });
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/Admin/User');
+
+    wrapper.unmount();
+  });
+
+  it('全部 KPI 都可跳转时 aria-controls 不包含 workbench-kpis，紧凑入口显示全部可点击 KPI', async () => {
+    const kpis = dashboardData.kpis.map((kpi) => ({ ...kpi, url: '/Admin/User' }));
+    h.getAction.mockImplementation((action: string) => {
+      if (action === 'Dashboard') {
+        return Promise.resolve({ code: 0, message: '', data: { ...dashboardData, kpis } });
+      }
+      return Promise.resolve({
+        code: 0,
+        message: '',
+        data: { xs: ['10:00:00'], series: [[10], [20]], memUsed: 512, memTotal: 1024 },
+      });
+    });
+    const { wrapper } = await mountHome();
+    const toggle = wrapper.find('[data-cy="workbench-focus-toggle"]');
+
+    expect((toggle.attributes('aria-controls') ?? '').split(/\s+/)).toEqual([FOCUS_OVERVIEW_IDS.workbenchHero]);
+    expect(wrapper.find(`#${FOCUS_OVERVIEW_IDS.workbenchHero}`).exists()).toBe(true);
+    expect(wrapper.find(`#${FOCUS_OVERVIEW_IDS.workbenchKpis}`).exists()).toBe(true);
+
+    await toggle.trigger('click');
+    expect(isShown(wrapper.find('[data-cy="workbench-kpis"]'))).toBe(false);
+    const links = wrapper.findAll('[data-cy^="workbench-kpi-link-"]');
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(isShown(link)).toBe(true);
+      expect(link.element.tagName).toBe('BUTTON');
+    }
+    expect(wrapper.find('[data-cy="workbench-kpi-link-OnlineCount"]').exists()).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  it('没有 KPI 时 aria-controls 不引用不存在的 workbench-kpis', async () => {
+    h.getAction.mockResolvedValue({ code: 0, message: '', data: { kpis: [], widgets: [] } });
+    const { wrapper } = await mountHome();
+    const toggle = wrapper.find('[data-cy="workbench-focus-toggle"]');
+
+    expect((toggle.attributes('aria-controls') ?? '').split(/\s+/)).toEqual([FOCUS_OVERVIEW_IDS.workbenchHero]);
+    expect(wrapper.find(`#${FOCUS_OVERVIEW_IDS.workbenchHero}`).exists()).toBe(true);
+    expect(wrapper.find(`#${FOCUS_OVERVIEW_IDS.workbenchKpis}`).exists()).toBe(false);
+    expect(wrapper.find('[data-cy="workbench-kpi-links"]').exists()).toBe(false);
 
     wrapper.unmount();
   });

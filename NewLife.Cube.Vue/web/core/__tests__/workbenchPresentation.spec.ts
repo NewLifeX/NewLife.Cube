@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   formatLongDate,
   greetingKeyForHour,
+  isLinkedKpi,
   isLiveKpi,
   isMonitorWidget,
   isNumericKpiValue,
@@ -64,6 +65,13 @@ describe('KPI / 部件分类', () => {
   it('仅在线用户 KPI 展示在线状态点', () => {
     expect(isLiveKpi({ name: 'OnlineCount', label: '在线用户', value: 1 })).toBe(true);
     expect(isLiveKpi({ name: 'UserCount', label: '用户总数', value: 1 })).toBe(false);
+  });
+
+  it('带非空 url 的 KPI 才是可跳转入口，纯信息 KPI 专注态收起', () => {
+    expect(isLinkedKpi({ name: 'UserCount', label: '用户总数', value: 1, url: '/Admin/User' })).toBe(true);
+    expect(isLinkedKpi({ name: 'OnlineCount', label: '在线用户', value: 1, url: '' })).toBe(false);
+    expect(isLinkedKpi({ name: 'OnlineCount', label: '在线用户', value: 1, url: '   ' })).toBe(false);
+    expect(isLinkedKpi({ name: 'OnlineCount', label: '在线用户', value: 1 })).toBe(false);
   });
 
   it('只有 Chart + Monitor 才渲染监控图表', () => {

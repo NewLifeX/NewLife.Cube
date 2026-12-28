@@ -15,6 +15,7 @@ import WorkbenchMonitor from './workbench/WorkbenchMonitor.vue';
 import WorkbenchWidgetBody from './workbench/WorkbenchWidgetBody.vue';
 import WorkbenchHiddenCards from './workbench/WorkbenchHiddenCards.vue';
 import { useWorkbenchPage } from './workbench/useWorkbenchPage';
+import { isLinkedKpi } from './workbench/presentation';
 import { FOCUS_OVERVIEW_IDS, useFocusMode } from '../composables/useFocusMode';
 
 defineOptions({ name: 'PageHome' });
@@ -22,10 +23,12 @@ defineOptions({ name: 'PageHome' });
 const { t } = useI18n();
 const page = useWorkbenchPage();
 const { active: focusActive, toggle: toggleFocus } = useFocusMode();
-/** 专注态收起欢迎文案与 KPI 概览；工作台部件和快捷入口始终保留。 */
-const overviewControls = computed(() =>
-  [FOCUS_OVERVIEW_IDS.workbenchHero, ...(page.kpis.length ? [FOCUS_OVERVIEW_IDS.workbenchKpis] : [])].join(' '),
-);
+/** 专注态只收起纯信息 KPI；`aria-controls` 只列实际存在且会被折叠的容器。 */
+const overviewControls = computed(() => {
+  const ids: string[] = [FOCUS_OVERVIEW_IDS.workbenchHero];
+  if (page.kpis.some((kpi) => !isLinkedKpi(kpi))) ids.push(FOCUS_OVERVIEW_IDS.workbenchKpis);
+  return ids.join(' ');
+});
 </script>
 
 <template>
@@ -84,8 +87,7 @@ const overviewControls = computed(() =>
       />
 
       <WorkbenchKpiGrid
-        v-show="!focusActive"
-        :id="FOCUS_OVERVIEW_IDS.workbenchKpis"
+        :focus-active="focusActive"
         :kpis="page.kpis"
         @open="page.openKpi"
       />

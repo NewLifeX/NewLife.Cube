@@ -2738,7 +2738,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   body.focus-mode #appView [data-page="list"],
   body.focus-mode #appView [data-page="workbench"] { padding-top: 10px; }
 
-  /* 工作台：欢迎文案、装饰与 KPI 概览不占位，操作收成一条紧凑工具条；部件全部保留 */
+  /* 工作台：欢迎文案、装饰与纯信息 KPI 不占位；可跳转 KPI 收成紧凑入口；部件全部保留 */
   body.focus-mode #appView [data-page="workbench"] .hero-scene,
   body.focus-mode #appView [data-page="workbench"] .hero-copy,
   body.focus-mode #appView [data-page="workbench"] .kpi-grid { display: none; }
@@ -2761,6 +2761,22 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   body.focus-mode #appView [data-page="workbench"] .workbench-main { margin-top: 10px; }
   body.focus-mode #appView [data-page="workbench"] .workbench-bottom { margin-top: 10px; }
 
+  /* 可点击 KPI 卡片：原生按钮，保留展开态整卡；专注态只显示其紧凑入口 */
+  .kpi-card.is-clickable { text-align: left; }
+  .kpi-card.is-clickable:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .kpi-links { display: none; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  body.focus-mode #appView [data-page="workbench"] .kpi-links { display: flex; }
+  body.focus-mode #appView [data-page="workbench"] .kpi-links:empty { display: none; }
+  .kpi-link { display: inline-flex; align-items: center; gap: 5px; height: 30px; max-width: 100%; padding: 0 10px 0 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-regular); font-size: 12px; line-height: 1.2; white-space: nowrap; box-sizing: border-box; transition: border-color .15s, background-color .15s, color .15s; }
+  .kpi-link:hover { border-color: var(--primary); background: var(--primary-soft-2); color: var(--primary-ink); }
+  .kpi-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .kpi-link-icon { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border-radius: 50%; }
+  .kpi-link-icon .ico { width: 11px; height: 11px; }
+  .kpi-link-label { max-width: 9em; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); font-size: 11px; }
+  .kpi-link-value { flex: none; color: var(--text-primary); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kpi-link-arrow { flex: none; color: var(--text-muted); }
+  .kpi-link:hover .kpi-link-arrow { color: var(--primary-ink); }
+
   @media (max-width: 760px) {
     body.focus-mode #appView [data-page="workbench"] .hero-card {
       gap: 6px;
@@ -2768,6 +2784,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     }
     body.focus-mode #appView [data-page="workbench"] .hero-actions { width: 100%; }
     .list-focus-toggle { padding-left: 8px; padding-right: 8px; }
+    .kpi-links { margin-top: 8px; gap: 5px; }
+    .kpi-link { height: 28px; padding: 0 8px 0 5px; font-size: 11px; }
+    .kpi-link-label { max-width: 8em; font-size: 10.5px; }
+    .kpi-link-value { font-size: 12px; }
   }
 
   </style>
@@ -3110,11 +3130,11 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
               </section>
 
               <section class="kpi-grid" id="workbench-kpis" aria-label="关键指标">
-                <article class="kpi-card">
+                <button type="button" class="kpi-card is-clickable" data-go="list" title="用户总数 9,940，查看用户列表">
                   <div class="kpi-head"><span class="kpi-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="kpi-label">用户总数</span></div>
                   <strong class="kpi-value">9,940</strong>
                   <div class="kpi-foot"><span class="delta up">+128</span><span>本月新增</span></div>
-                </article>
+                </button>
                 <article class="kpi-card">
                   <div class="kpi-head"><span class="kpi-icon tone-jade"><span class="ico" data-icon="shield"></span></span><span class="kpi-label">今日登录</span></div>
                   <strong class="kpi-value">269</strong>
@@ -3130,17 +3150,22 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   <strong class="kpi-value">57</strong>
                   <div class="kpi-foot"><span>今日峰值</span></div>
                 </article>
-                <article class="kpi-card">
+                <button type="button" class="kpi-card is-clickable" data-go="notifications" title="24h 异常 120，查看通知中心">
                   <div class="kpi-head"><span class="kpi-icon tone-coral"><span class="ico" data-icon="alert"></span></span><span class="kpi-label">24h 异常</span></div>
                   <strong class="kpi-value">120</strong>
                   <div class="kpi-foot"><span class="delta down">−18%</span><span>较昨日</span></div>
-                </article>
+                </button>
                 <article class="kpi-card">
                   <div class="kpi-head"><span class="kpi-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span class="kpi-label">今日在线时长</span></div>
                   <strong class="kpi-value kpi-value-text">2<span>小时</span>39<span>分</span></strong>
                   <div class="kpi-foot"><span>人均 18 分钟</span></div>
                 </article>
               </section>
+
+              <div class="kpi-links" role="group" aria-label="可跳转指标">
+                <button type="button" class="kpi-link" data-kpi-link="UserCount" data-go="list" title="用户总数：9,940"><span class="kpi-link-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="kpi-link-label">用户总数</span><strong class="kpi-link-value">9,940</strong><span class="ico ico-xs kpi-link-arrow" data-icon="chevron-right"></span></button>
+                <button type="button" class="kpi-link" data-kpi-link="Abnormal" data-go="notifications" title="24h 异常：120"><span class="kpi-link-icon tone-coral"><span class="ico" data-icon="alert"></span></span><span class="kpi-link-label">24h 异常</span><strong class="kpi-link-value">120</strong><span class="ico ico-xs kpi-link-arrow" data-icon="chevron-right"></span></button>
+              </div>
 
               <div class="workbench-main">
                 <article class="card chart-card">
@@ -4520,6 +4545,14 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   function toggleFocusMode() {
     applyFocusMode(!state.focus, true);
   }
+  function syncFocusControls() {
+    const workbenchToggle = $('[data-focus-toggle="workbench"]');
+    if (!workbenchToggle) return;
+    const hasPureInfoKpi = $$('#workbench-kpis .kpi-card:not(.is-clickable)').length > 0;
+    const ids = ['workbench-hero-overview'];
+    if (hasPureInfoKpi) ids.push('workbench-kpis');
+    workbenchToggle.setAttribute('aria-controls', ids.join(' '));
+  }
 
   /* ---------- 主题 ---------- */
   const FAMILY_META = {
@@ -5344,6 +5377,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     readInitialState();
     document.body.classList.toggle('clean', state.clean);
     if (state.clean) document.body.classList.add('clean');
+    syncFocusControls();
     applyFocusMode(readFocusMode());
     applyAppearance();
     applyFormSurface();
