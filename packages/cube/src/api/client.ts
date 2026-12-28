@@ -49,6 +49,11 @@ function normalizeLoginResult(data: LoginResult): LoginResult {
 /** 需要归一化登录结果的 URL 路径后缀 */
 const LOGIN_RESULT_PATHS = ['/Auth/Login', '/Auth/Register', '/Auth/Refresh', '/Sso/WxMiniLogin', '/Sso/WxAppLogin'];
 
+/** 登录交互状态码：保留原始响应给业务层继续完成验证码/MFA流程。 */
+function isInteractiveAuthResponse(res: ApiResponse): boolean {
+  return res.code === -6 || res.code === -7;
+}
+
 /**
  * 归一化后的错误描述（非 UI，纯数据）。由皮肤自行决定如何展示（弹窗/文案/本地化）。
  */
@@ -208,6 +213,12 @@ export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
     async (response) => {
       const res = response.data as ApiResponse;
       if (res.code && res.code !== 0) {
+        // -6/-7 是登录流程的可恢复交互状态：保留完整响应给登录页处理。
+        // 不能走通用 onBusinessError/ApiError，否则页面拿不到验证码/MFA数据且会重复 toast。
+        if (isInteractiveAuthResponse(res)) {
+          if (onResponseHook) onResponseHook(response);
+          return unwrapResponse ? response.data : response;
+        }
         if (res.code === 401 || res.code === 4001) {
           if (await refresh.recover(response.config)) return client.request({ ...response.config, __cubeRefreshRetry: true } as RefreshRequestConfig);
           if (refresh.shouldClearToken(response.config)) {

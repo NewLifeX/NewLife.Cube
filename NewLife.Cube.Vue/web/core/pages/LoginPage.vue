@@ -405,7 +405,7 @@ const codeSending = ref(false);
 /** 图片验证码（登录或发码需要时展示） */
 const captcha = ref<{ captchaId: string; image: string } | null>(null);
 const captchaCode = ref('');
-/** MFA 挂起令牌（登录接口返回 449 时进入二步验证） */
+/** MFA 挂起令牌（登录接口返回 code=-7 时进入二步验证） */
 const mfaToken = ref('');
 const mfaCode = ref('');
 const mfaSubmitting = ref(false);
@@ -554,9 +554,14 @@ function switchLoginMode(mode: 'password' | 'sms' | 'mail'): void {
 async function loadCaptcha(): Promise<void> {
   try {
     const res = await getCaptcha();
-    if (res.code === 0 && res.data) captcha.value = res.data;
+    if (res.code === 0 && res.data) {
+      captcha.value = {
+        captchaId: res.data.captchaId,
+        image: res.data.image || res.data.captchaImage || '',
+      };
+    }
   } catch {
-    // 验证码加载失败不阻塞用户重试
+    // 验证码接口的业务/网络错误由请求层统一提示。
   }
 }
 
@@ -615,7 +620,7 @@ async function sendLoginCode(): Promise<void> {
 /**
  * 统一处理登录响应
  *
- * 覆盖成功、图片验证码（-6）、MFA（449）与账号未激活四类分支。
+ * 覆盖成功、图片验证码（-6）与 MFA（-7）三类返回分支。
  */
 async function applyLoginResult(
   res: Awaited<ReturnType<typeof loginByPassword>>,
@@ -624,9 +629,18 @@ async function applyLoginResult(
 ): Promise<void> {
   // 图片验证码：后端返回 -6 + captchaId/image，重新提交时携带
   if (res.code === -6) {
-    const data = res.data as unknown as { captchaId?: string; captchaImage?: string; captchaUrl?: string } | null;
+    const data = res.data as unknown as {
+      captchaId?: string;
+      image?: string;
+      captchaImage?: string;
+      captchaUrl?: string;
+    } | null;
     if (data?.captchaId) {
-      captcha.value = { captchaId: data.captchaId, image: data.captchaImage || data.captchaUrl || '' };
+      // Cube 标准字段为 image，兼容历史 captchaImage；captchaUrl 仅作旧后端兜底地址。
+      captcha.value = {
+        captchaId: data.captchaId,
+        image: data.image || data.captchaImage || data.captchaUrl || '',
+      };
     } else {
       await loadCaptcha();
     }
@@ -637,7 +651,7 @@ async function applyLoginResult(
   // MFA：账密通过但需要二次验证，挂起令牌放 data.mfaToken，兼容旧版 message=mfa_required:xxx
   const mfa = (res.data as unknown as { mfaToken?: string } | null)?.mfaToken
     || res.message?.match(/mfa_required:(\S+)/)?.[1];
-  if (res.code === 449 || mfa) {
+  if (res.code === -7 || res.code === 449 || mfa) {
     mfaToken.value = mfa || '';
     mfaCode.value = '';
     ElMessage.info(t('login.mfaRequired'));
@@ -659,13 +673,6 @@ async function applyLoginResult(
     router.push(redirect);
     return;
   }
-
-  // 账号未激活（需邮箱/手机验证）：展示重发激活入口；已禁用则只提示，不引导重发
-  if (/未激活|not activated/i.test(res.message || '')) {
-    notActivated.value = true;
-    notActivatedAccount.value = account;
-  }
-  ElMessage.error(res.message || t('login.loginFailed'));
 }
 
 /**
@@ -694,8 +701,15 @@ async function handleLogin(payload: { username: string; password: string; rememb
     captchaCode.value = '';
     if (res.code === 0) captcha.value = null;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : t('login.networkError');
-    ElMessage.error(message);
+    const response = (err as { response?: { code?: number; data?: unknown } } | null)?.response;
+    if (response?.code === 449) {
+      await applyLoginResult(
+        response as Awaited<ReturnType<typeof loginByPassword>>,
+        payload.username,
+        payload.remember === true,
+      );
+    }
+    // 业务/网络错误均由请求层统一提示，登录页不重复 toast。
   } finally {
     submitting.value = false;
   }
@@ -1501,3 +1515,5 @@ html.dark .login-btn {
   }
 }
 </style>
+
+\n
