@@ -137,6 +137,17 @@ public partial class OAuthLog : Entity<OAuthLog>
         return FindAll(exp, page);
     }
 
+    /// <summary>按敏感数据开关记录第三方访问令牌。关闭时不写入，开启后明文保存</summary>
+    /// <param name="accessToken">访问令牌</param>
+    /// <param name="refreshToken">刷新令牌</param>
+    public void SetTokens(String accessToken, String refreshToken)
+    {
+        if (!CubeSetting.Current.RecordSensitiveData) return;
+
+        AccessToken = accessToken;
+        RefreshToken = refreshToken;
+    }
+
     // Select Count(Id) as Id,Provider From OAuthLog Where CreateTime>'2020-01-24 00:00:00' Group By Provider Order By Id Desc limit 20
     private static readonly FieldCache<OAuthLog> _ProviderCache = new FieldCache<OAuthLog>(nameof(Provider))
     {

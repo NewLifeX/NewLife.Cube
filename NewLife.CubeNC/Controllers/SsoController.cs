@@ -206,8 +206,7 @@ public class SsoController : ControllerBaseX
                     return Redirect(OnLogin(client, null, returnUrl, null));
                 }
 
-                log.AccessToken = client.AccessToken;
-                log.RefreshToken = client.RefreshToken;
+                log.SetTokens(client.AccessToken, client.RefreshToken);
             }
 
             if (!client.OpenIDUrl.IsNullOrEmpty()) client.GetOpenID();

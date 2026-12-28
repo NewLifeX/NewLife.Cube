@@ -669,6 +669,11 @@ public class CubeSetting : Config<CubeSetting>
     [Category("Storage")]
     public String ObjectStorageSecret { get; set; }
 
+    /// <summary>记录敏感数据。默认关闭：验证码记录不保存验证码与发送内容，OAuth日志不保存访问令牌与刷新令牌；仅排障时临时开启，开启后将明文保存</summary>
+    [Description("Record sensitive data. Default false: verification-code records omit Code and Content, and OAuth logs omit access and refresh tokens. Enable only for troubleshooting; values are stored in plaintext")]
+    [Category("System")]
+    public Boolean RecordSensitiveData { get; set; }
+
     /// <summary>数据保留时间。无用户关联的系统日志，默认30天</summary>
     [Description("System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup")]
     [Category("System")]

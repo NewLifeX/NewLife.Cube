@@ -217,8 +217,7 @@ public class SsoController : ControllerBaseX
                     return Redirect(OnLogin(client, null, returnUrl, null));
                 }
 
-                log.AccessToken = client.AccessToken;
-                log.RefreshToken = client.RefreshToken;
+                log.SetTokens(client.AccessToken, client.RefreshToken);
             }
 
             // 获取OpenId。部分提供商不需要
@@ -577,8 +576,7 @@ public class SsoController : ControllerBaseX
             if (client.OpenId.IsNullOrEmpty())
                 throw new ApiException(CubeCode.RemotingError.ToInt(), L.T("Failed to obtain OpenId."));
 
-            log.AccessToken = client.AccessToken;
-            log.RefreshToken = client.RefreshToken;
+            log.SetTokens(client.AccessToken, client.RefreshToken);
 
             if (!client.UserUrl.IsNullOrEmpty()) client.GetUserInfo();
 
