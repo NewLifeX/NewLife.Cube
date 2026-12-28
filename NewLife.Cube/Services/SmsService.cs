@@ -106,6 +106,7 @@ public class SmsService(ICacheProvider cacheProvider)
     public async Task<VerifyCodeRecord> SendVerifyCode(String action, String mobile, String code, SmsConfigModel config)
     {
         var provider = GetProvider(config);
+        var recordSensitiveData = CubeSetting.Current.RecordSensitiveData;
 
         var record = new VerifyCodeRecord
         {
@@ -119,6 +120,11 @@ public class SmsService(ICacheProvider cacheProvider)
             Target = mobile,
             ExpireTime = DateTime.Now.AddSeconds(config.Expire),
         };
+        if (recordSensitiveData)
+        {
+            record.Code = code;
+            record.Content = provider?.RenderContent(action, mobile, code, config.Expire);
+        }
         try
         {
             switch (action.ToLower())

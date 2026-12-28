@@ -97,6 +97,7 @@ public class MailService(ICacheProvider cacheProvider)
     public async Task<VerifyCodeRecord> SendVerifyCode(String action, String mail, String code, MailConfigModel config, String link = null)
     {
         var key = $"MailVerify:{config.Provider}:{config.Id}";
+        var recordSensitiveData = CubeSetting.Current.RecordSensitiveData;
 
         var record = new VerifyCodeRecord
         {
@@ -110,6 +111,7 @@ public class MailService(ICacheProvider cacheProvider)
             Target = mail,
             ExpireTime = DateTime.Now.AddSeconds(config.Expire > 0 ? config.Expire : 300),
         };
+        if (recordSensitiveData) record.Code = code;
 
         try
         {
@@ -120,6 +122,7 @@ public class MailService(ICacheProvider cacheProvider)
                 provider = CreateProvider(config);
                 cacheProvider.InnerCache.Set(key, provider, 600);
             }
+            if (recordSensitiveData) record.Content = provider.RenderContent(action, mail, code, config.Expire, link);
 
             switch (action.ToLower())
             {

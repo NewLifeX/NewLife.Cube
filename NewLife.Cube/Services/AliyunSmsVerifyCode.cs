@@ -73,6 +73,30 @@ public class AliyunSmsVerifyCode : ISmsVerifyCode
         }
     }
 
+    /// <summary>生成用于排障的短信模板内容明文。短信最终正文由服务商模板渲染，此处记录模板编号与参数</summary>
+    /// <param name="action">操作类型：login/reset/bind/activate</param>
+    /// <param name="mobile">手机号</param>
+    /// <param name="code">验证码</param>
+    /// <param name="expire">有效期。秒</param>
+    /// <returns>模板编号与模板参数</returns>
+    public virtual String RenderContent(String action, String mobile, String code, Int32 expire)
+    {
+        var templateCode = action?.ToLowerInvariant() switch
+        {
+            "login" => "100001",
+            "reset" => "100003",
+            "bind" => "100004",
+            "activate" => "100005",
+            _ => null,
+        };
+        var expireMinutes = (expire + 59) / 60;
+        var content = $"Verification code: {code}. Valid for {expireMinutes} minutes.";
+        if (!templateCode.IsNullOrEmpty())
+            content = $"TemplateCode={templateCode}; TemplateParam={{\"code\":\"{code}\",\"min\":\"{expireMinutes}\"}}";
+
+        return content;
+    }
+
     /// <summary>发送普通通知短信</summary>
     /// <param name="mobile">手机号</param>
     /// <param name="templateCode">服务商模板编号</param>

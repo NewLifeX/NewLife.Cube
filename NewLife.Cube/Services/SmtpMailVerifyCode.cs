@@ -54,10 +54,32 @@ public class SmtpMailVerifyCode : IMailVerifyCode
     {
         var expireMinutes = (expire + 59) / 60;
         var subject = L.T(SubjectTemplate).Replace("{action}", action);
-        var body = L.T(BodyTemplate).Replace("{code}", code).Replace("{expire}", expireMinutes.ToString());
+        var body = RenderCodeBody(code, expireMinutes);
 
         return SendCore(mail, subject, body, options);
     }
+
+    /// <summary>生成用于排障的明文正文，与实际发送正文保持一致</summary>
+    /// <param name="action">操作类型：login/reset/bind/activate</param>
+    /// <param name="mail">邮箱地址</param>
+    /// <param name="code">验证码</param>
+    /// <param name="expire">有效期。秒</param>
+    /// <param name="link">激活链接。仅 activate 场景使用</param>
+    /// <returns>明文正文</returns>
+    public virtual String RenderContent(String action, String mail, String code, Int32 expire, String? link = null)
+    {
+        var expireMinutes = (expire + 59) / 60;
+
+        return String.Equals(action, "activate", StringComparison.OrdinalIgnoreCase)
+            ? RenderActivateBody(link + "", code, expireMinutes)
+            : RenderCodeBody(code, expireMinutes);
+    }
+
+    private String RenderCodeBody(String code, Int32 expireMinutes)
+        => L.T(BodyTemplate).Replace("{code}", code).Replace("{expire}", expireMinutes.ToString());
+
+    private String RenderActivateBody(String link, String code, Int32 expireMinutes)
+        => L.T(ActivateBodyTemplate).Replace("{link}", link).Replace("{code}", code).Replace("{expire}", expireMinutes.ToString());
 
     /// <summary>核心发送。校验 SMTP 配置并发送邮件</summary>
     /// <param name="mail">邮箱地址</param>
@@ -147,7 +169,7 @@ public class SmtpMailVerifyCode : IMailVerifyCode
     {
         var expireMinutes = (expire + 59) / 60;
         var subject = L.T(ActivateSubjectTemplate);
-        var body = L.T(ActivateBodyTemplate).Replace("{link}", link).Replace("{code}", code).Replace("{expire}", expireMinutes.ToString());
+        var body = RenderActivateBody(link, code, expireMinutes);
 
         return SendCore(mail, subject, body, options);
     }

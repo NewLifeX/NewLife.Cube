@@ -42,6 +42,18 @@ public interface ISmsVerifyCode
     /// <returns>内部生成的验证码</returns>
     Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions options = null);
 
+    /// <summary>生成用于排障的明文内容。默认返回通用预览，具体实现可返回实际发送的模板内容</summary>
+    /// <param name="action">操作类型：login/reset/bind/activate</param>
+    /// <param name="mobile">手机号</param>
+    /// <param name="code">验证码</param>
+    /// <param name="expire">有效期。秒</param>
+    /// <returns>明文内容</returns>
+    String RenderContent(String action, String mobile, String code, Int32 expire)
+    {
+        var expireMinutes = (expire <= 0 ? 300 : expire + 59) / 60;
+        return $"Verification code: {code}. Valid for {expireMinutes} minutes.";
+    }
+
     /// <summary>发送普通通知短信</summary>
     /// <param name="mobile">手机号</param>
     /// <param name="templateCode">服务商模板编号</param>

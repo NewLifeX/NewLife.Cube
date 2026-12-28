@@ -57,6 +57,22 @@ public class VerifyCodeProviderTests
         Assert.DoesNotContain("activate", svc.CapturedBody, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("{link}", svc.CapturedBody);
     }
+
+    [Fact(DisplayName = "邮件排障正文_与实际发送正文一致")]
+    public async Task RenderContent_MatchesSentMailBody()
+    {
+        var svc = new TestSmtpMail();
+        var login = svc.RenderContent("login", "zhangsan@example.com", "123456", 300);
+        await svc.SendLogin("zhangsan@example.com", "123456", 300);
+
+        Assert.Equal(svc.CapturedBody, login);
+
+        var link = "https://cube.example.com/activate?token=abc123";
+        var activate = svc.RenderContent("activate", "zhangsan@example.com", "123456", 3600, link);
+        await svc.SendActivate("zhangsan@example.com", link, "123456", 3600);
+
+        Assert.Equal(svc.CapturedBody, activate);
+    }
     #endregion
 
     #region 激活短信模板
@@ -96,6 +112,21 @@ public class VerifyCodeProviderTests
         await svc.SendBind("13800138000", "123456", 300);
 
         Assert.Equal("100004", svc.CapturedTemplate);
+    }
+
+    [Fact(DisplayName = "短信排障内容_包含模板编号与明文验证码")]
+    public void RenderContent_ContainsTemplateAndCode()
+    {
+        var svc = new TestAliyunSms();
+
+        var login = svc.RenderContent("login", "13800138000", "123456", 300);
+        Assert.Contains("100001", login);
+        Assert.Contains("123456", login);
+        Assert.Contains("5", login);
+
+        var activate = svc.RenderContent("activate", "13800138000", "654321", 300);
+        Assert.Contains("100005", activate);
+        Assert.Contains("654321", activate);
     }
     #endregion
 }

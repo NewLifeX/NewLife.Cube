@@ -52,6 +52,8 @@ public class VerifyCodeRecordTests
         public Task<String> SendBind(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
 
         public Task<String> SendActivate(String mobile, String code, Int32 expire, SmsVerifyCodeOptions? options = null) => SendLogin(mobile, code, expire, options);
+
+        public String RenderContent(String action, String mobile, String code, Int32 expire) => $"SMS:{code}";
     }
 
     private class FakeMail : IMailVerifyCode
@@ -69,6 +71,8 @@ public class VerifyCodeRecordTests
         public Task<String> SendBind(String mail, String code, Int32 expire, MailVerifyCodeOptions? options = null) => SendLogin(mail, code, expire, options);
 
         public Task<String> SendActivate(String mail, String link, String code, Int32 expire, MailVerifyCodeOptions? options = null) => SendLogin(mail, code, expire, options);
+
+        public String RenderContent(String action, String mail, String code, Int32 expire, String? link = null) => $"MAIL:{action}:{code}:{link}";
     }
 
     private static SmsConfigModel SmsConfig(Int32 id) => new()
@@ -111,6 +115,42 @@ public class VerifyCodeRecordTests
         Assert.NotNull(saved);
         Assert.Equal("13800138000", saved.Target);
         Assert.True(saved.Success);
+    }
+
+    [Theory(DisplayName = "短信验证码_敏感数据按开关写入Code与Content")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SendVerifyCode_Sms_SensitiveData(Boolean enabled)
+    {
+        var set = CubeSetting.Current;
+        var old = set.RecordSensitiveData;
+        set.RecordSensitiveData = enabled;
+        try
+        {
+            var config = SmsConfig(4111);
+            var fake = new FakeSms();
+            _cache.InnerCache.Set($"SmsVerify:{config.Provider}:{config.Id}", fake, 600);
+
+            var record = await _sms.SendVerifyCode("login", "13800138000", "135790", config);
+            var saved = VerifyCodeRecord.FindById(record.Id);
+
+            Assert.True(record.Success);
+            Assert.NotNull(saved);
+            if (enabled)
+            {
+                Assert.Equal("135790", saved.Code);
+                Assert.Equal("SMS:135790", saved.Content);
+            }
+            else
+            {
+                Assert.Null(saved.Code);
+                Assert.Null(saved.Content);
+            }
+        }
+        finally
+        {
+            set.RecordSensitiveData = old;
+        }
     }
 
     [Fact(DisplayName = "短信验证码发送异常_仍写入失败记录并保留错误信息")]
@@ -188,6 +228,44 @@ public class VerifyCodeRecordTests
         Assert.Contains("Unknown", record.Result);
         Assert.True(record.Id > 0);
         Assert.NotNull(VerifyCodeRecord.FindById(record.Id));
+    }
+
+    [Theory(DisplayName = "邮件验证码_敏感数据按开关写入Code与Content")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SendVerifyCode_Mail_SensitiveData(Boolean enabled)
+    {
+        var set = CubeSetting.Current;
+        var old = set.RecordSensitiveData;
+        set.RecordSensitiveData = enabled;
+        var config = new MailConfigModel { Id = 4211, TenantId = 0, Provider = "Fake", Expire = 300 };
+        var fake = new FakeMail();
+        var providerKey = $"MailVerify:{config.Provider}:{config.Id}";
+        _cache.InnerCache.Set(providerKey, fake, 600);
+        try
+        {
+            var link = "https://cube.example.com/activate?token=abc";
+            var record = await _mail.SendVerifyCode("activate", "user@example.com", "864213", config, link);
+            var saved = VerifyCodeRecord.FindById(record.Id);
+
+            Assert.True(record.Success);
+            Assert.NotNull(saved);
+            if (enabled)
+            {
+                Assert.Equal("864213", saved.Code);
+                Assert.Equal($"MAIL:activate:864213:{link}", saved.Content);
+            }
+            else
+            {
+                Assert.Null(saved.Code);
+                Assert.Null(saved.Content);
+            }
+        }
+        finally
+        {
+            set.RecordSensitiveData = old;
+            _cache.InnerCache.Remove(providerKey);
+        }
     }
     #endregion
 
