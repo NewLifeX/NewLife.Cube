@@ -96,6 +96,27 @@ public class ConfigAndDbTests
             set.Save();
         }
     }
+
+    [Fact(DisplayName = "系统配置_敏感日志开关保存为独立参数")]
+    public void CubeSetting_RecordSensitiveData_Persists()
+    {
+        var set = CubeSetting.Current;
+        var old = set.RecordSensitiveData;
+        try
+        {
+            set.RecordSensitiveData = !old;
+            set.Save();
+
+            var param = Parameter.FindByUserIdAndCategoryAndName(0, "Cube", nameof(CubeSetting.RecordSensitiveData));
+            Assert.NotNull(param);
+            Assert.Equal(set.RecordSensitiveData, param.Value.ToBoolean());
+        }
+        finally
+        {
+            set.RecordSensitiveData = old;
+            set.Save();
+        }
+    }
     #endregion
 
     #region SYS-4 数据库管理
