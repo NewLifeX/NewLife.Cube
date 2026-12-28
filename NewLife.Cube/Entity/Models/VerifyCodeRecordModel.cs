@@ -57,9 +57,6 @@ public partial class VerifyCodeRecordModel
     /// <summary>验证次数。验证码被验证的次数，0表示未验证</summary>
     public Int32 VerifyTimes { get; set; }
 
-    /// <summary>最后验证时间。最后一次验证的时间</summary>
-    public DateTime LastVerifyTime { get; set; }
-
     /// <summary>最后验证结果。最后一次验证码是否正确</summary>
     public Boolean LastVerifyResult { get; set; }
 
@@ -102,7 +99,6 @@ public partial class VerifyCodeRecordModel
         Result = model.Result;
         ExpireTime = model.ExpireTime;
         VerifyTimes = model.VerifyTimes;
-        LastVerifyTime = model.LastVerifyTime;
         LastVerifyResult = model.LastVerifyResult;
         TraceId = model.TraceId;
         CreateIP = model.CreateIP;

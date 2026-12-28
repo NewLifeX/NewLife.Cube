@@ -523,7 +523,6 @@
         <Column Name="Result" DataType="String" Length="500" Description="发送结果。包含错误信息" />
         <Column Name="ExpireTime" DataType="DateTime" Description="过期时间。验证码过期时间" />
         <Column Name="VerifyTimes" DataType="Int32" Description="验证次数。验证码被验证的次数，0表示未验证" />
-        <Column Name="LastVerifyTime" DataType="DateTime" Description="最后验证时间。最后一次验证的时间" />
         <Column Name="LastVerifyResult" DataType="Boolean" Description="最后验证结果。最后一次验证码是否正确" />
         <Column Name="TraceId" DataType="String" Length="200" Description="追踪。链路追踪" Category="扩展" />
         <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />

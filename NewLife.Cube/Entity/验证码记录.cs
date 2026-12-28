@@ -145,14 +145,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
     [BindColumn("VerifyTimes", "验证次数。验证码被验证的次数，0表示未验证", "")]
     public Int32 VerifyTimes { get => _VerifyTimes; set { if (OnPropertyChanging("VerifyTimes", value)) { _VerifyTimes = value; OnPropertyChanged("VerifyTimes"); } } }
 
-    private DateTime _LastVerifyTime;
-    /// <summary>最后验证时间。最后一次验证的时间</summary>
-    [DisplayName("最后验证时间")]
-    [Description("最后验证时间。最后一次验证的时间")]
-    [DataObjectField(false, false, true, 0)]
-    [BindColumn("LastVerifyTime", "最后验证时间。最后一次验证的时间", "")]
-    public DateTime LastVerifyTime { get => _LastVerifyTime; set { if (OnPropertyChanging("LastVerifyTime", value)) { _LastVerifyTime = value; OnPropertyChanged("LastVerifyTime"); } } }
-
     private Boolean _LastVerifyResult;
     /// <summary>最后验证结果。最后一次验证码是否正确</summary>
     [DisplayName("最后验证结果")]
@@ -236,7 +228,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
         Result = model.Result;
         ExpireTime = model.ExpireTime;
         VerifyTimes = model.VerifyTimes;
-        LastVerifyTime = model.LastVerifyTime;
         LastVerifyResult = model.LastVerifyResult;
         TraceId = model.TraceId;
         CreateIP = model.CreateIP;
@@ -270,7 +261,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
             "Result" => _Result,
             "ExpireTime" => _ExpireTime,
             "VerifyTimes" => _VerifyTimes,
-            "LastVerifyTime" => _LastVerifyTime,
             "LastVerifyResult" => _LastVerifyResult,
             "TraceId" => _TraceId,
             "CreateIP" => _CreateIP,
@@ -299,7 +289,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
                 case "Result": _Result = Convert.ToString(value); break;
                 case "ExpireTime": _ExpireTime = value.ToDateTime(); break;
                 case "VerifyTimes": _VerifyTimes = value.ToInt(); break;
-                case "LastVerifyTime": _LastVerifyTime = value.ToDateTime(); break;
                 case "LastVerifyResult": _LastVerifyResult = value.ToBoolean(); break;
                 case "TraceId": _TraceId = Convert.ToString(value); break;
                 case "CreateIP": _CreateIP = Convert.ToString(value); break;
@@ -454,7 +443,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
         public static readonly Field VerifyTimes = FindByName("VerifyTimes");
 
         /// <summary>最后验证时间。最后一次验证的时间</summary>
-        public static readonly Field LastVerifyTime = FindByName("LastVerifyTime");
 
         /// <summary>最后验证结果。最后一次验证码是否正确</summary>
         public static readonly Field LastVerifyResult = FindByName("LastVerifyResult");
@@ -529,7 +517,6 @@ public partial class VerifyCodeRecord : IEntity<VerifyCodeRecordModel>
         public const String VerifyTimes = "VerifyTimes";
 
         /// <summary>最后验证时间。最后一次验证的时间</summary>
-        public const String LastVerifyTime = "LastVerifyTime";
 
         /// <summary>最后验证结果。最后一次验证码是否正确</summary>
         public const String LastVerifyResult = "LastVerifyResult";

@@ -87,7 +87,6 @@ public partial class VerifyCodeRecord : Entity<VerifyCodeRecord>
     //    entity.Result = "abc";
     //    entity.ExpireTime = DateTime.Now;
     //    entity.VerifyTimes = 0;
-    //    entity.LastVerifyTime = DateTime.Now;
     //    entity.LastVerifyResult = true;
     //    entity.Insert();
 
