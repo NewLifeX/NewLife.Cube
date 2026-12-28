@@ -485,4 +485,41 @@ public sealed class LayuiUiTests : IAsyncLifetime
             """);
         Assert.True(desktopProblems.Length == 0, $"[{testId}] 1280px 桌面端顶栏异常：{String.Join("；", desktopProblems)}");
     }
+
+    [Fact(DisplayName = "TC-LAYUI-016 内容页不显示页脚，登录页保留版权页脚")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_016_Footer()
+    {
+        const String testId = "TC-LAYUI-016";
+
+        // 普通列表页、表单页不再渲染布局页脚（版权 + 友情链接）
+        foreach (var path in new[] { "/Admin/User", "/Admin/User/Add" })
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, path);
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+            Assert.Equal(0, await _page.Locator(".container.footer").CountAsync());
+            Assert.Equal(0, await _page.GetByText("友情链接").CountAsync());
+            Assert.Equal(0, await _page.GetByText("Friendly links").CountAsync());
+        }
+
+        // 登录页仍显示 _Footer 的版权信息（匿名上下文，避免已登录会话跳转）
+        var context = await _fixture.NewContextAsync();
+        try
+        {
+            var page = await context.NewPageAsync();
+            await page.GotoAsync(AppFixture.BaseUrl + "/Admin/User/Login");
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+            var footer = page.Locator("footer");
+            Assert.True(await footer.CountAsync() > 0, $"[{testId}] 登录页缺少版权页脚");
+            var footerText = await footer.First.InnerTextAsync();
+            Assert.Contains("2002", footerText);
+        }
+        finally
+        {
+            await context.DisposeAsync();
+        }
+    }
 }
