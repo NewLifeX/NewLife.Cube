@@ -16,6 +16,7 @@
     dic[L.T("Email settings")] = WithLang("/Admin/MailConfig?nav=1");
     dic[L.T("OAuth settings")] = WithLang("/Admin/OAuthConfig?nav=1");
 }
+<div class="col-md-12">
 <div class="cube-settings-nav">
     <style>
         .cube-settings-nav { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--cube-border, #e4e6e9); border-radius: var(--cube-radius-lg, 10px); background: var(--cube-card, #fff); box-shadow: var(--cube-shadow, 0 1px 3px rgba(0,0,0,.06)); }
@@ -33,4 +34,5 @@
             <a href="@url" class="cs-tab @(path.EqualIgnoreCase(v) ? "on" : "")" role="tab" aria-selected="@(path.EqualIgnoreCase(v) ? "true" : "false")">@item.Key</a>
         }
     </nav>
+</div>
 </div>
