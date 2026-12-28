@@ -47,21 +47,66 @@ public class WidgetController : ControllerBaseX
 
         return Json(0, null, new
         {
-            widgets = list.Select(e => new
+            widgets = list.Select(e =>
             {
-                e.Name,
-                Title = L.T(e.Title),
-                e.Icon,
-                e.Cols,
-                Category = L.T(e.Category),
-                e.Permission,
-                e.AdminOnly,
-                e.Sort,
-                Enable = enabled.TryGetValue(e.Name, out var en) ? en : true,
+                var policy = _widgetManager.GetPermissionPolicy(e.Name);
+                return new
+                {
+                    e.Name,
+                    Title = L.T(e.Title),
+                    e.Icon,
+                    e.Cols,
+                    Category = L.T(e.Category),
+                    e.Permission,
+                    e.AdminOnly,
+                    PermissionMode = policy?.Mode ?? "inherit",
+                    PermissionRoleIds = policy?.RoleIds ?? [],
+                    e.Sort,
+                    Enable = enabled.TryGetValue(e.Name, out var en) ? en : true,
+                };
             }),
             groupOrder,
             groupItems,
         });
+    }
+
+    /// <summary>可配置的角色选项</summary>
+    /// <returns>启用角色列表</returns>
+    [EntityAuthorize(PermissionFlags.Detail)]
+    [HttpGet]
+    public ActionResult Roles()
+    {
+        CheckAdmin();
+
+        var roles = Role.FindAllWithCache()
+            .Where(e => e.Enable)
+            .OrderByDescending(e => e.IsSystem)
+            .ThenBy(e => e.Sort)
+            .ThenBy(e => e.Name)
+            .Select(e => new { id = e.Id, name = e.Name, isSystem = e.IsSystem })
+            .ToList();
+        return Json(0, null, roles);
+    }
+
+    /// <summary>保存部件角色可见性策略</summary>
+    /// <param name="name">部件名</param>
+    /// <param name="mode">inherit、all、roles 或 none</param>
+    /// <param name="roleIds">指定角色编号</param>
+    /// <returns>操作结果</returns>
+    [HttpPost]
+    public ActionResult SavePermission(String name, String mode, IList<Int32> roleIds)
+    {
+        CheckAdmin();
+
+        if (!_widgetManager.Scan().ContainsKey(name)) return Json(1, L.T("Widget not found."));
+        if (mode.EqualIgnoreCase("roles"))
+        {
+            var validIds = Role.FindAllWithCache().Where(e => e.Enable).Select(e => e.Id).ToHashSet();
+            roleIds = (roleIds ?? []).Where(validIds.Contains).Distinct().ToList();
+        }
+
+        _widgetManager.SetPermissionPolicy(name, mode, roleIds);
+        return Json(0, null, L.T("Permission saved."));
     }
 
     /// <summary>启用或禁用部件（Parameter 表 UserId=0，分类 Widget.Enable）</summary>

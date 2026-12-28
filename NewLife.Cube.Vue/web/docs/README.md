@@ -11,6 +11,7 @@
 | 路由、菜单和应用是怎样协作的？     | [architecture/routing.md](./architecture/routing.md)                                                               |
 | 配置、请求和状态由谁负责？         | [architecture/state-and-data.md](./architecture/state-and-data.md)                                                 |
 | 新增页面、接口或主题怎样做？       | [guides/](./guides/)                                                                                               |
+| 如何注册和渲染工作台业务部件？     | [guides/workbench-widget.md](./guides/workbench-widget.md)                                                         |
 | 新增 / 改写一个通用组件（含样式）？ | [guides/add-component.md](./guides/add-component.md) + [standards/ui-spec.md](./standards/ui-spec.md)             |
 | 新增一个接口 / API？               | [guides/add-api.md](./guides/add-api.md)                                                                           |
 | 新代码必须遵守什么？               | [standards/](./standards/)（总纲见 [frontend-testable-development.md](./standards/frontend-testable-development.md)） |

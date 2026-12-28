@@ -10,6 +10,7 @@ import {
   asRecord,
   extractLink,
   formatCell,
+  getWorkbenchFieldLabel,
   isExternalLink,
   normalizeCols,
   normalizeKpiColor,
@@ -89,5 +90,21 @@ describe('asRecord — 弱类型数据收窄', () => {
     expect(asRecord([1, 2])).toEqual({});
     expect(asRecord('x')).toEqual({});
     expect(asRecord(null)).toEqual({});
+  });
+});
+
+describe('getWorkbenchFieldLabel — 协议字段多语言标题', () => {
+  it('登记字段使用翻译结果，未知业务字段保留原始键名', () => {
+    const translate = (key: string) =>
+      ({
+        'workbench.fieldMessage': '说明',
+        'workbench.fieldCheckedAt': '检查时间',
+        'workbench.fieldSource': '来源',
+      })[key] ?? key;
+
+    expect(getWorkbenchFieldLabel('message', translate)).toBe('说明');
+    expect(getWorkbenchFieldLabel('checkedAt', translate)).toBe('检查时间');
+    expect(getWorkbenchFieldLabel('source', translate)).toBe('来源');
+    expect(getWorkbenchFieldLabel('orderNo', translate)).toBe('orderNo');
   });
 });

@@ -445,6 +445,25 @@ public class WidgetLayoutTests : IDisposable
         Assert.Null(_manager.GetGroupItemOrder("不存在的组"));
     }
 
+    [Fact(DisplayName = "部件角色策略_指定角色可见并可恢复代码默认")]
+    public void PermissionPolicy_Roundtrip()
+    {
+        const String name = "WidgetPermissionTest";
+        var info = new WidgetAttribute(name, "测试") { Permission = "默认角色" };
+
+        _manager.SetPermissionPolicy(name, "roles", new[] { 12, 18 });
+        var policy = _manager.GetPermissionPolicy(name);
+        Assert.NotNull(policy);
+        Assert.Equal("roles", policy!.Mode);
+        Assert.Equal(new[] { 12, 18 }, policy.RoleIds);
+        Assert.True(_manager.IsVisible(info, new[] { "其它角色" }, new[] { 18 }, false));
+        Assert.False(_manager.IsVisible(info, new[] { "默认角色" }, new[] { 9 }, false));
+
+        _manager.SetPermissionPolicy(name, "inherit", null!);
+        Assert.Null(_manager.GetPermissionPolicy(name));
+        Assert.True(_manager.IsVisible(info, new[] { "默认角色" }, new[] { 9 }, false));
+    }
+
     [Fact(DisplayName = "GetWidgets_组内配置覆盖默认Sort顺序")]
     public void GetWidgets_GroupItemOrder_Applied()
     {

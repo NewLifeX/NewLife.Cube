@@ -360,12 +360,13 @@ public class IndexController : ControllerBaseX, IPageDataContext
         // KPI 指标（Widget 部件驱动，与 MVC 工作台同一套内置部件，增删内置部件自动同步）。
         // 默认排序走 WidgetManager（外部业务组件在魔方内置前，KPI 簇内业务新卡自然上浮）；用户隐藏项分到 hiddenKpis，供前端恢复面板
         var roleNames = user?.Roles?.Select(e => e.Name).ToList();
+        var roleIds = user?.Roles?.Select(e => e.Id).ToList();
         var isAdmin = user?.Roles.Any(e => e.IsSystem) == true;
         var wm = _widgetManager;
         var layout = user != null ? wm.GetLayout(user.Id) : new Dictionary<String, WidgetLayout>();
         var kpis = new List<Object>();
         var hiddenKpis = new List<Object>();
-        var kpiWidgets = wm.Scan().Values.Where(e => e.WidgetType == WidgetTypes.Kpi && wm.IsVisible(e, roleNames, isAdmin) && wm.IsEnabled(e));
+        var kpiWidgets = wm.Scan().Values.Where(e => e.WidgetType == WidgetTypes.Kpi && wm.IsVisible(e, roleNames, roleIds, isAdmin) && wm.IsEnabled(e));
         foreach (var info in wm.SortByDefault(kpiWidgets))
         {
             var d = wm.GetData(info);
@@ -442,11 +443,11 @@ public class IndexController : ControllerBaseX, IPageDataContext
             data = info.WidgetType == WidgetTypes.Chart ? null : wm.GetData(info),
         };
 
-        var widgets = wm.GetWidgets(roleNames, isAdmin, user?.Id ?? 0)
+        var widgets = wm.GetWidgets(roleNames, isAdmin, user?.Id ?? 0, roleIds)
             .Where(e => e.WidgetType != WidgetTypes.Kpi)
             .Select(BuildWidgetItem)
             .ToList();
-        var hiddenWidgets = wm.GetHiddenWidgets(user?.Id ?? 0, roleNames, isAdmin)
+        var hiddenWidgets = wm.GetHiddenWidgets(user?.Id ?? 0, roleNames, isAdmin, roleIds)
             .Where(e => e.WidgetType != WidgetTypes.Kpi)
             .Select(BuildWidgetItem)
             .ToList();

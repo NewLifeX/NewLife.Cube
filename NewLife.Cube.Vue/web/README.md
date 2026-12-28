@@ -152,6 +152,7 @@ pnpm lint           # ESLint
 | `cube-layout`        | 新增 / 注册 / 切换页面布局（`registerLayout` + CSS Token 规范）                        | 自定义布局、切换布局     |
 | `cube-lov`           | LOV 值集（枚举 / 列表下拉）全链路配置                                                  | 配置值集、枚举下拉       |
 | `cube-page-override` | Section 机制覆盖 / 扩展框架组件（搜索栏 / 表格 / 工具栏 / 表单字段…）                  | 覆盖页面区块、自定义组件 |
+| `workbench-widget`   | 工作台业务部件的后端注册、角色策略与 Vue 渲染器                                      | 工作台部件扩展 |
 | `modal-organize`     | 命令式弹窗组织规范（`.vue` + `openXxx.ts` 成对放置）                                   | 弹窗放哪、弹窗结构       |
 
 > 详细步骤见各 `SKILL.md`。

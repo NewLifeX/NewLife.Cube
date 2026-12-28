@@ -19,6 +19,26 @@ export function formatCell(value: unknown): string {
   }
 }
 
+const WORKBENCH_FIELD_LABEL_KEYS: Record<string, string> = {
+  message: 'workbench.fieldMessage',
+  checkedAt: 'workbench.fieldCheckedAt',
+  source: 'workbench.fieldSource',
+};
+
+/**
+ * 返回通用部件字段的界面标题。
+ *
+ * 业务部件仍可返回任意字段。已登记的框架协议字段使用多语言词表，
+ * 未登记字段保留原始键名，避免猜测业务语义。
+ */
+export function getWorkbenchFieldLabel(key: string, translate?: (key: string) => string): string {
+  const messageKey = WORKBENCH_FIELD_LABEL_KEYS[key];
+  if (!messageKey || !translate) return key;
+
+  const label = translate(messageKey);
+  return label && label !== messageKey ? label : key;
+}
+
 /**
  * 从后端 KV 值中提取链接
  *

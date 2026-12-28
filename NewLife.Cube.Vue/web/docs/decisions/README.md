@@ -8,3 +8,4 @@ ADR 记录仍会影响后续工作的关键取舍。每篇 ADR 固定包含：�
 | [0002](./0002-menu-driven-routing-and-section-overrides.md) | 已采纳 | 菜单驱动动态路由，业务页面与 Section 覆盖按约定发现 |
 | [0003](./0003-element-plus-tailwind-design-system.md)       | 已采纳 | Element Plus 管外观，Tailwind 管页面布局            |
 | [0004](./0004-controller-first-crud-and-progressive-override.md) | 已采纳 | 控制器优先提供 CRUD，业务差异按覆盖层级递进 |
+| [0006](./0006-workbench-widget-extension.md) | 已实施 | 工作台部件的角色策略与 Vue 业务渲染器 |
