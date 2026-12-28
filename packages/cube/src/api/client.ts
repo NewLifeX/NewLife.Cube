@@ -49,9 +49,9 @@ function normalizeLoginResult(data: LoginResult): LoginResult {
 /** 需要归一化登录结果的 URL 路径后缀 */
 const LOGIN_RESULT_PATHS = ['/Auth/Login', '/Auth/Register', '/Auth/Refresh', '/Sso/WxMiniLogin', '/Sso/WxAppLogin'];
 
-/** 登录交互状态码：保留原始响应给业务层继续完成验证码/MFA流程。 */
+/** 登录交互状态码：保留原始响应给业务层继续完成验证码/MFA流程或展示账号禁用提示。 */
 function isInteractiveAuthResponse(res: ApiResponse): boolean {
-  return res.code === -6 || res.code === -7;
+  return res.code === -6 || res.code === -7 || res.code === -8;
 }
 
 /**

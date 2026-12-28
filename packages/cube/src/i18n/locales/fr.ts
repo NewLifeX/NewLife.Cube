@@ -954,6 +954,7 @@ export default {
   'login.otherMethods': 'Autres méthodes de connexion',
   'login.loginSuccess': 'Connecté, redirection...',
   'login.loginFailed': 'Échec de la connexion, vérifiez le nom d\'utilisateur et le mot de passe',
+  'login.accountDisabled': 'Ce compte a été désactivé et ne peut pas être utilisé pour se connecter',
   'login.registerSuccessRedirect': 'Inscription réussie, redirection...',
   'login.registerSuccess': 'Inscription réussie',
   'login.registerFailed': 'Échec de l\'inscription, réessayez plus tard',

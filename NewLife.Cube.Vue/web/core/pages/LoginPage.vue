@@ -620,7 +620,7 @@ async function sendLoginCode(): Promise<void> {
 /**
  * 统一处理登录响应
  *
- * 覆盖成功、图片验证码（-6）与 MFA（-7）三类返回分支。
+ * 覆盖成功、图片验证码（-6）、MFA（-7）与账号禁用（-8）四类返回分支。
  */
 async function applyLoginResult(
   res: Awaited<ReturnType<typeof loginByPassword>>,
@@ -645,6 +645,12 @@ async function applyLoginResult(
       await loadCaptcha();
     }
     ElMessage.warning(res.message || t('login.captchaRequired'));
+    return;
+  }
+
+  // 账号已禁用：按业务码走前端词表，不依赖后端 message 或关键词。
+  if (res.code === -8) {
+    ElMessage.error(t('login.accountDisabled'));
     return;
   }
 

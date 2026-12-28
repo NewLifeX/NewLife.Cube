@@ -876,6 +876,7 @@ export default {
   'login.otherMethods': 'Outros métodos de login',
   'login.loginSuccess': 'Conectado, redirecionando...',
   'login.loginFailed': 'Falha no login, verifique o nome de usuário e a senha',
+  'login.accountDisabled': 'Esta conta foi desativada e não pode entrar',
   'login.registerSuccessRedirect': 'Registrado, redirecionando...',
   'login.registerSuccess': 'Registrado',
   'login.registerFailed': 'Falha no registro, tente novamente mais tarde',

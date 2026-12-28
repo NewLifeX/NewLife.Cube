@@ -904,6 +904,7 @@ export default {
   'login.otherMethods': 'طرق دخول أخرى',
   'login.loginSuccess': 'تم تسجيل الدخول، جارٍ التحويل...',
   'login.loginFailed': 'فشل تسجيل الدخول، يرجى التحقق من اسم المستخدم وكلمة المرور',
+  'login.accountDisabled': 'تم تعطيل هذا الحساب ولا يمكن تسجيل الدخول به',
   'login.registerSuccessRedirect': 'تم التسجيل، جارٍ التحويل...',
   'login.registerSuccess': 'تم التسجيل',
   'login.registerFailed': 'فشل التسجيل، يرجى المحاولة لاحقًا',

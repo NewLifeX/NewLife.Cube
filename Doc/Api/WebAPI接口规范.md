@@ -96,7 +96,7 @@ HTTP 状态码与 body.code 双轨：
 
 ## 36.4 错误码与异常边界
 
-错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-7`）。
+错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-8`）。
 
 | 码 | 来源 | 场景 |
 |---|------|------|
@@ -106,6 +106,7 @@ HTTP 状态码与 body.code 双轨：
 | -3 ~ -5 | `CubeCode` | 远程调用失败 / 需重新登录 / 内部错误 |
 | -6 | `CubeCode.CaptchaRequired` | 登录需要图形验证码，`data` 含 `captchaId`/`image`/`captchaUrl` |
 | -7 | `CubeCode.MfaRequired` | 账号密码正确但已开启 MFA，`data` 含 `mfaToken`；前端携 `mfaToken + code` 调 `POST /Mfa/Verify` |
+| -8 | `CubeCode.AccountDisabled` | 用户存在但已禁用（`Enable=false`），不下发登录令牌 |
 | 401 / 403 | `ApiCode.Unauthorized` / `Forbidden` | 认证 / 授权失败（HTTP 同步） |
 | 404 | `ApiCode.NotFound` | 删除不存在的记录 |
 | 500 | `ApiCode.InternalServerError` | `XException` 及其它非 `ApiException` 异常 |
@@ -139,7 +140,7 @@ HTTP 状态码与 body.code 双轨：
 
 | 码段 | 归属 | 用途 |
 |------|------|------|
-| `-1` ~ `-7` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码/二步验证 |
+| `-1` ~ `-8` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码/二步验证/账号禁用 |
 | `1` ~ `999` | — | 保留，未分配 |
 | `1000` ~ `9999` | — | 魔方自身未占用；留给业务系统 |
 

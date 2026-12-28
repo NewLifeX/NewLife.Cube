@@ -876,6 +876,7 @@ export default {
   'login.otherMethods': 'Другие способы входа',
   'login.loginSuccess': 'Вход выполнен, перенаправление...',
   'login.loginFailed': 'Ошибка входа, проверьте имя пользователя и пароль',
+  'login.accountDisabled': 'Эта учетная запись отключена и не может войти',
   'login.registerSuccessRedirect': 'Регистрация завершена, перенаправление...',
   'login.registerSuccess': 'Регистрация завершена',
   'login.registerFailed': 'Ошибка регистрации, повторите позже',

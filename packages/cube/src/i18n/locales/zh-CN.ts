@@ -1016,6 +1016,7 @@ export default {
   'login.otherMethods': '其他登录方式',
   'login.loginSuccess': '登录成功，正在跳转...',
   'login.loginFailed': '登录失败，请检查用户名和密码',
+  'login.accountDisabled': '账号已被禁用，无法登录',
   'login.registerSuccessRedirect': '注册成功，正在跳转...',
   'login.registerSuccess': '注册成功',
   'login.registerFailed': '注册失败，请稍后重试',

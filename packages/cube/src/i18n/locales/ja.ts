@@ -876,6 +876,7 @@ export default {
   'login.otherMethods': 'その他のログイン方法',
   'login.loginSuccess': 'ログインしました。リダイレクトしています...',
   'login.loginFailed': 'ログインに失敗しました。ユーザー名とパスワードを確認してください',
+  'login.accountDisabled': 'このアカウントは無効化されているため、ログインできません',
   'login.registerSuccessRedirect': '登録しました。リダイレクトしています...',
   'login.registerSuccess': '登録しました',
   'login.registerFailed': '登録に失敗しました。しばらくしてから再度お試しください',

@@ -1003,6 +1003,7 @@ export default {
   'login.otherMethods': '其他登入方式',
   'login.loginSuccess': '登入成功，正在跳轉...',
   'login.loginFailed': '登入失敗，請檢查使用者名稱與密碼',
+  'login.accountDisabled': '帳號已被停用，無法登入',
   'login.registerSuccessRedirect': '註冊成功，正在跳轉...',
   'login.registerSuccess': '註冊成功',
   'login.registerFailed': '註冊失敗，請稍後重試',

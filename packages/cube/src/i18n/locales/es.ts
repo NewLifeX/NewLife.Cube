@@ -950,6 +950,7 @@ export default {
   'login.otherMethods': 'Otros métodos de inicio de sesión',
   'login.loginSuccess': 'Sesión iniciada, redirigiendo...',
   'login.loginFailed': 'Error al iniciar sesión, compruebe el usuario y la contraseña',
+  'login.accountDisabled': 'Esta cuenta ha sido desactivada y no puede iniciar sesión',
   'login.registerSuccessRedirect': 'Registrado, redirigiendo...',
   'login.registerSuccess': 'Registrado',
   'login.registerFailed': 'Error en el registro, inténtelo más tarde',

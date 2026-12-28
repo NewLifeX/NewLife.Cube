@@ -1020,6 +1020,7 @@ export default {
   'login.otherMethods': 'Other sign-in methods',
   'login.loginSuccess': 'Signed in, redirecting...',
   'login.loginFailed': 'Sign-in failed, please check the username and password',
+  'login.accountDisabled': 'This account has been disabled and cannot sign in',
   'login.registerSuccessRedirect': 'Registered, redirecting...',
   'login.registerSuccess': 'Registered',
   'login.registerFailed': 'Registration failed, please try again later',

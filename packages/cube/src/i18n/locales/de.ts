@@ -876,6 +876,7 @@ export default {
   'login.otherMethods': 'Weitere Anmeldemethoden',
   'login.loginSuccess': 'Angemeldet, Weiterleitung...',
   'login.loginFailed': 'Anmeldung fehlgeschlagen, bitte Benutzername und Kennwort prüfen',
+  'login.accountDisabled': 'Dieses Konto wurde deaktiviert und kann nicht angemeldet werden',
   'login.registerSuccessRedirect': 'Registriert, Weiterleitung...',
   'login.registerSuccess': 'Registriert',
   'login.registerFailed': 'Registrierung fehlgeschlagen, bitte später erneut versuchen',

@@ -145,4 +145,24 @@ describe('LoginPage 图片验证码登录', () => {
 
     expect(wrapper.find('[data-cy="mfa-panel"]').exists()).toBe(true);
   });
+
+  it('通过 code=-8 展示前端多语言账号禁用提示', async () => {
+    h.loginByPassword.mockResolvedValueOnce({
+      code: -8,
+      data: null,
+      message: 'User is disabled.',
+    });
+    const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => undefined as never);
+    const wrapper = await mountPage();
+    const vm = wrapper.vm as unknown as {
+      handleLogin: (payload: { username: string; password: string }) => Promise<void>;
+    };
+
+    await vm.handleLogin({ username: 'admin', password: 'pwd' });
+    await flushPromises();
+
+    expect(error).toHaveBeenCalledWith(i18n.global.t('login.accountDisabled'));
+    expect(error).not.toHaveBeenCalledWith('User is disabled.');
+    error.mockRestore();
+  });
 });

@@ -950,6 +950,7 @@ export default {
   'login.otherMethods': '다른 로그인 방법',
   'login.loginSuccess': '로그인되었습니다. 이동 중...',
   'login.loginFailed': '로그인에 실패했습니다. 사용자 이름과 비밀번호를 확인하세요',
+  'login.accountDisabled': '이 계정은 비활성화되어 로그인할 수 없습니다',
   'login.registerSuccessRedirect': '가입이 완료되었습니다. 이동 중...',
   'login.registerSuccess': '가입 완료',
   'login.registerFailed': '가입에 실패했습니다. 나중에 다시 시도하세요',

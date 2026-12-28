@@ -221,6 +221,27 @@ test('登录交互状态 code=-7：返回完整 MFA 响应且不抛 ApiError/toa
   assert.equal(businessError, false);
 });
 
+test('登录账号禁用 code=-8：返回完整响应且不触发通用业务错误 toast', async () => {
+  const challenge = {
+    code: -8,
+    message: 'User is disabled.',
+    data: null,
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', {});
+
+  assert.deepEqual(result, challenge);
+  assert.equal(businessError, false);
+});
+
 test('POST /Auth/Login code=-1：仍抛出 ApiError', async () => {
   const { adapter } = capturingAdapter(() => ({ data: { code: -1, message: '验证码错误' } }));
   let businessCode = null;
