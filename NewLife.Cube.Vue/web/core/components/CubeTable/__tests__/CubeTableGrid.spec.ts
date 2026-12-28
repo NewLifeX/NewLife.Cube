@@ -479,14 +479,27 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     expect(setSelected).toHaveBeenCalledWith([{ Name: 'a' }]);
   });
 
-  it('应该默认给编辑与删除两个动作 当未覆盖操作列时', async () => {
+  it('应该默认只给编辑与删除两个动作 当可写且有修改权限时', async () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }, { Name: 'b' }] });
     const text = await textOf(ctx);
     expect(text).toContain('操作');
-    // 两行数据 → 每行一组按钮；设计稿操作列同时给出查看、编辑、删除
-    expect(text.match(/查看/g)?.length).toBe(2);
+    // 两行数据 → 每行一组按钮；可编辑时只在「查看 / 编辑」中给「编辑」，不得重复入口
+    expect(text).not.toContain('查看');
     expect(text.match(/编辑/g)?.length).toBe(2);
     expect(text.match(/删除/g)?.length).toBe(2);
+  });
+
+  it('应该点击编辑打开编辑弹窗且不出现查看 当可写且有修改权限时', async () => {
+    const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
+    const openEdit = vi.fn(async () => undefined);
+    ctx.openEdit = openEdit;
+    const wrapper = await mountGrid(ctx);
+    expect(wrapper.text()).not.toContain('查看');
+
+    const editButton = wrapper.findAll('button').find((b) => b.text().includes('编辑'));
+    expect(editButton).toBeTruthy();
+    await editButton!.trigger('click');
+    expect(openEdit).toHaveBeenCalledWith({ Name: 'a' });
   });
 
   it('应该在无编辑权限时把首键换成查看 当用户只有查看权限时', async () => {
@@ -510,12 +523,19 @@ describe('CubeTableGrid 勾选列与操作列', () => {
       list: [{ Name: 'a' }],
       setting: { isReadOnly: true },
     });
-    const text = await textOf(ctx);
+    const openView = vi.fn(async () => undefined);
+    ctx.openView = openView;
+    const wrapper = await mountGrid(ctx);
+    const text = wrapper.text();
     // 只读页仍需查看详情（对齐 MVC 只读列表），但后端没有写入端点，编辑/删除必须收掉
     expect(text).toContain('操作');
     expect(text).toContain('查看');
     expect(text).not.toContain('编辑');
     expect(text).not.toContain('删除');
+
+    const viewButton = wrapper.findAll('button').find((b) => b.text().includes('查看'));
+    await viewButton!.trigger('click');
+    expect(openView).toHaveBeenCalledWith({ Name: 'a' });
   });
 
   it('应该让删除按钮走确认动作而不是直连引擎 当用户点删除时', async () => {
@@ -569,14 +589,14 @@ describe('CubeTableGrid 勾选列与操作列', () => {
   });
 
   it('应该按动作文案自适应列宽 当未显式指定 actionWidth 时', async () => {
-    // 内置三键（查看/编辑/删除）按中文文案估算；固定 56/单元放不下英文 Delete
+    // 内置两键（编辑/删除）按中文文案估算；固定 56/单元会按偏窄的下限处理
     const ctx = makeFakeCtx({
       listFields: [{ ...FIELDS.name, minWidth: 120, maxWidth: 160 }],
       list: [{ Name: 'a' }],
     });
     const wrapper = await mountGrid(ctx);
-    expect(actionWidthOf(wrapper)).toBe(220);
-    expect(actionMinWidthOf(wrapper)).toBe(220);
+    expect(actionWidthOf(wrapper)).toBe(152);
+    expect(actionMinWidthOf(wrapper)).toBe(152);
     expect(actionClassNameOf(wrapper)).toBe('ctg-action-column');
     expect(wrapper.findComponent({ name: 'ElTable' }).props('tableLayout')).toBe('auto');
   });
@@ -591,10 +611,12 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
     const extra = { key: 'dispatch', label: '派工', onClick: vi.fn() };
     const wrapper = await mountGrid(ctx, { props: { extraRowActions: [extra] } });
-    // 内置已是查看/编辑/删除三键，追加「派工」后进入更多菜单
-    expect(wrapper.text()).toContain('查看');
-    expect(wrapper.text()).toContain('更多');
-    expect(actionWidthOf(wrapper)).toBe(288);
+    // 内置是编辑/删除两键，追加「派工」后恰好三键全部直显，不出现空的「更多」
+    expect(wrapper.text()).not.toContain('查看');
+    expect(wrapper.text()).toContain('编辑');
+    expect(wrapper.text()).toContain('派工');
+    expect(wrapper.text()).not.toContain('更多');
+    expect(actionWidthOf(wrapper)).toBe(220);
   });
 
   it('应该只露前 3 个加更多 当单行动作超过 3 个时', async () => {
@@ -604,14 +626,15 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const wrapper = await mountGrid(ctx, { props: { extraRowActions: [dispatch, suspend] } });
     const text = wrapper.text();
     expect(text).toContain('更多');
-    expect(text).toContain('查看');
+    expect(text).toContain('编辑');
+    expect(text).toContain('派工');
+    expect(text).not.toContain('查看');
     // 追加动作收进下拉（popper 未展开不渲染）
     expect(text).not.toContain('停用');
-    expect(text).not.toContain('派工');
     // 列宽按 4 个单元封顶（3 个直接动作 + 「更多」），不再随动作数继续增长
     expect(actionWidthOf(wrapper)).toBe(288);
     // 下拉 command 接回原动作回调，带的是本行数据
-    wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', 1);
+    wrapper.findComponent({ name: 'ElDropdown' }).vm.$emit('command', 0);
     await nextTick();
     expect(suspend.onClick).toHaveBeenCalledWith({ Name: 'a' });
     expect(dispatch.onClick).not.toHaveBeenCalled();
@@ -679,6 +702,47 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     const wrapper = await mountGrid(ctx);
     wrapper.findComponent({ name: 'ElTable' }).vm.$emit('row-dblclick', { Name: 'a' });
     await nextTick();
+    expect(openEdit).not.toHaveBeenCalled();
+  });
+
+  it('应该双击进入查看而不是编辑 当页面只读时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.name],
+      list: [{ Name: 'a' }],
+      setting: { enableTableDoubleClick: true, isReadOnly: true },
+    });
+    const openEdit = vi.fn(async () => undefined);
+    const openView = vi.fn(async () => undefined);
+    ctx.openEdit = openEdit;
+    ctx.openView = openView;
+    const wrapper = await mountGrid(ctx);
+    wrapper.findComponent({ name: 'ElTable' }).vm.$emit('row-dblclick', { Name: 'a' });
+    await nextTick();
+    expect(openView).toHaveBeenCalledWith({ Name: 'a' });
+    expect(openEdit).not.toHaveBeenCalled();
+  });
+
+  it('应该双击进入查看而不是编辑 当用户没有编辑权限时', async () => {
+    setActivePinia(createPinia());
+    const user = useUserStore();
+    user.userInfo = { permission: '5#1', isSystemAdmin: false };
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.name],
+      list: [{ Name: 'a' }],
+      setting: {
+        enableTableDoubleClick: true,
+        menuId: 5,
+        requiredPermissions: { update: 4, delete: 8 },
+      },
+    });
+    const openEdit = vi.fn(async () => undefined);
+    const openView = vi.fn(async () => undefined);
+    ctx.openEdit = openEdit;
+    ctx.openView = openView;
+    const wrapper = await mountGrid(ctx);
+    wrapper.findComponent({ name: 'ElTable' }).vm.$emit('row-dblclick', { Name: 'a' });
+    await nextTick();
+    expect(openView).toHaveBeenCalledWith({ Name: 'a' });
     expect(openEdit).not.toHaveBeenCalled();
   });
 });

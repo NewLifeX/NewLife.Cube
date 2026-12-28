@@ -412,24 +412,30 @@ const slotName = (column: CubeColumnView) => `col-${column.key}`;
 const fieldRendererOf = (column: CubeColumnView) => resolveFieldRenderer(column.field);
 
 /**
- * 内置行操作：首键在「编辑 / 查看」里二选一，删除走确认层不直连引擎。
+ * 内置行操作：主操作在「编辑 / 查看」里二选一，删除走确认层不直连引擎。
  *
- * 有写权限的用户点开的就是编辑弹窗，再摆一个只读的「查看」是重复入口；
- * 没写权限（或整页只读，后端没有写入端点）时首键退回「查看」，保留详情入口。
+ * 对齐 MVC `_List_Data_Action`：页面可写且有修改权限时只给「编辑」；
+ * 整页只读或没有修改权限时降级为「查看」，保留详情入口。两者互斥，不再并列。
  */
+const canEdit = computed(() => !flags.value.readOnly && permissions.canUpdate.value);
 const builtinRowActions = computed<CubeRowAction[]>(() => {
-  const canEdit = !flags.value.readOnly && permissions.canUpdate.value;
   const actions: CubeRowAction[] = [
-    { key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) },
+    canEdit.value
+      ? { key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) }
+      : { key: '__view', label: t('perm.detail'), icon: View, type: 'primary', onClick: (row) => void props.ctx.openView(row) },
   ];
-  if (canEdit) {
-    actions.push({ key: '__edit', label: t('button.edit'), icon: Edit, type: 'primary', onClick: (row) => void props.ctx.openEdit(row) });
-  }
   if (!flags.value.readOnly && permissions.canDelete.value) {
     actions.push({ key: '__remove', label: t('button.delete'), icon: Delete, type: 'danger', onClick: (row) => void props.actions.removeRow(row) });
   }
   return actions;
 });
+
+/** 双击与操作列同一口径：可编辑进编辑，否则进查看（对齐 MVC 首个 `.editcell` 链接）。 */
+function onRowDblClick(row: Record<string, unknown>): void {
+  if (!flags.value.doubleClickEdit) return;
+  if (canEdit.value) void props.ctx.openEdit(row);
+  else void props.ctx.openView(row);
+}
 
 /** 某一行的完整动作列表：内置在前、业务追加在后，行级不可见的剔除 */
 const rowActionsOf = (row: Record<string, unknown>): CubeRowAction[] => [
@@ -438,7 +444,7 @@ const rowActionsOf = (row: Record<string, unknown>): CubeRowAction[] => [
 ];
 
 // 列宽取当前页各行动作数的最大值：个别行藏了动作不至于把「更多」挤变形；
-// 列表为空时按内置三键给宽。宽度按按钮文案估算，换语言不会把「删除」挤成「删除…」
+// 列表为空时按内置动作给宽。宽度按按钮文案估算，换语言不会把「删除」挤成「删除…」
 const actionLayout = computed(() => {
   const all = rows.value.map((row) => rowActionsOf(row));
   const widest = all.reduce<CubeRowAction[]>(
@@ -567,7 +573,7 @@ function summaryMethod({ columns: tableColumns }: { columns: Array<{ property?: 
     :style="{ '--ctg-action-width': resolvedActionWidth + 'px' }"
     class="ctg"
     @selection-change="(sel: Record<string, unknown>[]) => ctx.setSelected(sel)"
-    @row-dblclick="(row: Record<string, unknown>) => flags.doubleClickEdit && void ctx.openEdit(row)"
+    @row-dblclick="onRowDblClick"
   >
     <template #empty>
       <slot name="empty">
