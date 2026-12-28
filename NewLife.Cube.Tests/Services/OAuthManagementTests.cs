@@ -136,6 +136,27 @@ public class OAuthManagementTests
         var miss = OAuthConfig.Search(Unique("missing"), DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1), null!, new PageParameter { PageIndex = 1, PageSize = 10 });
         Assert.DoesNotContain(miss, e => e.Id == config.Id);
     }
+
+    [Fact(DisplayName = "OAuth配置_关键字搜索不匹配应用密钥")]
+    public void OAuthConfig_Search_ExcludesSecret()
+    {
+        var name = Unique("secretSearch");
+        var config = CreateConfig(0, name, 0);
+        var secret = config.Secret;
+        try
+        {
+            var start = DateTime.Now.AddDays(-1);
+            var end = DateTime.Now.AddDays(1);
+            var page = new PageParameter { PageIndex = 1, PageSize = 100 };
+
+            Assert.DoesNotContain(OAuthConfig.Search(name, start, end, secret, page), e => e.Id == config.Id);
+            Assert.Contains(OAuthConfig.Search(name, start, end, config.AppId, page), e => e.Id == config.Id);
+        }
+        finally
+        {
+            config.Delete();
+        }
+    }
     #endregion
 
     #region OAUTH-5 用户链接

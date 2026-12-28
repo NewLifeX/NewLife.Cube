@@ -132,7 +132,7 @@ public partial class OAuthLog : Entity<OAuthLog>
         if (connectId >= 0) exp &= _.ConnectId == connectId;
         if (userId >= 0) exp &= _.UserId == userId;
         exp &= _.UpdateTime.Between(start, end);
-        if (!key.IsNullOrEmpty()) exp &= _.Action.Contains(key) | _.RedirectUri.Contains(key) | _.ResponseType.Contains(key) | _.Scope.Contains(key) | _.State.Contains(key) | _.AccessToken.Contains(key) | _.RefreshToken.Contains(key) | _.Remark.Contains(key) | _.CreateIP.Contains(key);
+        if (!key.IsNullOrEmpty()) exp &= _.Action.Contains(key) | _.RedirectUri.Contains(key) | _.ResponseType.Contains(key) | _.Scope.Contains(key) | _.State.Contains(key) | _.Remark.Contains(key) | _.CreateIP.Contains(key);
 
         return FindAll(exp, page);
     }

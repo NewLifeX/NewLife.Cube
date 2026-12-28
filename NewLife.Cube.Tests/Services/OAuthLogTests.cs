@@ -76,6 +76,39 @@ public class OAuthLogTests
         Assert.DoesNotContain(outside, e => e.Id == hit.Id);
     }
 
+    [Fact(DisplayName = "OAuth日志_关键字搜索不匹配访问令牌与刷新令牌")]
+    public void OAuthLog_Search_ExcludesTokens()
+    {
+        using var _ = TestConnections.Use("Cube", "MapTo=Membership");
+        var provider = Unique("TokenSearch");
+        var action = Unique("Action");
+        var accessToken = Unique("Access");
+        var refreshToken = Unique("Refresh");
+        var log = new OAuthLog
+        {
+            Provider = provider,
+            Action = action,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            Success = true,
+        };
+        log.Insert();
+        try
+        {
+            var start = DateTime.Now.AddHours(-1);
+            var end = DateTime.Now.AddHours(1);
+            var page = new PageParameter { PageIndex = 1, PageSize = 100 };
+
+            Assert.DoesNotContain(OAuthLog.Search(provider, -1, -1, start, end, accessToken, page), e => e.Id == log.Id);
+            Assert.DoesNotContain(OAuthLog.Search(provider, -1, -1, start, end, refreshToken, page), e => e.Id == log.Id);
+            Assert.Contains(OAuthLog.Search(provider, -1, -1, start, end, action, page), e => e.Id == log.Id);
+        }
+        finally
+        {
+            log.Delete();
+        }
+    }
+
     [Fact(DisplayName = "OAuth日志_受限清理匿名旧日志并保留最近记录")]
     public void OAuthLog_DeleteAnonymousBefore_RemovesOldRows()
     {
