@@ -59,12 +59,40 @@ test.describe('系统管理静态页', () => {
     await page.goto('/Admin/Db');
     await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
 
-    // 数据库清单：名称/类型/版本/驱动/驱动版本/实体数/表数/备份数/操作
-    const row = page.locator('.el-table__body tr').first();
+    // 数据库清单：名称/连接串/类型/版本（驱动版本合并在驱动列）/实体数/表数/备份数/操作
+    const list = page.locator('.db-page .db-list-table');
+    const row = list.locator('.el-table__body tr').first();
     await expect(row).toBeVisible({ timeout: 20000 });
-    expect(await page.locator('.el-table th').count()).toBeGreaterThanOrEqual(9);
-    // 表/实体数量列本身可点开结构页，动作列只保留差异、压缩、备份、备份压缩、下载表结构
-    expect(await row.locator('button').count()).toBeGreaterThanOrEqual(5);
+    expect(await list.locator('th').count()).toBeGreaterThanOrEqual(9);
+    // 行内只保留“模型差异”主操作和“更多”下拉触发器
+    await expect(row.locator('.row-actions button')).toHaveCount(2);
+    const overflow = await list.evaluate((table) => {
+      const scroller = table.querySelector('.el-scrollbar__wrap') as HTMLElement | null;
+      return scroller ? scroller.scrollWidth - scroller.clientWidth : 0;
+    });
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    // 连接串详情入口保留：点击行内查看按钮仍打开已脱敏连接串弹窗
+    await row.locator('.conn-more').click();
+    const connDialog = page.locator('.el-dialog:visible');
+    await expect(connDialog.locator('.conn-full')).toBeVisible();
+    await connDialog.locator('.el-dialog__footer button').click();
+    await expect(connDialog).toBeHidden();
+
+    // 备份/压缩/下载收进“更多”菜单，点击菜单项仍正常触发对应操作
+    let backupRequested = false;
+    await page.route('**/api/Admin/Db/Backup*', async (route) => {
+      backupRequested = true;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ code: 0, data: [] }),
+      });
+    });
+    await row.locator('[data-action="more"]').click();
+    await expect(page.locator('.el-dropdown-menu__item:visible')).toHaveCount(4);
+    await page.locator('.el-dropdown-menu__item[data-action="backup"]:visible').click();
+    await expect.poll(() => backupRequested).toBe(true);
 
     // 表结构弹窗：点行内「表数」链接；表较多时默认折叠，先展开第一项再看列清单
     await row.locator('.el-link').last().click();
@@ -76,7 +104,7 @@ test.describe('系统管理静态页', () => {
     }
     await expect(page.locator('.schema-table').first()).toBeVisible({ timeout: 20000 });
     // 关闭后内容仍留在 DOM（v-show），只能断言不可见
-    await page.locator('.el-dialog__footer button').first().click();
+    await page.locator('.el-dialog:visible .el-dialog__footer button').first().click();
     await expect(page.locator('.schema-table').first()).toBeHidden({ timeout: 10000 });
 
     // 模型差异弹窗（动作列第一个按钮）：用稳定的两类差异验证默认折叠、展开与复制
@@ -117,7 +145,7 @@ test.describe('系统管理静态页', () => {
         }),
       });
     });
-    await row.locator('button').nth(0).click();
+    await row.locator('[data-action="diff"]').click();
     const diffDialog = page.locator('.el-dialog').filter({ hasText: /Model differences|模型差异/ });
     await expect(diffDialog.locator('.diff-list .el-collapse-item').first()).toBeVisible({ timeout: 20000 });
     const diffItems = diffDialog.locator('.diff-list .el-collapse-item');

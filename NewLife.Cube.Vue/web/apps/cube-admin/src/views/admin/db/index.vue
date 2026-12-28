@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
 import type { DbColumnView, DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
+import DatabaseListTable from './components/DatabaseListTable.vue';
 import ModelDiffDialog from './components/ModelDiffDialog.vue';
 import { useDbAdmin } from './useDbAdmin';
 
@@ -60,57 +61,17 @@ onMounted(() => loadDatabases());
         </div>
       </template>
 
-      <el-table v-loading="loading" :data="databases" size="small" border>
-        <el-table-column prop="name" :label="t('common.name')" min-width="140" />
-        <el-table-column prop="connStr" :label="t('db.connection')" min-width="360" max-width="460">
-          <template #default="{ row }">
-            <div class="conn-cell">
-              <el-tooltip :content="row.connStr || '-'" placement="top" :show-after="300">
-                <span class="conn-text">{{ row.connStr || '-' }}</span>
-              </el-tooltip>
-              <el-link v-if="row.connStr" type="primary" class="conn-more" @click="showConnection(row as DbItemView)">
-                {{ t('db.connectionDetail') }}
-              </el-link>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="typeName" :label="t('db.type')" width="120" />
-        <el-table-column prop="version" :label="t('db.version')" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="driver" :label="t('db.driver')" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="driverVersion" :label="t('db.driverVersion')" width="120" />
-
-        <el-table-column :label="t('db.entities')" width="90" align="center">
-          <template #default="{ row }">
-            <el-link type="primary" @click="openSchema('entities', row.name)">{{ row.entities }}</el-link>
-          </template>
-        </el-table-column>
-        <el-table-column :label="t('db.tables')" width="90" align="center">
-          <template #default="{ row }">
-            <el-link type="primary" @click="openSchema('tables', row.name)">{{ row.tables }}</el-link>
-          </template>
-        </el-table-column>
-        <el-table-column prop="backups" :label="t('db.backups')" width="90" align="center" />
-
-        <!-- 表/实体数量已可直接点击，动作列不再重复入口 -->
-        <el-table-column :label="t('common.actions')" width="420" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="openDiff(row.name)">{{ t('db.viewDiff') }}</el-button>
-            <el-button link type="primary" :loading="acting === `${row.name}:compact`" @click="compact(row.name)">
-              {{ t('db.compact') }}
-            </el-button>
-            <el-button link type="primary" :loading="acting === `${row.name}:backup`" @click="backup(row.name, false)">
-              {{ t('db.backup') }}
-            </el-button>
-            <el-button link type="primary" :loading="acting === `${row.name}:compress`" @click="backup(row.name, true)">
-              {{ t('db.backupAndCompress') }}
-            </el-button>
-            <!-- 下载走接口返回的二进制，按钮始终可点，失败时提示原因 -->
-            <el-button link type="primary" :loading="acting === `${row.name}:download`" @click="downloadSchema(row.name)">
-              {{ t('db.downloadSchema') }}
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <DatabaseListTable
+        :items="databases"
+        :loading="loading"
+        :acting="acting"
+        @open-schema="openSchema"
+        @open-diff="openDiff"
+        @show-connection="showConnection"
+        @compact="compact"
+        @backup="backup"
+        @download="downloadSchema"
+      />
     </el-card>
 
     <el-dialog v-model="connVisible" :title="`${t('db.connection')} - ${connRow?.name ?? ''}`" width="680px">
@@ -222,30 +183,6 @@ onMounted(() => loadDatabases());
   font-size: 12px;
   font-weight: 400;
   color: var(--el-text-color-secondary);
-}
-
-.conn-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.conn-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12px;
-}
-
-.conn-more {
-  flex: none;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 .conn-full {
