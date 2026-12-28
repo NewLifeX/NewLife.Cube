@@ -210,6 +210,20 @@ public class FileController : ControllerBaseX
         var inf = GetFile(r) as FileSystemInfo ?? GetDirectory(r);
         if (inf == null) return null;
 
+        return CreateItem(inf);
+    }
+
+    /// <summary>为已枚举的直接子项创建列表项。普通子项只需复用父目录的规范化路径；链接项仍逐项校验真实目标</summary>
+    private FileItem GetListItem(FileSystemInfo inf, String realDir)
+    {
+        if (inf.Attributes.Has(FileAttributes.ReparsePoint)) return GetItem(inf.FullName);
+        if (!IsInsideRoot(Path.Combine(realDir, inf.Name))) return null;
+
+        return CreateItem(inf);
+    }
+
+    private FileItem CreateItem(FileSystemInfo inf)
+    {
         var fi = new FileItem
         {
             Name = inf.Name,
@@ -234,31 +248,9 @@ public class FileController : ControllerBaseX
             // 与 ACE 一致：扩展名转大写作为类型，不同大小写的同名扩展名各算一种
             fi.Type = f.Extension.Trim('.').ToUpperInvariant();
         }
-        else if (inf is DirectoryInfo di)
-        {
-            fi.Size = GetSize(di, 3).ToGMK();
-        }
+        // 目录大小需要递归遍历子文件，大目录会让“列目录”变成数秒级 IO；列表只展示文件大小，目录留空。
 
         return fi;
-    }
-
-    private Int64 GetSize(DirectoryInfo di, Int32 level)
-    {
-        var size = 0L;
-        foreach (var item in di.GetFiles())
-        {
-            size += item.Length;
-        }
-
-        if (level > 1)
-        {
-            foreach (var item in di.GetDirectories())
-            {
-                size += GetSize(item, level - 1);
-            }
-        }
-
-        return size;
     }
 
     private String GetFullName(String r) => r.TrimPrefix(Root).TrimPrefix(Root.TrimEnd(Path.DirectorySeparatorChar));
@@ -280,12 +272,13 @@ public class FileController : ControllerBaseX
 
         // 遍历所有子目录
         var fis = di.GetFileSystemInfos();
+        var realDir = CanonicalizePath(di.FullName) ?? di.FullName;
         var list = new List<FileItem>();
         foreach (var item in fis)
         {
             if (item.Attributes.Has(FileAttributes.Hidden)) continue;
 
-            var fi = GetItem(item.FullName);
+            var fi = GetListItem(item, realDir);
             if (fi == null)
             {
                 // 解析失败（越界链接等）不静默丢弃，按仓库日志约定记录后跳过

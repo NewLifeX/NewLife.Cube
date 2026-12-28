@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -747,6 +748,34 @@ public class FileControllerSecurityTests : IDisposable
 
         // 目录项不带扩展名，type 为空
         Assert.Contains("\"name\":\"dir\"", content);
+    }
+
+    [Fact(DisplayName = "文件管理：目录列表不递归统计大小，文件大小仍正常返回")]
+    public void Index_DoesNotCalculateDirectorySize()
+    {
+        WriteFile("dir-outer/child/data.bin", new String('x', 2048));
+        WriteFile("file.txt", "A");
+
+        var controller = CreateController();
+        var content = Assert.IsType<ContentResult>(controller.Index("", null)).Content!;
+
+        using var doc = JsonDocument.Parse(content);
+        JsonElement? dir = null;
+        JsonElement? file = null;
+        foreach (var item in doc.RootElement.GetProperty("data").EnumerateArray())
+        {
+            var name = item.GetProperty("name").GetString();
+            if (name == "dir-outer") dir = item;
+            if (name == "file.txt") file = item;
+        }
+
+        Assert.True(dir.HasValue);
+        Assert.True(dir.Value.GetProperty("directory").GetBoolean());
+        var dirSize = dir.Value.GetProperty("size");
+        Assert.True(dirSize.ValueKind == JsonValueKind.Null || dirSize.GetString() == "");
+
+        Assert.True(file.HasValue);
+        Assert.False(String.IsNullOrEmpty(file.Value.GetProperty("size").GetString()));
     }
 
     [Fact(DisplayName = "文件管理：删除/下载等旧接口同样拒绝根目录外链接")]
