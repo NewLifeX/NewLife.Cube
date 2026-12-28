@@ -61,7 +61,6 @@ export function redirectToLogin({ loginPageUrl: loginPageUrl2 }: { loginPageUrl?
 
   // oauthUrl 为 /Sso/Login 等无 /api 前缀的服务地址，直接使用
   const LOGIN_URL = loginPageUrl2 || loginPageUrl || oauthUrl || '/Sso/Login';
-  console.log('redirectToLogin', LOGIN_URL);
 
   const sessionData = getSession('redirectUrl');
   let cacheLocation = sessionData;

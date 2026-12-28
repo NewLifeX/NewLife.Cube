@@ -86,14 +86,8 @@ export function handleApiResponse<T = unknown>(
     errorMessage
   } = options;
 
-  console.log('=== handleApiResponse start ===');
-  console.log('response:', response);
-  console.log('response type:', typeof response);
-  console.log('response has code field:', response && typeof response === 'object' && 'code' in response);
-
   // 检查响应是否为有效对象
   if (!response || typeof response !== 'object') {
-    console.log('❌ invalid response');
     const errorMsg = errorMessage || t('response.invalidData');
     if (showErrorMessage) {
       notification.error({ message: errorMsg });
@@ -108,22 +102,10 @@ export function handleApiResponse<T = unknown>(
   }
 
   const responseObj = response as Record<string, unknown>;
-  console.log('normalized response keys:', Object.keys(responseObj));
-  console.log('responseObj.code raw:', responseObj.code);
-  console.log('responseObj.code type:', typeof responseObj.code);
 
   // 1. 检查 code 字段并判断成功状态
   const code = responseObj.code as number;
   const isSuccess = code === 0 || code === 200;
-
-  console.log('status check:', {
-    code: code,
-    codeType: typeof code,
-    codeValue: responseObj.code,
-    isCodeZero: code === 0,
-    isCode200: code === 200,
-    isSuccess: isSuccess
-  });
 
   // 2. 处理 message 字段（可能为 null 或空字符串）
   const message = (responseObj.message as string) || null;
@@ -156,22 +138,11 @@ export function handleApiResponse<T = unknown>(
   // 6. 处理 data 字段（可能是对象、数组、基本类型或 null）
   const data = responseObj.data as T;
 
-  console.log('processed data:', {
-    success: isSuccess,
-    data: data,
-    message: message,
-    page: pageInfo,
-    stat: statInfo
-  });
-
   if (isSuccess) {
     // 成功处理
-    console.log('✅ success branch');
-
     // 显示成功提示（如果 message 不为空且配置了显示成功提示）
     const displayMessage = successMessage || message;
     if (showSuccessMessage && displayMessage) {
-      console.log('show success message:', displayMessage);
       notification.success({ message: displayMessage });
     }
 
@@ -182,16 +153,12 @@ export function handleApiResponse<T = unknown>(
       page: pageInfo,
       stat: statInfo,
     };
-    console.log('✅ returned success result:', result);
     return result;
   } else {
     // 错误处理
-    console.log('❌ error branch');
-
     // 显示错误提示
     const displayMessage = errorMessage || message || t('response.operationFailed');
     if (showErrorMessage) {
-      console.log('show error message:', displayMessage);
       notification.error({ message: displayMessage });
     }
 
@@ -202,7 +169,6 @@ export function handleApiResponse<T = unknown>(
       page: pageInfo,
       stat: statInfo,
     };
-    console.log('❌ returned error result:', result);
     return result;
   }
 }
@@ -222,16 +188,7 @@ export function createApiWrapper<T = unknown, P = unknown>(
 ) {
   return async (params: P) => {
     try {
-      console.log('=== createApiWrapper call start ===');
-      console.log('params:', params);
-
       const response = await apiCall(params);
-
-      console.log('=== createApiWrapper got response ===');
-      console.log('apiCall response:', response);
-      console.log('response type:', typeof response);
-      console.log('response is array:', Array.isArray(response));
-      console.log('response has code field:', response && typeof response === 'object' && 'code' in response);
 
       return handleApiResponse(response, {
         showSuccessMessage: false, // 默认不显示成功提示

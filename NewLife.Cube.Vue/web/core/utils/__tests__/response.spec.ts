@@ -6,8 +6,10 @@
  *
  * 运行：pnpm test:unit core/utils/__tests__/response.spec.ts
  */
-import { describe, expect, it } from 'vitest';
-import { unwrapApiData } from '../response';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { handleApiResponse, unwrapApiData } from '../response';
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('unwrapApiData 业务体解包', () => {
   it('应该取出 data 当返回标准 ApiResponse 时', () => {
@@ -28,5 +30,19 @@ describe('unwrapApiData 业务体解包', () => {
     expect(unwrapApiData(undefined)).toBeUndefined();
     expect(unwrapApiData(null)).toBeUndefined();
     expect(unwrapApiData({ code: 0, data: null })).toBeUndefined();
+  });
+});
+
+describe('handleApiResponse 调试输出', () => {
+  it('应该在处理正常与失败响应时不输出调试日志', () => {
+    const spies = [
+      vi.spyOn(console, 'log'),
+      vi.spyOn(console, 'info'),
+      vi.spyOn(console, 'debug'),
+    ].map((spy) => spy.mockImplementation(() => undefined));
+
+    expect(handleApiResponse({ code: 0, data: { ok: true } }).success).toBe(true);
+    expect(handleApiResponse({ code: 500, message: 'failed' }, { showErrorMessage: false }).success).toBe(false);
+    expect(spies.map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0]);
   });
 });
