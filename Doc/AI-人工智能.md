@@ -1,13 +1,13 @@
 # AI 人工智能
 
-魔方内置 AI 能力，通过 `IAIService` 抽象层对接大语言模型，提供对话助手、系统健康诊断、日志摘要、安全周报等智能能力。AI 能力统一受 `AISwitch` 总开关控制，可在系统设置（魔方设置）中配置服务商、模型与密钥。
+魔方内置 AI 能力，通过 `IAIService` 抽象层对接大语言模型，提供对话助手、日志摘要、安全周报等智能能力，系统健康诊断由对话助手的「系统诊断」快捷指令承接。AI 能力统一受 `AISwitch` 总开关控制，可在系统设置（魔方设置）中配置服务商、模型与密钥。
 
 ## 能力总览
 
 | 能力 | 入口 | 前端入口 | 底层方法 | 状态 |
 |------|------|----------|----------|------|
 | AI 对话助手（含工具调用） | `AiController` `/Ai/AiChat`（SSE） | 右下角悬浮球：`_AiAssistant.cshtml`（MVC）/ `AiAssistant.vue`（Vue） | `IAIService.Client` + NewLife.AI `AiChatService` | ✅ 生产核心 |
-| 系统健康诊断 | `IndexController.AiDiagnose`（SSE） | 首页「AI 诊断」按钮：`ai-insight.js` `CubeAI.diagnose()` | `IAIService.DiagnoseSystemStreamAsync` | ✅ 在用 |
+| 系统健康诊断（AI 助手承接） | `/Ai/AiChat` 的「系统诊断」快捷指令 | AI 助手内的 🩺 系统诊断：`_AiAssistant.cshtml`（MVC）/ `AiAssistant.vue`（Vue） | `get_system_info` 工具 + `IAIService` | ✅ 在用 |
 | 日志摘要（定时） | `AILogSummaryJob`（CronJob，默认禁用） | 无（后台任务） | `IAIService.ChatAsync` | ✅ 可用 |
 | 安全周报（定时） | `AISecurityReportJob`（CronJob，默认禁用） | 无（后台任务） | `IAIService.ChatAsync` | ✅ 可用 |
 
@@ -75,11 +75,9 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 
 ## 系统健康诊断
 
-`IndexController.AiDiagnose`（`[HttpGet]`，`EntityAuthorize(Detail)`）以 SSE 流式输出诊断报告。首页「AI 诊断」按钮经 `ai-insight.js` 的 `CubeAI.diagnose()` 调用，弹窗打字机效果展示。
+独立 AI 诊断入口（原 E-03：`IndexController.AiDiagnose`、首页「AI 诊断」按钮、`ai-insight.js` 的 `CubeAI.diagnose()` 及专用 SSE 弹窗）已废弃并移除，**禁止恢复**。工作台、首页、欢迎横幅、快捷入口和操作菜单不再提供独立的「AI 诊断」按钮、卡片、弹窗或抽屉。
 
-- 输入：服务器运行指标（CPU / 温度 / 内存 / 工作集 / 运行时长 / 24h 错误数 / OS / 机器名）
-- 输出：SSE 事件流（`meta` / `text` / `done`）
-- 权限：需 `PermissionFlags.Detail`
+系统诊断统一由 AI 对话助手承接：用户点击「系统诊断」快捷指令或直接询问系统状态，助手通过 `get_system_info` 工具读取服务器指标（CPU / 内存 / 进程 / 系统信息），再经 `/Ai/AiChat` 的 SSE 流式输出分析与建议。MVC 与 Vue 双端一致。
 
 ## 定时任务
 
@@ -103,4 +101,5 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 | `IAIService.ChatAgentStreamAsync / ChatAgentAsync` | 无调用者后删除，工具对话编排已由 NewLife.AI `AiChatService` 承担 |
 | `IAIService.PolishNotificationAsync` + `NotificationRecordController.AiPolish` | 后端端点无前端入口，删除 |
 | `IAIService.DiagnoseSystemAsync`（非流式） | 前端统一走流式，`AiDiagnose` 去掉 `stream` 参数 |
+| `IndexController.AiDiagnose`、`ai-insight.js` 的 `CubeAI.diagnose()`、独立「AI 诊断」按钮/弹窗 | 独立 AI 诊断入口已废弃并全部移除（禁止恢复）；系统诊断改由 AI 助手的「系统诊断」快捷指令与 `get_system_info` 工具承接 |
 | `AiInsight` Action / `AiInsightDrawer.vue` / `AiPageControllerBase` / `AIVisibleAttribute` | 均已合并或删除，见架构设计.md |

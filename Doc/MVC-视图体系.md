@@ -342,7 +342,7 @@ options.FileProviders.Add(new CubeEmbeddedFileProvider(typeof(TablerModule).Asse
 | `_Enable` | 启用开关 |
 | `_SelectUser` / `_SelectDepartment` | 选择用户/部门 |
 | `_ECharts` | 图表 |
-| `_AiAssistant` / `_AiDiagnoseModal` | AI 助手 |
+| `_AiAssistant` | AI 助手 |
 | `_Icon_Arrow` / `_Icon_Boolean` | 图标 |
 
 ### 14.5.5 装配链

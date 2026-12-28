@@ -342,7 +342,6 @@ HTTP 403  { "code": 403, "message": "用户 admin 访问资源 [Student/Delete] 
 | 工作台 | GET | `/api/Admin/Index/Dashboard` | 登录 | KPI/内容卡/快捷入口/个人信息/系统信息 |
 | 监控 | GET | `/api/Admin/Index/MonitorData` | 登录 | `xs`/`series` 监控数据 |
 | 工作台布局 | GET/POST | `/api/Admin/Index/GetWidgetLayout`、`SaveWidgetLayout`、`ResetWidgetLayout` | 登录 | 按用户保存排序/隐藏 |
-| 工作台诊断 | GET | `/api/Admin/Index/AiDiagnose` | 登录 + 权限 | SSE 系统诊断 |
 | 通知 | GET/POST | `/Notify/*` | 登录（Stream 凭 ticket） | 未读、列表、已读、处理、删除、偏好 |
 | 通知 SSE | POST/GET | `/Notify/StreamTicket`、`/Notify/Stream` | 登录 / ticket | 实时通知，见 36.12 |
 | 文件管理 | GET/POST | `/api/Admin/File/*` | 登录 + 权限 | 浏览/上传/下载/删除/压缩/解压/复制/移动/头像 |
