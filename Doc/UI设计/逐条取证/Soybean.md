@@ -35,7 +35,7 @@
 | C-07 | 导入多格式 | ✅ | `entity-list.vue:import 流程/importResult`、`shared` 导入报告 | 单入口识别 + 成功/失败行 |
 | C-08 | 删除选中/删除全部 | ✅ | `entity-list.vue:handleDeleteAll/canClearTable/page.deleteAll(currentConditions)` | 有条件才可删全部 |
 | C-09 | 清空/备份/恢复 | ✅ | `entity-list.vue:showDevelop/develop 菜单/canClearTable` | 开发模式 + 系统管理员 + 确认 |
-| C-10 | 操作列与批量条 | ✅ | `entity-list.vue:批量条/deleteSelect/handleDeleteAll/恢复/双击编辑` | 自定义批量与行操作 |
+| C-10 | 操作列与批量条 | ✅ | `entity-list.vue:rowPrimaryAction/批量条/deleteSelect/handleDeleteAll/恢复/双击编辑` | 行主操作查看/编辑二选一；自定义批量与行操作 |
 | C-11 | 统计行 | ✅ | `entity-list.vue:statData/pageStat/stat 渲染`、`shared/number-format.ts` | 主键列“总计” |
 | C-12 | 图表 | ✅ | `entity-list.vue:openChart/chartList`、`views/dynamic/components/entity-chart-dialog.vue` | 表格/图表弹窗 |
 | C-13 | 自定义 toolbar/渲染器/preset | ✅ | `entity-list.vue:toolbar/handleToolbar/handleToolbarUpload/getToolbarRenderer`、`shared/renderers.ts`、`shared/form-preset.ts` | 链接/请求/上传 + 渲染器 + preset |

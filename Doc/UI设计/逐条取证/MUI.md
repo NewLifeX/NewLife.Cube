@@ -38,7 +38,7 @@
 | C-07 | 导入 | ✅ | `DynamicPage.handleImportFile` + `store.importFile` + `utils/importReport`；accept `.xls,.xlsx,.csv,.json,.zip` | 单入口 + 成功/失败行 + 失败 CSV |
 | C-08 | 删除选中/全部 | ✅ | `DynamicPage.deleteSelected/deleteAll` + `useConfirm` 二次确认 | 条件取当前查询；无条件禁用 |
 | C-09 | 清空/备份/恢复 | ✅ | `DynamicPage.handleDevelop`：`Backup/Restore/BackupAndExport/Clear` + `useConfirm` | 仅 `canDevelop` 显示 |
-| C-10 | 操作列与批量条 | ✅ | `DynamicPage`：操作列（详情/编辑/恢复/删除）、`onDoubleClick` 编辑、批量条（删除选中/批量启用/停用/自定义） | 行操作 + 批量 + 双击编辑 |
+| C-10 | 操作列与批量条 | ✅ | `DynamicPage`：`ListRowActions`（查看/编辑二选一、恢复/删除）、`onDoubleClick` 同口径、批量条（删除选中/批量启用/停用/自定义） | 行主操作二选一 + 批量 + 双击同口径 |
 | C-11 | 统计行 | ✅ | `DynamicPage`：`statData` → `TableRow(action.hover)` + `formatFieldValue`；主键列 `t('合计')` | 与列同格式 |
 | C-12 | 图表 | ✅ | `DynamicPage`：`echarts.init`、`chartInstances`、`viewMode table/chart`、`normalizeChartList` | 表格/图表切换 + resize/释放 |
 | C-13 | 自定义 | ✅ | `config/presets.ts`：`registerPagePreset`；`utils/fieldRenderers.tsx`：`registerFieldRenderer`；`DynamicPage.toolbarItems`（link/action/confirm/include） | preset + 渲染器 + 自定义 toolbar |

@@ -33,7 +33,7 @@
 | C-07 | 导入自动识别 Excel/Csv/Json/Zip + 成败行 | ✅ | `DynamicPage.chooseImport`/`onImportFile`、`normalizeImportReport`、`importErrorRows`、`downloadImportErrors` | Zip 支持 |
 | C-08 | 删除选中/删除全部（按查询条件） | ✅ | `DynamicPage.handleBatchDelete`、`canDeleteAll`（`hasBusinessConditions`）、`handleDeleteAll` + `Modal.confirm` | 条件取自当前查询 |
 | C-09 | 清空表/备份/备份导出/恢复（开发模式） | ✅ | `DynamicPage.handleDevelop` + `state.canDevelop` + `Modal.confirm` | 生产后端拒绝 |
-| C-10 | 操作列/批量条/批量启停/自定义批量/双击编辑 | ✅ | `DynamicPage` `#operations` + `onRowAction`、`onRowDblclick`、`batchToolbar`、`batchSetEnabled`、`openRoleAssign`（H-03） | 窄屏收进“更多” |
+| C-10 | 操作列/批量条/批量启停/自定义批量/双击编辑 | ✅ | `DynamicPage` `#operations` + `onRowAction`、`onRowDblclick`、`batchToolbar`、`batchSetEnabled`、`openRoleAssign`（H-03） | 行主操作查看/编辑二选一，窄屏收进“更多” |
 | C-11 | 统计行（同列格式/数值对齐/总计） | ✅ | `DynamicPage.statColumns`/`statValue` + `.stat-row` | 按列宽对齐 |
 | C-12 | 图表 ECharts 切换/resize/释放 | ✅ | `DynamicPage.viewMode`/`toggleView`/`loadChartData`/`setChartRef`/`onChartResize`；`shouldDisposeCharts` | 空图表空态 |
 | C-13 | 自定义 toolbar/字段渲染器/preset/M3 页面 | ✅ | `utils/renderers.ts`: `getFieldRenderer`/`getPageRenderer`/`getToolbarRenderer`；`DynamicPage.customPage`/`preset`/`runToolbarItem` | preset 支持 groupBy |

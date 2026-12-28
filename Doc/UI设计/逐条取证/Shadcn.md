@@ -35,7 +35,7 @@
 | C-07 | 导入多格式 | ✅ | `DynamicPage.tsx:importResult/normalizeImportReport/csvCell`、`lib/sanitize.ts` | 单入口识别 Excel/Csv/Json/Zip，展示成功/失败行 |
 | C-08 | 删除选中/删除全部 | ✅ | `DynamicPage.tsx:usePage.getState().deleteAll(searchRef.current)/selected` | 无条件禁用；条件取当前查询参数 |
 | C-09 | 清空/备份/恢复 | ✅ | `DynamicPage.tsx:page.canDevelop/开发操作菜单` | 仅开发模式 + 系统管理员，二次确认 |
-| C-10 | 操作列与批量条 | ✅ | `DynamicPage.tsx:操作列/批量条/restore/双击编辑`、`components/ui/confirm-dialog.tsx` | 查看/编辑/删除/恢复 + 批量启停删 + 自定义操作 |
+| C-10 | 操作列与批量条 | ✅ | `DynamicPage.tsx:操作列/批量条/restore/双击编辑`、`components/ui/confirm-dialog.tsx` | 查看/编辑二选一、删除/恢复 + 批量启停删 + 自定义操作 |
 | C-11 | 统计行 | ✅ | `DynamicPage.tsx:stat 行渲染`、`lib/fieldControls.ts:formatStatValue` | 主键列显示“总计”，按 ItemType 格式化 |
 | C-12 | 图表 | ✅ | `DynamicPage.tsx:viewMode/chartInstances/normalizeChartList/echarts.resize/dispose` | 表格/图表切换，切回释放 |
 | C-13 | 自定义 toolbar/渲染器/preset | ✅ | `DynamicPage.tsx:item.kind==='upload'/confirm/runToolbarItem`、`lib/renderers.ts` | 链接/请求/上传 + 渲染器注册 |

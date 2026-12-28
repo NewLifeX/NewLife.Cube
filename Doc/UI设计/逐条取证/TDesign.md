@@ -35,7 +35,7 @@
 | C-07 | 导入多格式 | ✅ | `DynamicPage.vue:onImportFile/normalizeImportReport/downloadImportErrors/importResult` | 一个入口识别 Excel/Csv/Json/Zip，展示成功/失败行 |
 | C-08 | 删除选中/删除全部 | ✅ | `DynamicPage.vue:confirmBatchDelete/handleBatchDelete/confirmDeleteAll/deleteAllEnabled(hasConditions)` | 无条件禁用；条件取当前查询参数 |
 | C-09 | 清空/备份/恢复 | ✅ | `DynamicPage.vue:developOptions/handleDevelop、state.canDevelop` | 仅开发模式 + 系统管理员，二次确认 |
-| C-10 | 操作列与批量条 | ✅ | `DynamicPage.vue:operationCell/handleDelete/handleRestore/confirmBatchEnable/onRowDblclick/selectedToolbar` | 查看/编辑/删除/恢复 + 批量启停删 + 自定义批量 |
+| C-10 | 操作列与批量条 | ✅ | `DynamicPage.vue:operationCell/handleDelete/handleRestore/confirmBatchEnable/onRowDblclick/selectedToolbar` | 查看/编辑二选一、删除/恢复 + 批量启停删 + 自定义批量 |
 | C-11 | 统计行 | ✅ | `DynamicPage.vue:statData/statValue/statCellStyle/isPkField`、`utils/format.ts:formatStatValue` | 主键列显示“总计”，按 ItemType 格式化 |
 | C-12 | 图表 | ✅ | `DynamicPage.vue:toggleView/loadChartData/setChartRef/onChartResize/shouldDisposeCharts` | 表格/图表切换，切回释放实例 |
 | C-13 | 自定义 toolbar/渲染器/preset | ✅ | `DynamicPage.vue:customToolbar/runToolbarItem/onActionFile`、`utils/presets.ts:registerAppPresets`、`utils/renderers.ts` | 链接/请求/上传 + 字段/工具栏渲染器 + preset |

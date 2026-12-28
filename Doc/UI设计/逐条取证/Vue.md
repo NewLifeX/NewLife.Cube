@@ -33,7 +33,7 @@
 | C-07 | 导入多格式 | `core/components/CubeTable/CubeTableActions.vue`: `importFile`；`core/views/modals/list-form-dialog` |
 | C-08 | 删除选中/删除全部 | `core/components/CubeTable/CubeTableBatchBar.vue`；`core/views/modals/list-form-dialog/ListFormDialog.vue` |
 | C-09 | 清空/备份/恢复 | `core/components/CubeTable/CubeTableActions.vue`: `Develop` 动作；`core/views/modals/list-form-dialog` |
-| C-10 | 操作列与批量条 | `core/components/CubeTable/CubeTableActions.vue`；`CubeTableBatchBar.vue` |
+| C-10 | 操作列与批量条 | `core/components/CubeTable/CubeTableActions.vue`（工具栏/批量）；`CubeTableGrid.vue`（行主操作查看/编辑二选一，双击同口径）；`CubeTableBatchBar.vue` |
 | C-11 | 统计行 | `core/components/CubeTable/CubeTable.vue`: `stat`；`core/views/components/ListPageFooter.vue` |
 | C-12 | 图表 | `core/views/components/ListChartDialog.vue`、`ListChartButton.vue`；共享 `normalizeChartList` |
 | C-13 | 自定义 toolbar/渲染器/preset | `core/engine/pagePreset.ts`；`core/composables/useSections.ts`；`core/utils/pageSections.ts` |

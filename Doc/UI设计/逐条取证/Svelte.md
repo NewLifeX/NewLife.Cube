@@ -35,7 +35,7 @@
 | C-07 | 导入多格式 | ✅ | `+page.svelte:handleImport/importResult`、`lib/utils/importResult.ts` | Excel/Csv/Json/Zip，展示成功/失败行 |
 | C-08 | 删除选中/删除全部 | ✅ | `+page.svelte:showDeleteAll/deleteAllConfirmWord/handleDeleteAll/page.deleteAll` | 有条件才可删全部 |
 | C-09 | 清空/备份/恢复 | ✅ | `+page.svelte:canDevelop/showDevelopConfirm/developAction` | 开发模式 + 系统管理员 |
-| C-10 | 操作列与批量条 | ✅ | `+page.svelte:showBatchConfirm/rowMenuKey/handleRestore/runToolbarItem` | 查看/编辑/删除/恢复 + 批量 |
+| C-10 | 操作列与批量条 | ✅ | `+page.svelte:showBatchConfirm/rowMenuKey/handleRestore/runToolbarItem` | 查看/编辑二选一、删除/恢复 + 批量 |
 | C-11 | 统计行 | ✅ | `+page.svelte:statData/pageStat`、`lib/utils/stat.ts:computeClientStat` | 主键列“总计”，按类型格式化 |
 | C-12 | 图表 | ✅ | `+page.svelte:viewMode/chartList/loadChartData/toggleView` | 表格/图表切换 |
 | C-13 | 自定义 toolbar/渲染器/preset | ✅ | `+page.svelte:getPagePreset/applyFieldPreset/customRenderers/renderKind(field.view)` | preset 注册表 + `/meta.ui.preset` 双通道；toolbar 链接/请求/上传；虚拟列渲染器 |

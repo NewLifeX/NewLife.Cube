@@ -34,7 +34,7 @@
 | C-07 | 导入自动识别 Excel/Csv/Json/Zip + 成败行 | ✅ | `DynamicPage.chooseImport`/`onImportFile`（accept `.xlsx,.xls,.csv,.json,.zip`）、`ImportResultDialog`、`utils/importReport.ts` | Zip 由后端解析，E2E 覆盖五格式 |
 | C-08 | 删除选中/删除全部（按查询条件） | ✅ | `DynamicPage.handleBatchDelete`（`logic.deleteSelect`）、`openDeleteAll`/`confirmDeleteAll`（`hasActiveSearch`、`summarizeSearch`、`logic.deleteAll`） | 无条件时禁用并提示；输入确认词 |
 | C-09 | 清空表/备份/备份导出/恢复（开发模式） | ✅ | `DynamicPage.developOptions`/`handleDevelop`（`/Develop?act=Backup\|BackupAndExport\|Restore\|Clear`）+ `state.canDevelop` 显隐 + `dialog.warning` | 生产由后端拒绝 |
-| C-10 | 操作列/批量条/批量启停/自定义批量/双击编辑 | ✅ | `DynamicPage.renderActions`、`rowProps.onDblclick`、`batchToolbar`（`include: keys`）、`batchSetEnable` | 查看/编辑/删除/恢复齐全 |
+| C-10 | 操作列/批量条/批量启停/自定义批量/双击编辑 | ✅ | `DynamicPage.renderActions`、`rowProps.onDblclick`、`batchToolbar`（`include: keys`）、`batchSetEnable` | 查看/编辑二选一，删除/恢复齐全 |
 | C-11 | 统计行（同列格式/数值对齐/总计） | ✅ | `DynamicPage.summaryRow`/`statValue` + `n-data-table :summary` + `formatFieldValue` | 首列显示“总计” |
 | C-12 | 图表 ECharts 切换/resize/释放 | ✅ | `DynamicPage.viewMode`/`toggleView`/`loadChartData`/`setChartRef`/`onChartResize`；`shouldDisposeCharts` 释放 | 空图表显示空态 |
 | C-13 | 自定义 toolbar/字段渲染器/preset/M3 页面 | ✅ | `utils/renderers.ts`: `registerCellRenderer`、`registerToolbarRenderer`、`registerPageRenderer`；`DynamicPage.pageRenderer`/`runToolbarItem`；`PageLogic` preset | 本次修复：补 M3 整页渲染器 |

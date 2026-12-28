@@ -37,7 +37,7 @@
 | C-07 | 导入 | ✅ | `dynamic-page`：`onImportFile/importResult`、`importAccept`（含 .zip）；`utils/import-result.ts` 成功/失败行 + 失败 CSV | 单入口自动识别；Zip 已 E2E |
 | C-08 | 删除选中/删除全部 | ✅ | `dynamic-page`：`handleBatchDelete`、`confirmDeleteAll`（条件文本 + 二次确认）、`deleteSelect/deleteAll` | 条件取当前查询；无条件禁用"删除全部" |
 | C-09 | 清空/备份/恢复 | ✅ | `dynamic-page`：`developActions`（Backup/Restore/BackupAndExport/Clear）、`canDevelop`、`window.confirm` | 仅开发模式+系统管理员；二次确认 |
-| C-10 | 操作列与批量条 | ✅ | `dynamic-page`：操作列（详情/权限/角色/编辑/恢复/删除）、`batch-bar`（删除选中/批量启用/停用/自定义）、`onRowDblclick` | 行操作 + 批量启用/停用/删除 + 自定义 |
+| C-10 | 操作列与批量条 | ✅ | `dynamic-page`：操作列（查看/编辑二选一，权限/角色、恢复/删除）、`batch-bar`（删除选中/批量启用/停用/自定义）、`onRowDblclick` | 行主操作二选一 + 批量启用/停用/删除 + 自定义 |
 | C-11 | 统计行 | ✅ | `dynamic-page`：`statData`、`<tr class="stat-row">`、`statText(field)`；`utils/cell.cellText` | 与列同格式；主键列"总计" |
 | C-12 | 图表 | ✅ | `dynamic-page`：`viewMode`、`chartList`、`echarts.init/disposeCharts/resizeHandler`；`normalizeChartList` | 表格/图表切换；resize；切回释放 |
 | C-13 | 自定义 | ✅ | `dynamic-page`：`customToolbar/customBatch`、`applyFieldPreset/getPagePreset`、`preset.treeBy`；`utils/tree.ts` | toolbar 链接/请求、preset、字段渲染 |

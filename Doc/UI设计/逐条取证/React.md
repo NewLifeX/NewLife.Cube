@@ -36,7 +36,7 @@
 | C-07 | 导入 | ✅ | `views/list/EntityListPage.tsx`：`handleImport/importFile`、`importErrorsToCsv`；`utils/importResult.ts` | 单入口 `.xls/.xlsx/.csv/.json/.zip`；成功/失败行 + 失败行 CSV |
 | C-08 | 删除选中/全部 | ✅ | `EntityListPage.deleteSelect/deleteAll`；`Toolbar`：无条件时禁用"删除全部" | 条件取当前查询参数；二次确认 |
 | C-09 | 清空/备份/恢复 | ✅ | `EntityListPage.handleBackup/handleRestore/handleBackupExport/handleClear`：`${type}/Develop?act=...`；`modal.confirm` | 仅 `canDevelop`（开发模式+系统管理员）显示；二次确认 |
-| C-10 | 操作列与批量条 | ✅ | `views/list/components/BatchBar.tsx`；`TableContent`：详情/编辑/删除/恢复、`onDoubleClick`；`Toolbar.buildMetaToolbarPayload`（`include: keys`） | 查看/编辑/删除/恢复；批量启用/停用/删除；自定义 toolbar/行操作；双击编辑 |
+| C-10 | 操作列与批量条 | ✅ | `views/list/components/BatchBar.tsx`；`TableContent`：查看/编辑二选一、删除/恢复、`onDoubleClick`；`Toolbar.buildMetaToolbarPayload`（`include: keys`） | 查看/编辑二选一、删除/恢复；批量启用/停用/删除；自定义 toolbar/行操作；双击同口径 |
 | C-11 | 统计行 | ✅ | `views/list/components/TableContent.tsx`：`statData` 合计行 + `resolveListControl` 格式化；`views/form/detailValue.tsx` | 与列同格式；主键列显示"总计" |
 | C-12 | 图表 | ✅ | `views/list/components/ChartView.tsx`：`echarts` 渲染/`resize`/销毁；`EntityListPage.canChart`、`toggleListView` | 表格/图表切换；无图表数据不显示切换；切回释放实例 |
 | C-13 | 自定义 | ✅ | `rendering/pageExtensions.ts`：`registerPagePreset/getPageExtension`；`views/list/components/toolbarRenderers.ts`；`views/list/EntityListPage.tsx`：`pagePreset` | toolbar link/action/upload、字段渲染器、preset、M3 自定义页 |
