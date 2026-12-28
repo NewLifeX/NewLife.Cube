@@ -67,7 +67,6 @@ html[data-theme='qinglan'] {
   --el-box-shadow-light: 0 1px 2px rgba(23, 41, 44, .025), 0 10px 30px -26px rgba(23, 41, 44, .28);
   --el-box-shadow: 0 1px 2px rgba(23, 41, 44, .03), 0 16px 34px -25px rgba(23, 41, 44, .26);
   --el-box-shadow-dark: 0 24px 64px -22px rgba(16, 37, 42, .30), 0 4px 14px rgba(16, 37, 42, .07);
-  --el-mask-color: rgba(0, 0, 0, .55);
   /* 布局契约（仅颜色；尺寸在 theme.css） */
   --cube-layout-sidebar-bg: #FAFCFB;
   --cube-layout-sidebar-border-color: #EDF2F0;
@@ -190,7 +189,6 @@ html.dark[data-theme='qinglan'] {
   --el-box-shadow-light: 0 1px 0 rgba(255, 255, 255, .015) inset, 0 12px 30px -24px rgba(0, 0, 0, .8);
   --el-box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 34px -22px rgba(0, 0, 0, .75);
   --el-box-shadow-dark: 0 28px 70px -22px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .03);
-  --el-mask-color: rgba(0, 0, 0, .72);
   /* 布局契约（仅颜色；尺寸在 theme.css） */
   --cube-layout-sidebar-bg: #101A1F;
   --cube-layout-sidebar-border-color: #1C2B31;

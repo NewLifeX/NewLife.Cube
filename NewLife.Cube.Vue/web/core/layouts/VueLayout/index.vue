@@ -104,7 +104,7 @@ const { elSize, collapsed, isMobile, mobileOpen, toggleCollapsed, toggleMobile, 
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--el-mask-color);
+  background: var(--el-overlay-color-lighter);
 }
 
 @media (max-width: 760px) {
