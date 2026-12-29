@@ -596,25 +596,53 @@ public sealed class TablerUiTests : IAsyncLifetime
         Assert.True(await menu.Locator("i.ti").CountAsync() >= 4, $"[{testId}] 用户菜单缺 Tabler 图标");
     }
 
-    [Fact(DisplayName = "TC-TABLER-013 页脚：无模板假链接，显示真实版权")]
+    [Fact(DisplayName = "TC-TABLER-013 页脚：内容页无版权备案，登录页保留")]
     [Trait("Category", "TablerUi")]
     [Trait("Priority", "P2")]
     public async Task TC_TABLER_013_Footer()
     {
         const String testId = "TC-TABLER-013";
-        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
-        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
 
-        var footer = _page.Locator("footer.footer");
-        Assert.True(await footer.CountAsync() > 0, $"[{testId}] 缺页脚");
+        // 列表页、表单页、配置页等后台内容页共用壳层页脚，均不展示版权与备案
+        foreach (var url in new[] { "/Admin/User", "/Admin/User/Add", "/Admin/Cube" })
+        {
+            await PageHelpers.GotoAndWaitAsync(_page, url);
+            await PageHelpers.AssertNoServerErrorAsync(_page, testId);
 
-        // Tabler 官方模板的 Documentation / License / Source code 占位链接已移除
-        Assert.Equal(0, await footer.Locator("a[href='#']").CountAsync());
-        Assert.Equal(0, await footer.Locator("a:has-text('License')").CountAsync());
-        Assert.Equal(0, await footer.Locator("a:has-text('Documentation')").CountAsync());
+            var footer = _page.Locator("footer.footer");
+            Assert.True(await footer.CountAsync() > 0, $"[{testId}] {url} 缺页脚");
 
-        var text = await footer.InnerTextAsync();
-        Assert.Contains("NewLife", text);
+            // Tabler 官方模板的 Documentation / License / Source code 占位链接已移除
+            Assert.Equal(0, await footer.Locator("a[href='#']").CountAsync());
+            Assert.Equal(0, await footer.Locator("a:has-text('License')").CountAsync());
+            Assert.Equal(0, await footer.Locator("a:has-text('Documentation')").CountAsync());
+
+            var text = await footer.InnerTextAsync();
+            Assert.DoesNotContain("©", text);
+            Assert.DoesNotContain("NewLife", text);
+            Assert.Equal(0, await footer.Locator("a[href*='beian.miit.gov.cn']").CountAsync());
+
+            Assert.True(await footer.Locator("a[href*='newlifex.com/cube']").CountAsync() > 0, $"[{testId}] {url} 缺帮助文档链接");
+            Assert.True(await footer.Locator("a[href*='github.com/NewLifeX/NewLife.Cube']").CountAsync() > 0, $"[{testId}] {url} 缺源代码链接");
+        }
+
+        // 登录页仍展示版权与备案号
+        var loginContext = await _fixture.NewContextAsync();
+        try
+        {
+            var loginPage = await loginContext.NewPageAsync();
+            await PageHelpers.GotoAndWaitAsync(loginPage, "/Admin/User/Login");
+            await PageHelpers.AssertNoServerErrorAsync(loginPage, testId);
+            var loginFooter = loginPage.Locator("footer");
+            Assert.True(await loginFooter.CountAsync() > 0, $"[{testId}] 登录页缺页脚");
+            var loginText = await loginFooter.First.InnerTextAsync();
+            Assert.Contains("©", loginText);
+            Assert.True(await loginFooter.Locator("a[href*='beian.miit.gov.cn']").CountAsync() > 0, $"[{testId}] 登录页缺备案号链接");
+        }
+        finally
+        {
+            await loginContext.DisposeAsync();
+        }
     }
 
     [Fact(DisplayName = "TC-TABLER-014 表格档位：TableStyle / TableDensity 注入 body class")]
