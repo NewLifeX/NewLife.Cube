@@ -766,8 +766,10 @@ export interface ChallengeResult {
 export interface CaptchaResult {
   /** 验证码 ID，登录/注册时原样传回 captchaId 字段 */
   captchaId: string;
-  /** SVG 图片内容（算数题） */
+  /** Cube 标准图片字段：SVG 文本、data URI 或图片 URL */
   image: string;
+  /** 兼容旧版本后端的图片字段 */
+  captchaImage?: string;
 }
 
 /** MFA 二步验证结果 */

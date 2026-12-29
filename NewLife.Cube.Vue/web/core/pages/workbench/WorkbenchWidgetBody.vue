@@ -20,7 +20,15 @@ import type {
   WorkbenchWidget,
 } from '../../types/workbench';
 import { iconForQuickLink } from './icons';
-import { asRecord, extractLink, formatCell, isExternalLink, normalizeRoles } from './widget';
+import {
+  asRecord,
+  extractLink,
+  formatCell,
+  getWorkbenchFieldLabel,
+  isExternalLink,
+  normalizeRoles,
+} from './widget';
+import { getWorkbenchWidgetRenderer } from './widgetRegistry';
 
 defineOptions({ name: 'WorkbenchWidgetBody' });
 
@@ -32,6 +40,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const { t } = useI18n();
+const customRenderer = computed(() => getWorkbenchWidgetRenderer(props.widget.name));
 
 const payload = computed(() => asRecord(props.widget.data));
 const profile = computed(() => payload.value as WorkbenchProfile);
@@ -103,6 +112,7 @@ const activityEmptyText = computed(() =>
 
 interface KvRow {
   key: string;
+  label: string;
   text: string;
   link: { href: string; text: string } | null;
 }
@@ -110,6 +120,7 @@ interface KvRow {
 const valueRows = computed<KvRow[]>(() =>
   Object.entries(payload.value).map(([key, value]) => ({
     key,
+    label: getWorkbenchFieldLabel(key, (messageKey) => t(messageKey)),
     text: formatCell(value),
     link: extractLink(value),
   })),
@@ -128,8 +139,13 @@ const plainText = computed(() => {
 
 <template>
   <div class="wb-body">
+    <!-- 业务注册部件 -->
+    <template v-if="customRenderer">
+      <component :is="customRenderer" :widget="widget" :data="widget.data" />
+    </template>
+
     <!-- 个人信息 -->
-    <template v-if="widget.name === 'Profile'">
+    <template v-else-if="widget.name === 'Profile'">
       <div class="wb-profile">
         <div class="wb-profile-head">
           <el-avatar :size="44" class="wb-profile-avatar">{{ profileInitial }}</el-avatar>
@@ -240,7 +256,7 @@ const plainText = computed(() => {
     <template v-else-if="textRows.length || linkRows.length">
       <dl v-if="textRows.length" class="wb-info-list">
         <div v-for="row in textRows" :key="row.key" class="wb-info-row">
-          <dt>{{ row.key }}</dt>
+          <dt>{{ row.label }}</dt>
           <dd>{{ row.text }}</dd>
         </div>
       </dl>

@@ -18,6 +18,9 @@ public class WidgetManager
     /// <summary>参数分类：组件启用开关。UserId=0 全局，Name=组件名，Value=0/1</summary>
     public const String EnableCategory = "Widget.Enable";
 
+    /// <summary>参数分类：组件角色可见性策略。UserId=0 全局，Name=组件名，LongValue=JSON</summary>
+    public const String PermissionCategory = "Widget.Permission";
+
     /// <summary>参数分类：组件排序（旧数据）。UserId=当前用户，Name=组件名，Value=排序值；新数据走 <see cref="LayoutCategory"/>，读取时回退兼容</summary>
     public const String OrderCategory = "Widget.Order";
 
@@ -69,12 +72,13 @@ public class WidgetManager
     /// <param name="roleNames">当前用户角色名。null 表示不按角色权限过滤</param>
     /// <param name="isAdmin">是否系统角色。false 时隐藏 AdminOnly 组件</param>
     /// <param name="userId">当前用户编号。大于0时用用户布局（排序+隐藏）覆盖默认排序</param>
+    /// <param name="roleIds">当前用户角色编号，用于匹配后台保存的角色策略</param>
     /// <returns>排序后的组件列表</returns>
-    public IList<WidgetAttribute> GetWidgets(ICollection<String> roleNames = null, Boolean isAdmin = false, Int32 userId = 0)
+    public IList<WidgetAttribute> GetWidgets(ICollection<String> roleNames = null, Boolean isAdmin = false, Int32 userId = 0, ICollection<Int32> roleIds = null)
     {
         var list = Scan().Values.ToList();
 
-        if (roleNames != null || isAdmin) list = list.Where(e => IsVisible(e, roleNames, isAdmin)).ToList();
+        if (roleNames != null || roleIds != null || isAdmin) list = list.Where(e => IsVisible(e, roleNames, roleIds, isAdmin)).ToList();
 
         // 全局禁用过滤
         list = list.Where(e => IsEnabled(e)).ToList();
@@ -99,8 +103,9 @@ public class WidgetManager
     /// <param name="userId">当前用户编号</param>
     /// <param name="roleNames">当前用户角色名。null 表示不按角色权限过滤</param>
     /// <param name="isAdmin">是否系统角色。false 时隐藏 AdminOnly 组件</param>
+    /// <param name="roleIds">当前用户角色编号，用于匹配后台保存的角色策略</param>
     /// <returns>已隐藏组件列表</returns>
-    public IList<WidgetAttribute> GetHiddenWidgets(Int32 userId, ICollection<String> roleNames = null, Boolean isAdmin = false)
+    public IList<WidgetAttribute> GetHiddenWidgets(Int32 userId, ICollection<String> roleNames = null, Boolean isAdmin = false, ICollection<Int32> roleIds = null)
     {
         if (userId <= 0) return new List<WidgetAttribute>();
 
@@ -112,7 +117,7 @@ public class WidgetManager
         {
             var e = kv.Value;
             if (!IsHidden(layout, e.Name)) continue;
-            if (!IsVisible(e, roleNames, isAdmin)) continue;
+            if (!IsVisible(e, roleNames, roleIds, isAdmin)) continue;
             if (!IsEnabled(e)) continue;
 
             rs.Add(e);
@@ -162,14 +167,89 @@ public class WidgetManager
     /// <param name="isAdmin">是否系统角色。false 时隐藏 <see cref="WidgetAttribute.AdminOnly"/> 组件</param>
     /// <returns></returns>
     public Boolean IsVisible(WidgetAttribute info, ICollection<String> roleNames, Boolean isAdmin = false)
+        => IsVisible(info, roleNames, null, isAdmin);
+
+    /// <summary>判断组件对指定角色与管理员标志是否可见，并优先使用后台保存的角色策略。</summary>
+    /// <param name="info">组件元数据</param>
+    /// <param name="roleNames">当前用户角色名集合</param>
+    /// <param name="roleIds">当前用户角色编号集合</param>
+    /// <param name="isAdmin">是否系统角色</param>
+    /// <returns></returns>
+    public Boolean IsVisible(WidgetAttribute info, ICollection<String> roleNames, ICollection<Int32> roleIds, Boolean isAdmin = false)
     {
         if (info == null) return false;
         // 仅系统角色可见的组件，普通用户隐藏
         if (info.AdminOnly && !isAdmin) return false;
+
+        var policy = GetPermissionPolicy(info.Name);
+        if (policy != null && !policy.Mode.EqualIgnoreCase("inherit"))
+        {
+            if (policy.Mode.EqualIgnoreCase("none")) return false;
+            if (policy.Mode.EqualIgnoreCase("all")) return true;
+            if (policy.Mode.EqualIgnoreCase("roles"))
+            {
+                if (roleIds == null || roleIds.Count == 0 || policy.RoleIds == null || policy.RoleIds.Count == 0) return false;
+                return policy.RoleIds.Any(roleIds.Contains);
+            }
+        }
+
         if (info.Permission.IsNullOrEmpty()) return true;
         if (roleNames == null || roleNames.Count == 0) return false;
 
         return info.Permission.Split(',').Any(p => roleNames.Contains(p.Trim(), StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>读取部件的后台角色策略。没有配置时返回 null，继续使用特性默认值。</summary>
+    /// <param name="name">部件名称</param>
+    /// <returns>角色策略</returns>
+    public WidgetPermissionPolicy GetPermissionPolicy(String name)
+    {
+        if (name.IsNullOrEmpty()) return null;
+
+        var p = Parameter.FindByUserIdAndCategoryAndName(0, PermissionCategory, name);
+        var json = p?.LongValue;
+        if (json.IsNullOrEmpty()) return null;
+
+        try
+        {
+            var policy = json.ToJsonEntity<WidgetPermissionPolicy>();
+            if (policy == null) return null;
+            policy.Mode = policy.Mode.IsNullOrEmpty() ? "inherit" : policy.Mode.ToLowerInvariant();
+            policy.RoleIds ??= [];
+            return policy;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>保存部件的后台角色策略。inherit 会删除覆盖配置，恢复特性默认值。</summary>
+    /// <param name="name">部件名称</param>
+    /// <param name="mode">inherit、all、roles 或 none</param>
+    /// <param name="roleIds">指定角色编号</param>
+    public void SetPermissionPolicy(String name, String mode, IEnumerable<Int32> roleIds)
+    {
+        if (name.IsNullOrEmpty()) return;
+
+        mode = mode.IsNullOrEmpty() ? "inherit" : mode.ToLowerInvariant();
+        if (!mode.EqualIgnoreCase("inherit", "all", "roles", "none"))
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown widget permission mode.");
+
+        var p = Parameter.GetOrAdd(0, PermissionCategory, name);
+        if (mode.EqualIgnoreCase("inherit"))
+        {
+            p.Delete();
+            return;
+        }
+
+        var policy = new WidgetPermissionPolicy
+        {
+            Mode = mode,
+            RoleIds = (roleIds ?? []).Distinct().Where(e => e > 0).ToList(),
+        };
+        p.LongValue = policy.ToJson();
+        p.Save();
     }
 
     /// <summary>判断组件是否全局启用（Parameter 表 UserId=0，分类 Widget.Enable），默认启用</summary>
@@ -347,10 +427,13 @@ public class WidgetManager
         {
             // 历史配置可能用中文分组名，统一归一化为英文源文
             var group = NormalizeGroup(p.Name);
-            if (p.Name == "Order")
-                order = p.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(NormalizeGroup).ToList();
-            else if (!p.Value.IsNullOrEmpty())
-                items[group] = p.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            var value = p?.Value;
+            if (p.Name.EqualIgnoreCase("Order"))
+                order = value.IsNullOrEmpty()
+                    ? null
+                    : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(NormalizeGroup).ToList();
+            else if (!value.IsNullOrEmpty())
+                items[group] = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         }
 
         // 内置约定：系统 < 个人 < 通用 < 其它

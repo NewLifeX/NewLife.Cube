@@ -11,7 +11,7 @@
 | 来源 | 位置 | 用途 |
 |------|------|------|
 | OpenAPI（运行期） | `/swagger`（`NewLife.Cube.Swagger`） | 由控制器与实体元数据实时生成，**单一事实源** |
-| OpenAPI（离线快照） | `UserCenter/contracts/openapi/*.json` | 示例项目接口快照，可做 diff 审查 |
+| OpenAPI（离线快照） | `packages/cube/src/openapi/contracts/*.json` | 公共前端包接口快照，可做 diff 审查与类型生成 |
 | 前端请求契约 | `NewLife.Cube.Vue/web/docs/standards/api-contract.md` | 前端请求层如何消费本契约 |
 
 - **兼容策略**：客户端必须忽略未知字段；服务端只做增量新增。删除字段、修改字段类型或改变 `code` 语义属于不兼容变更。
@@ -96,7 +96,7 @@ HTTP 状态码与 body.code 双轨：
 
 ## 36.4 错误码与异常边界
 
-错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-7`）。
+错误码分两层：全局 `ApiCode`（`NewLife.Remoting`，与 HTTP 语义对齐的协议码）与魔方 `CubeCode`（`NewLife.Cube.Models`，业务级负数 `-1`~`-8`）。
 
 | 码 | 来源 | 场景 |
 |---|------|------|
@@ -106,6 +106,8 @@ HTTP 状态码与 body.code 双轨：
 | -3 ~ -5 | `CubeCode` | 远程调用失败 / 需重新登录 / 内部错误 |
 | -6 | `CubeCode.CaptchaRequired` | 登录需要图形验证码，`data` 含 `captchaId`/`image`/`captchaUrl` |
 | -7 | `CubeCode.MfaRequired` | 账号密码正确但已开启 MFA，`data` 含 `mfaToken`；前端携 `mfaToken + code` 调 `POST /Mfa/Verify` |
+| -8 | `CubeCode.AccountDisabled` | 用户存在但已禁用（管理员停用/注销），不下发登录令牌 |
+| -9 | `CubeCode.AccountNotActivated` | 注册待验证的用户（邮箱/手机未激活），前端引导到 `/activate` |
 | 401 / 403 | `ApiCode.Unauthorized` / `Forbidden` | 认证 / 授权失败（HTTP 同步） |
 | 404 | `ApiCode.NotFound` | 删除不存在的记录 |
 | 500 | `ApiCode.InternalServerError` | `XException` 及其它非 `ApiException` 异常 |
@@ -139,7 +141,7 @@ HTTP 状态码与 body.code 双轨：
 
 | 码段 | 归属 | 用途 |
 |------|------|------|
-| `-1` ~ `-7` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码/二步验证 |
+| `-1` ~ `-9` | `NewLife.Cube.Models.CubeCode` | 通用失败/参数/远程/登出/内部/验证码/二步验证/账号禁用/账号未激活 |
 | `1` ~ `999` | — | 保留，未分配 |
 | `1000` ~ `9999` | — | 魔方自身未占用；留给业务系统 |
 
@@ -239,6 +241,7 @@ protected override IEnumerable<Student> Search(Pager p)
 | 5 | Cookie | `token-{系统名}`（需开启 `CubeSetting.TokenCookie`） |
 
 - 登录与刷新：`POST /Auth/Login`、`POST /Auth/Refresh`（无 `/api` 前缀）。
+- 登录返回 `code=-9` 时表示账号凭据正确，但注册时的邮箱/手机验证仍未完成。前端不得按管理员禁用处理，应跳转 `/activate`；若登录账号本身是邮箱/手机号，可通过 `?account=` 预填。重发验证码调用 `POST /Auth/SendActivateCode`，完成激活调用 `GET /Auth/Activate?token=&account=` 或 `POST /Auth/Activate`。
 - 401 / 403 报文由 `EntityAuthorizeAttribute` 直接返回，**只有 `code` + `message`**：
 
 ```text

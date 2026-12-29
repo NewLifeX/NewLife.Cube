@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Veri saklama {0}: [{2}] tarihinden önceki {1:n0} satır silindi, sınır {3:n0} (sınıra ulaşıldı)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Veri saklama {0}: {1:n0} satır silindikten sonra başarısız: {2}"
 "Deleting backup file dated before [{0}]: {1}": "[{0}] tarihinden önceki yedek dosyası siliniyor: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Kiralık {0} uygulaması {1} için yapılandırma yapılmamış, kayıt edilememiştir."

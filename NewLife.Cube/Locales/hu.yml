@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Adatmegőrzés {0}: [{2}] előtti {1:n0} sor törölve, korlát {3:n0} (elérte a korlátot)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Adatmegőrzés {0}: {1:n0} sor törlése után hiba: {2}"
 "Deleting backup file dated before [{0}]: {1}": "[{0}] előttről származó biztonsági másolat törlése: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "A bérlő ({0}) nem rendelkezik az alkalmazás ({1}) beállításával, így a regisztráció nem lehetséges."

@@ -24,7 +24,8 @@
   - @newlifex/cube 的类型定义
 -->
 <template>
-  <AuthShell
+  <component
+    :is="shellComponent"
     :title="activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading')"
     :description="t('login.formDescription')"
     :eyebrow="t('login.welcomeEyebrow')"
@@ -32,6 +33,10 @@
     heading-id="login-form-heading"
     :background-image="backgroundImage"
     :loading="loading"
+    :showcase-class="showcaseClass"
+    :panel-class="panelClass"
+    :body-class="bodyClass"
+    :body-style="bodyStyle"
     @language-change="reloadSiteConfig"
   >
     <template #top>
@@ -162,6 +167,23 @@
                 :remember-enabled="config.auth.tokenRefresh?.enabled === true"
                 @submit="handleLogin"
               >
+                <template v-if="captcha" #captcha>
+                  <div class="captcha-row">
+                    <el-input
+                      v-model="captchaCode"
+                      data-cy="captcha-code"
+                      :placeholder="t('login.captchaPlaceholder')"
+                      size="large"
+                    />
+                    <img
+                      v-if="captchaImageSrc"
+                      :src="captchaImageSrc"
+                      class="captcha-image"
+                      :alt="t('login.captcha')"
+                      @click="loadCaptcha"
+                    />
+                  </div>
+                </template>
                 <template v-if="showForgotPassword" #password-extra>
                   <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
                 </template>
@@ -222,23 +244,6 @@
                   <span class="login-btn-text">{{ submitting ? t('login.submitting') : t('login.tabLogin') }}</span>
                 </button>
               </form>
-
-              <!-- 密码登录需要图片验证码：登录接口返回 -6 后展示 -->
-              <div v-if="loginMode === 'password' && showPasswordForm && captcha" class="captcha-row">
-                <el-input
-                  v-model="captchaCode"
-                  data-cy="captcha-code"
-                  :placeholder="t('login.captchaPlaceholder')"
-                  size="large"
-                />
-                <img
-                  v-if="captchaImageSrc"
-                  :src="captchaImageSrc"
-                  class="captcha-image"
-                  :alt="t('login.captcha')"
-                  @click="loadCaptcha"
-                />
-              </div>
 
               <!-- 未激活账号：重发激活入口 -->
               <div v-if="notActivated" class="resend-row">
@@ -302,11 +307,12 @@
             {{ configError }}
           </div>
 
-  </AuthShell>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import type { Component, CSSProperties } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox, ElOption, ElSelect } from 'element-plus';
@@ -337,6 +343,21 @@ const router = useRouter();
 const config = getConfig();
 const siteStore = useSiteStore();
 const { t, locale } = useI18n();
+
+const props = defineProps<{
+  /** 自定义认证壳层组件；登录、注册及提交逻辑仍由本组件统一持有 */
+  shellComponent?: Component;
+  /** 自定义左侧品牌区 class */
+  showcaseClass?: string | string[] | Record<string, boolean>;
+  /** 自定义右侧表单面板 class */
+  panelClass?: string | string[] | Record<string, boolean>;
+  /** 自定义 div.login-body class */
+  bodyClass?: string | string[] | Record<string, boolean>;
+  /** 自定义 div.login-body 内联样式 */
+  bodyStyle?: CSSProperties;
+}>();
+
+const shellComponent = computed<Component>(() => props.shellComponent || AuthShell);
 
 /** 租户标识：登录链接可通过 ?tenant={id|code|name} 指定，未指定时由服务端按当前上下文解析 */
 const tenant = computed<string | undefined>(() => {
@@ -392,6 +413,8 @@ const activeTab = ref<'login' | 'register'>('login');
 const failedOAuthLogos = ref<string[]>([]);
 /** 注册成功待激活信息（开启邮箱/手机验证时） */
 const pendingActivation = ref<LoginResult | null>(null);
+/** 注册待激活对应的完整联系方式，仅用于重发，页面展示仍使用脱敏 targets */
+const pendingActivationAccounts = ref<{ mail?: string; sms?: string }>({});
 /** 登录时账号未激活（展示重发激活入口） */
 const notActivated = ref<boolean>(false);
 /** 未激活登录时记录的用户名，用于重发激活 */
@@ -405,7 +428,7 @@ const codeSending = ref(false);
 /** 图片验证码（登录或发码需要时展示） */
 const captcha = ref<{ captchaId: string; image: string } | null>(null);
 const captchaCode = ref('');
-/** MFA 挂起令牌（登录接口返回 449 时进入二步验证） */
+/** MFA 挂起令牌（登录接口返回 code=-7 时进入二步验证） */
 const mfaToken = ref('');
 const mfaCode = ref('');
 const mfaSubmitting = ref(false);
@@ -548,15 +571,21 @@ function switchLoginMode(mode: 'password' | 'sms' | 'mail'): void {
   captcha.value = null;
   mfaToken.value = '';
   mfaCode.value = '';
+  notActivated.value = false;
 }
 
 /** 加载图片验证码（登录/发码前需要时） */
 async function loadCaptcha(): Promise<void> {
   try {
     const res = await getCaptcha();
-    if (res.code === 0 && res.data) captcha.value = res.data;
+    if (res.code === 0 && res.data) {
+      captcha.value = {
+        captchaId: res.data.captchaId,
+        image: res.data.image || res.data.captchaImage || '',
+      };
+    }
   } catch {
-    // 验证码加载失败不阻塞用户重试
+    // 验证码接口的业务/网络错误由请求层统一提示。
   }
 }
 
@@ -615,7 +644,7 @@ async function sendLoginCode(): Promise<void> {
 /**
  * 统一处理登录响应
  *
- * 覆盖成功、图片验证码（-6）、MFA（449）与账号未激活四类分支。
+ * 覆盖成功、图片验证码（-6）、MFA（-7）与账号禁用（-8）四类返回分支。
  */
 async function applyLoginResult(
   res: Awaited<ReturnType<typeof loginByPassword>>,
@@ -624,20 +653,45 @@ async function applyLoginResult(
 ): Promise<void> {
   // 图片验证码：后端返回 -6 + captchaId/image，重新提交时携带
   if (res.code === -6) {
-    const data = res.data as unknown as { captchaId?: string; captchaImage?: string; captchaUrl?: string } | null;
-    if (data?.captchaId) {
-      captcha.value = { captchaId: data.captchaId, image: data.captchaImage || data.captchaUrl || '' };
+    const data = res.data as unknown as {
+      captchaId?: string;
+      image?: string;
+      captchaImage?: string;
+      captchaUrl?: string;
+    } | null;
+    const captchaId = typeof data?.captchaId === 'string' ? data.captchaId.trim() : '';
+    const captchaImage = data?.image || data?.captchaImage || data?.captchaUrl || '';
+    if (captchaId && captchaImage) {
+      // Cube 标准字段为 image，兼容历史 captchaImage；captchaUrl 仅作旧后端兜底地址。
+      captcha.value = { captchaId, image: captchaImage };
     } else {
+      // 部分旧接口可能只返回 code=-6，没有验证码载荷；补取一次验证码，避免登录页无验证码可输入。
       await loadCaptcha();
     }
     ElMessage.warning(res.message || t('login.captchaRequired'));
     return;
   }
 
+  // 账号待激活：进入公开激活页；仅联系方式登录时透传完整账号，用户名不泄露或预填无效内容
+  if (res.code === -9) {
+    notActivated.value = true;
+    notActivatedAccount.value = account;
+    ElMessage.warning(t('login.notActivated'));
+    const contact = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(account) || /^1[3-9]\d{9}$/.test(account);
+    await router.push({ path: '/activate', query: contact ? { account } : {} });
+    return;
+  }
+
+  // 账号已禁用：按业务码走前端词表，不依赖后端 message 或关键词。
+  if (res.code === -8) {
+    ElMessage.error(t('login.accountDisabled'));
+    return;
+  }
+
   // MFA：账密通过但需要二次验证，挂起令牌放 data.mfaToken，兼容旧版 message=mfa_required:xxx
   const mfa = (res.data as unknown as { mfaToken?: string } | null)?.mfaToken
     || res.message?.match(/mfa_required:(\S+)/)?.[1];
-  if (res.code === 449 || mfa) {
+  if (res.code === -7 || res.code === 449 || mfa) {
     mfaToken.value = mfa || '';
     mfaCode.value = '';
     ElMessage.info(t('login.mfaRequired'));
@@ -659,13 +713,6 @@ async function applyLoginResult(
     router.push(redirect);
     return;
   }
-
-  // 账号未激活（需邮箱/手机验证）：展示重发激活入口；已禁用则只提示，不引导重发
-  if (/未激活|not activated/i.test(res.message || '')) {
-    notActivated.value = true;
-    notActivatedAccount.value = account;
-  }
-  ElMessage.error(res.message || t('login.loginFailed'));
 }
 
 /**
@@ -674,6 +721,8 @@ async function applyLoginResult(
  */
 async function handleLogin(payload: { username: string; password: string; remember?: boolean }): Promise<void> {
   submitting.value = true;
+  notActivated.value = false;
+  notActivatedAccount.value = payload.username;
   try {
     const res = config.auth.tokenRefresh?.enabled
       ? await loginByPassword(
@@ -694,8 +743,29 @@ async function handleLogin(payload: { username: string; password: string; rememb
     captchaCode.value = '';
     if (res.code === 0) captcha.value = null;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : t('login.networkError');
-    ElMessage.error(message);
+    const error = err as {
+      code?: number;
+      data?: unknown;
+      message?: string;
+      response?: { code?: number; data?: unknown; message?: string };
+    } | null;
+    const axiosResponse = error?.response;
+    const axiosData = axiosResponse?.data;
+    const response = axiosResponse?.code !== undefined
+      ? axiosResponse
+      : axiosData && typeof axiosData === 'object' && 'code' in axiosData
+        ? axiosData as { code?: number; data?: unknown; message?: string }
+        : error?.code !== undefined
+          ? error
+          : undefined;
+    if (response?.code === -6 || response?.code === 449) {
+      await applyLoginResult(
+        response as Awaited<ReturnType<typeof loginByPassword>>,
+        payload.username,
+        payload.remember === true,
+      );
+    }
+    // 业务/网络错误均由请求层统一提示，登录页不重复 toast。
   } finally {
     submitting.value = false;
   }
@@ -761,6 +831,7 @@ function switchTab(tab: 'login' | 'register'): void {
 /** 注册待激活后返回登录 */
 function backToLogin(): void {
   pendingActivation.value = null;
+  pendingActivationAccounts.value = {};
   activeTab.value = 'login';
 }
 
@@ -804,6 +875,10 @@ async function handleRegister(payload: {
       if (res.data?.pendingActivation) {
         // 待激活：展示激活邮件/短信已发送
         pendingActivation.value = res.data;
+        pendingActivationAccounts.value = {
+          mail: payload.email,
+          sms: payload.mobile,
+        };
       } else if (res.data?.accessToken) {
         // 注册成功已登录
         setAccessToken(res.data.accessToken);
@@ -871,10 +946,15 @@ async function openResend(): Promise<void> {
 
 /** 注册待激活后「重新发送」 */
 async function resendPending(): Promise<void> {
-  const targets = pendingActivation.value?.targets ?? [];
-  if (targets.length === 0) return;
-  const account = targets[0];
-  await doResend(detectChannel(account), account);
+  const channels = pendingActivation.value?.channels ?? [];
+  const channel = channels.find(item => {
+    if (item === 'mail') return !!pendingActivationAccounts.value.mail;
+    if (item === 'sms') return !!pendingActivationAccounts.value.sms;
+    return false;
+  });
+  if (channel !== 'mail' && channel !== 'sms') return;
+  const account = pendingActivationAccounts.value[channel];
+  if (account) await doResend(channel, account);
 }
 
 /**
@@ -1501,3 +1581,5 @@ html.dark .login-btn {
   }
 }
 </style>
+
+\n

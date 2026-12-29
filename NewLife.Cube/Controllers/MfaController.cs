@@ -111,7 +111,7 @@ public class MfaController : ControllerBaseX
     /// <summary>二步验证登录。账密通过后携带 mfaToken + code 完成 MFA 校验，成功后下发正式 AccessToken</summary>
     /// <remarks>
     /// 调用流程：
-    /// 1. POST /Auth/Login → 账密正确但用户已开启 MFA → 返回 code=449，data.mfaToken
+    /// 1. POST /Auth/Login → 账密正确但用户已开启 MFA → 返回 code=-7，data.mfaToken
     /// 2. 用户打开 Authenticator App 查看 6 位验证码（或使用备用码）
     /// 3. POST /Mfa/Verify { mfaToken, code } → 返回 accessToken / refreshToken
     /// </remarks>

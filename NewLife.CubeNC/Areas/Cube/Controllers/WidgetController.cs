@@ -44,14 +44,15 @@ public class WidgetController(WidgetManager widgetManager) : ControllerBaseX
     }
 
     /// <summary>保存组件分组顺序（逗号分隔组名，Parameter 全局配置，UserId=0）。未列出的组排到最后并按名称排序</summary>
-    /// <param name="groups">逗号分隔的组名</param>
+    /// <param name="request">分组顺序请求</param>
     /// <returns></returns>
     [HttpPost]
-    public ActionResult SaveGroupOrder(String groups)
+    public ActionResult SaveGroupOrder([FromBody] WidgetGroupOrderRequest request)
     {
         var admin = CheckAdmin();
         if (admin != null) return admin;
 
+        var groups = request?.Groups;
         var list = (groups + "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         widgetManager.SetGroupOrder(list);
 
@@ -59,15 +60,16 @@ public class WidgetController(WidgetManager widgetManager) : ControllerBaseX
     }
 
     /// <summary>保存指定组内的默认部件顺序（逗号分隔部件名，Parameter 全局配置，UserId=0）。未列出的新部件自动排到组内末尾</summary>
-    /// <param name="group">组名</param>
-    /// <param name="names">逗号分隔的部件名</param>
+    /// <param name="request">组内排序请求</param>
     /// <returns></returns>
     [HttpPost]
-    public ActionResult SaveGroupItemOrder(String group, String names)
+    public ActionResult SaveGroupItemOrder([FromBody] WidgetGroupItemOrderRequest request)
     {
         var admin = CheckAdmin();
         if (admin != null) return admin;
 
+        var group = request?.Group;
+        var names = request?.Names;
         var list = (names + "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         widgetManager.SetGroupItemOrder(group, list);
 
@@ -75,15 +77,16 @@ public class WidgetController(WidgetManager widgetManager) : ControllerBaseX
     }
 
     /// <summary>启用或禁用部件（Parameter 表 UserId=0，分类 Widget.Enable）</summary>
-    /// <param name="name">部件名</param>
-    /// <param name="enable">是否启用</param>
+    /// <param name="request">部件启用状态请求</param>
     /// <returns></returns>
     [HttpPost]
-    public ActionResult Enable(String name, Boolean enable)
+    public ActionResult Enable([FromBody] WidgetEnableRequest request)
     {
         var admin = CheckAdmin();
         if (admin != null) return admin;
 
+        var name = request?.Name ?? "";
+        var enable = request?.Enable == true;
         widgetManager.SetEnabled(name, enable);
 
         return Json(0, null, enable ? L.T("Enabled") : L.T("Disabled"));
@@ -95,5 +98,32 @@ public class WidgetController(WidgetManager widgetManager) : ControllerBaseX
         if (user == null || !user.Roles.Any(e => e.IsSystem)) return Json(403, L.T("For system administrators only!"));
         return null;
     }
+}
+
+/// <summary>部件启用状态请求</summary>
+public sealed class WidgetEnableRequest
+{
+    /// <summary>部件名</summary>
+    public String Name { get; set; }
+
+    /// <summary>是否启用</summary>
+    public Boolean Enable { get; set; }
+}
+
+/// <summary>分组顺序请求</summary>
+public sealed class WidgetGroupOrderRequest
+{
+    /// <summary>逗号分隔的分组名</summary>
+    public String Groups { get; set; }
+}
+
+/// <summary>组内排序请求</summary>
+public sealed class WidgetGroupItemOrderRequest
+{
+    /// <summary>分组名</summary>
+    public String Group { get; set; }
+
+    /// <summary>逗号分隔的部件名</summary>
+    public String Names { get; set; }
 }
 

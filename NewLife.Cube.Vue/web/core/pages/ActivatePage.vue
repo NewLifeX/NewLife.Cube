@@ -3,7 +3,7 @@
 
   支持两种激活方式：
   1. 邮箱链接直达：激活邮件链接指向 /activate?token=xxx&account=xxx，本页解析后调用 GET /Auth/Activate
-  2. 验证码激活：输入邮箱/手机号 + 验证码（发码走 POST /Auth/SendCode action=activate），调 POST /Auth/Activate
+  2. 验证码激活：输入邮箱/手机号 + 验证码（发码走 POST /Auth/SendActivateCode），调 POST /Auth/Activate
 
   激活成功后跳转登录页。
 -->
@@ -104,7 +104,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
-import { activateByLink, activateByCode, sendCode } from '../utils/loginApi';
+import { activateByLink, activateByCode, sendActivateCode } from '../utils/loginApi';
 import AuthShell from './login/AuthShell.vue';
 import { useSiteStore } from '../stores/site';
 
@@ -182,7 +182,7 @@ async function handleSendCode(): Promise<void> {
 
   sending.value = true;
   try {
-    const res = await sendCode(form.channel === 'mail' ? 'Mail' : 'Sms', account, 'activate');
+    const res = await sendActivateCode(form.channel === 'mail' ? 'Mail' : 'Sms', account);
     if (res.code === 0) {
       ElMessage.success(t('activate.codeSent'));
     } else {
@@ -242,15 +242,18 @@ onMounted(() => {
   const token = route.query.token as string | undefined;
   const account = route.query.account as string | undefined;
 
+  // Vue Router 的 route.query 已按 URL 查询参数规则解码一次。
+  // 后端也已通过 Uri.EscapeDataString 生成 account；这里再次 decodeURIComponent
+  // 会把账号原本包含的 "%2B" 等文本二次解码，反而改变真实账号。
   // 邮箱激活链接直达
   if (token && account) {
-    activateByLinkToken(token, decodeURIComponent(account));
+    activateByLinkToken(token, account);
     return;
   }
 
   // 无 token：根据 query 预填账号（如从邮件点击但链接已失效）
   if (account) {
-    form.account = decodeURIComponent(account);
+    form.account = account;
     form.channel = isMobile(form.account) ? 'sms' : 'mail';
   }
 });

@@ -24,8 +24,14 @@
       class="login-shell login-card"
       :class="{ 'has-custom-background': showCustomBackground }"
     >
-      <!-- 左侧品牌与山水 -->
-      <section class="login-showcase" :style="showcaseStyle">
+      <!-- 左侧品牌与山水；自定义页面可通过 #showcase 完全替换 -->
+      <slot
+        name="showcase"
+        :showcase-style="showcaseStyle"
+        :system-name="systemName"
+        :logo-src="logoSrc"
+      >
+      <section class="login-showcase" :class="showcaseClass" :style="showcaseStyle">
         <svg
           class="showcase-scene"
           viewBox="0 0 560 680"
@@ -89,33 +95,44 @@
           <span v-if="siteConfig?.version" class="showcase-foot-version">{{ siteConfig.version }}</span>
         </div>
       </section>
+      </slot>
 
       <!-- 右侧单列表单 -->
-      <section class="login-panel" :aria-labelledby="headingId">
-        <div class="login-utility">
-          <LanguageSwitch
-            v-if="showLanguage"
-            class="login-language"
-            @change="onLanguageChange"
-          />
-        </div>
-
-        <div class="login-body">
-          <div class="login-form-wrap">
-            <slot name="top" />
-            <header class="login-heading">
-              <span v-if="eyebrow" class="heading-eyebrow">{{ eyebrow }}</span>
-              <h1 :id="headingId">{{ title }}</h1>
-              <p v-if="description">{{ description }}</p>
-            </header>
-            <slot />
+      <section class="login-panel" :class="panelClass" :aria-labelledby="headingId">
+        <slot name="utility" :show-language="showLanguage">
+          <div class="login-utility">
+            <LanguageSwitch
+              v-if="showLanguage"
+              class="login-language"
+              @change="onLanguageChange"
+            />
           </div>
-        </div>
+        </slot>
 
-        <footer v-if="copyright || registration" class="login-footer">
-          <div v-if="copyright" class="footer-copy" v-html="copyright"></div>
-          <div v-if="registration" class="footer-registration">{{ registration }}</div>
-        </footer>
+        <!-- 自定义页面只需替换外层 div.login-body 时使用 #body；
+             默认插槽仍由调用方传入，登录表单组件无需改动。 -->
+        <slot name="body">
+          <div class="login-body" :class="bodyClass" :style="bodyStyle">
+            <div class="login-form-wrap">
+              <slot name="top" />
+              <slot name="heading">
+                <header class="login-heading">
+                  <span v-if="eyebrow" class="heading-eyebrow">{{ eyebrow }}</span>
+                  <h1 :id="headingId">{{ title }}</h1>
+                  <p v-if="description">{{ description }}</p>
+                </header>
+              </slot>
+              <slot />
+            </div>
+          </div>
+        </slot>
+
+        <slot name="footer" :copyright="copyright" :registration="registration">
+          <footer v-if="copyright || registration" class="login-footer">
+            <div v-if="copyright" class="footer-copy" v-html="copyright"></div>
+            <div v-if="registration" class="footer-registration">{{ registration }}</div>
+          </footer>
+        </slot>
       </section>
     </main>
   </div>
@@ -147,6 +164,14 @@ const props = withDefaults(
     backgroundImage?: string;
     /** 是否展示加载遮罩 */
     loading?: boolean;
+    /** 自定义左侧品牌区 class */
+    showcaseClass?: string | string[] | Record<string, boolean>;
+    /** 自定义右侧表单面板 class */
+    panelClass?: string | string[] | Record<string, boolean>;
+    /** 自定义 div.login-body class */
+    bodyClass?: string | string[] | Record<string, boolean>;
+    /** 自定义 div.login-body 内联样式 */
+    bodyStyle?: CSSProperties;
   }>(),
   {
     eyebrow: '',
@@ -155,6 +180,10 @@ const props = withDefaults(
     headingId: 'auth-heading',
     backgroundImage: '',
     loading: false,
+    showcaseClass: undefined,
+    panelClass: undefined,
+    bodyClass: undefined,
+    bodyStyle: undefined,
   },
 );
 
@@ -273,7 +302,7 @@ function onLanguageChange(language: string): void {
   display: grid;
   grid-template-columns: 47% 53%;
   width: min(1120px, 100%);
-  height: min(680px, calc(100dvh - 92px));
+  height: min(800px, calc(100dvh - 92px));
   min-height: 600px;
   overflow: hidden;
   border: 1px solid var(--el-border-color);
@@ -374,7 +403,7 @@ function onLanguageChange(language: string): void {
   height: 34px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--wb-hero-text, var(--el-color-white));
+  background: color-mix(in srgb, var(--wb-hero-text, var(--el-color-white)) 22%, transparent);
 }
 
 .brand-logo {

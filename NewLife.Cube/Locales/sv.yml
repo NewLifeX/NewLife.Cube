@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Datalagringstid {0}: tog bort {1:n0} rader äldre än [{2}], gräns {3:n0} (gränsen nådd)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Datalagringstid {0}: misslyckades efter att ha tagit bort {1:n0} rader: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Tar bort säkerhetskopiefil daterad före [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Tenant {0} har inte konfigurerat applikationen {1}, så den kan inte registreras"

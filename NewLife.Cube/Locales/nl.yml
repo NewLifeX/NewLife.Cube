@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Gegevensretentie {0}: {1:n0} rijen ouder dan [{2}] verwijderd, limiet {3:n0} (limiet bereikt)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Gegevensretentie {0}: mislukt na verwijderen van {1:n0} rijen: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Back-upbestand van vóór [{0}] wordt verwijderd: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "De huurder {0} heeft geen toepassing {1} geconfigureerd en kan niet worden geregistreerd."

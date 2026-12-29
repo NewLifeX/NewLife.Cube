@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Retenția datelor {0}: {1:n0} rânduri mai vechi decât [{2}] șterse, limită {3:n0} (limită atinsă)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Retenția datelor {0}: eșec după ștergerea a {1:n0} rânduri: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Se șterge fișierul de rezervă cu data anterioară lui [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Locatarul {0} nu are aplicația {1} configurată, înregistrarea este imposibilă"

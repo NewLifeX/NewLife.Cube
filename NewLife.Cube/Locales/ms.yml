@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Pengekalan data {0}: {1:n0} baris sebelum [{2}] dipadam, had {3:n0} (had dicapai)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Pengekalan data {0}: gagal selepas memadam {1:n0} baris: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Memadam fail sandaran bertarikh sebelum [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Penjenama [{0}] tidak mengkonfigurasi aplikasi [{1}], sehingga tidak boleh didaftarkan"

@@ -21,6 +21,7 @@ import request, { user, site } from './request';
 import type {
   ApiResponse,
   BindsResult,
+  CaptchaResult,
   ChangePasswordModel,
   ChangePasswordPolicy,
   LoginConfig,
@@ -137,7 +138,7 @@ export async function sendCode(
  * 注册/发码需要图片验证码时（LoginConfig.register.captcha / login.sendCode），
  * 先调用本接口获取 captchaId 与 SVG 文本，随提交请求一并回传。
  */
-export async function fetchCaptcha(): Promise<ApiResponse<{ captchaId: string; image: string }>> {
+export async function fetchCaptcha(): Promise<ApiResponse<CaptchaResult>> {
   return user.getCaptcha();
 }
 
@@ -303,7 +304,7 @@ export async function getOAuthPendingInfo(token: string): Promise<ApiResponse<OA
  *
  * @returns captchaId 与 SVG 图片文本
  */
-export async function getCaptcha(): Promise<ApiResponse<{ captchaId: string; image: string }>> {
+export async function getCaptcha(): Promise<ApiResponse<CaptchaResult>> {
   return user.getCaptcha();
 }
 

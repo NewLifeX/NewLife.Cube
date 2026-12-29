@@ -164,6 +164,136 @@ test('业务错误 code≠0：onBusinessError 触发 + reject ApiError + onRespo
   assert.equal(respErr, null, '业务错误不应触发 onResponseError（避免重复弹窗）');
 });
 
+test('POST /Auth/Login code=-6：返回完整验证码响应且不抛 ApiError/toast', async () => {
+  const challenge = {
+    code: -6,
+    message: '需要验证码',
+    data: { captchaRequired: true, captchaId: 'cid-1', image: 'data:image/png;base64,abc', captchaUrl: '/Auth/Captcha' },
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', { username: 'admin', password: 'pwd' });
+
+  assert.deepEqual(result, challenge, '调用方应收到后端完整业务响应');
+  assert.equal(businessError, false, '验证码挑战不得触发通用业务错误 toast');
+});
+
+test('系统级 code=-6：非登录接口同样返回完整验证码响应', async () => {
+  const challenge = {
+    code: -6,
+    message: '需要验证码',
+    data: { captchaRequired: true, captchaId: 'cid-other', image: 'data:image/png;base64,other' },
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  const { client } = makeClient({ baseURL: 'http://host:5000', unwrapResponse: true });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Register', { username: 'new-user' });
+
+  assert.deepEqual(result, challenge, '系统级 -6 不应按请求路径限制特殊处理');
+});
+
+test('登录交互状态 code=-7：返回完整 MFA 响应且不抛 ApiError/toast', async () => {
+  const challenge = {
+    code: -7,
+    message: '需要二次验证',
+    data: { mfaToken: 'mfa-token-1' },
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', {});
+
+  assert.deepEqual(result, challenge);
+  assert.equal(businessError, false);
+});
+
+test('登录账号禁用 code=-8：返回完整响应且不触发通用业务错误 toast', async () => {
+  const challenge = {
+    code: -8,
+    message: 'User is disabled.',
+    data: null,
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', {});
+
+  assert.deepEqual(result, challenge);
+  assert.equal(businessError, false);
+});
+
+test('登录账号未激活 code=-9：返回完整响应并交由页面进入激活流程', async () => {
+  const challenge = {
+    code: -9,
+    message: 'Account is not activated.',
+    data: null,
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', {});
+
+  assert.deepEqual(result, challenge);
+  assert.equal(businessError, false);
+});
+
+test('POST /Auth/Login code=-1：仍抛出 ApiError', async () => {
+  const { adapter } = capturingAdapter(() => ({ data: { code: -1, message: '验证码错误' } }));
+  let businessCode = null;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: (code) => { businessCode = code; },
+  });
+  client.defaults.adapter = adapter;
+
+  await assert.rejects(() => client.post('/Auth/Login', {}), (error) => {
+    assert.equal(error.name, 'ApiError');
+    assert.equal(error.code, -1);
+    return true;
+  });
+  assert.equal(businessCode, -1, '普通业务错误仍走既有 onBusinessError');
+});
+
+test('GET /Auth/Captcha code=-1：验证码接口仍按普通业务错误抛出 ApiError', async () => {
+  const { adapter } = capturingAdapter(() => ({ data: { code: -1, message: '验证码无效' } }));
+  const { client } = makeClient({ baseURL: 'http://host:5000', unwrapResponse: true });
+  client.defaults.adapter = adapter;
+
+  await assert.rejects(() => client.get('/Auth/Captcha'), (error) => {
+    assert.equal(error.name, 'ApiError');
+    assert.equal(error.code, -1);
+    assert.equal(error.response.message, '验证码无效');
+    return true;
+  });
+});
+
 test('风险1：业务错误（非 401）触发 onResponseHook', async () => {
   const { adapter } = capturingAdapter(() => ({ data: { code: 500, message: 'boom' } }));
   let hooked = false;

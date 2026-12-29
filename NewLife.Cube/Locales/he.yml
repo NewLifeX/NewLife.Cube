@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "שמירת נתונים {0}: נמחקו {1:n0} שורות מלפני [{2}], מכסה {3:n0} (המכסה מוצתה)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "שמירת נתונים {0}: נכשלה לאחר מחיקת {1:n0} שורות: {2}"
 "Deleting backup file dated before [{0}]: {1}": "מוחק קובץ גיבוי שמתאריכו לפני [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "השוכר [{0}] לא הגדיר את האפליקציה [{1}], ולכן אי אפשר להרשם"

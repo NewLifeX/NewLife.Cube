@@ -1528,3 +1528,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Dataopbevaring {0}: slettede {1:n0} rækker ældre end [{2}], grænse {3:n0} (grænse nået)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Dataopbevaring {0}: mislykkedes efter sletning af {1:n0} rækker: {2}"
 "Deleting backup file dated before [{0}]: {1}": "Sletter backupfil dateret før [{0}]: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Lejer {0} har ikke konfigureret applikationen {1}, så det kan ikke registreres"

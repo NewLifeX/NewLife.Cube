@@ -12,6 +12,7 @@ using System.Text;
 using NewLife.Cube.Services;
 using NewLife.Cube.ViewModels;
 using NewLife.Reflection;
+using NewLife.Remoting;
 using NewLife.Web;
 using XCode;
 using XCode.Membership;
@@ -694,6 +695,10 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         try
         {
             var loginResult = authEnhanced.Login(model, HttpContext);
+            if (loginResult?.AccountNotActivated == true)
+                return res.ToFailApiResponse(CubeCode.AccountNotActivated, loginResult.Message);
+            if (loginResult?.AccountDisabled == true)
+                return res.ToFailApiResponse(CubeCode.AccountDisabled, loginResult.Message);
             if (loginResult?.Data == null || loginResult.Data.AccessToken.IsNullOrEmpty())
                 return res.ToFailApiResponse(loginResult?.Message); //登录失败
 
@@ -704,6 +709,8 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
         }
         catch (Exception ex)
         {
+            if (ex is ApiException aex)
+                return res.ToFailApiResponse(aex.Code, aex.Message);
             return res.ToFailApiResponse(ex.Message);
         }
     }

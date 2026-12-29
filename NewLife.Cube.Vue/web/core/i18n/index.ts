@@ -260,6 +260,69 @@ for (const [locale, messages] of Object.entries(SIDEBAR_MESSAGES)) {
   i18n.global.mergeLocaleMessage(locale, messages);
 }
 
+/** 通用工作台部件协议字段的界面标题。业务字段不在这里猜测语义。 */
+const WORKBENCH_FIELD_MESSAGES: Record<CubeLocale, Record<string, string>> = {
+  'zh-CN': {
+    'workbench.fieldMessage': '说明',
+    'workbench.fieldCheckedAt': '检查时间',
+    'workbench.fieldSource': '来源',
+  },
+  'zh-TW': {
+    'workbench.fieldMessage': '說明',
+    'workbench.fieldCheckedAt': '檢查時間',
+    'workbench.fieldSource': '來源',
+  },
+  'en-US': {
+    'workbench.fieldMessage': 'Message',
+    'workbench.fieldCheckedAt': 'Checked at',
+    'workbench.fieldSource': 'Source',
+  },
+  'es-ES': {
+    'workbench.fieldMessage': 'Mensaje',
+    'workbench.fieldCheckedAt': 'Hora de comprobación',
+    'workbench.fieldSource': 'Origen',
+  },
+  'de-DE': {
+    'workbench.fieldMessage': 'Meldung',
+    'workbench.fieldCheckedAt': 'Prüfzeit',
+    'workbench.fieldSource': 'Quelle',
+  },
+  'ja-JP': {
+    'workbench.fieldMessage': 'メッセージ',
+    'workbench.fieldCheckedAt': '確認時刻',
+    'workbench.fieldSource': '出典',
+  },
+  'fr-FR': {
+    'workbench.fieldMessage': 'Message',
+    'workbench.fieldCheckedAt': 'Heure de vérification',
+    'workbench.fieldSource': 'Source',
+  },
+  'pt-BR': {
+    'workbench.fieldMessage': 'Mensagem',
+    'workbench.fieldCheckedAt': 'Hora de verificação',
+    'workbench.fieldSource': 'Fonte',
+  },
+  'ru-RU': {
+    'workbench.fieldMessage': 'Сообщение',
+    'workbench.fieldCheckedAt': 'Время проверки',
+    'workbench.fieldSource': 'Источник',
+  },
+  'ko-KR': {
+    'workbench.fieldMessage': '메시지',
+    'workbench.fieldCheckedAt': '확인 시간',
+    'workbench.fieldSource': '출처',
+  },
+  'ar-SA': {
+    'workbench.fieldMessage': 'الرسالة',
+    'workbench.fieldCheckedAt': 'وقت التحقق',
+    'workbench.fieldSource': 'المصدر',
+  },
+};
+
+for (const [locale, messages] of Object.entries(WORKBENCH_FIELD_MESSAGES)) {
+  i18n.global.mergeLocaleMessage(locale, messages);
+}
+
 // 用户导航与用户详情页文案（Vue 皮肤特有，独立于共享包词表）
 for (const [locale, messages] of Object.entries(USER_NAV_MESSAGES)) {
   i18n.global.mergeLocaleMessage(locale, messages);

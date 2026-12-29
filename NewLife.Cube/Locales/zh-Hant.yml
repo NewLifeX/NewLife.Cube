@@ -1751,3 +1751,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "資料保留 {0}：已刪除 {1:n0} 列（早於 [{2}]），上限 {3:n0}（已達上限）"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "資料保留 {0}：刪除 {1:n0} 列後失敗：{2}"
 "Deleting backup file dated before [{0}]: {1}": "刪除早於 [{0}] 的備份檔案：{1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "租户 [{0}] 未配置應用 [{1}]，無法註冊"

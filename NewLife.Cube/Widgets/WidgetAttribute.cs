@@ -41,7 +41,7 @@ public class WidgetAttribute : Attribute
     /// <summary>分组/分类。兼作模块归属与默认排序分组键（系统/个人/通用/业务模块名），同组卡片默认聚合显示；KPI 行按分类与角色分流</summary>
     public String Category { get; set; }
 
-    /// <summary>可见角色。逗号分隔的角色名，空表示所有登录用户可见</summary>
+    /// <summary>默认可见角色。逗号分隔的角色名，空表示所有登录用户可见；后台 Widget.Permission 策略存在时由后台策略覆盖</summary>
     public String Permission { get; set; }
 
     /// <summary>仅系统角色可见。true 时普通用户看不到该组件，常用于系统监控类组件</summary>

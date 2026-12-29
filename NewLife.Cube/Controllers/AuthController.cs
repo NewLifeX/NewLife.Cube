@@ -45,7 +45,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
 
     /// <summary>密码登录</summary>
     /// <param name="model">登录模型，包含用户名和密码</param>
-    /// <returns>访问令牌和刷新令牌；需要图形验证码时返回 code=-6（CubeCode.CaptchaRequired）及 captchaId/image</returns>
+    /// <returns>访问令牌和刷新令牌；支持验证码（-6）、MFA（-7）、账号禁用（-8）和账号未激活（-9）交互状态</returns>
     [HttpPost]
     [AllowAnonymous]
     [RateLimit]
@@ -77,6 +77,9 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
                 res.MfaToken = loginResult.MfaToken;
                 return res.ToFailApiResponse(CubeCode.MfaRequired, $"mfa_required:{loginResult.MfaToken}");
             }
+            // 账号待激活：引导前端进入 /activate；不得与管理员停用混为一谈
+            if (loginResult != null && loginResult.AccountNotActivated)
+                return res.ToFailApiResponse(CubeCode.AccountNotActivated, loginResult.Message);
             // 账号已禁用：专用业务码，避免多语言下仅靠 message 关键词识别
             if (loginResult != null && loginResult.AccountDisabled)
                 return res.ToFailApiResponse(CubeCode.AccountDisabled, loginResult.Message);
@@ -90,7 +93,7 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
         }
         catch (Exception ex)
         {
-            // 透传 ApiException 业务码（如短信/邮箱登录抛出的 AccountDisabled）
+            // 透传 ApiException 业务码（如短信/邮箱登录抛出的 AccountDisabled/AccountNotActivated）
             if (ex is ApiException aex)
                 return res.ToFailApiResponse(aex.Code, aex.Message);
             return res.ToFailApiResponse(ex.Message);
@@ -115,6 +118,18 @@ public class AuthController(UserService userService, VerifyCodeService verifyCod
 
         try
         {
+            // 兼容旧客户端仍通过 /Auth/SendCode?action=activate 重发激活。
+            // 必须复用 AccountActivateService：它会校验账号确实处于待激活状态，
+            // 并为邮箱同时生成激活链接；不能直接走通用 SendVerifyCode，否则既可能
+            // 绕过“待激活”约束，也无法生成完整的邮箱激活链接。
+            if (model.Action.EqualIgnoreCase("activate"))
+            {
+                var activation = await accountActivate.ResendActivation(model.Channel, model.Username, HttpContext, UserHost);
+                return activation.IsSuccess
+                    ? 0L.ToOkApiResponse(activation.Message)
+                    : 0L.ToFailApiResponse(activation.Message);
+            }
+
             var ip = UserHost;
             var result = await verifyCode.SendVerifyCode(model, ip);
             return result.Id.ToOkApiResponse(L.T("Verification code sent."));

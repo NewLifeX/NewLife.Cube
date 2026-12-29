@@ -282,8 +282,8 @@ export function createUserApi(request: RequestFn) {
     /**
      * 完成 MFA 二步验证登录
      *
-     * 当 Login 返回消息中含有 mfa_required:xxx 时，提取 mfaToken 并让用户输入 Authenticator App 验证码
-     * 再调用此接口完成登录。
+     * 当 Login 返回 code=-7 且 data.mfaToken 存在时，让用户输入 Authenticator App 验证码
+     * 再调用此接口完成登录；message=mfa_required:xxx 仅用于旧服务兼容。
      */
     mfaVerify: (data: { mfaToken: string; code: string }) =>
       request<MfaVerifyResult>({ url: '/Mfa/Verify', method: 'post', data }),

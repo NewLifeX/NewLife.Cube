@@ -122,6 +122,9 @@ function onFormKeydown(e: KeyboardEvent): void {
       <span v-if="errors.password" class="input-error">{{ errors.password }}</span>
     </div>
 
+    <!-- 图片验证码：由登录页返回 -6 后通过具名插槽插入密码与记住我之间 -->
+    <slot name="captcha" />
+
     <div class="login-options">
       <el-checkbox
         v-if="rememberEnabled"

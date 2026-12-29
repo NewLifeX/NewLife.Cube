@@ -1,4 +1,4 @@
-using NewLife.Caching;
+﻿using NewLife.Caching;
 using NewLife.Cube.Areas.Admin.Models;
 using NewLife.Cube.Common;
 using NewLife.Cube.Enums;
@@ -153,8 +153,11 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
         // 幂等：已激活直接成功
         if (user.Enable && user.MailVerified)
             return new ServiceResult { IsSuccess = true, Message = L.T("Account activated.") };
+        if (!IsPendingActivation(user) || !CubeSetting.Current.RequireMailVerify)
+            return new ServiceResult { IsSuccess = false, Message = L.T("The account is not pending activation.") };
 
-        Activate(user, true, account, "Email activation", ip);
+        // 邮箱激活，isMobile 为 false
+        Activate(user, false, account, "Email activation", ip);
 
         _cache.Remove(key);
         return new ServiceResult { IsSuccess = true, Message = L.T("Activation succeeded.") };
@@ -188,9 +191,13 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
         var verified = channel.EqualIgnoreCase("Sms") ? user.MobileVerified : user.MailVerified;
         if (user.Enable && verified)
             return new ServiceResult { IsSuccess = true, Message = L.T("Account activated.") };
+        var set = CubeSetting.Current;
+        var isMobile = channel.EqualIgnoreCase("Sms");
+        if (!IsPendingActivation(user) || (isMobile ? !set.RequireMobileVerify : !set.RequireMailVerify))
+            return new ServiceResult { IsSuccess = false, Message = L.T("The account is not pending activation.") };
 
-        var action = channel.EqualIgnoreCase("Sms") ? "Mobile activation" : "Email activation";
-        Activate(user, channel.EqualIgnoreCase("Sms"), account, action, ip);
+        var action = isMobile ? "Mobile activation" : "Email activation";
+        Activate(user, isMobile, account, action, ip);
 
         _cache.Remove(codeKey);
         return new ServiceResult { IsSuccess = true, Message = L.T("Activation succeeded.") };
@@ -228,16 +235,17 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
 
         var user = FindByContact(account);
         if (user == null || user.Id <= 0) return new ServiceResult<String> { IsSuccess = false, Message = L.T("Account does not exist.") };
-        if (user.Enable) return new ServiceResult<String> { IsSuccess = false, Message = L.T("The account is already activated; no repeated verification is needed.") };
+        if (!IsPendingActivation(user)) return new ServiceResult<String> { IsSuccess = false, Message = L.T("The account is not pending activation.") };
 
         try
         {
-            if (channel.EqualIgnoreCase("Sms") || ValidFormatHelper.IsMobile(account))
+            var set = CubeSetting.Current;
+            if ((channel.EqualIgnoreCase("Sms") || ValidFormatHelper.IsMobile(account)) && set.RequireMobileVerify)
             {
                 await verifyCode.SendActivateCode("Sms", account, null, ip);
                 return new ServiceResult<String> { IsSuccess = true, Message = L.T("Activation SMS sent."), Data = MaskTarget(account) };
             }
-            if (channel.EqualIgnoreCase("Mail") || ValidFormatHelper.IsEmail(account))
+            if ((channel.EqualIgnoreCase("Mail") || ValidFormatHelper.IsEmail(account)) && set.RequireMailVerify)
             {
                 await SendMailActivation(account, user.Id, httpContext, ip);
                 return new ServiceResult<String> { IsSuccess = true, Message = L.T("Activation email sent."), Data = MaskTarget(account) };
@@ -405,6 +413,16 @@ public class AccountActivateService(UserService userService, VerifyCodeService v
         if (ValidFormatHelper.IsEmail(account)) return User.FindByMail(account);
         if (ValidFormatHelper.IsMobile(account)) return User.FindByMobile(account);
         return null;
+    }
+
+    /// <summary>判断账号是否因注册验证未完成而处于待激活状态</summary>
+    private static Boolean IsPendingActivation(User user)
+    {
+        if (user == null || user.Enable) return false;
+
+        var set = CubeSetting.Current;
+        return !user.MailVerified && !user.MobileVerified
+            && (set.RequireMailVerify || set.RequireMobileVerify);
     }
 
     /// <summary>脱敏联系方式：邮箱 zhangsan@e.com → zh***n@e.com；手机 13800138000 → 138****8000</summary>

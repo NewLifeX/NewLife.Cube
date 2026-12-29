@@ -7,6 +7,7 @@
  */
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h as vueH } from 'vue';
 import ElementPlus from 'element-plus';
 import LoginPage from '../pages/LoginPage.vue';
 import i18n from '../i18n';
@@ -55,8 +56,8 @@ function backgroundResponse(value: unknown): Promise<Response> {
   } as unknown as Response);
 }
 
-async function mountPage() {
-  const wrapper = mount(LoginPage, { global: { plugins: [ElementPlus, i18n] } });
+async function mountPage(props: Record<string, unknown> = {}) {
+  const wrapper = mount(LoginPage, { props, global: { plugins: [ElementPlus, i18n] } });
   await flushPromises();
   await flushPromises();
   return wrapper;
@@ -196,6 +197,42 @@ describe('LoginPage 认证壳层核心渲染', () => {
     expect(wrapper.find('[data-cy="password"]').exists()).toBe(true);
     expect(wrapper.find('button[type="submit"].login-btn').exists()).toBe(true);
     expect(wrapper.find('.login-language').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('可只覆盖外壳展示类名和登录主体样式', async () => {
+    const wrapper = await mountPage({
+      showcaseClass: 'custom-showcase',
+      panelClass: 'custom-panel',
+      bodyClass: 'custom-login-body',
+      bodyStyle: { padding: '12px' },
+    });
+
+    expect(wrapper.find('.custom-showcase').exists()).toBe(true);
+    expect(wrapper.find('.custom-panel').exists()).toBe(true);
+    expect(wrapper.find('.custom-login-body').attributes('style')).toContain('padding');
+    wrapper.unmount();
+  });
+
+  it('可通过 shellComponent 替换外壳，登录表单与逻辑保持复用', async () => {
+    const CustomAuthShell = defineComponent({
+      name: 'CustomAuthShell',
+      setup(_, { slots }) {
+        return () => vueH(
+          'div',
+          { class: 'custom-auth-shell' },
+          vueH('main', { class: 'custom-login-body' }, slots.default?.()),
+        );
+      },
+    });
+
+    const wrapper = await mountPage({ shellComponent: CustomAuthShell });
+
+    expect(wrapper.find('.custom-auth-shell').exists()).toBe(true);
+    expect(wrapper.find('.custom-login-body').exists()).toBe(true);
+    expect(wrapper.find('[data-cy="username"]').exists()).toBe(true);
+    expect(wrapper.find('[data-cy="password"]').exists()).toBe(true);
+    expect(wrapper.find('[data-cy="forgot-entry"]').exists()).toBe(false);
     wrapper.unmount();
   });
 });

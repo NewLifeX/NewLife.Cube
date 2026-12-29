@@ -1541,3 +1541,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "데이터 보존 {0}: [{2}] 이전의 {1:n0}개 행을 삭제했습니다, 한도 {3:n0} (한도 도달)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "데이터 보존 {0}: {1:n0}개 행을 삭제한 후 실패: {2}"
 "Deleting backup file dated before [{0}]: {1}": "[{0}] 이전 날짜의 백업 파일 삭제: {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "테너트 {0} 는 애플리케이션 {1} 을 설정하지 않았습니다. 등록이 불가능합니다."

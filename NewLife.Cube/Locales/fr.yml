@@ -1672,3 +1672,4 @@
 "DataRetention {0}: deleted {1:n0} rows before [{2}], budget {3:n0} (capped)": "Conservation des données {0} : {1:n0} lignes antérieures à [{2}] supprimées, limite {3:n0} (limite atteinte)"
 "DataRetention {0}: failed after deleting {1:n0} rows: {2}": "Conservation des données {0} : échec après la suppression de {1:n0} lignes : {2}"
 "Deleting backup file dated before [{0}]: {1}": "Suppression du fichier de sauvegarde antérieur à [{0}] : {1}"
+"Tenant [{0}] is not configured for application [{1}]; cannot register.": "Le locataire {0} n'a pas configuré l'application {1}, il ne peut donc pas s'enregistrer"

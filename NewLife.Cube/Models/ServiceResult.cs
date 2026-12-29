@@ -19,6 +19,9 @@ public class ServiceResult
     /// <summary>账号已禁用。true 时 AuthController 应返回 CubeCode.AccountDisabled，供多语言客户端按码分支</summary>
     public Boolean AccountDisabled { get; set; }
 
+    /// <summary>账号未激活。true 时 AuthController 应返回 CubeCode.AccountNotActivated，供客户端进入激活流程</summary>
+    public Boolean AccountNotActivated { get; set; }
+
     /// <summary>图片验证码ID。CaptchaRequired 为 true 时有效，校验时需要回传</summary>
     public String CaptchaId { get; set; }
 

@@ -250,7 +250,12 @@ public class UserService(PasswordService passwordService, ICacheProvider cachePr
         var pendingActivation = !u.MailVerified && !u.MobileVerified
             && (set.RequireMailVerify || set.RequireMobileVerify);
         if (pendingActivation)
-            return new ServiceResult<IToken> { IsSuccess = false, Message = L.T("The account is not activated. Please activate it via email or mobile before signing in.") };
+            return new ServiceResult<IToken>
+            {
+                IsSuccess = false,
+                AccountNotActivated = true,
+                Message = L.T("The account is not activated. Please activate it via email or mobile before signing in."),
+            };
 
         return new ServiceResult<IToken> { IsSuccess = false, AccountDisabled = true, Message = L.T("User is disabled.") };
     }

@@ -93,5 +93,7 @@ Doc/Architecture/
 pnpm-lock.yaml
 !/pnpm-lock.yaml
 
+/packages/cube/src/openapi/contracts/generated/*.json
+
 # 本地按需安装的 git hooks（scripts/install-hooks.sh 生成），不入库
 .githooks/

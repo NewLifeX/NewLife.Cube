@@ -52,6 +52,57 @@ import { messages, supportedLanguages, translate } from '@newlifex/cube/i18n';
 const text = translate('en-US', '保存', 'Save');
 ```
 
+## OpenAPI 类型
+
+公共包提供从后端 OpenAPI 基线生成的类型出口：
+
+```bash
+pnpm generate:api-types
+```
+
+重新构建 UserCenter 后，运行根目录 `pnpm generate:api-types`。脚本会检查 `src/openapi/contracts/generated/`：
+
+- 找到临时契约：刷新 `Cube*.json` 正式快照，再生成类型。
+- 未找到临时契约：直接使用现有 `Cube*.json` 快照生成类型。
+
+契约快照位于：
+
+```text
+packages/cube/src/openapi/contracts/
+├── Cube.json
+├── Cube_admin.json
+└── Cube_cube.json
+```
+
+跨 Vue、React 或其他皮肤使用时：
+
+```ts
+import type { CubeTypes } from '@newlifex/cube/openapi';
+
+type WidgetGroupOrderRequest =
+  CubeTypes.components['schemas']['WidgetGroupOrderRequest'];
+```
+
+`@newlifex/cube/openapi` 只导出契约类型，不包含 HTTP 请求函数。各皮肤继续使用自己的 Axios 或公共请求实例发送请求。
+
+三个契约基线也可按子入口单独引用，避免同时导入时命名冲突：
+
+```ts
+import type { components as CubeBaseComponents } from '@newlifex/cube/openapi/base';
+import type { components as AdminComponents } from '@newlifex/cube/openapi/admin';
+import type { components as CubeComponents } from '@newlifex/cube/openapi/cube';
+```
+
+组合使用时仍可通过统一入口按命名空间引用：
+
+```ts
+import type {
+  CubeBaseTypes,
+  AdminTypes,
+  CubeTypes,
+} from '@newlifex/cube/openapi';
+```
+
 ## 入口
 
 | 入口 | 用途 | 需要的 peer 依赖 |
@@ -60,6 +111,10 @@ const text = translate('en-US', '保存', 'Save');
 | `@newlifex/cube/pinia` | Vue 皮肤适配器 | `pinia`、`vue` |
 | `@newlifex/cube/zustand` | React 皮肤适配器 | `zustand` |
 | `@newlifex/cube/i18n` | 11 语共享词表与语言归一化 | 无 |
+| `@newlifex/cube/openapi` | 三份契约的命名空间入口 | 无 |
+| `@newlifex/cube/openapi/base` | 基础契约子入口 | 无 |
+| `@newlifex/cube/openapi/admin` | Admin 区域契约子入口 | 无 |
+| `@newlifex/cube/openapi/cube` | Cube 区域契约子入口 | 无 |
 
 ## 许可
 
