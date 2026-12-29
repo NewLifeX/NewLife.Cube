@@ -31,7 +31,7 @@
         // 同一请求内 _Left_Item 会重建菜单树对象，首组标记必须按 Id 判断
         var isFirst = expandFirst && menu.Id == firstId && childs.Count > 0;
         <li class="@(isFirst ? "active open" : "")">
-            <a href="#" class="dropdown-toggle">
+            <a href="#" class="dropdown-toggle" title="@menu.DisplayName">
                 <i class="menu-icon fa @ico"></i>
                 <span class="menu-text">@menu.DisplayName</span>
 

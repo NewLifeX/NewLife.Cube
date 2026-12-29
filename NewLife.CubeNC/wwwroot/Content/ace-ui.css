@@ -2904,6 +2904,49 @@ body.skin-3 #sidebar .sidebar-collapse-label {
 }
 
 /* ============================================================
+   侧栏菜单：展开宽 210px，标题保持单行，超长省略并通过 title 查看全名
+   与 ACE 补充设计稿的 .shell-side / .menu-text 对齐；
+   折叠态保留 ACE 原生图标居中与悬停弹出菜单样式。
+   ============================================================ */
+@media (min-width: 992px) {
+    body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) {
+        width: 210px;
+    }
+
+    body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) + .main-content {
+        margin-left: 210px;
+    }
+}
+
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .nav-list > li > a,
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .submenu > li > a {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .nav-list > li > a > .menu-icon,
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .submenu > li > a > .menu-icon {
+    flex: 0 0 16px;
+}
+
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .nav-list > li > a > .menu-text,
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .submenu > li > a > .menu-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 展开态箭头改为 flex 项，给省略文字留出固定空间，避免被绝对定位箭头压住 */
+body.skin-3 #sidebar:not(.menu-min):not(.responsive-min) .nav-list > li > a > .arrow {
+    position: static;
+    flex: 0 0 auto;
+    margin-left: 6px;
+}
+
+/* ============================================================
    审计日志列表：详情列自适应剩余宽度
    自动表格布局下，最长正文会把详情列撑到固定上限，继而把右侧列挤出视口；
    这里让详情列吸收剩余空间并在列内单行省略，窄屏仍由 .table-responsive 横向滚动兜底。

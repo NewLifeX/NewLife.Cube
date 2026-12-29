@@ -16,17 +16,17 @@
 <li>
     @if (childs.Any())
     {
-        <a href="#" class="dropdown-toggle">
-            <i class="menu-icon fa @ico"></i> &nbsp;
-            @item.DisplayName
+        <a href="#" class="dropdown-toggle" title="@item.DisplayName">
+            <i class="menu-icon fa @ico"></i>
+            <span class="menu-text">@item.DisplayName</span>
         </a>
     }
     else
     {
         var target = item.NewWindow ? "_blank" : "main";
-        <a href="@url" target="@target" data-url="@url" data-title="@item.DisplayName">
-            <i class="menu-icon fa @ico"></i> &nbsp;
-            @item.DisplayName
+        <a href="@url" target="@target" data-url="@url" data-title="@item.DisplayName" title="@item.DisplayName">
+            <i class="menu-icon fa @ico"></i>
+            <span class="menu-text">@item.DisplayName</span>
         </a>
 
         <b class="arrow"></b>

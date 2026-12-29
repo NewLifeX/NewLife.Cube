@@ -173,4 +173,45 @@ public sealed class AceSupplementTests : IAsyncLifetime
             Assert.True(await _page.Locator(".cube-settings-nav .cs-tab").CountAsync() >= 6, $"[{testId}] 设置页签数量不足");
         }
     }
+
+    [Fact(DisplayName = "菜单_侧栏长标题单行省略且悬停可见全名")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_069_SidebarMenuSingleLineEllipsis()
+    {
+        const String testId = "TC-ACE-069";
+        await _page.SetViewportSizeAsync(1440, 900);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await _page.WaitForSelectorAsync("#sidebar .nav-list");
+
+        // 先验证真实菜单的内联标题结构，再给可见子菜单替换一个足够长的标题量测省略效果
+        var json = await _page.EvaluateAsync<String>(@"() => {
+            const sidebar = document.querySelector('#sidebar');
+            const menu = [...sidebar.querySelectorAll('.submenu .menu-text')].find(e => e.offsetParent !== null);
+            if (!menu) return '';
+            const link = menu.closest('a');
+            const original = menu.textContent;
+            menu.textContent = '超长时效线路问题定位与双中心切换验证标题';
+            const style = getComputedStyle(menu);
+            const result = {
+                width: sidebar.getBoundingClientRect().width,
+                textOverflow: style.textOverflow,
+                whiteSpace: style.whiteSpace,
+                height: menu.getBoundingClientRect().height,
+                clipped: menu.scrollWidth > menu.clientWidth,
+                title: link.getAttribute('title') || ''
+            };
+            menu.textContent = original;
+            return JSON.stringify(result);
+        }");
+        Assert.False(String.IsNullOrEmpty(json), $"[{testId}] 侧栏没有可见的二级菜单标题");
+
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        Assert.InRange(root.GetProperty("width").GetDouble(), 209, 211);
+        Assert.Equal("ellipsis", root.GetProperty("textOverflow").GetString());
+        Assert.Equal("nowrap", root.GetProperty("whiteSpace").GetString());
+        Assert.True(root.GetProperty("height").GetDouble() < 30, $"[{testId}] 长菜单标题仍然折行");
+        Assert.True(root.GetProperty("clipped").GetBoolean(), $"[{testId}] 长菜单标题未触发省略");
+        Assert.False(String.IsNullOrWhiteSpace(root.GetProperty("title").GetString()), $"[{testId}] 菜单链接缺少完整标题提示");
+    }
 }
