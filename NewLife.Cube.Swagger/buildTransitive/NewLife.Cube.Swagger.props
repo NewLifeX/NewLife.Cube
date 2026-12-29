@@ -11,7 +11,7 @@
   <PropertyGroup Condition="'$(TargetFramework)' != 'net8.0'">
     <!-- 默认：dotnet build 即导出各 Area 的 openapi.json；显式置 false 可关 -->
     <OpenApiGenerateDocumentsOnBuild Condition="'$(OpenApiGenerateDocumentsOnBuild)' == ''">true</OpenApiGenerateDocumentsOnBuild>
-    <!-- 默认导出目录；monorepo（前端独立）请覆盖成自己的 contracts/openapi 路径 -->
+    <!-- 默认导出目录；宿主发布公共契约快照时，可覆盖成 packages/cube/src/openapi/contracts -->
     <OpenApiDocumentsDirectory Condition="'$(OpenApiDocumentsDirectory)' == ''">$(MSBuildProjectDirectory)/contracts/openapi</OpenApiDocumentsDirectory>
   </PropertyGroup>
 </Project>

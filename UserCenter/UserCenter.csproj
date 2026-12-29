@@ -17,11 +17,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <!-- 编译期生成 OpenAPI json：本地源码直连消费者须自行开启（NewLife.Cube.Swagger 的 buildTransitive props 对 ProjectReference 不生效） -->
+    <!-- 编译期生成 OpenAPI json：本地源码直连消费者须自行开启（NewLife.Cube.Swagger 的 buildTransitive props 对 ProjectReference 不生效）。
+         临时生成在 packages/cube/src/openapi/contracts/generated，公共契约快照统一维护在 packages/cube/src/openapi/contracts。 -->
     <!-- 关闭官方内建 target，改由下方自定义 target 调用：官方 target 把应用 stderr 一律当作错误（LogStandardErrorAsError=true），
          而 UserCenter 启动时部分组件会向 stderr 输出非致命信息，导致构建被误判失败 -->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
-    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/obj/openapi</OpenApiDocumentsDirectory>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../packages/cube/src/openapi/contracts/generated</OpenApiDocumentsDirectory>
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Doc\newlife.snk</AssemblyOriginatorKeyFile>
     <NoWarn>1701;1702;NU5104;NETSDK1138;CS7035</NoWarn>
@@ -95,7 +96,7 @@
     </PropertyGroup>
 
     <Exec Condition="'$(SkipOpenApiContractCheck)' != 'true' And Exists('$(OpenApiDocumentsDirectory)') And '$(_CubeBashExe)' != ''"
-          Command="&quot;$(_CubeBashExe)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/check-openapi.sh&quot; &quot;$(MSBuildProjectDirectory)/contracts/openapi&quot; &quot;$(OpenApiDocumentsDirectory)&quot;"
+          Command="&quot;$(_CubeBashExe)&quot; &quot;$(MSBuildProjectDirectory)/../scripts/check-openapi.sh&quot; &quot;$(MSBuildProjectDirectory)/../packages/cube/src/openapi/contracts&quot; &quot;$(OpenApiDocumentsDirectory)&quot;"
           StandardOutputImportance="high" />
     <Warning Condition="'$(SkipOpenApiContractCheck)' != 'true' And Exists('$(OpenApiDocumentsDirectory)') And '$(_CubeBashExe)' == ''"
              Text="未找到 bash，已跳过 OpenAPI 契约校验；可在 CI 或安装 Git for Windows 后运行 scripts/check-openapi.sh" />

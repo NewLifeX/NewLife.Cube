@@ -91,5 +91,13 @@ Doc/Architecture/
 pnpm-lock.yaml
 !/pnpm-lock.yaml
 
+# 本地构建与发布临时产物：不提交
+/out/
+/publish-internal-cube-packages-workspace/
+/scripts/pack-npm-cube.mjs
+/scripts/pack-npm-vue.mjs
+/scripts/pack-nuget.mjs
+/packages/cube/src/openapi/contracts/generated/*.json
+
 # 本地按需安装的 git hooks（scripts/install-hooks.sh 生成），不入库
 .githooks/

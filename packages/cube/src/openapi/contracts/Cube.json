@@ -5,6 +5,48 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/Cube/UploadImage/Upload": {
+      "post": {
+        "tags": [
+          "UploadImage"
+        ],
+        "summary": "上传图片并返回可公开访问的地址。",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "可选的界面分类，用于区分配置页和已有编辑器上传的图片。",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "待上传的图片。",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "含服务端 filePath 的成功响应，校验或保存失败时返回错误。",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
     "/Ai/AiChat": {
       "post": {
         "tags": [
@@ -66,7 +108,7 @@
         },
         "responses": {
           "200": {
-            "description": "访问令牌和刷新令牌；需要图形验证码时返回 code=-6（CubeCode.CaptchaRequired）及 captchaId/image",
+            "description": "访问令牌和刷新令牌；支持验证码（-6）、MFA（-7）、账号禁用（-8）和账号未激活（-9）交互状态",
             "content": {
               "application/json": {
                 "schema": {
@@ -539,6 +581,43 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/VerifyContactModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的验证状态",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/Auth/UnbindMobile": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "解绑已登录用户的手机号。需校验绑定手机号收到的验证码",
+        "requestBody": {
+          "description": "解绑模型，含当前绑定手机号和验证码",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnbindContactModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnbindContactModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnbindContactModel"
               }
             }
           },
@@ -1298,7 +1377,7 @@
           "Mfa"
         ],
         "summary": "二步验证登录。账密通过后携带 mfaToken + code 完成 MFA 校验，成功后下发正式 AccessToken",
-        "description": "调用流程：\n            1. POST /Auth/Login → 账密正确但用户已开启 MFA → 返回 code=449，data.mfaToken\n            2. 用户打开 Authenticator App 查看 6 位验证码（或使用备用码）\n            3. POST /Mfa/Verify { mfaToken, code } → 返回 accessToken / refreshToken",
+        "description": "调用流程：\n            1. POST /Auth/Login → 账密正确但用户已开启 MFA → 返回 code=-7，data.mfaToken\n            2. 用户打开 Authenticator App 查看 6 位验证码（或使用备用码）\n            3. POST /Mfa/Verify { mfaToken, code } → 返回 accessToken / refreshToken",
         "requestBody": {
           "description": "MFA 验证模型，包含 mfaToken 和 code",
           "content": {
@@ -3216,6 +3295,10 @@
         },
         "description": "字段级验证错误"
       },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
       "JsonElement": { },
       "LoginModel": {
         "type": "object",
@@ -3593,6 +3676,20 @@
         },
         "description": "响应数据。始终输出（可为 null）"
       },
+      "UnbindContactModel": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "当前绑定的手机号"
+          },
+          "code": {
+            "type": "string",
+            "description": "验证码（经 SendCode action=bind 发送）"
+          }
+        },
+        "description": "解绑手机号模型。需使用绑定手机号收到的验证码二次确认"
+      },
       "VerifyCodeModel": {
         "type": "object",
         "properties": {
@@ -3660,6 +3757,9 @@
     }
   },
   "tags": [
+    {
+      "name": "UploadImage"
+    },
     {
       "name": "Ai"
     },

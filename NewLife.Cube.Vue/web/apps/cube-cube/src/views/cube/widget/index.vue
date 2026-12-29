@@ -10,8 +10,14 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { ArrowDown, ArrowUp, Edit } from '@element-plus/icons-vue';
+import type { components } from '@newlifex/cube/openapi/cube';
 import request from '@newlifex/cube-vue/core/utils/request';
 import ListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
+
+type WidgetPermissionRequest = components['schemas']['WidgetPermissionRequest'];
+type WidgetEnableRequest = components['schemas']['WidgetEnableRequest'];
+type WidgetGroupOrderRequest = components['schemas']['WidgetGroupOrderRequest'];
+type WidgetGroupItemOrderRequest = components['schemas']['WidgetGroupItemOrderRequest'];
 
 interface WidgetItem {
   name: string;
@@ -143,14 +149,15 @@ async function savePermission() {
 
   saving.value = true;
   try {
+    const body: WidgetPermissionRequest = {
+      name: item.name,
+      mode: permissionMode.value,
+      roleIds: permissionRoleIds.value,
+    };
     await request({
       url: `${api}/SavePermission`,
       method: 'post',
-      data: {
-        name: item.name,
-        mode: permissionMode.value,
-        roleIds: permissionRoleIds.value,
-      },
+      data: body,
     });
     item.permissionMode = permissionMode.value;
     item.permissionRoleIds = [...permissionRoleIds.value];
@@ -167,7 +174,8 @@ async function savePermission() {
 async function toggleEnable(item: WidgetItem, enable: boolean) {
   saving.value = true;
   try {
-    await request({ url: `${api}/Enable`, method: 'post', data: { name: item.name, enable } });
+    const body: WidgetEnableRequest = { name: item.name, enable };
+    await request({ url: `${api}/Enable`, method: 'post', data: body });
     item.enable = enable;
     ElMessage.success(t('common.saveSuccess'));
   } catch {
@@ -187,10 +195,11 @@ async function moveGroup(index: number, delta: number) {
   [list[index], list[target]] = [list[target], list[index]];
   saving.value = true;
   try {
+    const body: WidgetGroupOrderRequest = { groups: list.join(',') };
     await request({
       url: `${api}/SaveGroupOrder`,
       method: 'post',
-      data: { groups: list.join(',') },
+      data: body,
     });
     groupOrder.value = list;
     ElMessage.success(t('common.saveSuccess'));
@@ -214,10 +223,11 @@ async function moveItem(item: WidgetItem, delta: number) {
   [names[index], names[target]] = [names[target], names[index]];
   saving.value = true;
   try {
+    const body: WidgetGroupItemOrderRequest = { group: category, names: names.join(',') };
     await request({
       url: `${api}/SaveGroupItemOrder`,
       method: 'post',
-      data: { group: category, names: names.join(',') },
+      data: body,
     });
     groupItems.value = { ...groupItems.value, [category]: names };
     ElMessage.success(t('common.saveSuccess'));

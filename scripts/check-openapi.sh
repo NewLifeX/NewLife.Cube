@@ -8,7 +8,7 @@
 # 覆盖：既抓"整条 path 消失"，也抓"path 还在但少了某个方法"。
 #
 # 用法:
-#   bash check-openapi.sh                    # 比对(默认路径,需先编译出 obj/openapi)
+#   bash check-openapi.sh                    # 比对（默认快照与 packages/cube/src/openapi/contracts/generated）
 #   bash check-openapi.sh --build            # 先 dotnet build UserCenter 产 json 再比对
 #   bash check-openapi.sh --update-baseline  # 用生成结果覆盖基线(确认无误后刷新)
 #   bash check-openapi.sh <BASE_DIR> <GEN_DIR>   # 显式路径(供 CI / MSBuild target 调用)
@@ -18,8 +18,8 @@ set -euo pipefail
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(git -C "$SELF" rev-parse --show-toplevel)"
 UserCenter="$ROOT/UserCenter"
-BASE="${BASE_DIR:-$UserCenter/contracts/openapi}"
-GEN="${GEN_DIR:-$UserCenter/obj/openapi}"
+BASE="${BASE_DIR:-$ROOT/packages/cube/src/openapi/contracts}"
+GEN="${GEN_DIR:-$ROOT/packages/cube/src/openapi/contracts/generated}"
 
 MODE="check"
 POS=()
@@ -40,7 +40,17 @@ fi
 if [ "$MODE" = "update" ]; then
   [ -d "$GEN" ] || { echo "生成目录不存在: $GEN（先 --build 或手动编译）" >&2; exit 2; }
   mkdir -p "$BASE"
-  cp -f "$GEN"/*.json "$BASE"/
+  for gf in "$GEN"/*.json; do
+    [ -e "$gf" ] || continue
+    source_name="$(basename "$gf")"
+    case "$source_name" in
+      UserCenter.json)       target_name="Cube.json" ;;
+      UserCenter_admin.json) target_name="Cube_admin.json" ;;
+      UserCenter_cube.json)  target_name="Cube_cube.json" ;;
+      *)                     target_name="$source_name" ;;
+    esac
+    cp -f "$gf" "$BASE/$target_name"
+  done
   echo "基线已更新: $BASE  <-  $GEN"
   exit 0
 fi
@@ -92,7 +102,14 @@ fmt(){ sed -E 's#\|([a-z]+)$#  [\1]#'; }   # "path|get" -> "path  [get]"
 failed=0
 for bf in "$BASE"/*.json; do
   [ -e "$bf" ] || { echo "基线目录无 json: $BASE" >&2; exit 2; }
-  f="$(basename "$bf")"; gf="$GEN/$f"
+  f="$(basename "$bf")"
+  case "$f" in
+    Cube.json)       generated_name="UserCenter.json" ;;
+    Cube_admin.json) generated_name="UserCenter_admin.json" ;;
+    Cube_cube.json)  generated_name="UserCenter_cube.json" ;;
+    *)               generated_name="$f" ;;
+  esac
+  gf="$GEN/$generated_name"
   bset="$(methodset_of "$bf")"
   if [ -z "$bset" ]; then echo "[$f] ✗ 基线未解析出任何接口方法（提取器失效/格式异常，拒绝静默放过）"; failed=1; continue; fi
   if [ ! -e "$gf" ]; then echo "[$f] ✗ 生成结果缺整个文件（该 Area 未生成？）"; failed=1; continue; fi

@@ -59,12 +59,15 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
     <!-- net9.0 必须用 9.0.x：10.x 源生成器依赖 Microsoft.OpenApi 2.x 的 IOpenApiOperationTransformer 等类型，net9.0 目标下编译失败 -->
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="9.0.23" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.15" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\Doc\leaf.png" Link="leaf.png" PackagePath="\" />
@@ -75,6 +78,9 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="buildTransitive\**" Pack="True" PackagePath="buildTransitive\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NewLife.Cube\NewLife.Cube.csproj" />
