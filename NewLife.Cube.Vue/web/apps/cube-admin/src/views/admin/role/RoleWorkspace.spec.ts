@@ -25,6 +25,15 @@ const dataScopeField: FieldMeta = {
   dataSource: { '0': '全部数据', '1': '本部门及以下', '2': '本部门', '3': '仅本人', '4': '自定义' },
 };
 
+const createTimeField: FieldMeta = {
+  name: 'dtStart',
+  displayName: '更新时间',
+  typeName: 'DateTime',
+  kind: 'range',
+  end: 'dtEnd',
+  itemType: 'Date',
+};
+
 const treeByRole: Record<number, RolePermissionNode[]> = {
   1: [
     {
@@ -247,5 +256,32 @@ describe('RoleWorkspace 角色权限工作区', () => {
     expect(
       wrapper.findAll('.perm-toolbar-buttons button').find((btn) => btn.text() === '全部权限')!.attributes('disabled'),
     ).toBeDefined();
+  });
+
+  it('收起态在侧栏固定显示关键字与单个日期区间，其他条件收进更多', async () => {
+    const ctx = makeFakeCtx({
+      list: roleRows,
+      total: 2,
+      searchFields: [dataScopeField, createTimeField],
+      setting: { enableAdd: true, enableSelect: true },
+    });
+    const wrapper = mount(RoleWorkspace, {
+      props: { ctx },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await flushPromises();
+
+    expect(wrapper.find('.role-search-wrap .cts-keyword').exists()).toBe(true);
+    expect(wrapper.findAll('.cts-item')).toHaveLength(1);
+    expect(wrapper.find('.cts-item').text()).toContain('更新时间');
+    const picker = wrapper.findComponent({ name: 'ElDatePicker' });
+    expect(picker.exists()).toBe(true);
+    expect(picker.props('type')).toBe('daterange');
+    expect(picker.props('valueFormat')).toBe('YYYY-MM-DD');
+    expect(wrapper.find('[data-role="search-more"]').exists()).toBe(true);
+
+    await wrapper.find('[data-role="search-more"]').trigger('click');
+    expect(wrapper.findAll('.cts-item').length).toBeGreaterThan(1);
+    expect(wrapper.text()).toContain('数据范围');
   });
 });

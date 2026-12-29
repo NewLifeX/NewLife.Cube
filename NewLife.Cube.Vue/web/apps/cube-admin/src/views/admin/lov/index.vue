@@ -20,6 +20,18 @@
         </el-select>
       </el-form-item>
       <el-form-item>
+        <el-date-picker
+          v-model="searchForm.dateRange"
+          class="search-date-range"
+          type="daterange"
+          value-format="YYYY-MM-DD"
+          unlink-panels
+          range-separator="–"
+          :start-placeholder="t('search.startDate')"
+          :end-placeholder="t('search.endDate')"
+        />
+      </el-form-item>
+      <el-form-item>
         <el-button type="primary" @click="handleSearch">{{ t('button.search') }}</el-button>
         <el-button @click="handleReset">{{ t('button.reset') }}</el-button>
       </el-form-item>
@@ -167,7 +179,7 @@ const form = ref({
 });
 
 const searchQuery = ref('');
-const searchForm = ref({ q: '', type: '' });
+const searchForm = ref({ q: '', type: '', dateRange: null as string[] | null });
 
 function onTypeChange(type: string) {
   if (form.value.lovCode.startsWith('Enum.') || form.value.lovCode.startsWith('List.')) {
@@ -181,7 +193,7 @@ function handleSearch() {
   loadData();
 }
 function handleReset() {
-  searchForm.value = { q: '', type: '' };
+  searchForm.value = { q: '', type: '', dateRange: null };
   searchQuery.value = '';
   page.value = 1;
   loadData();
@@ -193,6 +205,11 @@ async function loadData() {
     const params: any = { pageIndex: page.value, pageSize: size.value };
     if (searchForm.value.q) params.Q = searchForm.value.q;
     if (searchForm.value.type) params.type = searchForm.value.type;
+    if (searchForm.value.dateRange?.length === 2) {
+      const [start, end] = searchForm.value.dateRange;
+      if (start) params.dtStart = start;
+      if (end) params.dtEnd = `${end} 23:59:59`;
+    }
     const res = await api.getList(params);
     // 响应格式: { code, data: [...], page: { pageIndex, pageSize, totalCount } }
     tableData.value = res?.data ?? res ?? [];
@@ -307,6 +324,27 @@ onMounted(() => loadData());
   border-radius: var(--el-border-radius-base);
   padding: 12px 16px;
   margin-bottom: 16px;
+}
+
+.search-bar :deep(.search-date-range) {
+  width: 242px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.search-bar :deep(.search-date-range .el-range-input) {
+  font-size: 12px;
+}
+
+.search-bar :deep(.search-date-range .el-range-separator) {
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .search-bar :deep(.search-date-range) {
+    width: 100%;
+  }
 }
 
 .form-tip {

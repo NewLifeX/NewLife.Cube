@@ -34,12 +34,25 @@ public class LovController : ControllerBaseX
         var type = p["type"];
         var source = p["source"];
         var key = p["Q"];
+        var start = p["dtStart"].ToDateTime();
+        var end = p["dtEnd"].ToDateTime();
 
         IEnumerable<LovDefModel> query = LovStore.FindAllDefs();
         if (!type.IsNullOrEmpty()) query = query.Where(e => e.Type == type);
         if (!source.IsNullOrEmpty()) query = query.Where(e => e.Source == source);
         if (!key.IsNullOrEmpty())
             query = query.Where(e => e.LovCode.Contains(key, StringComparison.OrdinalIgnoreCase) || (e.Name ?? "").Contains(key, StringComparison.OrdinalIgnoreCase));
+        // 缺失或无法解析的日期不过滤；有任一日期条件时，无创建时间的数据按不匹配排除
+        var hasStart = start > DateTime.MinValue;
+        var hasEnd = end > DateTime.MinValue;
+        if (hasStart || hasEnd) query = query.Where(e => e.CreateTime > DateTime.MinValue);
+        if (hasStart) query = query.Where(e => e.CreateTime >= start);
+        if (hasEnd)
+        {
+            // 仅日期时包含当天全天；带时分秒时包含该秒，兼容前端固定提交的 23:59:59
+            var endExclusive = end.TimeOfDay == TimeSpan.Zero ? end.AddDays(1) : end.AddSeconds(1);
+            query = query.Where(e => e.CreateTime < endExclusive);
+        }
 
         var list = query.OrderBy(e => e.LovCode).ToList();
         p.TotalCount = list.Count;

@@ -397,7 +397,8 @@ function onMoreCommand(command: string): void {
   margin-bottom: 8px;
 }
 
-/* 把 CubeTableSearch 的元数据搜索嵌进 260px 侧栏：默认单列，展开后纵向铺开筛选条件 */
+/* 把 CubeTableSearch 的元数据搜索嵌进 260px 侧栏：默认单列，展开后纵向铺开筛选条件。
+   收起态由共享搜索只保留关键字和主日期区间，不再额外隐藏条件项，否则日期区间也会被藏掉。 */
 .role-search-wrap :deep(.cts-wrap) {
   overflow: visible;
   border-bottom: 0;
@@ -412,10 +413,6 @@ function onMoreCommand(command: string): void {
   background: transparent;
 }
 
-.role-search-wrap :deep(.cts-wrap:not(.expanded) .cts-item) {
-  display: none;
-}
-
 .role-search-wrap :deep(.cts-wrap .cts-cell--end) {
   width: 100%;
 }
@@ -428,6 +425,20 @@ function onMoreCommand(command: string): void {
 
 .role-search-wrap :deep(.cts-wrap .cts-keyword) {
   flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 日期区间在 260px 侧栏内必须吃满可用宽度；Element Plus 的日期范围默认宽度会撑出侧栏 */
+.role-search-wrap :deep(.cts-wrap .cts-date-range) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.role-search-wrap :deep(.cts-wrap .cts-item-body) {
   width: 100%;
   min-width: 0;
 }

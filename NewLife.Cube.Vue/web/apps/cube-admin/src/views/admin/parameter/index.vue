@@ -220,6 +220,27 @@ function applySystemFilter(): void {
   }
 }
 
+/** 搜索日期区间只显示到天；结束日补到当天末尾，确保后端包含结束日全天 */
+function searchDateOnly(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  return text.length >= 10 ? text.slice(0, 10) : text;
+}
+
+const searchDateRange = computed<[string, string] | null>(() => {
+  const start = searchDateOnly(ctx.searchModel.dtStart);
+  const end = searchDateOnly(ctx.searchModel.dtEnd);
+  return start || end ? [start, end] : null;
+});
+
+function onSearchDateRangeChange(value: unknown): void {
+  const pair = Array.isArray(value) ? value : [];
+  const start = searchDateOnly(pair[0]);
+  const end = searchDateOnly(pair[1]);
+  ctx.searchModel.dtStart = start || undefined;
+  ctx.searchModel.dtEnd = end ? `${end} 23:59:59` : undefined;
+}
+
 async function selectCategory(name: string | null): Promise<void> {
   selectedCategory.value = name;
   if (name) {
@@ -236,6 +257,8 @@ async function resetSearchBar(): Promise<void> {
   ctx.searchModel.UserId_max = undefined;
   ctx.searchModel.UserID_min = undefined;
   ctx.searchModel.UserID_max = undefined;
+  ctx.searchModel.dtStart = undefined;
+  ctx.searchModel.dtEnd = undefined;
   await ctx.resetSearch();
   if (selectedCategory.value) {
     ctx.searchModel[categorySearchKey.value] = selectedCategory.value;
@@ -404,6 +427,17 @@ watch(
                   @update:model-value="(v: string) => (searchCtx.keyword.value = v)"
                   @keyup.enter="searchCtx.search()"
                   @clear="searchCtx.search()"
+                />
+                <el-date-picker
+                  :model-value="searchDateRange"
+                  class="parameter-search-date"
+                  type="daterange"
+                  value-format="YYYY-MM-DD"
+                  unlink-panels
+                  range-separator="–"
+                  :start-placeholder="t('search.startDate')"
+                  :end-placeholder="t('search.endDate')"
+                  @update:model-value="onSearchDateRangeChange"
                 />
                 <el-checkbox v-model="systemOnly" @change="applySystemFilter">
                   {{ t('parameterAdmin.systemOnly') }}
@@ -682,10 +716,34 @@ watch(
   width: min(360px, 100%);
 }
 
+.parameter-search :deep(.parameter-search-date) {
+  flex: 0 1 242px;
+  width: 242px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.parameter-search :deep(.parameter-search-date .el-range-input) {
+  font-size: 12px;
+}
+
+.parameter-search :deep(.parameter-search-date .el-range-separator) {
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
+}
+
 .parameter-search-actions {
   margin-left: auto;
   display: flex;
   gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .parameter-search :deep(.parameter-search-date) {
+    flex-basis: 100%;
+    width: 100%;
+  }
 }
 
 .param-key {
