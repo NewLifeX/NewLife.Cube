@@ -1,6 +1,8 @@
 <template>
+  <!-- 通用页面共用同一动态组件，按路径重建，避免上一个控制器的取数前缀与页面配置残留。 -->
   <component
     :is="matchedMenu ? resolvedDefaultListPageComponent : (customViewComponent ?? entityPageComponent ?? resolvedPageNotFoundComponent)"
+    :key="route.path"
     v-bind="pageProps"
   />
 </template>

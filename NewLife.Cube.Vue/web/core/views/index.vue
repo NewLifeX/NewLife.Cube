@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 列表页默认模板：数据/列全部交给 CubeTable；本文件只补页头与图表/数字卡片扩展。 */
-import { defineAsyncComponent, inject, type Component } from 'vue';
+import { computed, defineAsyncComponent, inject, type Component } from 'vue';
 import { useRoute } from 'vue-router';
 import { ListPageHeaderKey, PageSectionRegistryKey } from '@newlifex/cube-vue/core/composables/useSections';
 import DefaultListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
@@ -21,19 +21,20 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { title: undefined, subtitle: undefined });
 const route = useRoute();
-const apiPrefix = routeToApiPrefix(route.path);
+const apiPrefix = computed(() => routeToApiPrefix(route.path));
 /** 页面呈现配置里的表格开关（操作列宽等）。 */
-const pageGrid = getPagePreset(route.path)?.grid;
+const pageGrid = computed(() => getPagePreset(route.path)?.grid);
 /** 下钻查询参数：URL query 作为附加筛选传给列表 API（如 ?tenantId=5）。 */
 function queryParams(): Record<string, unknown> {
   return pickQueryParams(route.query as Record<string, unknown>);
 }
-/** 页头：本路由覆盖 > 全局注入 > 框架默认；只在 setup 取一次，避免反复重挂载。 */
+/** 页头：本路由覆盖 > 全局注入 > 框架默认；随路由切换更新，避免串用上一个页面的覆盖。 */
 const registry = inject(PageSectionRegistryKey, {} as SectionRegistry);
-const headerLoader = registry[route.path.toLowerCase()]?.ListPageHeader;
-const PageHeaderComp: Component = headerLoader
-  ? defineAsyncComponent(headerLoader as () => Promise<{ default: Component }>)
-  : inject(ListPageHeaderKey, DefaultListPageHeader);
+const fallbackHeader = inject(ListPageHeaderKey, DefaultListPageHeader);
+const PageHeaderComp = computed<Component>(() => {
+  const loader = registry[route.path.toLowerCase()]?.ListPageHeader;
+  return loader ? defineAsyncComponent(loader as () => Promise<{ default: Component }>) : fallbackHeader;
+});
 /** 可视化声明按 zone 分流：上方卡片（内联/独立）、上方图表、下方卡片与图表。 */
 const topCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'top');
 const toolbarCards = (ctx: { cards?: { value?: CubeCardItem[] } }) =>
