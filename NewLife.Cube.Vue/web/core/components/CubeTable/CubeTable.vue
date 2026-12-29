@@ -2,18 +2,21 @@
 /**
  * CubeTable —— 一个组件就是一个列表页
  *
- * 从上到下：页头（标题/说明）→ 独立筛选卡 → 表格卡
- * （工具栏：最左侧新增 + 操作 + 指标 + 视图控制 → 表格 → 分页）。
- * 新增、导入导出统一收在工具栏，页头不再重复放新增。
+ * 标准页面从上到下：可选的大卡片概览 → 一张列表工作区（搜索条 → 工具栏 → 表格 → 分页）。
+ * 页面身份由标签/侧栏表达，本组件只保留读屏 h1 和工具栏里的“页面说明”。
+ * 新增固定在工具栏最左，导入导出只由高级菜单承载；
+ * 大卡片概览按页折叠，内联小指标与操作共处一行，不参与折叠。
  * 页面不滚动，只有表格数据区滚动（`.ct-panel` + `el-table height=100%`）。
  *
  * 上下文三级解析：`:context` 外部指定 → `inject(CubeEngineKey)` 父级已建 → 按当前路由自建。
  * props / 插槽命名沿用 MES ListPage，业务页两边平移时不用改称呼。
  */
-import { computed, inject, provide, ref, useSlots, watch } from 'vue';
+import { computed, inject, nextTick, provide, ref, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
-import { Files, Upload } from '@element-plus/icons-vue';
+import { ArrowUp, Files } from '@element-plus/icons-vue';
+import { useMenuStore } from '@newlifex/cube-vue/core/stores/menu';
+import { renderMenuTitle } from '@newlifex/cube-vue/core/utils/menuHelpers';
 import type { PagePreset } from '../../engine/pagePreset';
 import { resolveRelation } from '../../engine/relationNavigation';
 import { pickQueryParams } from '../../utils/url';
@@ -21,7 +24,8 @@ import { CubeEngineKey, useCubeEngine } from '../../engine/useCubeEngine';
 import { readDraft, draftPayload, formDraftScope, type FormDraft } from '../../utils/formDraft';
 import { useCubeTableActions } from './useCubeTableActions';
 import { useCubeTableColumns } from './useCubeTableColumns';
-import type { CubeEngineContext } from '../../engine/types';
+import type { CubeCardItem, CubeChartItem, CubeEngineContext } from '../../engine/types';
+import { pickZone } from '../../utils/visual';
 import type { CubeTableProps } from './types';
 import CubeTableToolbar from './CubeTableToolbar.vue';
 import CubeTableSearch from './CubeTableSearch.vue';
@@ -30,7 +34,8 @@ import CubeTableGrid from './CubeTableGrid.vue';
 import CubeTablePagination from './CubeTablePagination.vue';
 import CubeTableFormDialog from './CubeTableFormDialog.vue';
 import { density } from './useCubeDisplayDensity';
-import { FOCUS_OVERVIEW_IDS, focusOverviewIdsKey, useFocusMode } from '../../composables/useFocusMode';
+import { ListPageChromeKey } from '../../composables/useListPageChrome';
+import { nextListOverviewId, useListOverview } from '../../composables/useListOverview';
 
 /** 本组件自己消费的插槽；其余（default / append 等）原样转给表格区 */
 const RESERVED_SLOTS = [
@@ -58,6 +63,14 @@ const props = withDefaults(
     CubeTableProps & {
       /** @deprecated 新增统一放在工具栏左侧；保留该字段仅为兼容既有调用 */
       headerActions?: boolean;
+      /** 独立页面的标题；不传取当前菜单名。嵌入页可关闭页面标识 */
+      pageTitle?: string;
+      /** 页面说明的显式覆盖；不传取菜单 remark */
+      pageDescription?: string;
+      /** 是否按独立页面输出读屏 h1 与工具栏说明入口；嵌入列表传 false */
+      pageIdentity?: boolean;
+      /** 是否允许工具栏显示通用“页面说明”入口 */
+      showPageHelp?: boolean;
     }
   >(),
   {
@@ -80,6 +93,10 @@ const props = withDefaults(
     exportFormat: 'xlsx',
     confirmDelete: undefined,
     extraRowActions: () => [],
+    pageTitle: undefined,
+    pageDescription: undefined,
+    pageIdentity: true,
+    showPageHelp: true,
   },
 );
 
@@ -97,7 +114,37 @@ const ctx: CubeEngineContext =
   });
 // 显式传入的 context 也向下提供，保证页头/插槽里的 `tryUseCubeContext()` 能读到同一份引擎
 provide(CubeEngineKey, ctx);
-const { active: focusActive } = useFocusMode();
+
+// 隔离宿主 / 单测可能没有 Pinia；缺商店时退化为仅使用显式 props，不阻断列表本身。
+let menuStore: ReturnType<typeof useMenuStore> | null = null;
+try {
+  menuStore = useMenuStore();
+} catch {
+  menuStore = null;
+}
+const menuTitle = computed(() => {
+  const active = menuStore?.activeMenu;
+  return (active && renderMenuTitle(active)) || '';
+});
+const menuDescription = computed(() => menuStore?.activeMenu?.remark ?? '');
+const pageChrome = {
+  title: ref(props.pageTitle ?? menuTitle.value),
+  description: ref(props.pageDescription ?? menuDescription.value),
+};
+provide(ListPageChromeKey, pageChrome);
+watch([menuTitle, () => props.pageTitle], ([title, explicit]) => {
+  pageChrome.title.value = explicit ?? title;
+});
+watch([menuDescription, () => props.pageDescription], ([description, explicit]) => {
+  pageChrome.description.value = explicit ?? description;
+});
+const pageTitleText = computed(() => pageChrome.title.value);
+const pageDescriptionText = computed(() => pageChrome.description.value.trim());
+const helpInfo = computed(() =>
+  props.pageIdentity && props.showPageHelp && pageDescriptionText.value
+    ? { title: pageTitleText.value, description: pageDescriptionText.value }
+    : null,
+);
 
 const slots = useSlots();
 /** 新增固定在表格工具栏最左侧；页头不再承接新增按钮 */
@@ -108,7 +155,6 @@ const toolbarFlags = computed(() => ({
   exportFile: props.showExport,
   advanced: props.showAdvanced,
 }));
-const importInputRef = ref<HTMLInputElement | null>(null);
 const actions = useCubeTableActions(ctx, {
   confirmDelete: props.confirmDelete === undefined ? undefined : () => props.confirmDelete === true,
   exportFormat: () => props.exportFormat,
@@ -169,16 +215,39 @@ const mergedRowActions = computed(() => [
  * 此时不渲染工具栏/表格/分页——否则是一张空表加一排点了就报错的按钮，与 MVC 侧「没有这个页面」等价。
  */
 const metaMissing = computed(() => ctx.metaMissing?.value === true);
-/** 当前列表页实际渲染的概览区 id，供页头专注按钮的 aria-controls 精确关联。 */
-const focusOverviewIds = computed(() => {
-  if (metaMissing.value) return [];
-  const ids: string[] = [];
-  if (slots['header-extra']) ids.push(FOCUS_OVERVIEW_IDS.listCards);
-  if (slots['inline-cards']) ids.push(FOCUS_OVERVIEW_IDS.listInline);
-  if (slots['below-table']) ids.push(FOCUS_OVERVIEW_IDS.listBelow);
-  return ids;
-});
-provide(focusOverviewIdsKey, focusOverviewIds);
+/**
+ * 只有元数据声明的“大块”卡片/图表才纳入折叠概览；工具栏内联指标不走这里。
+ * 默认模板始终传入插槽，因此不能只凭插槽存在就画概览头和折叠按钮。
+ */
+const topOverviewHasMeta = computed(
+  () =>
+    pickZone<CubeCardItem>(ctx.cards?.value, 'top').some((item) => item.layout?.toolbar === false) ||
+    pickZone<CubeChartItem>(ctx.charts?.value, 'top').some((item) => item.mode === 'card'),
+);
+const bottomOverviewHasMeta = computed(
+  () =>
+    pickZone<CubeCardItem>(ctx.cards?.value, 'bottom').length > 0 ||
+    pickZone<CubeChartItem>(ctx.charts?.value, 'bottom').some((item) => item.mode === 'card'),
+);
+const hasTopOverview = () => Boolean(slots['header-extra']) && topOverviewHasMeta.value;
+const hasBelowOverview = () => Boolean(slots['below-table']) && bottomOverviewHasMeta.value;
+const hasAnyOverview = () => hasTopOverview() || hasBelowOverview();
+const overviewStorageKey = computed(() => `${route?.path || 'list'}|${ctx.apiPrefix.value}`);
+const { collapsed: overviewCollapsed, setCollapsed: persistOverviewCollapsed } = useListOverview(overviewStorageKey);
+const overviewId = nextListOverviewId();
+const belowOverviewId = `${overviewId}-below`;
+const overviewControlIds = () =>
+  [hasTopOverview() ? overviewId : '', hasBelowOverview() ? belowOverviewId : ''].filter(Boolean).join(' ');
+const rootEl = ref<HTMLElement | null>(null);
+
+async function setOverviewCollapsed(next: boolean): Promise<void> {
+  persistOverviewCollapsed(next);
+  await nextTick();
+  const state = next ? 'collapsed' : 'expanded';
+  rootEl.value
+    ?.querySelector<HTMLElement>(`[data-role="overview-toggle"][data-overview-state="${state}"]`)
+    ?.focus();
+}
 const listState = computed<'loading' | 'error' | 'ready' | 'empty'>(() => ctx.loading.value ? 'loading' : (ctx.listFailed?.value ?? Boolean(ctx.error.value)) ? 'error' : ctx.list.value.length ? 'ready' : 'empty');
 /** 表格空态文案：列表加载失败给重试提示，带错误但未判定加载失败时沿用错误原因 */
 const emptyMessage = computed(() => {
@@ -193,40 +262,53 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 
 <template>
   <div v-if="metaMissing" class="cube-table">
-    <slot name="header" :ctx="ctx" />
+    <div v-if="slots.header" class="ct-page-identity"><slot name="header" :ctx="ctx" /></div>
+    <h1 v-else-if="pageIdentity" class="ct-sr-title">{{ pageTitleText }}</h1>
     <div class="ct-unsupported">
       <el-empty :description="t('autoPage.noEntityPage')" />
     </div>
   </div>
 
-  <div v-else class="cube-table" :class="{ 'cube-table--focus': focusActive }">
-    <!-- ⓪ 页头：只放标题/说明；新增固定在最左侧工具栏，不重复摆按钮 -->
-    <div v-if="slots.header" class="ct-page-head">
-      <div class="ct-page-heading">
-        <slot name="header" :ctx="ctx" />
-      </div>
-      <el-button
-        v-if="toolbarFlags.importFile !== false && !ctx.pageSetting.value?.isReadOnly"
-        class="ct-page-import"
-        data-role="import"
-        :icon="Upload"
-        @click="actions.openFilePicker(importInputRef)"
-      >
-        {{ t('grid.import') }}
-      </el-button>
-      <input
-        ref="importInputRef"
-        class="ct-page-import-input"
-        type="file"
-        hidden
-        @change="actions.onImportFileChange"
-      />
+  <div v-else ref="rootEl" class="cube-table">
+    <!-- ⓪ 页面身份只留读屏语义；可见位置由多标签、侧栏和面包屑承担 -->
+    <div v-if="slots.header" class="ct-page-identity">
+      <slot name="header" :ctx="ctx" />
     </div>
-    <template v-if="slots['header-extra']">
-      <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listCards" class="ct-overview">
+    <h1 v-else-if="pageIdentity" class="ct-sr-title">{{ pageTitleText }}</h1>
+
+    <!-- 大卡片/大图表概览：整块按页折叠，收起后只由工具栏的“展开概览”恢复 -->
+    <section
+      v-if="hasTopOverview()"
+      v-show="!overviewCollapsed"
+      :id="overviewId"
+      class="ct-overview"
+      role="region"
+      :aria-label="t('listPage.overview')"
+    >
+      <div class="ct-overview-head">
+        <span class="ct-overview-title">{{ t('listPage.overview') }}</span>
+        <button
+          type="button"
+          class="ct-overview-toggle"
+          data-role="overview-toggle"
+          data-overview-state="expanded"
+          aria-expanded="true"
+          :aria-controls="overviewControlIds()"
+          :title="t('focus.collapseOverview')"
+          @click="setOverviewCollapsed(true)"
+        >
+          <el-icon :size="13" aria-hidden="true"><ArrowUp /></el-icon>
+          <span>{{ t('focus.collapseOverview') }}</span>
+        </button>
+      </div>
+      <div class="ct-overview-body">
         <slot name="header-extra" :ctx="ctx" />
       </div>
-    </template>
+    </section>
+    <!-- 旧调用可能用同一插槽放自定义静态内容：仍照常渲染，但不冒充可折叠元数据概览 -->
+    <div v-else-if="slots['header-extra']" class="ct-overview-legacy">
+      <slot name="header-extra" :ctx="ctx" />
+    </div>
 
     <div v-if="ctx.listFailed?.value" class="ct-load-state" role="alert">
       <span>{{ t('grid.listLoadRetry', { reason: ctx.error.value ?? t('engine.requestFailed') }) }}</span>
@@ -241,10 +323,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
       :closable="false"
     />
 
-    <!-- ① 筛选卡：与下面的表格卡分开，独立浅色描边卡片 -->
-    <div v-if="showSearch || slots.search || slots['search-bar']" class="ct-filter">
+    <!-- ①②③④ 一张列表工作区：搜索条 + 工具栏 + 表格 + 分页 -->
+    <div class="ct-panel">
       <!-- 搜索条件：关键字行 + 可展开条件。#search-bar / #search-advanced 换内容，#search 换整块 -->
-      <template v-if="showSearch || slots.search || slots['search-bar']">
+      <div v-if="showSearch || slots.search || slots['search-bar']" class="ct-search-strip">
         <slot name="search" :ctx="ctx">
           <CubeTableSearch :ctx="ctx" :placeholder="searchPlaceholder ?? t('userSearch.keyword')">
             <template v-if="slots['search-bar']" #bar="scope">
@@ -255,11 +337,8 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
             </template>
           </CubeTableSearch>
         </slot>
-      </template>
-    </div>
+      </div>
 
-    <!-- ②③④ 表格卡：工具栏 + 表格 + 分页 -->
-    <div class="ct-panel">
       <CubeTableToolbar
         :ctx="ctx"
         :actions="actions"
@@ -271,6 +350,10 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
         :show-column-setting="columnsSetting"
         :export-format="exportFormat"
         :import-accept="importAccept"
+        :page-help="helpInfo"
+        :has-overview="hasAnyOverview()"
+        :overview-collapsed="overviewCollapsed"
+        @toggle-overview="setOverviewCollapsed(false)"
       >
         <template v-if="slots.actions" #actions="scope">
           <slot name="actions" v-bind="scope" />
@@ -360,12 +443,38 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
       </slot>
     </div>
 
-    <!-- 表格下方的补充区：承接次级指标卡、说明与辅助图表，不占用表格内部空间 -->
-    <template v-if="slots['below-table']">
-      <div v-show="!focusActive" :id="FOCUS_OVERVIEW_IDS.listBelow" class="ct-below">
+    <!-- 表格下方的补充概览与上方共用同一折叠状态，避免继续挤占表格高度 -->
+    <section
+      v-if="hasBelowOverview()"
+      v-show="!overviewCollapsed"
+      :id="belowOverviewId"
+      class="ct-below"
+      role="region"
+      :aria-label="t('listPage.overview')"
+    >
+      <div v-if="!hasTopOverview()" class="ct-overview-head">
+        <span class="ct-overview-title">{{ t('listPage.overview') }}</span>
+        <button
+          type="button"
+          class="ct-overview-toggle"
+          data-role="overview-toggle"
+          data-overview-state="expanded"
+          aria-expanded="true"
+          :aria-controls="overviewControlIds()"
+          :title="t('focus.collapseOverview')"
+          @click="setOverviewCollapsed(true)"
+        >
+          <el-icon :size="13" aria-hidden="true"><ArrowUp /></el-icon>
+          <span>{{ t('focus.collapseOverview') }}</span>
+        </button>
+      </div>
+      <div class="ct-overview-body">
         <slot name="below-table" :ctx="ctx" />
       </div>
-    </template>
+    </section>
+    <div v-else-if="slots['below-table']" class="ct-below ct-overview-legacy">
+      <slot name="below-table" :ctx="ctx" />
+    </div>
 
     <slot name="form" :ctx="ctx">
       <CubeTableFormDialog :ctx="ctx" :draft-scope="formKey" :restored-draft="restoredDraft" @discarded="emit('draftDiscarded')" @approved-saved="emit('draftSaved')">
@@ -376,7 +485,7 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 </template>
 
 <style scoped>
-/* 列表页骨架：页头 → 独立筛选卡 → 表格卡（工具栏 / 表格 / 分页）。
+/* 列表页骨架：可选概览 → 一张工作区（搜索条 / 工具栏 / 表格 / 分页）。
    外层留白由布局内容区提供，本组件不再叠一层 padding。
    滚动模型契约：`.cube-table` 靠 `height:100%` 撑满，要求宿主内容区给确定高度
    （如 `height:100vh; overflow:hidden`，框架 TopMenu 即如此）；宿主未给定时百分比高度
@@ -394,33 +503,75 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   gap: 8px;
   padding: 0;
 }
-.cube-table--focus {
-  gap: 6px;
-}
-
-/* 页头下方概览卡片 / 图表：保持原有排布（display: contents 不生成盒子），专注态整块收起。 */
-.ct-overview {
+/* 页面身份只留读屏 h1；不占可见高度 */
+.ct-page-identity {
   display: contents;
 }
+.ct-sr-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-/* 页头一行：标题在左、说明与总数在右；导入按钮跟随页头，超窄时允许整体换行 */
-.ct-page-head {
+/* 大块概览：只折叠内容，不折叠操作；收起后完整腾出高度 */
+.ct-overview,
+.ct-below {
   flex-shrink: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ct-overview-legacy {
+  display: contents;
+}
+.ct-overview-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 10px;
+  min-height: 28px;
 }
-.ct-page-heading {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-.ct-page-import {
-  flex: none;
-  height: 32px;
-  padding: 0 10px;
+.ct-overview-title {
+  color: var(--el-text-color-secondary);
   font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.ct-overview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-family: var(--el-font-family);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ct-overview-toggle:hover,
+.ct-overview-toggle:focus-visible {
+  border-color: var(--el-border-color-lighter);
+  background: var(--el-fill-color-light);
+  color: var(--el-color-primary);
+}
+.ct-overview-toggle:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 1px;
+}
+.ct-overview-body {
+  min-width: 0;
 }
 .ct-share-banner {
   margin-bottom: 0;
@@ -439,21 +590,13 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
   font-size: 12px;
 }
 
-/* 表格下方的补充区：与表格区之间留白，自身不参与表格的 flex 收缩 */
-.ct-below {
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-
 .cte-view-recommendation { color: var(--el-text-color-secondary); white-space: nowrap; }
 
-/* 筛选卡：独立浅色描边卡片，不再与表格共用外框 */
-.ct-filter {
+/* 搜索条与工具栏/表格同属一张工作区，减少一层外框与间距 */
+.ct-search-strip {
   flex-shrink: 0;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--cube-density-panel-radius, 16px);
-  box-shadow: var(--wb-shadow-card);
+  min-width: 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   overflow: hidden;
 }
 
@@ -521,9 +664,11 @@ function retryList(): void { void (ctx.retryList ?? ctx.retry)(); }
 }
 
 @media (max-width: 760px) {
-  .ct-filter,
   .ct-panel {
     border-radius: 14px;
+  }
+  .ct-overview-head {
+    padding: 0 2px;
   }
 }
 </style>

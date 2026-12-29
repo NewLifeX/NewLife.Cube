@@ -26,6 +26,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': '收起概览',
     'focus.expandOverview': '展开概览',
     'focus.toggleHint': '专注操作：收起非操作内容，留出更多操作空间',
+    'listPage.help': '页面说明',
+    'listPage.overview': '概览',
+    'listPage.metrics': '指标',
   },
   'zh-TW': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -49,6 +52,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': '收起概覽',
     'focus.expandOverview': '展開概覽',
     'focus.toggleHint': '專注操作：收起非操作內容，留出更多操作空間',
+    'listPage.help': '頁面說明',
+    'listPage.overview': '概覽',
+    'listPage.metrics': '指標',
   },
   'en-US': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -72,6 +78,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Collapse overview',
     'focus.expandOverview': 'Expand overview',
     'focus.toggleHint': 'Focus mode: hide non-operational content to leave more room for actions',
+    'listPage.help': 'Page notes',
+    'listPage.overview': 'Overview',
+    'listPage.metrics': 'Metrics',
   },
   'es-ES': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -95,6 +104,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Contraer resumen',
     'focus.expandOverview': 'Expandir resumen',
     'focus.toggleHint': 'Modo concentración: oculta el contenido no operativo y deja más espacio para actuar',
+    'listPage.help': 'Notas de página',
+    'listPage.overview': 'Resumen',
+    'listPage.metrics': 'Métricas',
   },
   'de-DE': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -118,6 +130,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Übersicht ausblenden',
     'focus.expandOverview': 'Übersicht einblenden',
     'focus.toggleHint': 'Fokusmodus: Nicht-operative Inhalte ausblenden und mehr Platz für Aktionen schaffen',
+    'listPage.help': 'Seitenhinweis',
+    'listPage.overview': 'Übersicht',
+    'listPage.metrics': 'Kennzahlen',
   },
   'ja-JP': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -141,6 +156,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': '概要を折りたたむ',
     'focus.expandOverview': '概要を展開',
     'focus.toggleHint': '集中操作：操作に関係しない内容を畳み、操作スペースを広げます',
+    'listPage.help': 'ページ説明',
+    'listPage.overview': '概要',
+    'listPage.metrics': '指標',
   },
   'fr-FR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -165,6 +183,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Réduire l’aperçu',
     'focus.expandOverview': 'Développer l’aperçu',
     'focus.toggleHint': 'Mode focus : masquez le contenu non opérationnel pour libérer de l’espace d’action',
+    'listPage.help': 'Notes de page',
+    'listPage.overview': 'Aperçu',
+    'listPage.metrics': 'Indicateurs',
   },
   'pt-BR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -188,6 +209,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Recolher visão geral',
     'focus.expandOverview': 'Expandir visão geral',
     'focus.toggleHint': 'Modo foco: oculte o conteúdo não operacional e libere mais espaço para ações',
+    'listPage.help': 'Notas da página',
+    'listPage.overview': 'Visão geral',
+    'listPage.metrics': 'Indicadores',
   },
   'ru-RU': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -211,6 +235,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'Свернуть обзор',
     'focus.expandOverview': 'Развернуть обзор',
     'focus.toggleHint': 'Режим фокуса: скройте неоперационное содержимое и освободите место для действий',
+    'listPage.help': 'О странице',
+    'listPage.overview': 'Обзор',
+    'listPage.metrics': 'Показатели',
   },
   'ko-KR': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -234,6 +261,9 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': '개요 접기',
     'focus.expandOverview': '개요 펼치기',
     'focus.toggleHint': '집중 모드: 비조작 콘텐츠를 숨겨 작업 공간을 더 확보합니다',
+    'listPage.help': '페이지 설명',
+    'listPage.overview': '개요',
+    'listPage.metrics': '지표',
   },
   'ar-SA': {
     'login.brandSubtitle': 'NewLife Cube',
@@ -257,5 +287,8 @@ export const SKIN_MESSAGES: Record<string, Record<string, string>> = {
     'focus.collapseOverview': 'طي النظرة العامة',
     'focus.expandOverview': 'توسيع النظرة العامة',
     'focus.toggleHint': 'وضع التركيز: أخفِ المحتوى غير التشغيلي واترك مساحة أكبر للإجراءات',
+    'listPage.help': 'وصف الصفحة',
+    'listPage.overview': 'نظرة عامة',
+    'listPage.metrics': 'المؤشرات',
   },
 };

@@ -14,6 +14,8 @@ import CardRow from '@newlifex/cube-vue/core/views/components/CardRow.vue';
 import ChartBoard from '@newlifex/cube-vue/core/views/components/ChartBoard.vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
 import { routeToApiPrefix } from '@newlifex/cube-vue/core/utils/url';
+import { pickZone } from '@newlifex/cube-vue/core/utils/visual';
+import type { CubeCardItem, CubeChartItem } from '@newlifex/cube-vue/core/engine/types';
 import type { Component } from 'vue';
 
 type SectionRegistry = Record<string, Record<string, () => Promise<{ default: unknown }>>>;
@@ -26,6 +28,18 @@ const headerLoader = registry[route.path.toLowerCase()]?.ListPageHeader;
 const PageHeaderComp: Component = headerLoader
   ? defineAsyncComponent(headerLoader as () => Promise<{ default: Component }>)
   : inject(ListPageHeaderKey, DefaultListPageHeader);
+
+/** 与默认列表模板同一分区口径：工具栏卡片留在工具栏，其余大块概览才可按页折叠。 */
+const topCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'top');
+const toolbarCards = (ctx: { cards?: { value?: CubeCardItem[] } }) =>
+  topCards(ctx).filter((item) => item.layout?.toolbar !== false);
+const cardBoard = (ctx: { cards?: { value?: CubeCardItem[] } }) =>
+  topCards(ctx).filter((item) => item.layout?.toolbar === false);
+const topCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) =>
+  pickZone<CubeChartItem>(ctx.charts?.value, 'top');
+const bottomCards = (ctx: { cards?: { value?: CubeCardItem[] } }) => pickZone<CubeCardItem>(ctx.cards?.value, 'bottom');
+const bottomCharts = (ctx: { charts?: { value?: CubeChartItem[] } }) =>
+  pickZone<CubeChartItem>(ctx.charts?.value, 'bottom');
 </script>
 
 <template>
@@ -35,7 +49,7 @@ const PageHeaderComp: Component = headerLoader
     </template>
     <template #header-extra="{ ctx }">
       <CardRow
-        :items="(ctx.cards?.value ?? []).filter((item) => item.layout?.toolbar === false)"
+        :items="cardBoard(ctx)"
         :api="apiPrefix"
         :query="ctx.query?.value ?? {}"
         :charts="ctx.charts?.value ?? []"
@@ -45,7 +59,7 @@ const PageHeaderComp: Component = headerLoader
     <template #inline-cards="{ ctx }">
       <CardRow
         compact
-        :items="(ctx.cards?.value ?? []).filter((item) => item.layout?.toolbar !== false)"
+        :items="toolbarCards(ctx)"
         :api="apiPrefix"
         :query="ctx.query?.value ?? {}"
         :charts="ctx.charts?.value ?? []"
@@ -53,6 +67,10 @@ const PageHeaderComp: Component = headerLoader
     </template>
     <template #toolbar-extra="{ ctx }">
       <ListChartButton :api="apiPrefix" :items="ctx.charts?.value ?? []" :query="ctx.query?.value ?? {}" />
+    </template>
+    <template #below-table="{ ctx }">
+      <CardRow :items="bottomCards(ctx)" :charts="ctx.charts?.value ?? []" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
+      <ChartBoard :items="bottomCharts(ctx)" :api="apiPrefix" :query="ctx.query?.value ?? {}" />
     </template>
   </CubeTable>
 </template>

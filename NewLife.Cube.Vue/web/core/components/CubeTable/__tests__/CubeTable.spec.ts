@@ -82,11 +82,11 @@ beforeEach(() => {
 });
 
 describe('CubeTable 五段结构', () => {
-  it('应该按「筛选卡→表格卡（工具栏/表格/分页）」自上而下排 当用默认区块时', async () => {
+  it('应该按「搜索条→工具栏→表格→分页」自上而下排在同一工作区内', async () => {
     const { wrapper } = await mountHost();
-    // 筛选卡独立；工具栏、表格、分页同属表格卡 `.ct-panel`
+    // 搜索条、工具栏、表格、分页同属一张工作区 `.ct-panel`
     const selectors = [
-      '.ct-filter .cts-wrap',
+      '.ct-panel .ct-search-strip .cts-wrap',
       '.ct-panel .ctt',
       '.ct-panel .ct-table-wrap',
       '.ct-panel .ctp',
@@ -103,12 +103,9 @@ describe('CubeTable 五段结构', () => {
     }
     // 操作栏合并进工具栏，不再是独立一行
     expect(wrapper.find('.ctt .cta').exists()).toBe(true);
-    // 筛选卡是表格卡的兄弟，不能再混进 `.ct-panel`
-    expect(wrapper.find('.ct-panel .cts-wrap').exists()).toBe(false);
-    expect(wrapper.find('.ct-filter .ctt').exists()).toBe(false);
-    const filter = wrapper.find('.ct-filter').element;
-    const panel = wrapper.find('.ct-panel').element;
-    expect(filter.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 不再保留独立筛选卡外框
+    expect(wrapper.find('.ct-filter').exists()).toBe(false);
+    expect(wrapper.find('.ct-panel > .ct-search-strip .cts-wrap').exists()).toBe(true);
   });
 
   it('应该渲染全套默认区块的内容 当页面自带引擎时', async () => {
@@ -221,8 +218,8 @@ describe('CubeTable 插槽转发', () => {
     const { wrapper } = await mountHost({ slots: { header: '<div class="hd">顶部</div>' } });
     const hd = wrapper.find('.hd');
     expect(hd.exists()).toBe(true);
-    // 页头排在筛选卡与表格卡之前
-    const following = hd.element.compareDocumentPosition(wrapper.find('.ct-filter').element);
+    // 页面身份排在列表工作区之前
+    const following = hd.element.compareDocumentPosition(wrapper.find('.ct-panel').element);
     expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -283,7 +280,8 @@ describe('CubeTable 插槽转发', () => {
 describe('CubeTable 新增入口', () => {
   it('应该只在工具栏最左侧渲染新增，页头不再重复 当页面提供 #header 时', async () => {
     const { wrapper } = await mountHost({ slots: { header: '<div class="hd">标题</div>' } });
-    expect(wrapper.find('.ct-page-head .hd').exists()).toBe(true);
+    expect(wrapper.find('.ct-page-identity .hd').exists()).toBe(true);
+    expect(wrapper.find('.ct-page-import').exists()).toBe(false);
     expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
     // 页头不承担新增；新增在工具栏最左，导入导出固定在高级菜单
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
@@ -300,7 +298,7 @@ describe('CubeTable 新增入口', () => {
     expect(openCreate).toHaveBeenCalledTimes(1);
   });
 
-  it('应该让默认页头读到引擎总数 当页头插槽挂载在 CubeTable 内时', async () => {
+  it('页头只保留读屏标题，结果总数只在分页出现一次', async () => {
     const ctx = baseCtx({ total: 1234 });
     const pinia = createPinia();
     setActivePinia(pinia);
@@ -311,7 +309,12 @@ describe('CubeTable 新增入口', () => {
     });
     await nextTick();
     await nextTick();
-    expect(wrapper.find('.lph-right').text()).toContain('1,234');
+    expect(wrapper.find('h1.lph-sr-only').exists()).toBe(true);
+    const totals = wrapper.findAll('.ctp-total');
+    expect(totals).toHaveLength(1);
+    expect(totals[0]!.text()).toContain('1,234');
+    expect(wrapper.find('.lph-total').exists()).toBe(false);
+    expect(wrapper.find('.lph-right').exists()).toBe(false);
   });
 
   it('应该隐藏页头写入口 当页面只读时', async () => {
@@ -322,7 +325,7 @@ describe('CubeTable 新增入口', () => {
       global: { plugins: [ElementPlus, testI18n] },
     });
     await nextTick();
-    expect(wrapper.find('.ct-page-head').exists()).toBe(true);
+    expect(wrapper.find('.ct-page-identity').exists()).toBe(true);
     expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
     expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
@@ -360,7 +363,7 @@ describe('CubeTable 新增入口', () => {
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
   });
 
-  it('应该随高级菜单关闭一并收起导入导出 但保留工具栏新增', async () => {
+  it('关闭高级菜单时工具栏仍提供唯一导入入口，但不恢复页头导入或导出按钮', async () => {
     const { wrapper } = await mountHost({
       props: { showAdvanced: false },
       slots: { header: '<div class="hd">标题</div>' },
@@ -368,7 +371,9 @@ describe('CubeTable 新增入口', () => {
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'CubeTableAdvancedMenu' }).exists()).toBe(false);
     expect(wrapper.find('[data-role="header-import"]').exists()).toBe(false);
-    expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
+    expect(wrapper.find('.ct-page-import').exists()).toBe(false);
+    expect(wrapper.findAll('[data-role="toolbar-import"]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-role="toolbar-import-file"]')).toHaveLength(1);
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
     expect(wrapper.find('[data-role="header-add"]').exists()).toBe(false);
     expect(wrapper.find('.ctt [data-role="add"]').exists()).toBe(true);

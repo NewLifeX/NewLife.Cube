@@ -13,6 +13,8 @@ import {
   applyLinkTemplate,
   buildColumnViews,
   buildSearchControl,
+  buildSearchControls,
+  countActiveHiddenSearch,
   buildToolbarPayload,
   canBatchEnable,
   batchResultText,
@@ -177,13 +179,43 @@ describe('CubeTable/logic 搜索控件显示态', () => {
 });
 
 describe('CubeTable/logic 展开入口判定', () => {
-  it('应该给展开按钮 当元数据里有搜索条件时', () => {
-    expect(showSearchToggle(1)).toBe(true);
+  it('只有超过两个元数据条件时才需要展开入口', () => {
+    expect(showSearchToggle(1)).toBe(false);
+    expect(showSearchToggle(2)).toBe(false);
     expect(showSearchToggle(6)).toBe(true);
   });
 
   it('应该不给展开按钮 当没有任何搜索条件时', () => {
     expect(showSearchToggle(0)).toBe(false);
+  });
+});
+
+describe('CubeTable/logic 收起态已生效条件计数', () => {
+  const controls = buildSearchControls([
+    { name: 'A', displayName: 'A', typeName: 'String' },
+    { name: 'B', displayName: 'B', typeName: 'String' },
+    { name: 'C', displayName: 'C', typeName: 'String' },
+    { name: 'Count', displayName: '数量', typeName: 'Int32', dataSource: { '0': '零', '1': '一' } },
+  ]);
+
+  it('只统计被隐藏且已填写的条件，0 与空串区分正确', () => {
+    expect(countActiveHiddenSearch(controls, {})).toBe(0);
+    expect(countActiveHiddenSearch(controls, { C: '已填' })).toBe(1);
+    expect(countActiveHiddenSearch(controls, { C: '   ', Count: 0 })).toBe(1);
+    expect(countActiveHiddenSearch(controls, { A: '可见条件不应计入' })).toBe(0);
+  });
+
+  it('日期/时间范围检查结束键，数组区间按非空元素判断', () => {
+    const hiddenRange = buildSearchControls([
+      { name: 'A', displayName: 'A', typeName: 'String' },
+      { name: 'B', displayName: 'B', typeName: 'String' },
+      { name: 'DtStart', displayName: '开始', typeName: 'DateTime', kind: 'range', itemType: 'date' },
+      { name: 'Date', displayName: '日期', typeName: 'DateTime', itemType: 'date' },
+    ]).slice(2);
+    expect(countActiveHiddenSearch(hiddenRange, { DtStart: '2026-01-01' }, 0)).toBe(1);
+    expect(countActiveHiddenSearch(hiddenRange, { DtStart: '', dtEnd: '2026-01-02' }, 0)).toBe(1);
+    expect(countActiveHiddenSearch(hiddenRange, { Date: ['', '2026-01-02'] }, 0)).toBe(1);
+    expect(countActiveHiddenSearch(hiddenRange, { Date: ['', ''] }, 0)).toBe(0);
   });
 });
 

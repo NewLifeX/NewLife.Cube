@@ -113,7 +113,7 @@ function restore(): void {
           :meta="meta"
           :show-surface="entry.controller === 'Cube'"
         />
-        <CubeTable v-else :key="route.path" />
+        <CubeTable v-else :key="route.path" :page-identity="false" />
       </section>
     </div>
   </div>

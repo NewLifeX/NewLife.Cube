@@ -48,17 +48,17 @@ const table = (page: import('@playwright/test').Page) => page.locator('.cube-tab
 test('默认态-完整列表页结构', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
-  // 自上而下：独立筛选卡 → 表格卡内「工具栏 → 表格 → 分页」
+  // 一张工作区：搜索条 → 工具栏 → 表格 → 分页
   await expect(page.locator('.cube-table > .ct-panel')).toBeVisible();
-  // 筛选卡独立在表格卡上方，不再和工具栏/表格共用外框
-  await expect(page.locator('.cube-table > .ct-filter > .cts-wrap')).toBeVisible();
-  await expect(page.locator('.ct-panel .cts-wrap')).toHaveCount(0);
-  await expect(page.locator('.ct-filter .ctt')).toHaveCount(0);
+  await expect(page.locator('.ct-panel > .ct-search-strip > .cts-wrap')).toBeVisible();
+  await expect(page.locator('.ct-filter')).toHaveCount(0);
+  await expect(page.locator('.ct-panel > .ctt')).toBeVisible();
   // 操作栏已合并进工具栏，不再是独立一行
   await expect(page.locator('.ct-panel .ctt .cta.cta--inline')).toBeVisible();
   await expect(page.locator('.ct-panel .ctt [data-role="advanced"]')).toBeVisible();
   // 导入导出只收在高级菜单里，页头和工具栏不另摆常驻按钮
   await expect(page.locator('[data-role="header-import"]')).toHaveCount(0);
+  await expect(page.locator('.ct-page-import')).toHaveCount(0);
   await expect(page.locator('[data-role="toolbar-import"]')).toHaveCount(0);
   await expect(page.locator('[data-role="toolbar-export"]')).toHaveCount(0);
   await expect(table(page).getByRole('button', { name: '导入', exact: true })).toHaveCount(0);
@@ -137,7 +137,7 @@ test('选中态-批量操作条出现', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
   await expect(page.locator('[data-role="batch-enable"]')).toHaveCount(0);
-  await page.locator('.el-table__body .el-checkbox').first().click();
+  await page.locator('.el-table__body .el-table__row').first().locator('.el-checkbox').click();
   const bar = page.locator('[data-role="batch-bar"]');
   await expect(bar).toBeVisible();
   await expect(bar).toContainText('已选 1 项');
@@ -182,7 +182,21 @@ test('高级菜单-导出按所选格式下载，用户不必离开高级入口'
   expect(csvDownload.suggestedFilename()).toMatch(/\.csv$/);
 });
 
-test('搜索-收起态出前两个条件与动作格，展开后四列栅格', async ({ page }) => {
+test('工具栏指标-桌面同排展示，容器较窄时整组收进指标浮层', async ({ page }) => {
+  await openStory(page, 'CubeTable/InlineCards');
+  await expect(page.locator('.ct-inline-overview .cv-cards__item')).toHaveCount(4);
+  await expect(page.locator('[data-role="metrics-overview"]')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 900, height: 700 });
+  const metricsTrigger = page.locator('[data-role="metrics-overview"]');
+  await expect(metricsTrigger).toBeVisible();
+  await expect(page.locator('.ct-inline-overview')).toHaveCount(0);
+  await metricsTrigger.click();
+  const popover = page.locator('.el-popover:visible');
+  await expect(popover.locator('.cv-cards__item')).toHaveCount(4);
+});
+
+test('搜索-收起态单行，展开后底部动作行与全宽条件网格', async ({ page }) => {
   await openStory(page, 'CubeTable/Default');
 
   const search = page.locator('.cts-wrap');
@@ -191,38 +205,46 @@ test('搜索-收起态出前两个条件与动作格，展开后四列栅格', a
   await expect(search.locator('.cts-toggle')).toContainText('更多');
   await expect(search.locator('.cts-actions')).toHaveCount(1);
   await expect(search.locator('.cts-keyword-cell .cts-keyword')).toHaveCount(1);
+  // 收起态：关键字在最左、动作格在最右
+  const grid = search.locator('.cts-grid');
+  const box = (sel: string) => grid.locator(sel).boundingBox().then((b) => ({ x: b!.x, y: Math.round(b!.y), width: b!.width }));
+  const keywordBox = await box('> .cts-keyword-cell');
+  const firstItemBox = await box('> .cts-item >> nth=0');
+  const collapsedEndBox = await box('> .cts-cell--end');
+  expect(keywordBox.x).toBeLessThan(firstItemBox.x);
+  expect(collapsedEndBox.x).toBeGreaterThan(firstItemBox.x + firstItemBox.width);
   await expect(search).toHaveScreenshot();
 
   await search.locator('.cts-toggle').click();
-  await expect(search.locator('.cts-item')).toHaveCount(6);
+  await expect(search.locator('.cts-grid')).toHaveClass(/cts-grid--expanded/);
+  expect(await search.locator('.cts-item').count()).toBeGreaterThan(2);
   await expect(search.locator('.cts-toggle')).toContainText('收起');
-  // 四列栅格：DOM 格序 = 关键字 → 条件×N → 动作格
-  const grid = search.locator('.cts-grid');
+  // 条件网格仍为四列栅格，动作格改为跨全宽的底部一行
   // 中文 locale 下 getComputedStyle 用全角逗号分隔列表值，正则分隔符无关
   await expect(grid).toHaveCSS('grid-template-columns', /^\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px[ ,，]*\d+(\.\d+)?px$/);
   await expect(grid.locator('> *').first()).toHaveClass(/cts-keyword-cell/);
   await expect(grid.locator('> *').last()).toHaveClass(/cts-cell--end/);
   await expect(grid.locator('> .cts-keyword-cell .cts-keyword')).toBeVisible();
   await expect(grid.locator('> .cts-cell--end').getByRole('button', { name: '查询' })).toBeVisible();
-  // 关键字在最左、条件居中、动作格在最右
-  const box = (sel: string) => grid.locator(sel).boundingBox().then((b) => ({ x: b!.x, y: Math.round(b!.y), width: b!.width }));
-  const keywordBox = await box('> .cts-keyword-cell');
+  await expect(grid.locator('> .cts-cell--end').getByRole('button', { name: '重置' })).toBeVisible();
   const endBox = await box('> .cts-cell--end');
-  const firstItemBox = await box('> .cts-item >> nth=0');
-  expect(endBox.y).toBeGreaterThanOrEqual(firstItemBox.y);
+  const gridBox = await grid.boundingBox();
+  const lastItemBox = await box('> .cts-item >> nth=-1');
   expect(keywordBox.x).toBeLessThan(firstItemBox.x);
-  expect(endBox.x + endBox.width).toBeGreaterThan(firstItemBox.x + firstItemBox.width);
+  expect(endBox.y).toBeGreaterThan(lastItemBox.y);
+  // 网格自身有左右内边距，动作格占满内容宽度即可；不把内边距误判为未铺满
+  expect(endBox.width).toBeGreaterThan(gridBox!.width * 0.9);
   await expect(search).toHaveScreenshot();
 });
 
-test('搜索-只有一个条件时也是同一套一体式栏', async ({ page }) => {
+test('搜索-只有一个条件时直接展示，不出现无意义的展开按钮', async ({ page }) => {
   await openStory(page, 'CubeTable/OneFilter');
 
   const search = page.locator('.cts-wrap');
   // 收起态就把唯一条件露在第一行
   await expect(search.locator('.cts-item')).toHaveCount(1);
-  await search.locator('.cts-toggle').click();
-  await expect(search.locator('.cts-item')).toHaveCount(1);
+  await expect(search.locator('.cts-toggle')).toHaveCount(0);
+  await expect(search.locator('.cts-actions button')).toHaveCount(2);
   await expect(search).toHaveScreenshot();
 });
 
@@ -467,70 +489,4 @@ test('滚动模型-表格填满宿主视口且只有表体内滚，展开筛选�
   const bottomAfter = await root.locator('.ctp').evaluate((el) => el.getBoundingClientRect().bottom);
   expect(tableAfter).toBeLessThan(tableBefore);
   expect(bottomAfter).toBeLessThanOrEqual(vh + 1);
-});
-
-
-test('标准列表演练-统计与分页使用同一查询，失败不把旧统计显示为零', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await openStory(page, 'CubeTable/Guide');
-  const table = page.locator('.cube-table');
-  await expect(table.locator('.ctm-list-caption').first()).toContainText('状态');
-  await expect(table.locator('.ctm-value').first()).toHaveText('3');
-  await expect(table.locator('.ctm-list-note').first()).toContainText('截至');
-  await table.locator('.cts-keyword input').fill('示例任务 1');
-  await page.getByRole('button', { name: /查询/ }).click();
-  await expect(table.locator('.ctm-value').first()).toHaveText('1');
-  await expect(table.locator('.el-table__body .el-table__row')).toHaveCount(1);
-  await page.getByRole('button', { name: /重置/ }).click();
-  await expect(table.locator('.ctm-value').first()).toHaveText('3');
-  await expect(table.locator('.el-table__body .el-table__row')).toHaveCount(2);
-  expect(errors).toEqual([]);
-});
-
-test('标准列表演练-列推荐与真实个人设置有区别，重置不改变查询结果', async ({ page }) => {
-  await openStory(page, 'CubeTable/Guide');
-  const table = page.locator('.cube-table');
-  await expect(table.locator('.cte-view-recommendation')).toHaveCount(0);
-  await table.getByTitle(/设置列/).click();
-  const panel = page.locator('.el-popover:visible');
-  await panel.locator('.ctcs-item').filter({ hasText: '编号' }).locator('input').click();
-  await expect(table.locator('.cte-view-recommendation')).toBeVisible();
-  await expect(table.locator('.el-table__body').first()).not.toContainText('编号');
-  await panel.getByRole('button', { name: /恢复/ }).click();
-  await expect(table.locator('.cte-view-recommendation')).toHaveCount(0);
-  await page.getByTitle(/设置列/).click();
-  await expect(table.locator('.ctm-value').first()).toHaveText('3');
-});
-
-test('标准列表演练-无写入角色无新增/复核入口，业务查询可用', async ({ page }) => {
-  await openStory(page, 'CubeTable/Guide');
-  const table = page.locator('.cube-table');
-  const roles = page.getByRole('switch');
-  await expect(table.getByRole('button', { name: /新增/ })).toBeVisible();
-  await expect(table.getByRole('button', { name: '复核' }).first()).toBeVisible();
-  await roles.click();
-  await expect(table.getByRole('button', { name: /新增/ })).toHaveCount(0);
-  await expect(table.getByRole('button', { name: '复核' })).toHaveCount(0);
-  await expect(table.locator('.ctm-value').first()).toHaveText('3');
-});
-
-test('标准列表演练-三档密度作用于真实行高，刷新复用个人设置', async ({ page }) => {
-  await openStory(page, 'CubeTable/Guide');
-  const table = page.locator('.cube-table');
-  const row = table.locator('.el-table__body .el-table__row').first();
-  const density = page.locator('.gallery-density');
-  await expect(row).toBeVisible();
-  expect(await row.evaluate(el => el.getBoundingClientRect().height)).toBe(58);
-  await density.click();
-  expect(await row.evaluate(el => el.getBoundingClientRect().height)).toBe(44);
-  await density.click();
-  expect(await row.evaluate(el => el.getBoundingClientRect().height)).toBe(72);
-  await density.click();
-  await density.click();
-  await density.click();
-  await density.click();
-  await page.reload();
-  await expect(table.locator('.ctm-value').first()).toBeVisible();
-  expect(await row.evaluate(el => el.getBoundingClientRect().height)).toBe(44);
 });

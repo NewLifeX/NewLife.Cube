@@ -7,7 +7,7 @@
  * 条件由 `meta` 元数据生成（业务页也可用 `#advanced` 整块替换成自己的表单）。
  * 状态与动作全部落在引擎上：`ctx.keyword` / `ctx.searchModel` / `ctx.search()` / `ctx.resetSearch()`。
  */
-import { computed, ref, useSlots } from 'vue';
+import { computed, ref, useSlots, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowDown, ArrowUp, QuestionFilled, Search } from '@element-plus/icons-vue';
 import LovSelect from '../LovSelect/index.vue';
@@ -15,7 +15,7 @@ import AreaSelect from '../AreaSelect/index.vue';
 import UserSearchSelect from '../UserSearchSelect.vue';
 import MapSelect from '../MapSelect.vue';
 import { areaLevel } from '../../utils/fieldControl';
-import { buildSearchControls, showSearchToggle } from './cubeTable.logic';
+import { buildSearchControls, countActiveHiddenSearch, showSearchToggle } from './cubeTable.logic';
 import { resolveFieldRenderer } from '../../engine/fieldRenderers';
 import type { CubeEngineContext } from '../../engine/types';
 import type { FieldMeta } from '../../types/field';
@@ -35,11 +35,26 @@ const { t } = useI18n();
 const slots = useSlots();
 const keyword = props.ctx.keyword;
 const expanded = ref(false);
+let userToggled = false;
 const controls = computed(() => buildSearchControls(props.ctx.searchFields.value).filter((c) => c.kind !== 'hidden'));
 /** 有元数据条件或业务自带面板才给展开入口（收起态露首个条件也依赖它） */
 const showSearchControls = computed(() => Boolean(slots.advanced) || showSearchToggle(controls.value.length));
+/** 收起态被折叠但已经生效的条件数，用于“更多”上的提示 */
+const hiddenActiveCount = computed(() =>
+  expanded.value ? 0 : countActiveHiddenSearch(controls.value, props.ctx.searchModel),
+);
+
+// 页面初次加载 / 深链恢复带入了被折叠的条件时自动展开；用户主动收起后不再抢回。
+watch(
+  hiddenActiveCount,
+  (count) => {
+    if (!userToggled && count > 0) expanded.value = true;
+  },
+  { immediate: true },
+);
 
 function toggle(): void {
+  userToggled = true;
   expanded.value = !expanded.value;
 }
 
@@ -105,7 +120,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
     <!-- 整行接管：业务页把搜索条换成自己的布局时用这个 -->
     <slot v-if="!fixedEntries.length" name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
       <!-- 四列栅格：关键字固定最前，条件按元数据铺格，动作格固定在右侧 -->
-      <div class="cts-grid" :class="{ 'cts-grid--solo': !controls.length }">
+      <div class="cts-grid" :class="{ 'cts-grid--solo': !controls.length, 'cts-grid--expanded': expanded }">
         <div v-if="ctx.hasKeyword" class="cts-keyword-cell">
           <span class="cts-label">{{ t('search.keyword') }}</span>
           <el-input
@@ -298,15 +313,33 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
         <!-- 动作格固定在栅格末尾；关键字已提到最前并带标签 -->
         <div v-if="!fixedEntries.length" class="cts-cell cts-cell--end">
           <div class="cts-actions">
-            <el-button type="primary" :icon="Search" @click="ctx.search()">{{ t('search.query') }}</el-button>
-            <el-button text :disabled="ctx.sharing.value" @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
-            <el-button v-if="showSearchControls" text class="cts-toggle" @click="toggle">
-              <span>{{ expanded ? t('search.less') : t('search.more') }}</span>
-              <el-icon class="el-icon--right">
-                <ArrowUp v-if="expanded" />
-                <ArrowDown v-else />
-              </el-icon>
+            <el-button
+              v-if="expanded"
+              text
+              class="cts-toggle cts-toggle--collapse"
+              data-role="search-collapse"
+              @click="toggle"
+            >
+              <span>{{ t('search.less') }}</span>
+              <el-icon class="el-icon--right"><ArrowUp /></el-icon>
             </el-button>
+            <div class="cts-actions__end">
+              <el-button
+                v-if="showSearchControls && !expanded"
+                text
+                class="cts-toggle"
+                data-role="search-more"
+                @click="toggle"
+              >
+                <span>{{ t('search.more') }}</span>
+                <span v-if="hiddenActiveCount" class="cts-count" :title="String(hiddenActiveCount)">
+                  {{ hiddenActiveCount }}
+                </span>
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <el-button text :disabled="ctx.sharing.value" @click="ctx.resetSearch()">{{ t('button.reset') }}</el-button>
+              <el-button type="primary" :icon="Search" @click="ctx.search()">{{ t('search.query') }}</el-button>
+            </div>
           </div>
         </div>
       </div>
@@ -320,7 +353,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 </template>
 
 <style scoped>
-/* 外层 `.ct-filter` 提供卡片边框；搜索区自身只负责排版。
+/* 外层 `.ct-panel > .ct-search-strip` 提供工作区边线；搜索区自身只负责排版。
    用容器查询决定换行：侧栏展开 / 浏览器缩放时按筛选卡自己的宽度算，不再被视口宽度误伤。 */
 .cts-wrap {
   flex-shrink: 0;
@@ -442,7 +475,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 /* 动作格：固定在栅格最右列，按钮与输入框底边对齐 */
 .cts-cell--end {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -450,8 +483,41 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
   gap: 4px;
+}
+.cts-actions__end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-left: auto;
+}
+.cts-grid--expanded .cts-cell--end {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+.cts-toggle--collapse {
+  margin-right: auto;
+}
+.cts-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 /* 查询主按钮 32px 高、圆角 8px；重置/更多为文字按钮（设计稿的轻量动作） */
 .cts-actions :deep(.el-button) {
@@ -483,7 +549,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
     grid-column: auto;
   }
   .cts-actions {
-    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 }
 </style>

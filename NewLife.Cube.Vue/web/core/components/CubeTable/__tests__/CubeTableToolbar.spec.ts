@@ -75,12 +75,13 @@ describe('CubeTableToolbar 结构', () => {
     expect(wrapper.find('.ctt-controls .cols').exists()).toBe(true);
   });
 
-  it('应该隐藏高级菜单 当页面显式关闭时', () => {
+  it('关闭高级菜单时只留唯一导入入口，不出现导出按钮', () => {
     const { wrapper } = mountToolbar({ flags: { advanced: false } });
     expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
-    // 关闭高级菜单同时收起它承载的导入、导出等入口，工具栏没有另一套常驻按钮
+    // 导入能力仍开启时保留唯一替代入口；导出随高级菜单关闭，不另设按钮
     expect(wrapper.find('[data-role="toolbar-export"]').exists()).toBe(false);
-    expect(wrapper.find('[data-role="toolbar-import"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-role="toolbar-import"]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-role="toolbar-import-file"]')).toHaveLength(1);
   });
 
   it('应该把工具插槽排在设置列左侧、高级菜单排在最后', () => {

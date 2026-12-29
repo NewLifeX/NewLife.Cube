@@ -104,4 +104,13 @@ describe('CubeTablePagination', () => {
     await nextTick();
     expect(wrapper.find('.ctp-left .picked').text()).toBe('已选 2');
   });
+
+  it('应该给总数加千分位并单独突出数字，同时保留完整可读文案', async () => {
+    const { wrapper } = await mountPagination({ total: 9940 });
+    const total = wrapper.find('.ctp-total');
+    expect(total.text()).toBe('共 9,940 条');
+    expect(total.attributes('aria-live')).toBe('polite');
+    expect(wrapper.findAll('.ctp-total')).toHaveLength(1);
+    expect(total.find('.ctp-total__num').text()).toBe('9,940');
+  });
 });

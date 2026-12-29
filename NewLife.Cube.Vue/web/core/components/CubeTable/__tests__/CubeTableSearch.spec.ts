@@ -77,8 +77,11 @@ const MANY: FieldMeta[] = Array.from({ length: 6 }, (_v, i): FieldMeta => ({
 }));
 
 /** 展开条件内联行（只用到 find/trigger，结构类型即可，避免绑死 VTU 的包装类型） */
-async function expand(wrapper: { find: (selector: string) => { trigger: (event: string) => Promise<void> } }) {
-  await wrapper.find('.cts-toggle').trigger('click');
+async function expand(wrapper: {
+  find: (selector: string) => { exists: () => boolean; trigger: (event: string) => Promise<void> };
+}) {
+  const toggle = wrapper.find('.cts-toggle');
+  if (toggle.exists()) await toggle.trigger('click');
   await nextTick();
 }
 
@@ -281,5 +284,49 @@ describe('CubeTableSearch 动作', () => {
     wrapper.findComponent({ name: 'ElInput' }).vm.$emit('clear');
     await nextTick();
     expect(search).toHaveBeenCalled();
+  });
+});
+
+describe('CubeTableSearch 展开后的动作位置与隐藏条件', () => {
+  it('展开后左下是收起，右下是重置与查询，不重复动作', async () => {
+    const { wrapper } = await mountSearch(MANY);
+    await wrapper.find('[data-role="search-more"]').trigger('click');
+    await nextTick();
+
+    const actions = wrapper.find('.cts-actions');
+    expect(actions.find('.cts-toggle--collapse').exists()).toBe(true);
+    expect(actions.find('[data-role="search-more"]').exists()).toBe(false);
+    const endButtons = actions.findAll('.cts-actions__end button');
+    expect(endButtons.map((button) => button.text())).toEqual(['重置', '查询']);
+    expect(wrapper.findAll('.cts-actions button')).toHaveLength(3);
+  });
+
+  it('深链带入隐藏条件时自动展开；主动收起后“更多”显示数量且不被再次弹开', async () => {
+    const ctx = makeFakeCtx({ searchFields: MANY });
+    ctx.searchModel.F2 = '生效值';
+    const wrapper = mount(CubeTableSearch, {
+      props: { ctx },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+
+    expect(wrapper.find('.cts-grid--expanded').exists()).toBe(true);
+    expect(wrapper.findAll('.cts-item')).toHaveLength(6);
+    await wrapper.find('.cts-toggle--collapse').trigger('click');
+    await nextTick();
+    expect(wrapper.find('.cts-grid--expanded').exists()).toBe(false);
+    expect(wrapper.findAll('.cts-item')).toHaveLength(2);
+    expect(wrapper.find('[data-role="search-more"] .cts-count').text()).toBe('1');
+    await nextTick();
+    expect(wrapper.find('.cts-grid--expanded').exists()).toBe(false);
+
+    await wrapper.find('[data-role="search-more"]').trigger('click');
+    await nextTick();
+    expect(wrapper.find('.cts-grid--expanded').exists()).toBe(true);
+  });
+
+  it('没有隐藏条件时“更多”不显示数量角标', async () => {
+    const { wrapper } = await mountSearch(MANY);
+    expect(wrapper.find('[data-role="search-more"] .cts-count').exists()).toBe(false);
   });
 });

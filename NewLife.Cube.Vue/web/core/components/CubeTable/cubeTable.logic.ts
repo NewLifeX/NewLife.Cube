@@ -27,11 +27,41 @@ import type { CubeColumnView, CubeSearchControl, CubeSearchKind } from './types'
 /**
  * 搜索区是否需要「展开/收起」按钮。
  *
- * MES 的列表页是一体式搜索栏：收起态只有关键字一行，展开才出现条件面板。
- * 库场景的条件由 `meta` 元数据生成，所以「有条件」才给展开入口。
+ * 关键字后默认露出前两个元数据条件；超过两个才需要展开/收起入口。
  */
 export function showSearchToggle(fieldCount: number): boolean {
-  return fieldCount > 0;
+  return fieldCount > 2;
+}
+
+/** 搜索值是否已填写。0 / false 是有效筛选值，只有空串、空数组、null / undefined 视为未填。 */
+function hasSearchValue(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasSearchValue);
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim() !== '';
+  return true;
+}
+
+/** 单个元数据搜索控件是否有生效值（范围控件同时检查结束键）。 */
+function hasControlValue(control: CubeSearchControl, model: Record<string, unknown>): boolean {
+  if (hasSearchValue(model[control.key])) return true;
+  if (control.kind !== 'range' && control.kind !== 'numberRange' && control.kind !== 'timeRange') return false;
+  const endKey =
+    control.maxKey ??
+    (control.field.name.toLowerCase() === 'dtstart' ? 'dtEnd' : `${control.field.name}_max`);
+  return hasSearchValue(model[endKey]);
+}
+
+/**
+ * 收起态被隐藏、但已经生效的条件数量。
+ *
+ * 用于“更多条件”上的计数提示，避免深链或此前填写过的条件在收起后静默影响结果。
+ */
+export function countActiveHiddenSearch(
+  controls: CubeSearchControl[],
+  model: Record<string, unknown>,
+  visibleCount = 2,
+): number {
+  return controls.slice(visibleCount).filter((control) => hasControlValue(control, model)).length;
 }
 
 /** 布尔搜索选项：`''` 表示不参与筛选（提交时被 `dropEmptyParams` 丢弃） */

@@ -1,9 +1,10 @@
 import { readonly, ref, type InjectionKey, type Ref } from 'vue';
 
 /**
- * 专注操作（Focus workspace）模式。
+ * 工作台专注操作（Focus workspace）模式。
  *
- * 同一个标签页只保留两种展示密度：
+ * 列表页已改用 `useListOverview` 按页面折叠大卡片概览；本状态仅服务于工作台，
+ * 同一个标签页内工作台保留两种展示密度：
  * - 舒展态（默认）：保留页头说明、概览卡片等上下文；
  * - 专注态：收起非操作概览，把空间还给筛选、表格、工作区部件。
  *
@@ -15,8 +16,7 @@ export const FOCUS_MODE_STORAGE_KEY = 'cube-focus-mode';
 /**
  * 专注态会收起的概览区容器 id。
  *
- * 列表页的概览分布在页头说明、页头下方卡片区、工具栏内联卡片和表格下方补充区；
- * 页头切换按钮用 `aria-controls`（空格分隔的 ID 列表）关联当前页实际存在的容器。
+ * 列表条目的 ID 仅为兼容旧导出保留，v2.7 后不再由列表消费。
  */
 export const FOCUS_OVERVIEW_IDS = {
   listHeader: 'cube-list-header-overview',
@@ -59,7 +59,7 @@ export function setFocusMode(active: boolean): void {
   persistFocusMode(active);
 }
 
-/** 读取与切换专注态；所有列表页与工作台共享同一份响应式状态。 */
+/** 读取与切换专注态；供工作台及仍需要该状态的调用方使用。 */
 export function useFocusMode() {
   return {
     active: activeFocusMode,

@@ -401,6 +401,7 @@ watch(
             :show-import="false"
             :show-export="false"
             :show-advanced="false"
+            :page-identity="false"
             :columns-storage-key="`user-detail-${activeRelation.key}`"
           />
         </div>

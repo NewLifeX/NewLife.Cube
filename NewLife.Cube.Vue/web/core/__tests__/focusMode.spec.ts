@@ -1,5 +1,5 @@
 /**
- * 专注操作（Focus workspace）状态与词表测试
+ * 工作台专注操作（Focus workspace）状态与词表测试
  *
  * 钉住会话级共享状态：默认舒展、'1' 才表示专注态、写入 sessionStorage、
  * 刷新后恢复、新会话重置、存储不可用时退回内存状态。
@@ -107,6 +107,9 @@ describe('useFocusMode — 会话级专注操作', () => {
       expect(messages['focus.collapseOverview'], `${locale} collapse`).toBeTruthy();
       expect(messages['focus.expandOverview'], `${locale} expand`).toBeTruthy();
       expect(messages['focus.toggleHint'], `${locale} hint`).toBeTruthy();
+      expect(messages['listPage.help'], `${locale} page help`).toBeTruthy();
+      expect(messages['listPage.overview'], `${locale} overview`).toBeTruthy();
+      expect(messages['listPage.metrics'], `${locale} metrics`).toBeTruthy();
     }
     expect(SKIN_MESSAGES['zh-CN']['focus.collapseOverview']).toBe('收起概览');
     expect(SKIN_MESSAGES['zh-CN']['focus.expandOverview']).toBe('展开概览');
