@@ -2,6 +2,8 @@
 
 默认 CRUD 页面由框架 `core/views/index.vue` 渲染单个 `<CubeTable />` 组合而成。`CubeTable` 整合搜索、工具栏、表格、分页、新增/编辑弹窗，并开放**具名插槽**供业务应用定制。只需替换局部功能时，用插槽覆盖，避免复制列表或表单整页。
 
+列表页骨架（v2.7）：可选的大卡片概览 + **一张列表工作区卡片**（搜索条 → 工具栏 → 表格 → 分页），最大宽度 1530px。标准列表页**不渲染可见标题、眉题和说明行**；页面身份只保留隐藏的读屏 `h1`，位置由多标签、侧栏和面包屑承担；工具栏只在有页面说明文案时显示「页面说明」入口（默认取菜单 `remark`）。页面说明、总数、导入导出各只有一处，不要用插槽把它们再摆回页头。
+
 ## 先试页面呈现配置（preset）
 
 只调整列名、列序、默认显隐、搜索条件或表格开关（操作列宽、树形默认折叠）时，先注册 `registerPagePreset`，不要新建页面或整块插槽：
@@ -43,15 +45,15 @@ registerPagePreset('/Admin/Menu', {
       <el-button @click="ctx.openChart()">图表</el-button>
     </template>
 
-    <!-- 自定义行操作（方案规范槽名 #table-row-actions） -->
-    <template #table-row-actions="{ row, ctx }">
+    <!-- 自定义行操作：作用域 row / index / ctx -->
+    <template #row-actions="{ row, index, ctx }">
       <el-button link type="primary" @click="ctx.openEdit(row)">编辑</el-button>
       <el-button link type="danger"  @click="ctx.remove(row)">删除</el-button>
     </template>
 
-    <!-- 自定义某字段单元格（按字段名动态槽 #col-[prop]，如状态列 #col-Status） -->
-    <template #col-Status="{ row, field, value }">
-      <el-tag v-if="field.name === 'Status'">{{ value ? '启用' : '禁用' }}</el-tag>
+    <!-- 自定义某字段单元格（按字段名动态槽 #col-<字段名>，如状态列 #col-Status） -->
+    <template #col-Status="{ row, column, value }">
+      <el-tag v-if="column.field.name === 'Status'">{{ value ? '启用' : '禁用' }}</el-tag>
       <span v-else>{{ value }}</span>
     </template>
   </CubeTable>
@@ -60,20 +62,41 @@ registerPagePreset('/Admin/Menu', {
 
 ## 插槽 API（每个区域均可定制）
 
+现役插槽如下；作用域与默认渲染以 [CubeTable README](../../core/components/CubeTable/README.md) 为准。旧文档里的 `#toolbar`、`#pagination`、`#table-row-actions`、`#col-[prop]`、`#cell` 不是现役槽名，新代码不要再用。
+
 | 插槽 | 作用域 `{ ctx }` | 默认渲染 | 用途 |
 | --- | --- | --- | --- |
-| `header` | `ctx` | 无 | 表格上方横幅（提示/告警/筛选标签） |
-| `search` | `ctx` | `CubeTableSearch` | 整块搜索区替换 |
-| `toolbar` | `ctx` | `CubeTableToolbar` | 整块工具栏替换 |
-| `toolbar-extra` | `ctx` | 无 | 默认工具栏**内**追加按钮（最小侵入） |
-| `table` | `ctx` | `CubeTableGrid` | 整块表格替换 |
-| `table-row-actions` | `{ row, ctx }` | 内置 编辑/删除 | 表格操作列的按钮自定义（方案规范槽名，取代早期 `#row-actions`） |
-| `col-[prop]` | `{ row, field, value }` | 内置 文本/tag/image | 按字段名动态定制某列单元格，如 `#col-Status` / `#col-Kind`（取代早期单一兜底槽 `#cell`） |
-| `pagination` | `ctx` | `CubeTablePagination` | 整块分页替换 |
-| `footer` | `ctx` | 无 | 表格下方区域 |
-| `form` | `ctx` | `CubeTableFormDialog` | 整块新增/编辑弹窗替换 |
+| `header` | `{ ctx }` | 无 | 页面身份/自定义页头内容；默认模板传入兼容页头（仅读屏 h1）。标准列表不显示可见标题/说明/页头导入 |
+| `header-extra` | `{ ctx }` | 无 | 大卡片/大图表概览（表格上方）；按页折叠、默认展开、浏览器本地记忆，收起后只留工具栏展开入口 |
+| `actions` | `{ ctx }` | 无（内置按钮仍在） | 操作区左侧业务按钮，排在「新增」之后 |
+| `actions-extra` | `{ ctx }` | 无 | 工具栏右侧业务控件（位于右侧控件组最前） |
+| `inline-cards` | `{ ctx }` | 无 | 工具栏左部操作之后的内联紧凑指标卡；不参与概览折叠 |
+| `search` | `{ ctx }` | `CubeTableSearch` | 整块搜索区替换 |
+| `search-bar` | `{ advanced, toggle, ctx }` | 默认搜索条 | 替换搜索栏那一行（自己管展开态时用） |
+| `search-advanced` | `{ ctx, controls }` | 无 | 业务自带条件面板，展开后在搜索条下方渲染 |
+| `metrics` | `{ ctx, metrics }` | `metrics` 数组渲染 | 替换工具栏中部的统计指标 |
+| `metrics-extra` | `{ ctx }` | 无 | 工具栏下方的补充指标/上下文条 |
+| `toolbar-extra` | `{ ctx }` | 无 | 右侧视图控制区追加控件（图表按钮等），位于页面说明/刷新/列设置/高级之前 |
+| `table` | `{ ctx, data, loading }` | `CubeTableGrid` | 整块表格替换（卡片视图等） |
+| `default` | `{ visibleColumns, resetColumnVisibility }` | 按元数据生成列 | 业务自写列；写了它生成列即让位 |
+| `col-<字段名>` | `{ row, column, value, index }` | 内置按控件渲染 | 单列单元格替换，如 `#col-Status` |
+| `row-actions` | `{ row, index, ctx }` | 内置 编辑/删除（只读时查看） | 表格操作列按钮整列替换 |
+| `empty` | — | 「暂无数据」/失败原因 | 空态替换 |
+| `footer` | `{ ctx, total, page, pageSize }` | `CubeTablePagination` | 整块替换分页栏（含总数，不要另加第二处总数） |
+| `footer-extra` | `{ ctx }` | 无 | 在分页总数旁追加（如已选条数） |
+| `below-table` | `{ ctx }` | 无 | 表格下方补充概览（卡片/图表），与上方 `header-extra` 共用折叠状态 |
+| `form` | `{ ctx }` | `CubeTableFormDialog` | 整块新增/编辑弹窗替换 |
+| `form-footer` | `{ ctx }` | 无 | 表单弹窗底部补充控件 |
 
 完整插槽与内置子组件拆分见 `architecture/cube-engine.md` §5；上下文三级解析（`context` prop → `inject` → 自动创建）见 `reference/route-conventions.md`。
+
+## 新骨架下的常用落点
+
+- 页面可视化声明的大卡片 / 大图表：`#header-extra`（表格上方概览，按页折叠）与 `#below-table`（表格下方补充区，共用折叠状态）；两者收起后只由工具栏的「展开概览」恢复，不隐藏筛选和操作。图表按钮放 `#toolbar-extra`。
+- 内联指标（compact 单行卡片）：`#inline-cards`，显示在工具栏操作区之后，**不参与概览折叠**；勾选行时由批量条替换指标。
+- 页面说明：默认取当前菜单 `remark`，可用标题/说明参数覆盖；没有说明时不显示帮助入口。不需要、也不要在页面里再写一个可见标题行。
+- 内嵌列表：由宿主提供分组标题，不生成独立页头、页面说明入口和概览折叠开关。独立页面仍保留读屏 `h1`。
+- 导入导出默认只在高级菜单；不要用插槽或页头再摆常驻导入/导出。
 
 ## 真实案例：参数管理（Parameter）的 kind 列渲染
 
@@ -86,8 +109,8 @@ registerPagePreset('/Admin/Menu', {
 ```vue
 <template>
   <CubeTable>
-    <template #col-Kind="{ row, field, value }">
-      <el-tag v-if="field.name === 'Kind'">{{ kindLabel(value) }}</el-tag>
+    <template #col-Kind="{ row, column, value }">
+      <el-tag v-if="column.field.name === 'Kind'">{{ kindLabel(value) }}</el-tag>
       <span v-else>{{ value }}</span>
     </template>
   </CubeTable>

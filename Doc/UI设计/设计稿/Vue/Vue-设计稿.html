@@ -727,20 +727,14 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .page-heading h1 { margin: 0; color: var(--text-primary); font-size: 24px; font-weight: 650; line-height: 1.28; letter-spacing: -.01em; }
 .page-heading p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12.5px; line-height: 1.6; }
 .page-heading p strong { color: var(--text-regular); font-weight: 600; font-variant-numeric: tabular-nums; }
-.list-page .page-heading.list-page-heading { align-items: baseline; flex-direction: row; flex-wrap: nowrap; gap: 16px; margin-bottom: 8px; }
-.list-heading-main { display: flex; align-items: baseline; gap: 10px; flex: 0 1 auto; min-width: 0; }
-.list-heading-main .page-kicker { flex: none; margin: 0; font-size: 11px; letter-spacing: .08em; line-height: 1; white-space: nowrap; }
-.list-heading-main h1 { flex: 0 1 auto; min-width: 4em; font-size: 24px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.list-heading-right { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; flex: 0 1 auto; min-width: 0; margin-left: auto; color: var(--text-secondary); font-size: 12.5px; line-height: 1.5; }
-.list-heading-desc { min-width: 0; margin: 0; color: inherit; font-size: inherit; line-height: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.list-heading-sep { flex: none; color: var(--text-muted); }
-.list-heading-total { flex: none; color: var(--text-regular); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.list-page .page-heading.list-page-heading .page-actions { flex: none; }
-.list-page .page-heading.list-page-heading .page-actions .btn { height: 32px; padding: 0 10px; }
 .page-actions { display: flex; align-items: center; gap: 7px; flex: none; }
 .page-actions .btn { height: 36px; font-size: 12px; }
-.filter-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
-.filter-field { display: flex; flex-direction: row; align-items: center; flex: 1 1 170px; gap: 6px; min-width: 0; }
+.list-page, .audit-page { width: 100%; max-width: 1530px; height: 100%; min-height: 0; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.app-view[data-page="list"], .app-view[data-page="audit"] { height: 100%; min-height: 0; }
+.list-workspace { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow-card); }
+.list-workspace > .filter-card { display: block; flex: none; margin: 0; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--divider); border-radius: 0; background: transparent; box-shadow: none; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.filter-field { display: flex; flex-direction: row; align-items: center; flex: 1 1 165px; gap: 6px; min-width: 0; }
 .filter-field.filter-keyword { flex: 1.35 1 210px; }
 .filter-field .field-label { flex: none; color: var(--text-secondary); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
 .filter-field .input-shell, .filter-field .select-shell { flex: 1 1 auto; min-width: 0; min-height: 32px; border-color: var(--border); border-radius: 8px; background: var(--surface-2); }
@@ -751,15 +745,23 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .filter-actions { display: flex; align-items: center; gap: 4px; height: 32px; flex: none; margin-left: auto; }
 .filter-actions .btn { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; box-shadow: none; }
 .filter-actions .btn-ghost { padding: 0 8px; }
-.filter-more { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 3px 0 4px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
-.filter-more:hover { color: var(--primary-ink); }
+.filter-actions-buttons { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.filter-more, .filter-collapse { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 3px 0 4px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
+.filter-more:hover, .filter-collapse:hover { color: var(--primary-ink); }
+.filter-more-count { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-ink); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.filter-card .filter-apply { order: 1; }
+.filter-card .filter-reset { order: 2; }
+.filter-card .filter-more-toggle { order: 3; }
+.filter-card.is-expanded .filter-apply { order: 3; }
+.filter-card.is-expanded .filter-reset { order: 2; }
+.filter-card.is-expanded .filter-more-toggle { display: none; }
+.filter-card.is-expanded > .filter-row > .filter-actions { flex: 1 0 100%; height: auto; min-height: 32px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--divider); }
+.filter-inline-hint { margin-left: auto; color: var(--text-muted); font-size: 10.5px; white-space: nowrap; }
+.filter-card:not(.is-expanded) .filter-inline-hint { display: none; }
 
-.table-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow-card); }
 .table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 44px; flex: none; padding: 6px 14px; border-bottom: 1px solid var(--divider); }
 .table-toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
-.list-title { display: flex; align-items: center; gap: 7px; }
-.list-title h2 { margin: 0; color: var(--text-primary); font-size: 13.5px; font-weight: 600; }
-.count-chip { padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); font-size: 9.5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+.toolbar-batch-btn { gap: 4px; padding: 0 9px; }
 .list-metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .metric-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-secondary); font-size: 11px; line-height: 1; white-space: nowrap; transition: border-color .15s, background-color .15s, color .15s; }
 .metric-chip:hover { border-color: var(--border-strong); background: var(--surface-2); color: var(--text-regular); }
@@ -778,7 +780,7 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .tool-btn:hover { border-color: var(--border); background: var(--surface-2); color: var(--text-primary); }
 .tool-btn.icon-only { width: 31px; padding: 0; justify-content: center; }
 .tool-divider { width: 1px; height: 15px; margin: 0 3px; background: var(--border); }
-.table-scroll { overflow-x: auto; overflow-y: hidden; flex: 1; min-height: 0; }
+.table-scroll { overflow: auto; flex: 1 1 0; min-height: 0; }
 .data-table { width: 100%; min-width: 1090px; border-collapse: separate; border-spacing: 0; table-layout: auto; }
 .data-table th { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary); font-size: 11.5px; font-weight: 550; letter-spacing: .02em; text-align: left; white-space: nowrap; }
 .data-table td { height: 51px; padding: 0 12px; border-bottom: 1px solid var(--divider); background: var(--surface); color: var(--text-regular); font-size: 12.5px; white-space: nowrap; transition: background-color .12s; }
@@ -806,8 +808,9 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .row-more:hover { background: var(--surface-2); color: var(--text-primary); }
 .row-more .ico { width: 16px; height: 16px; }
 .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 54px; flex: none; padding: 0 15px 0 17px; border-top: 1px solid var(--divider); background: var(--surface); }
-.footer-total { display: flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
-.footer-total strong { color: var(--text-regular); font-weight: 600; font-variant-numeric: tabular-nums; }
+.footer-total { display: flex; align-items: baseline; gap: 4px; color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+.footer-total .total-label, .footer-total .total-unit { color: var(--text-muted); font-weight: 400; }
+.footer-total strong { color: var(--text-primary); font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 .footer-total i { width: 3px; height: 3px; margin: 0 2px; border-radius: 50%; background: var(--text-muted); }
 .pagination { display: flex; align-items: center; gap: 3px; }
 .page-size { display: inline-flex; align-items: center; gap: 4px; height: 30px; margin-right: 3px; padding: 0 7px; color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
@@ -829,14 +832,113 @@ html[data-density="compact"] .table-footer { height: 48px; }
 html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; padding-bottom: 9px; }
 
 @media (max-width: 760px) {
-  .list-page .page-heading.list-page-heading { gap: 8px; }
-  .list-heading-main .page-kicker,
-  .list-heading-desc,
-  .list-heading-sep { display: none; }
-  .list-heading-main h1 { font-size: 20px; line-height: 1.3; }
-  .list-page .page-heading.list-page-heading .page-actions { width: auto; }
-  .list-page .page-heading.list-page-heading .page-actions .btn { flex: none; height: 32px; padding: 0 10px; }
+  .app-view[data-page="list"], .app-view[data-page="audit"] { height: auto; min-height: 100%; }
+  .list-page, .audit-page { height: auto; }
+  .table-scroll { flex: none; overflow-x: auto; overflow-y: visible; }
 }
+
+/* ---------- 08b 审计日志工作区（v2.7 设计画板） ---------- */
+.audit-overview { flex: none; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.audit-overview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px; }
+.audit-overview-head > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.audit-overview-head h2 { margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 650; white-space: nowrap; }
+.audit-overview-head .page-kicker { margin: 0; }
+.audit-overview-head p { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audit-overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.audit-stat { display: flex; flex-direction: column; gap: 5px; min-width: 0; min-height: 112px; padding: 12px 14px 11px; border-radius: 14px; }
+.audit-stat-top { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); font-size: 11px; }
+.audit-stat-top .metric-chip-icon { width: 22px; height: 22px; }
+.audit-stat-top .metric-chip-icon .ico { width: 13px; height: 13px; }
+.audit-stat-main { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.audit-stat-value { color: var(--text-primary); font-size: 24px; font-weight: 650; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.audit-stat-main small { color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+.audit-stat-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; min-height: 20px; }
+.audit-stat-foot > span { color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+.audit-spark { display: flex; align-items: flex-end; gap: 3px; width: 78px; height: 20px; flex: none; }
+.audit-spark i { flex: 1; border-radius: 2px 2px 0 0; background: var(--primary); opacity: .22; }
+.audit-spark i:last-child { opacity: .75; }
+.audit-stat.is-danger .audit-stat-value { color: var(--danger); }
+.audit-progress { height: 5px; width: 100%; margin-top: auto; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.audit-progress i { display: block; height: 100%; border-radius: inherit; background: var(--success); }
+.audit-toolbar { align-items: center; }
+.audit-toolbar .table-toolbar-left, .audit-toolbar .table-toolbar-right { flex-wrap: wrap; }
+.readonly-badge { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+.readonly-badge .ico { width: 12px; height: 12px; color: var(--text-muted); }
+.audit-workspace-body { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr); flex: 1 1 0; min-height: 0; }
+.audit-ledger { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--divider); }
+.audit-ledger-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding: 8px 14px; border-bottom: 1px solid var(--divider); background: var(--surface-2); color: var(--text-secondary); font-size: 10.5px; line-height: 1.5; }
+.audit-ledger-head strong { color: var(--text-regular); font-weight: 600; font-size: 11px; }
+.audit-ledger-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px 8px 8px; }
+.audit-day-label { padding: 8px 6px 5px; color: var(--text-muted); font-size: 10px; letter-spacing: .04em; }
+.audit-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 58px; padding: 8px 10px 8px 12px; border: 0; border-bottom: 1px solid var(--divider); border-radius: 10px; background: transparent; color: inherit; text-align: left; transition: background-color .12s; }
+.audit-row:hover { background: var(--surface-2); }
+.audit-row.is-selected { background: var(--primary-soft-2); box-shadow: inset 3px 0 0 var(--primary); }
+.audit-row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.audit-row-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.audit-row-title strong { color: var(--text-primary); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.audit-row-title .role-tag { height: 20px; padding: 0 6px; font-size: 10px; }
+.audit-row-summary { color: var(--text-regular); font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audit-row-meta { color: var(--text-muted); font-size: 10.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audit-row .status-pill { flex: none; height: 22px; padding: 0 8px; font-size: 10px; }
+.audit-row .status-pill.failure { color: var(--danger); background: var(--danger-soft); }
+.audit-footer { height: 52px; }
+.audit-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; padding: 13px 15px 14px; }
+.audit-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.audit-detail-kicker { color: var(--text-muted); font-size: 10px; letter-spacing: .06em; }
+.audit-detail-head h3 { margin: 3px 0 0; color: var(--text-primary); font-size: 16px; font-weight: 650; line-height: 1.35; }
+.audit-detail-summary { margin: 7px 0 11px; color: var(--text-regular); font-size: 12px; line-height: 1.65; }
+.audit-detail-section h4 { margin: 0 0 6px; color: var(--text-secondary); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+.audit-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+.audit-diff-card { min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.audit-diff-card.after { border-color: color-mix(in srgb, var(--success) 26%, var(--border)); background: color-mix(in srgb, var(--success-soft) 58%, var(--surface)); }
+.audit-diff-card span { display: block; margin-bottom: 3px; color: var(--text-muted); font-size: 10px; }
+.audit-diff-card strong { display: block; color: var(--text-primary); font-size: 12px; font-weight: 600; line-height: 1.5; word-break: break-word; }
+.audit-raw-line { margin: 0 0 10px; padding: 7px 9px; border: 1px solid var(--divider); border-radius: 9px; background: var(--surface-2); color: var(--text-secondary); font-family: var(--font-mono); font-size: 10px; line-height: 1.6; word-break: break-all; }
+.audit-context { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0 0 10px; padding: 10px 0 0; border-top: 1px solid var(--divider); }
+.audit-context div { min-width: 0; }
+.audit-context dt { margin-bottom: 2px; color: var(--text-muted); font-size: 10px; }
+.audit-context dd { margin: 0; color: var(--text-regular); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
+.audit-raw { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--divider); }
+.audit-raw summary { cursor: pointer; color: var(--text-secondary); font-size: 11px; }
+.audit-raw pre { margin: 8px 0 0; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); color: var(--text-regular); font-family: var(--font-mono); font-size: 10px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.audit-drawer { width: min(520px, calc(100vw - 20px)); }
+.audit-drawer .drawer-head { padding: 17px 18px 13px; align-items: center; }
+.audit-drawer .drawer-head h2 { margin: 0; font-size: 17px; }
+.audit-drawer .drawer-body { padding: 0 16px 16px; }
+.audit-result-segment { display: inline-flex; align-items: center; height: 32px; padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.audit-result-segment button { height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 11.5px; white-space: nowrap; }
+.audit-result-segment button:hover { color: var(--text-primary); }
+.audit-result-segment button.is-active { background: var(--surface); color: var(--primary-ink); font-weight: 600; box-shadow: 0 1px 4px rgba(23, 41, 44, .1); }
+.audit-result-field { flex: 0 1 auto; }
+.audit-date-field { flex: 0 1 190px; }
+#pageNotePopover { width: min(300px, calc(100vw - 24px)); padding: 12px; }
+#pageNotePopover p { margin: 4px 0 0; color: var(--text-secondary); font-size: 11.5px; line-height: 1.65; }
+#pageNotePopover .note-extra { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: 10.5px; }
+.advanced-popover { width: 178px; }
+.tool-btn[aria-pressed="true"] { color: var(--primary-ink); background: var(--primary-soft); }
+.audit-stat.is-danger .audit-spark i { background: var(--danger); }
+.audit-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 30px 12px; color: var(--text-secondary); font-size: 11px; line-height: 1.6; text-align: center; }
+.audit-empty strong { color: var(--text-primary); font-size: 12.5px; font-weight: 600; }
+@media (max-width: 1199px) {
+  .audit-workspace-body { grid-template-columns: minmax(0, 1fr); }
+  .audit-ledger { border-right: 0; }
+  .audit-detail { display: none; }
+}
+@media (max-width: 1100px) {
+  .audit-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .audit-overview-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .audit-overview-head p { white-space: normal; }
+  .audit-stat { min-height: 102px; }
+  .audit-workspace-body { flex: none; }
+  .audit-ledger-scroll { flex: none; overflow-y: visible; }
+  .audit-row-summary, .audit-row-meta { white-space: normal; }
+  .audit-detail { padding: 13px 14px; }
+  .audit-diff { grid-template-columns: 1fr; }
+  .audit-drawer { width: 100vw; border-left: 0; }
+}
+
 
 /* ---------- 09 设置中心 ---------- */
 .settings-page { max-width: 1330px; container-type: inline-size; }
@@ -1159,7 +1261,6 @@ body:not(.clean) .workbench-bottom > .card { height: 220px; }
   .review-version, .review-caption { display: none; }
   .top-action-text { display: none; }
   .top-action { padding: 0 9px; }
-  .filter-card { grid-template-columns: 1.25fr .85fr .85fr .75fr auto; }
   .workbench-bottom { grid-template-columns: 1fr 1fr; }
   .workbench-bottom .quick-card { display: none; }
 }
@@ -1188,9 +1289,6 @@ body:not(.clean) .workbench-bottom > .card { height: 220px; }
   .help-btn, .top-divider, .profile-copy { display: none; }
   .tabsbar { padding-left: 14px; }
   .content { padding-left: 16px; padding-right: 16px; }
-  .filter-card { grid-template-columns: 1fr 1fr; align-items: center; }
-  .filter-keyword { grid-column: 1 / -1; }
-  .filter-actions { grid-column: 1 / -1; height: 32px; }
   .login-shell { grid-template-columns: 1fr; width: min(560px, 100%); height: auto; min-height: 0; }
   .login-showcase { min-height: 238px; padding: 26px 30px 24px; }
   .showcase-copy { margin: 31px 0 0; padding: 0; }
@@ -1220,7 +1318,6 @@ body:not(.clean) .workbench-bottom > .card { height: 220px; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 11px; }
   .page-actions { width: 100%; }
   .page-actions .btn { flex: 1; }
-  .filter-card { grid-template-columns: 1fr; }
   .filter-actions { flex-wrap: wrap; }
   .table-toolbar { height: auto; min-height: 48px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
   .tool-btn span:not(.ico) { display: none; }
@@ -2714,28 +2811,13 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     .usernav-spec-grid { grid-template-columns: 1fr; }
   }
 
-  /* ---------- 专注操作空间（Focus workspace） ---------- */
-  .list-focus-toggle.is-focus {
-    border-color: var(--primary);
-    background: var(--primary-soft-2);
-    color: var(--primary-ink);
-  }
+  /* ---------- 专注操作空间（Focus workspace，仅工作台保留） ---------- */
   .hero-btn.workbench-focus-toggle.is-focus {
     border-color: rgba(255, 255, 255, .42);
     background: rgba(255, 255, 255, .22);
   }
 
-  /* 列表页：收起眉题、说明、重复分区标题与纯概览指标 chip，保留标题、总数与全部操作 */
-  body.focus-mode #appView .list-page .page-kicker,
-  body.focus-mode #appView .list-page .list-heading-desc,
-  body.focus-mode #appView .list-page .list-heading-sep,
-  body.focus-mode #appView .list-page .list-title,
-  body.focus-mode #appView .list-page .list-metrics { display: none !important; }
-  body.focus-mode #appView .list-page .page-heading.list-page-heading {
-    margin-bottom: 6px;
-    gap: 10px;
-  }
-  body.focus-mode #appView [data-page="list"],
+  /* 工作台：保留 v2.6 专注模式；列表页自 v2.7 起改用页面内概览折叠，不再参与全局专注模式 */
   body.focus-mode #appView [data-page="workbench"] { padding-top: 10px; }
 
   /* 工作台：欢迎文案、装饰与纯信息 KPI 不占位；可跳转 KPI 收成紧凑入口；部件全部保留 */
@@ -2783,11 +2865,15 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       padding: 8px 10px;
     }
     body.focus-mode #appView [data-page="workbench"] .hero-actions { width: 100%; }
-    .list-focus-toggle { padding-left: 8px; padding-right: 8px; }
     .kpi-links { margin-top: 8px; gap: 5px; }
     .kpi-link { height: 28px; padding: 0 8px 0 5px; font-size: 11px; }
     .kpi-link-label { max-width: 8em; font-size: 10.5px; }
     .kpi-link-value { font-size: 12px; }
+  }
+
+  @media (max-width: 760px) {
+    .table-toolbar-right { flex: 1 1 100%; flex-wrap: wrap; }
+    .table-toolbar .tool-btn span:not(.ico) { display: inline; }
   }
 
   </style>
@@ -2821,6 +2907,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="7.1"/><path d="M12 2.3v2.4M12 19.3v2.4M2.3 12h2.4M19.3 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/></symbol>
     <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.5 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></symbol>
     <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><circle cx="17" cy="17" r="3.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.8 4.8"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8.4a6 6 0 0 0-12 0c0 6.6-2.8 6.8-2.8 8.6h17.6c0-1.8-2.8-2-2.8-8.6Z"/><path d="M9.8 20.2a2.4 2.4 0 0 0 4.4 0"/></symbol>
@@ -2867,7 +2954,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     <div class="review-id">
       <span class="review-seal">新</span>
       <strong>Vue 皮肤 · 全套设计稿</strong>
-      <span class="review-version">v2.5</span>
+      <span class="review-version">v2.7</span>
     </div>
     <div class="review-page-picker">
       <button type="button" class="review-page-btn" id="reviewPageBtn" aria-haspopup="true" aria-expanded="false">
@@ -2883,6 +2970,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <button type="button" data-view-target="workbench"><span class="ico ico-sm" data-icon="grid"></span><span>工作台</span><small>指标、图表与动态</small></button>
           <button type="button" data-view-target="navigation"><span class="ico ico-sm" data-icon="layers"></span><span>壳层与导航</span><small>框架、搜索、标签与账户</small></button>
           <button type="button" data-view-target="list"><span class="ico ico-sm" data-icon="users"></span><span>用户列表</span><small>筛选、表格与批量</small></button>
+          <button type="button" data-view-target="audit"><span class="ico ico-sm" data-icon="clock"></span><span>审计日志</span><small>概览折叠 · 账本与只读取证</small></button>
           <button type="button" data-view-target="form"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span><small>弹窗 / 抽屉共用表单</small></button>
           <button type="button" data-view-target="user-view"><span class="ico ico-sm" data-icon="eye-off"></span><span>查看用户</span><small>只读资料 · 无编辑控件</small></button>
           <button type="button" data-view-target="user-edit"><span class="ico ico-sm" data-icon="sliders"></span><span>编辑用户</span><small>短提示同排 · 保留完整表单</small></button>
@@ -3048,7 +3136,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
             <button type="button" class="nav-item" data-go="settings" data-nav="settings" title="设置中心">
               <span class="ico" data-icon="settings"></span><span class="nav-label">设置中心</span>
             </button>
-            <button type="button" class="nav-item" data-toast="演示稿：审计日志使用同一表格与筛选模式" title="审计日志">
+            <button type="button" class="nav-item" data-go="audit" data-nav="audit" title="审计日志">
               <span class="ico" data-icon="clock"></span><span class="nav-label">审计日志</span>
             </button>
           </div>
@@ -3229,7 +3317,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                     <button type="button" data-go="roles"><span class="quick-icon tone-jade"><span class="ico" data-icon="shield"></span></span><span>角色权限</span></button>
                     <button type="button" data-toast="演示稿：菜单管理"><span class="quick-icon tone-teal"><span class="ico" data-icon="menu"></span></span><span>菜单</span></button>
                     <button type="button" data-go="settings" data-nav="settings"><span class="quick-icon tone-indigo"><span class="ico" data-icon="settings"></span></span><span>设置中心</span></button>
-                    <button type="button" data-toast="演示稿：审计日志"><span class="quick-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span>审计日志</span></button>
+                    <button type="button" data-go="audit"><span class="quick-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span>审计日志</span></button>
                     <button type="button" data-toast="演示稿：应用系统"><span class="quick-icon tone-coral"><span class="ico" data-icon="apps"></span></span><span>应用系统</span></button>
                   </div>
                 </article>
@@ -3240,65 +3328,54 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <!-- 用户列表 -->
           <section class="app-view" data-page="list" hidden>
             <div class="list-page">
-              <header class="page-heading list-page-heading">
-                <div class="list-heading-main">
-                  <span class="page-kicker" id="list-heading-kicker">成员与权限</span>
-                  <h1 title="用户管理">用户管理</h1>
-                </div>
-                <div class="list-heading-right">
-                  <p class="list-heading-desc" id="list-heading-desc" title="管理组织成员、角色与访问状态">管理组织成员、角色与访问状态</p>
-                  <span class="list-heading-sep" aria-hidden="true">·</span>
-                  <span class="list-heading-total">共 9,940 条</span>
-                </div>
-                <div class="page-actions">
-                  <button type="button" class="btn btn-secondary list-focus-toggle" data-focus-toggle="list" aria-expanded="true" aria-controls="list-heading-kicker list-heading-desc list-overview-metrics list-title" title="专注操作：收起非操作内容，留出更多操作空间"><span class="ico ico-sm" data-icon="arrow-up"></span><span data-focus-label>收起概览</span></button>
-                  <button type="button" class="btn btn-secondary" data-toast="演示稿：导入沿用同一上传抽屉，支持 Excel / JSON / Zip"><span class="ico ico-sm" data-icon="upload"></span><span>导入</span></button>
-                </div>
-              </header>
-
-              <section class="filter-card" aria-label="筛选条件">
-                <label class="field filter-field filter-keyword">
-                  <span class="field-label">关键字</span>
-                  <span class="input-shell"><span class="ico input-leading" data-icon="search"></span><input type="text" placeholder="姓名、账号或手机号"></span>
-                </label>
-                <label class="field filter-field">
-                  <span class="field-label">角色</span>
-                  <span class="select-shell"><select><option>全部角色</option><option>系统管理员</option><option>普通用户</option><option>运营主管</option><option>审计员</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                </label>
-                <label class="field filter-field">
-                  <span class="field-label">部门</span>
-                  <span class="select-shell"><select><option>全部部门</option><option>产品研发部</option><option>市场运营部</option><option>平台技术部</option><option>财务合规部</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                </label>
-                <label class="field filter-field">
-                  <span class="field-label">状态</span>
-                  <span class="select-shell"><select><option>全部状态</option><option>正常</option><option>待激活</option><option>已停用</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                </label>
-                <div class="filter-actions">
-                  <button type="button" class="btn btn-primary" id="applyFilter"><span class="ico ico-sm" data-icon="search"></span><span>查询</span></button>
-                  <button type="button" class="btn btn-ghost" id="resetFilter">重置</button>
-                  <button type="button" class="filter-more" data-toast="演示稿：展开更多筛选条件（地区、注册时间等）">更多<span class="ico ico-xs" data-icon="chevron-down"></span></button>
-                </div>
-              </section>
-
-              <section class="table-card" aria-label="用户列表">
+              <section class="list-workspace" aria-label="用户列表工作区">
+                <section class="filter-card" id="userFilterCard" aria-label="筛选条件">
+                  <div class="filter-row">
+                    <label class="field filter-field filter-keyword">
+                      <span class="field-label">关键字</span>
+                      <span class="input-shell"><span class="ico input-leading" data-icon="search"></span><input type="text" id="userKeyword" placeholder="姓名、账号或手机号"></span>
+                    </label>
+                    <label class="field filter-field">
+                      <span class="field-label">角色</span>
+                      <span class="select-shell"><select id="userRoleFilter"><option>全部角色</option><option>系统管理员</option><option>普通用户</option><option>运营主管</option><option>审计员</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <label class="field filter-field">
+                      <span class="field-label">部门</span>
+                      <span class="select-shell"><select id="userDeptFilter"><option>全部部门</option><option>产品研发部</option><option>市场运营部</option><option>平台技术部</option><option>财务合规部</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <label class="field filter-field filter-extra-field" id="userStatusField" hidden>
+                      <span class="field-label">状态</span>
+                      <span class="select-shell"><select id="userStatusFilter"><option>全部状态</option><option>正常</option><option>待激活</option><option>已停用</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <div class="filter-actions">
+                      <button type="button" class="filter-collapse" id="userFilterCollapse" hidden><span class="ico ico-xs" data-icon="arrow-up"></span><span>收起条件</span></button>
+                      <div class="filter-actions-buttons">
+                        <button type="button" class="btn btn-primary filter-apply" id="applyFilter"><span class="ico ico-sm" data-icon="search"></span><span>查询</span></button>
+                        <button type="button" class="btn btn-ghost filter-reset" id="resetFilter">重置</button>
+                        <button type="button" class="filter-more filter-more-toggle" id="userFilterMore" aria-expanded="false" aria-controls="userStatusField">更多<span class="filter-more-count" id="userFilterMoreCount" hidden></span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
                 <header class="table-toolbar">
                   <div class="table-toolbar-left">
-                    <button type="button" class="btn btn-primary" id="openUserDrawer"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span></button>
-                    <div class="list-title" id="list-title"><h2>用户列表</h2><span class="count-chip">9,940</span></div>
+                    <button type="button" class="btn btn-primary btn-sm" id="openUserDrawer"><span class="ico ico-sm" data-icon="plus"></span><span>新增用户</span></button>
+                    <button type="button" class="btn btn-secondary btn-sm toolbar-batch-btn" id="batchActionsBtn" data-toast="演示稿：批量启用、停用或删除，请先勾选用户"><span class="ico ico-sm" data-icon="apps"></span><span>批量操作</span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
                     <div class="list-metrics" id="list-overview-metrics" aria-label="用户指标">
                       <button type="button" class="metric-chip" title="用户总数" data-toast="演示稿：点击查看用户总数趋势"><span class="metric-chip-icon tone-blue"><span class="ico" data-icon="users"></span></span><span class="metric-label">用户总数</span><b>9,940</b></button>
                       <button type="button" class="metric-chip" title="本月新增" data-toast="演示稿：点击查看本月新增趋势"><span class="metric-chip-icon tone-jade"><span class="ico" data-icon="user"></span></span><span class="metric-label">本月新增</span><b>128</b></button>
                       <button type="button" class="metric-chip" title="当前在线" data-toast="演示稿：点击查看当前在线趋势"><span class="metric-chip-icon tone-teal"><span class="ico" data-icon="monitor"></span></span><span class="metric-label">当前在线</span><b>36</b></button>
                       <button type="button" class="metric-chip" title="待激活" data-toast="演示稿：点击查看待激活趋势"><span class="metric-chip-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span class="metric-label">待激活</span><b>12</b></button>
                     </div>
-                    <div class="bulk-tools" id="bulkTools" hidden><span>已选择 <b id="bulkCount">0</b> 项</span><button type="button" data-toast="演示稿：批量启用所选用户">批量启用</button><button type="button" data-toast="演示稿：导出所选用户">导出所选</button><button type="button" class="danger-text" data-toast="演示稿：删除前需要二次确认">删除</button><button type="button" id="clearSelection">取消选择</button></div>
+                    <div class="bulk-tools" id="bulkTools" hidden><span>已选择 <b id="bulkCount">0</b> 项</span><button type="button" data-toast="演示稿：批量启用所选用户">批量启用</button><button type="button" data-toast="演示稿：批量停用所选用户">批量停用</button><button type="button" class="danger-text" data-toast="演示稿：删除前需要二次确认">删除</button><button type="button" id="clearSelection">取消选择</button></div>
                   </div>
                   <div class="table-toolbar-right">
-                    <button type="button" class="tool-btn icon-only" title="刷新列表" id="refreshList"><span class="ico ico-sm" data-icon="refresh"></span></button>
-                    <button type="button" class="tool-btn" id="openColumns"><span class="ico ico-sm" data-icon="columns"></span><span>列设置</span></button>
-                    <button type="button" class="tool-btn" data-toast="演示稿：导出 Excel / CSV / JSON / XML / Zip"><span class="ico ico-sm" data-icon="download"></span><span>导出</span></button>
+                    <button type="button" class="tool-btn" id="toggleListView" title="切换图表视图" aria-pressed="false"><span class="ico ico-sm" data-icon="chart"></span><span>图表</span></button>
+                    <button type="button" class="tool-btn" id="pageNoteBtn" title="页面说明" aria-haspopup="true" aria-expanded="false"><span class="ico ico-sm" data-icon="info"></span><span>页面说明</span></button>
+                    <button type="button" class="tool-btn icon-only" title="刷新列表" id="refreshList" aria-label="刷新列表"><span class="ico ico-sm" data-icon="refresh"></span></button>
+                    <button type="button" class="tool-btn" id="openColumns" title="列设置" aria-haspopup="true" aria-expanded="false"><span class="ico ico-sm" data-icon="columns"></span><span>列设置</span></button>
                     <span class="tool-divider"></span>
-                    <button type="button" class="tool-btn" data-toast="演示稿：高级操作收纳于此"><span>高级</span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                    <button type="button" class="tool-btn" id="openAdvanced" title="高级操作" aria-haspopup="true" aria-expanded="false"><span>高级</span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
                   </div>
                 </header>
                 <div class="table-scroll" id="tableScroll">
@@ -3386,7 +3463,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   </table>
                 </div>
                 <footer class="table-footer">
-                  <span class="footer-total">共 <strong>9,940</strong> 条记录 <i></i> 第 1 页</span>
+                  <span class="footer-total"><span class="total-label">共</span><strong>9,940</strong><span class="total-unit">条</span></span>
                   <div class="pagination" aria-label="分页">
                     <span class="page-size">每页 20 条<span class="ico ico-xs" data-icon="chevron-down"></span></span>
                     <button type="button" class="page-btn" aria-label="上一页" disabled><span class="ico ico-sm" data-icon="chevron-left"></span></button>
@@ -3402,7 +3479,179 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
             </div>
           </section>
 
-          <!-- 设置中心 -->
+         <!-- 设置中心 -->
+          <!-- 审计日志（v2.7 设计画板） -->
+          <section class="app-view" data-page="audit" hidden>
+            <div class="audit-page">
+              <section class="audit-overview" id="auditOverview" aria-label="近 7 天审计概览">
+                <header class="audit-overview-head">
+                  <div><span class="page-kicker">近 7 天</span><h2>审计概览</h2></div>
+                  <p>概览不受下方筛选影响；由工具栏「收起概览 / 展开概览」整块折叠，不保留摘要。</p>
+                </header>
+                <div class="audit-overview-grid">
+                  <article class="audit-stat card">
+                    <div class="audit-stat-top"><span class="metric-chip-icon tone-blue"><span class="ico" data-icon="clock"></span></span><span>操作总量</span></div>
+                    <div class="audit-stat-main"><strong class="audit-stat-value">2,481</strong><small>次</small></div>
+                    <div class="audit-stat-foot"><span>近 7 天累计</span><span class="audit-spark" aria-hidden="true"><i style="height:34%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:74%"></i></span></div>
+                  </article>
+                  <article class="audit-stat card">
+                    <div class="audit-stat-top"><span class="metric-chip-icon tone-jade"><span class="ico" data-icon="users"></span></span><span>涉及用户</span></div>
+                    <div class="audit-stat-main"><strong class="audit-stat-value">36</strong><small>人</small></div>
+                    <div class="audit-stat-foot"><span>近 7 天有操作记录</span><span class="audit-spark" aria-hidden="true"><i style="height:42%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:64%"></i><i style="height:78%"></i></span></div>
+                  </article>
+                  <article class="audit-stat card is-danger">
+                    <div class="audit-stat-top"><span class="metric-chip-icon tone-coral"><span class="ico" data-icon="alert"></span></span><span>失败操作</span></div>
+                    <div class="audit-stat-main"><strong class="audit-stat-value">7</strong><small>次</small></div>
+                    <div class="audit-stat-foot"><span>占操作总量 0.3%</span><span class="audit-spark" aria-hidden="true"><i style="height:26%"></i><i style="height:48%"></i><i style="height:32%"></i><i style="height:56%"></i><i style="height:40%"></i><i style="height:68%"></i><i style="height:94%"></i></span></div>
+                  </article>
+                  <article class="audit-stat card">
+                    <div class="audit-stat-top"><span class="metric-chip-icon tone-teal"><span class="ico" data-icon="shield"></span></span><span>成功比例</span></div>
+                    <div class="audit-stat-main"><strong class="audit-stat-value">99.7%</strong><small>近 7 天</small></div>
+                    <div class="audit-stat-foot" style="flex-direction:column;align-items:stretch;gap:5px"><span>2,474 / 2,481 次成功</span><span class="audit-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="99.7" aria-label="成功比例 99.7%"><i style="width:99.7%"></i></span></div>
+                  </article>
+                </div>
+              </section>
+
+              <section class="list-workspace" aria-label="审计日志工作区">
+                <section class="filter-card" id="auditFilterCard" aria-label="筛选条件">
+                  <div class="filter-row">
+                    <label class="field filter-field filter-keyword">
+                      <span class="field-label">关键字</span>
+                      <span class="input-shell"><span class="ico input-leading" data-icon="search"></span><input type="text" id="auditKeyword" placeholder="搜索用户、IP 或详情内容" autocomplete="off"></span>
+                    </label>
+                    <div class="field filter-field audit-result-field">
+                      <span class="field-label">结果</span>
+                      <div class="audit-result-segment" role="group" aria-label="操作结果">
+                        <button type="button" class="is-active" data-audit-result="all" aria-pressed="true">全部</button>
+                        <button type="button" data-audit-result="success" aria-pressed="false">成功</button>
+                        <button type="button" data-audit-result="failure" aria-pressed="false">失败</button>
+                      </div>
+                    </div>
+                    <label class="field filter-field audit-date-field">
+                      <span class="field-label">日期</span>
+                      <span class="select-shell"><select id="auditDate"><option value="7d">近 7 天</option><option value="today">今天</option><option value="yesterday">昨天</option><option value="30d">近 30 天</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <label class="field filter-field filter-extra-field" id="auditCategoryField" hidden>
+                      <span class="field-label">类别</span>
+                      <span class="select-shell"><select id="auditCategory"><option value="">全部类别</option><option value="用户">用户</option><option value="权限">权限</option><option value="账号">账号</option><option value="数据">数据</option><option value="系统">系统</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <label class="field filter-field filter-extra-field" id="auditActionField" hidden>
+                      <span class="field-label">操作</span>
+                      <span class="select-shell"><select id="auditAction"><option value="">全部操作</option><option value="新增">新增</option><option value="更新">更新</option><option value="删除">删除</option><option value="登录">登录</option><option value="导出">导出</option><option value="授权">授权</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                    </label>
+                    <div class="filter-actions">
+                      <button type="button" class="filter-collapse" id="auditFilterCollapse" hidden><span class="ico ico-xs" data-icon="arrow-up"></span><span>收起条件</span></button>
+                      <span class="filter-inline-hint">筛选即时生效</span>
+                      <button type="button" class="filter-more filter-more-toggle" id="auditFilterMore" aria-expanded="false" aria-controls="auditCategoryField auditActionField">更多<span class="filter-more-count" id="auditFilterMoreCount" hidden></span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                    </div>
+                  </div>
+                </section>
+
+                <header class="table-toolbar audit-toolbar">
+                  <div class="table-toolbar-left">
+                    <span class="readonly-badge"><span class="ico" data-icon="lock"></span>只读 · 审计证据不可修改</span>
+                  </div>
+                  <div class="table-toolbar-right">
+                    <button type="button" class="tool-btn" id="auditRefresh" title="刷新审计日志"><span class="ico ico-sm" data-icon="refresh"></span><span>刷新</span></button>
+                    <button type="button" class="tool-btn" id="auditOverviewToggle" aria-expanded="true" aria-controls="auditOverview" title="收起或展开近 7 天概览"><span class="ico ico-sm" data-icon="arrow-up"></span><span data-overview-label>收起概览</span></button>
+                  </div>
+                </header>
+
+                <div class="audit-workspace-body">
+                  <section class="audit-ledger" aria-label="事件账本">
+                    <div class="audit-ledger-head"><strong>事件账本</strong><span>按时间倒序 · 选中一行查看右侧证据</span></div>
+                    <div class="audit-ledger-scroll" id="auditLedger" role="listbox" aria-label="事件账本">
+                      <div class="audit-day-group" data-audit-day="today">
+                        <div class="audit-day-label">今天 · 12-29</div>
+                        <button type="button" class="audit-row is-selected" role="option" aria-selected="true" data-audit-id="ev1" data-audit-result="success" data-audit-category="用户" data-audit-action="更新" data-audit-day="today">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>更新用户</strong><span class="role-tag">用户</span></span>
+                            <span class="audit-row-summary">登录次数 5045 → 5046</span>
+                            <span class="audit-row-meta">管理员 · 10.0.0.8 · 10:42:16</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev2" data-audit-result="success" data-audit-category="权限" data-audit-action="授权" data-audit-day="today">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>更新角色</strong><span class="role-tag">权限</span></span>
+                            <span class="audit-row-summary">角色「临时访客」新增「用户查看」</span>
+                            <span class="audit-row-meta">管理员 · 10.0.0.8 · 10:39:05</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev3" data-audit-result="failure" data-audit-category="账号" data-audit-action="登录" data-audit-day="today">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>登录</strong><span class="role-tag">账号</span></span>
+                            <span class="audit-row-summary">密码错误，连续失败 3 次</span>
+                            <span class="audit-row-meta">周予安 · 10.0.0.26 · 10:31:44</span>
+                          </span>
+                          <span class="status-pill failure"><i></i>失败</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev4" data-audit-result="success" data-audit-category="数据" data-audit-action="导出" data-audit-day="today">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>导出用户</strong><span class="role-tag">数据</span></span>
+                            <span class="audit-row-summary">导出 128 条用户记录（Excel）</span>
+                            <span class="audit-row-meta">审计员 陆知行 · 10.0.0.31 · 09:58:12</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev5" data-audit-result="success" data-audit-category="系统" data-audit-action="更新" data-audit-day="today">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>更新设置</strong><span class="role-tag">系统</span></span>
+                            <span class="audit-row-summary">登录背景 晨雾-03 → 晨雾-05</span>
+                            <span class="audit-row-meta">管理员 · 10.0.0.8 · 09:26:37</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                      </div>
+                      <div class="audit-day-group" data-audit-day="yesterday">
+                        <div class="audit-day-label">昨天 · 12-28</div>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev6" data-audit-result="success" data-audit-category="权限" data-audit-action="授权" data-audit-day="yesterday">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>分配权限</strong><span class="role-tag">权限</span></span>
+                            <span class="audit-row-summary">角色「运营主管」新增「用户导出」</span>
+                            <span class="audit-row-meta">管理员 · 10.0.0.8 · 18:42:10</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev7" data-audit-result="success" data-audit-category="账号" data-audit-action="登录" data-audit-day="yesterday">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>登录</strong><span class="role-tag">账号</span></span>
+                            <span class="audit-row-summary">短信验证码登录成功</span>
+                            <span class="audit-row-meta">顾云舒 · 10.0.0.57 · 17:10:03</span>
+                          </span>
+                          <span class="status-pill success"><i></i>成功</span>
+                        </button>
+                        <button type="button" class="audit-row" role="option" aria-selected="false" data-audit-id="ev8" data-audit-result="failure" data-audit-category="用户" data-audit-action="删除" data-audit-day="yesterday">
+                          <span class="audit-row-main">
+                            <span class="audit-row-title"><strong>删除用户</strong><span class="role-tag">用户</span></span>
+                            <span class="audit-row-summary">目标用户不存在，删除未执行</span>
+                            <span class="audit-row-meta">管理员 · 10.0.0.8 · 16:05:29</span>
+                          </span>
+                          <span class="status-pill failure"><i></i>失败</span>
+                        </button>
+                      </div>
+                    </div>
+                    <footer class="table-footer audit-footer">
+                      <span class="footer-total"><span class="total-label">共</span><strong>2,481</strong><span class="total-unit">条</span></span>
+                      <div class="pagination" aria-label="审计日志分页">
+                        <span class="page-size">每页 20 条<span class="ico ico-xs" data-icon="chevron-down"></span></span>
+                        <button type="button" class="page-btn" aria-label="上一页" disabled><span class="ico ico-sm" data-icon="chevron-left"></span></button>
+                        <button type="button" class="page-btn is-active" aria-current="page">1</button>
+                        <button type="button" class="page-btn" data-toast="演示稿：翻页保持筛选与 URL 深链">2</button>
+                        <span class="page-ellipsis">…</span>
+                        <button type="button" class="page-btn" data-toast="演示稿：翻页保持筛选与 URL 深链">125</button>
+                        <button type="button" class="page-btn" data-toast="演示稿：翻页保持筛选与 URL 深链" aria-label="下一页"><span class="ico ico-sm" data-icon="chevron-right"></span></button>
+                      </div>
+                    </footer>
+                  </section>
+                  <aside class="audit-detail" id="auditDetail" aria-label="事件详情"></aside>
+                </div>
+              </section>
+            </div>
+          </section>
+
+
           <section class="app-view" data-page="settings" hidden>
             <div class="settings-page">
               <header class="page-heading settings-heading">
@@ -4351,6 +4600,14 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         <footer class="drawer-foot appearance-foot"><span class="foot-hint">当前：<b data-current-appearance>清岚 · 浅色 · 舒适</b></span><button type="button" class="btn btn-ghost" id="resetAppearance">恢复默认</button></footer>
       </aside>
 
+      <aside class="drawer audit-drawer" id="auditDrawer" aria-label="事件详情" aria-hidden="true">
+        <header class="drawer-head">
+          <div><div class="drawer-kicker">审计日志<span>·</span>只读证据</div><h2 id="auditDrawerTitle">事件详情</h2></div>
+          <button type="button" class="icon-btn ghost" data-close-drawer aria-label="关闭详情"><span class="ico" data-icon="x"></span></button>
+        </header>
+        <div class="drawer-body" id="auditDrawerBody"></div>
+      </aside>
+
       <div class="popover" id="columnsPopover" hidden>
         <header><strong>列设置</strong><button type="button" class="icon-btn ghost" data-close-popover><span class="ico ico-sm" data-icon="x"></span></button></header>
         <p>拖动可调整顺序，开关控制列的显示。</p>
@@ -4371,6 +4628,19 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         <button type="button" data-toast="演示稿：分配角色在抽屉中完成"><span class="ico ico-sm" data-icon="shield"></span>分配角色</button>
         <span class="popover-sep"></span>
         <button type="button" class="danger-text" data-toast="演示稿：删除用户前必须二次确认"><span class="ico ico-sm" data-icon="trash"></span>删除用户</button>
+      </div>
+
+      <div class="popover" id="pageNotePopover" hidden>
+        <header><strong>用户列表 · 页面说明</strong><button type="button" class="icon-btn ghost" data-close-popover aria-label="关闭页面说明"><span class="ico ico-sm" data-icon="x"></span></button></header>
+        <p>管理组织成员、角色与访问状态。原页头说明移到这里，列表数据区把高度留给筛选、表格与分页。</p>
+        <p class="note-extra">导入、导出与备份恢复统一收在工具栏「高级」菜单；只读与权限警告仍会直接显示在工具栏。</p>
+      </div>
+
+      <div class="popover row-popover advanced-popover" id="advancedPopover" hidden>
+        <button type="button" data-toast="演示稿：导入沿用同一上传抽屉，支持 Excel / JSON / Zip"><span class="ico ico-sm" data-icon="upload"></span>导入用户</button>
+        <button type="button" data-toast="演示稿：导出 Excel / CSV / JSON / XML / Zip"><span class="ico ico-sm" data-icon="download"></span>导出用户</button>
+        <span class="popover-sep"></span>
+        <button type="button" data-toast="演示稿：备份恢复沿用同一确认与进度反馈"><span class="ico ico-sm" data-icon="database"></span>备份恢复</button>
       </div>
 
       <div class="popover notify-popover" id="notifyPopover" hidden>
@@ -4402,6 +4672,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <div class="command-list" id="commandList">
             <button type="button" class="command-item is-selected" data-command-item data-go="workbench" data-keywords="工作台 首页 概览 dashboard"><span class="command-icon tone-blue"><span class="ico" data-icon="grid"></span></span><span><strong>工作台</strong><small>今日概览、指标与动态</small></span><kbd>G W</kbd></button>
             <button type="button" class="command-item" data-command-item data-go="list" data-keywords="用户 成员 账号 人员 users"><span class="command-icon tone-jade"><span class="ico" data-icon="users"></span></span><span><strong>用户管理</strong><small>成员、角色分配与账号状态</small></span><kbd>G U</kbd></button>
+            <button type="button" class="command-item" data-command-item data-go="audit" data-keywords="审计 日志 账本 操作日志 audit log"><span class="command-icon tone-amber"><span class="ico" data-icon="clock"></span></span><span><strong>审计日志</strong><small>只读账本、趋势概览与筛选</small></span><kbd>G L</kbd></button>
             <button type="button" class="command-item" data-command-item data-go="roles" data-keywords="角色 权限 角色权限 role permission"><span class="command-icon tone-indigo"><span class="ico" data-icon="shield"></span></span><span><strong>角色与权限</strong><small>角色列表与权限矩阵</small></span><kbd>G R</kbd></button>
             <button type="button" class="command-item" data-command-item data-go="settings" data-keywords="设置 站点 外观 表单 settings"><span class="command-icon tone-amber"><span class="ico" data-icon="settings"></span></span><span><strong>设置中心</strong><small>站点品牌与全局表单方式</small></span><kbd>G S</kbd></button>
             <button type="button" class="command-item" data-command-item data-go="notifications" data-keywords="通知 消息 待办 审批 notifications"><span class="command-icon tone-blue"><span class="ico" data-icon="bell"></span></span><span><strong>通知中心</strong><small>消息、待办与通知偏好</small></span><kbd>G N</kbd></button>
@@ -4434,7 +4705,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const FOCUS_KEY = 'cube-focus-mode';
   const VALID_FAMILIES = ['qinglan', 'qingchuan', 'songmo', 'mushan', 'xuansu', 'chapo'];
   const VALID_MODES = ['light', 'dark'];
-  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'form', 'user-view', 'user-edit', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
+  const VALID_VIEWS = ['login', 'workbench', 'navigation', 'list', 'audit', 'form', 'user-view', 'user-edit', 'notifications', 'profile', 'security', 'user-nav', 'roles', 'settings', 'states', 'design'];
   const USER_FORM_VIEWS = ['form', 'user-view', 'user-edit'];
 
   const state = {
@@ -4654,6 +4925,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   const TAB_META = {
     workbench: { label: '工作台', icon: 'home' },
     list: { label: '用户', icon: 'users' },
+    audit: { label: '审计日志', icon: 'clock' },
     roles: { label: '角色权限', icon: 'shield' },
     settings: { label: '设置中心', icon: 'settings' },
     notifications: { label: '通知中心', icon: 'bell' },
@@ -4662,12 +4934,13 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   };
   const TAB_PAGES = Object.keys(TAB_META);
   const VIEW_LABEL = {
-    login: '登录', workbench: '工作台', navigation: '壳层与导航', list: '用户列表', form: '新增用户', 'user-view': '查看用户', 'user-edit': '编辑用户', notifications: '通知中心',
+    login: '登录', workbench: '工作台', navigation: '壳层与导航', list: '用户列表', audit: '审计日志', form: '新增用户', 'user-view': '查看用户', 'user-edit': '编辑用户', notifications: '通知中心',
     profile: '个人中心', security: '安全中心', 'user-nav': '用户导航', roles: '角色权限', settings: '站点设置', states: '状态与反馈', design: '设计系统',
   };
   const CRUMBS = {
     workbench: ['工作台', ''],
     list: ['系统管理', '用户'],
+    audit: ['系统管理', '审计日志'],
     roles: ['系统管理', '角色权限'],
     settings: ['系统管理', '设置中心'],
     notifications: ['消息中心', ''],
@@ -4824,6 +5097,9 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     $$('.popover').forEach((p) => { p.hidden = true; });
     $('#notifyBell')?.setAttribute('aria-expanded', 'false');
     $('#userMenuBtn')?.setAttribute('aria-expanded', 'false');
+    $('#openColumns')?.setAttribute('aria-expanded', 'false');
+    $('#pageNoteBtn')?.setAttribute('aria-expanded', 'false');
+    $('#openAdvanced')?.setAttribute('aria-expanded', 'false');
   }
   function togglePopover(pop, anchor, align = 'end') {
     if (!pop || !anchor) return;
@@ -5133,28 +5409,51 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       checkAll.disabled = checks.length === 0;
     }
     const bulk = $('#bulkTools');
-    const title = $('.list-title');
+    const metrics = $('#list-overview-metrics');
     const count = $('#bulkCount');
     if (count) count.textContent = String(selected.length);
     if (bulk) bulk.hidden = selected.length === 0;
-    if (title) title.hidden = selected.length > 0;
+    if (metrics) metrics.hidden = selected.length > 0;
+  }
+
+  function updateUserFilterMoreCount() {
+    const value = $('#userStatusFilter')?.value || '';
+    const active = value && value !== '全部状态' ? 1 : 0;
+    const badge = $('#userFilterMoreCount');
+    if (badge) {
+      badge.hidden = active === 0;
+      badge.textContent = active ? String(active) : '';
+    }
+    const more = $('#userFilterMore');
+    if (more) more.setAttribute('aria-label', active ? `更多筛选条件，已生效 ${active} 项` : '更多筛选条件');
+  }
+  function setUserFilterExpanded(expanded) {
+    const card = $('#userFilterCard');
+    if (!card) return;
+    card.classList.toggle('is-expanded', expanded);
+    const extraFields = $$('.filter-extra-field', card);
+    extraFields.forEach((field) => { field.hidden = !expanded; });
+    const collapse = $('#userFilterCollapse');
+    if (collapse) collapse.hidden = !expanded;
+    const more = $('#userFilterMore');
+    if (more) more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    updateUserFilterMoreCount();
   }
 
   function applyFilter() {
-    const filterCard = $('.filter-card');
+    const filterCard = $('#userFilterCard');
     if (!filterCard) return;
-    const keyword = ($('.filter-keyword input', filterCard)?.value || '').trim().toLowerCase();
-    const selects = $$('select', filterCard);
-    const role = selects[0]?.value || '';
-    const dept = selects[1]?.value || '';
-    const status = selects[2]?.value || '';
+    const keyword = ($('#userKeyword')?.value || '').trim().toLowerCase();
+    const role = $('#userRoleFilter')?.value || '';
+    const dept = $('#userDeptFilter')?.value || '';
+    const status = $('#userStatusFilter')?.value || '';
     let count = 0;
     $$('#userTableBody tr[data-row]').forEach((row) => {
       const cells = row.children;
       const rowText = row.innerText.toLowerCase();
-      const rowRole = cells[2]?.innerText.trim() || '';
-      const rowDept = cells[3]?.innerText.trim() || '';
-      const rowStatus = cells[6]?.innerText.trim() || '';
+      const rowRole = cells[3]?.innerText.trim() || '';
+      const rowDept = cells[4]?.innerText.trim() || '';
+      const rowStatus = cells[7]?.innerText.trim() || '';
       const matchKeyword = !keyword || rowText.includes(keyword);
       const matchRole = !role || role === '全部角色' || rowRole === role;
       const matchDept = !dept || dept === '全部部门' || rowDept === dept;
@@ -5168,24 +5467,248 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       const tr = document.createElement('tr');
       tr.id = 'emptyRow';
       tr.className = 'empty-row';
-      tr.innerHTML = '<td colspan="9"><div class="empty-state"><span class="empty-mark"><span class="ico" data-icon="search"></span></span><strong>没有找到符合条件的用户</strong><p>试试更短的关键字，或清除筛选条件后重新查询。</p><button type="button" class="btn btn-secondary btn-sm" id="emptyReset">清除筛选</button></div></td>';
+      tr.innerHTML = '<td colspan="10"><div class="empty-state"><span class="empty-mark"><span class="ico" data-icon="search"></span></span><strong>没有找到符合条件的用户</strong><p>试试更短的关键字，或清除筛选条件后重新查询。</p><button type="button" class="btn btn-secondary btn-sm" id="emptyReset">清除筛选</button></div></td>';
       $('#userTableBody')?.appendChild(tr);
       hydrateIcons(tr);
     }
     if (count > 0) emptyRow?.remove();
     updateSelection();
+    updateUserFilterMoreCount();
     showToast(count ? `已筛选出 ${count} 位用户（设计演示）` : '没有找到符合条件的用户');
   }
   function resetFilter() {
-    const filterCard = $('.filter-card');
+    const filterCard = $('#userFilterCard');
     if (!filterCard) return;
     $$('input', filterCard).forEach((input) => { input.value = ''; });
     $$('select', filterCard).forEach((select) => { select.selectedIndex = 0; });
     $$('#userTableBody tr[data-row]').forEach((row) => { row.hidden = false; });
     $('#emptyRow')?.remove();
     updateSelection();
+    updateUserFilterMoreCount();
     showToast('已重置筛选条件');
   }
+
+  /* ---------- 列表工作区：审计日志画板（v2.7） ---------- */
+  const AUDIT_OVERVIEW_KEY = 'cube-list-overview:audit-log';
+  let auditOverviewMemory = false;
+  let auditResult = 'all';
+  const AUDIT_EVENTS = {
+    ev1: {
+      title: '更新用户', category: '用户', action: '更新', result: 'success',
+      summary: '登录次数 5045 → 5046', operator: '管理员 · 林知夏', ip: '10.0.0.8', time: '2026-12-29 10:42:16',
+      id: 'EV-20261229-104216-7F3A', fields: [{ label: '登录次数', before: '5045', after: '5046' }],
+      rawNote: 'Id=10000, 部门=0 -> 0, 登录次数=5045 -> 5046, 最后登录=2026-12-29 10:42:16',
+      raw: 'Id=10000,部门=0 -> 0,登录次数=5045 -> 5046,最后登录=2026-12-29 10:42:16\n操作人=管理员, IP=10.0.0.8, 结果=成功'
+    },
+    ev2: {
+      title: '更新角色', category: '权限', action: '授权', result: 'success',
+      summary: '角色「临时访客」新增「用户查看」', operator: '管理员 · 林知夏', ip: '10.0.0.8', time: '2026-12-29 10:39:05',
+      id: 'EV-20261229-103905-5C21', fields: [{ label: '角色权限', before: '临时访客（无用户权限）', after: '临时访客（+ 用户查看）' }],
+      rawNote: 'RoleId=7, 权限=0 -> 1024, Remark=开放用户查看',
+      raw: 'RoleId=7,Name=临时访客,Permissions=0 -> 1024,Remark=开放用户查看'
+    },
+    ev3: {
+      title: '登录', category: '账号', action: '登录', result: 'failure',
+      summary: '密码错误，连续失败 3 次', operator: '周予安', ip: '10.0.0.26', time: '2026-12-29 10:31:44',
+      id: 'EV-20261229-103144-A9E4', fields: [{ label: '登录结果', before: '——', after: '密码错误（第 3 次）' }],
+      rawNote: 'UserName=zhouyuan, Action=Login, Result=False, Reason=密码错误, RetryCount=3',
+      raw: 'UserName=zhouyuan,Action=Login,Result=False,Reason=密码错误,RetryCount=3\n来源=10.0.0.26, 结果=失败'
+    },
+    ev4: {
+      title: '导出用户', category: '数据', action: '导出', result: 'success',
+      summary: '导出 128 条用户记录（Excel）', operator: '审计员 · 陆知行', ip: '10.0.0.31', time: '2026-12-29 09:58:12',
+      id: 'EV-20261229-095812-D3B0', fields: [{ label: '导出范围', before: '——', after: '当前筛选 128 条（Excel）' }],
+      rawNote: 'Module=User, Action=Export, Format=Excel, Rows=128, Filter=Status=Normal',
+      raw: 'Module=User,Action=Export,Format=Excel,Rows=128,Filter=Status=Normal'
+    },
+    ev5: {
+      title: '更新设置', category: '系统', action: '更新', result: 'success',
+      summary: '登录背景 晨雾-03 → 晨雾-05', operator: '管理员 · 林知夏', ip: '10.0.0.8', time: '2026-12-29 09:26:37',
+      id: 'EV-20261229-092637-1B77', fields: [{ label: '登录背景', before: '晨雾-03', after: '晨雾-05' }],
+      rawNote: 'Key=LoginBackground, Value=晨雾-03 -> 晨雾-05',
+      raw: 'Key=LoginBackground,Value=晨雾-03 -> 晨雾-05'
+    },
+    ev6: {
+      title: '分配权限', category: '权限', action: '授权', result: 'success',
+      summary: '角色「运营主管」新增「用户导出」', operator: '管理员 · 林知夏', ip: '10.0.0.8', time: '2026-12-28 18:42:10',
+      id: 'EV-20261228-184210-9E0D', fields: [{ label: '角色权限', before: '用户查看 / 用户编辑', after: '用户查看 / 用户编辑 / 用户导出' }],
+      rawNote: 'RoleId=4, Permission=UserExport, Granted=true',
+      raw: 'RoleId=4,Permission=UserExport,Granted=true'
+    },
+    ev7: {
+      title: '登录', category: '账号', action: '登录', result: 'success',
+      summary: '短信验证码登录成功', operator: '顾云舒', ip: '10.0.0.57', time: '2026-12-28 17:10:03',
+      id: 'EV-20261228-171003-3D5A', fields: [{ label: '登录方式', before: '——', after: '短信验证码' }],
+      rawNote: 'UserName=guyunshu, Action=Login, Result=True, Method=SMS',
+      raw: 'UserName=guyunshu,Action=Login,Result=True,Method=SMS'
+    },
+    ev8: {
+      title: '删除用户', category: '用户', action: '删除', result: 'failure',
+      summary: '目标用户不存在，删除未执行', operator: '管理员 · 林知夏', ip: '10.0.0.8', time: '2026-12-28 16:05:29',
+      id: 'EV-20261228-160529-C0A2', fields: [{ label: '删除结果', before: '——', after: '失败：目标用户不存在' }],
+      rawNote: 'Action=DeleteUser, TargetId=10982, Result=False, Reason=用户不存在',
+      raw: 'Action=DeleteUser,TargetId=10982,Result=False,Reason=用户不存在'
+    }
+  };
+
+  function readAuditOverviewCollapsed() {
+    try { return localStorage.getItem(AUDIT_OVERVIEW_KEY) === '1'; } catch { return auditOverviewMemory; }
+  }
+  function applyAuditOverview(collapsed, persist = false) {
+    const overview = $('#auditOverview');
+    if (!overview) return;
+    auditOverviewMemory = Boolean(collapsed);
+    overview.hidden = auditOverviewMemory;
+    const btn = $('#auditOverviewToggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', auditOverviewMemory ? 'false' : 'true');
+      const label = btn.querySelector('[data-overview-label]');
+      if (label) label.textContent = auditOverviewMemory ? '展开概览' : '收起概览';
+      const ico = btn.querySelector('.ico');
+      if (ico) setIcon(ico, auditOverviewMemory ? 'arrow-down' : 'arrow-up');
+    }
+    if (persist) {
+      try { localStorage.setItem(AUDIT_OVERVIEW_KEY, auditOverviewMemory ? '1' : '0'); } catch { /* 本地存储不可用时仅保留内存状态 */ }
+    }
+  }
+
+  function updateAuditFilterMoreCount() {
+    const category = $('#auditCategory')?.value || '';
+    const action = $('#auditAction')?.value || '';
+    const active = (category ? 1 : 0) + (action ? 1 : 0);
+    const badge = $('#auditFilterMoreCount');
+    if (badge) {
+      badge.hidden = active === 0;
+      badge.textContent = active ? String(active) : '';
+    }
+    const more = $('#auditFilterMore');
+    if (more) more.setAttribute('aria-label', active ? `更多筛选条件，已生效 ${active} 项` : '更多筛选条件');
+  }
+  function setAuditFilterExpanded(expanded) {
+    const card = $('#auditFilterCard');
+    if (!card) return;
+    card.classList.toggle('is-expanded', expanded);
+    $$('.filter-extra-field', card).forEach((field) => { field.hidden = !expanded; });
+    const collapse = $('#auditFilterCollapse');
+    if (collapse) collapse.hidden = !expanded;
+    const more = $('#auditFilterMore');
+    if (more) more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    updateAuditFilterMoreCount();
+  }
+  function applyAuditFilters() {
+    const keyword = ($('#auditKeyword')?.value || '').trim().toLowerCase();
+    const date = $('#auditDate')?.value || '7d';
+    const category = $('#auditCategory')?.value || '';
+    const action = $('#auditAction')?.value || '';
+    let visible = 0;
+    $$('#auditLedger .audit-row').forEach((row) => {
+      const okResult = auditResult === 'all' || row.dataset.auditResult === auditResult;
+      const okDate = date === '7d' || date === '30d' || row.dataset.auditDay === date;
+      const okCategory = !category || row.dataset.auditCategory === category;
+      const okAction = !action || row.dataset.auditAction === action;
+      const okKeyword = !keyword || row.innerText.toLowerCase().includes(keyword);
+      const on = okResult && okDate && okCategory && okAction && okKeyword;
+      row.hidden = !on;
+      if (on) visible++;
+    });
+    $$('#auditLedger .audit-day-group').forEach((group) => {
+      const rows = $$('.audit-row', group);
+      group.hidden = rows.every((row) => row.hidden);
+    });
+    let empty = $('#auditEmpty');
+    if (visible === 0 && !empty) {
+      empty = document.createElement('div');
+      empty.id = 'auditEmpty';
+      empty.className = 'audit-empty';
+      const strong = document.createElement('strong');
+      strong.textContent = '没有符合条件的审计记录';
+      const hint = document.createElement('span');
+      hint.textContent = '试试更短的关键字，或调整结果、日期与更多条件。';
+      empty.appendChild(strong);
+      empty.appendChild(hint);
+      $('#auditLedger')?.appendChild(empty);
+    }
+    if (visible > 0) empty?.remove();
+  }
+
+  function auditNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function buildAuditDetail(ev, includeHead = true) {
+    const frag = document.createDocumentFragment();
+    if (includeHead) {
+      const head = auditNode('div', 'audit-detail-head');
+      const copy = auditNode('div');
+      copy.appendChild(auditNode('div', 'audit-detail-kicker', '事件详情 · ' + ev.category));
+      copy.appendChild(auditNode('h3', '', ev.title));
+      head.appendChild(copy);
+      const pill = auditNode('span', 'status-pill ' + (ev.result === 'failure' ? 'failure' : 'success'));
+      pill.appendChild(document.createElement('i'));
+      pill.appendChild(document.createTextNode(ev.result === 'failure' ? '失败' : '成功'));
+      head.appendChild(pill);
+      frag.appendChild(head);
+    }
+    frag.appendChild(auditNode('p', 'audit-detail-summary', ev.summary));
+    const section = auditNode('div', 'audit-detail-section');
+    section.appendChild(auditNode('h4', '', '操作内容'));
+    const diff = auditNode('div', 'audit-diff');
+    ev.fields.forEach((field) => {
+      const before = auditNode('div', 'audit-diff-card');
+      before.appendChild(auditNode('span', '', '变更前 · ' + field.label));
+      before.appendChild(auditNode('strong', '', field.before));
+      const after = auditNode('div', 'audit-diff-card after');
+      after.appendChild(auditNode('span', '', '变更后 · ' + field.label));
+      after.appendChild(auditNode('strong', '', field.after));
+      diff.appendChild(before);
+      diff.appendChild(after);
+    });
+    section.appendChild(diff);
+    section.appendChild(auditNode('p', 'audit-raw-line', ev.rawNote));
+    frag.appendChild(section);
+    const context = auditNode('dl', 'audit-context');
+    [['操作人', ev.operator], ['来源地址', ev.ip], ['发生时间', ev.time], ['事件编号', ev.id]].forEach(([key, value]) => {
+      const item = auditNode('div');
+      item.appendChild(auditNode('dt', '', key));
+      item.appendChild(auditNode('dd', '', value));
+      context.appendChild(item);
+    });
+    frag.appendChild(context);
+    const raw = auditNode('details', 'audit-raw');
+    raw.appendChild(auditNode('summary', '', '原始记录'));
+    raw.appendChild(auditNode('pre', '', ev.raw));
+    frag.appendChild(raw);
+    return frag;
+  }
+  function renderAuditDetail(id) {
+    const ev = AUDIT_EVENTS[id];
+    if (!ev) return;
+    const panel = $('#auditDetail');
+    if (panel) panel.replaceChildren(buildAuditDetail(ev, true));
+    const drawerBody = $('#auditDrawerBody');
+    if (drawerBody) drawerBody.replaceChildren(buildAuditDetail(ev, false));
+    const drawerTitle = $('#auditDrawerTitle');
+    if (drawerTitle) drawerTitle.textContent = ev.title + ' · ' + (ev.result === 'failure' ? '失败' : '成功');
+  }
+  function selectAuditRow(row, options = {}) {
+    if (!row) return;
+    $$('#auditLedger .audit-row').forEach((r) => {
+      const on = r === row;
+      r.classList.toggle('is-selected', on);
+      r.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderAuditDetail(row.dataset.auditId);
+    if (options.openDrawer) openDrawer($('#auditDrawer'));
+  }
+  function initAudit() {
+    applyAuditOverview(readAuditOverviewCollapsed());
+    updateAuditFilterMoreCount();
+    renderAuditDetail('ev1');
+    applyAuditFilters();
+  }
+
 
   /* ---------- 多标签 ---------- */
   function closeTabById(tabName) {
@@ -5385,6 +5908,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     bindChartHover();
     initNotifications();
     initRoles();
+    initAudit();
 
     // 为数据行加上标记，便于筛选与统计
     $$('#userTableBody tr').forEach((tr) => {
@@ -5555,6 +6079,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         });
         return;
       }
+      if (target.closest('#userFilterMore')) { setUserFilterExpanded(true); return; }
+      if (target.closest('#userFilterCollapse')) { setUserFilterExpanded(false); return; }
+      if (target.closest('#auditFilterMore')) { setAuditFilterExpanded(true); return; }
+      if (target.closest('#auditFilterCollapse')) { setAuditFilterExpanded(false); return; }
       if (target.closest('#applyFilter')) { applyFilter(); return; }
       if (target.closest('#resetFilter')) { resetFilter(); return; }
       if (target.closest('#emptyReset')) { resetFilter(); return; }
@@ -5567,6 +6095,48 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         const ico = $('#refreshList .ico');
         ico?.animate?.([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 420, easing: 'ease-out' });
         showToast('列表已刷新（设计演示）');
+        return;
+      }
+      if (target.closest('#toggleListView')) {
+        const btn = target.closest('#toggleListView');
+        const pressed = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+        showToast(pressed ? '已切回表格视图（设计演示）' : '已切换图表视图（设计演示）');
+        return;
+      }
+      if (target.closest('#pageNoteBtn')) {
+        togglePopover($('#pageNotePopover'), target.closest('#pageNoteBtn'));
+        return;
+      }
+      if (target.closest('#openAdvanced')) {
+        togglePopover($('#advancedPopover'), target.closest('#openAdvanced'));
+        return;
+      }
+      const auditResultBtn = target.closest('.audit-result-segment [data-audit-result]');
+      if (auditResultBtn) {
+        auditResult = auditResultBtn.dataset.auditResult;
+        $$('.audit-result-segment [data-audit-result]').forEach((btn) => {
+          const on = btn === auditResultBtn;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyAuditFilters();
+        return;
+      }
+      const auditRow = target.closest('#auditLedger .audit-row');
+      if (auditRow) {
+        selectAuditRow(auditRow, { openDrawer: window.matchMedia('(max-width: 1199px)').matches });
+        return;
+      }
+      if (target.closest('#auditOverviewToggle')) {
+        const ov = $('#auditOverview');
+        if (ov) applyAuditOverview(!ov.hidden, true);
+        return;
+      }
+      if (target.closest('#auditRefresh')) {
+        const ico = $('#auditRefresh .ico');
+        ico?.animate?.([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 420, easing: 'ease-out' });
+        showToast('审计日志已刷新（设计演示）');
         return;
       }
       if (target.closest('#openColumns')) {
@@ -5609,6 +6179,14 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     // 输入与选择
     document.addEventListener('change', (event) => {
       const target = event.target;
+      if (target instanceof HTMLSelectElement) {
+        if (target.id === 'userStatusFilter') { updateUserFilterMoreCount(); return; }
+        if (target.id === 'auditDate' || target.id === 'auditCategory' || target.id === 'auditAction') {
+          updateAuditFilterMoreCount();
+          applyAuditFilters();
+        }
+        return;
+      }
       if (!(target instanceof HTMLInputElement)) return;
       if (target.id === 'checkAll') {
         $$('#userTableBody [data-row-check]').forEach((c) => {
@@ -5620,6 +6198,11 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       } else if (target.matches('[data-permission]')) {
         updatePermissionCount();
       }
+    });
+
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.id === 'auditKeyword') applyAuditFilters();
     });
 
     overlay?.addEventListener('click', () => closeDrawer());

@@ -1,6 +1,6 @@
 # Cube 引擎与 CubeTable 组件方案（基于 cube-vue 实际架构）
 
-> **状态：草案 v3（方向调整为「CubeTable 组件 + 插槽自定义」，放弃 Section 覆盖）。** 本文是需求/设计草案，落地前需经代码评审确认。当前代码事实以 `core/`、`apps/`、`configs/` 为准。
+> **状态：已落地（v3 方向：CubeTable 组件 + 插槽自定义，Section 覆盖已废除）；列表页骨架已按 v2.7 列表工作区方案校准（见 [ADR 0006](../decisions/0006-list-workspace-density.md)）。** 本文保留需求/设计推导，当前代码事实以 `core/`、`apps/`、`configs/` 为准。
 >
 > **一句话定位**：把 `core/views/index.vue` 里“拉元数据 → 初始化模型 → 自动首查 → 分页/搜索/增删改”的散落逻辑，抽成 `core/engine/` 中**单一、可单测、通过 `provide/inject` 暴露**的页面引擎 `CubeEngine`；再做一个**单一集成组件 `CubeTable`**——它整合搜索、工具栏、表格、分页、表单弹窗，内置按最佳实践拆分的结构化子组件，通过**具名插槽**开放每个区域的自定义覆盖。默认 `index.vue` 只写一行 `<CubeTable />`；需要定制（如自定义搜索渲染）就在对应插槽里写，**不再有 Section 覆盖文件**。
 
@@ -391,12 +391,13 @@ export function useCubeContext(): CubeEngineContext {
 ```
 core/components/CubeTable/
 ├── CubeTable.vue              # 集成宿主：解析 ctx（外部 prop → 注入 → 自动创建）+ 布局 + 插槽分发
-├── CubeTableSearch.vue        # 搜索区：el-form + 动态字段（input/select/date 等经 resolveSearchControl 渲染）
-├── CubeTableToolbar.vue       # 工具栏：新增/刷新/导入/导出 + #extra 插槽（追加按钮）
-├── CubeTableGrid.vue          # 表格：动态列 + 索引列 + 操作列 + #table-row-actions / #col-[prop] 插槽
-├── CubeTablePagination.vue    # 分页：绑定 ctx.page/pageSize
+├── CubeTableSearch.vue        # 搜索区：默认一行，展开后条件网格；支持 #search-bar / #search-advanced / #search
+├── CubeTableToolbar.vue       # 工具栏：左起新增/批量/业务/内联指标，右侧图表/页面说明/刷新/列设置/高级
+├── CubeTableGrid.vue          # 表格：动态列 + 索引列 + 操作列 + row-actions / col-<字段名> / default 插槽
+├── CubeTablePagination.vue    # 分页：绑定 ctx.page/pageSize，全页唯一总数
 ├── CubeTableFormDialog.vue    # 新增/编辑弹窗：绑定 ctx.dialogVisible/formModel/submitForm
 ├── types.ts                   # 插槽作用域类型（CubeTableSlotProps 等）
+├── CubeTableActions.vue / CubeTableAdvancedMenu.vue / CubeTableBatchBar.vue / CubeTableColumnSetting.vue / CubeTableMetricList.vue / CubeTableMetrics.vue  # 操作、高级菜单、批量条、列设置与指标子组件
 └── __tests__/                 # 各子组件单测 + CubeTable 组合渲染测试
 ```
 
@@ -405,9 +406,9 @@ core/components/CubeTable/
 ### 5.2 CubeTable 上下文解析（外部指定 / 自动获取）
 
 ```vue
-<!-- core/components/CubeTable/CubeTable.vue（骨架） -->
+<!-- core/components/CubeTable/CubeTable.vue（v2.7 骨架示意；实际实现以组件为准） -->
 <script setup lang="ts">
-import { inject, useRoute } from 'vue'
+import { inject } from 'vue'
 import { useCubeEngine, CubeEngineKey, type CubeEngineContext } from '@newlifex/cube-vue/core/engine/useCubeEngine'
 import CubeTableSearch from './CubeTableSearch.vue'
 import CubeTableToolbar from './CubeTableToolbar.vue'
@@ -422,46 +423,37 @@ const props = withDefaults(defineProps<{
   autoEngine?: boolean
 }>(), { autoEngine: true })
 
-const route = useRoute()
 // 三级解析：外部 prop → 已注入（父级 useCubeEngine）→ 自动创建（页面根语义）
 const injected = inject(CubeEngineKey, null)
 const ctx: CubeEngineContext = props.context
   ?? injected
-  ?? (props.autoEngine
-        ? useCubeEngine({ routePath: route.path })
-        : (() => { throw new Error('CubeTable: 无 context 且无注入，请传入 context 或开启 autoEngine') })())
+  ?? useCubeEngine({ routePath: props.routePath, apiPrefix: props.apiPrefix, pageSize: props.pageSize })
 </script>
 
 <template>
   <div class="cube-table">
-    <slot name="header" :ctx="ctx" />
-
-    <slot name="search" :ctx="ctx">
-      <CubeTableSearch :ctx="ctx" />
-    </slot>
-
-    <slot name="toolbar" :ctx="ctx">
-      <CubeTableToolbar :ctx="ctx">
-        <template #extra><slot name="toolbar-extra" :ctx="ctx" /></template>
+    <!-- 页面身份只保留读屏 h1；旧 #header 自定义内容仍按原位渲染 -->
+    <h1 class="ct-sr-title">{{ pageTitle }}</h1>
+    <!-- 可选的大卡片概览：按页折叠，默认展开，收起后只留工具栏展开入口 -->
+    <section v-if="hasOverview" v-show="!overviewCollapsed">
+      <slot name="header-extra" :ctx="ctx" />
+    </section>
+    <!-- 一张列表工作区卡片：搜索条 → 工具栏 → 表格 → 分页 -->
+    <div class="ct-panel">
+      <slot name="search" :ctx="ctx"><CubeTableSearch :ctx="ctx" /></slot>
+      <CubeTableToolbar :ctx="ctx" :page-help="helpInfo" :has-overview="hasOverview" :overview-collapsed="overviewCollapsed">
+        <template v-if="$slots['toolbar-extra']" #toolbar-extra="scope"><slot name="toolbar-extra" v-bind="scope" /></template>
       </CubeTableToolbar>
-    </slot>
-
-    <slot name="table" :ctx="ctx">
-      <CubeTableGrid :ctx="ctx">
-        <template #row-actions="slotProps"><slot name="table-row-actions" v-bind="slotProps" /></template>
-        <template #cell="slotProps"><slot :name="`col-${slotProps.field.name}`" v-bind="slotProps" /></template>
-      </CubeTableGrid>
-    </slot>
-
-    <slot name="pagination" :ctx="ctx">
-      <CubeTablePagination :ctx="ctx" />
-    </slot>
-
-    <slot name="footer" :ctx="ctx" />
-
-    <slot name="form" :ctx="ctx">
-      <CubeTableFormDialog :ctx="ctx" />
-    </slot>
+      <slot name="table" :ctx="ctx"><CubeTableGrid :ctx="ctx" /></slot>
+      <slot name="footer" :ctx="ctx" :total="ctx.total.value" :page="ctx.page.value" :page-size="ctx.pageSize.value">
+        <CubeTablePagination :ctx="ctx" />
+      </slot>
+    </div>
+    <!-- 表格下方补充概览：与上方共用同一折叠状态 -->
+    <section v-if="hasBelowOverview" v-show="!overviewCollapsed">
+      <slot name="below-table" :ctx="ctx" />
+    </section>
+    <slot name="form" :ctx="ctx"><CubeTableFormDialog :ctx="ctx" /></slot>
   </div>
 </template>
 ```
@@ -469,30 +461,54 @@ const ctx: CubeEngineContext = props.context
 > **设计要点**：
 > - “外部指定上下文”通过 `context` prop：适合把 `CubeTable` 嵌入仪表盘、或自定义页面自带引擎（`const ctx = useCubeEngine({ routePath })` 后传入）。
 > - “无上下文自动获取”通过 `inject(CubeEngineKey)` 或 `useCubeEngine()`：默认 `index.vue = <CubeTable />` 即走自动创建路径，渲染完整 CRUD。
+> - 页面骨架固定为“可选概览 + 一张列表工作区卡片”，搜索条 → 工具栏 → 表格 → 分页；列表最大宽度 1530px。默认不渲染可见标题/眉题/说明行与页头总数、导入入口，页面说明由工具栏入口承担（有说明才显示）。
+> - 大卡片/大图表概览按页折叠、默认展开、浏览器本地记忆；收起后只留工具栏展开入口，不隐藏筛选、操作、内联指标、表格与分页。内联小指标不参与折叠。
+> - **列表不参与全局专注；工作台保留专注模式。** 内嵌列表不生成独立页头、页面说明入口与概览折叠开关。
+> - 分页保留且全页仅保留一处总数（固定在分页左侧，数字加粗、按当前语言千分位）；工具栏左起新增 → 批量/业务 → 内联指标，右侧图表 → 页面说明 → 刷新 → 列设置 → 高级，勾选后批量条替换指标；导入导出默认只在高级菜单一处。
 > - `.value` 噪声：内置子组件建议 `const { list, loading } = toRefs(props.ctx)` 解包后再在模板使用，避免 `ctx.list.value` 写法。
 
 ### 5.3 插槽 API（每个区域均可定制）
 
+现役插槽以本节与 [CubeTable README](../../core/components/CubeTable/README.md) 为准。旧文档中的 `#toolbar`、`#pagination`、`#table-row-actions`、`#col-[prop]`、`#cell` 等写法并非现役槽名，定制时请使用下表名称；已有业务页里真正使用的旧公开槽（如 `#header`、`#toolbar-extra`）保持兼容。
+
 | 插槽 | 作用域 `{ ctx }` | 默认渲染 | 用途 |
 | --- | --- | --- | --- |
-| `header` | `ctx` | 无 | 表格上方横幅（提示/告警/筛选标签） |
-| `search` | `ctx` | `CubeTableSearch` | 整块搜索区替换（如自定义搜索条件渲染） |
-| `toolbar` | `ctx` | `CubeTableToolbar` | 整块工具栏替换 |
-| `toolbar-extra` | `ctx` | 无 | 在默认工具栏**内**追加按钮（最小侵入） |
-| `table` | `ctx` | `CubeTableGrid` | 整块表格替换 |
-| `table-row-actions` | `{ row, ctx }` | 内置 编辑/删除 | 表格操作列的按钮自定义（方案规范槽名，取代早期 `#row-actions`） |
-| `col-[prop]` | `{ row, field, value }` | 内置 文本/tag/image | 按字段名动态定制某列单元格，如 `#col-Status` / `#col-Kind`（取代早期单一兜底槽 `#cell`） |
-| `pagination` | `ctx` | `CubeTablePagination` | 整块分页替换 |
-| `footer` | `ctx` | 无 | 表格下方区域 |
-| `form` | `ctx` | `CubeTableFormDialog` | 整块新增/编辑弹窗替换 |
+| `header` | `{ ctx }` | 无 | 页面身份/自定义页头内容；默认模板经此传入兼容页头组件（仅读屏 h1）。标准列表不再显示可见标题/说明/页头导入；内嵌列表可不传 |
+| `header-extra` | `{ ctx }` | 无 | 表格上方的大卡片/大图表概览；按页可折叠、默认展开、浏览器本地记忆，收起后只留工具栏展开入口 |
+| `actions` | `{ ctx }` | 无（内置按钮仍在） | 操作区左侧业务按钮，排在「新增」之后（新增固定在工具栏最左） |
+| `actions-extra` | `{ ctx }` | 无 | 工具栏右侧业务控件，位于右侧控件组最前 |
+| `inline-cards` | `{ ctx }` | 无 | 工具栏左部操作之后的内联紧凑指标卡；不参与概览折叠；勾选行时由批量条替换 |
+| `search` | `{ ctx }` | `CubeTableSearch` | 整块搜索区替换 |
+| `search-bar` | `{ advanced, toggle, ctx }` | 默认搜索条 | 替换搜索栏那一行（自己管展开态时用） |
+| `search-advanced` | `{ ctx, controls }` | 无 | 业务自带条件面板，在展开区渲染；有它时即使无元数据条件也提供展开入口 |
+| `metrics` | `{ ctx, metrics }` | `metrics` 数组渲染 | 替换工具栏中部的统计指标 |
+| `metrics-extra` | `{ ctx }` | 无 | 工具栏下方的补充指标/上下文条 |
+| `toolbar-extra` | `{ ctx }` | 无 | 右侧视图控制区追加控件（如图表按钮），位于页面说明/刷新/列设置/高级之前 |
+| `table` | `{ ctx, data, loading }` | `CubeTableGrid` | 整块表格替换（卡片视图等） |
+| `default` | `{ visibleColumns, resetColumnVisibility }` | 按元数据生成列 | 业务自写列；写了它生成列即让位 |
+| `col-<字段名>` | `{ row, column, value, index }` | 内置按控件渲染 | 单列单元格替换，如 `#col-Status` |
+| `row-actions` | `{ row, index, ctx }` | 编辑/删除（只读或无写权限时首键为查看） | 操作列按钮整列替换；按钮形态随意，宽度按实测自适应，超过 3 个收进「更多」 |
+| `empty` | — | 「暂无数据」/失败原因 | 空态替换 |
+| `footer` | `{ ctx, total, page, pageSize }` | `CubeTablePagination` | 整块替换分页栏 |
+| `footer-extra` | `{ ctx }` | 无 | 在分页总数旁追加（如已选条数）；不得再放第二个总数 |
+| `below-table` | `{ ctx }` | 无 | 表格下方补充概览（卡片/图表）；与上方 `header-extra` 共用同一折叠状态与工具栏展开入口 |
+| `form` | `{ ctx }` | `CubeTableFormDialog` | 整块新增/编辑弹窗替换 |
+| `form-footer` | `{ ctx }` | 无 | 表单弹窗底部补充控件 |
 
 ### 5.4 默认 index.vue（极简）
 
 ```vue
-<!-- core/views/index.vue（改造后） -->
+<!-- core/views/index.vue（v2.7：薄壳 + 页面呈现扩展） -->
 <template>
-  <!-- 默认渲染完整 CRUD；引擎由 CubeTable 自动创建（三级解析之“自动创建”） -->
-  <CubeTable />
+  <CubeTable :key="route.path" :grid="pageGrid" :query-params="queryParams">
+    <!-- 兼容页头：只输出读屏 h1，并把标题/说明提供给工具栏页面说明入口 -->
+    <template #header><component :is="PageHeaderComp" :title="title" :subtitle="subtitle" /></template>
+    <!-- 页面可视化声明按 zone 分流：大卡片/图表走可折叠概览，内联卡片与图表按钮走工具栏 -->
+    <template v-if="hasTopOverview" #header-extra="{ ctx }">…</template>
+    <template #inline-cards="{ ctx }">…</template>
+    <template #toolbar-extra="{ ctx }"><ListChartButton … /></template>
+    <template v-if="hasBottomOverview" #below-table="{ ctx }">…</template>
+  </CubeTable>
 </template>
 ```
 
@@ -513,14 +529,14 @@ const ctx: CubeEngineContext = props.context
     </template>
 
     <!-- 自定义行操作 -->
-    <template #table-row-actions="{ row, ctx }">
+    <template #row-actions="{ row, index, ctx }">
       <el-button link type="primary" @click="ctx.openEdit(row)">编辑</el-button>
       <el-button link type="danger"  @click="ctx.remove(row)">删除</el-button>
     </template>
 
     <!-- 自定义某字段单元格（如状态列中文映射） -->
-    <template #col-Status="{ row, field, value }">
-      <el-tag v-if="field.name === 'Status'">{{ value ? '启用' : '禁用' }}</el-tag>
+    <template #col-Status="{ row, column, value }">
+      <el-tag v-if="column.field.name === 'Status'">{{ value ? '启用' : '禁用' }}</el-tag>
       <span v-else>{{ value }}</span>
     </template>
   </CubeTable>
@@ -616,7 +632,7 @@ describe('CubeEngine 纯工厂', () => {
 
 命令（与规范一致）：`pnpm run test:unit`、`pnpm run test:e2e`、`pnpm run type-check`、`pnpm run lint:eslint`。
 
-测试矩阵应覆盖：搜索参数过滤（空串/null/undefined 丢弃）、`changePage/changePageSize`、LOV 缓存、`autoQuery:false` 不首查、`init` 失败分支、删除端点、导出/导入调用链；以及 `CubeTable` 组合渲染（传 mock `ctx` prop，断言默认子组件渲染、插槽覆盖生效、`table-row-actions`/`col-[prop]` 作用域正确）。
+测试矩阵应覆盖：搜索参数过滤（空串/null/undefined 丢弃）、`changePage/changePageSize`、LOV 缓存、`autoQuery:false` 不首查、`init` 失败分支、删除端点、导出/导入调用链；以及 `CubeTable` 组合渲染（传 mock `ctx` prop，断言默认子组件渲染、插槽覆盖生效、`row-actions`/`col-<字段名>` 作用域正确）。
 
 ---
 
@@ -628,7 +644,7 @@ describe('CubeEngine 纯工厂', () => {
 | **P1** | 提取 `core/utils/fieldMeta.ts`（`BackendField` + `toFieldMeta` 含 `required/mapField/dataSource` + `backendFieldsToFormFields`）；新增 `core/engine/types.ts`、`createCubeEngine.ts`（DataSet 底座）+ 单测（**不碰 `index.vue`**） | `test:unit` 通过；类型检查通过 | 低：纯新增 |
 | **P2** | 新增 `useCubeEngine`/`useCubeContext` + `CubeEngineKey`、错误态/重试、路由 `watch` 重载 | 类型检查通过 | 低 |
 | **P3** | 新增 `core/components/CubeTable/`（`CubeTable` + 5 个内置子组件 + `types.ts` + 单测）。`core/views/index.vue` 切换为 `<CubeTable />`（默认走自动创建）。**保留对存量 Section 覆盖的兼容桥**：`index.vue` 用路由 meta/开关决定走 `CubeTable` 还是旧 Section 布局，直至 P6 移除。扩展既有 `e2e/fieldtypes-crud.spec.ts` 覆盖 `CubeTable` 默认 CRUD | 默认 CRUD 仍可用（菜单直达 + 首查 + 分页 + 增删改 + 导出/导入/图表）；`test:e2e` 绿；存量 Section 覆盖页面不回归 | 中：需回归，靠兼容桥 + 扩展 e2e 兜底 |
-| **P4** | 试点迁移 1–2 个 `apps/<app>` 页面：将其 Section 覆盖文件改写为 `CubeTable` 插槽；验证插槽覆盖（search/toolbar-extra/table-row-actions/col-[prop]）生效 | 试点页面 CRUD 闭环 + 定制点正确 | 中 |
+| **P4** | 试点迁移 1–2 个 `apps/<app>` 页面：将其 Section 覆盖文件改写为 `CubeTable` 插槽；验证插槽覆盖（search/toolbar-extra/row-actions/col-<字段名>）生效 | 试点页面 CRUD 闭环 + 定制点正确 | 中 |
 | **P5** | 推动其余业务应用从 Section 覆盖迁移到 `CubeTable` 插槽；更新 `docs/reference/route-conventions.md` 与示例 | 迁移完成率达标 | 中 |
 | **P6** | 移除兼容桥与旧 Section 机制：删除 `useSections.ts`、`core/views/components/ListSearchBar.vue` 等旧 Section 组件、`openListFormDialog` 命令式弹窗（由 `CubeTableFormDialog` 取代）；回流 `TODO.md`/路线图（勾掉“集成 DataSet”条目） | 文档同步；无遗留 Section 引用 | 低（前序阶段已验证） |
 
@@ -649,6 +665,7 @@ describe('CubeEngine 纯工厂', () => {
 - `CubeTableFormDialog` 写入草案后调用原有 `ctx.submitForm`。保存得到成功结果且提交时内容未被改写，才清理该修订并发出 `draftSaved`（`CubeTable` 的同名事件）；保存失败、抛错或仍有新输入时保留草案。表单打开且详情回填完成后记录基线，只有当前值偏离基线或恢复了未保存草稿时，取消、页头关闭和 ESC 才先确认“继续编辑 / 放弃修改”；确认放弃后清理当前作用域草稿并发出 `draftDiscarded`。未修改直接关闭不提示。详情加载或同一表单保存未结束时，引擎拒绝重复提交及会改数据的操作；不同实体表单互不阻塞。外部直接关闭表单或保存进行中关闭不清草稿。宿主监听 `draftRestored` 可从事件取得恢复的 `{ revision, values }`。
 - 每次提交都会写入当时输入并生成修订身份；成功时只清理仍与本次提交对应的修订。输入在请求期间由用户改写时保留最后一次输入，取消也只清理当前打开的表单作用域。自定义 `ctx.submitForm` 必须保留“失败返回 `false` 或抛错、确认成功才返回 `true`”的原有约定，否则无法判断是否可丢弃输入。
 - 列表内建行操作遵循魔方 MVC `_List_Data_Action` 口径：页面非只读且当前用户有修改权限时只显示「编辑」；整页只读或无修改权限时只显示「查看」，两者互斥。删除/恢复独立按删除权限与非只读控制；列表双击受全局配置 `CubeSetting.EnableTableDoubleClick`（`/meta.setting.enableTableDoubleClick`）控制，关闭时无动作，开启时与主操作同一口径（可编辑进编辑，否则进查看），不得绕过权限。
+ - **列表工作区（v2.7）**：默认列表页不渲染可见页头、眉题、说明行与页头总数/导入入口；页面身份只保留隐藏的读屏 `h1`，页面说明经工具栏入口（有说明文案才显示）提供。可选的大卡片概览按页折叠（默认展开、浏览器本地记忆），收起后只保留工具栏展开入口，不折叠筛选、工具栏操作、内联指标、表格与分页。工具栏按「新增 → 批量/业务 → 内联指标」与「图表 → 页面说明 → 刷新 → 列设置 → 高级」排列，勾选后批量条替换指标；导入、导出默认只在高级菜单一处，关闭高级菜单时导入若仍开启则工具栏保留唯一导入备用入口，导出随高级菜单关闭。分页保留且全页仅分页左侧一处总数（数字加粗千分位）。搜索默认一行（最多前两个元数据条件），展开后条件网格底部左侧收起、右侧重置/查询；收起时在「更多」上显示已生效但被折叠的条件数，深链自动展开，即时筛选不加假查询按钮。**列表不参与全局专注；工作台保留专注模式。** 内嵌列表不生成独立页头、页面说明入口与概览折叠开关；租户成员等需带租户名的自定义标题可保留。无后端接口或元数据变更，旧公开插槽（header、header-extra、inline-cards、below-table 等）与嵌入调用保持兼容。
 
 4. **Section 覆盖废除的兼容（最大新增风险）**：存量业务应用靠 `ListSearchBar` 等 Section 文件定制。P3 用“兼容桥”（`index.vue` 按路由 meta 选择 `CubeTable`/旧布局）避免一次性破坏；P4–P6 逐步迁移并删除旧机制。过渡期间两套并存，需 e2e 双覆盖。
 5. **校验来源**：`FieldMeta` 新增 `required`（来自 `DataField.required`），表单渲染（`CubeTableFormDialog`）据此显示必填与前端校验；后端 `fieldErrors` 仍由 `usePageApi.onFieldError` 兜底。
