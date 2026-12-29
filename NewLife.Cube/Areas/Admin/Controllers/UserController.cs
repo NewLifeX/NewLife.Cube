@@ -491,7 +491,8 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
             var entity = FindById(id);
             if (entity != null)
             {
-                entity.Password = null;
+                // 用索引器清空密码不会标记脏字段；不能写成 Password=null，否则后续 Update 会把空密码写回数据库
+                entity["Password"] = null;
                 list.Add(entity);
             }
             return list;
@@ -554,8 +555,9 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
 
         var list2 = XCode.Membership.User.Search(roleIds, departmentIds, areaIds, enable, sex, online, mailVerified, mobileVerified, start, end, key, p);
 
+        // 用索引器清空密码不会标记脏字段；不能写成 Password=null，否则后续 Update 会把空密码写回数据库
         foreach (var user in list2)
-            user.Password = null;
+            user["Password"] = null;
 
         return list2;
     }
@@ -828,7 +830,7 @@ public class UserController(VerifyCodeService verifyCode, AuthEnhancedService au
 
         // 回包恢复为完整实体（密码置空），保持 9/16 与旧客户端兼容的 camelCase 实体契约。
         // 客户端（含移动端）会直接把 data 合并进本地用户缓存，字段投影的 PascalCase 键匹配不上 camelCase 字段。
-        user.Password = null;
+        user["Password"] = null;
         return Json(0, null, user);
     }
 
