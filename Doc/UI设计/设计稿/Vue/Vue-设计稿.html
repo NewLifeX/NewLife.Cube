@@ -2329,14 +2329,24 @@ html[data-mode="dark"] body[data-form-surface="modal"] .overlay { background: rg
 .security-foot-note .ico { flex: none; margin-top: 1px; }
 
 /* ---------- 角色权限 ---------- */
+.roles-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.roles-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; min-width: 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow-card); }
+.roles-toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 auto; min-width: 0; }
+.roles-toolbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; flex: none; }
+.role-toolbar-search { display: flex; align-items: center; gap: 6px; height: 32px; flex: 1 1 170px; min-width: 132px; max-width: 250px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-muted); }
+.role-toolbar-search .ico { flex: none; }
+.role-toolbar-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 11.5px; }
+.role-field-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.roles-toolbar-left.is-expanded .role-field-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; color: var(--text-secondary); font-size: 10.5px; font-weight: 500; white-space: nowrap; }
+.filter-more .ico { transition: transform .15s; }
+.roles-toolbar-left.is-expanded #roleFilterMore .ico { transform: rotate(180deg); }
+.role-date-field { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.role-date-range { flex: 0 1 220px; width: 220px; min-width: 168px; }
 .roles-layout { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 14px; align-items: start; }
-.roles-list-card { padding: 13px 10px 10px; border-radius: 15px; }
+.roles-list-card { min-width: 0; padding: 13px 10px 10px; border-radius: 15px; }
 .roles-list-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 9px; }
 .roles-list-head strong { color: var(--text-primary); font-size: 12.5px; font-weight: 600; }
 .roles-list-head span { color: var(--text-secondary); font-size: 9px; }
-.role-search { display: flex; align-items: center; gap: 6px; height: 32px; margin: 0 1px 8px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-muted); }
-.role-search .ico { flex: none; }
-.role-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 10.5px; }
 .role-items { display: flex; flex-direction: column; gap: 2px; }
 .role-items button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-regular); text-align: left; transition: background-color .15s, border-color .15s, box-shadow .15s; }
 .role-items button:hover { background: var(--surface-2); }
@@ -2349,20 +2359,20 @@ html[data-mode="dark"] body[data-form-surface="modal"] .overlay { background: rg
 .role-items button > span:nth-child(2) > small { overflow: hidden; color: var(--text-secondary); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .role-number { flex: none; padding-right: 2px; color: var(--text-muted); font-size: 9.5px; font-variant-numeric: tabular-nums; }
 .role-items button.is-active .role-number { color: var(--primary-ink); }
-.roles-list-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; padding: 9px 6px 0; border-top: 1px solid var(--divider); }
-.roles-list-foot .text-link { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 550; }
-.roles-list-foot > span { color: var(--text-muted); font-size: 8.5px; }
-.permissions-card { overflow: hidden; padding: 15px 18px 0; border-radius: 15px; }
-.permission-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.permission-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.permission-title h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 3px; color: var(--text-primary); font-size: 14px; font-weight: 600; }
-.permission-title p { margin: 0; color: var(--text-secondary); font-size: 10px; line-height: 1.6; }
-.permission-title .role-tag { height: 19px; padding: 0 6px; font-size: 8.5px; }
-.permission-head-actions { display: flex; align-items: center; gap: 4px; flex: none; }
-.permission-head-actions .btn { height: 31px; padding: 0 9px; font-size: 10.5px; }
-.permission-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); color: var(--text-secondary); font-size: 9.5px; }
-.permission-summary strong { color: var(--primary-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.permission-hint { display: inline-flex; align-items: center; gap: 4px; color: var(--text-muted); }
+.permissions-card { min-width: 0; overflow: hidden; padding: 15px 18px 0; border-radius: 15px; }
+.perm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 10px; }
+.perm-toolbar-label { flex: none; color: var(--text-secondary); font-size: 10.5px; }
+.perm-toolbar-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.perm-toolbar-links { display: flex; align-items: center; gap: 8px; flex: none; }
+.perm-toolbar-links .text-link { font-size: 10px; font-weight: 550; }
+.perm-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.perm-toolbar .btn { height: 30px; padding: 0 9px; border-radius: 7px; box-shadow: none; font-size: 10px; }
+.perm-toolbar .icon-btn { width: 30px; height: 30px; border-radius: 7px; }
+.perm-toolbar .icon-btn:hover { border-color: var(--border); }
+.perm-progress { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: help; }
+.perm-progress strong { color: var(--primary-ink); font-weight: 600; }
+.perm-progress .ico { flex: none; color: var(--text-muted); }
+.perm-progress:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .permission-table-wrap { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; }
 .permission-table { width: 100%; border-collapse: collapse; table-layout: auto; }
 .permission-table th { height: 33px; padding: 0 6px; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary); font-size: 9px; font-weight: 550; text-align: center; white-space: nowrap; }
@@ -2653,7 +2663,6 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   .notify-side, .profile-side { grid-template-columns: 1fr; }
   .roles-layout { grid-template-columns: 1fr; }
   .role-items { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .roles-list-foot { margin-top: 7px; }
   .form-surface-options { grid-template-columns: 1fr; }
   .review-page-menu { left: 12px !important; }
 }
@@ -2680,10 +2689,17 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   .password-form-grid { grid-template-columns: 1fr; }
   .security-card-foot { flex-wrap: wrap; }
   .security-card-foot > span { flex: 1 1 120px; }
-  .permission-head { flex-direction: column; }
+  .roles-toolbar-left { flex: 1 1 100%; }
+  .roles-toolbar-right { width: 100%; flex-wrap: wrap; }
+  .roles-toolbar .tool-btn { padding: 0 8px; }
+  .roles-toolbar .tool-btn.icon-only { width: 31px; padding: 0; }
+  .roles-toolbar .tool-btn span:not(.ico) { display: inline; }
+  .role-toolbar-search { max-width: none; }
+  .role-date-field { flex: 1 1 180px; }
+  .role-date-range { flex: 1 1 180px; width: auto; }
+  .perm-toolbar-actions { margin-left: 0; }
   .permission-table-wrap { overflow-x: auto; }
   .permission-table { min-width: 610px; }
-  .permission-summary { align-items: flex-start; flex-direction: column; gap: 3px; }
   .data-scope { flex-direction: column; gap: 8px; }
   .data-scope-title { width: auto; }
   .scope-options { width: 100%; grid-template-columns: 1fr; }
@@ -4142,32 +4158,63 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           </section>
 
           <!-- 角色与权限 -->
-          <section class="app-view" data-page="roles" hidden>
+          <section class="app-view" data-page="roles" aria-label="角色权限" hidden>
             <div class="roles-page">
-              <header class="page-heading">
-                <div class="page-heading-copy"><div class="page-kicker">访问控制</div><h1>角色与权限</h1><p>用角色组织权限，成员只看到被授权的功能与数据。</p></div>
-                <div class="page-actions"><button type="button" class="btn btn-secondary" data-toast="演示稿：权限说明帮助管理员理解各权限位"><span class="ico ico-sm" data-icon="help"></span><span>权限说明</span></button><button type="button" class="btn btn-primary" data-toast="演示稿：新建角色使用同一套表单控件"><span class="ico ico-sm" data-icon="plus"></span><span>新建角色</span></button></div>
+              <header class="roles-toolbar">
+                <div class="roles-toolbar-left">
+                  <button type="button" class="btn btn-primary btn-sm" data-toast="演示稿：新建角色使用同一套表单控件"><span class="ico ico-sm" data-icon="plus"></span><span>新增角色</span></button>
+                  <label class="role-toolbar-search"><span class="role-field-label" id="roleKeywordLabel">搜索关键字</span><span class="ico ico-sm" data-icon="search"></span><input type="text" id="roleKeyword" placeholder="搜索角色" aria-label="搜索关键字"></label>
+                  <div class="role-date-field">
+                    <span class="role-field-label" id="roleDateLabel">更新时间</span>
+                    <button type="button" class="date-range-trigger role-date-range" id="roleDateRangeTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="roleDateRangePopover" aria-label="更新时间：开始日期至结束日期">
+                      <span class="ico ico-sm" data-icon="calendar"></span>
+                      <span class="date-range-text"><span class="is-placeholder" id="roleDateRangeStartText">开始日期</span><span class="date-range-sep">至</span><span class="is-placeholder" id="roleDateRangeEndText">结束日期</span></span>
+                    </button>
+                  </div>
+                  <button type="button" class="filter-more" id="roleFilterMore" aria-expanded="false" aria-controls="roleKeywordLabel roleDateLabel"><span>更多</span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="roleResetFilter">重置</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="roleQueryFilter"><span class="ico ico-sm" data-icon="search"></span><span>查询</span></button>
+                </div>
+                <div class="roles-toolbar-right">
+                  <button type="button" class="tool-btn" data-toast="演示稿：权限说明解释功能权限、数据范围与保存口径"><span class="ico ico-sm" data-icon="help"></span><span>权限说明</span></button>
+                  <button type="button" class="tool-btn icon-only" id="roleRefresh" title="刷新角色列表" aria-label="刷新角色列表" data-toast="角色列表已刷新（设计演示）"><span class="ico ico-sm" data-icon="refresh"></span></button>
+                  <span class="tool-divider"></span>
+                  <button type="button" class="tool-btn" data-toast="演示稿：导入、导出等高级操作收在高级菜单"><span>高级</span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                </div>
               </header>
               <div class="roles-layout">
-                <aside class="card roles-list-card">
-                  <header class="roles-list-head"><strong>角色</strong><span>6 个</span></header>
-                  <label class="role-search"><span class="ico ico-sm" data-icon="search"></span><input type="text" placeholder="搜索角色"></label>
-                  <div class="role-items" id="roleItems">
-                    <button type="button" class="is-active" data-role-item data-role-title="系统管理员" data-role-desc="拥有全部管理功能与数据范围，适用于少数系统负责人。" data-role-badge="内置角色"><span class="role-mark tone-blue"><span class="ico" data-icon="shield"></span></span><span><strong>系统管理员 <small>内置</small></strong><small>3 位成员 · 核心管理</small></span><span class="role-number">21</span></button>
-                    <button type="button" data-role-item data-role-title="普通用户" data-role-desc="可以访问工作台、个人中心与已授权的业务菜单，不能进入系统管理。" data-role-badge="默认角色"><span class="role-mark tone-jade"><span class="ico" data-icon="user"></span></span><span><strong>普通用户 <small>默认</small></strong><small>9,902 位成员 · 日常使用</small></span><span class="role-number">8</span></button>
-                    <button type="button" data-role-item data-role-title="运营主管" data-role-desc="管理市场运营部成员与业务数据，可导出运营报表。" data-role-badge="业务角色"><span class="role-mark tone-amber"><span class="ico" data-icon="users"></span></span><span><strong>运营主管</strong><small>12 位成员 · 市场运营</small></span><span class="role-number">12</span></button>
-                    <button type="button" data-role-item data-role-title="审计员" data-role-desc="只读查看操作日志与关键配置变更，可导出审计记录。" data-role-badge="业务角色"><span class="role-mark tone-indigo"><span class="ico" data-icon="clock"></span></span><span><strong>审计员</strong><small>4 位成员 · 合规审计</small></span><span class="role-number">9</span></button>
-                    <button type="button" data-role-item data-role-title="客户成功" data-role-desc="查看客户与租户信息，处理客户成功相关事项。" data-role-badge="业务角色"><span class="role-mark tone-teal"><span class="ico" data-icon="globe"></span></span><span><strong>客户成功</strong><small>9 位成员 · 客户服务</small></span><span class="role-number">10</span></button>
-                    <button type="button" data-role-item data-role-title="访客" data-role-desc="仅查看被指定的公共页面，不能修改任何数据。" data-role-badge="临时角色"><span class="role-mark tone-coral"><span class="ico" data-icon="eye"></span></span><span><strong>访客</strong><small>2 位成员 · 只读访问</small></span><span class="role-number">4</span></button>
+                <aside class="card roles-list-card" aria-label="角色列表">
+                  <header class="roles-list-head"><strong>角色</strong><span id="roleCount">6 个</span></header>
+                  <div class="role-items" id="roleItems" role="listbox" aria-label="角色列表">
+                    <button type="button" class="is-active" role="option" aria-selected="true" data-role-item data-role-title="系统管理员" data-role-perms="0,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,24,26,30,34" data-role-scope="all" data-role-created="2026-01-01"><span class="role-mark tone-blue"><span class="ico" data-icon="shield"></span></span><span><strong>系统管理员 <small>内置</small></strong><small>3 位成员 · 核心管理</small></span><span class="role-number">21</span></button>
+                    <button type="button" role="option" aria-selected="false" data-role-item data-role-title="普通用户" data-role-perms="0,1,2,5,6,24,26,30" data-role-scope="self" data-role-created="2026-02-15"><span class="role-mark tone-jade"><span class="ico" data-icon="user"></span></span><span><strong>普通用户 <small>默认</small></strong><small>9,902 位成员 · 日常使用</small></span><span class="role-number">8</span></button>
+                    <button type="button" role="option" aria-selected="false" data-role-item data-role-title="运营主管" data-role-perms="0,5,6,7,8,10,12,18,24,26,30,34" data-role-scope="dept" data-role-created="2026-05-08"><span class="role-mark tone-amber"><span class="ico" data-icon="users"></span></span><span><strong>运营主管</strong><small>12 位成员 · 市场运营</small></span><span class="role-number">12</span></button>
+                    <button type="button" role="option" aria-selected="false" data-role-item data-role-title="审计员" data-role-perms="0,6,12,18,24,30,32,34,35" data-role-scope="all" data-role-created="2026-07-18"><span class="role-mark tone-indigo"><span class="ico" data-icon="clock"></span></span><span><strong>审计员</strong><small>4 位成员 · 合规审计</small></span><span class="role-number">9</span></button>
+                    <button type="button" role="option" aria-selected="false" data-role-item data-role-title="客户成功" data-role-perms="0,1,2,5,6,8,12,24,30,34" data-role-scope="dept" data-role-created="2026-09-22"><span class="role-mark tone-teal"><span class="ico" data-icon="globe"></span></span><span><strong>客户成功</strong><small>9 位成员 · 客户服务</small></span><span class="role-number">10</span></button>
+                    <button type="button" role="option" aria-selected="false" data-role-item data-role-title="访客" data-role-perms="0,5,6,30" data-role-scope="self" data-role-created="2026-11-30"><span class="role-mark tone-coral"><span class="ico" data-icon="eye"></span></span><span><strong>访客</strong><small>2 位成员 · 只读访问</small></span><span class="role-number">4</span></button>
                   </div>
-                  <div class="roles-list-foot"><button type="button" class="text-link" data-toast="演示稿：新建角色"><span class="ico ico-xs" data-icon="plus"></span>新建角色</button><span>修改后保存生效</span></div>
                 </aside>
                 <section class="card permissions-card">
-                  <header class="permission-head">
-                    <div class="permission-title"><span class="security-card-icon tone-blue"><span class="ico" data-icon="shield"></span></span><div><h2><span id="permissionRoleTitle">系统管理员</span> <span class="role-tag primary" id="permissionRoleBadge">内置角色</span></h2><p id="permissionRoleDesc">拥有全部管理功能与数据范围，适用于少数系统负责人。</p></div></div>
-                    <div class="permission-head-actions"><button type="button" class="btn btn-secondary btn-sm" data-toast="演示稿：编辑角色名称、说明与备注"><span class="ico ico-sm" data-icon="sliders"></span>编辑角色</button><button type="button" class="icon-btn" title="更多角色操作" data-toast="演示稿：复制角色、停用或删除需二次确认"><span class="ico" data-icon="more"></span></button></div>
-                  </header>
-                  <div class="permission-summary"><span>已选功能权限 <strong id="permissionCount">21</strong> / 36</span><span class="permission-hint"><span class="ico ico-xs" data-icon="info"></span>未勾选的菜单不会出现在该角色成员的导航中</span></div>
+                  <div class="perm-toolbar" role="toolbar" aria-label="权限工具栏">
+                    <span class="perm-toolbar-label">整棵树</span>
+                    <div class="perm-toolbar-buttons">
+                      <button type="button" class="btn btn-secondary btn-sm" data-grant-kind="all">全部权限</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-grant-kind="read">只读权限</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-grant-kind="none">清空权限</button>
+                    </div>
+                    <div class="perm-toolbar-links">
+                      <button type="button" class="text-link" data-toast="演示稿：已展开全部子菜单">展开全部</button>
+                      <button type="button" class="text-link" data-toast="演示稿：已收起全部子菜单">收起全部</button>
+                    </div>
+                    <div class="perm-toolbar-actions">
+                      <span class="perm-progress" id="permissionProgress" tabindex="0" title="未勾选的菜单不会出现在该角色成员的导航中" aria-label="已选功能权限 21 / 36：未勾选的菜单不会出现在该角色成员的导航中">
+                        <span>已选功能权限 <strong id="permissionCount">21</strong> / 36</span>
+                        <span class="ico ico-xs" data-icon="info"></span>
+                      </span>
+                      <button type="button" class="btn btn-secondary btn-sm" data-toast="演示稿：编辑角色名称、说明、数据范围与备注"><span class="ico ico-sm" data-icon="sliders"></span><span>编辑角色</span></button>
+                      <button type="button" class="icon-btn" id="roleMoreBtn" title="更多角色操作" aria-label="更多角色操作" aria-haspopup="true" aria-expanded="false" aria-controls="roleMorePopover"><span class="ico" data-icon="more"></span></button>
+                    </div>
+                  </div>
                   <div class="permission-table-wrap">
                     <table class="permission-table">
                       <thead><tr><th>功能模块</th><th>查看</th><th>新增</th><th>编辑</th><th>删除</th><th>导出</th><th>自定义</th></tr></thead>
@@ -4657,6 +4704,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         <button type="button" class="danger-text" data-toast="演示稿：删除用户前必须二次确认"><span class="ico ico-sm" data-icon="trash"></span>删除用户</button>
       </div>
 
+      <div class="popover row-popover" id="roleMorePopover" hidden>
+        <button type="button" class="danger-text" data-toast="演示稿：删除角色前必须二次确认"><span class="ico ico-sm" data-icon="trash"></span>删除角色</button>
+      </div>
+
       <div class="popover" id="pageNotePopover" hidden>
         <header><strong>用户列表 · 页面说明</strong><button type="button" class="icon-btn ghost" data-close-popover aria-label="关闭页面说明"><span class="ico ico-sm" data-icon="x"></span></button></header>
         <p>管理组织成员、角色与访问状态。原页头说明移到这里，列表数据区把高度留给筛选、表格与分页。</p>
@@ -4671,6 +4722,16 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
           <label><span>结束日期</span><input type="date" id="userDateEnd"></label>
         </div>
         <footer><button type="button" class="text-link" id="userDateRangeClear">清除</button><button type="button" class="btn btn-primary btn-sm" id="userDateRangeApply">确定</button></footer>
+      </div>
+
+      <div class="popover date-range-popover" id="roleDateRangePopover" role="dialog" aria-label="选择角色日期区间" hidden>
+        <header><strong>选择日期区间</strong><button type="button" class="icon-btn ghost" data-close-popover aria-label="关闭日期选择"><span class="ico ico-sm" data-icon="x"></span></button></header>
+        <p>按角色创建日期筛选，结束日期包含全天。</p>
+        <div class="date-range-fields">
+          <label><span>开始日期</span><input type="date" id="roleDateStart"></label>
+          <label><span>结束日期</span><input type="date" id="roleDateEnd"></label>
+        </div>
+        <footer><button type="button" class="text-link" id="roleDateRangeClear">清除</button><button type="button" class="btn btn-primary btn-sm" id="roleDateRangeApply">确定</button></footer>
       </div>
 
       <div class="popover settings-help-popover" id="settingsHelpPopover" hidden>
@@ -5144,6 +5205,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     $('#pageNoteBtn')?.setAttribute('aria-expanded', 'false');
     $('#openAdvanced')?.setAttribute('aria-expanded', 'false');
     $('#userDateRangeTrigger')?.setAttribute('aria-expanded', 'false');
+    $('#roleDateRangeTrigger')?.setAttribute('aria-expanded', 'false');
+    $('#roleMoreBtn')?.setAttribute('aria-expanded', 'false');
     $('#settingsPageHelp')?.setAttribute('aria-expanded', 'false');
   }
   function togglePopover(pop, anchor, align = 'end') {
@@ -5917,11 +5980,116 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
   }
 
   /* ---------- 角色权限 ---------- */
+  const PERMISSION_HINT = '未勾选的菜单不会出现在该角色成员的导航中';
+  function permissionBoxes() {
+    return $$('.permission-table [data-permission]');
+  }
   function updatePermissionCount() {
-    const boxes = $$('[data-permission]');
+    const boxes = permissionBoxes();
     const checked = boxes.filter((box) => box.checked).length;
     const count = $('#permissionCount');
     if (count) count.textContent = String(checked);
+    const progress = $('#permissionProgress');
+    if (progress) progress.setAttribute('aria-label', `已选功能权限 ${checked} / ${boxes.length}：${PERMISSION_HINT}`);
+  }
+  function applyPermissionPreset(preset) {
+    const boxes = permissionBoxes();
+    boxes.forEach((box, index) => { box.checked = preset.includes(index); });
+  }
+  function selectScope(scope) {
+    $$('[data-scope-option]').forEach((btn) => {
+      const on = btn.dataset.scopeOption === scope;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function applyRoleSelection(roleItem, options = {}) {
+    $$('#roleItems [data-role-item]').forEach((btn) => {
+      const on = btn === roleItem;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const preset = (roleItem.dataset.rolePerms || '').split(',').filter(Boolean).map(Number);
+    applyPermissionPreset(preset);
+    selectScope(roleItem.dataset.roleScope || 'all');
+    updatePermissionCount();
+    if (!options.silent) showToast(`已切换角色：${roleItem.dataset.roleTitle || ''}（演示数据）`);
+  }
+  function setGrantKind(kind) {
+    const boxes = permissionBoxes();
+    boxes.forEach((box, index) => {
+      box.checked = kind === 'all' ? true : kind === 'none' ? false : index % 6 === 0;
+    });
+    updatePermissionCount();
+  }
+  function applyRoleFilter() {
+    const keyword = ($('#roleKeyword')?.value || '').trim().toLowerCase();
+    const pop = $('#roleDateRangePopover');
+    const start = pop?.dataset.start || '';
+    const end = pop?.dataset.end || '';
+    let visible = 0;
+    $$('#roleItems [data-role-item]').forEach((btn) => {
+      const created = btn.dataset.roleCreated || '';
+      const text = `${btn.innerText} ${btn.dataset.roleTitle || ''}`.toLowerCase();
+      const matchKeyword = !keyword || text.includes(keyword);
+      const matchStart = !start || (created && created >= start);
+      const matchEnd = !end || (created && created <= end);
+      const on = matchKeyword && matchStart && matchEnd;
+      btn.hidden = !on;
+      if (on) visible++;
+    });
+    const count = $('#roleCount');
+    if (count) count.textContent = `${visible} 个`;
+  }
+  function syncRoleDateView(start, end) {
+    const startText = $('#roleDateRangeStartText');
+    const endText = $('#roleDateRangeEndText');
+    if (startText) { startText.textContent = start || '开始日期'; startText.classList.toggle('is-placeholder', !start); }
+    if (endText) { endText.textContent = end || '结束日期'; endText.classList.toggle('is-placeholder', !end); }
+  }
+  function applyRoleDateRange() {
+    const startInput = $('#roleDateStart');
+    const endInput = $('#roleDateEnd');
+    let start = startInput?.value ? startInput.value.slice(0, 10) : '';
+    let end = endInput?.value ? endInput.value.slice(0, 10) : '';
+    if (start && end && start > end) [start, end] = [end, start];
+    if (startInput) startInput.value = start;
+    if (endInput) endInput.value = end;
+    const pop = $('#roleDateRangePopover');
+    if (pop) {
+      pop.dataset.start = start;
+      pop.dataset.end = end;
+    }
+    syncRoleDateView(start, end);
+    applyRoleFilter();
+  }
+  function clearRoleDateRange(silent = false) {
+    const startInput = $('#roleDateStart');
+    const endInput = $('#roleDateEnd');
+    if (startInput) startInput.value = '';
+    if (endInput) endInput.value = '';
+    const pop = $('#roleDateRangePopover');
+    if (pop) { delete pop.dataset.start; delete pop.dataset.end; }
+    syncRoleDateView('', '');
+    applyRoleFilter();
+    if (!silent) showToast('日期区间已清空，显示全部角色（设计演示）');
+  }
+  function resetRoleFilters() {
+    const keyword = $('#roleKeyword');
+    if (keyword) keyword.value = '';
+    clearRoleDateRange(true);
+    applyRoleFilter();
+    showToast('已重置角色筛选（设计演示）');
+  }
+  function setRoleFilterExpanded(expanded) {
+    const left = $('.roles-toolbar-left');
+    const more = $('#roleFilterMore');
+    if (left) left.classList.toggle('is-expanded', expanded);
+    if (more) {
+      more.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      const label = more.querySelector('span');
+      if (label) label.textContent = expanded ? '收起' : '更多';
+    }
   }
   function initRoles() {
     updatePermissionCount();
@@ -6043,10 +6211,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       else if (event.key === 'ArrowUp') { event.preventDefault(); setCommandSelection(commandIndex - 1); }
       else if (event.key === 'Enter') { event.preventDefault(); runCommandSelection(); }
     });
-    // 角色筛选（仅过滤左侧列表）
-    $('.role-search input')?.addEventListener('input', (event) => {
-      const q = (event.target.value || '').trim().toLowerCase();
-      $$('#roleItems [data-role-item]').forEach((btn) => { btn.hidden = Boolean(q) && !btn.innerText.toLowerCase().includes(q); });
+    // 角色筛选：关键字移入顶部工具栏后仍只过滤左侧角色列表
+    $('#roleKeyword')?.addEventListener('input', applyRoleFilter);
+    $('#roleKeyword')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); applyRoleFilter(); showToast('已按条件查询角色（设计演示）'); }
     });
 
     // 全局点击代理
@@ -6142,25 +6310,19 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       if (target.closest('#markAllRead') || target.closest('#popMarkAll')) { markAllNotificationsRead(); return; }
       // 角色权限矩阵
       const roleItem = target.closest('[data-role-item]');
-      if (roleItem) {
-        $$('#roleItems [data-role-item]').forEach((btn) => btn.classList.toggle('is-active', btn === roleItem));
-        const title = $('#permissionRoleTitle');
-        const desc = $('#permissionRoleDesc');
-        const badge = $('#permissionRoleBadge');
-        if (title) title.textContent = roleItem.dataset.roleTitle || '';
-        if (desc) desc.textContent = roleItem.dataset.roleDesc || '';
-        if (badge) badge.textContent = roleItem.dataset.roleBadge || '';
+      if (roleItem) { applyRoleSelection(roleItem); return; }
+      const grantKind = target.closest('[data-grant-kind]');
+      if (grantKind) {
+        setGrantKind(grantKind.dataset.grantKind);
+        showToast(grantKind.dataset.grantKind === 'all'
+          ? '已授予整棵树全部权限（设计演示）'
+          : grantKind.dataset.grantKind === 'read'
+            ? '已切换为只读权限（设计演示）'
+            : '已清空整棵树的功能权限（设计演示）');
         return;
       }
       const scopeOption = target.closest('[data-scope-option]');
-      if (scopeOption) {
-        $$('[data-scope-option]').forEach((btn) => {
-          const on = btn === scopeOption;
-          btn.classList.toggle('is-active', on);
-          btn.setAttribute('aria-checked', on ? 'true' : 'false');
-        });
-        return;
-      }
+      if (scopeOption) { selectScope(scopeOption.dataset.scopeOption); return; }
       const authTab = target.closest('[data-auth-tab]');
       if (authTab) { setAuthTab(authTab.dataset.authTab); return; }
       const authJump = target.closest('[data-auth-jump]');
@@ -6183,6 +6345,18 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       }
       if (target.closest('#userDateRangeApply')) { applyUserDateRange(); return; }
       if (target.closest('#userDateRangeClear')) { clearUserDateRange(); return; }
+      if (target.closest('#roleDateRangeTrigger')) {
+        togglePopover($('#roleDateRangePopover'), target.closest('#roleDateRangeTrigger'), 'start');
+        return;
+      }
+      if (target.closest('#roleDateRangeApply')) { applyRoleDateRange(); closePopovers(); return; }
+      if (target.closest('#roleDateRangeClear')) { clearRoleDateRange(); return; }
+      if (target.closest('#roleQueryFilter')) { applyRoleFilter(); showToast('已按条件查询角色（设计演示）'); return; }
+      if (target.closest('#roleResetFilter')) { resetRoleFilters(); return; }
+      if (target.closest('#roleFilterMore')) {
+        setRoleFilterExpanded(target.closest('#roleFilterMore').getAttribute('aria-expanded') !== 'true');
+        return;
+      }
       if (target.closest('#userFilterMore')) { setUserFilterExpanded(true); return; }
       if (target.closest('#userFilterCollapse')) { setUserFilterExpanded(false); return; }
       if (target.closest('#auditFilterMore')) { setAuditFilterExpanded(true); return; }
@@ -6258,6 +6432,14 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         if (pop) {
           if (!pop.hidden) closePopovers();
           else openPopover(pop, rowMore);
+        }
+        return;
+      }
+      if (target.closest('#roleMoreBtn')) {
+        const pop = $('#roleMorePopover');
+        if (pop) {
+          if (!pop.hidden) closePopovers();
+          else openPopover(pop, target.closest('#roleMoreBtn'));
         }
         return;
       }
