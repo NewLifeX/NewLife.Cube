@@ -17,8 +17,8 @@ catch-all 的解析顺序：
 
 `core/router/index.ts` 创建 Router，并在导航前依次：
 
-1. 等待 `initAppRoutes()` 完成微应用路由加载；未完成时转入 `/loading`。
-2. 处理 URL hash token。
+1. 处理 URL hash token；带 `?token=` 的分享链接随后直接放行，不等待微应用路由，也不要求登录态——页面只读呈现，凭据由页面通过 `X-Share` 交给 `/shared` 接口校验。
+2. 等待 `initAppRoutes()` 完成微应用路由加载；未完成时转入 `/loading`。
 3. 对受保护路由检查 access token；无 token 时跳转登录页。
 4. 拉取用户信息和菜单。
 5. 以菜单叶子节点调用 `registerMenuRoutes()` 注册动态路由。
