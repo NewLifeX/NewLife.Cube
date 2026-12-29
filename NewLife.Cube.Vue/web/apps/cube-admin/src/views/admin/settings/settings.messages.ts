@@ -10,7 +10,6 @@ type SettingsLocale = 'zh-CN' | 'zh-TW' | 'en-US';
 
 export const settingsMessages: Record<SettingsLocale, Record<string, string>> = {
   'zh-CN': {
-    'settingsPage.kicker': '系统配置',
     'settingsPage.subtitle':
       '站点级配置：品牌与登录页保存后对所有成员生效；表单打开方式当前仅保存在本浏览器。主题、明暗和密度由成员保存在各自浏览器。',
     'settingsPage.saveSettings': '保存设置',
@@ -46,7 +45,6 @@ export const settingsMessages: Record<SettingsLocale, Record<string, string>> = 
     'settingsPage.surface.effectiveNow': '当前生效：{name}',
   },
   'zh-TW': {
-    'settingsPage.kicker': '系統設定',
     'settingsPage.subtitle':
       '站點級設定：品牌與登入頁儲存後對所有成員生效；表單開啟方式目前僅儲存在本瀏覽器。主題、明暗與密度由成員儲存在各自瀏覽器。',
     'settingsPage.saveSettings': '儲存設定',
@@ -80,7 +78,6 @@ export const settingsMessages: Record<SettingsLocale, Record<string, string>> = 
     'settingsPage.surface.effectiveNow': '目前生效：{name}',
   },
   'en-US': {
-    'settingsPage.kicker': 'System configuration',
     'settingsPage.subtitle':
       'Site-level settings for branding and sign-in apply to all members after saving; form display is stored only in this browser for now. Theme, brightness and density stay in each member’s browser.',
     'settingsPage.saveSettings': 'Save settings',

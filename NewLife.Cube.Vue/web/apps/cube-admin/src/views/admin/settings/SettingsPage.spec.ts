@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import ElementPlus from 'element-plus';
 import { createPinia, setActivePinia } from 'pinia';
@@ -39,7 +40,7 @@ function installRequests() {
   });
 }
 
-async function mountPage(path = '/Admin/Cube') {
+async function mountPage(path = '/Admin/Cube', stubs?: Record<string, any>) {
   const pinia = createPinia();
   setActivePinia(pinia);
   useFormSurface().setFormSurface('drawer');
@@ -50,6 +51,7 @@ async function mountPage(path = '/Admin/Cube') {
     routes: [
       { path: '/Admin/Cube', component: { template: '<div />' } },
       { path: '/Admin/Core', component: { template: '<div />' } },
+      { path: '/Admin/SmsConfig', component: { template: '<div />' } },
       { path: '/Cube/Vue', component: { template: '<div />' } },
     ],
   });
@@ -57,7 +59,7 @@ async function mountPage(path = '/Admin/Cube') {
   await router.isReady();
 
   const wrapper = mount(SettingsPage, {
-    global: { plugins: [ElementPlus, testI18n, router, pinia] },
+    global: { plugins: [ElementPlus, testI18n, router, pinia], stubs },
   });
   await flushPromises();
   await flushPromises();
@@ -71,13 +73,17 @@ describe('SettingsPage 设置中心页面', () => {
     installRequests();
   });
 
-  it('应渲染左侧设置导航与右侧设置卡片，标题来自 /meta 本地化名称', async () => {
+  it('应渲染左侧设置导航与右侧设置面板，不再出现页面级页头与大标题', async () => {
     const { wrapper } = await mountPage();
 
-    expect(wrapper.find('.settings-title').exists()).toBe(true);
+    expect(wrapper.find('.settings-heading').exists()).toBe(false);
+    expect(wrapper.find('h1').exists()).toBe(false);
+    expect(wrapper.findAll('.settings-panel-title')).toHaveLength(1);
     expect(wrapper.findAll('.settings-nav-item')).toHaveLength(9);
     expect(wrapper.find('.settings-nav-item.is-active').text()).toContain('设置-Cube');
     expect(wrapper.find('.settings-panel-title').text()).toBe('站点外观');
+    expect(wrapper.text()).not.toContain('系统配置');
+    expect(wrapper.text()).not.toContain('设置中心');
     // 9 个分类都通过 /meta 取标题，当前页同时取详情
     expect(
       h.request.mock.calls.filter(([config]) => String((config as { url?: string }).url).endsWith('/meta')),
@@ -93,30 +99,38 @@ describe('SettingsPage 设置中心页面', () => {
     wrapper.unmount();
   });
 
-  it('页头说明与卡片说明应分别紧随标题，放在同行的右侧区域', async () => {
+  it('面板头集中承载标题、说明、帮助、状态与保存恢复按钮，页面说明收进帮助浮层', async () => {
     const { wrapper } = await mountPage();
 
-    const headingChildren = Array.from(
-      (wrapper.find('.settings-heading').element as HTMLElement).children,
-    );
-    expect(headingChildren.map((node) => node.className)).toEqual([
-      'settings-heading-copy',
-      'settings-subtitle',
-      'settings-heading-actions',
-    ]);
-    expect(wrapper.find('.settings-subtitle').text()).toContain(
-      '表单打开方式当前仅保存在本浏览器',
-    );
+    const head = wrapper.find('.settings-panel-head');
+    expect(head.exists()).toBe(true);
+    expect(wrapper.find('.settings-heading').exists()).toBe(false);
+    expect(wrapper.find('.settings-subtitle').exists()).toBe(false);
+    expect(head.find('.settings-panel-heading .settings-panel-title').text()).toBe('站点外观');
+    expect(head.find('.settings-panel-hint').text()).toBe('站点品牌、表单打开方式与登录设置');
 
-    const panelChildren = Array.from(
-      (wrapper.find('.settings-panel-head').element as HTMLElement).children,
+    const actions = head.find('.settings-panel-actions');
+    expect(actions.find('[data-testid="settings-status"]').text()).toBe('已保存');
+    expect(actions.find('.settings-panel-buttons [data-testid="settings-restore"]').exists()).toBe(
+      true,
     );
-    expect(panelChildren.map((node) => node.className)).toEqual([
-      'settings-panel-title',
-      'settings-panel-hint',
-      'settings-status',
-    ]);
-    expect(wrapper.find('.settings-panel-hint').text()).toBe('站点品牌、表单打开方式与登录设置');
+    expect(actions.find('.settings-panel-buttons [data-testid="settings-save"]').exists()).toBe(
+      true,
+    );
+    expect(actions.find('[data-testid="settings-save"]').text()).toBe('保存设置');
+    expect(actions.find('[data-testid="settings-restore"]').text()).toBe('恢复上次保存');
+
+    // 页面级说明不再占独立一行，点击问号帮助后完整展示标题与说明
+    expect(wrapper.text()).not.toContain('站点级配置：品牌与登录页保存后对所有成员生效');
+    const help = head.find('[data-role="page-help"]');
+    expect(help.exists()).toBe(true);
+    expect(help.attributes('aria-label')).toBe('页面说明');
+    await help.trigger('click');
+    await nextTick();
+    expect(document.body.textContent).toContain('设置-Cube');
+    expect(document.body.textContent).toContain(
+      '站点级配置：品牌与登录页保存后对所有成员生效；表单打开方式当前仅保存在本浏览器。',
+    );
 
     wrapper.unmount();
   });
@@ -139,16 +153,17 @@ describe('SettingsPage 设置中心页面', () => {
     wrapper.unmount();
   });
 
-  it('页头「保存设置」应保存草稿并让表单打开方式生效，未保存时状态提示会变化', async () => {
+  it('面板头「保存设置」应保存草稿并让表单打开方式生效，未保存时状态提示会变化', async () => {
     const { wrapper } = await mountPage();
+    const head = wrapper.find('.settings-panel-head');
 
     await wrapper.find('[data-form-surface-option="modal"]').trigger('click');
     await flushPromises();
-    expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('有未保存的修改');
-    expect(wrapper.find('[data-testid="settings-restore"]').attributes('disabled')).toBeUndefined();
+    expect(head.find('[data-testid="settings-status"]').text()).toBe('有未保存的修改');
+    expect(head.find('[data-testid="settings-restore"]').attributes('disabled')).toBeUndefined();
     expect(useFormSurface().formSurface.value).toBe('drawer');
 
-    await wrapper.find('[data-testid="settings-save"]').trigger('click');
+    await head.find('[data-testid="settings-save"]').trigger('click');
     await flushPromises();
     await flushPromises();
 
@@ -159,25 +174,45 @@ describe('SettingsPage 设置中心页面', () => {
     expect((putCall![0] as { url?: string }).url).toBe('/api/Admin/Cube');
     expect(useFormSurface().formSurface.value).toBe('modal');
     expect(localStorage.getItem('cube-form-surface')).toBe('modal');
-    expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('已保存');
+    expect(head.find('[data-testid="settings-status"]').text()).toBe('已保存');
 
     wrapper.unmount();
   });
 
-  it('页头「恢复上次保存」应放弃草稿与字段修改', async () => {
+  it('面板头「恢复上次保存」应放弃草稿与字段修改', async () => {
     const { wrapper } = await mountPage();
+    const head = wrapper.find('.settings-panel-head');
     await wrapper.find('input').setValue('新站点');
     await wrapper.find('[data-form-surface-option="modal"]').trigger('click');
     await flushPromises();
-    expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('有未保存的修改');
+    expect(head.find('[data-testid="settings-status"]').text()).toBe('有未保存的修改');
 
-    await wrapper.find('[data-testid="settings-restore"]').trigger('click');
+    await head.find('[data-testid="settings-restore"]').trigger('click');
     await flushPromises();
 
-    expect(wrapper.find('[data-testid="settings-status"]').text()).toBe('已保存');
+    expect(head.find('[data-testid="settings-status"]').text()).toBe('已保存');
     expect((wrapper.find('input').element as HTMLInputElement).value).toBe('旧站点');
     expect(wrapper.find('[data-form-surface-option="drawer"]').attributes('aria-checked')).toBe('true');
     expect(useFormSurface().formSurface.value).toBe('drawer');
+
+    wrapper.unmount();
+  });
+
+  it('列表型设置项保留面板头与内嵌 CubeTable，不显示保存恢复动作', async () => {
+    const { wrapper } = await mountPage('/Admin/SmsConfig', {
+      CubeTable: { template: '<div class="cube-table-stub" />' },
+    });
+
+    const head = wrapper.find('.settings-panel-head');
+    expect(head.find('.settings-panel-title').text()).toBe('设置-SmsConfig');
+    expect(head.find('.settings-panel-hint').text()).toBe('短信服务与发送配置');
+    expect(head.find('[data-role="page-help"]').exists()).toBe(true);
+    expect(head.find('[data-testid="settings-save"]').exists()).toBe(false);
+    expect(head.find('[data-testid="settings-restore"]').exists()).toBe(false);
+    expect(head.find('[data-testid="settings-status"]').exists()).toBe(false);
+    expect(head.find('.settings-panel-actions').exists()).toBe(false);
+    expect(wrapper.find('.settings-panel.is-list').exists()).toBe(true);
+    expect(wrapper.find('.cube-table-stub').exists()).toBe(true);
 
     wrapper.unmount();
   });

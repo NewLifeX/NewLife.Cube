@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 设置页外壳：页头 + 左侧设置分类导航 + 右侧设置卡片。
+ * 设置页外壳：左侧设置分类导航 + 右侧设置面板。
  *
  * 六个单对象配置页（Core/Sys/Star/XCode/Cube/Vue）与三个列表型配置页
  * （SmsConfig/MailConfig/OAuthConfig）共用同一套导航，
@@ -13,6 +13,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Check, RefreshLeft } from '@element-plus/icons-vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
+import PageHelpButton from '@newlifex/cube-vue/core/views/components/PageHelpButton.vue';
 import SettingsTabs from './SettingsTabs.vue';
 import SettingsForm from './SettingsForm.vue';
 import { useSettingsPage } from './useSettingsPage';
@@ -59,48 +60,44 @@ function restore(): void {
 
 <template>
   <div class="settings-page">
-    <header class="settings-heading">
-      <div class="settings-heading-copy">
-        <p class="settings-kicker">{{ t('settingsPage.kicker') }}</p>
-        <h1 class="settings-title">{{ pageTitle }}</h1>
-      </div>
-      <p class="settings-subtitle">{{ t('settingsPage.subtitle') }}</p>
-      <div v-if="showActions" class="settings-heading-actions">
-        <el-button
-          :icon="RefreshLeft"
-          :disabled="!dirty || saving"
-          data-testid="settings-restore"
-          @click="restore"
-        >
-          {{ t('settingsPage.restore') }}
-        </el-button>
-        <el-button
-          type="primary"
-          :icon="Check"
-          :loading="saving"
-          data-testid="settings-save"
-          @click="save"
-        >
-          {{ t('settingsPage.saveSettings') }}
-        </el-button>
-      </div>
-    </header>
-
     <div class="settings-layout" :class="{ 'is-list': !isFormEntry }">
       <SettingsTabs class="settings-nav-slot" />
       <section class="settings-panel" :class="{ 'is-list': !isFormEntry }">
         <header class="settings-panel-head">
-          <h2 class="settings-panel-title">{{ panelTitle }}</h2>
+          <div class="settings-panel-heading">
+            <h2 class="settings-panel-title">{{ panelTitle }}</h2>
+            <PageHelpButton :title="pageTitle" :description="t('settingsPage.subtitle')" />
+          </div>
           <p v-if="panelHint" class="settings-panel-hint">{{ panelHint }}</p>
-          <span
-            v-if="isFormEntry"
-            class="settings-status"
-            :class="{ 'is-dirty': dirty, 'is-saving': saving }"
-            role="status"
-            data-testid="settings-status"
-          >
-            {{ statusText }}
-          </span>
+          <div v-if="isFormEntry" class="settings-panel-actions">
+            <span
+              class="settings-status"
+              :class="{ 'is-dirty': dirty, 'is-saving': saving }"
+              role="status"
+              data-testid="settings-status"
+            >
+              {{ statusText }}
+            </span>
+            <div v-if="showActions" class="settings-panel-buttons">
+              <el-button
+                :icon="RefreshLeft"
+                :disabled="!dirty || saving"
+                data-testid="settings-restore"
+                @click="restore"
+              >
+                {{ t('settingsPage.restore') }}
+              </el-button>
+              <el-button
+                type="primary"
+                :icon="Check"
+                :loading="saving"
+                data-testid="settings-save"
+                @click="save"
+              >
+                {{ t('settingsPage.saveSettings') }}
+              </el-button>
+            </div>
+          </div>
         </header>
 
         <div v-if="status === 'error'" class="settings-unavailable">
@@ -125,61 +122,7 @@ function restore(): void {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   padding: 4px 4px 16px;
-  container-type: inline-size;
-}
-
-.settings-heading {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px 24px;
-  flex-wrap: nowrap;
-}
-
-.settings-heading-copy {
-  flex: none;
-  min-width: 0;
-}
-
-.settings-kicker {
-  margin: 0 0 4px;
-  color: var(--el-color-primary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.settings-title {
-  margin: 0;
-  color: var(--el-text-color-primary);
-  font-size: 28px;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-}
-
-.settings-subtitle {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 840px;
-  margin: 0 0 0 auto;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.65;
-  text-wrap: balance;
-}
-
-.settings-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
-.settings-heading-actions :deep(.el-button + .el-button) {
-  margin-inline-start: 0;
 }
 
 .settings-layout {
@@ -217,38 +160,69 @@ function restore(): void {
 }
 
 .settings-panel-head {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: 16px;
-  row-gap: 4px;
+  gap: 6px 12px;
   margin-bottom: 14px;
 }
 
+.settings-panel-heading {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
 .settings-panel-title {
-  grid-column: 1;
   min-width: 0;
   margin: 0;
   color: var(--el-text-color-primary);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .settings-panel-hint {
-  grid-column: 2;
-  justify-self: end;
+  flex: 1 1 200px;
   min-width: 0;
   margin: 0;
   color: var(--el-text-color-secondary);
   font-size: 12.5px;
   line-height: 1.65;
+  text-align: right;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.settings-panel-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.settings-panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-panel-buttons :deep(.el-button + .el-button) {
+  margin-inline-start: 0;
 }
 
 .settings-status {
-  grid-column: 3;
-  justify-self: end;
   flex: none;
   padding: 2px 9px;
   border-radius: 999px;
@@ -305,29 +279,6 @@ function restore(): void {
   height: auto;
 }
 
-@container (max-width: 760px) {
-  .settings-heading {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-  }
-
-  .settings-kicker {
-    display: none;
-  }
-
-  .settings-heading-actions {
-    margin-left: auto;
-  }
-
-  .settings-subtitle {
-    order: 3;
-    flex: 1 0 100%;
-    max-width: none;
-    margin-left: 0;
-    line-height: 1.6;
-  }
-}
-
 @media (max-width: 992px) {
   .settings-page {
     height: auto;
@@ -358,40 +309,19 @@ function restore(): void {
 }
 
 @media (max-width: 760px) {
-  .settings-title {
-    font-size: 24px;
-  }
-
   .settings-panel-head {
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 12px;
+    align-items: flex-start;
     margin-bottom: 12px;
   }
 
-  .settings-panel-title {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .settings-panel-hint {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
-  }
-
-  .settings-status {
-    grid-column: 2;
-    grid-row: 1;
+    flex-basis: 100%;
+    order: 3;
+    text-align: left;
   }
 
   .settings-panel {
     padding: 16px;
-  }
-}
-
-@media (max-width: 380px) {
-  .settings-heading-actions :deep(.el-button) {
-    padding-inline: 8px;
   }
 }
 </style>
