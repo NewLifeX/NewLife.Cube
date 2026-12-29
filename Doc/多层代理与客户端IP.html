@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多层代理与客户端 IP</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #dbe2ec;
+    --card: #ffffff;
+    --blue: #2563eb;
+    --blue-bg: #eff5ff;
+    --green: #0f7b55;
+    --green-bg: #e9f8f1;
+    --orange: #b45309;
+    --orange-bg: #fff5e6;
+    --red: #b91c1c;
+    --red-bg: #fff0f0;
+    --purple: #6d28d9;
+    --purple-bg: #f5f0ff;
+    --gray-bg: #f8fafc;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    line-height: 1.75;
+  }
+
+  main {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 34px 20px 60px;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(25px, 4vw, 37px);
+    line-height: 1.3;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(19px, 2.7vw, 24px);
+    line-height: 1.4;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+  }
+
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  .lead {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+
+  .answer {
+    background: linear-gradient(135deg, #fffaf0, #ffeeda);
+    border: 1px solid #ffd2a8;
+    border-left: 8px solid #ea580c;
+    border-radius: 18px;
+    padding: 21px 25px;
+    margin-bottom: 24px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    color: #9a3412;
+    background: #ffe1c2;
+  }
+
+  .big {
+    font-size: clamp(20px, 3vw, 27px);
+    line-height: 1.5;
+    font-weight: 800;
+    color: #9a3412;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel > .note:first-child { margin-top: 0; }
+
+  .flow-wrap { overflow-x: auto; padding: 4px 2px 2px; }
+
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 820px;
+  }
+
+  .node {
+    flex: 1 1 0;
+    min-width: 130px;
+    padding: 13px 11px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    text-align: center;
+    background: #fff;
+  }
+
+  .node .tag {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .node .name {
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .node .ip {
+    margin-top: 3px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .node .hint {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(100, 116, 139, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .node.green { background: var(--green-bg); border-color: #9fe0c4; }
+  .node.green .ip { color: var(--green); }
+  .node.blue { background: var(--blue-bg); border-color: #bfdbfe; }
+  .node.blue .ip { color: var(--blue); }
+  .node.orange { background: var(--orange-bg); border-color: #fbd29f; }
+  .node.orange .ip { color: var(--orange); }
+  .node.purple { background: var(--purple-bg); border-color: #d8c6ff; }
+  .node.purple .ip { color: var(--purple); }
+  .node.gray { background: var(--gray-bg); border-color: #d1d5db; }
+
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    flex: 0 0 20px;
+    color: #94a3b8;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .two, .three {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .two { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+
+  .card {
+    border-radius: 14px;
+    padding: 16px 17px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+  }
+
+  .card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  .card.green { background: var(--green-bg); border-color: #a7e2c9; }
+  .card.green h3 { color: var(--green); }
+  .card.orange { background: var(--orange-bg); border-color: #fbd29f; }
+  .card.orange h3 { color: var(--orange); }
+  .card.blue { background: var(--blue-bg); border-color: #bfdbfe; }
+  .card.blue h3 { color: var(--blue); }
+  .card.red { background: var(--red-bg); border-color: #fecaca; }
+  .card.red h3 { color: var(--red); }
+
+  .tag-line {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .pill.green { background: #c9efdd; color: var(--green); }
+  .pill.orange { background: #ffe5c4; color: var(--orange); }
+
+  .note {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: var(--gray-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: #475569;
+    font-size: 14px;
+  }
+
+  .analogy {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #7c2d12;
+    font-size: 15px;
+  }
+
+  ol.steps, ol.checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  ol.steps li, ol.checklist li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 15px 44px;
+  }
+
+  ol.steps li:last-child, ol.checklist li:last-child { padding-bottom: 0; }
+
+  ol.steps li::before, ol.checklist li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  ol.steps ul {
+    margin: 7px 0 0;
+    padding-left: 19px;
+  }
+
+  ol.steps ul li {
+    padding: 0 0 4px;
+    list-style: disc;
+  }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eef2f7;
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 0.94em;
+  }
+
+  .code {
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .code .c { color: #94a3b8; }
+  .code .g { color: #86efac; font-weight: 700; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+    font-size: 14px;
+  }
+
+  table.wide { min-width: 900px; }
+
+  .table-wrap { overflow-x: auto; }
+
+  th, td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    background: var(--gray-bg);
+    font-size: 13px;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  .simple-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .simple-list li { margin-bottom: 10px; }
+  .simple-list li:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 28px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  footer p { margin-bottom: 8px; }
+  footer a { color: #2563eb; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 14px 44px; }
+    .panel { padding: 18px 16px; border-radius: 14px; }
+    .answer { padding: 18px; }
+    .two, .three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>多层代理下，怎样拿到客户端真实公网 IP？</h1>
+  <p class="lead">N 是应用入口，天然可信；CDN 通常会写客户端公网 E，入口 nginx 只要把 E 正确转给应用即可，不需要 CDN 和 nginx 做联合身份验证。</p>
+
+  <section class="answer">
+    <span class="badge">一句话结论</span>
+    <div class="big">
+      CDN 默认会写客户端公网 E；入口 N 把 E 正确转给应用，GetUserHost 就能拿到 E。<br>
+      只有 N 把转发头覆盖成 CDN 的 D，或 CDN 没写客户端头时，才会拿到 D。<br>
+      兼容开关 <code>UseLeftmostForwardedIp</code> 可以在解析成 D 时强行取最左端 E，但转发头可被伪造。
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>1. 链路长这样</h2>
+    <div class="flow-wrap">
+      <div class="flow">
+        <div class="node gray">
+          <div class="tag">客户端</div>
+          <div class="name">小明电脑 / 家庭内网</div>
+          <div class="ip">10.0.0.3</div>
+          <div class="hint">家庭网关 10.0.0.1<br>应用看不到</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node blue">
+          <div class="tag">公网出口</div>
+          <div class="name">客户端公网 E</div>
+          <div class="ip">203.0.113.10</div>
+          <div class="hint">家庭、企业或学校出口<br>真正要逮住的地址</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node orange">
+          <div class="tag">第三方服务</div>
+          <div class="name">CDN</div>
+          <div class="ip">回源地址 D（很多）</div>
+          <div class="hint">由阿里云、腾讯云等管理<br>会变化，不写进应用可信名单</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node green">
+          <div class="tag">自己家的门</div>
+          <div class="name">机房 nginx N</div>
+          <div class="ip">172.16.0.5</div>
+          <div class="hint">应用直连地址<br>由自己掌握</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node purple">
+          <div class="tag">业务</div>
+          <div class="name">魔方应用</div>
+          <div class="ip">GetUserHost()</div>
+          <div class="hint">只读 N 给的 E</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      N 是机房 nginx，D 是 CDN 回源地址。D 的数量、地址和变化都由 CDN 服务商决定；N 的地址和配置由我们自己掌握。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>2. 四种部署场景：能拿到谁，可信吗？</h2>
+    <div class="table-wrap">
+      <table class="wide">
+        <thead>
+          <tr>
+            <th style="width:22%">场景</th>
+            <th style="width:16%">应用直连是谁</th>
+            <th>默认结果（UseLeftmostForwardedIp=false）</th>
+            <th style="width:24%">能拿 E 吗</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>完整链路</strong><br>用户 → CDN → 自家 nginx N → 应用</td>
+            <td>自家 nginx N</td>
+            <td>N 已学到/配置且 nginx 正确转发 CDN 客户端头：<strong>E</strong>。<br>常见 nginx 模板把 <code>X-Real-IP</code> 写成 <code>$remote_addr</code>（D）：得到 <strong>D</strong>。<br>未学到 N 时按旧行为取头，可能是 E 或 D。</td>
+            <td>能。改 nginx 头，或打开兼容开关取最左端 E。</td>
+          </tr>
+          <tr>
+            <td><strong>场景 1</strong><br>有 CDN，没有 nginx<br>用户 → CDN → 应用</td>
+            <td>CDN 回源 D</td>
+            <td>应用直连 D，但未配置可信代理时沿用旧行为信任转发头取链首，得到 <strong>E</strong>（阿里云/腾讯云默认会写客户端头）。</td>
+            <td>通常默认就是 E；不需要把 CDN 地址写进可信代理。</td>
+          </tr>
+          <tr>
+            <td><strong>场景 2</strong><br>没有 CDN，有 nginx<br>用户 → 自家 nginx N → 应用</td>
+            <td>自家 nginx N</td>
+            <td>N 是入口；学到/配置 N 或沿用旧行为，按 nginx 写的客户端头得到 <strong>E</strong>。小系统 nginx 与魔方同机时也能工作。</td>
+            <td>能，默认通常就是 E。</td>
+          </tr>
+          <tr>
+            <td><strong>场景 3</strong><br>没有 CDN，也没有 nginx<br>用户 → 应用</td>
+            <td>客户端公网 E</td>
+            <td>正常请求没有转发头，直接得到 <strong>E</strong>。<br>如果客户端伪造转发头且没有配置可信代理，旧行为会采信最左端。</td>
+            <td>正常请求能；要防伪造需限制直连或配置可信代理。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      N 是应用入口，天然可信；魔方有没有学到 N，只决定是否走可信代理链解析。没有可信代理时默认兼容旧行为，信任转发头取链首，所以 CDN 直连、同机 nginx 都能拿到 E。兼容开关 <code>UseLeftmostForwardedIp</code> 打开后，即使已经学到 N，也始终取转发头链最左有效地址；能避开 D 得到 E，但转发头可被伪造，见第 6 节。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>3. 为什么不把 CDN 地址配进可信代理？</h2>
+    <div class="two">
+      <div class="card green">
+        <span class="tag-line">自己家的门</span>
+        <h3>N：机房 nginx</h3>
+        <p>IP 少，配置和变更都在自己手里，可以手工配置，也可以自动学习。</p>
+        <span class="pill green">应用信任 N</span>
+      </div>
+      <div class="card orange">
+        <span class="tag-line">服务商的通道</span>
+        <h3>D：CDN 回源地址</h3>
+        <p>地址很多、会变化，由阿里云、腾讯云等服务商管理。全部写进应用的可信代理名单，不现实，也很难维护。</p>
+        <span class="pill orange">应用不直接信任 D</span>
+      </div>
+    </div>
+    <p class="note">
+      应用只信任自己的入口 N，不必认识成千上万个 CDN 回源地址。CDN 直连没有 nginx 时，也不需要把 CDN 地址配进可信代理：默认旧行为会采信 CDN 写好的客户端头，得到 E。
+      有 N 时，只需让 N 把 CDN 写好的 E 转发给应用；不需要 CDN 和 nginx 做联合身份验证。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>4. 入口 nginx 怎么把 E 交给应用？</h2>
+    <div class="analogy">
+      N 是自家入口，天然可信，不需要和 CDN 做联合身份验证。CDN 已经把真实客户端 E 写在“面单”（转发头）上，N 只要把面单上的 E 抄到应用认识的字段即可。
+    </div>
+    <ol class="steps">
+      <li>
+        <strong>CDN 写 E：</strong>CDN 和用户建连时能看到客户端公网 E（家庭、企业或学校的出口），并把 E 写进回源请求头：
+        <ul>
+          <li>阿里云 CDN：默认有 <code>Ali-Cdn-Real-Ip</code>，值就是客户端连接 CDN 时的真实 IP；也有 <code>X-Forwarded-For</code>。</li>
+          <li>腾讯云 CDN：默认有 <code>X-Forwarded-For</code>；也可以在回源 Request Header 中用 <code>$client_ip</code> 写入自定义头。</li>
+          <li>其它 CDN：使用厂商提供的真实客户端 IP 头，名称以厂商文档为准。</li>
+        </ul>
+      </li>
+      <li>
+        <strong>N 抄 E：</strong>N 从 CDN 写的头里取 E，写成 <code>X-Real-IP: E</code>（或优先级最高的 <code>X-Remote-Ip: E</code>）。不要把 <code>X-Real-IP</code> 写成 <code>$remote_addr</code>，那是 CDN 回源地址 D。
+      </li>
+      <li>
+        <strong>应用读 E：</strong>GetUserHost 看到直连是 N，或者沿用旧行为，就读到 <code>X-Real-IP</code> 里的 E。不需要把 CDN 回源地址写进可信代理。
+      </li>
+      <li>
+        <strong>不想改 nginx？</strong>如果 N 默认把转发头弄成了 D，可以直接打开兼容开关 <code>UseLeftmostForwardedIp</code>，它会从 <code>X-Forwarded-For</code> 链最左端取 E；代价是转发头可被伪造。
+      </li>
+    </ol>
+
+    <pre class="code"><span class="c"># 机房 nginx（示意，按实际 CDN 头名调整）</span>
+
+<span class="c"># 阿里云：CDN 已经把客户端公网 IP 写在 Ali-Cdn-Real-Ip</span>
+proxy_set_header X-Real-IP $http_ali_cdn_real_ip;
+
+<span class="c"># 不要这样写：$remote_addr 是 CDN 回源地址 D，不是客户端 E</span>
+# proxy_set_header X-Real-IP $remote_addr;</pre>
+
+    <p class="note">
+      腾讯云如果用自定义回源头，把 <code>X-Real-IP</code> 的来源换成对应变量即可。当前魔方代码选头顺序是 <code>X-Remote-Ip</code> → <code>HTTP_X_FORWARDED_FOR</code> → <code>X-Real-IP</code> → <code>X-Forwarded-For</code>；如果客户端可能带旧头，顺手清掉这些头更稳。
+      高级加固（可选）：如果源站可能被绕过 CDN 直接访问，才需要源站防火墙、回源鉴权暗号或可信网关；普通小系统不需要为了拿 E 去做 CDN+nginx 联合验证。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>5. 每一层到底写了什么头？</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:19%">层</th>
+            <th style="width:17%">它看到谁</th>
+            <th style="width:20%">会不会写 IP 头</th>
+            <th>常见内容 / 说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>小明电脑 / 浏览器</strong></td>
+            <td>—</td>
+            <td>默认不写；恶意客户端可以伪造</td>
+            <td>普通浏览器不会主动发 <code>X-Forwarded-For</code>、<code>X-Real-IP</code> 等代理头；攻击者可以用脚本伪造。应用不能直接相信客户端带来的 IP 头。</td>
+          </tr>
+          <tr>
+            <td><strong>家庭网关 / NAT</strong></td>
+            <td>小明的 10.0.0.3</td>
+            <td>不写 HTTP 头</td>
+            <td>普通家用路由器只把 IP 包的源地址改成公网出口 E，不改 HTTP 内容。所以 CDN 能看到 E，但应用直接看不到小明家里的私网地址。</td>
+          </tr>
+          <tr>
+            <td><strong>家庭 HTTP 代理</strong><br>（浏览器配置了代理软件时）</td>
+            <td>小明的 10.0.0.3</td>
+            <td>可能写，看软件和配置</td>
+            <td>HTTP 明文代理可能加 <code>Via</code>、<code>X-Forwarded-For</code>、<code>Forwarded</code>；HTTPS 的 CONNECT 隧道通常只转发加密数据，代理改不了里面请求的 HTTP 头。不是所有家庭都有 HTTP 代理，很多只是 NAT 路由器。</td>
+          </tr>
+          <tr>
+            <td><strong>CDN</strong></td>
+            <td>客户端公网 E</td>
+            <td>通常会写或重写客户端 IP 头</td>
+            <td>阿里云有 <code>Ali-Cdn-Real-Ip</code> 和 <code>X-Forwarded-For</code>；腾讯云默认有 <code>X-Forwarded-For</code>，也可配置回源头。CDN 回源到 N 的 TCP 来源是 D，但 D 的地址很多、会变化，不需要写进应用可信名单。</td>
+          </tr>
+          <tr>
+            <td><strong>机房 nginx N</strong></td>
+            <td>CDN 回源地址 D</td>
+            <td>会，按配置</td>
+            <td>常见模板会把 <code>X-Real-IP</code> 写成 D、把 <code>X-Forwarded-For</code> 写成 E, D。把 CDN 提供的 E 写成 <code>X-Real-IP</code>（或 <code>X-Remote-Ip</code>）即可；不需要验证 CDN 暗号。</td>
+          </tr>
+          <tr>
+            <td><strong>魔方应用</strong></td>
+            <td>直连地址 N</td>
+            <td>不改头，只读取</td>
+            <td>N 在可信名单、或没有可信名单沿用旧行为时，读取 N 写入的 <code>X-Real-IP</code>，得到 E。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      另外可以在 N 的防火墙或安全组里只放行 CDN 回源网段，作为第二道保险；CDN 回源 IP 多且会变化，可以用厂商公布的范围或 API 维护。这只是网络层防护，应用里的 <code>TrustedProxies</code> 不需要跟着 CDN 地址变化。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>6. GetUserHost 取哪个地址？</h2>
+    <ul class="simple-list">
+      <li><strong>默认行为：</strong>没有可信代理时，沿用旧行为信任转发头，取所选头的最左端地址；所以 CDN 直连、同机 nginx 小系统通常都能得到 E。已经学到/配置了可信代理（例如 N）时，只有直连来源在名单里才信头，再从右往左跳过可信代理，取第一个不可信地址。</li>
+      <li><strong>可信代理链：</strong>按 <code>X-Remote-Ip</code> → <code>HTTP_X_FORWARDED_FOR</code> → <code>X-Real-IP</code> → <code>X-Forwarded-For</code> 取头。推荐让 N 把 E 写进 <code>X-Real-IP</code>（或最高优先级的 <code>X-Remote-Ip</code>）。</li>
+      <li><strong>兼容模式（默认关闭）：</strong>配置 <code>UseLeftmostForwardedIp=true</code> 后，忽略可信代理链，优先取标准 <code>X-Forwarded-For</code> 链的最左有效地址，其次按默认头顺序取最左有效地址；层数再多也通常能拿到 E。风险：最左端可能是客户端伪造的地址，可能让封禁误伤无辜 IP。</li>
+      <li><strong>什么时候会得到 D：</strong>已学到/配置了 N，但 nginx 把 <code>X-Real-IP</code> 写成 D；或者 CDN 没写客户端头。此时改 nginx 头，或打开兼容开关取最左端 E。</li>
+    </ul>
+    <p class="note">
+      兼容模式适合“不想改 nginx，或 N 已经被学到但转发头里混进了 D”的情况；如果源站可能被绕过 CDN 直接访问，或者客户端能直接连应用，转发头可能伪造，要谨慎开启或加源站保护。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>7. 学习谁、拦截谁、封杀谁？</h2>
+    <div class="three">
+      <div class="card green">
+        <span class="tag-line">学习</span>
+        <h3>学习 N</h3>
+        <p>应用侧的机房 nginx。IP 少、自己掌握，手工配置或自动学习都可以。D、E 都不在自动学习范围。</p>
+      </div>
+      <div class="card blue">
+        <span class="tag-line">拦截</span>
+        <h3>拦截当前请求</h3>
+        <p>发现危险后缀、注入等行为，就拦截这次请求；不要因为某个地址是代理就拦截整个代理。</p>
+      </div>
+      <div class="card red">
+        <span class="tag-line">封杀</span>
+        <h3>封客户端公网 E</h3>
+        <p>只封验证后的 E。N 和 CDN 是共享入口，封了会影响所有用户；E 是共享出口时要短封或在 CDN 边缘处理。</p>
+      </div>
+    </div>
+    <p class="note">
+      为什么？N 和 CDN 是“门”，不是“坏人”。真正的来源是 CDN 看到的客户端公网 E；但家庭、企业或学校的出口可能多人共用，所以封 E 要谨慎，优先在 CDN 或网关做限流、人机验证或短时封禁。
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>8. 最小配置清单</h2>
+    <ol class="checklist">
+      <li>有自家 nginx：把全部 N 配进 <code>TrustedProxies</code>（或让它自动学习；同机环回需手工配置）；让 N 把 CDN 的客户端 IP 写成 <code>X-Real-IP</code> 或 <code>X-Remote-Ip</code>，不要用 <code>$remote_addr</code> 覆盖成 D。</li>
+      <li>有 CDN 没有 nginx：不需要把 CDN 回源地址写进可信代理；默认旧行为会采信 CDN 默认客户端头，直接拿 E。</li>
+      <li>没有 CDN 也没有 nginx：默认直接拿直连 E；要防客户端伪造转发头，就限制直连来源或配置可信代理。</li>
+      <li>只有在 N 已可信但转发头解析成 D，或旧系统必须取最左端时，才打开 <code>UseLeftmostForwardedIp=true</code>；它可能被客户端伪造。</li>
+      <li>封禁只针对验证后的 E；N、CDN 永不自动封；E 是共享出口时优先边缘处理或短封。</li>
+    </ol>
+  </section>
+
+  <section class="answer">
+    <span class="badge">记住这一句</span>
+    <div class="big">
+      N 是入口；CDN 默认写 E；N 把 E 转到应用头里，GetUserHost 就能拿 E。<br>
+      只有在解析成 D 时才需要改 nginx 头或开兼容模式；兼容模式可能被伪造。
+    </div>
+  </section>
+
+  <footer>
+    <p>地址示例：10.0.0.3、10.0.0.1、172.16.0.5 为内网示例；203.0.113.10 来自 RFC 5737 文档地址段；CDN 回源地址由服务商分配，示例不写死。</p>
+    <p>参考：<a href="https://help.aliyun.com/zh/vod/user-guide/configure-http-request-headers" target="_blank" rel="noopener">阿里云 CDN 回源 HTTP 请求头</a>（Ali-Cdn-Real-Ip、X-Forwarded-For）；<a href="https://cloud.tencent.com/document/product/228/45078" target="_blank" rel="noopener">腾讯云 CDN 回源 Request Header 配置</a>（X-Forwarded-For、$client_ip）。具体头名和配置项以厂商最新文档和控制台为准。</p>
+  </footer>
+</main>
+</body>
+</html>
