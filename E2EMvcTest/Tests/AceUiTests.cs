@@ -1003,4 +1003,35 @@ public sealed class AceUiTests : IAsyncLifetime
     }
 
     #endregion
+
+    #region 工作台
+
+    [Fact(DisplayName = "TC-ACE-071 工作台：中等宽度下 KPI 数值不裁切")]
+    [Trait("Category", "AceUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_071_DashboardKpiNoClipping()
+    {
+        const String testId = "TC-ACE-071";
+        await _page.SetViewportSizeAsync(1280, 800);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin?page=/Admin/Index/Dashboard");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        var frame = _page.FrameLocator("#main");
+        await frame.Locator(".widget-col-kpi").First.WaitForAsync();
+        var clipped = await frame.Locator(".widget-col-kpi").EvaluateAllAsync<String[]>(
+            """
+            els => els.map(col => {
+                const name = col.getAttribute('data-name') || '';
+                const card = col.querySelector('.widget-kpi');
+                const value = col.querySelector('.widget-kpi-value');
+                if (!card || !value) return '';
+                const cut = value.scrollWidth > value.clientWidth + 1
+                    || value.getBoundingClientRect().right > card.getBoundingClientRect().right + 1;
+                return cut ? name + ':' + (value.textContent || '').trim() : '';
+            }).filter(Boolean)
+            """);
+        Assert.Empty(clipped);
+    }
+
+    #endregion
 }

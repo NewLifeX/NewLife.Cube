@@ -29,6 +29,9 @@ public sealed class ViewOverrideTests : IAsyncLifetime
     /// <summary>控制器级覆写标记：用户表单按钮区的清空密码链接</summary>
     private const String ClearPasswordMarker = "ClearPassword";
 
+    /// <summary>控制器级覆写标记：用户表单按钮区专属类</summary>
+    private const String UserFormActionsMarker = "user-form-actions";
+
     private readonly AppFixture _fixture;
     private IBrowserContext _context = null!;
     private IPage _page = null!;
@@ -117,7 +120,7 @@ public sealed class ViewOverrideTests : IAsyncLifetime
 
     #region 控制器级覆写
 
-    [Fact(DisplayName = "TC-OVR-003 控制器级覆写：用户表单按钮区命中控制器视图")]
+    [Fact(DisplayName = "TC-OVR-003 控制器级覆写：用户新增页命中控制器视图且不显示清空密码")]
     [Trait("Category", "ViewOverride")]
     [Trait("Priority", "P0")]
     public async Task TC_OVR_003_ControllerLevelOverride_UserFormAction()
@@ -126,8 +129,10 @@ public sealed class ViewOverrideTests : IAsyncLifetime
         var (status, html) = await GetRawAsync("/Admin/User/Add");
         Assert.True(status == 200, $"[{testId}] 期望 200，实际 {status}");
 
-        Assert.True(html.Contains(ClearPasswordMarker, StringComparison.Ordinal),
+        Assert.True(html.Contains(UserFormActionsMarker, StringComparison.Ordinal),
             $"[{testId}] 未命中 /Areas/Admin/Views/User/_Form_Action.cshtml 的控制器级覆写");
+        Assert.False(html.Contains(ClearPasswordMarker, StringComparison.Ordinal),
+            $"[{testId}] 新增用户页不应显示清空密码入口");
 
         // 控制器分片保留了共享分版的 grid 占位，可与主题分片区分
         var css = ExtractFormActionsClass(html);
@@ -146,6 +151,8 @@ public sealed class ViewOverrideTests : IAsyncLifetime
 
         Assert.False(html.Contains(ClearPasswordMarker, StringComparison.Ordinal),
             $"[{testId}] 角色表单不应出现用户控制器专属的覆写内容");
+        Assert.False(html.Contains(UserFormActionsMarker, StringComparison.Ordinal),
+            $"[{testId}] 角色表单不应命中用户表单专属按钮区");
     }
 
     [Fact(DisplayName = "TC-OVR-005 控制器级覆写：用户列表搜索区命中控制器视图")]

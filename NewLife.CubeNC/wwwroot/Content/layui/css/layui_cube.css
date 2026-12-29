@@ -1065,6 +1065,15 @@ body.theme-layui .cube-form-page .form-group.col-lg-12 {
     width: 100%;
 }
 
+/* 复合控件（用户选择、省市区级联）在输入组内再次输出 .form-group，不能继承外层栅格宽度 */
+body.theme-layui .cube-form-page .form-group .form-group {
+    float: none;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin-bottom: 0;
+}
+
 body.theme-layui .cube-form-page form::after {
     display: table;
     clear: both;

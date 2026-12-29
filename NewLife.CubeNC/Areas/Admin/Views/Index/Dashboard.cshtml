@@ -92,8 +92,8 @@ if (isAdmin && info.WidgetType == WidgetTypes.Kpi && info.Category.EqualIgnoreCa
                         <span class="widget-drag" title="@L.T("Drag to sort")"><i class="fa fa-arrows"></i></span>
                         <div class="widget-kpi-icon k-@(info.Color ?? "primary")"><i class="fa @info.Icon"></i></div>
                         <div class="widget-kpi-info">
-                            <div class="widget-kpi-value">@d.Value</div>
-                            <div class="widget-kpi-label">@L.T(info.Title)</div>
+                            <div class="widget-kpi-value" title="@d.Value">@d.Value</div>
+                            <div class="widget-kpi-label" title="@L.T(info.Title)">@L.T(info.Title)</div>
                             @if (d.Trend != null) { <div class="widget-kpi-trend">@Html.Raw(d.Trend.ToString())</div> }
                         </div>
                         @if (d.Url != null && !String.IsNullOrEmpty(d.Url.ToString()))

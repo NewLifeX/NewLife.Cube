@@ -156,6 +156,9 @@ public sealed class LayuiUiTests : IAsyncLifetime
         var headerBg = await _page.EvaluateAsync<String>("getComputedStyle(document.querySelector('.layui-header')).backgroundColor");
         Assert.Equal("rgb(31, 34, 41)", headerBg);
         Assert.True(await _page.Locator(".layui-header .layui-logo .layui-icon").CountAsync() > 0, $"[{testId}] 品牌区缺图标");
+        var bellColor = await _page.EvaluateAsync<String>(
+            "(() => { const el = document.querySelector('.layui-header .cube-notify-toggle'); return el ? getComputedStyle(el).color : 'missing'; })()");
+        Assert.StartsWith("rgba(255, 255, 255", bellColor);
 
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User");
         await PageHelpers.AssertNoServerErrorAsync(_page, testId);
@@ -189,6 +192,18 @@ public sealed class LayuiUiTests : IAsyncLifetime
         Assert.Single(gridParts[0].Split(',').Distinct());
         Assert.Equal("block", gridParts[1]);
         Assert.Equal("left", gridParts[2]);
+        var nestedRatio = await _page.EvaluateAsync<Double>(
+            """
+            () => {
+                const list = [...document.querySelectorAll('.tab-pane.active .input-group .form-group')];
+                if (!list.length) return -1;
+                return Math.min(...list.map(inner => {
+                    const pw = inner.parentElement.getBoundingClientRect().width;
+                    return pw ? inner.getBoundingClientRect().width / pw : 0;
+                }));
+            }
+            """);
+        Assert.InRange(nestedRatio, 0.98, 1.02);
         var activeTabColor = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.nav-tabs li.active a'); return el ? getComputedStyle(el).color : ''; })()");
         Assert.Equal("rgb(22, 186, 170)", activeTabColor);

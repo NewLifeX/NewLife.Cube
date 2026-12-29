@@ -22,6 +22,7 @@
     --cube-text: #3a3f44;
     --cube-text-title: #262a2e;
     --cube-text-muted: #8a9199;
+    --cube-text-faint: #c3c9d1;
     --cube-radius: 6px;
     --cube-radius-lg: 10px;
     --cube-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
@@ -38,6 +39,10 @@ body {
     background: var(--cube-bg);
     color: var(--cube-text);
     font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+.validation-summary-valid {
+    display: none;
 }
 
 a {
@@ -811,6 +816,22 @@ body > .panel.panel-default {
     margin: 18px -18px -18px;
 }
 
+/* 用户表单操作栏：清空密码靠左，保存/取消靠右；新增页没有清空密码时按钮自然右对齐 */
+.user-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+    .user-form-actions > .control-label {
+        display: none;
+    }
+
+    .user-form-actions > .btn-warning {
+        margin-right: auto;
+    }
+
     .form-actions .btn {
         min-width: 84px;
         padding: 6px 22px;
@@ -1244,6 +1265,8 @@ body.skin-3 {
     color: var(--cube-text-title);
     line-height: 1.15;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .widget-kpi-label {
@@ -1577,7 +1600,8 @@ body.skin-3 {
 
         .widget-table td.w-value {
             color: var(--cube-text);
-            word-break: break-all;
+            word-break: normal;
+            overflow-wrap: anywhere;
         }
 
 .widget-more {
@@ -1658,6 +1682,19 @@ body.skin-3 {
         box-shadow: var(--cube-shadow-lg);
         transform: translateY(-2px);
     }
+
+/* 六张 KPI 卡在中等宽度下每张信息区不足 70px，数值会被硬裁切；按行重排后再保持内容卡宽度 */
+@media (max-width: 1599.98px) {
+    .widget-grid .widget-col-kpi {
+        width: 33.3333% !important;
+    }
+}
+
+@media (max-width: 899.98px) {
+    .widget-grid .widget-col-kpi {
+        width: 50% !important;
+    }
+}
 
 /* ========== 响应式微调 ========== */
 @media (max-width: 767px) {
