@@ -25,15 +25,6 @@ const dataScopeField: FieldMeta = {
   dataSource: { '0': '全部数据', '1': '本部门及以下', '2': '本部门', '3': '仅本人', '4': '自定义' },
 };
 
-const createTimeField: FieldMeta = {
-  name: 'dtStart',
-  displayName: '更新时间',
-  typeName: 'DateTime',
-  kind: 'range',
-  end: 'dtEnd',
-  itemType: 'Date',
-};
-
 const treeByRole: Record<number, RolePermissionNode[]> = {
   1: [
     {
@@ -174,14 +165,22 @@ describe('RoleWorkspace 角色权限工作区', () => {
     ).toBeDefined();
   });
 
-  it('新建角色只在左栏保留一个入口，点击打开新增弹窗', async () => {
-    const { wrapper, openCreate } = await mountWorkspace();
+  it('不渲染重复身份行与独立汇总行，权限摘要和编辑删除收进权限工具栏', async () => {
+    const { wrapper, openEdit } = await mountWorkspace();
 
-    const addButtons = wrapper.findAll('[data-testid="role-add"]');
-    expect(addButtons).toHaveLength(1);
+    expect(wrapper.find('.perm-head').exists()).toBe(false);
+    expect(wrapper.find('.perm-summary').exists()).toBe(false);
+    expect(wrapper.find('.role-search-wrap').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="role-add"]').exists()).toBe(false);
 
-    await addButtons[0].trigger('click');
-    expect(openCreate).toHaveBeenCalledTimes(1);
+    const toolbar = wrapper.find('.perm-toolbar');
+    expect(toolbar.find('.perm-progress').text()).toContain('已选功能权限 2 / 5');
+    expect(toolbar.find('.perm-toolbar-buttons').exists()).toBe(true);
+    expect(toolbar.find('[data-testid="role-edit"]').exists()).toBe(true);
+    expect(toolbar.find('[data-testid="role-more"]').exists()).toBe(true);
+
+    await toolbar.find('[data-testid="role-edit"]').trigger('click');
+    expect(openEdit).toHaveBeenCalledTimes(1);
   });
 
   it('勾选权限只改本地草稿，保存才向 SavePermission 提交真实权限串', async () => {
@@ -258,30 +257,4 @@ describe('RoleWorkspace 角色权限工作区', () => {
     ).toBeDefined();
   });
 
-  it('收起态在侧栏固定显示关键字与单个日期区间，其他条件收进更多', async () => {
-    const ctx = makeFakeCtx({
-      list: roleRows,
-      total: 2,
-      searchFields: [dataScopeField, createTimeField],
-      setting: { enableAdd: true, enableSelect: true },
-    });
-    const wrapper = mount(RoleWorkspace, {
-      props: { ctx },
-      global: { plugins: [ElementPlus, testI18n] },
-    });
-    await flushPromises();
-
-    expect(wrapper.find('.role-search-wrap .cts-keyword').exists()).toBe(true);
-    expect(wrapper.findAll('.cts-item')).toHaveLength(1);
-    expect(wrapper.find('.cts-item').text()).toContain('更新时间');
-    const picker = wrapper.findComponent({ name: 'ElDatePicker' });
-    expect(picker.exists()).toBe(true);
-    expect(picker.props('type')).toBe('daterange');
-    expect(picker.props('valueFormat')).toBe('YYYY-MM-DD');
-    expect(wrapper.find('[data-role="search-more"]').exists()).toBe(true);
-
-    await wrapper.find('[data-role="search-more"]').trigger('click');
-    expect(wrapper.findAll('.cts-item').length).toBeGreaterThan(1);
-    expect(wrapper.text()).toContain('数据范围');
-  });
 });

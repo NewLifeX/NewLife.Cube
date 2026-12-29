@@ -2,7 +2,7 @@
 /**
  * 角色权限工作区（CubeTable `#table` 插槽内容）。
  *
- * 左侧：由 CubeTable 引擎驱动的角色列表（复用 CubeTableSearch 的元数据搜索/筛选），
+ * 左侧：由 CubeTable 引擎驱动的角色列表（搜索与新增位于页面工具栏），
  * 右侧：当前角色的权限矩阵（从 PermissionTree 本地派生）、数据范围展示与保存反馈。
  * 增删改弹窗、分页、导入导出仍由外层 CubeTable 提供。
  */
@@ -16,12 +16,10 @@ import {
   InfoFilled,
   Lock,
   MoreFilled,
-  Plus,
   Refresh,
   User,
   WarningFilled,
 } from '@element-plus/icons-vue';
-import CubeTableSearch from '@newlifex/cube-vue/core/components/CubeTable/CubeTableSearch.vue';
 import type { CubeEngineContext } from '@newlifex/cube-vue/core/engine/types';
 import { useRoleWorkspace } from '../useRoleWorkspace';
 import { installRoleMessages } from '../role.messages';
@@ -50,7 +48,6 @@ const {
   grantedCount,
   dataScopeOptions,
   dataScopeValue,
-  canAdd,
   canEdit,
   canDelete,
   selectRole,
@@ -65,7 +62,6 @@ const {
   isFlagDisabled,
   isChecked,
   save,
-  createRole,
   editSelected,
   deleteSelected,
 } = useRoleWorkspace(props.ctx);
@@ -74,16 +70,9 @@ const roleItems = computed(() =>
   rows.value.map((row) => ({ id: roleIdOf(row), summary: toRoleSummary(row) })),
 );
 const hasBranches = computed(() => matrix.value.rows.some((row) => row.isBranch));
-
-/** 当前角色标题旁的标签：系统角色优先；停用只在非系统角色上单独提示 */
-const roleTag = computed(() => {
-  if (!selectedRow.value) return '';
-  if (summary.value.isSystem) return t('role.system');
-  if (summary.value.type === 3) return t('rolePage.type.tenant');
-  if (summary.value.type === 2) return t('rolePage.type.ordinary');
-  return '';
-});
-const showDisabledTag = computed(() => !!selectedRow.value && !summary.value.isSystem && !summary.value.enabled);
+const permissionSummaryText = computed(() =>
+  t('rolePage.permissionSummary', { granted: grantedCount.value, total: matrix.value.totalFlags }),
+);
 
 function flagAria(row: RolePermissionRow, column: RolePermissionColumn): string {
   return `${row.displayName} · ${row.flagNames[column.value] ?? column.name}`;
@@ -101,10 +90,6 @@ function onMoreCommand(command: string): void {
         <strong>{{ t('user.role') }}</strong>
         <span v-if="rows.length">{{ t('rolePage.roleCount', { count: ctx.total.value }) }}</span>
       </header>
-
-      <div class="role-search-wrap">
-        <CubeTableSearch :ctx="ctx" :placeholder="t('rolePage.searchPlaceholder')" />
-      </div>
 
       <div v-if="ctx.loading.value && !rows.length" class="role-list-loading">
         <el-skeleton :rows="4" animated />
@@ -144,30 +129,33 @@ function onMoreCommand(command: string): void {
         </button>
       </div>
 
-      <footer class="role-list-foot">
-        <button v-if="canAdd" type="button" class="role-link" data-testid="role-add" @click="createRole">
-          <el-icon><Plus /></el-icon>{{ t('role.add') }}
-        </button>
-        <span>{{ t('rolePage.saveHint') }}</span>
-      </footer>
     </aside>
 
-    <section v-if="selectedRow" class="role-panel-card">
-      <header class="perm-head">
-        <div class="perm-title">
-          <span class="perm-mark" aria-hidden="true">
-            <el-icon><Lock v-if="summary.isSystem" /><User v-else /></el-icon>
-          </span>
-          <div class="perm-title-copy">
-            <h2>
-              {{ summary.name }}
-              <span v-if="roleTag" class="role-tag">{{ roleTag }}</span>
-              <span v-if="showDisabledTag" class="role-tag is-off">{{ t('rolePage.disabled') }}</span>
-            </h2>
-            <p>{{ summary.remark || t('rolePage.noRemark') }}</p>
-          </div>
+    <section v-if="selectedRow" class="role-panel-card" :aria-label="summary.name">
+      <div class="perm-toolbar">
+        <span class="perm-toolbar-label">{{ t('role.batchAllMenus') }}</span>
+        <div class="perm-toolbar-buttons">
+          <el-button size="small" :disabled="isGrantKindDisabled(restricted, 'all')" @click="grantAll('all')">
+            {{ t('role.grantAll') }}
+          </el-button>
+          <el-button size="small" @click="grantAll('read')">{{ t('role.grantReadOnly') }}</el-button>
+          <el-button size="small" @click="grantAll('none')">{{ t('role.revokeAll') }}</el-button>
         </div>
-        <div class="perm-head-actions">
+        <div class="perm-toolbar-tail">
+          <el-button link size="small" @click="expandAll">{{ t('role.expandAll') }}</el-button>
+          <el-button link size="small" @click="collapseAll">{{ t('role.collapseAll') }}</el-button>
+        </div>
+        <div class="perm-toolbar-actions">
+          <el-tooltip :content="t('rolePage.permissionHint')" placement="top" :show-after="200">
+            <span
+              class="perm-progress"
+              tabindex="0"
+              :aria-label="`${permissionSummaryText}：${t('rolePage.permissionHint')}`"
+            >
+              <span>{{ permissionSummaryText }}</span>
+              <el-icon aria-hidden="true"><InfoFilled /></el-icon>
+            </span>
+          </el-tooltip>
           <el-button size="small" :icon="EditPen" data-testid="role-edit" @click="editSelected">
             {{ canEdit ? t('role.edit') : t('perm.detail') }}
           </el-button>
@@ -186,28 +174,6 @@ function onMoreCommand(command: string): void {
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-        </div>
-      </header>
-
-      <div class="perm-summary">
-        <span>{{ t('rolePage.permissionSummary', { granted: grantedCount, total: matrix.totalFlags }) }}</span>
-        <span class="perm-hint">
-          <el-icon><InfoFilled /></el-icon>{{ t('rolePage.permissionHint') }}
-        </span>
-      </div>
-
-      <div class="perm-toolbar">
-        <span class="perm-toolbar-label">{{ t('role.batchAllMenus') }}</span>
-        <div class="perm-toolbar-buttons">
-          <el-button size="small" :disabled="isGrantKindDisabled(restricted, 'all')" @click="grantAll('all')">
-            {{ t('role.grantAll') }}
-          </el-button>
-          <el-button size="small" @click="grantAll('read')">{{ t('role.grantReadOnly') }}</el-button>
-          <el-button size="small" @click="grantAll('none')">{{ t('role.revokeAll') }}</el-button>
-        </div>
-        <div class="perm-toolbar-tail">
-          <el-button link size="small" @click="expandAll">{{ t('role.expandAll') }}</el-button>
-          <el-button link size="small" @click="collapseAll">{{ t('role.collapseAll') }}</el-button>
         </div>
       </div>
       <p v-if="restricted" class="perm-restricted">
@@ -352,7 +318,7 @@ function onMoreCommand(command: string): void {
   height: 100%;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: 14px;
   align-items: start;
   overflow-y: auto;
@@ -390,73 +356,6 @@ function onMoreCommand(command: string): void {
 
 .role-list-head span {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-.role-search-wrap {
-  margin-bottom: 8px;
-}
-
-/* 把 CubeTableSearch 的元数据搜索嵌进 260px 侧栏：默认单列，展开后纵向铺开筛选条件。
-   收起态由共享搜索只保留关键字和主日期区间，不再额外隐藏条件项，否则日期区间也会被藏掉。 */
-.role-search-wrap :deep(.cts-wrap) {
-  overflow: visible;
-  border-bottom: 0;
-  background: transparent;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-grid) {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-  background: transparent;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-cell--end) {
-  width: 100%;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-actions) {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 6px;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-keyword) {
-  flex: 1 1 100%;
-  width: 100%;
-  min-width: 0;
-}
-
-/* 日期区间在 260px 侧栏内必须吃满可用宽度；Element Plus 的日期范围默认宽度会撑出侧栏 */
-.role-search-wrap :deep(.cts-wrap .cts-date-range) {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-item-body) {
-  width: 100%;
-  min-width: 0;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-panel) {
-  padding: 10px 0 0;
-  border-top: 0;
-  background: transparent;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-item) {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-}
-
-.role-search-wrap :deep(.cts-wrap .cts-label) {
-  min-width: 0;
   font-size: 12px;
 }
 
@@ -579,146 +478,16 @@ function onMoreCommand(command: string): void {
   color: var(--el-color-primary);
 }
 
-.role-list-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 9px 6px 0;
-  border-top: 1px solid var(--el-border-color-lighter);
-}
-
-.role-list-foot > span {
-  color: var(--el-text-color-placeholder);
-  font-size: 11px;
-}
-
-.role-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--el-color-primary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 550;
-  cursor: pointer;
-}
-
-.role-link:hover {
-  text-decoration: underline;
-}
-
 .role-panel-card {
-  padding: 16px 18px 0;
+  padding: 14px 18px 0;
   overflow: hidden;
-}
-
-.perm-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.perm-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.perm-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 12px;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-  font-size: 19px;
-}
-
-.perm-title-copy {
-  min-width: 0;
-}
-
-.perm-title-copy h2 {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 3px;
-  color: var(--el-text-color-primary);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.perm-title-copy p {
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-
-.role-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 21px;
-  padding: 0 7px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.role-tag.is-off {
-  background: var(--el-fill-color-dark);
-  color: var(--el-text-color-secondary);
-}
-
-.perm-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-
-.perm-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-.perm-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--el-text-color-placeholder);
 }
 
 .perm-toolbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 10px;
   margin-bottom: 10px;
 }
 
@@ -741,7 +510,44 @@ function onMoreCommand(command: string): void {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+.perm-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-left: auto;
+}
+
+.perm-toolbar-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+.perm-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.perm-progress :deep(.el-icon) {
+  color: var(--el-text-color-placeholder);
+  font-size: 13px;
+}
+
+.perm-progress:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 1px;
 }
 
 .perm-restricted {
@@ -1025,7 +831,7 @@ function onMoreCommand(command: string): void {
 
 @media (max-width: 1100px) {
   .role-workspace {
-    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-columns: 216px minmax(0, 1fr);
   }
 }
 
@@ -1044,10 +850,6 @@ function onMoreCommand(command: string): void {
 @media (max-width: 760px) {
   .scope-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .perm-title {
-    align-items: flex-start;
   }
 }
 </style>

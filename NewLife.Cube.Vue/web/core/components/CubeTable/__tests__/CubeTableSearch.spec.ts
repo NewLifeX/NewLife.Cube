@@ -412,3 +412,30 @@ describe('CubeTableSearch 默认关键字与日期区间', () => {
     expect(wrapper.find('.cts-grid').classes()).toContain('cts-grid--expanded');
   });
 });
+
+describe('CubeTableSearch 工具栏紧凑形态', () => {
+  it('variant=toolbar 时保留关键字、单个日期区间与更多，并标记工具栏样式', async () => {
+    const dateField: FieldMeta = {
+      name: 'dtStart',
+      displayName: '更新时间',
+      typeName: 'DateTime',
+      kind: 'range',
+      end: 'dtEnd',
+      itemType: 'Date',
+    };
+    const ctx = makeFakeCtx({ searchFields: [dateField, FIELDS.enable], keyword: '角色' });
+    const wrapper = mount(CubeTableSearch, {
+      props: { ctx, variant: 'toolbar' },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+
+    expect(wrapper.classes()).toContain('cts-wrap--toolbar');
+    expect(wrapper.find('.cts-keyword').exists()).toBe(true);
+    expect(wrapper.find('[data-role="search-more"]').exists()).toBe(true);
+    const picker = wrapper.findComponent({ name: 'ElDatePicker' });
+    expect(picker.exists()).toBe(true);
+    expect(picker.props('type')).toBe('daterange');
+    expect(picker.props('valueFormat')).toBe('YYYY-MM-DD');
+  });
+});

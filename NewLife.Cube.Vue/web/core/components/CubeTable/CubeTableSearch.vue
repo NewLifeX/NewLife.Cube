@@ -26,8 +26,10 @@ const props = withDefaults(
     ctx: CubeEngineContext;
     /** 关键字占位文案 */
     placeholder?: string;
+    /** 展示形态：默认网格，或嵌入列表工具栏的紧凑单行 */
+    variant?: 'default' | 'toolbar';
   }>(),
-  { placeholder: '' },
+  { placeholder: '', variant: 'default' },
 );
 
 const { t } = useI18n();
@@ -163,7 +165,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 </script>
 
 <template>
-  <div class="cts-wrap" :class="{ expanded }">
+  <div class="cts-wrap" :class="{ expanded, 'cts-wrap--toolbar': variant === 'toolbar' }">
     <!-- 整行接管：业务页把搜索条换成自己的布局时用这个 -->
     <slot v-if="!fixedEntries.length" name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
       <!-- 四列栅格：关键字固定最前，条件按元数据铺格，动作格固定在右侧 -->
@@ -182,6 +184,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
             class="cts-keyword"
             clearable
             :placeholder="placeholder || t('search.keyword')"
+            :aria-label="t('search.keyword')"
             :prefix-icon="Search"
             :disabled="ctx.sharing.value"
             @keyup.enter="ctx.search()"
@@ -635,6 +638,79 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
   }
   .cts-actions {
     flex-wrap: wrap;
+  }
+}
+
+/* 嵌进列表工具栏的紧凑形态：收起态保持关键字、日期区间、动作同一行；
+   展开的附加条件按两列铺开，窄容器再降为单列。 */
+.cts-wrap--toolbar {
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+}
+.cts-wrap--toolbar .cts-grid {
+  grid-template-columns: minmax(140px, 420px) minmax(220px, 260px) max-content;
+  gap: 6px;
+  padding: 0;
+}
+.cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) {
+  justify-content: flex-end;
+}
+.cts-wrap--toolbar .cts-grid--expanded {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  padding: 2px 0 0;
+}
+.cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) .cts-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.cts-wrap--toolbar .cts-grid--expanded .cts-cell--end {
+  grid-column: 1 / -1;
+  padding-top: 6px;
+}
+.cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) .cts-cell--end {
+  grid-column: auto;
+}
+.cts-wrap--toolbar .cts-keyword-cell,
+.cts-wrap--toolbar .cts-item-body {
+  min-width: 0;
+}
+.cts-wrap--toolbar .cts-keyword,
+.cts-wrap--toolbar .cts-date-range {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.cts-wrap--toolbar .cts-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+@container cts (max-width: 560px) {
+  .cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 230px);
+  }
+  .cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) .cts-cell--end {
+    grid-column: 1 / -1;
+  }
+}
+@container cts (max-width: 600px) {
+  .cts-wrap--toolbar .cts-grid--expanded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container cts (max-width: 480px) {
+  .cts-wrap--toolbar .cts-grid:not(.cts-grid--expanded) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 }
 </style>
