@@ -271,21 +271,23 @@ const rows = computed(() => props.ctx.list.value);
 const treeMode = computed(() => props.ctx.pageSetting.value?.tree === true);
 const tableRows = computed(() => (treeMode.value ? buildTreeRows(rows.value as Record<string, unknown>[]) : rows.value));
 const tableRowKey = computed(() => (treeMode.value ? 'id' : undefined));
-const flags = computed(() =>
-  resolveGridFlags(
+const flags = computed(() => {
+  // 分享页只提供只读列表，详情和业务动作接口不对匿名开放，整列操作与勾选都不渲染
+  const sharing = props.ctx.sharing.value;
+  return resolveGridFlags(
     {
-      selection: props.selection,
+      selection: sharing ? false : props.selection,
       indexColumn: props.indexColumn,
-      rowActions: props.rowActions,
-      doubleClickEdit: props.doubleClickEdit,
+      rowActions: sharing ? false : props.rowActions,
+      doubleClickEdit: sharing ? false : props.doubleClickEdit,
     },
     props.ctx.pageSetting.value,
     {
       update: permissions.canUpdate.value,
       delete: permissions.canDelete.value,
     },
-  ),
-);
+  );
+});
 const lov = useCubeTableLov(
   () => columns.value,
   () => rows.value,

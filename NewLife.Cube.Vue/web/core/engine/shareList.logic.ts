@@ -2,6 +2,12 @@ import type { ListShareResult } from './types';
 
 const CREDENTIAL = /^(share|token|access_token|refresh_token|authorization|act)$/i;
 
+/** 从路由查询里读取分享凭据。数组取第一项，空值或非字符串视为没有 */
+export function readShareToken(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === 'string' ? raw : '';
+}
+
 /** 列表请求里不能带上的凭据参数 */
 export function stripCredentialParams(params: Record<string, unknown>): Record<string, unknown> {
   const next: Record<string, unknown> = {};

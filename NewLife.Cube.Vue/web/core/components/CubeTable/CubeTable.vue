@@ -148,13 +148,17 @@ const helpInfo = computed(() =>
 
 const slots = useSlots();
 /** 新增固定在表格工具栏最左侧；页头不再承接新增按钮 */
-const toolbarFlags = computed(() => ({
-  add: props.showAdd,
-  batchDelete: props.showBatchDelete,
-  importFile: props.showImport,
-  exportFile: props.showExport,
-  advanced: props.showAdvanced,
-}));
+const toolbarFlags = computed(() => {
+  // 分享页只提供只读列表：写入口、导出、导入和高级菜单都依赖登录接口
+  const sharing = ctx.sharing.value;
+  return {
+    add: sharing ? false : props.showAdd,
+    batchDelete: sharing ? false : props.showBatchDelete,
+    importFile: sharing ? false : props.showImport,
+    exportFile: sharing ? false : props.showExport,
+    advanced: sharing ? false : props.showAdvanced,
+  };
+});
 const actions = useCubeTableActions(ctx, {
   confirmDelete: props.confirmDelete === undefined ? undefined : () => props.confirmDelete === true,
   exportFormat: () => props.exportFormat,

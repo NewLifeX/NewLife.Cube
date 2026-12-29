@@ -23,6 +23,7 @@ import {
   hasMatchingCustomView,
 } from '@newlifex/cube-vue/core/utils/menuRoutes';
 import { probeEntityPage } from '@newlifex/cube-vue/core/utils/entityPage';
+import { readShareToken } from '@newlifex/cube-vue/core/engine/shareList.logic';
 import FrameworkAutoPage from '@newlifex/cube-vue/core/views/AutoPage.vue';
 import FrameworkPageNotFound from './PageNotFound.vue';
 
@@ -89,6 +90,13 @@ watch(
       customViewComponent.value = defineAsyncComponent(
         resolvePageComponent(path) as () => Promise<Component>,
       );
+      return;
+    }
+
+    // 匿名分享页没有菜单可探测，也不能请求需要登录的 /meta。
+    // 直接渲染通用列表页，元数据由引擎凭 X-Share 从 /shared/meta 获取。
+    if (readShareToken(route.query.token)) {
+      entityPageComponent.value = FrameworkAutoPage as Component;
       return;
     }
 

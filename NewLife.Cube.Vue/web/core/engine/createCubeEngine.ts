@@ -387,8 +387,8 @@ export function createCubeEngine(
     ui.value = normalized.ui;
     charts.value = normalized.charts;
     cards.value = normalized.cards;
-    lockSharedPage();
     toolbarItems.value = filterToolbarItems(meta?.toolbar ?? [], preset?.toolbar);
+    lockSharedPage();
 
     // 树形列表：分页会把父节点裁掉导致树不完整，改为一次取足够多的行
     if (normalized.setting.tree && sizePerPage.value < 1000) sizePerPage.value = 1000;
@@ -438,6 +438,10 @@ export function createCubeEngine(
   function lockSharedPage(): void {
     if (!shareToken.value) return;
     pageSetting.value = { ...pageSetting.value, isReadOnly: true };
+    // 概览卡片、图表和后端工具栏依赖的统计/操作接口不对外开放匿名访问，分享页只保留只读列表
+    cards.value = [];
+    charts.value = [];
+    toolbarItems.value = [];
     // 分享链接自带创建时的查询条件，接收者无权改。落进搜索模型后就地禁用条件控件，
     // 也让分页/刷新沿用同一份条件，不必依赖接收者重新填写。
     lockedQuery = {};

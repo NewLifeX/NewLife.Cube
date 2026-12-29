@@ -8,6 +8,7 @@ import { getUrlHashToken } from '../utils/token';
 import { registerMenuRoutes } from '../utils/menuRoutes';
 import { getConfig } from '../configure';
 import { addFrameworkRoute, bindRoutePriority } from './routeOverride';
+import { readShareToken } from '../engine/shareList.logic';
 
 // 创建路由实例：支持通过配置显式指定 hash / history 模式；未配置时默认 history（createWebHistory）
 const routerConfig = getConfig();
@@ -62,6 +63,10 @@ router.beforeEach(async (to, _from, next) => {
     return next({ path: to.path, query: to.query });
   }
 
+  // 分享链接的凭据在 /shared 接口校验，直接进入只读页，不依赖本机登录态，
+  // 也不必等待微应用路由和菜单加载；本机遗留的过期令牌不能把接收者送回登录页。
+  if (readShareToken(to.query.token)) return next();
+
   if (!isRoutesInitialized() && to.path === '/loading') {
     // 如果是加载页面，直接放行
     return next();
@@ -83,7 +88,7 @@ router.beforeEach(async (to, _from, next) => {
 
   // 判断路由是否需要认证（根据路由元信息）
   // 使用可选链和空值合并运算符，如果meta或auth未定义，默认需要认证
-  const requireAuth = to.meta?.auth ?? true;
+  const requireAuth = to.meta?.auth !== false;
 
   // 如果已经在登录页且要去的也是登录页，直接放行
   if (to.path === loginPageUrl) {

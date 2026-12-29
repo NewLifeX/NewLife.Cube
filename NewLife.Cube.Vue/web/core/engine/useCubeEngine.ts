@@ -14,6 +14,7 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { createCubeEngine } from './createCubeEngine';
 import { shouldResetPageForQuery } from './logic';
+import { readShareToken } from './shareList.logic';
 import type {
   CubeEngineContext,
   CubeEngineDeps,
@@ -138,12 +139,6 @@ export function createDefaultCubeEngineDeps(): CubeEngineDeps {
       info: (message: string) => ElMessage.info(message),
     },
   };
-}
-
-/** 路由上的分享凭据。数组取第一项，其它类型视为没有 */
-function readShareToken(value: unknown): string {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return typeof raw === 'string' ? raw : '';
 }
 
 /** 分享链接里的查询条件：去掉分页与凭据，其余原样作为锁定条件 */

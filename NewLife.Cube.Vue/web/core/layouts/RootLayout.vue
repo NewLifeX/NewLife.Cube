@@ -9,6 +9,7 @@ import { useMenuStore } from '../stores/menu';
 import { useTabsStore } from '../stores/tabs';
 import { getUrlHashToken, getAccessToken } from '../utils/token';
 import { toPascalCase } from '../utils/url';
+import { readShareToken } from '../engine/shareList.logic';
 import { useLayout } from '../composables/useLayout';
 import TabsView from '../components/TabsView.vue';
 import AiAssistant from '../components/ai/AiAssistant.vue';
@@ -30,6 +31,9 @@ const MainLayout = computed(() => currentComponent.value ?? VueLayout);
 // 使用计算属性获取响应式的 meta 对象
 const meta = computed(() => route.meta);
 
+/** 分享页：只渲染只读内容，避免壳层请求登录接口导致跳转 */
+const shareOnly = computed(() => !!readShareToken(route.query.token));
+
 const {
   auth: { reLoginParams },
 } = getConfig();
@@ -37,7 +41,7 @@ const loginPageUrl = reLoginParams?.loginPageUrl || '/login';
 
 /** AI 助手：登录后所有布局页面显示（AISwitch 由组件读取服务端配置控制），登录页与无布局页不显示 */
 const showAi = computed(
-  () => route.matched.length > 0 && route.path !== loginPageUrl && meta.value.layout !== false,
+  () => route.matched.length > 0 && route.path !== loginPageUrl && meta.value.layout !== false && !shareOnly.value,
 );
 
 /**
@@ -77,6 +81,7 @@ watch(
     if (
       newRoute.path !== loginPageUrl &&
       newRoute.meta?.layout !== false &&
+      !shareOnly.value &&
       newRoute.path !== '/' // 根路径由首页标签单独处理
     ) {
       tabsStore.addTab(newRoute);
@@ -105,8 +110,10 @@ onBeforeMount(() => {
 });
 
 onMounted(async () => {
-  // 登录页、loading 页等不需要认证的页面，无需获取用户信息和菜单
-  if (route.path === loginPageUrl || route.meta?.auth === false) {
+  // 登录页、loading 页、分享页等不需要认证的页面，无需获取用户信息和菜单。
+  // 首屏路由尚未解析完成时 route.query 可能为空，分享凭据直接读地址栏，避免先发 /Auth/Info。
+  const initialShare = typeof window !== 'undefined' && !!readShareToken(new URLSearchParams(window.location.search).get('token'));
+  if (route.path === loginPageUrl || route.meta?.auth === false || shareOnly.value || initialShare) {
     return;
   }
   // 未登录时（无 token）不请求用户信息和菜单，避免 401 未授权报错弹窗
@@ -136,6 +143,15 @@ onMounted(async () => {
   <!-- 无布局 -->
   <template v-else-if="meta.layout === false">
     <slot />
+  </template>
+
+  <!-- 匿名分享页：只读列表独立呈现，不挂需要登录态的侧栏、顶栏与通知 -->
+  <template v-else-if="shareOnly">
+    <div class="share-only">
+      <div class="share-only-content">
+        <slot />
+      </div>
+    </div>
   </template>
 
   <!-- 布局 -->
@@ -179,3 +195,35 @@ onMounted(async () => {
   <!-- AI 助手悬浮球：全局单实例，路由切换时由组件内部按页面隔离会话 -->
   <AiAssistant v-if="showAi" :page="aiPage.page" :mode="aiPage.mode" :id="aiId" :query="aiQuery" :url="aiTarget" />
 </template>
+
+<style scoped>
+.share-only {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--el-bg-color-page);
+  color: var(--el-text-color-primary);
+  font-family: var(--el-font-family);
+  font-size: var(--el-font-size-base);
+}
+
+.share-only-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--cube-layout-content-padding);
+  overflow: auto;
+  background: var(--el-bg-color-page);
+}
+
+@media (max-width: 760px) {
+  .share-only-content {
+    padding: 16px 14px 22px;
+  }
+}
+</style>
