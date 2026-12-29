@@ -388,7 +388,7 @@ Tabler 覆盖：`--tblr-primary:#206bc4`、`--tblr-primary-rgb:32,107,196`（1.8
 | 缺口 | 现象 | 修复 |
 | --- | --- | --- |
 | 用户菜单能力缺项 | 只有个人信息 / 我的租户 / 系统设置 / 注销，找不到改密与消息 | `_Layout_Header.cshtml` 补「安全中心（改密）/ 通知 / 系统首页」，全部走 `L.T` + Tabler Icons |
-| 页脚模板残留 | 仍输出 Tabler 官方模板的 Documentation / License / Source code 三个 `href="#"` 假链接 | `_Layout_Footer.cshtml` 去掉假链接，改为「帮助文档」（newlifex.com/cube）+「源代码」（GitHub 仓库）+ 版权 + 备案号 |
+| 页脚模板残留 | 仍输出 Tabler 官方模板的 Documentation / License / Source code 三个 `href="#"` 假链接 | `_Layout_Footer.cshtml` 去掉假链接，后台页脚只保留「帮助文档」（newlifex.com/cube）+「源代码」（GitHub 仓库）与运行信息；版权与备案由首页、登录页的 `_Footer` 展示 |
 | 表格档位不跟随 | `CubeSetting.TableStyle/TableDensity` 只有 ACE 消费，Tabler 不响应 | `_Layout.cshtml` 按同一规范化规则注入 `cube-table-light\|standard\|grid`、`cube-density-compact\|normal`；`cube-tabler.css` 补轻量/网格两档与适中行高 |
 | 设置中心页签 | 页签容器无卡片样式，选中态不明显 | `cube-tabler.css` 为 `_Object_Nav` 的 `.navbar` 补卡片、圆角与主色选中态 |
 
