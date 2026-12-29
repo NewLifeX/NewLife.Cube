@@ -24,7 +24,8 @@
   - @newlifex/cube 的类型定义
 -->
 <template>
-  <AuthShell
+  <component
+    :is="shellComponent"
     :title="activeTab === 'register' ? t('login.tabRegister') : t('login.formHeading')"
     :description="t('login.formDescription')"
     :eyebrow="t('login.welcomeEyebrow')"
@@ -32,6 +33,10 @@
     heading-id="login-form-heading"
     :background-image="backgroundImage"
     :loading="loading"
+    :showcase-class="showcaseClass"
+    :panel-class="panelClass"
+    :body-class="bodyClass"
+    :body-style="bodyStyle"
     @language-change="reloadSiteConfig"
   >
     <template #top>
@@ -302,11 +307,12 @@
             {{ configError }}
           </div>
 
-  </AuthShell>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import type { Component, CSSProperties } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessage, ElMessageBox, ElOption, ElSelect } from 'element-plus';
@@ -337,6 +343,21 @@ const router = useRouter();
 const config = getConfig();
 const siteStore = useSiteStore();
 const { t, locale } = useI18n();
+
+const props = defineProps<{
+  /** 自定义认证壳层组件；登录、注册及提交逻辑仍由本组件统一持有 */
+  shellComponent?: Component;
+  /** 自定义左侧品牌区 class */
+  showcaseClass?: string | string[] | Record<string, boolean>;
+  /** 自定义右侧表单面板 class */
+  panelClass?: string | string[] | Record<string, boolean>;
+  /** 自定义 div.login-body class */
+  bodyClass?: string | string[] | Record<string, boolean>;
+  /** 自定义 div.login-body 内联样式 */
+  bodyStyle?: CSSProperties;
+}>();
+
+const shellComponent = computed<Component>(() => props.shellComponent || AuthShell);
 
 /** 租户标识：登录链接可通过 ?tenant={id|code|name} 指定，未指定时由服务端按当前上下文解析 */
 const tenant = computed<string | undefined>(() => {

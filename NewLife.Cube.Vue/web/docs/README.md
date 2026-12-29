@@ -9,6 +9,7 @@
 | 项目要往哪里演进，AI 应如何选择实现路径？ | [product/vision-and-roadmap.md](./product/vision-and-roadmap.md) 与 [guides/ai-iteration.md](./guides/ai-iteration.md) |
 | 这是怎样的项目，如何启动？         | [architecture/overview.md](./architecture/overview.md) 与 [guides/getting-started.md](./guides/getting-started.md) |
 | 路由、菜单和应用是怎样协作的？     | [architecture/routing.md](./architecture/routing.md)                                                               |
+| 如何配置或定制登录页外壳？         | [guides/customize-page.md](./guides/customize-page.md)（登录页外壳与登录表单）                                    |
 | 配置、请求和状态由谁负责？         | [architecture/state-and-data.md](./architecture/state-and-data.md)                                                 |
 | 新增页面、接口或主题怎样做？       | [guides/](./guides/)                                                                                               |
 | 如何注册和渲染工作台业务部件？     | [guides/workbench-widget.md](./guides/workbench-widget.md)                                                         |

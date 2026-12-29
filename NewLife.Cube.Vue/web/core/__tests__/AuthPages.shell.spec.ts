@@ -7,6 +7,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import ElementPlus from 'element-plus';
+import AuthShell from '../pages/login/AuthShell.vue';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.vue';
 import ActivatePage from '../pages/ActivatePage.vue';
 import i18n from '../i18n';
@@ -37,6 +38,30 @@ async function render(component: typeof ForgotPasswordPage | typeof ActivatePage
 }
 
 describe('认证页共用登录壳层', () => {
+  it('支持只替换登录外壳区域，保留传入的表单内容', () => {
+    const wrapper = mount(
+      AuthShell,
+      {
+        props: {
+          title: '自定义登录',
+          description: '自定义外壳',
+          bodyClass: 'custom-login-body',
+        },
+        slots: {
+          showcase: '<aside class="custom-showcase">自定义品牌区</aside>',
+          body: '<div class="custom-login-body"><div class="custom-form-slot"></div></div>',
+          footer: '<footer class="custom-login-footer">自定义页脚</footer>',
+        },
+        global: { plugins: [ElementPlus, i18n] },
+      },
+    );
+
+    expect(wrapper.find('.custom-showcase').exists()).toBe(true);
+    expect(wrapper.find('.custom-login-body').exists()).toBe(true);
+    expect(wrapper.find('.custom-login-footer').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('找回密码页渲染 AuthShell + 账号验证码表单，入口钩子保留', async () => {
     const wrapper = await render(ForgotPasswordPage);
 

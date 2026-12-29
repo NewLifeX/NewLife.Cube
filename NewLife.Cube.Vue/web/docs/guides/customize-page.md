@@ -2,6 +2,110 @@
 
 默认 CRUD 页面由框架 `core/views/index.vue` 渲染单个 `<CubeTable />` 组合而成。`CubeTable` 整合搜索、工具栏、表格、分页、新增/编辑弹窗，并开放**具名插槽**供业务应用定制。只需替换局部功能时，用插槽覆盖，避免复制列表或表单整页。
 
+## 登录页外壳与登录表单
+
+登录页是独立认证流程，不使用本页的 `CubeTable` 插槽。组件边界如下：
+
+| 组件 | 职责 |
+| --- | --- |
+| `core/pages/LoginPage.vue` | 站点配置、租户、登录/注册/MFA/OAuth、验证码与提交逻辑 |
+| `core/pages/LoginForm.vue` | 密码登录表单和前端校验 |
+| `core/pages/RegisterForm.vue` | 注册表单、注册校验与发码 |
+| `core/pages/login/AuthShell.vue` | 品牌展示区、右侧表单面板、页脚及默认外壳 |
+
+推荐优先只定制外壳，不复制登录逻辑。
+
+### 后台品牌配置
+
+登录页面会读取匿名接口 `/Cube/Site`：
+
+- 系统名 / 租户名：品牌名称
+- 租户 Logo 或 `LoginLogo`：左侧 Logo
+- `LoginTip`：左侧品牌说明
+- `LoginBackground`：左侧背景图
+- `Copyright` / `Registration`：版权与备案信息
+- `EnableLanguageSwitch`：语言切换入口
+
+主标语、欢迎语、登录标题、标签等界面文案来自：
+
+- `core/i18n/index.ts`：登录标题、欢迎语、主标语
+- `core/i18n/skin.ts`：副标题、标签、登录说明和表单占位文案
+
+可在应用初始化时覆盖词表：
+
+```ts
+import i18n from '@newlifex/cube-vue/core/i18n';
+
+i18n.global.mergeLocaleMessage('zh-CN', {
+  'login.brandSubtitle': 'XX 用户中心',
+  'login.workspaceBadge': '企业统一身份平台',
+  'login.brandTagline': '安全接入，协同工作',
+  'login.welcomeEyebrow': '欢迎登录',
+  'login.formHeading': '登录 XX 管理平台',
+  'login.formDescription': '请输入账号密码，进入工作台。',
+  'login.brandDescription': '统一成员、权限、应用与审计入口。',
+});
+```
+
+### 只调整默认壳层容器
+
+将类名或内联样式传给 `LoginPage`：
+
+```vue
+<LoginPage
+  showcase-class="custom-showcase"
+  panel-class="custom-panel"
+  body-class="custom-login-body"
+  :body-style="{ padding: '12px' }"
+/>
+```
+
+对应容器不会替换登录表单，`LoginPage` 仍负责所有登录提交逻辑。
+
+### 替换整个认证壳层
+
+自定义组件只负责品牌区和外部布局，继续渲染框架传入的表单插槽：
+
+```vue
+<!-- CustomAuthShell.vue -->
+<template>
+  <main class="custom-login-layout">
+    <aside class="custom-login-showcase">
+      <h2>XX 统一工作台</h2>
+    </aside>
+    <section class="custom-login-panel">
+      <div class="login-body">
+        <slot name="top" />
+        <slot />
+      </div>
+    </section>
+  </main>
+</template>
+```
+
+```vue
+<!-- CustomLoginPage.vue -->
+<script setup lang="ts">
+import LoginPage from '@newlifex/cube-vue/core/pages/LoginPage.vue';
+import CustomAuthShell from './CustomAuthShell.vue';
+</script>
+
+<template>
+  <LoginPage :shell-component="CustomAuthShell" />
+</template>
+```
+
+使用默认 `AuthShell` 时可用：
+
+- `#showcase`：替换左侧品牌区
+- `#utility`：替换语言工具区
+- `#body`：替换右侧 `.login-body`
+- `#heading`：替换标题和说明
+- `#footer`：替换页脚
+- 默认插槽：登录、注册及附属表单
+
+如需整页接管 `/login`，使用 `initApp({ externalRoutes })` 覆盖同名路由；规则见 [路由覆盖文档](../architecture/routing.md)。完整配置说明见根目录的 [SPA 自定义登录与启动页](../../../../Doc/SPA-自定义登录与启动页.md)。
+
 ## 先试页面呈现配置（preset）
 
 只调整列名、列序、默认显隐、搜索条件或表格开关（操作列宽、树形默认折叠）时，先注册 `registerPagePreset`，不要新建页面或整块插槽：
