@@ -11,6 +11,7 @@ type AuditLogLocale = 'zh-CN' | 'zh-TW' | 'en-US';
 export const auditLogMessages: Record<AuditLogLocale, Record<string, string>> = {
   'zh-CN': {
     'auditLog.title': '审计日志',
+    'auditLog.pageHelp': '查看系统关键操作记录；筛选即时生效，点击记录可在右侧核对结构化变更与原始证据。',
     'auditLog.readonly': '只读留痕',
     'auditLog.readonlyHint': '系统自动记录关键操作，任何人都不能删除、修改或伪造操作日志。',
     'auditLog.refresh': '刷新',
@@ -109,6 +110,7 @@ export const auditLogMessages: Record<AuditLogLocale, Record<string, string>> = 
   },
   'zh-TW': {
     'auditLog.title': '稽核日誌',
+    'auditLog.pageHelp': '檢視系統關鍵操作紀錄；篩選即時生效，點擊紀錄可在右側核對結構化變更與原始證據。',
     'auditLog.readonly': '唯讀留痕',
     'auditLog.readonlyHint': '系統自動記錄關鍵操作，任何人都不能刪除、修改或偽造操作日誌。',
     'auditLog.refresh': '重新整理',
@@ -207,6 +209,8 @@ export const auditLogMessages: Record<AuditLogLocale, Record<string, string>> = 
   },
   'en-US': {
     'auditLog.title': 'Audit log',
+    'auditLog.pageHelp':
+      'Review key system activity. Filters apply immediately; select a record to inspect structured changes and original evidence on the right.',
     'auditLog.readonly': 'Read-only trail',
     'auditLog.readonlyHint':
       'Critical actions are recorded automatically. Operation logs cannot be deleted, edited, or forged.',

@@ -257,6 +257,9 @@ describe('审计日志专用页面', () => {
     const refresh = toolbar.find('[data-testid="audit-refresh"]');
     expect(refresh.exists()).toBe(true);
     expect(refresh.text()).toContain('刷新');
+    const help = toolbar.find('[data-role="page-help"]');
+    expect(help.exists()).toBe(true);
+    expect(help.attributes('aria-label')).toContain('页面说明');
 
     expect(wrapper.find('[data-testid="audit-stat-total"]').text()).toContain('1,744');
     expect(wrapper.find('[data-testid="audit-stat-failed"]').text()).toContain('880');

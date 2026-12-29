@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import PageHelpButton from '@newlifex/cube-vue/core/views/components/PageHelpButton.vue';
 import {
   ArrowDown,
   CircleCheckFilled,
@@ -129,6 +130,7 @@ function onPageSizeChange(next: number): void {
           <el-icon aria-hidden="true"><ArrowDown /></el-icon>
           <span>{{ t('auditLog.expandOverview') }}</span>
         </button>
+        <PageHelpButton :title="t('auditLog.title')" :description="t('auditLog.pageHelp')" />
         <el-tooltip :content="t('auditLog.readonlyHint')" placement="bottom-end" :show-after="250">
           <span
             class="audit-ledger__readonly"
