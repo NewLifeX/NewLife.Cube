@@ -32,6 +32,16 @@ public class MenuDisplayNameTests
         Assert.Equal("我的用户", MenuHelper.GetDisplayName(menu));
     }
 
+    [Fact(DisplayName = "菜单显示 - 简体中文下残留英文词条名按当前语言刷新")]
+    public void StaleEnglishDisplayNameTranslatesInSourceLanguage()
+    {
+        var menu = CreateMenu("Dashboard", LogControllerName);
+
+        using var _ = new CultureScope("zh-Hans");
+
+        Assert.Equal("工作台", MenuHelper.GetDisplayName(menu));
+    }
+
     [Fact(DisplayName = "菜单显示 - 中文源文在其它语言下查 menu 词条")]
     public void ChineseSourceTranslatesByMenuKey()
     {

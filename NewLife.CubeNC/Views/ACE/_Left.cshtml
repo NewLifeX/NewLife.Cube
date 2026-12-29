@@ -30,15 +30,17 @@
         // 菜单树对象每次请求都会重建，不能按引用比较 menus[0]
         // 同一请求内 _Left_Item 会重建菜单树对象，首组标记必须按 Id 判断
         var isFirst = expandFirst && menu.Id == firstId && childs.Count > 0;
+        var url = menu.Url.IsNullOrEmpty() ? "" : Url.Content(menu.Url);
+        var target = menu.NewWindow ? "_blank" : "main";
         <li class="@(isFirst ? "active open" : "")">
-            <a href="#" class="dropdown-toggle" title="@menu.DisplayName">
-                <i class="menu-icon fa @ico"></i>
-                <span class="menu-text">@menu.DisplayName</span>
-
-                <b class="arrow fa fa-angle-down"></b>
-            </a>
             @if (childs.Count > 0)
             {
+                <a href="#" class="dropdown-toggle" title="@menu.DisplayName">
+                    <i class="menu-icon fa @ico"></i>
+                    <span class="menu-text">@menu.DisplayName</span>
+
+                    <b class="arrow fa fa-angle-down"></b>
+                </a>
                 <b class="arrow"></b>
 
                 <ul class="@(isFirst ? "submenu nav-show" : "submenu nav-hide")" style="display:@(isFirst ? "block" : "none");">
@@ -47,6 +49,13 @@
                         @await Html.PartialAsync("_Left_Item", menu2)
                     }
                 </ul>
+            }
+            else
+            {
+                <a href="@url" target="@target" data-url="@url" data-title="@menu.DisplayName" title="@menu.DisplayName">
+                    <i class="menu-icon fa @ico"></i>
+                    <span class="menu-text">@menu.DisplayName</span>
+                </a>
             }
         </li>
     }

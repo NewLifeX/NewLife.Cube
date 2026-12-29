@@ -283,3 +283,13 @@
     font-size: 14px;
     letter-spacing: .2px;
 }
+
+/* 深色顶栏上的通知铃铛：共享分片不依赖外层导航类，这里补齐图标与悬停颜色 */
+.layui-header .cube-notify-toggle {
+    color: rgba(255, 255, 255, .72);
+}
+
+.layui-header .cube-notify-toggle:hover,
+.layui-header .cube-notify-toggle:focus {
+    color: #fff;
+}

@@ -325,7 +325,7 @@
 
                 // 通知带业务链接时给出“前往处理”，卡片本身仍是就地展开速览
                 var link = li.getAttribute('data-link');
-                if (link) {
+                if (link && !li.querySelector('.cube-notify-go')) {
                     var go = document.createElement('div');
                     go.className = 'cube-notify-go';
                     var a = document.createElement('a');

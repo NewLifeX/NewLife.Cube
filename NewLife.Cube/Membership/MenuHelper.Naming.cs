@@ -190,8 +190,10 @@ public static partial class MenuHelper
         var stored = menu.DisplayName;
         var source = GetSourceName(menu);
 
-        // 源文语言界面：直接显示库值，管理员改过的名字在这一种语言下生效
-        if (!stored.IsNullOrEmpty() && !source.IsNullOrEmpty() && IsSourceLanguage(Localization.Culture, source)) return stored;
+        // 源文语言界面：优先显示库值，管理员改过的名字在这一种语言下生效；
+        // 库值若仍是改名前残留的英文词条（例如 Dashboard），命中当前语言词表时按当前语言刷新
+        if (!stored.IsNullOrEmpty() && !source.IsNullOrEmpty() && IsSourceLanguage(Localization.Culture, source))
+            return Translate(stored) ?? stored;
 
         // 手工菜单（无 FullName）或类型已不存在：库值命中词条则翻译，否则原样显示
         if (source.IsNullOrEmpty())

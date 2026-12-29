@@ -351,8 +351,20 @@
         if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
         if ((e.key || '').toLowerCase() !== 'k') return;
 
-        var input = document.querySelector('.cube-menu-search-input');
-        if (!input || input.disabled || input.readOnly) return;
+        var input = null;
+        var fallback = null;
+        var boxes = document.querySelectorAll('.cube-menu-search');
+        for (var i = 0; i < boxes.length; i++) {
+            var box = boxes[i];
+            if (box.offsetParent === null) continue;
+            var candidate = box.querySelector('.cube-menu-search-input');
+            if (!candidate || candidate.disabled || candidate.readOnly) continue;
+            // Tabler 宽屏同时提供顶栏与侧栏搜索，快捷键提示在顶栏，优先聚焦顶栏可见输入框
+            if (!box.closest('.navbar-vertical')) { input = candidate; break; }
+            if (!fallback) fallback = candidate;
+        }
+        input = input || fallback;
+        if (!input) return;
 
         e.preventDefault();
         input.focus();

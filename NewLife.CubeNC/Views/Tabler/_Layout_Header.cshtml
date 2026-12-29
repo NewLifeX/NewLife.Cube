@@ -35,7 +35,7 @@
         </h1>
         <div class="navbar-nav flex-row order-md-last align-items-center ms-auto">
             @* 菜单搜索：整页导航外壳直接跳转目标页；Ctrl+K 聚焦 *@
-            <ul class="list-unstyled mb-0">
+            <ul class="list-unstyled mb-0 d-none d-xl-flex">
                 @await Html.PartialAsync("_MenuSearch", "page")
             </ul>
             <div class="nav-item ms-2">
