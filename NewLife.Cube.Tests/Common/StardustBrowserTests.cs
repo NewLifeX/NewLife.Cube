@@ -430,6 +430,61 @@ public class StardustBrowserTests
         }
     }
 
+    [Fact(DisplayName = "星尘浏览器_HTTPS入口页跳过HTTP loader避免混合内容")]
+    public async Task SecurePage_WithHttpServer_SkipsInjection()
+    {
+        using var scope = new Scope(NewCube(server: "http://star.example.com:6600"));
+        var (app, client) = await StartAsync();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/");
+            request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+            var rs = await client.SendAsync(request);
+            var html = await rs.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, rs.StatusCode);
+            Assert.Contains("<div id=\"app\"></div>", html);
+            Assert.DoesNotContain("loader.js", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("data-stardust", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("name=\"traceparent\"", html, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            await StopAsync(app, client);
+        }
+    }
+
+    [Fact(DisplayName = "星尘浏览器_HTTPS入口页保留HTTPS loader")]
+    public async Task SecurePage_WithHttpsServer_Injects()
+    {
+        using var scope = new Scope(NewCube(server: "https://star.example.com:6600"));
+        var (app, client) = await StartAsync();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/");
+            request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+            var rs = await client.SendAsync(request);
+            var html = await rs.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, rs.StatusCode);
+            Assert.Contains("<script src=\"https://star.example.com:6600/loader.js\"", html);
+            Assert.Contains("data-stardust-app=\"MyWeb\"", html);
+        }
+        finally
+        {
+            await StopAsync(app, client);
+        }
+    }
+
+    [Fact(DisplayName = "星尘浏览器_解析配置时在HTTPS页面拦截HTTP服务地址")]
+    public void Resolve_HttpsPage_WithHttpServer_ReturnsNull()
+    {
+        var cube = NewCube(server: "http://star.example.com:6600");
+
+        Assert.Null(CubeStardustBrowser.Resolve(cube, "https"));
+        Assert.NotNull(CubeStardustBrowser.Resolve(cube, "http"));
+    }
+
     [Fact(DisplayName = "星尘浏览器_中转模式只额外注入mode")]
     public async Task Relay_InjectsModeOnly()
     {

@@ -80,7 +80,7 @@ public static class CubeSkinService
         context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
         context.Response.ContentType = "text/html; charset=utf-8";
 
-        var config = CubeStardustBrowser.Resolve(CubeSetting.Current);
+        var config = CubeStardustBrowser.Resolve(CubeSetting.Current, CubeStardustBrowser.GetRequestScheme(context.Request));
         if (config == null)
         {
             // 未启用或配置不全：原样输出 index.html

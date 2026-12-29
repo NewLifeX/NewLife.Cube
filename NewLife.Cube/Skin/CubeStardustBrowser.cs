@@ -37,10 +37,11 @@ internal static class CubeStardustBrowser
         public Boolean Relay { get; init; }
     }
 
-    /// <summary>解析有效配置。未启用或缺少 AppId/Server 时返回空，并只记录一次告警</summary>
+    /// <summary>解析有效配置。未启用、缺少 AppId/Server，或 HTTPS 入口页指向非 HTTPS 服务时返回空；缺少 AppId 时只记录一次告警</summary>
     /// <param name="setting">魔方设置</param>
+    /// <param name="pageScheme">入口页协议。HTTPS 页面不允许加载 HTTP 脚本，避免被浏览器按混合内容拦截</param>
     /// <returns>有效配置；不可注入时为空</returns>
-    public static BrowserConfig? Resolve(CubeSetting? setting)
+    public static BrowserConfig? Resolve(CubeSetting? setting, String? pageScheme = null)
     {
         if (setting == null || !setting.StardustBrowserEnabled) return null;
 
@@ -49,6 +50,12 @@ internal static class CubeStardustBrowser
         var server = FirstNonEmpty(setting.StardustBrowserServer, star?.Server)?.TrimEnd('/');
         // 默认开启，但只有真正接入星尘的应用才注入；未配置服务地址时静默跳过，避免普通魔方站点刷告警
         if (server.IsNullOrEmpty()) return null;
+        // HTTPS 页面加载 HTTP loader 会被浏览器拦截，既打不开脚本又在控制台报混合内容错误。
+        // 非 HTTPS 的星尘服务无法从安全上下文使用，直接按未配置处理，等接入 HTTPS 服务后再启用。
+        if (String.Equals(pageScheme, "https", StringComparison.OrdinalIgnoreCase) &&
+            !server.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+            !server.StartsWith("//", StringComparison.Ordinal))
+            return null;
 
         if (appId.IsNullOrEmpty())
         {
@@ -106,6 +113,15 @@ internal static class CubeStardustBrowser
 
         var parts = value.Split('-');
         return !parts[1].All(e => e == '0') && !parts[2].All(e => e == '0');
+    }
+
+    /// <summary>读取入口页协议。反向代理终止 TLS 时优先取首个 X-Forwarded-Proto，否则使用请求协议</summary>
+    /// <param name="request">当前 HTTP 请求</param>
+    /// <returns>https 或 http 等协议名</returns>
+    public static String GetRequestScheme(HttpRequest request)
+    {
+        var forwarded = FirstHeader(request, "X-Forwarded-Proto");
+        return !forwarded.IsNullOrEmpty() ? forwarded : request.Scheme;
     }
 
     /// <summary>向入口页注入 traceparent meta 与星尘 loader。已有 data-stardust-app 时不重复注入 loader</summary>
