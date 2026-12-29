@@ -638,13 +638,13 @@ async function applyLoginResult(
       captchaImage?: string;
       captchaUrl?: string;
     } | null;
-    if (data?.captchaId) {
+    const captchaId = typeof data?.captchaId === 'string' ? data.captchaId.trim() : '';
+    const captchaImage = data?.image || data?.captchaImage || data?.captchaUrl || '';
+    if (captchaId && captchaImage) {
       // Cube 标准字段为 image，兼容历史 captchaImage；captchaUrl 仅作旧后端兜底地址。
-      captcha.value = {
-        captchaId: data.captchaId,
-        image: data.image || data.captchaImage || data.captchaUrl || '',
-      };
+      captcha.value = { captchaId, image: captchaImage };
     } else {
+      // 部分旧接口可能只返回 code=-6，没有验证码载荷；补取一次验证码，避免登录页无验证码可输入。
       await loadCaptcha();
     }
     ElMessage.warning(res.message || t('login.captchaRequired'));
@@ -722,8 +722,22 @@ async function handleLogin(payload: { username: string; password: string; rememb
     captchaCode.value = '';
     if (res.code === 0) captcha.value = null;
   } catch (err: unknown) {
-    const response = (err as { response?: { code?: number; data?: unknown } } | null)?.response;
-    if (response?.code === 449) {
+    const error = err as {
+      code?: number;
+      data?: unknown;
+      message?: string;
+      response?: { code?: number; data?: unknown; message?: string };
+    } | null;
+    const axiosResponse = error?.response;
+    const axiosData = axiosResponse?.data;
+    const response = axiosResponse?.code !== undefined
+      ? axiosResponse
+      : axiosData && typeof axiosData === 'object' && 'code' in axiosData
+        ? axiosData as { code?: number; data?: unknown; message?: string }
+        : error?.code !== undefined
+          ? error
+          : undefined;
+    if (response?.code === -6 || response?.code === 449) {
       await applyLoginResult(
         response as Awaited<ReturnType<typeof loginByPassword>>,
         payload.username,

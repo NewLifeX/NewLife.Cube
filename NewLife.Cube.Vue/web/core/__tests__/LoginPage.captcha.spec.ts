@@ -108,6 +108,61 @@ describe('LoginPage 图片验证码登录', () => {
     expect(wrapper.find('.captcha-image').attributes('src')).toBe('/captcha/old.png');
   });
 
+  it('收到只有 code=-6 时自动获取一次验证码', async () => {
+    h.loginByPassword.mockResolvedValueOnce({
+      code: -6,
+      message: '需要验证码',
+      data: null,
+    });
+    const wrapper = await mountPage();
+    const vm = wrapper.vm as unknown as {
+      handleLogin: (payload: { username: string; password: string }) => Promise<void>;
+    };
+
+    await vm.handleLogin({ username: 'admin', password: 'pwd' });
+    await flushPromises();
+
+    expect(h.getCaptcha).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('[data-cy="captcha-code"]').exists()).toBe(true);
+    expect(wrapper.find('.captcha-image').attributes('src')).toBe('data:image/png;base64,preloaded');
+  });
+
+  it('收到只有 captchaId 的 code=-6 时补取验证码图片', async () => {
+    h.loginByPassword.mockResolvedValueOnce({
+      code: -6,
+      message: '需要验证码',
+      data: { captchaRequired: true, captchaId: 'cid-only' },
+    });
+    const wrapper = await mountPage();
+    const vm = wrapper.vm as unknown as {
+      handleLogin: (payload: { username: string; password: string }) => Promise<void>;
+    };
+
+    await vm.handleLogin({ username: 'admin', password: 'pwd' });
+    await flushPromises();
+
+    expect(h.getCaptcha).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('[data-cy="captcha-code"]').exists()).toBe(true);
+  });
+
+  it('异常形态返回 code=-6 时仍自动获取验证码', async () => {
+    h.loginByPassword.mockRejectedValueOnce({
+      code: -6,
+      message: '需要验证码',
+      data: null,
+    });
+    const wrapper = await mountPage();
+    const vm = wrapper.vm as unknown as {
+      handleLogin: (payload: { username: string; password: string }) => Promise<void>;
+    };
+
+    await vm.handleLogin({ username: 'admin', password: 'pwd' });
+    await flushPromises();
+
+    expect(h.getCaptcha).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('[data-cy="captcha-code"]').exists()).toBe(true);
+  });
+
   it('验证码接口非零响应不由登录页重复提示', async () => {
     h.getCaptcha.mockResolvedValueOnce({ code: -1, message: '验证码接口失败', data: null });
     const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => undefined as never);
