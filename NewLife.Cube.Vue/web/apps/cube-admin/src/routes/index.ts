@@ -1,5 +1,8 @@
 import { type RouteRecordRaw } from 'vue-router';
 import { titleOf } from '@newlifex/cube-vue/core/routes';
+import { installAuditLogMessages } from '../views/admin/log/auditLog.messages';
+
+installAuditLogMessages();
 
 /**
  * cube-admin 的静态路由表只承载「需要显式接管」的页面。
@@ -61,6 +64,14 @@ const routes: RouteRecordRaw[] = [
     name: 'admin-role',
     meta: titleOf('role.title'),
     component: () => import('../views/admin/role/index.vue'),
+  },
+
+  // 审计日志（记录账本 + 结构化详情 + 原始证据，元数据动态页无法表达）
+  {
+    path: '/Admin/Log',
+    name: 'admin-log',
+    meta: titleOf('auditLog.title'),
+    component: () => import('../views/admin/log/index.vue'),
   },
 
   // 值集管理（手工「名值定义」的明细配置入口，MVC 侧同为自定义控制器）

@@ -1,13 +1,10 @@
 <template>
   <div class="lov-page">
-    <!-- 页面标题栏 -->
-    <div class="page-header">
-      <h2 class="page-title">{{ t('lovAdmin.title') }}</h2>
-      <el-button type="primary" @click="handleAdd">{{ t('lovAdmin.add') }}</el-button>
-    </div>
-
-    <!-- 搜索栏 -->
+    <!-- 搜索栏：新增固定在操作行最左侧，筛选条件保持一行 -->
     <el-form :inline="true" :model="searchForm" class="search-bar">
+      <el-form-item>
+        <el-button type="primary" data-role="add" @click="handleAdd">{{ t('lovAdmin.add') }}</el-button>
+      </el-form-item>
       <el-form-item :label="t('lovAdmin.keyword')">
         <el-input
           v-model="searchForm.q"
@@ -302,20 +299,6 @@ onMounted(() => loadData());
 <style scoped>
 .lov-page {
   padding: 0;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  margin: 0;
 }
 
 .search-bar {

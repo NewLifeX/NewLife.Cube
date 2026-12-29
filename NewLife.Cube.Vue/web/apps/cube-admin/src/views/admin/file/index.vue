@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FolderAdd, Plus, Refresh } from '@element-plus/icons-vue';
+import PageHelpButton from '@newlifex/cube-vue/core/views/components/PageHelpButton.vue';
 import { fileKindMeta } from './fileKindMeta';
 import { useFileManager } from './useFileManager';
 import DirectoryTree from './components/DirectoryTree.vue';
@@ -22,11 +23,6 @@ onMounted(() => {
 
 <template>
   <div class="file-manager-page">
-    <div class="page-header">
-      <h1>{{ t('fileManager.title') }}</h1>
-      <p>{{ t('fileManager.subtitle') }}</p>
-    </div>
-
     <el-card shadow="never" class="file-card">
       <template #header>
         <div class="card-header">
@@ -48,6 +44,7 @@ onMounted(() => {
             >
               {{ fm.moveMode ? t('fileManager.moveHere') : t('fileManager.pasteHere') }}
             </el-button>
+            <PageHelpButton :title="t('fileManager.title')" :description="t('fileManager.subtitle')" />
             <el-button :loading="fm.loading.list" @click="fm.refresh">
               <el-icon><Refresh /></el-icon>
               {{ t('grid.refresh') }}
@@ -215,22 +212,6 @@ onMounted(() => {
 <style scoped>
 .file-manager-page {
   min-width: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-header h1 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 500;
-}
-
-.page-header p {
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
 }
 
 .card-header {

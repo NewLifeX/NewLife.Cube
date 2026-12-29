@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 test.describe('动态页（/meta 驱动）', () => {
   test('部门列表按元数据渲染', async ({ page }) => {
     await page.goto('/Admin/Department');
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
 
     // 表头数量 >= 5 且存在数据行，说明列由后端元数据下发
     await expect(page.locator('.el-table th').nth(4)).toBeVisible({ timeout: 15000 });
@@ -266,9 +266,8 @@ test.describe('动态页（/meta 驱动）', () => {
     // 前端 catch-all 探测 /meta 后按动态页渲染，页头标题取实体显示名。
     for (const path of ['/Admin/Tenant', '/Admin/TenantUser']) {
       await page.goto(path);
-      const header = page.locator('.list-page-header h1');
-      await expect(header).toBeVisible({ timeout: 20000 });
-      await expect(header).not.toContainText(/404/);
+      await expect(page.locator('h1').first()).toBeAttached({ timeout: 20000 });
+      await expect(page.locator('h1').first()).not.toContainText(/404/);
       await expect(page.locator('.cube-table')).toBeVisible({ timeout: 20000 });
       expect(await page.locator('.el-table').count()).toBeGreaterThan(0);
     }
@@ -288,7 +287,7 @@ test.describe('动态页（/meta 驱动）', () => {
     await expect(page.locator('.lov-page .el-table')).toBeVisible({ timeout: 15000 });
 
     // 新增弹窗挂载了值集配置组件（含配置弹窗），能打开即说明 setup 阶段无异常
-    await page.locator('.lov-page .page-header button').first().click();
+    await page.locator('.lov-page [data-role="add"]').first().click();
     await expect(page.locator('.el-dialog').first()).toBeVisible({ timeout: 15000 });
 
     expect(pageErrors.join('\n')).not.toContain('before initialization');
@@ -313,7 +312,8 @@ test.describe('动态页（/meta 驱动）', () => {
   test('只读页保留查看详情入口', async ({ page }) => {
     // 只读控制器（ReadOnlyEntityController）在后端没有写入端点，但详情读取与 MVC 一致：
     // 操作列只给「查看」，编辑/删除收掉。
-    for (const path of ['/Admin/Log', '/Admin/UserStat']) {
+    // 审计日志已改为专用工作台（见 audit-log.spec.ts）；这里继续覆盖默认 CubeTable 的只读页。
+    for (const path of ['/Admin/UserStat']) {
       await page.goto(path);
       await expect(page.locator('.el-table__body tr').first()).toBeVisible({ timeout: 20000 });
 

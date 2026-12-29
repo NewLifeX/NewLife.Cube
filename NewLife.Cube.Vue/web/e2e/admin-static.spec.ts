@@ -30,7 +30,7 @@ test.describe('系统管理静态页', () => {
     await setFileManager(page, true);
     try {
       await page.goto('/Admin/File');
-      await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.file-manager-page')).toBeVisible({ timeout: 20000 });
 
       // 目录根路径由环境配置决定：本地仓库有文件，全新库/CI 可能为空，此时只校验空态不误报
       const rows = page.locator('.el-table__body tr');
@@ -50,14 +50,14 @@ test.describe('系统管理静态页', () => {
 
     // 关闭后接口返回 403，页面给出开启提示且不再列出目录
     await page.goto('/Admin/File');
-    await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.file-manager-page')).toBeVisible({ timeout: 20000 });
     await expect(page.getByText(/未启用|disabled|not enabled/i).first()).toBeVisible({ timeout: 20000 });
     expect(await page.locator('.el-table__body tr').count()).toBe(0);
   });
 
   test('数据库管理：清单、表结构与模型差异可查看', async ({ page }) => {
     await page.goto('/Admin/Db');
-    await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.db-page')).toBeVisible({ timeout: 20000 });
 
     // 数据库清单：名称/连接串/类型/版本（驱动版本合并在驱动列）/实体数/表数/备份数/操作
     const list = page.locator('.db-page .db-list-table');

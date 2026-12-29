@@ -10,7 +10,6 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
-import ListPageHeader from '@newlifex/cube-vue/core/views/components/ListPageHeader.vue';
 import { createDefaultCubeEngineDeps, useCubeEngine } from '@newlifex/cube-vue/core/engine/useCubeEngine';
 import { registerPagePreset } from '@newlifex/cube-vue/core/engine/pagePreset';
 import { dictLabel } from '@newlifex/cube-vue/core/components/CubeTable/cubeTable.logic';
@@ -342,8 +341,6 @@ watch(
 
 <template>
   <div class="parameter-page">
-    <ListPageHeader :subtitle="t('parameterAdmin.subtitle')" />
-
     <div class="parameter-body">
       <aside class="parameter-nav" aria-label="parameter categories">
         <div class="parameter-nav-head">
@@ -391,6 +388,7 @@ watch(
           :context="ctx"
           class="parameter-table"
           :show-add="false"
+          :page-description="t('parameterAdmin.subtitle')"
           columns-storage-key="parameter-admin-b"
         >
           <template #search="{ ctx: searchCtx }">
@@ -653,11 +651,8 @@ watch(
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--el-border-color-lighter);
-  background: var(--el-bg-color-overlay);
-  box-shadow: var(--el-box-shadow-light);
+  /* 搜索条已位于统一工作区卡片顶部，自身不再叠一层边框/底色/阴影，与默认搜索栅格同样的紧凑内边距 */
+  padding: 6px 12px;
 }
 
 .parameter-nav-context {

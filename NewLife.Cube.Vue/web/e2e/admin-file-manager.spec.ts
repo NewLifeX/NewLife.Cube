@@ -75,7 +75,7 @@ test.describe('文件管理页面体验', () => {
     await setFileManager(page, true);
     try {
       await page.goto('/Admin/File');
-      await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.file-manager-page')).toBeVisible({ timeout: 20000 });
       await expect(page.locator('.file-list')).toBeVisible({ timeout: 20000 });
       await page.waitForTimeout(400);
       expect(requests).toHaveLength(1);
@@ -122,7 +122,7 @@ test.describe('文件管理页面体验', () => {
     await setFileManager(page, true);
     try {
       await page.goto('/Admin/File');
-      await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.file-manager-page')).toBeVisible({ timeout: 20000 });
       await expect(page.locator('.file-list')).toBeVisible({ timeout: 20000 });
 
       await createFolder(page, parent);
@@ -163,7 +163,7 @@ test.describe('文件管理页面体验', () => {
       await expect(menu.locator('[data-action="move"]')).toHaveCount(1);
       await expect(menu.locator('[data-action="rename"]')).toHaveCount(1);
       await expect(menu.locator('[data-action="delete"]')).toHaveCount(1);
-      await page.locator('.page-header h1').click();
+      await page.locator('.file-card .card-header').click();
       await expect(menu).toBeHidden();
 
       // 下载走真实二进制接口，内容与上传的一致

@@ -61,7 +61,7 @@ const pages: PageCase[] = [
   // 系统管理：自定义整页
   { path: '/Admin/Lov', ready: '.lov-page' },
   { path: '/Admin/Parameter', ready: '.parameter-page' },
-  { path: '/Admin/File', ready: '.page-header', allowConsole: /status of 403/i },
+  { path: '/Admin/File', ready: '.file-manager-page', allowConsole: /status of 403/i },
   { path: '/Admin/Db', ready: '.db-page' },
   { path: '/Admin/Index', ready: '.page-header' },
   { path: '/Admin/Index/Main', ready: '.page-header' },

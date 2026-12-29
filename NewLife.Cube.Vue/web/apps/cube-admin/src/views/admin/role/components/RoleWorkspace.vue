@@ -145,7 +145,7 @@ function onMoreCommand(command: string): void {
       </div>
 
       <footer class="role-list-foot">
-        <button v-if="canAdd" type="button" class="role-link" @click="createRole">
+        <button v-if="canAdd" type="button" class="role-link" data-testid="role-add" @click="createRole">
           <el-icon><Plus /></el-icon>{{ t('role.add') }}
         </button>
         <span>{{ t('rolePage.saveHint') }}</span>

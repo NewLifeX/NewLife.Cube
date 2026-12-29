@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { columnFlag, precisionText } from '@newlifex/cube-vue/core/utils/dbSchema';
 import type { DbColumnView, DbItemView } from '@newlifex/cube-vue/core/utils/dbSchema';
+import PageHelpButton from '@newlifex/cube-vue/core/views/components/PageHelpButton.vue';
 import DatabaseListTable from './components/DatabaseListTable.vue';
 import ModelDiffDialog from './components/ModelDiffDialog.vue';
 import { useDbAdmin } from './useDbAdmin';
@@ -46,18 +47,16 @@ onMounted(() => loadDatabases());
 
 <template>
   <div class="db-page">
-    <div class="page-header">
-      <h1>{{ t('db.title') }}</h1>
-      <p>{{ t('db.subtitle') }}</p>
-    </div>
-
     <el-card>
       <template #header>
         <div class="card-header">
           <span>{{ t('db.listTitle') }}</span>
-          <el-button size="small" :loading="loading" @click="loadDatabases()">
-            {{ t('grid.refresh') }}
-          </el-button>
+          <div class="card-actions">
+            <PageHelpButton :title="t('db.title')" :description="t('db.subtitle')" />
+            <el-button size="small" :loading="loading" @click="loadDatabases()">
+              {{ t('grid.refresh') }}
+            </el-button>
+          </div>
         </div>
       </template>
 
@@ -144,26 +143,21 @@ onMounted(() => loadDatabases());
 </template>
 
 <style scoped>
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-header h1 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 500;
-}
-
-.page-header p {
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
-}
-
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px 12px;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-actions :deep(.el-button) {
+  margin-left: 0;
 }
 
 .schema-table + .schema-table {

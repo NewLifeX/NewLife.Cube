@@ -165,6 +165,16 @@ describe('RoleWorkspace 角色权限工作区', () => {
     ).toBeDefined();
   });
 
+  it('新建角色只在左栏保留一个入口，点击打开新增弹窗', async () => {
+    const { wrapper, openCreate } = await mountWorkspace();
+
+    const addButtons = wrapper.findAll('[data-testid="role-add"]');
+    expect(addButtons).toHaveLength(1);
+
+    await addButtons[0].trigger('click');
+    expect(openCreate).toHaveBeenCalledTimes(1);
+  });
+
   it('勾选权限只改本地草稿，保存才向 SavePermission 提交真实权限串', async () => {
     const { wrapper, refresh } = await mountWorkspace();
     const boxes = wrapper.findAll('input[type="checkbox"]');
