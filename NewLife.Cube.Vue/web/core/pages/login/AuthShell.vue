@@ -273,7 +273,7 @@ function onLanguageChange(language: string): void {
   display: grid;
   grid-template-columns: 47% 53%;
   width: min(1120px, 100%);
-  height: min(680px, calc(100dvh - 92px));
+  height: min(800px, calc(100dvh - 92px));
   min-height: 600px;
   overflow: hidden;
   border: 1px solid var(--el-border-color);
@@ -374,7 +374,7 @@ function onLanguageChange(language: string): void {
   height: 34px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--wb-hero-text, var(--el-color-white));
+  background: color-mix(in srgb, var(--wb-hero-text, var(--el-color-white)) 22%, transparent);
 }
 
 .brand-logo {

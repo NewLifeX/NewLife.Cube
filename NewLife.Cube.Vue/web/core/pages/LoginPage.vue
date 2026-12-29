@@ -162,6 +162,23 @@
                 :remember-enabled="config.auth.tokenRefresh?.enabled === true"
                 @submit="handleLogin"
               >
+                <template v-if="captcha" #captcha>
+                  <div class="captcha-row">
+                    <el-input
+                      v-model="captchaCode"
+                      data-cy="captcha-code"
+                      :placeholder="t('login.captchaPlaceholder')"
+                      size="large"
+                    />
+                    <img
+                      v-if="captchaImageSrc"
+                      :src="captchaImageSrc"
+                      class="captcha-image"
+                      :alt="t('login.captcha')"
+                      @click="loadCaptcha"
+                    />
+                  </div>
+                </template>
                 <template v-if="showForgotPassword" #password-extra>
                   <a class="forgot-link" data-cy="forgot-entry" @click="goForgotPassword">{{ t('login.forgotPassword') }}</a>
                 </template>
@@ -222,23 +239,6 @@
                   <span class="login-btn-text">{{ submitting ? t('login.submitting') : t('login.tabLogin') }}</span>
                 </button>
               </form>
-
-              <!-- 密码登录需要图片验证码：登录接口返回 -6 后展示 -->
-              <div v-if="loginMode === 'password' && showPasswordForm && captcha" class="captcha-row">
-                <el-input
-                  v-model="captchaCode"
-                  data-cy="captcha-code"
-                  :placeholder="t('login.captchaPlaceholder')"
-                  size="large"
-                />
-                <img
-                  v-if="captchaImageSrc"
-                  :src="captchaImageSrc"
-                  class="captcha-image"
-                  :alt="t('login.captcha')"
-                  @click="loadCaptcha"
-                />
-              </div>
 
               <!-- 未激活账号：重发激活入口 -->
               <div v-if="notActivated" class="resend-row">

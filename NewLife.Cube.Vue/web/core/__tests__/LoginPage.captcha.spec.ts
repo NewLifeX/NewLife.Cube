@@ -79,6 +79,11 @@ describe('LoginPage 图片验证码登录', () => {
 
     expect(wrapper.find('[data-cy="captcha-code"]').exists()).toBe(true);
     expect(wrapper.find('.captcha-image').attributes('src')).toBe('data:image/png;base64,challenge');
+    const passwordInput = wrapper.find('[data-cy="password"]').element;
+    const captchaRow = wrapper.find('.captcha-row').element;
+    const loginOptions = wrapper.find('.login-options').element;
+    expect(passwordInput.compareDocumentPosition(captchaRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(captchaRow.compareDocumentPosition(loginOptions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await wrapper.find('[data-cy="captcha-code"]').setValue('4321');
     await vm.handleLogin({ username: 'admin', password: 'pwd' });
