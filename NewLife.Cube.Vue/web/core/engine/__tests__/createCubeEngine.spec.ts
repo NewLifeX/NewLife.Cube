@@ -794,6 +794,35 @@ describe('createCubeEngine 导入导出', () => {
     expect(listCall?.params).toEqual({});
   });
 
+  it('分享列表不渲染依赖登录接口的卡片、图表与后端工具栏', async () => {
+    const sharedMeta: CubePageMeta = {
+      ...META,
+      cards: [
+        {
+          key: 'total',
+          title: '总数',
+          url: 'stats/overview',
+          layout: { row: -1, col: -1, span: 6, height: 0, toolbar: true },
+        },
+      ],
+      charts: [{ key: 'logins', title: '登录趋势', mode: 'dialog' }],
+      toolbar: [{ name: 'Sync', kind: 'request', action: 'sync' }],
+    };
+    const http = vi.fn(async (config: RecordedCall) => {
+      if (config.url.endsWith('/shared/meta')) return { code: 0, data: sharedMeta };
+      return { ...LIST_BODY, data: [...LIST_BODY.data] };
+    });
+    const { deps } = makeDeps({ http: http as unknown as CubeEngineDeps['http'] });
+    const ctx = createCubeEngine({ routePath: ROUTE, shareToken: 'tok' }, deps);
+    await ctx.init();
+
+    expect(ctx.sharing.value).toBe(true);
+    expect(ctx.cards.value).toEqual([]);
+    expect(ctx.charts.value).toEqual([]);
+    expect(ctx.toolbar.value).toEqual([]);
+    expect(http).not.toHaveBeenCalledWith(expect.objectContaining({ url: `${TYPE}/stats/overview` }));
+  });
+
   it('取消的列表不算失败，重试发原查询和原页码，且保留旧统计', async () => {
     const responses: Array<{ resolve: (value: any) => void; reject: (reason: unknown) => void }> = [];
     const request = (config: RecordedCall): Promise<any> => {

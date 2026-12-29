@@ -119,6 +119,24 @@ describe('CubeTable 五段结构', () => {
     expect(wrapper.findComponent({ name: 'ElPagination' }).exists()).toBe(true);
   });
 
+  it('分享页不渲染写入口、导出菜单和行操作', async () => {
+    const ctx = baseCtx({
+      sharing: true,
+      setting: { isReadOnly: true, enableAdd: true, enableSelect: true },
+    });
+    const wrapper = mount(CubeTable, {
+      props: { context: ctx },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+    await nextTick();
+
+    expect(wrapper.find('[data-role="advanced"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('新增');
+    expect(wrapper.text()).not.toContain('查看');
+    expect(wrapper.find('.el-table-column--selection').exists()).toBe(false);
+  });
+
   it('应该用外部传入的 context 而不是再建一个引擎 当页面自带引擎时', async () => {
     const { ctx } = await mountHost();
     expect(ctx.error.value).toBeNull();
