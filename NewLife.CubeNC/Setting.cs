@@ -138,12 +138,17 @@ public class CubeSetting : Config<CubeSetting>
     [Category("Security")]
     public String BlockDurations { get; set; }
 
-    /// <summary>可信代理。来自这些代理的转发头才被信任，逗号分隔IP或CIDR网段；空值兼容旧行为信任全部转发头</summary>
+    /// <summary>可信代理。只填写自己掌控的反向代理/负载均衡入口（如机房 nginx），不要把第三方 CDN 回源地址写入；来自这些代理的转发头才被信任，逗号分隔IP或CIDR网段；空值兼容旧行为信任全部转发头</summary>
     [Description("Trusted proxies. Forwarded headers are only trusted from these comma-separated IPs or CIDR ranges; empty keeps the legacy behavior of trusting all forwarded headers")]
     [Category("Security")]
     public String TrustedProxies { get; set; }
 
-    /// <summary>可信代理自动学习数量。可信代理未配置时，自动学习携带转发头的内网直连来源（反向代理/负载均衡入口），最多学习该数量，0=不学习</summary>
+    /// <summary>使用最左端转发IP。兼容模式：不按可信代理链解析，直接取转发头中最左边的有效IP；客户端可伪造该地址，默认false</summary>
+    [Description("Use leftmost forwarded IP. Compatibility mode: take the leftmost valid IP from forwarded headers regardless of trusted proxies; clients can forge it, default false")]
+    [Category("Security")]
+    public Boolean UseLeftmostForwardedIp { get; set; }
+
+    /// <summary>可信代理自动学习数量。可信代理未配置时，自动学习携带转发头的内网直连来源（反向代理/负载均衡入口），最多学习该数量，0=不学习；只学习直连来源，学不到转发头里的 CDN 地址</summary>
     [Description("Trusted proxy learning limit. When no trusted proxies are configured, private direct sources that send forwarded headers are learned up to this count; 0 disables learning (typically 2 for one data center, 4 for two)")]
     [Category("Security")]
     public Int32 TrustedProxyLearning { get; set; } = 4;

@@ -384,6 +384,39 @@ public class AccessServiceTests : IDisposable, IClassFixture<AccessServiceDbFixt
         Assert.True(_blocks.IsBlocked(ip));
     }
 
+    [Fact(DisplayName = "可信入口：威胁累计不自动封禁代理地址")]
+    public void TrustedProxy_NotAutoBanned()
+    {
+        CleanRules();
+        var set = CubeSetting.Current;
+        var oldMode = set.SecurityMode;
+        var oldTrusted = set.TrustedProxies;
+        var oldLearning = set.TrustedProxyLearning;
+        try
+        {
+            set.SecurityMode = 3;
+            set.TrustedProxies = "172.16.0.9";
+            set.TrustedProxyLearning = 0;
+
+            var ip = "172.16.0.9";
+            var ua = CreateUa("sqlmap/1.7");
+            _cache.Cache.Remove($"security:threat:{ip}");
+
+            for (var i = 0; i < AccessService.ThreatBlockTimes; i++)
+                _access.Valid("/Admin/User", null!, ua, ip, null!, null!);
+
+            Assert.False(_blocks.IsBlocked(ip));
+            Assert.DoesNotContain(AccessRule.FindAllAutoBlocks(), e => e.IP == ip);
+            Assert.NotNull(XLog.FindAllByAction("封禁跳过").FirstOrDefault(e => e.Category == SecurityEventService.CategoryName && e.CreateIP == ip));
+        }
+        finally
+        {
+            set.SecurityMode = oldMode;
+            set.TrustedProxies = oldTrusted;
+            set.TrustedProxyLearning = oldLearning;
+        }
+    }
+
     [Fact(DisplayName = "自动模式：全局大范围攻击进入临时拦截")]
     public void AutoMode_GlobalEscalation_TemporaryBlock()
     {

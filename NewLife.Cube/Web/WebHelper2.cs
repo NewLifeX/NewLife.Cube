@@ -58,6 +58,7 @@ public static class WebHelper2
     /// <returns>客户端IP地址</returns>
     /// <remarks>
     /// 后续收敛：NewLife.Core 发版后统一改用其 IP/网段工具，Web 侧解析复用 NewLife.Remoting.Extensions 的公共实现，魔方仅保留自动学习等差异化部分
+    /// 未配置可信代理时兼容旧行为信任转发头取链首；兼容模式 UseLeftmostForwardedIp 开启后直接取转发链最左有效地址，可能被客户端伪造
     /// </remarks>
     public static String GetUserHost(this HttpContext context)
     {
@@ -69,42 +70,44 @@ public static class WebHelper2
         var remoteIp = remote + "";
 
         var str = "";
-        if (str.IsNullOrEmpty()) str = request.Headers["X-Remote-Ip"];
-        if (str.IsNullOrEmpty()) str = request.Headers["HTTP_X_FORWARDED_FOR"];
-        if (str.IsNullOrEmpty()) str = request.Headers["X-Real-IP"];
-        if (str.IsNullOrEmpty()) str = request.Headers["X-Forwarded-For"];
-
-        if (!str.IsNullOrEmpty())
+        var forwards = GetForwardedIps(request);
+        if (forwards.Count > 0)
         {
             // 自动学习：仅携带转发头的请求说明来源正在替他人转发，内网直连来源才可能是反向代理/负载均衡入口
             LearnTrustedProxy(remoteIp);
 
-            var trusted = GetAllTrustedProxies();
-            if (trusted.Length == 0)
+            if (CubeSetting.Current.UseLeftmostForwardedIp)
             {
-                // 未配置可信代理，兼容旧行为信任全部转发头；多层反代时取链首地址，并折叠为单一IP
-                var first = str.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(e => e.Trim()).FirstOrDefault(e => e.Length > 0);
-                if (!first.IsNullOrEmpty()) str = first;
-            }
-            else if (!IsTrustedProxy(remoteIp, trusted))
-            {
-                // 配置了可信代理但直连来源不可信，转发头可被伪造，直接使用直连地址
-                str = remoteIp;
+                // 兼容模式：忽略可信代理链，直接取转发链最左有效地址；客户端可伪造转发头，存在安全风险
+                str = GetLeftmostForwardedIp(request, forwards);
             }
             else
             {
-                // 从链尾向左跳过可信代理，取第一个不可信地址作为客户端地址
-                var ips = str.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(e => e.Trim()).Where(e => e.Length > 0).ToList();
-                var found = (String)null;
-                for (var i = ips.Count - 1; i >= 0; i--)
+                var trusted = GetAllTrustedProxies();
+                if (trusted.Length == 0)
                 {
-                    if (!IsTrustedProxy(ips[i], trusted))
-                    {
-                        found = ips[i];
-                        break;
-                    }
+                    // 未配置可信代理，兼容旧行为信任全部转发头；多层反代时取链首地址
+                    str = forwards[0];
                 }
-                str = found ?? (ips.Count > 0 ? ips[0] : remoteIp);
+                else if (!IsTrustedProxy(remoteIp, trusted))
+                {
+                    // 配置了可信代理但直连来源不可信，转发头可被伪造，直接使用直连地址
+                    str = remoteIp;
+                }
+                else
+                {
+                    // 从链尾向左跳过可信代理，取第一个不可信地址作为客户端地址
+                    var found = (String)null;
+                    for (var i = forwards.Count - 1; i >= 0; i--)
+                    {
+                        if (!IsTrustedProxy(forwards[i], trusted))
+                        {
+                            found = forwards[i];
+                            break;
+                        }
+                    }
+                    str = found ?? forwards[0];
+                }
             }
         }
 
@@ -115,6 +118,73 @@ public static class WebHelper2
         return str;
     }
 
+    /// <summary>读取并规范化转发头中的 IP 列表。按固定优先级返回第一个包含有效地址的头，非法项忽略</summary>
+    /// <param name="request">HTTP请求</param>
+    /// <returns>规范化后的 IP 列表</returns>
+    private static List<String> GetForwardedIps(HttpRequest request)
+    {
+        foreach (var name in _forwardedHeaders)
+        {
+            var value = request.Headers[name] + "";
+            if (value.IsNullOrEmpty()) continue;
+
+            var list = ParseIpList(value);
+            if (list.Count > 0) return list;
+        }
+
+        return [];
+    }
+
+    /// <summary>兼容模式取最左端客户端地址。优先标准转发链，其次按默认头顺序回退</summary>
+    /// <param name="request">HTTP请求</param>
+    /// <param name="fallback">默认顺序下的有效地址列表</param>
+    /// <returns>最左端有效地址</returns>
+    private static String GetLeftmostForwardedIp(HttpRequest request, List<String> fallback)
+    {
+        foreach (var name in _forwardedChainHeaders)
+        {
+            var value = request.Headers[name] + "";
+            if (value.IsNullOrEmpty()) continue;
+
+            var list = ParseIpList(value);
+            if (list.Count > 0) return list[0];
+        }
+
+        return fallback.Count > 0 ? fallback[0] : null;
+    }
+
+    /// <summary>解析逗号分隔的 IP 列表并规范化，忽略非法项和重复项</summary>
+    /// <param name="value">原始头值</param>
+    /// <returns>规范化后的 IP 列表</returns>
+    private static List<String> ParseIpList(String value)
+    {
+        var list = new List<String>();
+        foreach (var item in value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (TryNormalizeIp(item, out var ip) && !list.Contains(ip)) list.Add(ip);
+        }
+
+        return list;
+    }
+
+    /// <summary>尝试解析并规范化 IP 地址，IPv4 映射的 IPv6 地址折叠为 IPv4</summary>
+    /// <param name="value">原始地址文本</param>
+    /// <param name="ip">规范化后的地址</param>
+    /// <returns>是否解析成功</returns>
+    private static Boolean TryNormalizeIp(String value, out String ip)
+    {
+        ip = null;
+        var str = value?.Trim();
+        if (str.IsNullOrEmpty()) return false;
+        if (!System.Net.IPAddress.TryParse(str, out var addr)) return false;
+        if (addr.IsIPv4MappedToIPv6) addr = addr.MapToIPv4();
+
+        ip = addr.ToString();
+        return true;
+    }
+
+    private static readonly String[] _forwardedHeaders = ["X-Remote-Ip", "HTTP_X_FORWARDED_FOR", "X-Real-IP", "X-Forwarded-For"];
+    private static readonly String[] _forwardedChainHeaders = ["X-Forwarded-For", "HTTP_X_FORWARDED_FOR"];
     private static readonly Object _learnLock = new();
 
     /// <summary>获取全部可信代理。手工配置优先，未配置时使用自动学习结果；列表项支持精确IP、*通配和IPv4 CIDR网段</summary>

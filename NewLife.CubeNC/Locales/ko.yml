@@ -498,6 +498,7 @@
 "Security mode. 0: off; 1: observe and log only; 2: block; 3: automatic (default; observes, bans repeated attackers, and temporarily blocks broad attacks with automatic rollback)": "보안 모드. 0: 끄기, 1: 관찰 및 기록만, 2: 차단, 3: 자동(기본값, 관찰 후 반복 공격자를 차단하고 대규모 공격은 자동 해제되는 임시 차단을 적용)"
 "Auto-ban durations. Comma-separated seconds that increase with each trigger; empty uses 60,300,1800,7200,86400": "자동 차단 기간. 트리거될 때마다 늘어나는 초 단위 값(쉼표로 구분)이며, 비워 두면 60,300,1800,7200,86400을 사용합니다"
 "Trusted proxies. Forwarded headers are only trusted from these comma-separated IPs or CIDR ranges; empty keeps the legacy behavior of trusting all forwarded headers": "신뢰할 수 있는 프록시. 이 쉼표로 구분된 IP 또는 CIDR 범위에서 오는 전달 헤더만 신뢰합니다. 비워 두면 모든 전달 헤더를 신뢰하는 이전 동작을 유지합니다"
+"Use leftmost forwarded IP. Compatibility mode: take the leftmost valid IP from forwarded headers regardless of trusted proxies; clients can forge it, default false": "전달 헤더의 가장 왼쪽 IP를 사용합니다. 호환 모드: 신뢰할 수 있는 프록시와 무관하게 전달 헤더에서 가장 왼쪽의 유효한 IP를 가져옵니다. 클라이언트가 위조할 수 있으며 기본값은 false입니다"
 "Trusted proxy learning limit. When no trusted proxies are configured, private direct sources that send forwarded headers are learned up to this count; 0 disables learning (typically 2 for one data center, 4 for two)": "신뢰 프록시 학습 한도. 신뢰할 수 있는 프록시가 구성되지 않은 경우 전달 헤더를 보내는 사설 직접 원본을 이 개수까지 학습합니다. 0이면 학습을 비활성화합니다(일반적으로 데이터 센터 하나당 2, 두 개면 4)"
 "Learned proxies. Maintained automatically; clear it to reset the learned list": "학습된 프록시. 자동으로 유지되며, 비우면 학습 목록이 초기화됩니다"
 "Default role. Defaults to the Normal User role": "기본 역할. 기본값은 일반 사용자 역할입니다"

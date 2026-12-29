@@ -498,6 +498,7 @@
 "Security mode. 0: off; 1: observe and log only; 2: block; 3: automatic (default; observes, bans repeated attackers, and temporarily blocks broad attacks with automatic rollback)": "セキュリティ モード。0: オフ、1: 監視とログのみ、2: ブロック、3: 自動（既定。監視し、繰り返す攻撃者を禁止し、広範な攻撃を一時的にブロックして自動でロールバックします）"
 "Auto-ban durations. Comma-separated seconds that increase with each trigger; empty uses 60,300,1800,7200,86400": "自動禁止の期間。トリガーごとに増加する秒数をカンマ区切りで指定します。空の場合は 60,300,1800,7200,86400 を使用します"
 "Trusted proxies. Forwarded headers are only trusted from these comma-separated IPs or CIDR ranges; empty keeps the legacy behavior of trusting all forwarded headers": "信頼されたプロキシ。ここにカンマ区切りで指定した IP または CIDR 範囲からの転送ヘッダーのみを信頼します。空の場合は、すべての転送ヘッダーを信頼する従来の動作を維持します"
+"Use leftmost forwarded IP. Compatibility mode: take the leftmost valid IP from forwarded headers regardless of trusted proxies; clients can forge it, default false": "転送ヘッダーの先頭（最左）の IP を使用します。互換モード：信頼済みプロキシに関係なく、転送ヘッダーから有効な最左の IP を取得します。クライアントが偽装できるため、既定値は false です"
 "Trusted proxy learning limit. When no trusted proxies are configured, private direct sources that send forwarded headers are learned up to this count; 0 disables learning (typically 2 for one data center, 4 for two)": "信頼されたプロキシの学習上限。信頼されたプロキシが未設定の場合、転送ヘッダーを送信するプライベートな直接送信元をこの件数まで学習します。0 は学習を無効にします（目安: データセンター 1 か所なら 2、2 か所なら 4）"
 "Learned proxies. Maintained automatically; clear it to reset the learned list": "学習済みプロキシ。自動的に保守されます。クリアすると学習済みリストをリセットします"
 "Default role. Defaults to the Normal User role": "既定のロール。既定は一般ユーザー ロールです"

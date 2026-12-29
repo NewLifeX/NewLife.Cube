@@ -500,6 +500,7 @@
 "Security mode. 0: off; 1: observe and log only; 2: block; 3: automatic (default; observes, bans repeated attackers, and temporarily blocks broad attacks with automatic rollback)": "安全防御模式。0=关闭，1=观察模式仅记录，2=拦截模式，3=自动模式（默认；观察为主，连续攻击自动封禁，大范围攻击临时拦截并自动回落）"
 "Auto-ban durations. Comma-separated seconds that increase with each trigger; empty uses 60,300,1800,7200,86400": "自动封禁时长档位。逗号分隔秒数，按触发次数递增；空值使用默认档位 60,300,1800,7200,86400"
 "Trusted proxies. Forwarded headers are only trusted from these comma-separated IPs or CIDR ranges; empty keeps the legacy behavior of trusting all forwarded headers": "可信代理。来自这些代理的转发头才被信任，逗号分隔IP或CIDR网段；空值兼容旧行为信任全部转发头"
+"Use leftmost forwarded IP. Compatibility mode: take the leftmost valid IP from forwarded headers regardless of trusted proxies; clients can forge it, default false": "使用最左端转发IP。兼容模式：不按可信代理链解析，直接取转发头中最左边的有效IP；客户端可伪造该地址，默认false"
 "Trusted proxy learning limit. When no trusted proxies are configured, private direct sources that send forwarded headers are learned up to this count; 0 disables learning (typically 2 for one data center, 4 for two)": "可信代理自动学习数量。可信代理未配置时，自动学习携带转发头的内网直连来源，最多学习该数量，0=不学习（单机房主备一般2，双机房一般4）"
 "Learned proxies. Maintained automatically; clear it to reset the learned list": "已学习代理。由系统自动维护，清空可重置学习结果"
 "Default role. Defaults to the Normal User role": "默认角色。默认普通用户"

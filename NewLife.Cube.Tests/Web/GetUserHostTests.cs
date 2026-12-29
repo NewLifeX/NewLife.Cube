@@ -11,6 +11,7 @@ public class GetUserHostTests : IDisposable
     private readonly String _oldTrusted;
     private readonly String _oldLearned;
     private readonly Int32 _oldLearning;
+    private readonly Boolean _oldLeftmost;
 
     /// <summary>实例化，保存原始可信代理配置；用例期内关闭学习并清空已学习代理，避免跨用例与跨运行污染</summary>
     public GetUserHostTests()
@@ -19,9 +20,11 @@ public class GetUserHostTests : IDisposable
         _oldTrusted = set.TrustedProxies;
         _oldLearned = set.LearnedProxies;
         _oldLearning = set.TrustedProxyLearning;
+        _oldLeftmost = set.UseLeftmostForwardedIp;
 
         set.TrustedProxyLearning = 0;
         set.LearnedProxies = null!;
+        set.UseLeftmostForwardedIp = false;
     }
 
     /// <summary>恢复原始可信代理配置。学习用例可能已写入配置文件，恢复盘面避免污染后续运行</summary>
@@ -33,6 +36,7 @@ public class GetUserHostTests : IDisposable
         set.TrustedProxies = _oldTrusted;
         set.LearnedProxies = _oldLearned;
         set.TrustedProxyLearning = _oldLearning;
+        set.UseLeftmostForwardedIp = _oldLeftmost;
 
         if (dirty)
         {
@@ -146,6 +150,74 @@ public class GetUserHostTests : IDisposable
         Assert.Equal("5.6.7.8", ip);
     }
 
+    [Fact(DisplayName = "可信入口：归一化客户端头优先于其它转发头")]
+    public void TrustedIngress_NormalizedHeader_Wins()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = "172.16.0.5";
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 0;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Remote-Ip"] = "203.0.113.10";
+        ctx.Request.Headers["X-Real-IP"] = "198.51.100.99";
+        ctx.Request.Headers["X-Forwarded-For"] = "198.51.100.100";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("203.0.113.10", ip);
+    }
+
+    [Fact(DisplayName = "可信入口：非法转发头被跳过")]
+    public void TrustedIngress_InvalidHeader_Skipped()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = "172.16.0.5";
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 4;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Remote-Ip"] = "not-an-ip";
+        ctx.Request.Headers["X-Real-IP"] = "203.0.113.11";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("203.0.113.11", ip);
+    }
+
+    [Fact(DisplayName = "可信入口：IPv4 映射 IPv6 折叠为 IPv4")]
+    public void TrustedIngress_Ipv4MappedIpv6_Normalized()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = "172.16.0.5";
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 0;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Remote-Ip"] = "::ffff:203.0.113.12";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("203.0.113.12", ip);
+    }
+
+    [Fact(DisplayName = "自动学习：归一化客户端头识别直连入口")]
+    public void AutoLearn_NormalizedHeader_LearnsIngress()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 4;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Remote-Ip"] = "203.0.113.13";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("203.0.113.13", ip);
+        Assert.Contains("172.16.0.5", CubeSetting.Current.LearnedProxies);
+    }
+
     [Fact(DisplayName = "自动学习：内网直连来源被学习为可信代理")]
     public void AutoLearn_InnerRemote_Learned()
     {
@@ -242,6 +314,58 @@ public class GetUserHostTests : IDisposable
         // 兼容旧行为信任转发头，但不学习
         Assert.Equal("1.2.3.4", ip);
         Assert.Null(CubeSetting.Current.LearnedProxies);
+    }
+
+    [Fact(DisplayName = "兼容模式：取转发链最左端地址")]
+    public void Compatibility_TakeLeftmost()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = "172.16.0.5";
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 0;
+        set.UseLeftmostForwardedIp = true;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Real-IP"] = "198.51.100.20";
+        ctx.Request.Headers["X-Forwarded-For"] = "203.0.113.20, 198.51.100.20";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("203.0.113.20", ip);
+    }
+
+    [Fact(DisplayName = "兼容模式：客户端可伪造最左端地址")]
+    public void Compatibility_Leftmost_CanBeSpoofed()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = "172.16.0.5";
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 0;
+        set.UseLeftmostForwardedIp = true;
+
+        var ctx = CreateContext("172.16.0.5");
+        ctx.Request.Headers["X-Forwarded-For"] = "198.51.100.99, 203.0.113.20, 198.51.100.20";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("198.51.100.99", ip);
+    }
+
+    [Fact(DisplayName = "兼容模式：无可信名单也取转发链最左端地址")]
+    public void Compatibility_NoTrusted_TakeLeftmost()
+    {
+        var set = CubeSetting.Current;
+        set.TrustedProxies = null!;
+        set.LearnedProxies = null!;
+        set.TrustedProxyLearning = 0;
+        set.UseLeftmostForwardedIp = true;
+
+        var ctx = CreateContext("10.0.0.1");
+        ctx.Request.Headers["X-Forwarded-For"] = "1.2.3.4, 10.0.0.1";
+
+        var ip = ((HttpContext)ctx).GetUserHost();
+
+        Assert.Equal("1.2.3.4", ip);
     }
 
     [Fact(DisplayName = "自动学习：学满后不再学习")]
