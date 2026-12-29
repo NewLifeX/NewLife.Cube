@@ -45,9 +45,9 @@ public partial class ReadOnlyEntityController<TEntity>
         var set = PageSetting;
         set.IsReadOnly = true;
 
-#if MVC
+        // 全局“表格双击事件”配置对 MVC 页面与 API 下发的 /meta.setting 同时生效。
+        // 不再只在 MVC 编译条件下同步，否则 Vue 等 SPA 始终拿到 PageSetting 的默认值 true。
         set.EnableTableDoubleClick = CubeSetting.Current.EnableTableDoubleClick;
-#endif
 
         if (set.OrderByKey)
         {

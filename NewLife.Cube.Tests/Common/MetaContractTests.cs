@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -198,5 +198,31 @@ public class MetaContractTests
         var json = controller.Serialize(controller.Meta().Data);
 
         Assert.Contains("\"menuId\":456", json);
+    }
+
+    [Fact(DisplayName = "实体列表 meta 的表格双击开关跟随 CubeSetting 全局配置")]
+    public void EntityMeta_TableDoubleClick_FollowsCubeSetting()
+    {
+        var previous = CubeSetting.Current.EnableTableDoubleClick;
+        try
+        {
+            CubeSetting.Current.EnableTableDoubleClick = false;
+            var disabled = new NoTimeMetaController
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext(), RouteData = new RouteData() },
+            };
+            Assert.Contains("\"enableTableDoubleClick\":false", disabled.Serialize(disabled.Meta().Data));
+
+            CubeSetting.Current.EnableTableDoubleClick = true;
+            var enabled = new NoTimeMetaController
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext(), RouteData = new RouteData() },
+            };
+            Assert.Contains("\"enableTableDoubleClick\":true", enabled.Serialize(enabled.Meta().Data));
+        }
+        finally
+        {
+            CubeSetting.Current.EnableTableDoubleClick = previous;
+        }
     }
 }
