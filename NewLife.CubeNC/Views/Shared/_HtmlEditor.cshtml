@@ -1,4 +1,5 @@
 @model ItemModel
+@using System.Collections.Generic
 @using NewLife;
 @using NewLife.Cube
 @using XCode;
@@ -12,6 +13,18 @@
     var quillCss = Url.Content("~/Content/quill/quill.snow.css");
     var uploadUrl = Url.Action("Attachments");
     var entityId = (ViewContext.RouteData.Values["id"]?.ToString() ?? Context.Request.Query["id"].FirstOrDefault()) ?? "";
+
+    // Quill 的标题选择器文案写死在 quill.snow.css，按当前语言补 data-label 覆盖
+    var cultureName = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var normalLabel = cultureName.StartsWith("zh", System.StringComparison.OrdinalIgnoreCase) ? "正文" : L.T("Normal");
+    var headingPrefix = L.T("Title");
+    var headerLabels = new Dictionary<String, String>
+    {
+        [""] = normalLabel,
+        ["1"] = headingPrefix + " 1",
+        ["2"] = headingPrefix + " 2",
+        ["3"] = headingPrefix + " 3"
+    };
 }
 <div id="@editorId" style="min-height:250px;max-height:600px;overflow-y:auto;overflow-x:hidden;background:#fff;resize:vertical"></div>
 <input type="hidden" id="@(name)_hidden" name="@name" value="@value" />
@@ -142,6 +155,27 @@
             // 工具栏自定义按钮：通过 getModule('toolbar').container 获取工具栏，包裹在 ql-formats 内跟随 flex 布局
             var toolbarContainer = q.getModule('toolbar').container;
             if (toolbarContainer) {
+                var headerPicker = toolbarContainer.querySelector('.ql-picker.ql-header');
+                if (headerPicker) {
+                    var headerLabelMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(headerLabels));
+                    var pickerItems = headerPicker.querySelectorAll('.ql-picker-item');
+                    for (var hi = 0; hi < pickerItems.length; hi++) {
+                        var hv = pickerItems[hi].getAttribute('data-value') || '';
+                        if (headerLabelMap[hv]) pickerItems[hi].setAttribute('data-label', headerLabelMap[hv]);
+                    }
+                    var pickerLabel = headerPicker.querySelector('.ql-picker-label');
+                    if (pickerLabel) {
+                        var syncHeaderLabel = function () {
+                            var current = pickerLabel.getAttribute('data-value') || '';
+                            if (headerLabelMap[current]) pickerLabel.setAttribute('data-label', headerLabelMap[current]);
+                        };
+                        syncHeaderLabel();
+                        if (window.MutationObserver) {
+                            new MutationObserver(syncHeaderLabel).observe(pickerLabel, { attributes: true, attributeFilter: ['data-value'] });
+                        }
+                    }
+                }
+
                 var group = document.createElement('span');
                 group.className = 'ql-formats';
 

@@ -233,6 +233,21 @@ public sealed class TablerUiTests : IAsyncLifetime
         var axisText = await _page.EvaluateAsync<String>(
             "(() => { const c = document.querySelector('canvas'); return c ? 'ok' : ''; })()");
         Assert.Equal("ok", axisText);
+
+        // 中等宽度下 KPI 卡不得裁切数值（长时长如“1小时13分”也必须完整可见）
+        var clippedKpi = await _page.EvaluateAsync<String[]>(
+            """
+            () => [...document.querySelectorAll('.widget-col-kpi')].map(col => {
+                const name = col.getAttribute('data-name') || '';
+                const card = col.querySelector('.widget-kpi');
+                const value = col.querySelector('.widget-kpi-value');
+                if (!card || !value) return '';
+                const clipped = value.scrollWidth > value.clientWidth + 1
+                    || value.getBoundingClientRect().right > card.getBoundingClientRect().right + 1;
+                return clipped ? name + ':' + (value.textContent || '').trim() : '';
+            }).filter(Boolean)
+            """);
+        Assert.Empty(clippedKpi);
     }
 
     [Fact(DisplayName = "TC-TABLER-005 状态页：错误页使用统一卡片")]
@@ -263,6 +278,9 @@ public sealed class TablerUiTests : IAsyncLifetime
         await _page.Keyboard.PressAsync("Control+K");
         var focused = await _page.EvaluateAsync<String>("document.activeElement && document.activeElement.className");
         Assert.Contains("cube-menu-search-input", focused);
+        var focusedInSidebar = await _page.EvaluateAsync<Boolean>(
+            "!!(document.activeElement && document.activeElement.closest('.navbar-vertical'))");
+        Assert.False(focusedInSidebar, $"[{testId}] Ctrl+K 应聚焦带快捷键提示的顶栏可见搜索框");
 
         await _page.Keyboard.TypeAsync("用户");
         await _page.WaitForTimeoutAsync(400);
@@ -291,6 +309,10 @@ public sealed class TablerUiTests : IAsyncLifetime
             await _page.WaitForTimeoutAsync(300);
             var overflow = await _page.EvaluateAsync<Int32>("document.documentElement.scrollWidth - document.documentElement.clientWidth");
             Assert.True(overflow <= 1, $"[{testId}] {width}px 视口出现页面级横向溢出：{overflow}px");
+
+            var sidebarOverflow = await _page.EvaluateAsync<Int32>(
+                "(() => { const c = document.querySelector('aside.navbar-vertical .navbar-collapse'); return c ? c.scrollWidth - c.clientWidth : 0; })()");
+            Assert.True(sidebarOverflow <= 1, $"[{testId}] {width}px 侧栏内部出现横向溢出：{sidebarOverflow}px");
         }
 
         // 窄屏：侧栏转抽屉，汉堡按钮可开合
@@ -371,6 +393,13 @@ public sealed class TablerUiTests : IAsyncLifetime
         var profileSave = await _page.EvaluateAsync<String>(
             "(() => { const el = document.querySelector('.profile-actions .btn-success'); return el ? getComputedStyle(el).backgroundColor : ''; })()");
         Assert.Equal("rgb(32, 107, 196)", profileSave);
+
+        // 富文本编辑器内置标题选择器跟随当前语言（中文界面不再是 Normal / Heading）
+        var headerLabel = _page.Locator(".ql-picker.ql-header .ql-picker-label").First;
+        await headerLabel.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
+        var headerText = await headerLabel.GetAttributeAsync("data-label");
+        Assert.False(String.IsNullOrEmpty(headerText), $"[{testId}] 富文本段落样式缺少本地化标签");
+        Assert.NotEqual("Normal", headerText);
 
         // 新增表单：四列栅格、标签在上
         await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Add");
@@ -980,5 +1009,55 @@ public sealed class TablerUiTests : IAsyncLifetime
         {
             DatabaseHelper.DeleteParameterByName(name);
         }
+    }
+
+    [Fact(DisplayName = "TC-TABLER-029 个人中心：页头、三页签与三列资料栅格")]
+    [Trait("Category", "TablerUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_TABLER_029_AccountTabsAndGrid()
+    {
+        const String testId = "TC-TABLER-029";
+        await _page.SetViewportSizeAsync(1440, 1000);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        Assert.True(await _page.Locator(".profile-page-head .breadcrumb").CountAsync() > 0, $"[{testId}] 个人中心缺页头面包屑");
+        Assert.Equal(3, await _page.Locator(".profile-acct-tabs [data-acct-tab]").CountAsync());
+        Assert.True(await _page.Locator(".acct-info-page [data-acct-pane='profile']").First.IsVisibleAsync());
+        Assert.False(await _page.Locator(".acct-info-page [data-acct-pane='login']").IsVisibleAsync(), $"[{testId}] 默认不应展开登录信息页签");
+        Assert.False(await _page.Locator("#account-security").IsVisibleAsync(), $"[{testId}] 默认不应展开安全中心页签");
+
+        var grid = await _page.EvaluateAsync<String>(
+            """
+            () => {
+                const section = document.querySelector('.acct-info-page .form-section[data-acct-pane="profile"]');
+                const cols = section ? [...section.querySelectorAll('.form-section-body > .row > [class*="col-"]')] : [];
+                const tops = cols.slice(0, 3).map(el => String(Math.round(el.getBoundingClientRect().top)));
+                const label = section ? section.querySelector('.control-label') : null;
+                return [tops.join(','), label ? getComputedStyle(label).textAlign : ''].join('|');
+            }
+            """);
+        var gridParts = grid.Split('|');
+        Assert.Single(gridParts[0].Split(',').Distinct());
+        Assert.Equal("left", gridParts[1]);
+
+        await _page.Locator(".profile-acct-tabs [data-acct-tab='login']").ClickAsync();
+        Assert.True(await _page.Locator(".acct-info-page [data-acct-pane='login']").IsVisibleAsync());
+        Assert.False(await _page.Locator(".acct-info-page [data-acct-pane='profile']").First.IsVisibleAsync());
+        Assert.True(await _page.Locator(".profile-actions").IsVisibleAsync(), $"[{testId}] 登录信息页签应保留资料保存按钮");
+
+        await _page.Locator(".profile-acct-tabs [data-acct-tab='security']").ClickAsync();
+        Assert.True(await _page.Locator("#account-security").IsVisibleAsync());
+        Assert.False(await _page.Locator(".profile-actions").IsVisibleAsync(), $"[{testId}] 安全中心页签不应显示资料保存按钮");
+        Assert.Equal("#account-security", await _page.EvaluateAsync<String>("location.hash"));
+
+        await _page.Locator(".profile-acct-tabs [data-acct-tab='profile']").ClickAsync();
+        Assert.True(await _page.Locator(".acct-info-page [data-acct-pane='profile']").First.IsVisibleAsync());
+        Assert.False(await _page.Locator("#account-security").IsVisibleAsync());
+
+        // 从侧栏直接带锚点进入时默认落在安全中心页签
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin/User/Info#account-security");
+        Assert.True(await _page.Locator("#account-security").IsVisibleAsync(), $"[{testId}] #account-security 未激活安全中心页签");
+        Assert.False(await _page.Locator(".acct-info-page [data-acct-pane='login']").IsVisibleAsync());
     }
 }

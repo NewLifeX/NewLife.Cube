@@ -4,6 +4,7 @@
 @using XCode
 @using XCode.Configuration
 @using NewLife.Cube.Entity;
+@using NewLife.Cube;
 @using NewLife.Cube.Membership;
 @{
     var fact = EntityFactory.CreateFactory(ViewData.ModelMetadata.ModelType);
@@ -15,11 +16,39 @@
     var currentTenant = tenants?.FirstOrDefault(e => e.IsCurrent);
     var isSystem = user?.Roles?.Any(e => e.IsSystem) == true;
     var currentName = currentTenant?.Name ?? (isSystem ? L.T("System admin console") : "-");
+    var isTabler = ThemeHelper.GetTheme().EqualIgnoreCase("Tabler");
 }
-<div class="profile-wrap acct-layout">
+@if (isTabler)
+{
+    <div class="profile-page-head d-print-none">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/Admin">@L.T("Home")</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@L.T("Profile")</li>
+                </ol>
+            </nav>
+            <h2 class="page-title">@L.T("Profile") · @L.T("Security center")</h2>
+            <div class="profile-page-sub">@L.T("Basic information") · @L.T("Sign-in information") · @L.T("Security center")</div>
+        </div>
+        <div class="profile-page-head-actions">
+            <a class="btn btn-outline-secondary" href="/Admin"><i class="ti ti-layout-dashboard me-1" aria-hidden="true"></i>@L.T("Dashboard")</a>
+            <a class="btn btn-outline-danger" href="~/Admin/User/Logout"><i class="ti ti-logout me-1" aria-hidden="true"></i>@L.T("Sign out")</a>
+        </div>
+    </div>
+}
+<div class="profile-wrap acct-layout acct-info-page">
     @await Html.PartialAsync("_User_AccountNav")
 
     <div class="acct-main">
+    @if (isTabler)
+    {
+        <ul class="nav nav-tabs profile-acct-tabs" role="tablist">
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link active" data-acct-tab="profile" role="tab" aria-selected="true"><i class="ti ti-user-circle me-2" aria-hidden="true"></i>@L.T("Basic information")</button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-acct-tab="login" role="tab" aria-selected="false"><i class="ti ti-history me-2" aria-hidden="true"></i>@L.T("Sign-in information")</button></li>
+            <li class="nav-item" role="presentation"><button type="button" class="nav-link" data-acct-tab="security" role="tab" aria-selected="false"><i class="ti ti-shield-lock me-2" aria-hidden="true"></i>@L.T("Security center")</button></li>
+        </ul>
+    }
     @if (ViewBag.StatusMessage != null)
 {
     <div class="alert alert-success alert-dismissible text-center" role="alert">
@@ -33,7 +62,7 @@
     @Html.ValidationSummary()
 
     <!-- 基础信息 -->
-    <div class="form-section">
+    <div class="form-section" data-acct-pane="profile">
         <div class="form-section-title"><i class="fa fa-id-card-o"></i>@L.T("Basic information")</div>
         <div class="form-section-body">
             <div class="row">
@@ -82,7 +111,7 @@
     </div>
 
     <!-- 联系方式 -->
-    <div class="form-section">
+    <div class="form-section" data-acct-pane="profile">
         <div class="form-section-title"><i class="fa fa-envelope-o"></i>@L.T("Contact")</div>
         <div class="form-section-body">
             <div class="row">
@@ -127,7 +156,7 @@
     </div>
 
     <!-- 身份信息 -->
-    <div class="form-section">
+    <div class="form-section" data-acct-pane="profile">
         <div class="form-section-title"><i class="fa fa-shield"></i>@L.T("Identity information")</div>
         <div class="form-section-body">
             <div class="row">
@@ -199,7 +228,7 @@
     <!-- 我的租户：当前用户加入了哪些租户（多租户开启时显示） -->
     @if (tenants != null)
     {
-        <div class="form-section">
+        <div class="form-section" data-acct-pane="profile">
             <div class="form-section-title"><i class="fa fa-building-o"></i>@L.T("My tenants")</div>
             <div class="form-section-body">
                 <div class="row">
@@ -251,7 +280,7 @@
     }
 
     <!-- 登录信息 -->
-    <div class="form-section">
+    <div class="form-section" data-acct-pane="login">
         <div class="form-section-title"><i class="fa fa-clock-o"></i>@L.T("Sign-in information")</div>
         <div class="form-section-body">
             <div class="row">
@@ -309,14 +338,14 @@
     </div>
 
     <!-- 操作栏 -->
-    <div class="profile-actions">
+    <div class="profile-actions" data-acct-pane="profile login">
         <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> @L.T("Save")</button>
         <button type="button" class="btn btn-default" onclick="history.go(-1);"><i class="fa fa-times"></i> @L.T("Cancel")</button>
     </div>
 }
 
 <!-- 安全中心：导出数据 / 撤销登录令牌 / 注销账号（依据《个人信息保护法》） -->
-<div class="form-section danger-zone" id="account-security">
+<div class="form-section danger-zone" id="account-security" data-acct-pane="security">
     <div class="form-section-title">
         <i class="fa fa-shield"></i>@L.T("Security center")
     </div>
@@ -415,5 +444,60 @@
         init();
     })();
 </script>
+@if (isTabler)
+{
+    <script>
+        (function () {
+            var tabs = document.querySelectorAll('[data-acct-tab]');
+            var panes = document.querySelectorAll('[data-acct-pane]');
+            if (!tabs.length) return;
+            var navBasic = document.querySelector('.profile-links a[href*="/Admin/User/Info"]:not([href*="#account-security"])');
+            var navSecurity = document.querySelector('.profile-links a[href*="#account-security"]');
+
+            function activate(name, updateHash) {
+                var valid = false;
+                for (var i = 0; i < tabs.length; i++) {
+                    if (tabs[i].getAttribute('data-acct-tab') === name) { valid = true; break; }
+                }
+                if (!valid) name = 'profile';
+
+                for (var j = 0; j < tabs.length; j++) {
+                    var on = tabs[j].getAttribute('data-acct-tab') === name;
+                    tabs[j].classList.toggle('active', on);
+                    tabs[j].setAttribute('aria-selected', on ? 'true' : 'false');
+                }
+                for (var k = 0; k < panes.length; k++) {
+                    var names = (panes[k].getAttribute('data-acct-pane') || '').split(/\s+/);
+                    panes[k].hidden = names.indexOf(name) < 0;
+                }
+                if (navBasic && navSecurity) {
+                    navBasic.classList.toggle('active', name !== 'security');
+                    navSecurity.classList.toggle('active', name === 'security');
+                }
+                if (updateHash && window.history && history.replaceState) {
+                    var hash = name === 'security' ? '#account-security' : '';
+                    history.replaceState(null, '', location.pathname + location.search + hash);
+                }
+            }
+
+            for (var t = 0; t < tabs.length; t++) {
+                tabs[t].addEventListener('click', function (e) {
+                    e.preventDefault();
+                    activate(this.getAttribute('data-acct-tab'), true);
+                });
+            }
+
+            var initial = location.hash === '#account-security' ? 'security' : null;
+            if (!initial && document.querySelector('[data-acct-pane="login"] .field-validation-error, [data-acct-pane="login"] .validation-summary-errors')) {
+                initial = 'login';
+            }
+            activate(initial || 'profile', false);
+
+            window.addEventListener('hashchange', function () {
+                if (location.hash === '#account-security') activate('security', false);
+            });
+        })();
+    </script>
+}
     </div>
 </div>
