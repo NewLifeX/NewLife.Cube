@@ -16,6 +16,7 @@ export type UserNavIcon =
   | 'building'
   | 'link'
   | 'key'
+  | 'monitor'
   | 'clock'
   | 'document'
   | 'bell';
@@ -112,6 +113,13 @@ const USER_ROUTES: UserRouteDefinition[] = [
     path: '/Admin/UserToken',
   },
   {
+    segment: 'useronline',
+    key: 'sessions',
+    labelKey: 'userDetail.sessions',
+    icon: 'monitor',
+    path: '/Admin/UserOnline',
+  },
+  {
     segment: 'oauthlog',
     key: 'oauth',
     labelKey: 'userNav.oauth',
@@ -197,6 +205,30 @@ export function resolveUserRouteKey(path: string): string | null {
 }
 
 /**
+ * 构建单个目标用户的导航目标。
+ *
+ * 用于顶部导航生成与旧版详情页 `?tab=` 深链跳转；未知键或非法用户编号返回 null。
+ */
+export function buildUserNavTarget(
+  key: string,
+  targetId: number,
+  routeNamingStyle?: RouteNamingStyle,
+): Omit<UserNavItem, 'active'> | null {
+  const route = USER_ROUTES.find((item) => item.key === key);
+  const id = parseUserId(targetId);
+  if (!route || !id) return null;
+
+  const style: RouteNamingStyle = routeNamingStyle === 'kebab' ? 'kebab' : 'pascal';
+  return {
+    key: route.key,
+    labelKey: route.labelKey,
+    icon: route.icon,
+    path: normalizeMenuUrl(route.path, style),
+    query: { ...route.fixedQuery, [route.key === 'basic' ? 'Id' : 'userId']: String(id) },
+  };
+}
+
+/**
  * 从当前路由信息解析目标用户编号。
  *
  * 优先级：路径参数 `id` → 查询参数 `userId` → 查询参数 `Id`/`id`（仅资料详情、编辑等
@@ -264,13 +296,9 @@ export function buildUserNavModel(input: UserNavInput): UserNavModel | null {
   if (!allowed) return null;
 
   const style: RouteNamingStyle = input.routeNamingStyle === 'kebab' ? 'kebab' : 'pascal';
-  const items: UserNavItem[] = USER_ROUTES.map((route) => ({
-    key: route.key,
-    labelKey: route.labelKey,
-    icon: route.icon,
-    path: normalizeMenuUrl(route.path, style),
-    query: { ...route.fixedQuery, [route.key === 'basic' ? 'Id' : 'userId']: String(targetId) },
-    active: route.key === activeKey,
-  }));
+  const items: UserNavItem[] = USER_ROUTES.map((route) => {
+    const item = buildUserNavTarget(route.key, targetId, style)!;
+    return { ...item, active: route.key === activeKey };
+  });
   return { kind: 'user', targetId, items };
 }

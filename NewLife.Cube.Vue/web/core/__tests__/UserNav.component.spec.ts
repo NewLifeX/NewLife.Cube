@@ -101,6 +101,7 @@ describe('UserNav', () => {
       'basic',
       'binds',
       'tokens',
+      'sessions',
       'oauth',
       'logs',
       'notices',
@@ -110,6 +111,9 @@ describe('UserNav', () => {
     expect(wrapper.get('[data-user-nav-key="notices"]').attributes('href')).toBe(
       '/Admin/NotificationRecord?channel=InApp&userId=42',
     );
+    expect(wrapper.get('[data-user-nav-key="sessions"]').attributes('href')).toBe(
+      '/Admin/UserOnline?userId=42',
+    );
     expect(mocks.getDetail).toHaveBeenCalledWith('/Admin/User', 42);
   });
 
@@ -117,7 +121,7 @@ describe('UserNav', () => {
     mocks.getDetail.mockRejectedValueOnce(new Error('network'));
     const { wrapper } = await mountAt('/Admin/Log?userId=42', { isSystemAdmin: true });
     expect(wrapper.get('[data-testid="user-nav-target-name"]').text()).toBe('用户 #42');
-    expect(wrapper.findAll('.user-nav-item')).toHaveLength(6);
+    expect(wrapper.findAll('.user-nav-item')).toHaveLength(7);
     expect(wrapper.get('.user-nav-item.is-active').attributes('data-user-nav-key')).toBe('logs');
   });
 

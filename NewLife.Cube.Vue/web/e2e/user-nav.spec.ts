@@ -54,9 +54,12 @@ test.describe('用户导航 User_Nav', () => {
     await expect(page.locator('[data-testid="user-nav-target-name"]')).toHaveText('管理员');
     await expect(page.locator('[data-user-nav-key="basic"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('user-detail-basic')).toContainText('admin');
+    await expect(page.locator('[data-user-detail-tab]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="user-detail-basic"] [role="tablist"]')).toHaveCount(0);
 
     const steps: Array<[string, string]> = [
       ['tokens', '/Admin/UserToken?userId=1'],
+      ['sessions', '/Admin/UserOnline?userId=1'],
       ['logs', '/Admin/Log?userId=1'],
       ['oauth', '/Admin/OAuthLog?userId=1'],
       ['binds', '/Admin/UserConnect?userId=1'],
@@ -73,6 +76,10 @@ test.describe('用户导航 User_Nav', () => {
     await expect(page.locator('[data-user-nav-key="notices"]')).toHaveAttribute(
       'href',
       '/Admin/NotificationRecord?channel=InApp&userId=1',
+    );
+    await expect(page.locator('[data-user-nav-key="sessions"]')).toHaveAttribute(
+      'href',
+      '/Admin/UserOnline?userId=1',
     );
   });
 

@@ -2,24 +2,17 @@
   用户详情 — 管理员查看指定用户的资料摘要与关联信息。
 
   入口：/Admin/User/Detail?Id={id} 或 /Admin/User/Detail/{id}；顶部 UserNav 负责在资料详情、
-  关联账号、令牌、OAuth 日志、操作日志、通知记录之间切换。关联维度优先读取
-  `/Admin/User/meta` 的 ui.userCard，旧后端缺省时使用内置回退。
+  关联账号、令牌、在线会话、OAuth 日志、操作日志、通知记录之间切换。旧版详情页的
+  `?tab=` 深链会跳转到顶部导航对应的页面。
 -->
 <script setup lang="ts">
-import { computed, ref, watch, type Component } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
-  Bell,
-  Clock,
-  Document,
-  Key,
-  Link as LinkIcon,
   Lock,
-  Monitor,
   Refresh,
-  User,
 } from '@element-plus/icons-vue';
 import { getConfig } from '@newlifex/cube-vue/core/configure';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
@@ -28,14 +21,8 @@ import { normalizePageMeta } from '@newlifex/cube-vue/core/utils/fieldMeta';
 import { buildColumnViews, cellRawValue, cellText, formatTimeSpanCell } from '@newlifex/cube-vue/core/components/CubeTable/cubeTable.logic';
 import { formatCellDateTime, isMinDateTime } from '@newlifex/cube-vue/core/engine/logic';
 import { getValueByKey, normalizeMenuUrl } from '@newlifex/cube-vue/core/utils/url';
-import { parseUserId } from '@newlifex/cube-vue/core/utils/userNav';
-import {
-  USER_CARD_TITLE_KEYS,
-  buildRelationQuery,
-  resolveUserCard,
-  type UserCardRelation,
-} from '@newlifex/cube-vue/core/utils/userCard';
-import CubeTable from '@newlifex/cube-vue/core/components/CubeTable/CubeTable.vue';
+import { buildUserNavTarget, parseUserId } from '@newlifex/cube-vue/core/utils/userNav';
+import { resolveUserCard } from '@newlifex/cube-vue/core/utils/userCard';
 
 defineOptions({ name: 'UserDetailPage' });
 
@@ -50,7 +37,6 @@ const loading = ref(false);
 const error = ref<DetailError>(null);
 const metaData = ref<Record<string, unknown> | null>(null);
 const detail = ref<Record<string, unknown> | null>(null);
-const activeTab = ref('basic');
 const avatarError = ref(false);
 let loadSeq = 0;
 
@@ -70,15 +56,6 @@ const detailColumns = computed(() =>
 const userCard = computed(() =>
   resolveUserCard((metaData.value?.ui as Record<string, unknown> | undefined) ?? null),
 );
-
-const RELATION_ICONS: Record<string, Component> = {
-  binds: LinkIcon,
-  tokens: Key,
-  sessions: Monitor,
-  logs: Document,
-  oauth: Clock,
-  notices: Bell,
-};
 
 const userCardTitle = computed(() => {
   const source = detail.value ?? {};
@@ -167,39 +144,13 @@ const basicItems = computed(() => {
     });
 });
 
-const relationTabs = computed(() => userCard.value.relations.filter((item) => item.key !== 'basic'));
-const activeRelation = computed<UserCardRelation | undefined>(() =>
-  relationTabs.value.find((item) => item.key === activeTab.value),
-);
-
-function relationTitle(relation: UserCardRelation): string {
-  const key = USER_CARD_TITLE_KEYS[relation.key];
-  return key ? t(key) : relation.title || relation.key;
-}
-
-function relationIcon(relation: UserCardRelation): Component {
-  return RELATION_ICONS[relation.key] ?? Document;
-}
-
-function relationQuery(relation: UserCardRelation): Record<string, string> {
-  return buildRelationQuery(relation, userId.value);
-}
-
-function selectTab(key: string): void {
-  if (key !== 'basic' && !relationTabs.value.some((item) => item.key === key)) return;
-  activeTab.value = key;
-  const query = { ...(route.query as Record<string, string | string[]>) };
-  if (key === 'basic') delete query.tab;
-  else query.tab = key;
-  router.replace({ path: route.path, query }).catch(() => {});
-}
-
-function readInitialTab(): void {
-  const requested = typeof route.query.tab === 'string' ? route.query.tab : 'basic';
-  activeTab.value =
-    requested === 'basic' || relationTabs.value.some((item) => item.key === requested)
-      ? requested
-      : 'basic';
+function redirectLegacyTab(): boolean {
+  const requested = typeof route.query.tab === 'string' ? route.query.tab : '';
+  if (!requested || requested === 'basic' || !userId.value) return false;
+  const target = buildUserNavTarget(requested, userId.value, style.value);
+  if (!target) return false;
+  router.replace({ path: target.path, query: target.query }).catch(() => {});
+  return true;
 }
 
 function goBack(): void {
@@ -242,7 +193,6 @@ async function load(): Promise<void> {
       return;
     }
     detail.value = payload;
-    readInitialTab();
   } catch (err: unknown) {
     if (seq !== loadSeq) return;
     const status = (err as { response?: { status?: number }; status?: number })?.response?.status ??
@@ -254,14 +204,12 @@ async function load(): Promise<void> {
 }
 
 watch(
-  () => [route.params.id, route.query.Id, route.query.id],
-  () => void load(),
+  () => [route.params.id, route.query.Id, route.query.id, route.query.tab],
+  () => {
+    if (redirectLegacyTab()) return;
+    void load();
+  },
   { immediate: true },
-);
-
-watch(
-  () => [route.query.tab, relationTabs.value.map((item) => item.key).join(',')],
-  () => readInitialTab(),
 );
 </script>
 
@@ -347,36 +295,7 @@ watch(
       </section>
 
       <section class="account-card user-detail-panel">
-        <div class="user-detail-tabs" role="tablist" :aria-label="t('userDetail.relations')">
-          <button
-            type="button"
-            role="tab"
-            class="user-detail-tab"
-            :class="{ 'is-active': activeTab === 'basic' }"
-            :aria-selected="activeTab === 'basic'"
-            data-user-detail-tab="basic"
-            @click="selectTab('basic')"
-          >
-            <el-icon><User /></el-icon>
-            <span>{{ t('userDetail.basic') }}</span>
-          </button>
-          <button
-            v-for="relation in relationTabs"
-            :key="relation.key"
-            type="button"
-            role="tab"
-            class="user-detail-tab"
-            :class="{ 'is-active': activeTab === relation.key }"
-            :aria-selected="activeTab === relation.key"
-            :data-user-detail-tab="relation.key"
-            @click="selectTab(relation.key)"
-          >
-            <el-icon><component :is="relationIcon(relation)" /></el-icon>
-            <span>{{ relationTitle(relation) }}</span>
-          </button>
-        </div>
-
-        <div v-if="activeTab === 'basic'" class="user-detail-basic" data-testid="user-detail-basic">
+        <div class="user-detail-basic" data-testid="user-detail-basic">
           <h2 class="user-detail-section-title">{{ t('userDetail.basic') }}</h2>
           <div v-if="basicItems.length" class="user-detail-grid">
             <div v-for="item in basicItems" :key="item.key" class="user-detail-field">
@@ -385,25 +304,6 @@ watch(
             </div>
           </div>
           <el-empty v-else :description="t('userDetail.noRelations')" :image-size="80" />
-        </div>
-
-        <div v-else-if="activeRelation" class="user-detail-relation">
-          <div class="user-detail-relation-head">
-            <h2 class="user-detail-section-title">{{ relationTitle(activeRelation) }}</h2>
-            <span class="user-detail-relation-count">#{{ userId }}</span>
-          </div>
-          <CubeTable
-            :key="`${activeRelation.key}-${userId}`"
-            :route-path="activeRelation.entity"
-            :query-params="() => relationQuery(activeRelation!)"
-            :show-add="false"
-            :show-batch-delete="false"
-            :show-import="false"
-            :show-export="false"
-            :show-advanced="false"
-            :page-identity="false"
-            :columns-storage-key="`user-detail-${activeRelation.key}`"
-          />
         </div>
       </section>
     </template>
@@ -607,53 +507,6 @@ watch(
   padding: 0 18px 18px;
 }
 
-.user-detail-tabs {
-  display: flex;
-  gap: 2px;
-  margin: 0 -4px;
-  padding: 10px 4px 8px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.user-detail-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  flex: none;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--el-text-color-regular);
-  font-family: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover {
-    background: var(--el-fill-color-light);
-    color: var(--el-text-color-primary);
-  }
-
-  &.is-active {
-    background: var(--el-color-primary-light-9);
-    color: var(--el-color-primary);
-    font-weight: 650;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--el-color-primary);
-    outline-offset: 1px;
-  }
-}
-
 .user-detail-basic {
   padding-top: 16px;
 }
@@ -697,36 +550,6 @@ watch(
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
-
-.user-detail-relation {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  height: 62vh;
-  min-height: 460px;
-  padding-top: 16px;
-}
-
-.user-detail-relation-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex: none;
-}
-
-.user-detail-relation-count {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-secondary);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 760px) {

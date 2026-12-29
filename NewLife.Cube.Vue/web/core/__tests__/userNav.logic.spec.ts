@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildUserNavModel,
+  buildUserNavTarget,
   parseUserId,
   resolveAccountKey,
   resolveTargetUserId,
@@ -58,6 +59,8 @@ describe('userNav —— 路径识别', () => {
     expect(resolveUserRouteKey('/Admin/User/Edit?Id=42')).toBe('basic');
     expect(resolveUserRouteKey('/Admin/UserConnect')).toBe('binds');
     expect(resolveUserRouteKey('/admin/user-token')).toBe('tokens');
+    expect(resolveUserRouteKey('/Admin/UserOnline')).toBe('sessions');
+    expect(resolveUserRouteKey('/admin/user-online')).toBe('sessions');
     expect(resolveUserRouteKey('/admin/o-auth-log')).toBe('oauth');
     expect(resolveUserRouteKey('/Admin/Log')).toBe('logs');
     expect(resolveUserRouteKey('/Admin/NotificationRecord')).toBe('notices');
@@ -92,7 +95,7 @@ describe('userNav —— 本人账户导航', () => {
 });
 
 describe('userNav —— 管理员查看指定用户', () => {
-  it('系统管理员在令牌页获得完整六项，目标编号写入查询参数', () => {
+  it('系统管理员在令牌页获得完整七项，目标编号写入查询参数', () => {
     const model = buildUserNavModel({
       path: '/Admin/UserToken',
       query: { userId: '42', pageIndex: '2' },
@@ -102,11 +105,20 @@ describe('userNav —— 管理员查看指定用户', () => {
 
     expect(model?.kind).toBe('user');
     expect(model?.targetId).toBe(42);
-    expect(model?.items.map((item) => item.key)).toEqual(['basic', 'binds', 'tokens', 'oauth', 'logs', 'notices']);
+    expect(model?.items.map((item) => item.key)).toEqual([
+      'basic',
+      'binds',
+      'tokens',
+      'sessions',
+      'oauth',
+      'logs',
+      'notices',
+    ]);
     expect(model?.items.map((item) => item.path)).toEqual([
       '/Admin/User/Detail',
       '/Admin/UserConnect',
       '/Admin/UserToken',
+      '/Admin/UserOnline',
       '/Admin/OAuthLog',
       '/Admin/Log',
       '/Admin/NotificationRecord',
@@ -114,7 +126,26 @@ describe('userNav —— 管理员查看指定用户', () => {
     expect(model?.items.every((item) => item.active === (item.key === 'tokens'))).toBe(true);
     expect(model?.items[0].query).toEqual({ Id: '42' });
     expect(model?.items[1].query).toEqual({ userId: '42' });
-    expect(model?.items[5].query).toEqual({ channel: 'InApp', userId: '42' });
+    expect(model?.items[3].query).toEqual({ userId: '42' });
+    expect(model?.items[6].query).toEqual({ channel: 'InApp', userId: '42' });
+  });
+
+  it('可单独构建某个导航目标，用于旧版 ?tab= 深链跳转', () => {
+    expect(buildUserNavTarget('logs', 42)).toMatchObject({
+      key: 'logs',
+      path: '/Admin/Log',
+      query: { userId: '42' },
+    });
+    expect(buildUserNavTarget('basic', 42)).toMatchObject({
+      path: '/Admin/User/Detail',
+      query: { Id: '42' },
+    });
+    expect(buildUserNavTarget('notices', 42, 'kebab')).toMatchObject({
+      path: '/admin/notification-record',
+      query: { channel: 'InApp', userId: '42' },
+    });
+    expect(buildUserNavTarget('unknown', 42)).toBeNull();
+    expect(buildUserNavTarget('logs', 0)).toBeNull();
   });
 
   it('资料详情/编辑页都以资料项为激活项', () => {
@@ -190,6 +221,7 @@ describe('userNav —— 路由命名风格', () => {
       '/admin/user/detail',
       '/admin/user-connect',
       '/admin/user-token',
+      '/admin/user-online',
       '/admin/o-auth-log',
       '/admin/log',
       '/admin/notification-record',
