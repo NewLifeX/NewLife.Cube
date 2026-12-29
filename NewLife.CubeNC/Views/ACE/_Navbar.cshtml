@@ -389,29 +389,7 @@
 }
 
 <style type="text/css">
-    /* PC端模块菜单：白色半透明胶囊，与顶部导航蓝底融合 */
     @@media (min-width: 768px) {
-        .module-menu-horizontal {
-            margin-left: 6px;
-        }
-
-            .module-menu-horizontal li a {
-                padding: 5px 10px;
-                border-radius: 4px;
-                transition: all 0.15s ease;
-                color: rgba(255, 255, 255, .88);
-            }
-
-                .module-menu-horizontal li a:hover {
-                    background-color: rgba(255, 255, 255, .14);
-                    color: #fff;
-                }
-
-            .module-menu-horizontal li.active a {
-                background-color: rgba(255, 255, 255, .2);
-                color: #fff;
-                font-weight: 600;
-            }
         /* 租户和用户菜单在同一行 */
         .navbar-buttons.pull-right .ace-nav {
             display: flex;
@@ -490,10 +468,6 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-        /* 模块菜单横向隐藏 */
-        .module-menu-horizontal {
-            display: none;
-        }
         /* 模块下拉菜单 */
         #module-menu-dropdown {
             position: absolute;
@@ -676,23 +650,15 @@
                 color: #fff;
             }
 
-    /* PC端显示横向菜单，隐藏下拉按钮 */
+    /* PC端隐藏模块下拉按钮（横向模块菜单样式见 ace-ui.css） */
     @@media (min-width: 768px) {
         .module-toggler {
             display: none !important;
         }
-
-        .module-menu-horizontal {
-            display: block !important;
-        }
     }
 
-    /* 移动端隐藏横向菜单，显示下拉按钮 */
+    /* 移动端显示模块下拉按钮 */
     @@media (max-width: 767px) {
-        .module-menu-horizontal {
-            display: none !important;
-        }
-
         .module-toggler {
             display: block !important;
         }

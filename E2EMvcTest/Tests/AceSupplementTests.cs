@@ -214,4 +214,74 @@ public sealed class AceSupplementTests : IAsyncLifetime
         Assert.True(root.GetProperty("clipped").GetBoolean(), $"[{testId}] 长菜单标题未触发省略");
         Assert.False(String.IsNullOrWhiteSpace(root.GetProperty("title").GetString()), $"[{testId}] 菜单链接缺少完整标题提示");
     }
+
+    [Fact(DisplayName = "菜单_顶栏模块为轻胶囊且与右侧按钮同高")]
+    [Trait("Priority", "P1")]
+    public async Task TC_ACE_070_TopModuleMenuFlatPills()
+    {
+        const String testId = "TC-ACE-070";
+        await _page.SetViewportSizeAsync(1440, 900);
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+
+        // 测试库可能只有一个模块；没有真实模块菜单时插入同结构节点，验证样式表能压过 ACE 默认标签
+        var json = await _page.EvaluateAsync<String>(@"() => {
+            const navbar = document.querySelector('#navbar');
+            let menu = navbar.querySelector('.module-menu-horizontal');
+            let fixture = null;
+            if (!menu) {
+                fixture = document.createElement('ul');
+                fixture.className = 'nav nav-pills navbar-nav module-menu-horizontal';
+                fixture.innerHTML = '<li><a class=""nav-link"" href=""#"">基础</a></li><li><a class=""nav-link"" href=""#"">系统设置</a></li>';
+                navbar.querySelector('.navbar-container').appendChild(fixture);
+                menu = fixture;
+            }
+            const items = [...menu.querySelectorAll(':scope > li')];
+            const inactive = items[0];
+            const active = items.find(e => e.classList.contains('active')) || items[1] || items[0];
+            const addedActive = !active.classList.contains('active');
+            if (addedActive) active.classList.add('active');
+
+            const inactiveLink = inactive.querySelector('a');
+            const activeLink = active.querySelector('a');
+            const linkStyle = getComputedStyle(activeLink);
+            const inactiveStyle = getComputedStyle(inactiveLink);
+            const itemStyle = getComputedStyle(active);
+            const menuStyle = getComputedStyle(menu);
+            const itemRect = active.getBoundingClientRect();
+            const linkRect = activeLink.getBoundingClientRect();
+            const result = {
+                display: menuStyle.display,
+                itemHeight: itemRect.height,
+                linkHeight: linkRect.height,
+                linkInsetTop: linkRect.top - itemRect.top,
+                borderRadius: linkStyle.borderRadius,
+                borderRightWidth: itemStyle.borderRightWidth,
+                borderTopWidth: linkStyle.borderTopWidth,
+                whiteSpace: linkStyle.whiteSpace,
+                activeBackground: linkStyle.backgroundColor,
+                inactiveBackground: inactiveStyle.backgroundColor,
+                activeFontWeight: linkStyle.fontWeight,
+                activeColor: linkStyle.color
+            };
+            if (addedActive) active.classList.remove('active');
+            if (fixture) fixture.remove();
+            return JSON.stringify(result);
+        }");
+        Assert.False(String.IsNullOrEmpty(json), $"[{testId}] 顶栏模块菜单探测失败");
+
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        Assert.Equal("flex", root.GetProperty("display").GetString());
+        Assert.InRange(root.GetProperty("itemHeight").GetDouble(), 45, 47);
+        Assert.InRange(root.GetProperty("linkHeight").GetDouble(), 31, 33);
+        Assert.InRange(root.GetProperty("linkInsetTop").GetDouble(), 6.5, 7.5);
+        Assert.Equal("4px", root.GetProperty("borderRadius").GetString());
+        Assert.Equal("0px", root.GetProperty("borderRightWidth").GetString());
+        Assert.Equal("0px", root.GetProperty("borderTopWidth").GetString());
+        Assert.Equal("nowrap", root.GetProperty("whiteSpace").GetString());
+        Assert.Equal("rgba(255, 255, 255, 0.2)", root.GetProperty("activeBackground").GetString());
+        Assert.Equal("rgba(0, 0, 0, 0)", root.GetProperty("inactiveBackground").GetString());
+        Assert.Equal("600", root.GetProperty("activeFontWeight").GetString());
+        Assert.Equal("rgb(255, 255, 255)", root.GetProperty("activeColor").GetString());
+    }
 }

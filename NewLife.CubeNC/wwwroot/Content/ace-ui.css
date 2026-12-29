@@ -2598,6 +2598,65 @@ body.skin-3 #navbar .navbar-brand {
         font-weight: 600;
     }
 
+/* ---------- 顶栏：模块切换 ---------- */
+/* 模块与右侧图标共用同一水平中线：32px 高的半透明轻胶囊，不沿用 ACE 的整高标签、边框和竖分隔线 */
+body.skin-3 #navbar .module-menu-horizontal {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 46px;
+    margin: 0 0 0 6px;
+    padding: 0;
+}
+
+    body.skin-3 #navbar .module-menu-horizontal > li {
+        display: flex;
+        align-items: center;
+        float: none;
+        height: 46px;
+        margin: 0;
+        border: 0;
+        background: transparent;
+    }
+
+        body.skin-3 #navbar .module-menu-horizontal > li > a {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            margin: 0;
+            padding: 0 10px;
+            border: 0;
+            border-radius: 4px;
+            background: transparent;
+            color: rgba(255, 255, 255, .88);
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1;
+            text-shadow: none;
+            white-space: nowrap;
+            transition: background-color .15s ease, color .15s ease;
+        }
+
+            body.skin-3 #navbar .module-menu-horizontal > li > a:hover,
+            body.skin-3 #navbar .module-menu-horizontal > li > a:focus {
+                background: rgba(255, 255, 255, .14) !important;
+                color: #fff !important;
+            }
+
+        body.skin-3 #navbar .module-menu-horizontal > li.active > a,
+        body.skin-3 #navbar .module-menu-horizontal > li.active > a:hover,
+        body.skin-3 #navbar .module-menu-horizontal > li.active > a:focus {
+            background: rgba(255, 255, 255, .2) !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+@media (max-width: 767px) {
+    body.skin-3 #navbar .module-menu-horizontal {
+        display: none;
+    }
+}
+
 body.skin-3 #navbar .ace-nav {
     display: flex;
     align-items: center;
