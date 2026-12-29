@@ -445,7 +445,10 @@ const builtinRowActions = computed<CubeRowAction[]>(() => {
   return actions;
 });
 
-/** 双击与操作列同一口径：可编辑进编辑，否则进查看（对齐 MVC 首个 `.editcell` 链接）。 */
+/**
+ * 双击与操作列同一口径：可编辑进编辑，否则进查看（对齐 MVC 首个 `.editcell` 链接）。
+ * 受魔方设置「表格双击事件」（CubeSetting.EnableTableDoubleClick）下发的开关控制，关闭时无动作。
+ */
 function onRowDblClick(row: Record<string, unknown>): void {
   if (!flags.value.doubleClickEdit) return;
   if (canEdit.value) void props.ctx.openEdit(row);

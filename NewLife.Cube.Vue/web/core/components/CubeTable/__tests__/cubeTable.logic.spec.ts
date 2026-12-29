@@ -381,6 +381,7 @@ describe('CubeTable/logic 工具栏与表格开关', () => {  it('应该默认�
   it('应该默认关索引列与双击编辑 当后端没声明时', () => {
     expect(resolveGridFlags({}, {})).toMatchObject({ indexColumn: false, doubleClickEdit: false });
     expect(resolveGridFlags({}, { enableTableDoubleClick: true }).doubleClickEdit).toBe(true);
+    expect(resolveGridFlags({}, { enableTableDoubleClick: false }).doubleClickEdit).toBe(false);
   });
 
   it('应该只在实体含布尔 Enable 字段时给批量启用/禁用', () => {

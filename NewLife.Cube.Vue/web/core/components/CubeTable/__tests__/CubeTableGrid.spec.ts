@@ -700,14 +700,21 @@ describe('CubeTableGrid 勾选列与操作列', () => {
     expect(openEdit).toHaveBeenCalledWith({ Name: 'a' });
   });
 
-  it('应该双击不做任何事 当后端没开双击编辑时', async () => {
-    const ctx = makeFakeCtx({ listFields: [FIELDS.name], list: [{ Name: 'a' }] });
+  it('应该双击不做任何事 当全局表格双击配置关闭时', async () => {
+    const ctx = makeFakeCtx({
+      listFields: [FIELDS.name],
+      list: [{ Name: 'a' }],
+      setting: { enableTableDoubleClick: false, isReadOnly: true },
+    });
     const openEdit = vi.fn(async () => undefined);
+    const openView = vi.fn(async () => undefined);
     ctx.openEdit = openEdit;
+    ctx.openView = openView;
     const wrapper = await mountGrid(ctx);
     wrapper.findComponent({ name: 'ElTable' }).vm.$emit('row-dblclick', { Name: 'a' });
     await nextTick();
     expect(openEdit).not.toHaveBeenCalled();
+    expect(openView).not.toHaveBeenCalled();
   });
 
   it('应该双击进入查看而不是编辑 当页面只读时', async () => {
