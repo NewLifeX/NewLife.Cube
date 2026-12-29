@@ -89,15 +89,16 @@ public class WidgetController : ControllerBaseX
     }
 
     /// <summary>保存部件角色可见性策略</summary>
-    /// <param name="name">部件名</param>
-    /// <param name="mode">inherit、all、roles 或 none</param>
-    /// <param name="roleIds">指定角色编号</param>
+    /// <param name="request">部件可见性策略请求</param>
     /// <returns>操作结果</returns>
     [HttpPost]
-    public ActionResult SavePermission(String name, String mode, IList<Int32> roleIds)
+    public ActionResult SavePermission([FromBody] WidgetPermissionRequest request)
     {
         CheckAdmin();
 
+        var name = request?.Name ?? "";
+        var mode = request?.Mode ?? "";
+        var roleIds = request?.RoleIds;
         if (!_widgetManager.Scan().ContainsKey(name)) return Json(1, L.T("Widget not found."));
         if (mode.EqualIgnoreCase("roles"))
         {
@@ -110,27 +111,29 @@ public class WidgetController : ControllerBaseX
     }
 
     /// <summary>启用或禁用部件（Parameter 表 UserId=0，分类 Widget.Enable）</summary>
-    /// <param name="name">部件名</param>
-    /// <param name="enable">是否启用</param>
+    /// <param name="request">部件启用状态请求</param>
     /// <returns>操作结果</returns>
     [HttpPost]
-    public ActionResult Enable(String name, Boolean enable)
+    public ActionResult Enable([FromBody] WidgetEnableRequest request)
     {
         CheckAdmin();
 
+        var name = request?.Name ?? "";
+        var enable = request?.Enable == true;
         _widgetManager.SetEnabled(name, enable);
 
         return Json(0, null, enable ? L.T("Enabled") : L.T("Disabled"));
     }
 
     /// <summary>保存组件分组顺序（逗号分隔组名，Parameter 全局配置，UserId=0）。未列出的组排到最后并按名称排序</summary>
-    /// <param name="groups">逗号分隔的组名</param>
+    /// <param name="request">分组顺序请求</param>
     /// <returns>操作结果</returns>
     [HttpPost]
-    public ActionResult SaveGroupOrder(String groups)
+    public ActionResult SaveGroupOrder([FromBody] WidgetGroupOrderRequest request)
     {
         CheckAdmin();
 
+        var groups = request?.Groups;
         var list = (groups + "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         _widgetManager.SetGroupOrder(list);
 
@@ -138,14 +141,15 @@ public class WidgetController : ControllerBaseX
     }
 
     /// <summary>保存指定组内的默认部件顺序（逗号分隔部件名，Parameter 全局配置，UserId=0）。未列出的新部件自动排到组内末尾</summary>
-    /// <param name="group">组名</param>
-    /// <param name="names">逗号分隔的部件名</param>
+    /// <param name="request">组内排序请求</param>
     /// <returns>操作结果</returns>
     [HttpPost]
-    public ActionResult SaveGroupItemOrder(String group, String names)
+    public ActionResult SaveGroupItemOrder([FromBody] WidgetGroupItemOrderRequest request)
     {
         CheckAdmin();
 
+        var group = request?.Group;
+        var names = request?.Names;
         var list = (names + "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         _widgetManager.SetGroupItemOrder(group, list);
 
@@ -157,5 +161,45 @@ public class WidgetController : ControllerBaseX
         var user = ManageProvider.User;
         if (user == null || !user.Roles.Any(e => e.IsSystem)) throw new InvalidOperationException(L.T("Only available to system administrators."));
     }
+}
+
+/// <summary>部件可见性策略请求</summary>
+public sealed class WidgetPermissionRequest
+{
+    /// <summary>部件名</summary>
+    public String Name { get; set; }
+
+    /// <summary>继承、全部、指定角色或禁用</summary>
+    public String Mode { get; set; }
+
+    /// <summary>指定角色编号</summary>
+    public IList<Int32> RoleIds { get; set; }
+}
+
+/// <summary>部件启用状态请求</summary>
+public sealed class WidgetEnableRequest
+{
+    /// <summary>部件名</summary>
+    public String Name { get; set; }
+
+    /// <summary>是否启用</summary>
+    public Boolean Enable { get; set; }
+}
+
+/// <summary>分组顺序请求</summary>
+public sealed class WidgetGroupOrderRequest
+{
+    /// <summary>逗号分隔的分组名</summary>
+    public String Groups { get; set; }
+}
+
+/// <summary>组内排序请求</summary>
+public sealed class WidgetGroupItemOrderRequest
+{
+    /// <summary>分组名</summary>
+    public String Group { get; set; }
+
+    /// <summary>逗号分隔的部件名</summary>
+    public String Names { get; set; }
 }
 

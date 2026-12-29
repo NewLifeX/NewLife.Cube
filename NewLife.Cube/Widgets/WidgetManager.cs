@@ -427,10 +427,13 @@ public class WidgetManager
         {
             // 历史配置可能用中文分组名，统一归一化为英文源文
             var group = NormalizeGroup(p.Name);
-            if (p.Name == "Order")
-                order = p.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(NormalizeGroup).ToList();
-            else if (!p.Value.IsNullOrEmpty())
-                items[group] = p.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            var value = p?.Value;
+            if (p.Name.EqualIgnoreCase("Order"))
+                order = value.IsNullOrEmpty()
+                    ? null
+                    : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(NormalizeGroup).ToList();
+            else if (!value.IsNullOrEmpty())
+                items[group] = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         }
 
         // 内置约定：系统 < 个人 < 通用 < 其它

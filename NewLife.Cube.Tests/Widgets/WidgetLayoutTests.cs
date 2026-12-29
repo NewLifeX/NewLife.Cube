@@ -387,6 +387,19 @@ public class WidgetLayoutTests : IDisposable
         Assert.Equal(new[] { "System", "IoT", "Personal", "订单" }, rs);
     }
 
+    [Fact(DisplayName = "GetGroupOrder_空Value_回退内置约定")]
+    public void GetGroupOrder_NullValue_Fallback()
+    {
+        Parameter.FindByUserIdAndCategoryAndName(0, WidgetManager.GroupCategory, "Order")?.Delete();
+        var p = Parameter.GetOrAdd(0, WidgetManager.GroupCategory, "Order");
+        p.Value = null;
+        p.Save();
+
+        var rs = _manager.GetGroupOrder();
+
+        Assert.Equal(new[] { "System", "Personal", "General" }, rs);
+    }
+
     [Fact(DisplayName = "GetWidgets_布局重排并隐藏用户卡片")]
     public void GetWidgets_ReorderAndHide()
     {
