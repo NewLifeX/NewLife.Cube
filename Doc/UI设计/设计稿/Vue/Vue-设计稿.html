@@ -736,7 +736,18 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
 .filter-field { display: flex; flex-direction: row; align-items: center; flex: 1 1 165px; gap: 6px; min-width: 0; }
 .filter-field.filter-keyword { flex: 1.35 1 210px; }
+.filter-field.filter-date-range { flex: 1.1 1 220px; max-width: 380px; }
 .filter-field .field-label { flex: none; color: var(--text-secondary); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.date-range-trigger { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-regular); font-size: 11.5px; text-align: left; transition: border-color .15s, background-color .15s; }
+.date-range-trigger:hover { border-color: var(--border-strong); }
+.date-range-trigger:focus-visible { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); }
+.date-range-trigger > .ico { flex: none; color: var(--text-muted); }
+.date-range-text { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.date-range-text .is-placeholder { color: var(--text-muted); }
+.date-range-sep { color: var(--text-muted); }
+.filter-more-fields { display: none; }
+.filter-card.is-expanded .filter-more-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 10px; flex: 1 0 100%; order: 3; padding-top: 2px; }
+.filter-more-fields .filter-field { flex: initial; min-width: 0; }
 .filter-field .input-shell, .filter-field .select-shell { flex: 1 1 auto; min-width: 0; min-height: 32px; border-color: var(--border); border-radius: 8px; background: var(--surface-2); }
 .filter-field .input-shell:hover, .filter-field .select-shell:hover { border-color: var(--border-strong); }
 .filter-field .input-shell:focus-within, .filter-field .select-shell:focus-within { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); }
@@ -755,7 +766,7 @@ html[data-mode="dark"] .badge { color: #1A1110; background: #F2918A; }
 .filter-card.is-expanded .filter-apply { order: 3; }
 .filter-card.is-expanded .filter-reset { order: 2; }
 .filter-card.is-expanded .filter-more-toggle { display: none; }
-.filter-card.is-expanded > .filter-row > .filter-actions { flex: 1 0 100%; height: auto; min-height: 32px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--divider); }
+.filter-card.is-expanded > .filter-row > .filter-actions { flex: 1 0 100%; order: 4; height: auto; min-height: 32px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--divider); }
 .filter-inline-hint { margin-left: auto; color: var(--text-muted); font-size: 10.5px; white-space: nowrap; }
 .filter-card:not(.is-expanded) .filter-inline-hint { display: none; }
 
@@ -942,10 +953,6 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 
 /* ---------- 09 设置中心 ---------- */
 .settings-page { max-width: 1330px; container-type: inline-size; }
-.page-heading.settings-heading { align-items: center; flex-wrap: nowrap; gap: 8px 24px; }
-.settings-heading .settings-heading-copy { flex: none; min-width: 0; }
-.settings-heading > .settings-heading-desc { flex: 0 1 auto; min-width: 0; max-width: 840px; margin: 0 0 0 auto; line-height: 1.65; text-wrap: balance; }
-.page-heading.settings-heading .settings-heading-actions { gap: 8px; }
 .settings-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 14px; align-items: start; }
 .settings-nav { display: flex; flex-direction: column; gap: 3px; padding: 8px; border-radius: 15px; }
 .settings-nav button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-regular); text-align: left; transition: background-color .15s; }
@@ -961,10 +968,15 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 .settings-nav button.is-active .settings-nav-icon { background: var(--surface); color: var(--primary-ink); box-shadow: 0 2px 8px rgba(23, 41, 44, .06); }
 .settings-nav button.is-active > .ico { color: var(--primary-ink); }
 .settings-form { padding: 18px 22px 0; border-radius: 15px; }
-.settings-form-head { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; column-gap: 16px; row-gap: 4px; padding-bottom: 14px; }
-.settings-form-head h2 { grid-column: 1; margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 600; }
-.settings-form-head p { grid-column: 2; justify-self: end; min-width: 0; margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.65; text-wrap: balance; }
-.settings-form-head .settings-status { grid-column: 3; justify-self: end; }
+.settings-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-bottom: 14px; }
+.settings-panel-heading { display: flex; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; }
+.settings-panel-heading h2 { margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.settings-help-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); }
+.settings-help-btn:hover { background: var(--surface-2); color: var(--primary-ink); }
+.settings-help-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); color: var(--primary-ink); }
+.settings-panel-desc { flex: 1 1 240px; min-width: 0; margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.65; text-wrap: balance; }
+.settings-panel-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; flex: none; }
+.settings-panel-actions .btn { flex: none; margin-left: 0; }
 .settings-status { padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: 10px; white-space: nowrap; }
 .settings-block { padding: 16px 0; }
 .settings-block-title { margin-bottom: 12px; }
@@ -994,23 +1006,15 @@ html[data-density="compact"] .kpi-card { min-height: 98px; padding-top: 11px; pa
 .settings-switches .switch-row:last-child { padding-bottom: 0; }
 
 @container (max-width: 760px) {
-  .page-heading.settings-heading { align-items: center; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; }
-  .settings-heading .page-kicker { display: none; }
-  .page-heading.settings-heading .settings-heading-copy { flex: none; }
-  .page-heading.settings-heading .settings-heading-desc { order: 3; flex: 1 0 100%; max-width: none; margin-left: 0; line-height: 1.6; }
-  .page-heading.settings-heading .page-actions { width: auto; margin-left: auto; flex: none; flex-wrap: nowrap; gap: 8px; }
-  .settings-heading .settings-heading-actions .btn { flex: none; margin-left: 0; }
+  .settings-panel-head { align-items: flex-start; gap: 6px 10px; }
+  .settings-panel-desc { order: 3; flex: 1 0 100%; }
+  .settings-panel-actions { width: 100%; margin-left: 0; }
 }
 
 @media (max-width: 760px) {
-  .settings-form-head { grid-template-columns: minmax(0, 1fr) max-content; column-gap: 12px; row-gap: 4px; }
-  .settings-form-head h2 { grid-column: 1; grid-row: 1; }
-  .settings-form-head p { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
-  .settings-form-head .settings-status { grid-column: 2; grid-row: 1; }
-}
-
-@media (max-width: 380px) {
-  .settings-heading .settings-heading-actions .btn { padding-left: 8px; padding-right: 8px; }
+  .settings-panel-head { align-items: flex-start; }
+  .settings-panel-actions { width: 100%; margin-left: 0; }
+  .settings-panel-actions .btn { padding-left: 9px; padding-right: 9px; }
 }
 
 /* ---------- 10 设计系统画板 ---------- */
@@ -1241,6 +1245,14 @@ html[data-mode="dark"] .overlay { background: rgba(0, 0, 0, .57); }
 .row-popover button:hover { background: var(--surface-2); }
 .row-popover .danger-text { color: var(--danger); }
 .popover-sep { height: 1px; margin: 4px 3px; background: var(--divider); }
+.date-range-popover { width: 280px; max-width: calc(100vw - 20px); padding: 12px; }
+.date-range-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.date-range-fields label { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--text-secondary); font-size: 10.5px; }
+.date-range-fields input { width: 100%; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-primary); font-size: 11.5px; }
+.date-range-fields input:focus-visible { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); }
+.settings-help-popover { width: min(320px, calc(100vw - 24px)); padding: 12px; }
+.settings-help-popover p { margin: 4px 0 0; color: var(--text-secondary); font-size: 11.5px; line-height: 1.65; }
+.settings-help-popover .note-extra { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: 10.5px; }
 .toast-stack { position: fixed; top: 60px; left: 50%; z-index: 500; display: flex; flex-direction: column; align-items: center; gap: 7px; transform: translateX(-50%); pointer-events: none; }
 body.clean .toast-stack { top: 16px; }
 .toast { display: flex; align-items: center; gap: 8px; max-width: min(560px, calc(100vw - 32px)); min-height: 40px; padding: 8px 14px 8px 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); box-shadow: var(--shadow-pop); color: var(--text-regular); font-size: 11.5px; line-height: 1.55; pointer-events: auto; animation: toast-in .22s var(--ease-out) both; }
@@ -3335,24 +3347,33 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       <span class="field-label">关键字</span>
                       <span class="input-shell"><span class="ico input-leading" data-icon="search"></span><input type="text" id="userKeyword" placeholder="姓名、账号或手机号"></span>
                     </label>
-                    <label class="field filter-field">
-                      <span class="field-label">角色</span>
-                      <span class="select-shell"><select id="userRoleFilter"><option>全部角色</option><option>系统管理员</option><option>普通用户</option><option>运营主管</option><option>审计员</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                    </label>
-                    <label class="field filter-field">
-                      <span class="field-label">部门</span>
-                      <span class="select-shell"><select id="userDeptFilter"><option>全部部门</option><option>产品研发部</option><option>市场运营部</option><option>平台技术部</option><option>财务合规部</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                    </label>
-                    <label class="field filter-field filter-extra-field" id="userStatusField" hidden>
-                      <span class="field-label">状态</span>
-                      <span class="select-shell"><select id="userStatusFilter"><option>全部状态</option><option>正常</option><option>待激活</option><option>已停用</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
-                    </label>
+                    <div class="field filter-field filter-date-range">
+                      <span class="field-label">日期</span>
+                      <button type="button" class="date-range-trigger" id="userDateRangeTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="userDateRangePopover" aria-label="日期区间：开始日期至结束日期">
+                        <span class="ico ico-sm" data-icon="calendar"></span>
+                        <span class="date-range-text" id="userDateRangeText"><span class="is-placeholder" id="userDateRangeStartText">开始日期</span><span class="date-range-sep">至</span><span class="is-placeholder" id="userDateRangeEndText">结束日期</span></span>
+                      </button>
+                    </div>
+                    <div class="filter-more-fields" id="userMoreFields">
+                      <label class="field filter-field">
+                        <span class="field-label">角色</span>
+                        <span class="select-shell"><select id="userRoleFilter"><option>全部角色</option><option>系统管理员</option><option>普通用户</option><option>运营主管</option><option>审计员</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                      </label>
+                      <label class="field filter-field">
+                        <span class="field-label">部门</span>
+                        <span class="select-shell"><select id="userDeptFilter"><option>全部部门</option><option>产品研发部</option><option>市场运营部</option><option>平台技术部</option><option>财务合规部</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                      </label>
+                      <label class="field filter-field" id="userStatusField">
+                        <span class="field-label">状态</span>
+                        <span class="select-shell"><select id="userStatusFilter"><option>全部状态</option><option>正常</option><option>待激活</option><option>已停用</option></select><span class="ico ico-sm select-arrow" data-icon="chevron-down"></span></span>
+                      </label>
+                    </div>
                     <div class="filter-actions">
                       <button type="button" class="filter-collapse" id="userFilterCollapse" hidden><span class="ico ico-xs" data-icon="arrow-up"></span><span>收起条件</span></button>
                       <div class="filter-actions-buttons">
                         <button type="button" class="btn btn-primary filter-apply" id="applyFilter"><span class="ico ico-sm" data-icon="search"></span><span>查询</span></button>
                         <button type="button" class="btn btn-ghost filter-reset" id="resetFilter">重置</button>
-                        <button type="button" class="filter-more filter-more-toggle" id="userFilterMore" aria-expanded="false" aria-controls="userStatusField">更多<span class="filter-more-count" id="userFilterMoreCount" hidden></span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
+                        <button type="button" class="filter-more filter-more-toggle" id="userFilterMore" aria-expanded="false" aria-controls="userMoreFields">更多<span class="filter-more-count" id="userFilterMoreCount" hidden></span><span class="ico ico-xs" data-icon="chevron-down"></span></button>
                       </div>
                     </div>
                   </div>
@@ -3395,7 +3416,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                       </tr>
                     </thead>
                     <tbody id="userTableBody">
-                      <tr>
+                      <tr data-created="2026-12-29">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择林知夏</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-1">林</span><div><strong>林知夏</strong><span>@linzhixia</span></div></div></td>
                         <td>女</td>
@@ -3403,7 +3424,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">刚刚</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" id="editUserSample">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="林知夏"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-29">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择周予安</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-2">周</span><div><strong>周予安</strong><span>@zhouyuan</span></div></div></td>
                         <td>男</td>
@@ -3411,7 +3432,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">8 分钟前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="周予安"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-28">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择陈书宁</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-3">陈</span><div><strong>陈书宁</strong><span>@chenshuning</span></div></div></td>
                         <td>女</td>
@@ -3419,7 +3440,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">24 分钟前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="陈书宁"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-22">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择沈闻溪</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-4">沈</span><div><strong>沈闻溪</strong><span>@shenwenxi</span></div></div></td>
                         <td class="cell-empty" title="未填写">—</td>
@@ -3427,7 +3448,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">1 小时前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="沈闻溪"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-18">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择陆知行</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-5">陆</span><div><strong>陆知行</strong><span>@luzhixing</span></div></div></td>
                         <td>男</td>
@@ -3435,7 +3456,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill success"><i></i>正常</span></td><td class="time-cell">3 小时前</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="陆知行"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-17">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择顾云舒</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-6">顾</span><div><strong>顾云舒</strong><span>@guyunshu</span></div></div></td>
                         <td class="cell-empty" title="未填写">—</td>
@@ -3443,7 +3464,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill pending"><i></i>待激活</span></td><td class="time-cell">昨天 18:42</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="顾云舒"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-10">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择江晚舟</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-7">江</span><div><strong>江晚舟</strong><span>@jiangwanzhou</span></div></div></td>
                         <td>女</td>
@@ -3451,7 +3472,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                         <td><span class="status-pill disabled"><i></i>已停用</span></td><td class="time-cell">12-16 09:30</td>
                         <td class="col-action"><div class="row-actions"><button type="button" class="link-btn" data-toast="演示稿：编辑沿用新增用户抽屉">编辑</button><button type="button" class="row-more" title="更多操作" data-row-menu="江晚舟"><span class="ico" data-icon="more"></span></button></div></td>
                       </tr>
-                      <tr>
+                      <tr data-created="2026-12-05">
                         <td class="col-check"><label class="nice-check alone"><input type="checkbox" data-row-check><span class="box"><span class="ico" data-icon="check"></span></span><span class="sr-only">选择许清和</span></label></td>
                         <td><div class="user-cell"><span class="avatar av-8">许</span><div><strong>许清和</strong><span>@xuqinghe</span></div></div></td>
                         <td>男</td>
@@ -3654,11 +3675,6 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
 
           <section class="app-view" data-page="settings" hidden>
             <div class="settings-page">
-              <header class="page-heading settings-heading">
-                <div class="page-heading-copy settings-heading-copy"><div class="page-kicker">系统配置</div><h1>设置中心</h1></div>
-                <p class="settings-heading-desc">站点级配置：品牌、表单打开方式与登录页，保存后对所有成员生效。主题、明暗和密度由成员保存在各自浏览器。</p>
-                <div class="page-actions settings-heading-actions"><button type="button" class="btn btn-secondary" id="resetSettingsDraft"><span class="ico ico-sm" data-icon="refresh"></span><span>恢复上次保存</span></button><button type="button" class="btn btn-primary" id="saveSettings"><span class="ico ico-sm" data-icon="check"></span><span>保存设置</span></button></div>
-              </header>
               <div class="settings-layout">
                 <nav class="settings-nav card" aria-label="设置分类">
                   <button type="button" class="is-active"><span class="settings-nav-icon"><span class="ico" data-icon="palette"></span></span><span><strong>站点外观</strong><small>名称、Logo、登录背景</small></span><span class="ico ico-xs" data-icon="chevron-right"></span></button>
@@ -3667,7 +3683,18 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
                   <button type="button" data-toast="演示稿：存储配置沿用同样分组布局"><span class="settings-nav-icon"><span class="ico" data-icon="database"></span></span><span><strong>存储与附件</strong><small>对象存储、上传限制</small></span><span class="ico ico-xs" data-icon="chevron-right"></span></button>
                 </nav>
                 <section class="card settings-form">
-                  <header class="settings-form-head"><h2>站点外观</h2><p>这些信息会展示在登录页、浏览器标题与侧边栏品牌区。</p><span class="settings-status" id="settingsStatus">已保存</span></header>
+                  <header class="settings-panel-head">
+                    <div class="settings-panel-heading">
+                      <h2>站点外观</h2>
+                      <button type="button" class="settings-help-btn" id="settingsPageHelp" aria-label="页面说明" aria-haspopup="true" aria-expanded="false" aria-controls="settingsHelpPopover"><span class="ico ico-sm" data-icon="help"></span></button>
+                    </div>
+                    <p class="settings-panel-desc">这些信息会展示在登录页、浏览器标题与侧边栏品牌区。</p>
+                    <div class="settings-panel-actions">
+                      <span class="settings-status" id="settingsStatus">已保存</span>
+                      <button type="button" class="btn btn-secondary btn-sm" id="resetSettingsDraft"><span class="ico ico-sm" data-icon="refresh"></span><span>恢复上次保存</span></button>
+                      <button type="button" class="btn btn-primary btn-sm" id="saveSettings"><span class="ico ico-sm" data-icon="check"></span><span>保存设置</span></button>
+                    </div>
+                  </header>
                   <div class="settings-block">
                     <div class="settings-block-title"><h3>基础信息</h3><p>用于识别当前站点，建议使用清晰、简短的名称。</p></div>
                     <div class="settings-form-grid">
@@ -4636,6 +4663,22 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         <p class="note-extra">导入、导出与备份恢复统一收在工具栏「高级」菜单；只读与权限警告仍会直接显示在工具栏。</p>
       </div>
 
+      <div class="popover date-range-popover" id="userDateRangePopover" role="dialog" aria-label="选择日期区间" hidden>
+        <header><strong>选择日期区间</strong><button type="button" class="icon-btn ghost" data-close-popover aria-label="关闭日期选择"><span class="ico ico-sm" data-icon="x"></span></button></header>
+        <p>按自然日筛选，结束日期包含全天。</p>
+        <div class="date-range-fields">
+          <label><span>开始日期</span><input type="date" id="userDateStart"></label>
+          <label><span>结束日期</span><input type="date" id="userDateEnd"></label>
+        </div>
+        <footer><button type="button" class="text-link" id="userDateRangeClear">清除</button><button type="button" class="btn btn-primary btn-sm" id="userDateRangeApply">确定</button></footer>
+      </div>
+
+      <div class="popover settings-help-popover" id="settingsHelpPopover" hidden>
+        <header><strong>设置中心 · 页面说明</strong><button type="button" class="icon-btn ghost" data-close-popover aria-label="关闭页面说明"><span class="ico ico-sm" data-icon="x"></span></button></header>
+        <p>站点级配置：品牌、表单打开方式与登录页，保存后对所有成员生效。主题、明暗和密度由成员保存在各自浏览器。</p>
+        <p class="note-extra">设置中心不是列表页，不加关键字或日期搜索；左侧选择分类，右侧卡片编辑当前分类。表单型设置的保存、恢复与状态位于面板标题行，列表型设置项没有保存操作。</p>
+      </div>
+
       <div class="popover row-popover advanced-popover" id="advancedPopover" hidden>
         <button type="button" data-toast="演示稿：导入沿用同一上传抽屉，支持 Excel / JSON / Zip"><span class="ico ico-sm" data-icon="upload"></span>导入用户</button>
         <button type="button" data-toast="演示稿：导出 Excel / CSV / JSON / XML / Zip"><span class="ico ico-sm" data-icon="download"></span>导出用户</button>
@@ -5100,6 +5143,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     $('#openColumns')?.setAttribute('aria-expanded', 'false');
     $('#pageNoteBtn')?.setAttribute('aria-expanded', 'false');
     $('#openAdvanced')?.setAttribute('aria-expanded', 'false');
+    $('#userDateRangeTrigger')?.setAttribute('aria-expanded', 'false');
+    $('#settingsPageHelp')?.setAttribute('aria-expanded', 'false');
   }
   function togglePopover(pop, anchor, align = 'end') {
     if (!pop || !anchor) return;
@@ -5416,9 +5461,51 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     if (metrics) metrics.hidden = selected.length > 0;
   }
 
+  let userDateRangeStart = '';
+  let userDateRangeEnd = '';
+  function renderUserDateRange() {
+    const startEl = $('#userDateRangeStartText');
+    const endEl = $('#userDateRangeEndText');
+    if (startEl) {
+      startEl.textContent = userDateRangeStart || '开始日期';
+      startEl.classList.toggle('is-placeholder', !userDateRangeStart);
+    }
+    if (endEl) {
+      endEl.textContent = userDateRangeEnd || '结束日期';
+      endEl.classList.toggle('is-placeholder', !userDateRangeEnd);
+    }
+    const trigger = $('#userDateRangeTrigger');
+    if (trigger) {
+      const label = userDateRangeStart || userDateRangeEnd
+        ? `日期区间：${userDateRangeStart || '不限'} 至 ${userDateRangeEnd || '不限'}`
+        : '日期区间：开始日期至结束日期';
+      trigger.setAttribute('aria-label', label);
+    }
+    const startInput = $('#userDateStart');
+    const endInput = $('#userDateEnd');
+    if (startInput) startInput.value = userDateRangeStart;
+    if (endInput) endInput.value = userDateRangeEnd;
+  }
+  function applyUserDateRange() {
+    let start = $('#userDateStart')?.value || '';
+    let end = $('#userDateEnd')?.value || '';
+    if (start && end && start > end) [start, end] = [end, start];
+    userDateRangeStart = start.slice(0, 10);
+    userDateRangeEnd = end.slice(0, 10);
+    renderUserDateRange();
+    closePopovers();
+  }
+  function clearUserDateRange() {
+    userDateRangeStart = '';
+    userDateRangeEnd = '';
+    renderUserDateRange();
+    closePopovers();
+  }
   function updateUserFilterMoreCount() {
-    const value = $('#userStatusFilter')?.value || '';
-    const active = value && value !== '全部状态' ? 1 : 0;
+    const active = ['#userRoleFilter', '#userDeptFilter', '#userStatusFilter'].reduce((count, selector) => {
+      const value = $(selector)?.value || '';
+      return count + (value && !value.startsWith('全部') ? 1 : 0);
+    }, 0);
     const badge = $('#userFilterMoreCount');
     if (badge) {
       badge.hidden = active === 0;
@@ -5431,8 +5518,6 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     const card = $('#userFilterCard');
     if (!card) return;
     card.classList.toggle('is-expanded', expanded);
-    const extraFields = $$('.filter-extra-field', card);
-    extraFields.forEach((field) => { field.hidden = !expanded; });
     const collapse = $('#userFilterCollapse');
     if (collapse) collapse.hidden = !expanded;
     const more = $('#userFilterMore');
@@ -5447,6 +5532,8 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     const role = $('#userRoleFilter')?.value || '';
     const dept = $('#userDeptFilter')?.value || '';
     const status = $('#userStatusFilter')?.value || '';
+    const dateStart = userDateRangeStart;
+    const dateEnd = userDateRangeEnd;
     let count = 0;
     $$('#userTableBody tr[data-row]').forEach((row) => {
       const cells = row.children;
@@ -5454,11 +5541,15 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       const rowRole = cells[3]?.innerText.trim() || '';
       const rowDept = cells[4]?.innerText.trim() || '';
       const rowStatus = cells[7]?.innerText.trim() || '';
+      const rowCreated = row.dataset.created || '';
       const matchKeyword = !keyword || rowText.includes(keyword);
+      const matchDate = dateStart || dateEnd
+        ? Boolean(rowCreated) && (!dateStart || rowCreated >= dateStart) && (!dateEnd || rowCreated <= dateEnd)
+        : true;
       const matchRole = !role || role === '全部角色' || rowRole === role;
       const matchDept = !dept || dept === '全部部门' || rowDept === dept;
       const matchStatus = !status || status === '全部状态' || rowStatus === status;
-      const on = matchKeyword && matchRole && matchDept && matchStatus;
+      const on = matchKeyword && matchDate && matchRole && matchDept && matchStatus;
       row.hidden = !on;
       if (on) count++;
     });
@@ -5481,6 +5572,9 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     if (!filterCard) return;
     $$('input', filterCard).forEach((input) => { input.value = ''; });
     $$('select', filterCard).forEach((select) => { select.selectedIndex = 0; });
+    userDateRangeStart = '';
+    userDateRangeEnd = '';
+    renderUserDateRange();
     $$('#userTableBody tr[data-row]').forEach((row) => { row.hidden = false; });
     $('#emptyRow')?.remove();
     updateSelection();
@@ -6038,6 +6132,10 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
       if (surfaceOption) { setFormSurfaceDraft(surfaceOption.dataset.formSurfaceOption); return; }
       if (target.closest('#saveSettings')) { saveSiteSettings(); return; }
       if (target.closest('#resetSettingsDraft')) { resetSettingsDraft(); return; }
+      if (target.closest('#settingsPageHelp')) {
+        togglePopover($('#settingsHelpPopover'), target.closest('#settingsPageHelp'));
+        return;
+      }
       // 通知中心
       const notifyTab = target.closest('[data-notify-filter]');
       if (notifyTab) { applyNotifyFilter(notifyTab.dataset.notifyFilter); return; }
@@ -6079,6 +6177,12 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
         });
         return;
       }
+      if (target.closest('#userDateRangeTrigger')) {
+        togglePopover($('#userDateRangePopover'), target.closest('#userDateRangeTrigger'), 'start');
+        return;
+      }
+      if (target.closest('#userDateRangeApply')) { applyUserDateRange(); return; }
+      if (target.closest('#userDateRangeClear')) { clearUserDateRange(); return; }
       if (target.closest('#userFilterMore')) { setUserFilterExpanded(true); return; }
       if (target.closest('#userFilterCollapse')) { setUserFilterExpanded(false); return; }
       if (target.closest('#auditFilterMore')) { setAuditFilterExpanded(true); return; }
@@ -6180,7 +6284,7 @@ html[data-mode="dark"] .command-backdrop { background: rgba(0, 0, 0, .52); }
     document.addEventListener('change', (event) => {
       const target = event.target;
       if (target instanceof HTMLSelectElement) {
-        if (target.id === 'userStatusFilter') { updateUserFilterMoreCount(); return; }
+        if (target.id === 'userRoleFilter' || target.id === 'userDeptFilter' || target.id === 'userStatusFilter') { updateUserFilterMoreCount(); return; }
         if (target.id === 'auditDate' || target.id === 'auditCategory' || target.id === 'auditAction') {
           updateAuditFilterMoreCount();
           applyAuditFilters();
