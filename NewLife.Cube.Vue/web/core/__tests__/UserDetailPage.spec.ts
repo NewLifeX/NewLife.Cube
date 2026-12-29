@@ -123,6 +123,21 @@ describe('UserDetailPage', () => {
     expect(wrapper.find('[data-testid="user-detail-basic"]').exists()).toBe(true);
   });
 
+  it('没有可展示的资料字段时显示基本资料空态', async () => {
+    mocks.getPage.mockResolvedValueOnce({
+      code: 0,
+      data: {
+        detail: [{ name: 'Avatar', displayName: '头像', typeName: 'String' }],
+      },
+    });
+    mocks.getDetail.mockResolvedValueOnce({
+      code: 0,
+      data: { id: 42, name: 'zhangming', displayName: '张明' },
+    });
+    const { wrapper } = await mountAt('/Admin/User/Detail?Id=42');
+    expect(wrapper.get('[data-testid="user-detail-basic"]').text()).toContain('暂无基本资料');
+  });
+
   it('缺少用户编号时不发起请求并展示错误状态', async () => {
     const { wrapper } = await mountAt('/Admin/User/Detail');
     expect(mocks.getPage).not.toHaveBeenCalled();

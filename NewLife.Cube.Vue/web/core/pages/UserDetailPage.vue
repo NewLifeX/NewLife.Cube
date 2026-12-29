@@ -9,11 +9,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  ArrowLeft,
-  Lock,
-  Refresh,
-} from '@element-plus/icons-vue';
+import { Lock, Refresh, User } from '@element-plus/icons-vue';
 import { getConfig } from '@newlifex/cube-vue/core/configure';
 import { useUserStore } from '@newlifex/cube-vue/core/stores/user';
 import { page as pageApi } from '@newlifex/cube-vue/core/utils/request';
@@ -172,6 +168,7 @@ async function load(): Promise<void> {
   error.value = null;
   avatarError.value = false;
   if (!userId.value) {
+    loading.value = false;
     error.value = 'invalid';
     return;
   }
@@ -214,29 +211,12 @@ watch(
 </script>
 
 <template>
-  <div v-loading="loading" class="user-detail-page">
-    <header class="page-heading">
-      <div class="page-heading-copy">
-        <div class="page-kicker">{{ t('userDetail.title') }}</div>
-        <h1 class="page-title">{{ userCardTitle || t('userDetail.title') }}</h1>
-        <p v-if="userCardSubtitle" class="page-subtitle">@{{ userCardSubtitle }}</p>
-      </div>
-      <div class="page-actions">
-        <el-button data-testid="user-detail-back" @click="goBack">
-          <el-icon><ArrowLeft /></el-icon>
-          <span>{{ t('userDetail.back') }}</span>
-        </el-button>
-        <template v-if="isSelf">
-          <el-button @click="goAccount">{{ t('userDetail.openAccount') }}</el-button>
-          <el-button type="primary" @click="goSecurity">
-            <el-icon><Lock /></el-icon>
-            <span>{{ t('userDetail.openSecurity') }}</span>
-          </el-button>
-        </template>
-      </div>
-    </header>
+  <div class="user-detail-page">
+    <section v-if="loading" class="account-card user-detail-skeleton" aria-busy="true">
+      <el-skeleton :rows="6" animated />
+    </section>
 
-    <section v-if="!loading && error" class="user-detail-state" data-testid="user-detail-error">
+    <section v-else-if="error" class="user-detail-state" data-testid="user-detail-error">
       <el-result
         :icon="error === 'notfound' ? 'warning' : 'error'"
         :title="
@@ -259,35 +239,47 @@ watch(
 
     <template v-else-if="detail">
       <section class="account-card user-detail-hero">
-        <div class="user-detail-identity">
-          <span class="user-detail-avatar">
-            <img
-              v-if="avatarUrl && !avatarError"
-              :src="avatarUrl"
-              :alt="userCardTitle"
-              @error="avatarError = true"
-            />
-            <span v-else aria-hidden="true">{{ avatarInitial }}</span>
-          </span>
-          <div class="user-detail-identity-copy">
-            <div class="user-detail-name-row">
-              <h2>{{ userCardTitle }}</h2>
-              <span class="user-detail-status" :class="enabled ? 'success' : 'muted'">
-                <i></i>{{ enabled ? t('profile.enabled') : t('profile.disabled') }}
-              </span>
-              <span class="user-detail-status" :class="online ? 'success' : 'muted'">
-                <i></i>{{ online ? t('profile.online') : t('profile.offline') }}
-              </span>
+        <div class="user-detail-hero-top">
+          <div class="user-detail-identity">
+            <span class="user-detail-avatar">
+              <img
+                v-if="avatarUrl && !avatarError"
+                :src="avatarUrl"
+                :alt="userCardTitle"
+                @error="avatarError = true"
+              />
+              <span v-else aria-hidden="true">{{ avatarInitial }}</span>
+            </span>
+            <div class="user-detail-identity-copy">
+              <span class="user-detail-kicker">{{ t('userDetail.title') }}</span>
+              <div class="user-detail-name-row">
+                <h1 class="user-detail-name">{{ userCardTitle || t('userDetail.title') }}</h1>
+                <span class="user-detail-status" :class="enabled ? 'success' : 'muted'">
+                  <i></i>{{ enabled ? t('profile.enabled') : t('profile.disabled') }}
+                </span>
+                <span class="user-detail-status" :class="online ? 'success' : 'muted'">
+                  <i></i>{{ online ? t('profile.online') : t('profile.offline') }}
+                </span>
+              </div>
+              <p class="user-detail-meta">
+                <span v-if="userCardSubtitle || accountText" class="user-detail-account">
+                  @{{ userCardSubtitle || accountText }}
+                </span>
+                <span v-if="roleText">{{ roleText }}</span>
+                <span v-if="departmentText">{{ departmentText }}</span>
+              </p>
             </div>
-            <p class="user-detail-meta">
-              <span v-if="accountText">@{{ accountText }}</span>
-              <span v-if="roleText">{{ roleText }}</span>
-              <span v-if="departmentText">{{ departmentText }}</span>
-            </p>
+          </div>
+          <div v-if="isSelf" class="user-detail-actions">
+            <el-button @click="goAccount">{{ t('userDetail.openAccount') }}</el-button>
+            <el-button type="primary" @click="goSecurity">
+              <el-icon><Lock /></el-icon>
+              <span>{{ t('userDetail.openSecurity') }}</span>
+            </el-button>
           </div>
         </div>
         <dl class="user-detail-stats">
-          <div v-for="item in stats" :key="item.key">
+          <div v-for="item in stats" :key="item.key" class="user-detail-stat">
             <dt>{{ item.label }}</dt>
             <dd :title="item.value">{{ item.value }}</dd>
           </div>
@@ -296,14 +288,19 @@ watch(
 
       <section class="account-card user-detail-panel">
         <div class="user-detail-basic" data-testid="user-detail-basic">
-          <h2 class="user-detail-section-title">{{ t('userDetail.basic') }}</h2>
-          <div v-if="basicItems.length" class="user-detail-grid">
+          <header class="user-detail-section-head">
+            <span class="user-detail-section-icon" aria-hidden="true">
+              <el-icon><User /></el-icon>
+            </span>
+            <h2 class="user-detail-section-title">{{ t('userDetail.basic') }}</h2>
+          </header>
+          <dl v-if="basicItems.length" class="user-detail-grid">
             <div v-for="item in basicItems" :key="item.key" class="user-detail-field">
-              <span>{{ item.label }}</span>
-              <strong :title="item.text">{{ item.text }}</strong>
+              <dt class="user-detail-field-label">{{ item.label }}</dt>
+              <dd class="user-detail-field-value" :title="item.text">{{ item.text }}</dd>
             </div>
-          </div>
-          <el-empty v-else :description="t('userDetail.noRelations')" :image-size="80" />
+          </dl>
+          <el-empty v-else :description="t('userDetail.emptyBasic')" :image-size="88" />
         </div>
       </section>
     </template>
@@ -316,49 +313,6 @@ watch(
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-}
-
-.page-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.page-heading-copy {
-  min-width: 0;
-}
-
-.page-kicker {
-  margin-bottom: 4px;
-  color: var(--el-color-primary);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-}
-
-.page-title {
-  margin: 0;
-  color: var(--el-text-color-primary);
-  font-size: 24px;
-  font-weight: 650;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  word-break: break-word;
-}
-
-.page-subtitle {
-  margin: 4px 0 0;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-.page-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .account-card {
@@ -375,34 +329,51 @@ watch(
   background: var(--el-bg-color);
 }
 
+.user-detail-skeleton {
+  min-height: 280px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
 .user-detail-hero {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px 24px 20px;
+  background: linear-gradient(135deg, var(--el-color-primary-light-9) 0%, var(--el-bg-color) 48%);
+}
+
+.user-detail-hero-top {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px 24px;
   flex-wrap: wrap;
-  padding: 18px 20px;
+  min-width: 0;
 }
 
 .user-detail-identity {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  flex: 1 1 260px;
+  flex: 1 1 320px;
 }
 
 .user-detail-avatar {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   flex: none;
   overflow: hidden;
-  border-radius: 18px;
-  background: var(--el-color-primary-light-9);
+  border: 3px solid var(--el-bg-color);
+  border-radius: 20px;
+  background: var(--el-color-primary-light-8);
+  box-shadow: var(--el-box-shadow-lighter);
   color: var(--el-color-primary);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 650;
 
   img {
@@ -416,35 +387,45 @@ watch(
   min-width: 0;
 }
 
+.user-detail-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--el-color-primary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
 .user-detail-name-row {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
 
-  h2 {
-    margin: 0;
-    color: var(--el-text-color-primary);
-    font-size: 20px;
-    font-weight: 650;
-    line-height: 1.35;
-    word-break: break-word;
-  }
+.user-detail-name {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  word-break: break-word;
 }
 
 .user-detail-status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 22px;
-  padding: 0 8px;
+  height: 24px;
+  padding: 0 9px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   white-space: nowrap;
 
   i {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: currentColor;
   }
@@ -463,110 +444,185 @@ watch(
 .user-detail-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 5px 0 0;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 6px 0 0;
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: 12.5px;
+
+  > span:not(:last-child)::after {
+    margin-left: 10px;
+    color: var(--el-text-color-placeholder);
+    content: '·';
+  }
+}
+
+.user-detail-account {
+  color: var(--el-text-color-regular);
+  font-weight: 550;
+}
+
+.user-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
 }
 
 .user-detail-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(112px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
-  flex: 0 1 680px;
+  padding-top: 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
 
-  > div {
-    min-width: 0;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: var(--el-fill-color-light);
-  }
+.user-detail-stat {
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: var(--el-bg-color);
+}
 
-  dt {
-    margin-bottom: 3px;
-    color: var(--el-text-color-secondary);
-    font-size: 10.5px;
-    white-space: nowrap;
-  }
+.user-detail-stat dt {
+  margin-bottom: 4px;
+  color: var(--el-text-color-secondary);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
 
-  dd {
-    overflow: hidden;
-    margin: 0;
-    color: var(--el-text-color-primary);
-    font-size: 13px;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.user-detail-stat dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-detail-panel {
   min-width: 0;
-  padding: 0 18px 18px;
+  padding: 20px 22px 22px;
 }
 
 .user-detail-basic {
-  padding-top: 16px;
+  min-width: 0;
+}
+
+.user-detail-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.user-detail-section-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-size: 15px;
 }
 
 .user-detail-section-title {
   margin: 0;
   color: var(--el-text-color-primary);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .user-detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1px;
-  margin-top: 14px;
-  overflow: hidden;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 12px;
-  background: var(--el-border-color-lighter);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
 }
 
 .user-detail-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 11px 13px;
-  background: var(--el-bg-color);
+  padding: 13px 15px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+  background: var(--el-fill-color-lighter);
+}
 
-  span {
-    color: var(--el-text-color-secondary);
-    font-size: 10.5px;
+.user-detail-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 11.5px;
+  line-height: 1.4;
+
+  &::before {
+    width: 4px;
+    height: 4px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--el-color-primary);
+    content: '';
+    opacity: 0.45;
   }
+}
 
-  strong {
-    overflow: hidden;
-    color: var(--el-text-color-primary);
-    font-size: 12.5px;
-    font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.user-detail-field-value {
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .user-detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 760px) {
-  .page-heading {
-    align-items: flex-start;
-  }
-
   .user-detail-hero {
-    padding: 15px;
+    padding: 16px;
   }
 
   .user-detail-panel {
-    padding: 0 12px 12px;
+    padding: 16px;
   }
 
-  .user-detail-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .user-detail-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 21px;
+  }
+
+  .user-detail-name {
+    font-size: 20px;
+  }
+
+  .user-detail-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .user-detail-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
