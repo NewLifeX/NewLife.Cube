@@ -875,7 +875,8 @@ export default {
   'register.passwordMismatch': '두 비밀번호가 일치하지 않습니다',
   'register.checkInput': '입력한 정보를 확인하세요',
 
-  // 테마  'theme.qinglan': 'Qinglan',
+  // 테마
+  'theme.qinglan': 'Qinglan',
   'theme.qinglanDesc': 'Moon white · Indigo blue',
   'theme.qingchuan': 'Qingchuan',
   'theme.qingchuanDesc': 'Clear sky · Bright blue',

@@ -591,4 +591,92 @@ public sealed class LayuiUiTests : IAsyncLifetime
         await tableStyleWidget.Locator($"dd[lay-value='{original}']").ClickAsync();
         Assert.Equal(original, await tableStyle.InputValueAsync());
     }
+
+    [Fact(DisplayName = "TC-LAYUI-018 侧栏菜单：选中项与普通项文字保持足够对比度")]
+    [Trait("Category", "LayuiUi")]
+    [Trait("Priority", "P1")]
+    public async Task TC_LAYUI_018_SidebarContrast()
+    {
+        const String testId = "TC-LAYUI-018";
+        await PageHelpers.GotoAndWaitAsync(_page, "/Admin");
+        await PageHelpers.AssertNoServerErrorAsync(_page, testId);
+
+        // 打开设置中心，复现选中子菜单的高亮状态
+        var target = _page.Locator(".layui-side .layui-nav-tree a[data-url='/Admin/Cube']").First;
+        Assert.True(await target.CountAsync() > 0, $"[{testId}] 侧栏缺少设置中心入口");
+        await target.ClickAsync();
+        await _page.WaitForSelectorAsync(".layui-side .layui-nav-tree dd.layui-this");
+        var activeText = (await _page.Locator(".layui-side .layui-nav-tree dd.layui-this > a").First.InnerTextAsync()).Trim();
+        Assert.Equal("设置中心", activeText);
+
+        // 按实际叠加后的底色计算对比度，防止父级实心底色盖住内层高亮、文字与底色同色
+        var problems = await _page.EvaluateAsync<String[]>(
+            """
+            () => {
+                const problems = [];
+                const menu = document.querySelector('.layui-side .layui-nav-tree');
+                const visible = el => {
+                    if (!el) return false;
+                    const rect = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+                };
+                const parse = value => {
+                    const match = value && value.match(/rgba?\(([^)]+)\)/);
+                    if (!match) return null;
+                    const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+                    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+                };
+                const blend = (top, bottom) => {
+                    const alpha = top.a + bottom.a * (1 - top.a);
+                    if (alpha === 0) return { r: 0, g: 0, b: 0, a: 0 };
+                    return {
+                        r: (top.r * top.a + bottom.r * bottom.a * (1 - top.a)) / alpha,
+                        g: (top.g * top.a + bottom.g * bottom.a * (1 - top.a)) / alpha,
+                        b: (top.b * top.a + bottom.b * bottom.a * (1 - top.a)) / alpha,
+                        a: alpha,
+                    };
+                };
+                const effectiveBackground = el => {
+                    const layers = [];
+                    for (let node = el; node; node = node.parentElement) {
+                        const color = parse(getComputedStyle(node).backgroundColor);
+                        if (color && color.a > 0) layers.push(color);
+                    }
+                    let result = { r: 255, g: 255, b: 255, a: 1 };
+                    for (let index = layers.length - 1; index >= 0; index--) result = blend(layers[index], result);
+                    return result;
+                };
+                const luminance = color => {
+                    const linear = value => {
+                        const v = value / 255;
+                        return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
+                    };
+                    return .2126 * linear(color.r) + .7152 * linear(color.g) + .0722 * linear(color.b);
+                };
+                const contrast = (foreground, background) => {
+                    const top = foreground.a < 1 ? blend(foreground, background) : foreground;
+                    const first = luminance(top);
+                    const second = luminance(background);
+                    return (Math.max(first, second) + .05) / (Math.min(first, second) + .05);
+                };
+
+                for (const a of menu.querySelectorAll('a')) {
+                    if (!visible(a)) continue;
+                    const name = (a.textContent || '').trim() || a.getAttribute('data-url') || a.className;
+                    const background = effectiveBackground(a);
+                    const textColor = parse(getComputedStyle(a).color);
+                    const textRatio = contrast(textColor, background);
+                    if (textRatio < 7) problems.push(`文字「${name}」对比度 ${textRatio.toFixed(2)}，低于 7`);
+                    for (const icon of a.querySelectorAll('.fa')) {
+                        if (!visible(icon)) continue;
+                        const iconRatio = contrast(parse(getComputedStyle(icon).color), effectiveBackground(icon));
+                        if (iconRatio < 4.5) problems.push(`图标「${name}」对比度 ${iconRatio.toFixed(2)}，低于 4.5`);
+                    }
+                }
+                return problems;
+            }
+            """);
+        Assert.True(problems.Length == 0, $"[{testId}] 侧栏对比度不足：{String.Join("；", problems)}");
+    }
 }

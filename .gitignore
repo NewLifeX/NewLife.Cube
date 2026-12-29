@@ -11,6 +11,8 @@
 # React 皮肤前端源码目录（配置页视图）放行，其余 Config 配置目录（XCode.config 等）继续忽略
 !NewLife.Cube.React/web/src/views/config/
 [Ll]og/
+# Vue 皮肤审计日志源码目录放行，其余 Log 日志目录继续忽略
+!NewLife.Cube.Vue/web/apps/cube-admin/src/views/admin/log/
 x64/
 x86/
 build/

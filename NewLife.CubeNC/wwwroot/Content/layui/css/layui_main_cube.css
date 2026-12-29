@@ -147,10 +147,15 @@
     background-color: var(--lay-side);
 }
 
+    /* 展开的子菜单不再叠加 Layui 默认的 30% 黑遮罩，沿用侧栏底色 */
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child {
+        background-color: transparent;
+    }
+
     .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-item > a {
         height: 42px;
         line-height: 42px;
-        color: #b7bcc5;
+        color: #d6dbe3;
         font-size: 13.5px;
         transition: background-color .15s ease, color .15s ease;
     }
@@ -159,7 +164,7 @@
             width: 18px;
             margin-right: 8px;
             text-align: center;
-            color: #8d939d;
+            color: #aab2be;
             transition: color .15s ease;
         }
 
@@ -176,11 +181,15 @@
         color: #fff;
     }
 
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-itemed > a .fa {
+            color: #fff;
+        }
+
     .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a {
         height: 38px;
         line-height: 38px;
         padding-left: 44px;
-        color: #8d939d;
+        color: #b7bcc5;
         font-size: 13px;
     }
 
@@ -188,7 +197,7 @@
             width: 16px;
             margin-right: 6px;
             font-size: 11px;
-            color: #6f757e;
+            color: #9aa3b0;
         }
 
         .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd a:hover {
@@ -200,15 +209,23 @@
                 color: var(--lay-primary);
             }
 
+    /* Layui 默认把选中的 dd 整行铺成实心主色；内层 a 的高亮是半透明的，会被它垫成实心青绿。
+       先清掉父级实心底，再由 a 画淡青底和亮青文字，避免文字与底色同色。 */
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-this,
+    .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this {
+        background-color: transparent !important;
+    }
+
     .layui-layout-admin .layui-side .layui-nav-tree .layui-this > a,
     .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a {
-        background-color: rgba(22, 186, 170, .12) !important;
-        color: var(--lay-primary) !important;
+        background-color: rgba(22, 186, 170, .16) !important;
+        color: #5eead4 !important;
         box-shadow: inset 3px 0 0 var(--lay-primary);
     }
 
+        .layui-layout-admin .layui-side .layui-nav-tree .layui-this > a .fa,
         .layui-layout-admin .layui-side .layui-nav-tree .layui-nav-child dd.layui-this > a .fa {
-            color: var(--lay-primary);
+            color: #5eead4;
         }
 
 /* 标签栏：白底、活动标签青绿下划线 + 圆角 */

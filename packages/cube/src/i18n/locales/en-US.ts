@@ -955,7 +955,8 @@ export default {
   'register.passwordMismatch': 'The two passwords do not match',
   'register.checkInput': 'Please check the information you entered',
 
-  // Theme  'theme.qinglan': 'Qinglan',
+  // Theme
+  'theme.qinglan': 'Qinglan',
   'theme.qinglanDesc': 'Moon white · Indigo blue',
   'theme.qingchuan': 'Qingchuan',
   'theme.qingchuanDesc': 'Clear sky · Bright blue',
