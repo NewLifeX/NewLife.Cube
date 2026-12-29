@@ -129,6 +129,8 @@ public class PageMetaBuilderTests
         Assert.Equal("dtEnd", range["end"]);
         Assert.Equal(master.Name, range["field"]);
         Assert.Equal("更新时间", range["displayName"]);
+        // 主时间区间由前端按单个自然日范围展示，不暴露时分秒
+        Assert.Equal("Date", range["itemType"]);
         Assert.DoesNotContain(items, e => e.TryGetValue("name", out var name) && (String)name == master.Name);
     }
 
@@ -158,6 +160,7 @@ public class PageMetaBuilderTests
         Assert.Equal("dtEnd", range["end"]);
         Assert.Equal(master.Name, range["field"]);
         Assert.Equal("创建时间", range["displayName"]);
+        Assert.Equal("Date", range["itemType"]);
     }
 
     [Fact(DisplayName = "不传实体工厂时不生成时间区间 对应 EnableTimeRange=false")]

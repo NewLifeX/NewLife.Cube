@@ -2,7 +2,7 @@
 /**
  * CubeTable 搜索区（独立筛选卡内）
  *
- * 栅格（`.cts-grid`）：关键字带标签固定第一格，条件按元数据铺格（收起态露出前两个），
+ * 栅格（`.cts-grid`）：关键字带标签固定第一格，日期区间默认紧随其后，其余条件收起进「更多」；
  * 动作格（查询 + 重置 + 更多/收起）固定在右侧；展开态条件铺进后续行。
  * 条件由 `meta` 元数据生成（业务页也可用 `#advanced` 整块替换成自己的表单）。
  * 状态与动作全部落在引擎上：`ctx.keyword` / `ctx.searchModel` / `ctx.search()` / `ctx.resetSearch()`。
@@ -37,11 +37,31 @@ const keyword = props.ctx.keyword;
 const expanded = ref(false);
 let userToggled = false;
 const controls = computed(() => buildSearchControls(props.ctx.searchFields.value).filter((c) => c.kind !== 'hidden'));
-/** 有元数据条件或业务自带面板才给展开入口（收起态露首个条件也依赖它） */
-const showSearchControls = computed(() => Boolean(slots.advanced) || showSearchToggle(controls.value.length));
+/** 主时间区间：`dtStart/dtEnd` 统一按自然日展示，收起态也固定露出。 */
+const isDateControl = (control: CubeSearchControl) =>
+  control.key.toLowerCase() === 'dtstart' && ['range', 'dateRange', 'datetimeRange'].includes(control.kind);
+const dateControl = computed(() => controls.value.find(isDateControl) ?? null);
+const extraControls = computed(() => controls.value.filter((control) => !isDateControl(control)));
+const orderedControls = computed(() =>
+  dateControl.value ? [dateControl.value, ...extraControls.value] : controls.value,
+);
+/** 收起态：有自然日区间时固定显示关键字与日期；没有时保持旧口径露出前两个条件。 */
+const visibleControls = computed(() => {
+  if (expanded.value) return orderedControls.value;
+  return dateControl.value ? [dateControl.value] : controls.value.slice(0, 2);
+});
+const hiddenControls = computed(() => {
+  if (expanded.value) return [];
+  return dateControl.value ? extraControls.value : controls.value.slice(2);
+});
+/** 有未展开条件或业务自带面板才给展开入口 */
+const showSearchControls = computed(() => {
+  if (slots.advanced) return true;
+  return dateControl.value ? extraControls.value.length > 0 : showSearchToggle(controls.value.length);
+});
 /** 收起态被折叠但已经生效的条件数，用于“更多”上的提示 */
 const hiddenActiveCount = computed(() =>
-  expanded.value ? 0 : countActiveHiddenSearch(controls.value, props.ctx.searchModel),
+  countActiveHiddenSearch(hiddenControls.value, props.ctx.searchModel, 0),
 );
 
 // 页面初次加载 / 深链恢复带入了被折叠的条件时自动展开；用户主动收起后不再抢回。
@@ -56,6 +76,33 @@ watch(
 function toggle(): void {
   userToggled = true;
   expanded.value = !expanded.value;
+}
+
+/** 只有主日期区间使用单个范围选择器；其他数值/时间范围仍由元数据决定控件形态。 */
+const usesDateRangePicker = (control: CubeSearchControl) =>
+  isDateControl(control) || (control.kind === 'range' && control.rangeType === 'date');
+
+function dateOnly(value: unknown): string {
+  if (value === undefined || value === null) return '';
+  const text = String(value);
+  return text.length >= 10 ? text.slice(0, 10) : text;
+}
+
+/** 日期范围只显示到天；选择后把结束日补到当天 23:59:59，确保后端包含结束日全天。 */
+function dateRangeValue(control: CubeSearchControl): [string, string] | null {
+  const start = dateOnly(props.ctx.searchModel[control.key]);
+  const end = dateOnly(props.ctx.searchModel[endKeyOf(control)]);
+  return start || end ? [start, end] : null;
+}
+
+function setDateRange(control: CubeSearchControl, value: unknown): void {
+  const pair = Array.isArray(value) ? value : [];
+  const start = dateOnly(pair[0]);
+  const end = dateOnly(pair[1]);
+  Object.assign(props.ctx.searchModel, {
+    [control.key]: start || undefined,
+    [endKeyOf(control)]: end ? `${end} 23:59:59` : undefined,
+  });
 }
 
 /** 后端下发 view 名时优先交给已注册的字段渲染器，未注册则回退内置控件 */
@@ -120,7 +167,14 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
     <!-- 整行接管：业务页把搜索条换成自己的布局时用这个 -->
     <slot v-if="!fixedEntries.length" name="bar" :advanced="expanded" :toggle="toggle" :ctx="ctx">
       <!-- 四列栅格：关键字固定最前，条件按元数据铺格，动作格固定在右侧 -->
-      <div class="cts-grid" :class="{ 'cts-grid--solo': !controls.length, 'cts-grid--expanded': expanded }">
+      <div
+        class="cts-grid"
+        :class="{
+          'cts-grid--solo': !controls.length,
+          'cts-grid--expanded': expanded,
+          'cts-grid--lead': !expanded && !!dateControl && ctx.hasKeyword,
+        }"
+      >
         <div v-if="ctx.hasKeyword" class="cts-keyword-cell">
           <span class="cts-label">{{ t('search.keyword') }}</span>
           <el-input
@@ -135,7 +189,7 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
           />
         </div>
 
-        <div v-for="c in expanded ? controls : controls.slice(0, 2)" :key="c.key" class="cts-item cts-cell">
+        <div v-for="c in visibleControls" :key="c.key" class="cts-item cts-cell">
           <span class="cts-label" :title="c.field.displayName || c.field.name">
             <span class="cts-label-text">{{ c.field.displayName || c.field.name }}</span>
             <el-tooltip
@@ -161,6 +215,20 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
             :model="ctx.searchModel"
             :ctx="ctx"
             @update:value="(v: unknown) => onRendererValue(c, v)"
+          />
+
+          <el-date-picker
+            v-else-if="usesDateRangePicker(c)"
+            :model-value="dateRangeValue(c)"
+            class="cts-ctl cts-date-range"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            unlink-panels
+            range-separator="–"
+            :start-placeholder="t('search.startDate')"
+            :end-placeholder="t('search.endDate')"
+            :disabled="ctx.sharing.value"
+            @update:model-value="(v: unknown) => setDateRange(c, v)"
           />
 
           <UserSearchSelect
@@ -378,6 +446,10 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
 .cts-grid--solo {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+/* 收起态固定关键字 + 主日期区间：两格吃满，动作格贴右 */
+.cts-grid--lead {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+}
 .cts-grid :deep(.el-input__wrapper),
 .cts-grid :deep(.el-select__wrapper) {
   background: var(--el-fill-color-light);
@@ -425,6 +497,19 @@ const title = (key: string) => fixedEntries.value.find(([name]) => name.toLowerC
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
+}
+/* 与审计日志一致的单日期区间；Element Plus 默认宽度在窄格内偏大 */
+.cts-date-range {
+  width: 100%;
+  min-width: 0;
+}
+.cts-date-range :deep(.el-range-input) {
+  font-size: 12px;
+}
+.cts-date-range :deep(.el-range-separator) {
+  padding: 0 4px;
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
 }
 .cts-label {
   flex: none;

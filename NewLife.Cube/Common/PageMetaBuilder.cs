@@ -170,6 +170,8 @@ internal static class PageMetaBuilder
                 ["field"] = masterTime.Name,
                 ["displayName"] = displayName.IsNullOrEmpty() ? masterTime.DisplayName : displayName,
                 ["typeName"] = "DateTime",
+                // 列表主时间筛选统一按自然日选择：前端用单日期区间，不暴露时分秒
+                ["itemType"] = "Date",
             });
         }
 

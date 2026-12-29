@@ -330,3 +330,85 @@ describe('CubeTableSearch 展开后的动作位置与隐藏条件', () => {
     expect(wrapper.find('[data-role="search-more"] .cts-count').exists()).toBe(false);
   });
 });
+
+describe('CubeTableSearch 默认关键字与日期区间', () => {
+  const dateField: FieldMeta = {
+    name: 'dtStart',
+    displayName: '创建时间',
+    typeName: 'DateTime',
+    kind: 'range',
+    end: 'dtEnd',
+    itemType: 'Date',
+  };
+  const dateWithExtras = [FIELDS.name, FIELDS.enable, dateField, { ...FIELDS.count, dataSource: { '1': '小' } }];
+
+  it('收起态固定显示关键字与单日期区间，其他条件收进更多', async () => {
+    const { wrapper } = await mountSearch(dateWithExtras, {}, {}, '泵');
+    const grid = wrapper.find('.cts-grid');
+    expect(grid.classes()).toContain('cts-grid--lead');
+    expect(wrapper.findAll('.cts-item')).toHaveLength(1);
+    expect(wrapper.find('.cts-item').text()).toContain('创建时间');
+    expect(wrapper.text()).not.toContain('名称');
+    expect(wrapper.text()).not.toContain('启用');
+    expect(wrapper.find('[data-role="search-more"]').exists()).toBe(true);
+
+    const datePicker = wrapper.findComponent({ name: 'ElDatePicker' });
+    expect(datePicker.exists()).toBe(true);
+    expect(datePicker.props('type')).toBe('daterange');
+    expect(datePicker.props('valueFormat')).toBe('YYYY-MM-DD');
+    expect(wrapper.findAll('.cts-actions button')).toHaveLength(3);
+  });
+
+  it('只有日期区间而没有其他条件时不给无意义的更多按钮', async () => {
+    const { wrapper } = await mountSearch([dateField]);
+    expect(wrapper.findAll('.cts-item')).toHaveLength(1);
+    expect(wrapper.find('.cts-toggle').exists()).toBe(false);
+    expect(wrapper.findAll('.cts-actions button')).toHaveLength(2);
+  });
+
+  it('日期区间只显示日期，选择后为结束日补上当天末尾，清空时移除两端', async () => {
+    const ctx = makeFakeCtx({ searchFields: [dateField] });
+    const wrapper = mount(CubeTableSearch, {
+      props: { ctx },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+    const picker = wrapper.findComponent({ name: 'ElDatePicker' });
+    picker.vm.$emit('update:model-value', ['2026-12-01', '2026-12-29']);
+    await nextTick();
+    expect(ctx.searchModel.dtStart).toBe('2026-12-01');
+    expect(ctx.searchModel.dtEnd).toBe('2026-12-29 23:59:59');
+    expect(picker.props('modelValue')).toEqual(['2026-12-01', '2026-12-29']);
+
+    picker.vm.$emit('update:model-value', null);
+    await nextTick();
+    expect(ctx.searchModel.dtStart).toBeUndefined();
+    expect(ctx.searchModel.dtEnd).toBeUndefined();
+  });
+
+  it('展开后显示全部条件，日期区间仍在并参与展开文档顺序', async () => {
+    const { wrapper } = await mountSearch(dateWithExtras);
+    await wrapper.find('[data-role="search-more"]').trigger('click');
+    await nextTick();
+    expect(wrapper.find('.cts-grid').classes()).toContain('cts-grid--expanded');
+    expect(wrapper.findAll('.cts-item')).toHaveLength(4);
+    expect(wrapper.find('.cts-item').text()).toContain('创建时间');
+    expect(wrapper.find('.cts-date-range').exists()).toBe(true);
+  });
+
+  it('被折叠的其他条件已生效时自动展开，仅日期区间生效不触发自动展开', async () => {
+    const ctx = makeFakeCtx({ searchFields: dateWithExtras });
+    ctx.searchModel.dtStart = '2026-12-01';
+    ctx.searchModel.dtEnd = '2026-12-29 23:59:59';
+    const wrapper = mount(CubeTableSearch, {
+      props: { ctx },
+      global: { plugins: [ElementPlus, testI18n] },
+    });
+    await nextTick();
+    expect(wrapper.find('.cts-grid').classes()).not.toContain('cts-grid--expanded');
+
+    ctx.searchModel.Name = '已选条件';
+    await nextTick();
+    expect(wrapper.find('.cts-grid').classes()).toContain('cts-grid--expanded');
+  });
+});
