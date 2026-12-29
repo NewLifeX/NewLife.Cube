@@ -23,6 +23,9 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
 
     /// <summary>授权项集合。多个授权项之间是“或”的关系；全部为 None 时表示只需登录</summary>
     public PermissionFlags[] Permissions { get; } = [PermissionFlags.None];
+
+    /// <summary>权限校验使用的菜单地址。为空时按控制器与请求地址解析；同一控制器的辅助接口归属另一页面时显式指定</summary>
+    public String MenuUrl { get; set; }
     #endregion
 
     #region 构造
@@ -104,7 +107,9 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
         if (!loginOnly)
         {
             // 根据控制器定位资源菜单
-            menu = ResolveMenu(filterContext, create);
+            menu = !MenuUrl.IsNullOrEmpty()
+                ? ResolveMenuByUrl(filterContext.HttpContext, MenuUrl)
+                : ResolveMenu(filterContext, create);
             span?.AppendTag($"menu: {menu}");
         }
 
@@ -296,6 +301,26 @@ public class EntityAuthorizeAttribute : Attribute, IAuthorizationFilter
         }
 
         if (menu == null) XTrace.WriteLine("Design error! Menu [{0}/{1}] was not found during permission validation.", type.FullName, act.ActionName);
+
+        return menu;
+    }
+
+    /// <summary>按显式菜单地址定位授权资源，并写入当前请求的菜单上下文</summary>
+    private static IMenu ResolveMenuByUrl(Microsoft.AspNetCore.Http.HttpContext ctx, String url)
+    {
+        var mf = ManageProvider.Menu;
+        if (mf == null) return null;
+
+        var menu = mf.FindMenuByUrl(url);
+        if (menu != null)
+        {
+            ManageProvider.CurrentMenu = menu;
+            ctx.Items["CurrentMenu"] = menu;
+        }
+        else
+        {
+            XTrace.WriteLine("Design error! Menu [{0}] specified by EntityAuthorizeAttribute was not found during permission validation.", url);
+        }
 
         return menu;
     }

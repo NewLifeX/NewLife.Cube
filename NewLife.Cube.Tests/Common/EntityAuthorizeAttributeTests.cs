@@ -66,4 +66,24 @@ public class EntityAuthorizeAttributeTests
         Assert.NotNull(attribute);
         Assert.Equal([PermissionFlags.None], attribute.Permissions);
     }
+
+    [Theory(DisplayName = "服务器信息辅助接口按 Main 菜单授权")]
+    [InlineData(nameof(IndexController.ServerVarList))]
+    [InlineData(nameof(IndexController.ProcessList))]
+    [InlineData(nameof(IndexController.SessionList))]
+    [InlineData(nameof(IndexController.CacheList))]
+    [InlineData(nameof(IndexController.AssemblyList))]
+    [InlineData(nameof(IndexController.VisualMeta))]
+    [InlineData(nameof(IndexController.VisualStats))]
+    [InlineData(nameof(IndexController.VisualChart))]
+    public void ServerInfoHelpers_BindToMainMenu(String actionName)
+    {
+        var method = typeof(IndexController).GetMethod(actionName);
+        Assert.NotNull(method);
+
+        var attribute = method.GetCustomAttribute<EntityAuthorizeAttribute>();
+        Assert.NotNull(attribute);
+        Assert.Equal(PermissionFlags.Detail, attribute.Permission);
+        Assert.Equal("/Admin/Index/Main", attribute.MenuUrl);
+    }
 }

@@ -516,7 +516,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <summary>服务器变量列表</summary>
     /// <returns>服务器变量与当前请求信息 JSON</returns>
     [DisplayName("服务器变量列表")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet]
     public ActionResult ServerVarList()
     {
@@ -548,7 +548,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <param name="model">All全部,OnlyUser用户</param>
     /// <returns>进程模块 JSON</returns>
     [DisplayName("进程模块列表")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet]
     public ActionResult ProcessList(String? model)
     {
@@ -581,7 +581,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <summary>当前请求的会话项。值按名称脱敏，没有会话时返回空列表</summary>
     /// <returns>会话项 JSON</returns>
     [DisplayName("会话列表")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet]
     public async Task<ActionResult> SessionList()
     {
@@ -614,7 +614,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <summary>内存缓存概览。只返回数量，不列出缓存值</summary>
     /// <returns>缓存数量 JSON</returns>
     [DisplayName("缓存概览")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet]
     public ActionResult CacheList()
     {
@@ -627,7 +627,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <param name="model">All 全部模块，OnlyUser 仅用户模块</param>
     /// <returns>程序集列表 JSON</returns>
     [DisplayName("程序集列表")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet]
     public ActionResult AssemblyList(String? model)
     {
@@ -781,7 +781,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <summary>页面可视化声明。服务器信息页给出实时内存曲线与运行指标卡</summary>
     /// <returns>charts 与 cards 两个键</returns>
     [DisplayName("Visual {type}")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet("/api/[area]/[controller]/meta")]
     public ApiResponse<Object> VisualMeta() => new() { Data = GetVisualItems() };
 
@@ -789,7 +789,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <param name="key">指标组标识</param>
     /// <returns>指标字典</returns>
     [DisplayName("Stats {type}")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet("/api/[area]/[controller]/stats/{key}")]
     public Object VisualStats(String key) => OnGetStats(new StatsContext(key, GetVisualQuery()));
 
@@ -797,7 +797,7 @@ public class IndexController : ControllerBaseX, IPageDataContext
     /// <param name="key">图表标识</param>
     /// <returns>ECharts option</returns>
     [DisplayName("Chart {type}")]
-    [EntityAuthorize(PermissionFlags.Detail)]
+    [EntityAuthorize(PermissionFlags.Detail, MenuUrl = "/Admin/Index/Main")]
     [HttpGet("/api/[area]/[controller]/chart/{key}")]
     public Object VisualChart(String key) => key.ToLowerInvariant() switch
     {
