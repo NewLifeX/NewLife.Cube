@@ -58,5 +58,10 @@ public enum CubeCode
     /// </remarks>
     [Description("Account disabled")]
     AccountDisabled = -8,
+
+    /// <summary>账号未激活：注册时要求验证邮箱/手机，但尚未完成验证</summary>
+    /// <remarks>客户端应引导至 /activate 完成验证码或激活链接验证；管理员停用账号仍使用 <see cref="AccountDisabled"/></remarks>
+    [Description("Account not activated")]
+    AccountNotActivated = -9,
 }
 

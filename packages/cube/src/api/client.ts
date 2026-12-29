@@ -49,9 +49,9 @@ function normalizeLoginResult(data: LoginResult): LoginResult {
 /** 需要归一化登录结果的 URL 路径后缀 */
 const LOGIN_RESULT_PATHS = ['/Auth/Login', '/Auth/Register', '/Auth/Refresh', '/Sso/WxMiniLogin', '/Sso/WxAppLogin'];
 
-/** 登录交互状态码：保留原始响应给业务层继续完成验证码/MFA流程或展示账号禁用提示。 */
+/** 登录交互状态码：保留原始响应给业务层继续完成验证码、MFA、激活或展示账号禁用提示。 */
 function isInteractiveAuthResponse(res: ApiResponse): boolean {
-  return res.code === -6 || res.code === -7 || res.code === -8;
+  return res.code === -6 || res.code === -7 || res.code === -8 || res.code === -9;
 }
 
 /**
@@ -213,7 +213,7 @@ export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
     async (response) => {
       const res = response.data as ApiResponse;
       if (res.code && res.code !== 0) {
-        // -6/-7 是登录流程的可恢复交互状态：保留完整响应给登录页处理。
+        // -6/-7/-8/-9 是登录流程的可恢复交互状态：保留完整响应给登录页处理。
         // 不能走通用 onBusinessError/ApiError，否则页面拿不到验证码/MFA数据且会重复 toast。
         if (isInteractiveAuthResponse(res)) {
           if (onResponseHook) onResponseHook(response);

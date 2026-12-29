@@ -182,7 +182,12 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
                 LogProvider.Provider.WriteLog(typeof(User), L.T("SMS registration"), true, L.T("Mobile: {0}, auto-registered", mobile), user.Id, user + "", ip);
             }
 
-            if (!user.Enable) throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
+            if (!user.Enable)
+            {
+                if (IsPendingActivation(user, set))
+                    throw new ApiException(CubeCode.AccountNotActivated.ToInt(), L.T("The account is not activated. Please activate it via email or mobile before signing in."));
+                throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
+            }
 
             // 验证通过，执行登录
             var provider = ManageProvider.Provider;
@@ -279,7 +284,12 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
                 LogProvider.Provider.WriteLog(typeof(User), L.T("Email registration"), true, L.T("Email: {0}, auto-registered", mail), user.Id, user + "", ip);
             }
 
-            if (!user.Enable) throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
+            if (!user.Enable)
+            {
+                if (IsPendingActivation(user, set))
+                    throw new ApiException(CubeCode.AccountNotActivated.ToInt(), L.T("The account is not activated. Please activate it via email or mobile before signing in."));
+                throw new ApiException(CubeCode.AccountDisabled.ToInt(), L.T("User is disabled."));
+            }
 
             // 验证通过，执行登录
             var provider = ManageProvider.Provider;
@@ -298,6 +308,11 @@ public class AuthEnhancedService(UserService userService, VerifyCodeService veri
         }
     }
     #endregion
+
+    /// <summary>判断停用账号是否仍处于注册待激活阶段</summary>
+    private static Boolean IsPendingActivation(User user, CubeSetting set) =>
+        !user.MailVerified && !user.MobileVerified
+        && (set.RequireMailVerify || set.RequireMobileVerify);
 
     #region 注册
     /// <summary>统一注册入口，支持用户名密码、手机验证码、邮箱验证码注册。用户名/OAuth注册委托基础服务，验证码注册在本类实现。开启邮箱/手机验证时走待激活流程</summary>

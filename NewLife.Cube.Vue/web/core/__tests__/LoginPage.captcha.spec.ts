@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   fetchLoginConfig: vi.fn(),
   getCaptcha: vi.fn(),
   loginByPassword: vi.fn(),
+  routerPush: vi.fn(),
 }));
 
 vi.mock('../configure', () => ({
@@ -35,7 +36,7 @@ vi.mock('../utils/loginApi', () => ({
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ query: {}, path: '/login' }),
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: h.routerPush, replace: vi.fn() }),
 }));
 
 async function mountPage() {
@@ -51,6 +52,7 @@ describe('LoginPage 图片验证码登录', () => {
     h.getCaptcha.mockReset();
     h.getCaptcha.mockResolvedValue({ code: 0, data: { captchaId: 'preloaded', image: 'data:image/png;base64,preloaded' } });
     h.loginByPassword.mockReset();
+    h.routerPush.mockReset();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: true,
       media: query,
@@ -164,5 +166,28 @@ describe('LoginPage 图片验证码登录', () => {
     expect(error).toHaveBeenCalledWith(i18n.global.t('login.accountDisabled'));
     expect(error).not.toHaveBeenCalledWith('User is disabled.');
     error.mockRestore();
+  });
+
+  it('通过 code=-9 进入激活页并预填联系方式', async () => {
+    h.loginByPassword.mockResolvedValueOnce({
+      code: -9,
+      data: null,
+      message: 'Account not activated.',
+    });
+    const warning = vi.spyOn(ElMessage, 'warning').mockImplementation(() => undefined as never);
+    const wrapper = await mountPage();
+    const vm = wrapper.vm as unknown as {
+      handleLogin: (payload: { username: string; password: string }) => Promise<void>;
+    };
+
+    await vm.handleLogin({ username: 'stone@example.com', password: 'pwd' });
+    await flushPromises();
+
+    expect(warning).toHaveBeenCalledWith(i18n.global.t('login.notActivated'));
+    expect(h.routerPush).toHaveBeenCalledWith({
+      path: '/activate',
+      query: { account: 'stone@example.com' },
+    });
+    warning.mockRestore();
   });
 });

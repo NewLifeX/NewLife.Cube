@@ -392,6 +392,8 @@ const activeTab = ref<'login' | 'register'>('login');
 const failedOAuthLogos = ref<string[]>([]);
 /** 注册成功待激活信息（开启邮箱/手机验证时） */
 const pendingActivation = ref<LoginResult | null>(null);
+/** 注册待激活对应的完整联系方式，仅用于重发，页面展示仍使用脱敏 targets */
+const pendingActivationAccounts = ref<{ mail?: string; sms?: string }>({});
 /** 登录时账号未激活（展示重发激活入口） */
 const notActivated = ref<boolean>(false);
 /** 未激活登录时记录的用户名，用于重发激活 */
@@ -548,6 +550,7 @@ function switchLoginMode(mode: 'password' | 'sms' | 'mail'): void {
   captcha.value = null;
   mfaToken.value = '';
   mfaCode.value = '';
+  notActivated.value = false;
 }
 
 /** 加载图片验证码（登录/发码前需要时） */
@@ -648,6 +651,16 @@ async function applyLoginResult(
     return;
   }
 
+  // 账号待激活：进入公开激活页；仅联系方式登录时透传完整账号，用户名不泄露或预填无效内容
+  if (res.code === -9) {
+    notActivated.value = true;
+    notActivatedAccount.value = account;
+    ElMessage.warning(t('login.notActivated'));
+    const contact = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(account) || /^1[3-9]\d{9}$/.test(account);
+    await router.push({ path: '/activate', query: contact ? { account } : {} });
+    return;
+  }
+
   // 账号已禁用：按业务码走前端词表，不依赖后端 message 或关键词。
   if (res.code === -8) {
     ElMessage.error(t('login.accountDisabled'));
@@ -687,6 +700,8 @@ async function applyLoginResult(
  */
 async function handleLogin(payload: { username: string; password: string; remember?: boolean }): Promise<void> {
   submitting.value = true;
+  notActivated.value = false;
+  notActivatedAccount.value = payload.username;
   try {
     const res = config.auth.tokenRefresh?.enabled
       ? await loginByPassword(
@@ -781,6 +796,7 @@ function switchTab(tab: 'login' | 'register'): void {
 /** 注册待激活后返回登录 */
 function backToLogin(): void {
   pendingActivation.value = null;
+  pendingActivationAccounts.value = {};
   activeTab.value = 'login';
 }
 
@@ -824,6 +840,10 @@ async function handleRegister(payload: {
       if (res.data?.pendingActivation) {
         // 待激活：展示激活邮件/短信已发送
         pendingActivation.value = res.data;
+        pendingActivationAccounts.value = {
+          mail: payload.email,
+          sms: payload.mobile,
+        };
       } else if (res.data?.accessToken) {
         // 注册成功已登录
         setAccessToken(res.data.accessToken);
@@ -891,10 +911,15 @@ async function openResend(): Promise<void> {
 
 /** 注册待激活后「重新发送」 */
 async function resendPending(): Promise<void> {
-  const targets = pendingActivation.value?.targets ?? [];
-  if (targets.length === 0) return;
-  const account = targets[0];
-  await doResend(detectChannel(account), account);
+  const channels = pendingActivation.value?.channels ?? [];
+  const channel = channels.find(item => {
+    if (item === 'mail') return !!pendingActivationAccounts.value.mail;
+    if (item === 'sms') return !!pendingActivationAccounts.value.sms;
+    return false;
+  });
+  if (channel !== 'mail' && channel !== 'sms') return;
+  const account = pendingActivationAccounts.value[channel];
+  if (account) await doResend(channel, account);
 }
 
 /**

@@ -1,6 +1,7 @@
 using System;
 using NewLife.Cube;
 using NewLife.Cube.Areas.Admin.Models;
+using NewLife.Cube.Services;
 using XCode.Membership;
 using Xunit;
 
@@ -40,6 +41,7 @@ public class AccountDisabledLoginTests
             var result = _fx.UserService.Login(model, ctx);
 
             Assert.False(result.IsSuccess);
+            Assert.False(result.AccountNotActivated);
             Assert.True(result.AccountDisabled);
             Assert.Contains("禁用", result.Message);
             Assert.DoesNotContain("未激活", result.Message);
@@ -79,6 +81,7 @@ public class AccountDisabledLoginTests
             var result = _fx.UserService.Login(model, ctx);
 
             Assert.False(result.IsSuccess);
+            Assert.True(result.AccountNotActivated);
             Assert.False(result.AccountDisabled);
             Assert.Contains("未激活", result.Message);
         }
@@ -87,6 +90,104 @@ public class AccountDisabledLoginTests
             user.Enable = prevEnable;
             user.MailVerified = prevMail;
             user.MobileVerified = prevMobile;
+            user.Update();
+            CubeSetting.Current.RequireMailVerify = prevRequireMail;
+            CubeSetting.Current.RequireMobileVerify = prevRequireMobile;
+        }
+    }
+
+    /// <summary>邮箱链接必须标记 MailVerified，不能误标 MobileVerified</summary>
+    [Fact(DisplayName = "邮箱激活：启用账号并仅标记邮箱已验证")]
+    public void MailActivation_EnablesUserAndVerifiesMail()
+    {
+        var user = _fx.LegacyUser2;
+        var mail = $"activate-{user.Id}@example.test";
+        var prevEnable = user.Enable;
+        var prevMail = user.Mail;
+        var prevMailVerified = user.MailVerified;
+        var prevMobileVerified = user.MobileVerified;
+        var prevRequireMail = CubeSetting.Current.RequireMailVerify;
+        var prevRequireMobile = CubeSetting.Current.RequireMobileVerify;
+        try
+        {
+            user.Mail = mail;
+            user.Enable = false;
+            user.MailVerified = false;
+            user.MobileVerified = false;
+            user.Update();
+            CubeSetting.Current.RequireMailVerify = true;
+            CubeSetting.Current.RequireMobileVerify = false;
+
+            var cache = new TestCacheProvider();
+            const String token = "mail-token-1";
+            cache.Cache.Set($"{AuthCacheKeys.MailActivateLinkPrefix}{mail}", token, 60);
+            var verify = new VerifyCodeService(null!, null!, cache, null!, _fx.UserService, null!);
+            var service = new AccountActivateService(_fx.UserService, verify, cache, null!);
+
+            var result = service.ActivateByMailToken(token, mail, "127.0.0.1");
+            var updated = User.FindById(user.Id);
+
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(updated);
+            Assert.True(updated.Enable);
+            Assert.True(updated.MailVerified);
+            Assert.False(updated.MobileVerified);
+        }
+        finally
+        {
+            user.Mail = prevMail;
+            user.Enable = prevEnable;
+            user.MailVerified = prevMailVerified;
+            user.MobileVerified = prevMobileVerified;
+            user.Update();
+            CubeSetting.Current.RequireMailVerify = prevRequireMail;
+            CubeSetting.Current.RequireMobileVerify = prevRequireMobile;
+        }
+    }
+
+    /// <summary>管理员停用账号不属于注册待激活，不能借匿名激活令牌重启</summary>
+    [Fact(DisplayName = "邮箱激活：管理员停用账号拒绝重启")]
+    public void MailActivation_DisabledUser_IsRejected()
+    {
+        var user = _fx.BoundUser;
+        var mail = $"disabled-{user.Id}@example.test";
+        var prevEnable = user.Enable;
+        var prevMail = user.Mail;
+        var prevMailVerified = user.MailVerified;
+        var prevMobileVerified = user.MobileVerified;
+        var prevRequireMail = CubeSetting.Current.RequireMailVerify;
+        var prevRequireMobile = CubeSetting.Current.RequireMobileVerify;
+        try
+        {
+            user.Mail = mail;
+            user.Enable = false;
+            user.MailVerified = true;
+            user.MobileVerified = true;
+            user.Update();
+            CubeSetting.Current.RequireMailVerify = true;
+            CubeSetting.Current.RequireMobileVerify = false;
+
+            var cache = new TestCacheProvider();
+            const String token = "disabled-token-1";
+            cache.Cache.Set($"{AuthCacheKeys.MailActivateLinkPrefix}{mail}", token, 60);
+            var verify = new VerifyCodeService(null!, null!, cache, null!, _fx.UserService, null!);
+            var service = new AccountActivateService(_fx.UserService, verify, cache, null!);
+
+            var result = service.ActivateByMailToken(token, mail, "127.0.0.1");
+            var updated = User.FindById(user.Id);
+
+            Assert.False(result.IsSuccess);
+            Assert.NotNull(updated);
+            Assert.False(updated.Enable);
+            Assert.True(updated.MailVerified);
+            Assert.True(updated.MobileVerified);
+        }
+        finally
+        {
+            user.Mail = prevMail;
+            user.Enable = prevEnable;
+            user.MailVerified = prevMailVerified;
+            user.MobileVerified = prevMobileVerified;
             user.Update();
             CubeSetting.Current.RequireMailVerify = prevRequireMail;
             CubeSetting.Current.RequireMobileVerify = prevRequireMobile;

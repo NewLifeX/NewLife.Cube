@@ -242,6 +242,27 @@ test('登录账号禁用 code=-8：返回完整响应且不触发通用业务错
   assert.equal(businessError, false);
 });
 
+test('登录账号未激活 code=-9：返回完整响应并交由页面进入激活流程', async () => {
+  const challenge = {
+    code: -9,
+    message: 'Account is not activated.',
+    data: null,
+  };
+  const { adapter } = capturingAdapter(() => ({ data: challenge }));
+  let businessError = false;
+  const { client } = makeClient({
+    baseURL: 'http://host:5000',
+    unwrapResponse: true,
+    onBusinessError: () => { businessError = true; },
+  });
+  client.defaults.adapter = adapter;
+
+  const result = await client.post('/Auth/Login', {});
+
+  assert.deepEqual(result, challenge);
+  assert.equal(businessError, false);
+});
+
 test('POST /Auth/Login code=-1：仍抛出 ApiError', async () => {
   const { adapter } = capturingAdapter(() => ({ data: { code: -1, message: '验证码错误' } }));
   let businessCode = null;
