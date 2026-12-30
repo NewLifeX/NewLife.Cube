@@ -9,6 +9,9 @@ on:
       - 'package.json'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
+      - 'scripts/pack-npm-cube.mjs'
+      - 'scripts/set-beta-version.mjs'
+      - 'scripts/npm-release-guard.mjs'
   workflow_dispatch:
 
 jobs:
@@ -55,12 +58,9 @@ jobs:
     - name: Install
       run: pnpm install --frozen-lockfile
 
-    # 单测直接 require ../dist/index.cjs，dist 不入库，必须显式构建，不依赖 pretest 隐式行为
-    - name: Build
-      run: pnpm -r --filter @newlifex/cube build
-
-    - name: Test
-      run: pnpm -r --filter @newlifex/cube test
+    # 单测直接 require ../dist/index.cjs，dist 不入库；构建、测试和本地 pack 共用同一脚本
+    - name: Build and test
+      run: node scripts/pack-npm-cube.mjs --skip-install --skip-pack --out out/npm-cube
 
     - name: Compute dist-tag
       id: npm-tag

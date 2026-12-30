@@ -39,6 +39,12 @@ function findCubeVersion(versions) {
 }
 
 function output(values) {
+  if (!process.env.GITHUB_OUTPUT) {
+    for (const [key, value] of Object.entries(values)) {
+      console.log(`${key}=${value}`);
+    }
+    return;
+  }
   const lines = Object.entries(values).map(([key, value]) => `${key}=${value}\n`).join('');
   appendFileSync(process.env.GITHUB_OUTPUT, lines);
 }

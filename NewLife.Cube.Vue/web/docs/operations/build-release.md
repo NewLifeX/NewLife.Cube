@@ -26,6 +26,11 @@ pnpm build
 在 `web/` 目录执行 `pnpm pack:npm`。该命令生成预编译 npm 包，包含 ESM、类型声明及 CSS。
 也可先执行 `pnpm build:npm`，再将 `dist/npm` 交给 npm 发布。
 构建读取 `CUBE_VUE_VERSION` 和 `CUBE_JS_VERSION` 作为 Vue 包版本及公共逻辑包版本的可选覆盖。
+仓库根目录也提供统一本地入口：`pnpm pack:npm:vue`；该入口依次执行依赖安装、Vue 单测、`build:npm`，
+并默认在 `out/npm-vue` 生成 tgz。基础公共包可使用 `pnpm pack:npm:cube`，NuGet 可使用
+`pnpm pack:nuget`。这三个脚本与 GitHub Actions 工作流共用构建和校验逻辑，不需要另写本地发版命令。
+本地包根入口默认打 beta；Vue 包通过版本环境变量覆盖，不修改原 manifest；公共包脚本会临时修改
+manifest 后打包，并在正常或异常退出时还原。
 
 ### 自动发布
 
