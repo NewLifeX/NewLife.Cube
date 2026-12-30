@@ -5141,7 +5141,7 @@ export interface components {
         ToolContentType: number;
         /** @description Vue 皮肤设置 */
         VueSetting: {
-            /** @description Login backdrop. HTTPS or site image URL; empty keeps the built-in brand graphic. Shown on the left only on wide screens. */
+            /** @description Login background. HTTPS or site image URL; empty keeps the built-in brand graphic. Shown on the left only on wide screens. */
             loginBackground?: null | string;
             isNew?: boolean;
         };
