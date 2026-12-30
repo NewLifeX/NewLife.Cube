@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using NewLife;
+using NewLife.Cube.Membership;
 using NewLife.Cube.ViewModels;
 using XCode.Membership;
 using Xunit;
@@ -1002,6 +1003,92 @@ public class MenuTreeTests
         Assert.Equal(4, result[0].Permissions.Count);
         Assert.Equal("查看", result[0].Permissions[1]);
         Assert.Equal("删除", result[0].Permissions[8]);
+    }
+
+    [Fact]
+    [DisplayName("权限过滤：叶子授权时保留未授权父目录")]
+    public void FilterByPermission_LeafAuthorized_PreservesParent()
+    {
+        var child = new MockMenu { Id = 8, Name = "TestField", Visible = true };
+        var parent = new MockMenu { Id = 7, Name = "Test", Visible = true, Childs = [child] };
+
+        var result = MenuHelper.FilterByPermission(
+            [parent],
+            [8],
+            [7, 8]);
+
+        Assert.Single(result);
+        Assert.Same(parent, result[0]);
+        Assert.Contains(child, parent.Childs);
+    }
+
+    [Fact]
+    [DisplayName("高级用户 8#1：保留测试中心 7 并返回字段类型测试 8")]
+    public void FilterByPermission_AdvancedUser_FieldTypeTest_PreservesTestMenu()
+    {
+        var fieldTypeTest = new MockMenu
+        {
+            Id = 8,
+            Name = "TestField",
+            DisplayName = "字段类型测试",
+            Visible = true,
+        };
+        var testCenter = new MockMenu
+        {
+            Id = 7,
+            Name = "Test",
+            DisplayName = "测试中心",
+            Visible = true,
+            Childs = [fieldTypeTest],
+        };
+
+        var result = MenuHelper.FilterByPermission(
+            [testCenter],
+            [8],
+            [7, 8]);
+
+        Assert.Single(result);
+        Assert.Equal(7, result[0].Id);
+        Assert.Equal("测试中心", result[0].DisplayName);
+
+        var filteredChilds = MenuHelper.FilterByPermission(
+            testCenter.Childs,
+            [8],
+            [7, 8]);
+
+        Assert.Single(filteredChilds);
+        Assert.Equal(8, filteredChilds[0].Id);
+        Assert.Equal("字段类型测试", filteredChilds[0].DisplayName);
+    }
+
+    [Fact]
+    [DisplayName("权限过滤：没有授权后代时隐藏目录")]
+    public void FilterByPermission_NoAuthorizedDescendant_HidesParent()
+    {
+        var child = new MockMenu { Id = 8, Name = "TestField", Visible = true };
+        var parent = new MockMenu { Id = 7, Name = "Test", Visible = true, Childs = [child] };
+
+        var result = MenuHelper.FilterByPermission(
+            [parent],
+            [22],
+            [7, 8]);
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    [DisplayName("权限过滤：未声明权限的菜单对所有用户开放")]
+    public void FilterByPermission_UnregisteredMenu_IsAccessible()
+    {
+        var menu = new MockMenu { Id = 100, Name = "OpenMenu", Visible = true };
+
+        var result = MenuHelper.FilterByPermission(
+            [menu],
+            [8],
+            [7, 8]);
+
+        Assert.Single(result);
+        Assert.Same(menu, result[0]);
     }
 
     [Fact]

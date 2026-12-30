@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NewLife;
 using XCode.Membership;
@@ -95,6 +97,47 @@ public static partial class MenuHelper
         }
 
         return list;
+    }
+
+    /// <summary>按角色资源过滤菜单，并保留存在可见后代菜单的目录节点</summary>
+    /// <param name="menus">待过滤的菜单集合</param>
+    /// <param name="user">当前用户</param>
+    /// <param name="predicate">额外门禁，如租户模式、功能开关、本站点可用性</param>
+    /// <returns>过滤后的菜单集合；目录节点只要自身可见或存在可见后代就保留</returns>
+    public static IList<IMenu> FilterByPermission(IList<IMenu> menus, IUser user, Func<IMenu, Boolean>? predicate = null)
+    {
+        var allowedIds = user?.Roles?.SelectMany(r => r.Resources).ToArray() ?? [];
+        var permissionedIds = Role.FindAll().SelectMany(r => r.Resources).ToArray();
+
+        return FilterByPermission(menus, allowedIds, permissionedIds, predicate);
+    }
+
+    /// <summary>按指定允许资源与已声明权限资源过滤菜单，并保留存在可见后代菜单的目录节点</summary>
+    /// <param name="menus">待过滤的菜单集合</param>
+    /// <param name="allowedIds">当前主体允许访问的菜单编号</param>
+    /// <param name="permissionedIds">已声明需要权限的菜单编号</param>
+    /// <param name="predicate">额外门禁</param>
+    /// <returns>过滤后的菜单集合</returns>
+    public static IList<IMenu> FilterByPermission(IList<IMenu> menus, IEnumerable<Int32> allowedIds, IEnumerable<Int32> permissionedIds, Func<IMenu, Boolean>? predicate = null)
+    {
+        if (menus == null || menus.Count == 0) return [];
+
+        var allowed = allowedIds?.ToHashSet() ?? [];
+        var permissioned = permissionedIds?.ToHashSet() ?? [];
+
+        Boolean IsVisible(IMenu menu)
+        {
+            if (menu == null || predicate?.Invoke(menu) == false) return false;
+
+            // 菜单自身被当前角色授权，或未声明需要权限时默认开放
+            if (allowed.Contains(menu.Id) || !permissioned.Contains(menu.Id)) return true;
+
+            // 目录自身未授权，但至少有一个后代可见时仍保留目录
+            var childs = menu.Childs;
+            return childs != null && childs.Any(IsVisible);
+        }
+
+        return menus.Where(IsVisible).ToList();
     }
 
     /// <summary>判断功能开关控制的菜单是否应显示。返回 false 表示隐藏入口</summary>

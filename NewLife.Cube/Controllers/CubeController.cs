@@ -742,9 +742,8 @@ public class CubeController(PageService pageService, TokenService tokenService, 
         if (menus.Count == 1 && menus[0].Childs.All(m => m.Childs.Count > 0)) { menus = menus[0].Childs; }
 
         // 按当前用户角色过滤菜单：
-        // allowedIds       —— 当前用户角色可访问的菜单Id集合（来自各角色的 Resources）
-        // permissionedIds —— 被纳入权限系统的菜单Id集合（任一角色分配过即视为“已声明所需权限”）
         // 规则：未声明所需权限的菜单默认有权限（对所有登录用户可见）；已声明的仅对拥有该权限的角色可见
+        // 菜单目录自身未授权时，只要存在可见后代菜单就保留，以免叶子菜单丢失祖先路径
         // 多租户门控：未开启多租户时，隐藏所有租户相关菜单（控制器声明了 MenuModes.Tenant 的）
         // 说明：Visible=false 的隐藏菜单（如 [Menu(0,false)] 的 UserOnline/UserStat）也保留返回，
         //       前端用它解析标签页标题等；导航渲染时按 Visible 字段自行过滤
@@ -753,23 +752,23 @@ public class CubeController(PageService pageService, TokenService tokenService, 
         var allowTenant = set.EnableTenant;
         // 关闭文件管理时跳过该菜单，避免点进去被授权过滤器直接拒绝
         var allowFile = set.EnableFileManager;
-        var allowedIds = user?.Roles?.SelectMany(r => r.Resources).ToArray() ?? [];
-        var permissionedIds = Role.FindAll().SelectMany(r => r.Resources).ToArray();
 
-        Boolean IsAccessible(IMenu m) => (allowedIds.Contains(m.Id) || !permissionedIds.Contains(m.Id))
+        Boolean IsPredicateVisible(IMenu m) =>
+            m != null
             && (allowTenant || !NewLife.Cube.Membership.MenuHelper.IsTenantMenu(m))
             && (allowFile || !NewLife.Cube.Membership.MenuHelper.IsFileManagerMenu(m))
             // 跨宿主共享菜单数据时，隐藏本站点未部署控制器的菜单（如 MVC 版读到的“值集管理”）
             && m.IsMenuAvailable();
 
-        menus = NewLife.Cube.Membership.MenuHelper.FilterAvailable(menus.Where(IsAccessible).ToList());
+        menus = NewLife.Cube.Membership.MenuHelper.FilterByPermission(menus, user, IsPredicateVisible);
+        menus = NewLife.Cube.Membership.MenuHelper.FilterAvailable(menus);
 
         var menuTree = ViewModels.MenuTree.GetMenuTree(pMenuTree =>
         {
             // 递归按当前用户角色过滤子菜单
             var parent = fact.FindByID(pMenuTree.Id);
-            var subMenus = parent?.Childs?.Where(IsAccessible).ToList() as IList<IMenu> ?? [];
-            return subMenus;
+            var subMenus = NewLife.Cube.Membership.MenuHelper.FilterByPermission(parent?.Childs, user, IsPredicateVisible);
+            return NewLife.Cube.Membership.MenuHelper.FilterAvailable(subMenus);
         }, list =>
         {
             if (list == null || list.Count == 0) return null;

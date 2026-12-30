@@ -18,8 +18,8 @@ public static class SkinMenuHelper
     {
         var fact = ManageProvider.Menu;
         var menus = MenuHelper.FilterAvailable(fact.Root.Childs);
-        if (user?.Role != null)
-            menus = MenuHelper.FilterAvailable(fact.GetMySubMenus(fact.Root.Id, user, true));
+        if (user != null)
+            menus = MenuHelper.FilterByPermission(menus, user);
 
         // 根据模块过滤菜单
         if (module.EqualIgnoreCase("base"))
@@ -72,8 +72,8 @@ public static class SkinMenuHelper
     {
         var fact = ManageProvider.Menu;
         var menus = MenuHelper.FilterAvailable(fact.Root.Childs);
-        if (user?.Role != null)
-            menus = MenuHelper.FilterAvailable(fact.GetMySubMenus(fact.Root.Id, user, true));
+        if (user != null)
+            menus = MenuHelper.FilterByPermission(menus, user);
         else
             menus = MenuHelper.FilterAvailable(menus);
 
@@ -97,14 +97,15 @@ public static class SkinMenuHelper
         IList<IMenu> GetMenus(Int32 parentId)
         {
             IList<IMenu> menus;
-            if (user?.Role != null)
-                menus = fact.GetMySubMenus(parentId, user, true);
-            else if (parentId > 0)
+            if (parentId > 0)
                 menus = fact.FindByID(parentId)?.Childs;
             else
                 menus = fact.Root.Childs;
 
-            menus = MenuHelper.FilterAvailable(menus);
+            if (user != null)
+                menus = MenuHelper.FilterByPermission(menus, user);
+            else
+                menus = MenuHelper.FilterAvailable(menus);
             if (set.EnableTenant) menus = menus.Where(e => MenuHelper.CheckVisible(e, isTenant)).ToList();
 
             return menus;
@@ -120,7 +121,13 @@ public static class SkinMenuHelper
     {
         var fact = ManageProvider.Menu;
 
-        return MenuTree.GetMenuTree(m => MenuHelper.FilterAvailable(fact.GetMySubMenus(m.Id, user, true)), list =>
+        return MenuTree.GetMenuTree(m =>
+        {
+            var childs = fact.FindByID(m.Id)?.Childs;
+            if (user != null)
+                return MenuHelper.FilterAvailable(MenuHelper.FilterByPermission(childs, user));
+            return MenuHelper.FilterAvailable(childs);
+        }, list =>
         {
             // GetMySubMenus 在极端情况下可能返回 null，LINQ from 会 NRE；统一按空集合处理
             if (list == null) return null;
