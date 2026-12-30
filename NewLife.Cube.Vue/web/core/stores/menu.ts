@@ -136,23 +136,6 @@ const covertMenu = (list: Record<string, unknown>[]): TreeMenuItem[] => {
   return list.map(convertItem).filter(Boolean) as TreeMenuItem[];
 };
 
-const state: {
-  /** 平铺菜单  */
-  flatMenus: Array<FlatMenuItem> | undefined;
-  /** 树形菜单 */
-  treeMenus: Array<TreeMenuItem> | undefined;
-  activeMenu: TreeMenuItem | undefined;
-  loading: boolean;
-  /** 菜单路由是否已注册 */
-  routesRegistered: boolean;
-} = {
-  flatMenus: undefined,
-  treeMenus: undefined,
-  activeMenu: undefined,
-  loading: false,
-  routesRegistered: false,
-};
-
 const getTopLevelMenu = (menu: TreeMenuItem) => {
   if (menu.parentMenu) {
     return getTopLevelMenu(menu.parentMenu);
@@ -161,13 +144,20 @@ const getTopLevelMenu = (menu: TreeMenuItem) => {
 };
 
 export const useMenuStore = defineStore('menu', {
-  state: () => state,
+  state: () => ({
+    /** 平铺菜单  */
+    flatMenus: undefined as Array<FlatMenuItem> | undefined,
+    /** 树形菜单 */
+    treeMenus: undefined as Array<TreeMenuItem> | undefined,
+    activeMenu: undefined as TreeMenuItem | undefined,
+    loading: false,
+    /** 菜单路由是否已注册 */
+    routesRegistered: false,
+  }),
   getters: {
     hasMenus: (state) =>
-      state.flatMenus &&
-      state.treeMenus &&
-      state.flatMenus.length > 0 &&
-      state.treeMenus.length > 0,
+      state.flatMenus !== undefined &&
+      state.treeMenus !== undefined,
     topLevelActiveMenu: (state) => {
       return state.activeMenu && getTopLevelMenu(state.activeMenu);
     },
@@ -238,17 +228,23 @@ export const useMenuStore = defineStore('menu', {
 
               const data = getDataByKey(res as never, menuConfig.dataKey);
 
-              if (!data) {
-                throw new Error('Failed to get menu data');
-              }
-
-              if (menuConfig.isMenuTree) {
-                const convertedData = covertMenu(data as Record<string, unknown>[]);
-                this.setTreeMenus(convertedData);
+              // null/undefined 与空数组都表示无菜单，不是菜单接口失败。
+              // 写入空数组并标记菜单已加载，避免路由守卫反复请求。
+              if (data == null) {
+                if (menuConfig.isMenuTree) {
+                  this.setTreeMenus([]);
+                } else {
+                  this.setFlatMenus([]);
+                }
               } else {
-                const convertedData = covertMenu(data as Record<string, unknown>[]);
-                // 转换树形菜单为平铺菜单
-                this.setFlatMenus(convertTreeMenuToFlatMenu(convertedData));
+                if (menuConfig.isMenuTree) {
+                  const convertedData = covertMenu(data as Record<string, unknown>[]);
+                  this.setTreeMenus(convertedData);
+                } else {
+                  const convertedData = covertMenu(data as Record<string, unknown>[]);
+                  // 转换树形菜单为平铺菜单
+                  this.setFlatMenus(convertTreeMenuToFlatMenu(convertedData));
+                }
               }
               this.setActiveMenuByPath(window.location.pathname);
             } catch (error) {
