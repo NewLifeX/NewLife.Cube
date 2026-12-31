@@ -9,6 +9,17 @@
     var tree = ViewBag.Tree as IList<FileTreeNode> ?? new List<FileTreeNode>();
     var canUpload = this.Has(PermissionFlags.Insert);
 
+    // 路径参数保留 / 作为目录层次，其余字符做 URL 转义，避免原始反斜杠进入请求地址
+    String UrlPath(String path) => FileManagerUrl.EncodePath(path);
+
+    // 上一级目录：兼容历史链接中的反斜杠，不依赖当前平台的 Path 分隔符
+    String ParentPath(String path)
+    {
+        var value = (path + "").Replace('\\', '/').TrimEnd('/');
+        var index = value.LastIndexOf('/');
+        return index >= 0 ? value[..index] : "";
+    }
+
     // 名称图标与类型说明；目录走单独图标
     String TypeIcon(FileItem item)
     {
@@ -173,7 +184,7 @@
             }
             @foreach (var node in tree)
             {
-                <a href="~/Admin/File?r=@System.Uri.EscapeDataString(node.Path)" class="@(node.Active ? "on" : "") @(node.Level >= 2 ? "deep" : "")" style="margin-left:@(node.Level * 12)px;" title="@(node.Path.IsNullOrEmpty() ? L.T("Root directory") : node.Path)">
+                <a href="~/Admin/File?r=@UrlPath(node.Path)" class="@(node.Active ? "on" : "") @(node.Level >= 2 ? "deep" : "")" style="margin-left:@(node.Level * 12)px;" title="@(node.Path.IsNullOrEmpty() ? L.T("Root directory") : node.Path)">
                     <i class="fa @(node.Level == 0 ? "fa-hdd-o" : node.Active ? "fa-folder-open" : "fa-folder")" aria-hidden="true"></i>
                     <span>@(node.Level == 0 ? L.T("Root directory") : node.Name)</span>
                 </a>
@@ -197,20 +208,20 @@
             @if (canUpload)
             {
                 <button type="button" class="btn btn-sm btn-primary" id="cfUploadBtn"><i class="fa fa-upload" aria-hidden="true"></i> @L.T("Upload")</button>
-                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@r&sort=name" title="@L.T("Sort by name")"><i class="fa fa-sort-alpha-asc" aria-hidden="true"></i> @L.T("Name")</a>
-                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@r&sort=size" title="@L.T("Sort by size")"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i> @L.T("Size")</a>
-                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@r&sort=lastwrite" title="@L.T("Sort by modify time")"><i class="fa fa-clock-o" aria-hidden="true"></i> @L.T("Time")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@UrlPath(r)&amp;sort=name" title="@L.T("Sort by name")"><i class="fa fa-sort-alpha-asc" aria-hidden="true"></i> @L.T("Name")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@UrlPath(r)&amp;sort=size" title="@L.T("Sort by size")"><i class="fa fa-sort-amount-desc" aria-hidden="true"></i> @L.T("Size")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@UrlPath(r)&amp;sort=lastwrite" title="@L.T("Sort by modify time")"><i class="fa fa-clock-o" aria-hidden="true"></i> @L.T("Time")</a>
             }
             <span class="cf-spacer"></span>
             @if (clips.Count > 0)
             {
-                <a class="btn btn-sm btn-pink" href="~/Admin/File/Paste?r=@r"><i class="fa fa-clipboard" aria-hidden="true"></i> @L.T("Paste")</a>
-                <a class="btn btn-sm btn-default" href="~/Admin/File/Move?r=@r"><i class="fa fa-arrows" aria-hidden="true"></i> @L.T("Move")</a>
-                <a class="btn btn-sm btn-default" href="~/Admin/File/ClearClipboard?r=@r"><i class="fa fa-eraser" aria-hidden="true"></i> @L.T("Clear")</a>
+                <a class="btn btn-sm btn-pink" href="~/Admin/File/Paste?r=@UrlPath(r)"><i class="fa fa-clipboard" aria-hidden="true"></i> @L.T("Paste")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File/Move?r=@UrlPath(r)"><i class="fa fa-arrows" aria-hidden="true"></i> @L.T("Move")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File/ClearClipboard?r=@UrlPath(r)"><i class="fa fa-eraser" aria-hidden="true"></i> @L.T("Clear")</a>
             }
             @if (!r.IsNullOrEmpty())
             {
-                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@System.IO.Path.GetDirectoryName(r.Replace('/', '\\')).Replace('\\', '/')"><i class="fa fa-level-up" aria-hidden="true"></i> @L.T("Up")</a>
+                <a class="btn btn-sm btn-default" href="~/Admin/File?r=@UrlPath(ParentPath(r))"><i class="fa fa-level-up" aria-hidden="true"></i> @L.T("Up")</a>
             }
         </div>
 
@@ -224,7 +235,7 @@
 
         @if (canUpload)
         {
-            <div class="cf-drop" id="cfDrop" role="button" tabindex="0" aria-label="@L.T("Drag files to upload, or click to choose")">
+            <div class="cf-drop" id="cfDrop" data-current="@r" role="button" tabindex="0" aria-label="@L.T("Drag files to upload, or click to choose")">
                 <i class="fa fa-cloud-upload" aria-hidden="true"></i>
                 <div><b>@L.T("Drag files here to upload")</b>，@L.T("or click to choose")</div>
                 <div style="font-size:11.5px;">@L.T("Uploaded to the current directory")</div>
@@ -236,10 +247,10 @@
             <table class="cf-table">
                 <thead>
                     <tr>
-                        <th><a href="~/Admin/File?r=@r&sort=name">@L.T("Name")</a></th>
+                        <th><a href="~/Admin/File?r=@UrlPath(r)&amp;sort=name">@L.T("Name")</a></th>
                         <th>@L.T("Type")</th>
-                        <th class="num"><a href="~/Admin/File?r=@r&sort=size">@L.T("Size")</a></th>
-                        <th class="nowrap"><a href="~/Admin/File?r=@r&sort=lastwrite">@L.T("Modify time")</a></th>
+                        <th class="num"><a href="~/Admin/File?r=@UrlPath(r)&amp;sort=size">@L.T("Size")</a></th>
+                        <th class="nowrap"><a href="~/Admin/File?r=@UrlPath(r)&amp;sort=lastwrite">@L.T("Modify time")</a></th>
                         <th class="nowrap">@L.T("Actions")</th>
                     </tr>
                 </thead>
@@ -257,7 +268,7 @@
                                     {
                                         if (actionable)
                                         {
-                                            <a href="~/Admin/File?r=@item.FullName" title="@L.T("Enter directory")">@item.Name</a>
+                                            <a href="~/Admin/File?r=@UrlPath(item.FullName)" title="@L.T("Enter directory")">@item.Name</a>
                                         }
                                         else
                                         {
@@ -266,7 +277,7 @@
                                     }
                                     else if (actionable)
                                     {
-                                        <a href="~/Admin/File/Download?r=@item.FullName" title="@L.T("Download file")">@item.Name</a>
+                                        <a href="~/Admin/File/Download?r=@UrlPath(item.FullName)" title="@L.T("Download file")">@item.Name</a>
                                     }
                                     else
                                     {
@@ -282,25 +293,25 @@
                                 {
                                     if (!item.Directory)
                                     {
-                                        <a href="~/Admin/File/Download?r=@item.FullName">@L.T("Download")</a>
+                                        <a href="~/Admin/File/Download?r=@UrlPath(item.FullName)">@L.T("Download")</a>
                                     }
                                     if (clips.Any(e => e.FullName == item.FullName))
                                     {
-                                        <a href="~/Admin/File/CancelCopy?r=@r&f=@item.FullName" title="@L.T("Remove from clipboard")">@L.T("Cancel copy")</a>
+                                        <a href="~/Admin/File/CancelCopy?r=@UrlPath(r)&amp;f=@UrlPath(item.FullName)" title="@L.T("Remove from clipboard")">@L.T("Cancel copy")</a>
                                     }
                                     else
                                     {
-                                        <a href="~/Admin/File/Copy?r=@r&f=@item.FullName" title="@L.T("Copy to clipboard, then paste in the target directory")">@L.T("Copy")</a>
+                                        <a href="~/Admin/File/Copy?r=@UrlPath(r)&amp;f=@UrlPath(item.FullName)" title="@L.T("Copy to clipboard, then paste in the target directory")">@L.T("Copy")</a>
                                     }
                                     if (item.Name.EndsWithIgnoreCase(".zip"))
                                     {
-                                        <a href="~/Admin/File/Decompress?r=@item.FullName" title="@L.T("Extract to current directory")">@L.T("Extract")</a>
+                                        <a href="~/Admin/File/Decompress?r=@UrlPath(item.FullName)" title="@L.T("Extract to current directory")">@L.T("Extract")</a>
                                     }
                                     else if (!item.Directory)
                                     {
-                                        <a href="~/Admin/File/Compress?r=@item.FullName" title="@L.T("Compress to current directory with a time suffix")">@L.T("Compress")</a>
+                                        <a href="~/Admin/File/Compress?r=@UrlPath(item.FullName)" title="@L.T("Compress to current directory with a time suffix")">@L.T("Compress")</a>
                                     }
-                                    <a class="danger" href="~/Admin/File/Delete?r=@item.FullName" onclick="return confirm('@L.T("Confirm delete?")');">@L.T("Delete")</a>
+                                    <a class="danger" href="~/Admin/File/Delete?r=@UrlPath(item.FullName)" onclick="return confirm('@L.T("Confirm delete?")');">@L.T("Delete")</a>
                                 }
                             </td>
                         </tr>
@@ -329,7 +340,7 @@
             var picker = document.getElementById('cfFile');
             if (!drop) return;
 
-            var current = '@r';
+            var current = drop.getAttribute('data-current') || '';
             var busy = false;
             var idle = drop.innerHTML;
 

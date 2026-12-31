@@ -247,7 +247,7 @@ public class FileController : ControllerBaseX
         return size;
     }
 
-    private String GetFullName(String r) => r.TrimPrefix(Root).TrimPrefix(Root.TrimEnd(Path.DirectorySeparatorChar));
+    private String GetFullName(String r) => FileManagerUrl.NormalizePath(r.TrimPrefix(Root).TrimPrefix(Root.TrimEnd(Path.DirectorySeparatorChar)));
     #endregion
 
     #region 列表&删除
@@ -258,9 +258,8 @@ public class FileController : ControllerBaseX
     {
         var di = GetDirectory(r) ?? Root.AsDirectory();
 
-        // 计算当前路径
-        var fd = di.FullName;
-        if (fd.StartsWith(Root)) fd = fd[Root.Length..];
+        // 计算当前路径。统一输出正斜杠，避免系统路径分隔符直接进入 URL 和脚本
+        var fd = GetFullName(di.FullName);
         ViewBag.Current = fd;
 
         // 遍历所有子目录
