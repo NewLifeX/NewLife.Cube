@@ -27,7 +27,7 @@ describe('workbenchWidgetRegistry', () => {
     expect(registerWorkbenchWidget('BizOrderSummary', first)).toBe(true);
     expect(registerWorkbenchWidget('bizordersummary', second)).toBe(false);
     expect(getWorkbenchWidgetRenderer('BizOrderSummary')).toBe(first);
-    expect(warn).toHaveBeenCalledWith('[工作台部件] 重复注册渲染器: bizordersummary');
+    expect(warn).toHaveBeenCalledWith('[Workbench widget] Duplicate renderer registration: bizordersummary');
   });
 
   it('未注册部件返回空', () => {
@@ -40,6 +40,6 @@ describe('workbenchWidgetRegistry', () => {
 
     expect(registerWorkbenchWidget('profile', component)).toBe(false);
     expect(getWorkbenchWidgetRenderer('Profile')).toBeNull();
-    expect(warn).toHaveBeenCalledWith('[工作台部件] 系统部件不允许被业务渲染器覆盖: profile');
+    expect(warn).toHaveBeenCalledWith('[Workbench widget] System widget cannot be overridden by a business renderer: profile');
   });
 });
