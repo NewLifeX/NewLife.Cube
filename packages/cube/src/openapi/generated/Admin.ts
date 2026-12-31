@@ -4583,10 +4583,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * 列表数据代理。根据列表型值集配置代理请求外部接口（手工配置或 [LovList] 描述符）
-         * @description 用户 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF（t72 审查已核）。
-         */
+        /** 列表数据代理。根据列表型值集配置代理请求外部接口（手工配置或 [LovList] 描述符） */
         post: {
             parameters: {
                 query?: never;
@@ -17027,9 +17024,13 @@ export interface components {
              */
             parentId?: number | string;
             parent?: components["schemas"]["Area"];
+            /** @description 父级路径 */
             parentPath?: null | string;
+            /** @description 路径 */
             path?: null | string;
+            /** @description 下级地区 */
             childs?: null | components["schemas"]["Area"][];
+            /** @description 是否虚拟地区 */
             isVirtual?: boolean;
             /** @description 名称 */
             name?: string;
@@ -17472,9 +17473,13 @@ export interface components {
              */
             updateUserId?: number | string;
             parent?: components["schemas"]["Department"];
+            /** @description 父级 */
             parentName?: null | string;
+            /** @description 父级路径 */
             parentPath?: null | string;
+            /** @description 路径 */
             path?: null | string;
+            /** @description 下级部门 */
             childs?: unknown;
             /**
              * Format: int32
@@ -17550,50 +17555,105 @@ export interface components {
             /** @description 备注 */
             remark?: null | string;
             tenant?: components["schemas"]["Tenant"];
+            /** @description 租户 */
             tenantName?: null | string;
             manager?: components["schemas"]["User"];
+            /** @description 管理者 */
             managerName?: null | string;
         };
+        /** @description 部门。组织机构，多级树状结构，支持多租户 */
         DepartmentModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 租户
+             */
             tenantId?: number | string;
             type?: components["schemas"]["DepartmentTypes"];
+            /** @description 代码 */
             code?: null | string;
+            /** @description 名称 */
             name?: string;
+            /** @description 全名 */
             fullName?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 父级
+             */
             parentId?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 层级。树状结构的层级
+             */
             level?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 排序。同级内排序
+             */
             sort?: number | string;
+            /** @description 启用 */
             enable?: boolean;
+            /** @description 可见 */
             visible?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 管理者
+             */
             managerId?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 创建者 */
             createUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 创建用户
+             */
             createUserId?: number | string;
+            /** @description 创建地址 */
             createIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
+            /** @description 更新者 */
             updateUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 更新用户
+             */
             updateUserId?: number | string;
+            /** @description 更新地址 */
             updateIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /** @description 取值：1=公司；2=部门；3=小组；4=虚拟 */
@@ -17615,46 +17675,93 @@ export interface components {
         GrantTypes: number;
         /** Format: binary */
         IFormFile: string;
+        /** @description 角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限 */
         IRole: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
+            /** @description 名称 */
             name?: string;
             type?: components["schemas"]["RoleTypes"];
+            /** @description 启用 */
             enable?: boolean;
+            /** @description 系统。用于业务系统开发使用，不受数据权限约束，禁止修改名称或删除 */
             isSystem?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 租户。角色所属组合，0表示全局角色
+             */
             tenantId?: number | string;
             dataScope?: components["schemas"]["DataScopes"];
+            /** @description 数据部门。数据范围为自定义时，选择的部门编号列表 */
             dataDepartmentIds?: null | string;
+            /** @description 敏感字段。是否可以查看其他人的敏感字段数据 */
             viewSensitive?: boolean;
+            /** @description 权限。对不同资源的权限，逗号分隔，每个资源编号与权限值用井号分隔，如 1#3,2#7 */
             permission?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 排序
+             */
             sort?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 创建者 */
             createUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 创建用户
+             */
             createUserId?: number | string;
+            /** @description 创建地址 */
             createIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
+            /** @description 更新者 */
             updateUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 更新用户
+             */
             updateUserId?: number | string;
+            /** @description 更新地址 */
             updateIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
+            /** @description 本角色权限集合 */
             permissions?: null | {
                 [key: string]: components["schemas"]["PermissionFlags"];
             };
+            /** @description 当前角色拥有的资源 */
             resources?: null | (number | string)[];
         };
         IToolResult: {
@@ -17791,46 +17898,95 @@ export interface components {
             /** @description 备注 */
             remark?: null | string;
         };
+        /** @description 菜单。功能权限，大多数时候也是可见页面 */
         MenuModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
+            /** @description 名称 */
             name?: string;
+            /** @description 显示名 */
             displayName?: null | string;
             type?: components["schemas"]["MenuTypes"];
+            /** @description 全名 */
             fullName?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 父编号
+             */
             parentId?: number | string;
+            /** @description 链接 */
             url?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 排序
+             */
             sort?: number | string;
+            /** @description 图标 */
             icon?: null | string;
+            /** @description 可见 */
             visible?: boolean;
+            /** @description 必要。必要的菜单，必须至少有角色拥有这些权限，如果没有则自动授权给系统角色 */
             necessary?: boolean;
+            /** @description 新窗口。新窗口打开链接 */
             newWindow?: boolean;
             dataScope?: components["schemas"]["DataScopes"];
+            /** @description 数据部门。数据范围为自定义时，选择的部门编号列表 */
             dataDepartmentIds?: null | string;
+            /** @description 权限子项。逗号分隔，每个权限子项编号与名称用井号分隔 */
             permission?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 创建者 */
             createUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 创建用户
+             */
             createUserId?: number | string;
+            /** @description 创建地址 */
             createIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
+            /** @description 更新者 */
             updateUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 更新用户
+             */
             updateUserId?: number | string;
+            /** @description 更新地址 */
             updateIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /** @description 取值：1=目录；2=菜单；3=功能 */
@@ -18029,38 +18185,79 @@ export interface components {
         };
         /** @description 取值：0=Normal 普通；3=Boolean 布尔型；9=Int 整数；14=Double 浮点数；16=DateTime 时间日期；18=String 字符串；21=List 列表；22=Hash 哈希 */
         ParameterKinds: number;
+        /** @description 字典参数。管理用户或系统全局的名值对数据，常用于参数配置场合 */
         ParameterModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 用户。按用户区分参数，用户0表示系统级
+             */
             userId?: number | string;
+            /** @description 类别 */
             category?: null | string;
+            /** @description 名称 */
             name?: string;
+            /** @description 数值 */
             value?: null | string;
+            /** @description 长数值 */
             longValue?: null | string;
             kind?: components["schemas"]["ParameterKinds"];
+            /** @description 启用 */
             enable?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 创建者 */
             createUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 创建用户
+             */
             createUserId?: number | string;
+            /** @description 创建地址 */
             createIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
+            /** @description 更新者 */
             updateUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 更新用户
+             */
             updateUserId?: number | string;
+            /** @description 更新地址 */
             updateIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /**
@@ -18117,9 +18314,11 @@ export interface components {
              * @description 更新用户
              */
             updateUserId?: number | string;
+            /** @description 本角色权限集合 */
             permissions?: null | {
                 [key: string]: components["schemas"]["PermissionFlags"];
             };
+            /** @description 当前角色拥有的资源 */
             resources?: null | (number | string)[];
             /** @description 名称 */
             name?: string;
@@ -18189,44 +18388,90 @@ export interface components {
             /** @description 备注 */
             remark?: null | string;
             tenant?: components["schemas"]["Tenant"];
+            /** @description 租户 */
             tenantName?: null | string;
         };
+        /** @description 角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限 */
         RoleModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
+            /** @description 名称 */
             name?: string;
             type?: components["schemas"]["RoleTypes"];
+            /** @description 启用 */
             enable?: boolean;
+            /** @description 系统。用于业务系统开发使用，不受数据权限约束，禁止修改名称或删除 */
             isSystem?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 租户。角色所属组合，0表示全局角色
+             */
             tenantId?: number | string;
             dataScope?: components["schemas"]["DataScopes"];
+            /** @description 数据部门。数据范围为自定义时，选择的部门编号列表 */
             dataDepartmentIds?: null | string;
+            /** @description 敏感字段。是否可以查看其他人的敏感字段数据 */
             viewSensitive?: boolean;
+            /** @description 权限。对不同资源的权限，逗号分隔，每个资源编号与权限值用井号分隔，如 1#3,2#7 */
             permission?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 排序
+             */
             sort?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 创建者 */
             createUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 创建用户
+             */
             createUserId?: number | string;
+            /** @description 创建地址 */
             createIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
+            /** @description 更新者 */
             updateUser?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 更新用户
+             */
             updateUserId?: number | string;
+            /** @description 更新地址 */
             updateIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /** @description 角色权限保存模型 */
@@ -18432,6 +18677,7 @@ export interface components {
         };
         /** @description 租户。多租户SAAS平台，用于隔离业务数据 */
         Tenant: {
+            /** @description 角色组名 */
             roleNames?: null | string;
             /**
              * Format: int32
@@ -18508,6 +18754,7 @@ export interface components {
             /** @description 描述 */
             remark?: null | string;
             manager?: components["schemas"]["User"];
+            /** @description 管理者 */
             managerName?: null | string;
         };
         /**
@@ -18516,28 +18763,56 @@ export interface components {
          *     取值：1=ExistingOnly；2=AutoCreate；3=Consent
          */
         TenantJoinModes: number;
+        /** @description 租户。多租户SAAS平台，用于隔离业务数据 */
         TenantModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
+            /** @description 编码。唯一编码 */
             code?: null | string;
+            /** @description 名称。显示名称 */
             name?: string;
             type?: components["schemas"]["TenantTypes"];
+            /** @description 启用 */
             enable?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 等级。租户级别或套餐版本，数字越大功能越多
+             */
             level?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 管理者
+             */
             managerId?: number | string;
+            /** @description 角色组。租户可选的角色集合，不同级别的租户所拥有的角色不一样，高级功能也会不同 */
             roleIds?: null | string;
+            /** @description 图标。附件路径 */
             logo?: null | string;
+            /** @description 域名。绑定的独立域名 */
             domain?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 用户数上限。该租户最大允许用户数，0表示不限制
+             */
             maxUsers?: number | string;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description 存储上限。该租户最大允许存储字节数，0表示不限制
+             */
             maxStorage?: number | string;
+            /** @description 数据库。分库用的数据库名 */
             databaseName?: null | string;
+            /** @description 数据表。分表用的数据表前缀 */
             tableName?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 过期时间。达到该时间后，自动禁用租户，空表示永不过期
+             */
             expired?: string;
+            /** @description 描述 */
             remark?: null | string;
         };
         /**
@@ -18548,20 +18823,40 @@ export interface components {
         TenantQueryPolicies: number;
         /** @description 取值：1=免费；2=个人；3=企业；4=旗舰 */
         TenantTypes: number;
+        /** @description 租户关系。用户选择租户进入系统后，以租户关系角色组替代自有角色组来进行鉴权 */
         TenantUserModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 租户
+             */
             tenantId?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 用户
+             */
             userId?: number | string;
+            /** @description 启用 */
             enable?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 部门。用户在该租户所属的部门
+             */
             departmentId?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 角色。用户在该租户所对应的主要角色，替换用户自身的角色组
+             */
             roleId?: number | string;
+            /** @description 角色组。次要角色集合 */
             roleIds?: null | string;
+            /** @description 描述 */
             remark?: null | string;
+            /** @description 邀请标识。添加成员时填写的手机号或邮箱，用户未注册时用于登录后自动关联 */
             inviteKey?: null | string;
         };
         /** @description 响应数据。始终输出（可为 null） */
@@ -18591,9 +18886,13 @@ export interface components {
         ToolContentType: number;
         /** @description 用户。用户帐号信息，以身份验证为中心，拥有多种角色，可加入多个租户 */
         User: {
+            /** @description 物理地址 */
             lastLoginAddress?: null | string;
+            /** @description 地区名 */
             areaName?: null | string;
+            /** @description 角色集合 */
             roles?: null | components["schemas"]["IRole"][];
+            /** @description 角色组名 */
             roleNames?: null | string;
             /**
              * Format: int32
@@ -18713,10 +19012,13 @@ export interface components {
             /** @description 备注 */
             remark?: null | string;
             area?: components["schemas"]["Area"];
+            /** @description 地区 */
             areaPath?: null | string;
             role?: components["schemas"]["Role"];
+            /** @description 角色 */
             roleName?: null | string;
             department?: components["schemas"]["Department"];
+            /** @description 部门 */
             departmentName?: null | string;
         };
         /** @description 用户链接。第三方绑定 */
@@ -18786,51 +19088,109 @@ export interface components {
             /** @description 备注 */
             remark?: null | string;
         };
+        /** @description 用户。用户帐号信息，以身份验证为中心，拥有多种角色，可加入多个租户 */
         UserModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编号
+             */
             id?: number | string;
+            /** @description 名称。登录用户名 */
             name?: string;
+            /** @description 密码 */
             password?: null | string;
+            /** @description 昵称 */
             displayName?: null | string;
             sex?: components["schemas"]["SexKinds"];
+            /** @description 邮件。支持登录 */
             mail?: null | string;
+            /** @description 邮箱验证。邮箱是否已通过验证 */
             mailVerified?: boolean;
+            /** @description 手机。支持登录 */
             mobile?: null | string;
+            /** @description 手机验证。手机是否已通过验证 */
             mobileVerified?: boolean;
+            /** @description 代码。身份证、员工编码等，支持登录 */
             code?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 地区。省市区
+             */
             areaId?: number | string;
+            /** @description 头像 */
             avatar?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 角色。主要角色
+             */
             roleId?: number | string;
+            /** @description 角色组。次要角色集合 */
             roleIds?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 部门。组织机构
+             */
             departmentId?: number | string;
+            /** @description 在线 */
             online?: boolean;
+            /** @description 启用 */
             enable?: boolean;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 年龄。周岁
+             */
             age?: number | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 生日。公历年月日
+             */
             birthday?: string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 登录次数
+             */
             logins?: number | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 最后登录
+             */
             lastLogin?: string;
+            /** @description 最后登录IP */
             lastLoginIP?: null | string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 注册时间
+             */
             registerTime?: string;
+            /** @description 注册IP */
             registerIP?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 在线时间。累计在线总时间，单位秒
+             */
             onlineTime?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展1
+             */
             ex1?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 扩展2
+             */
             ex2?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 扩展3
+             */
             ex3?: number | string;
+            /** @description 扩展4 */
             ex4?: null | string;
+            /** @description 扩展5 */
             ex5?: null | string;
+            /** @description 扩展6 */
             ex6?: null | string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /** @description 用户在线 */
@@ -19014,6 +19374,7 @@ export interface components {
             /** @description 是否隐藏。true 时工作台不渲染该组件，可在恢复面板重新显示 */
             hide?: boolean;
         };
+        /** @description XCode设置 */
         XCodeSetting: {
             /** @description Debug mode. Writes database debug logs such as connection, migration and schema diagnostics; enabled by default */
             debug?: boolean;

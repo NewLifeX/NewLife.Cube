@@ -3390,7 +3390,6 @@
           "Lov"
         ],
         "summary": "列表数据代理。根据列表型值集配置代理请求外部接口（手工配置或 [LovList] 描述符）",
-        "description": "用户 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF（t72 审查已核）。",
         "requestBody": {
           "description": "查询请求",
           "content": {
@@ -13680,13 +13679,15 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "父级路径"
           },
           "path": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "路径"
           },
           "childs": {
             "type": [
@@ -13695,10 +13696,12 @@
             ],
             "items": {
               "$ref": "#/components/schemas/Area"
-            }
+            },
+            "description": "下级地区"
           },
           "isVirtual": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否虚拟地区"
           },
           "name": {
             "type": "string",
@@ -14577,21 +14580,26 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "父级"
           },
           "parentPath": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "父级路径"
           },
           "path": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "路径"
           },
-          "childs": { },
+          "childs": {
+            "description": "下级部门"
+          },
           "tenantId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -14758,7 +14766,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "租户"
           },
           "manager": {
             "$ref": "#/components/schemas/User"
@@ -14767,7 +14776,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "管理者"
           }
         },
         "description": "部门。组织机构，多级树状结构，支持多租户"
@@ -14781,6 +14791,7 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "tenantId": {
@@ -14789,6 +14800,7 @@
               "integer",
               "string"
             ],
+            "description": "租户",
             "format": "int32"
           },
           "type": {
@@ -14798,16 +14810,19 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "代码"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称"
           },
           "fullName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "全名"
           },
           "parentId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -14815,6 +14830,7 @@
               "integer",
               "string"
             ],
+            "description": "父级",
             "format": "int32"
           },
           "level": {
@@ -14823,6 +14839,7 @@
               "integer",
               "string"
             ],
+            "description": "层级。树状结构的层级",
             "format": "int32"
           },
           "sort": {
@@ -14831,13 +14848,16 @@
               "integer",
               "string"
             ],
+            "description": "排序。同级内排序",
             "format": "int32"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "visible": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "可见"
           },
           "managerId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -14845,6 +14865,7 @@
               "integer",
               "string"
             ],
+            "description": "管理者",
             "format": "int32"
           },
           "ex1": {
@@ -14853,6 +14874,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -14861,6 +14883,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展2",
             "format": "int32"
           },
           "ex3": {
@@ -14869,31 +14892,36 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "createUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建者"
           },
           "createUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -14901,23 +14929,27 @@
               "integer",
               "string"
             ],
+            "description": "创建用户",
             "format": "int32"
           },
           "createIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建地址"
           },
           "createTime": {
             "type": "string",
+            "description": "创建时间",
             "format": "date-time"
           },
           "updateUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新者"
           },
           "updateUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -14925,25 +14957,30 @@
               "integer",
               "string"
             ],
+            "description": "更新用户",
             "format": "int32"
           },
           "updateIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新地址"
           },
           "updateTime": {
             "type": "string",
+            "description": "更新时间",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           }
-        }
+        },
+        "description": "部门。组织机构，多级树状结构，支持多租户"
       },
       "DepartmentTypes": {
         "type": "integer",
@@ -14987,19 +15024,23 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称"
           },
           "type": {
             "$ref": "#/components/schemas/RoleTypes"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "isSystem": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "系统。用于业务系统开发使用，不受数据权限约束，禁止修改名称或删除"
           },
           "tenantId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15007,6 +15048,7 @@
               "integer",
               "string"
             ],
+            "description": "租户。角色所属组合，0表示全局角色",
             "format": "int32"
           },
           "dataScope": {
@@ -15016,16 +15058,19 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数据部门。数据范围为自定义时，选择的部门编号列表"
           },
           "viewSensitive": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "敏感字段。是否可以查看其他人的敏感字段数据"
           },
           "permission": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "权限。对不同资源的权限，逗号分隔，每个资源编号与权限值用井号分隔，如 1#3,2#7"
           },
           "sort": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15033,6 +15078,7 @@
               "integer",
               "string"
             ],
+            "description": "排序",
             "format": "int32"
           },
           "ex1": {
@@ -15041,6 +15087,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -15049,6 +15096,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展2",
             "format": "int32"
           },
           "ex3": {
@@ -15057,31 +15105,36 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "createUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建者"
           },
           "createUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15089,23 +15142,27 @@
               "integer",
               "string"
             ],
+            "description": "创建用户",
             "format": "int32"
           },
           "createIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建地址"
           },
           "createTime": {
             "type": "string",
+            "description": "创建时间",
             "format": "date-time"
           },
           "updateUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新者"
           },
           "updateUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15113,23 +15170,27 @@
               "integer",
               "string"
             ],
+            "description": "更新用户",
             "format": "int32"
           },
           "updateIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新地址"
           },
           "updateTime": {
             "type": "string",
+            "description": "更新时间",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           },
           "permissions": {
             "type": [
@@ -15138,7 +15199,8 @@
             ],
             "additionalProperties": {
               "$ref": "#/components/schemas/PermissionFlags"
-            }
+            },
+            "description": "本角色权限集合"
           },
           "resources": {
             "type": [
@@ -15152,9 +15214,11 @@
                 "string"
               ],
               "format": "int32"
-            }
+            },
+            "description": "当前角色拥有的资源"
           }
-        }
+        },
+        "description": "角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限"
       },
       "IToolResult": {
         "type": "object",
@@ -15467,16 +15531,19 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称"
           },
           "displayName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "显示名"
           },
           "type": {
             "$ref": "#/components/schemas/MenuTypes"
@@ -15485,7 +15552,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "全名"
           },
           "parentId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15493,13 +15561,15 @@
               "integer",
               "string"
             ],
+            "description": "父编号",
             "format": "int32"
           },
           "url": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "链接"
           },
           "sort": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15507,22 +15577,27 @@
               "integer",
               "string"
             ],
+            "description": "排序",
             "format": "int32"
           },
           "icon": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "图标"
           },
           "visible": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "可见"
           },
           "necessary": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "必要。必要的菜单，必须至少有角色拥有这些权限，如果没有则自动授权给系统角色"
           },
           "newWindow": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "新窗口。新窗口打开链接"
           },
           "dataScope": {
             "$ref": "#/components/schemas/DataScopes"
@@ -15531,13 +15606,15 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数据部门。数据范围为自定义时，选择的部门编号列表"
           },
           "permission": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "权限子项。逗号分隔，每个权限子项编号与名称用井号分隔"
           },
           "ex1": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15545,6 +15622,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -15553,6 +15631,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展2",
             "format": "int32"
           },
           "ex3": {
@@ -15561,31 +15640,36 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "createUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建者"
           },
           "createUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15593,23 +15677,27 @@
               "integer",
               "string"
             ],
+            "description": "创建用户",
             "format": "int32"
           },
           "createIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建地址"
           },
           "createTime": {
             "type": "string",
+            "description": "创建时间",
             "format": "date-time"
           },
           "updateUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新者"
           },
           "updateUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -15617,25 +15705,30 @@
               "integer",
               "string"
             ],
+            "description": "更新用户",
             "format": "int32"
           },
           "updateIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新地址"
           },
           "updateTime": {
             "type": "string",
+            "description": "更新时间",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           }
-        }
+        },
+        "description": "菜单。功能权限，大多数时候也是可见页面"
       },
       "MenuTypes": {
         "type": "integer",
@@ -16097,6 +16190,7 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "userId": {
@@ -16105,34 +16199,40 @@
               "integer",
               "string"
             ],
+            "description": "用户。按用户区分参数，用户0表示系统级",
             "format": "int32"
           },
           "category": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "类别"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称"
           },
           "value": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数值"
           },
           "longValue": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "长数值"
           },
           "kind": {
             "$ref": "#/components/schemas/ParameterKinds"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "ex1": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16140,6 +16240,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -16148,6 +16249,7 @@
               "number",
               "string"
             ],
+            "description": "扩展2",
             "format": "double"
           },
           "ex3": {
@@ -16156,31 +16258,36 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "createUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建者"
           },
           "createUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16188,23 +16295,27 @@
               "integer",
               "string"
             ],
+            "description": "创建用户",
             "format": "int32"
           },
           "createIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建地址"
           },
           "createTime": {
             "type": "string",
+            "description": "创建时间",
             "format": "date-time"
           },
           "updateUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新者"
           },
           "updateUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16212,25 +16323,30 @@
               "integer",
               "string"
             ],
+            "description": "更新用户",
             "format": "int32"
           },
           "updateIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新地址"
           },
           "updateTime": {
             "type": "string",
+            "description": "更新时间",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           }
-        }
+        },
+        "description": "字典参数。管理用户或系统全局的名值对数据，常用于参数配置场合"
       },
       "PermissionFlags": {
         "type": "integer",
@@ -16338,7 +16454,8 @@
             ],
             "additionalProperties": {
               "$ref": "#/components/schemas/PermissionFlags"
-            }
+            },
+            "description": "本角色权限集合"
           },
           "resources": {
             "type": [
@@ -16352,7 +16469,8 @@
                 "string"
               ],
               "format": "int32"
-            }
+            },
+            "description": "当前角色拥有的资源"
           },
           "name": {
             "type": "string",
@@ -16510,7 +16628,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "租户"
           }
         },
         "description": "角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限"
@@ -16524,19 +16643,23 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称"
           },
           "type": {
             "$ref": "#/components/schemas/RoleTypes"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "isSystem": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "系统。用于业务系统开发使用，不受数据权限约束，禁止修改名称或删除"
           },
           "tenantId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16544,6 +16667,7 @@
               "integer",
               "string"
             ],
+            "description": "租户。角色所属组合，0表示全局角色",
             "format": "int32"
           },
           "dataScope": {
@@ -16553,16 +16677,19 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数据部门。数据范围为自定义时，选择的部门编号列表"
           },
           "viewSensitive": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "敏感字段。是否可以查看其他人的敏感字段数据"
           },
           "permission": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "权限。对不同资源的权限，逗号分隔，每个资源编号与权限值用井号分隔，如 1#3,2#7"
           },
           "sort": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16570,6 +16697,7 @@
               "integer",
               "string"
             ],
+            "description": "排序",
             "format": "int32"
           },
           "ex1": {
@@ -16578,6 +16706,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -16586,6 +16715,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展2",
             "format": "int32"
           },
           "ex3": {
@@ -16594,31 +16724,36 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "createUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建者"
           },
           "createUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16626,23 +16761,27 @@
               "integer",
               "string"
             ],
+            "description": "创建用户",
             "format": "int32"
           },
           "createIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "创建地址"
           },
           "createTime": {
             "type": "string",
+            "description": "创建时间",
             "format": "date-time"
           },
           "updateUser": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新者"
           },
           "updateUserId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -16650,25 +16789,30 @@
               "integer",
               "string"
             ],
+            "description": "更新用户",
             "format": "int32"
           },
           "updateIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "更新地址"
           },
           "updateTime": {
             "type": "string",
+            "description": "更新时间",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           }
-        }
+        },
+        "description": "角色。业务场景中的岗位，功能权限的集合。不管是用户还是租户，都以角色来管理权限"
       },
       "RolePermissionModel": {
         "type": "object",
@@ -17101,7 +17245,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色组名"
           },
           "id": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -17263,7 +17408,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "管理者"
           }
         },
         "description": "租户。多租户SAAS平台，用于隔离业务数据"
@@ -17281,22 +17427,26 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "code": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "编码。唯一编码"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称。显示名称"
           },
           "type": {
             "$ref": "#/components/schemas/TenantTypes"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "level": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -17304,6 +17454,7 @@
               "integer",
               "string"
             ],
+            "description": "等级。租户级别或套餐版本，数字越大功能越多",
             "format": "int32"
           },
           "managerId": {
@@ -17312,25 +17463,29 @@
               "integer",
               "string"
             ],
+            "description": "管理者",
             "format": "int32"
           },
           "roleIds": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色组。租户可选的角色集合，不同级别的租户所拥有的角色不一样，高级功能也会不同"
           },
           "logo": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "图标。附件路径"
           },
           "domain": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "域名。绑定的独立域名"
           },
           "maxUsers": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -17338,6 +17493,7 @@
               "integer",
               "string"
             ],
+            "description": "用户数上限。该租户最大允许用户数，0表示不限制",
             "format": "int32"
           },
           "maxStorage": {
@@ -17346,31 +17502,37 @@
               "integer",
               "string"
             ],
+            "description": "存储上限。该租户最大允许存储字节数，0表示不限制",
             "format": "int64"
           },
           "databaseName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数据库。分库用的数据库名"
           },
           "tableName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "数据表。分表用的数据表前缀"
           },
           "expired": {
             "type": "string",
+            "description": "过期时间。达到该时间后，自动禁用租户，空表示永不过期",
             "format": "date-time"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "描述"
           }
-        }
+        },
+        "description": "租户。多租户SAAS平台，用于隔离业务数据"
       },
       "TenantQueryPolicies": {
         "type": "integer",
@@ -17389,6 +17551,7 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "tenantId": {
@@ -17397,6 +17560,7 @@
               "integer",
               "string"
             ],
+            "description": "租户",
             "format": "int32"
           },
           "userId": {
@@ -17405,10 +17569,12 @@
               "integer",
               "string"
             ],
+            "description": "用户",
             "format": "int32"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "departmentId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -17416,6 +17582,7 @@
               "integer",
               "string"
             ],
+            "description": "部门。用户在该租户所属的部门",
             "format": "int32"
           },
           "roleId": {
@@ -17424,27 +17591,32 @@
               "integer",
               "string"
             ],
+            "description": "角色。用户在该租户所对应的主要角色，替换用户自身的角色组",
             "format": "int32"
           },
           "roleIds": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色组。次要角色集合"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "描述"
           },
           "inviteKey": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "邀请标识。添加成员时填写的手机号或邮箱，用户未注册时用于登录后自动关联"
           }
-        }
+        },
+        "description": "租户关系。用户选择租户进入系统后，以租户关系角色组替代自有角色组来进行鉴权"
       },
       "TokenModel": {
         "type": "object",
@@ -17524,13 +17696,15 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "物理地址"
           },
           "areaName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "地区名"
           },
           "roles": {
             "type": [
@@ -17539,13 +17713,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/IRole"
-            }
+            },
+            "description": "角色集合"
           },
           "roleNames": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色组名"
           },
           "id": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -17799,7 +17975,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "地区"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -17808,7 +17985,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色"
           },
           "department": {
             "$ref": "#/components/schemas/Department"
@@ -17817,7 +17995,8 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "部门"
           }
         },
         "description": "用户。用户帐号信息，以身份验证为中心，拥有多种角色，可加入多个租户"
@@ -17978,22 +18157,26 @@
               "integer",
               "string"
             ],
+            "description": "编号",
             "format": "int32"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "名称。登录用户名"
           },
           "password": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "密码"
           },
           "displayName": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "昵称"
           },
           "sex": {
             "$ref": "#/components/schemas/SexKinds"
@@ -18002,25 +18185,30 @@
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "邮件。支持登录"
           },
           "mailVerified": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "邮箱验证。邮箱是否已通过验证"
           },
           "mobile": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "手机。支持登录"
           },
           "mobileVerified": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "手机验证。手机是否已通过验证"
           },
           "code": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "代码。身份证、员工编码等，支持登录"
           },
           "areaId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18028,13 +18216,15 @@
               "integer",
               "string"
             ],
+            "description": "地区。省市区",
             "format": "int32"
           },
           "avatar": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "头像"
           },
           "roleId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18042,13 +18232,15 @@
               "integer",
               "string"
             ],
+            "description": "角色。主要角色",
             "format": "int32"
           },
           "roleIds": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "角色组。次要角色集合"
           },
           "departmentId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18056,13 +18248,16 @@
               "integer",
               "string"
             ],
+            "description": "部门。组织机构",
             "format": "int32"
           },
           "online": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "在线"
           },
           "enable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "启用"
           },
           "age": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18070,10 +18265,12 @@
               "integer",
               "string"
             ],
+            "description": "年龄。周岁",
             "format": "int32"
           },
           "birthday": {
             "type": "string",
+            "description": "生日。公历年月日",
             "format": "date-time"
           },
           "logins": {
@@ -18082,27 +18279,32 @@
               "integer",
               "string"
             ],
+            "description": "登录次数",
             "format": "int32"
           },
           "lastLogin": {
             "type": "string",
+            "description": "最后登录",
             "format": "date-time"
           },
           "lastLoginIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "最后登录IP"
           },
           "registerTime": {
             "type": "string",
+            "description": "注册时间",
             "format": "date-time"
           },
           "registerIP": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "注册IP"
           },
           "onlineTime": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18110,6 +18312,7 @@
               "integer",
               "string"
             ],
+            "description": "在线时间。累计在线总时间，单位秒",
             "format": "int32"
           },
           "ex1": {
@@ -18118,6 +18321,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展1",
             "format": "int32"
           },
           "ex2": {
@@ -18126,6 +18330,7 @@
               "integer",
               "string"
             ],
+            "description": "扩展2",
             "format": "int32"
           },
           "ex3": {
@@ -18134,33 +18339,39 @@
               "number",
               "string"
             ],
+            "description": "扩展3",
             "format": "double"
           },
           "ex4": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展4"
           },
           "ex5": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展5"
           },
           "ex6": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "扩展6"
           },
           "remark": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "备注"
           }
-        }
+        },
+        "description": "用户。用户帐号信息，以身份验证为中心，拥有多种角色，可加入多个租户"
       },
       "UserOnlineModel": {
         "type": "object",
@@ -18720,7 +18931,8 @@
           "isNew": {
             "type": "boolean"
           }
-        }
+        },
+        "description": "XCode设置"
       }
     }
   },

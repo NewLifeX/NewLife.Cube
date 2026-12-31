@@ -4856,31 +4856,64 @@ export interface components {
             /** @description 内容 */
             remark?: null | string;
         };
+        /** @description 地区。行政区划数据，最高支持四级地址，9位数字 */
         AreaModel: {
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 编码。行政区划编码
+             */
             id?: number | string;
+            /** @description 名称 */
             name?: string;
+            /** @description 全名 */
             fullName?: null | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 父级
+             */
             parentId?: number | string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description 层级
+             */
             level?: number | string;
+            /** @description 类型。省市县，自治州等 */
             kind?: null | string;
+            /** @description 英文名 */
             english?: null | string;
+            /** @description 拼音 */
             pinYin?: null | string;
+            /** @description 简拼 */
             jianPin?: null | string;
+            /** @description 区号。电话区号 */
             telCode?: null | string;
+            /** @description 邮编。邮政编码 */
             zipCode?: null | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 经度
+             */
             longitude?: number | string;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description 纬度
+             */
             latitude?: number | string;
+            /** @description 地址编码。字符串前缀相同越多，地理距离越近，8位精度19米，6位610米 */
             geoHash?: null | string;
+            /** @description 启用 */
             enable?: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
             createTime?: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
             updateTime?: string;
+            /** @description 备注 */
             remark?: null | string;
         };
         /** @description 附件。用于记录各系统模块使用的文件，可以是Local/NAS/OSS等 */

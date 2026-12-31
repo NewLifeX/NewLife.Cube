@@ -81,6 +81,35 @@ const routes: RouteRecordRaw[] = [
     meta: titleOf('lovAdmin.title'),
     component: () => import('../views/admin/lov/index.vue'),
   },
+
+  // 魔方智页：标准数据页（元数据驱动，复用 CubeTable；菜单 URL 命中该参数路由时不再注册精确路由）
+  {
+    path: '/SmartPage/Data/:name',
+    name: 'smartpage-data',
+    meta: { title: '智页数据', auth: true, menuDynamic: true },
+    component: () => import('../views/smartpage/data/index.vue'),
+  },
+  // 魔方智页：查询页 / 看板页 / 自定义 HTML 页面统一运行时
+  {
+    path: '/SmartPage/Page/:code',
+    name: 'smartpage-page',
+    meta: { title: '智页', auth: true, menuDynamic: true },
+    component: () => import('../views/smartpage/page/index.vue'),
+  },
+  // 魔方智页工作台：AI 建议、生成与页面版本发布
+  {
+    path: '/SmartPage/Ai',
+    name: 'smartpage-ai',
+    meta: { title: '魔方智页工作台', auth: true },
+    component: () => import('../views/smartpage/ai/index.vue'),
+  },
+  // 自定义 HTML 独立沙箱宿主：不挂后台壳层
+  {
+    path: '/p/:code',
+    name: 'smartpage-html',
+    meta: { title: '魔方智页', auth: true, layout: false },
+    component: () => import('../views/smartpage/html/index.vue'),
+  },
 ];
 
 export default routes;

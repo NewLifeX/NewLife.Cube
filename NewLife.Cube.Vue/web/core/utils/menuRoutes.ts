@@ -342,6 +342,26 @@ export function registerMenuRoutes(
       continue;
     }
 
+    // 带 menuDynamic 标记的静态参数路由（如 /SmartPage/Data/:name）承接同形态菜单 URL：
+    // 不注册精确菜单路由（否则会压过参数路由并回落 AutoPage），只把菜单元信息写回命中的静态路由
+    let dynamicRecord: RouteRecordNormalized | undefined;
+    try {
+      const resolved = router.resolve(normalizedPath);
+      const last = resolved.matched[resolved.matched.length - 1];
+      if (last && (last.meta as Record<string, unknown> | undefined)?.menuDynamic === true) dynamicRecord = last;
+    } catch {
+      // 非法菜单地址按原有流程处理
+    }
+    if (dynamicRecord) {
+      dynamicRecord.meta = {
+        ...dynamicRecord.meta,
+        menuId: menu.id,
+        originalPath: menu.path,
+      } as typeof dynamicRecord.meta;
+      applyMenuMeta(dynamicRecord, menu);
+      continue;
+    }
+
     // 走框架侧收口：命中外部声明（业务应用 externalRoutes）的同形态路由时让位
     addFrameworkRoute(
       {

@@ -2926,6 +2926,4224 @@
           }
         }
       }
+    },
+    "/api/SmartPage/Ai": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "查询生成记录",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "类型：metadata/sql/html/ddl",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态：Pending/Accepted/Rejected/Executed/Failed",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "description": "目标编号",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageIndex",
+            "in": "query",
+            "description": "页码",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页数量",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "分页记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/{id}": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "获取单条生成记录",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "编号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/quota": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "当前用户 AI 配额",
+        "responses": {
+          "200": {
+            "description": "配额状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/metadata": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "生成元数据建议",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiMetadataRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiMetadataRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiMetadataRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "待处理建议",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/sql": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "生成 SQL 草稿",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiSqlRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiSqlRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiSqlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "待处理建议",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/html": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "生成自定义 HTML 草稿",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiHtmlRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiHtmlRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiHtmlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "待处理建议",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/ddl": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "生成 DDL 草稿",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiDdlRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiDdlRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageAiDdlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "待处理建议",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/{id}/accept": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "接受建议",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "建议编号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiAcceptRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiAcceptRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiAcceptRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ai/{id}/reject": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "summary": "驳回建议",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "建议编号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiRejectRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiRejectRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageAiRejectRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Data/{table}/meta": {
+      "get": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "获取标准页元数据",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "与实体 /meta 同构的元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Data/{table}": {
+      "get": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "列表查询",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "分页数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "新增数据",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "新增后的详情行",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "批量删除数据",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合，逗号分隔",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除数量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Data/{table}/{id}": {
+      "get": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "获取详情",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键值",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "详情行",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "修改数据",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键值",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "修改后的详情行",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "删除单条数据",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键值",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除前的详情行",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Data/{table}/export": {
+      "get": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "导出当前筛选结果",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "description": "数据表资源编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "格式：excel/xlsx、csv、json",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Ddl/{id}/execute": {
+      "post": {
+        "tags": [
+          "Ddl"
+        ],
+        "summary": "执行已审批的 DDL 草稿",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "建议编号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "执行后的记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfModelAiSuggestionModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/runtime": {
+      "get": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "获取已发布版本的运行时内容",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML 与动作白名单",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/versions": {
+      "get": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "版本列表",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "版本列表（含内容）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIListOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "创建版本草稿",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlDraftRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlDraftRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "新版本",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/versions/{version}/approve": {
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "审批通过草稿",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "description": "版本号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的版本",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/versions/{version}/reject": {
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "驳回草稿",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "description": "版本号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageHtmlRemarkRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的版本",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/publish": {
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "发布已审批版本",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "发布后的版本",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/rollback": {
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "回滚到已审批的历史版本",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartPageHtmlVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "目标版本",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDictionaryOfstringAndObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Html/{pageCode}/offline": {
+      "post": {
+        "tags": [
+          "Html"
+        ],
+        "summary": "下线页面",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/{id}": {
+      "delete": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "删除数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "查看单行数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn": {
+      "delete": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelColumn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "多行数据列表",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/import": {
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import",
+        "description": "依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误",
+        "requestBody": {
+          "description": "上传的 Excel/Csv/Json/Zip 文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，message 含导入行数",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/enableSelect": {
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/disableSelect": {
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/attachments": {
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "上传文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "附件编号、文件路径、MIME 类型",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/share": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/share/revoke": {
+      "post": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/shared": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/shared/meta": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/meta": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组",
+        "description": "默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/chart/{key}": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "单张图表数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "图表标识",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可视化配置",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/stats/{key}": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "一组数字卡片的数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "卡片组标识（通常是 stats 的 group 名）",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指标对象字典",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/charts": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取",
+        "responses": {
+          "200": {
+            "description": "可视化配置数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/export": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "统一导出接口。根据 format 参数分发到不同格式的导出逻辑",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "导出格式，支持 excel/csv/json/xml，默认 excel",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelColumn/Develop/Develop": {
+      "get": {
+        "tags": [
+          "ModelColumn"
+        ],
+        "summary": "高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop）",
+        "parameters": [
+          {
+            "name": "act",
+            "in": "query",
+            "description": "动作：Backup/BackupAndExport/Restore/Clear",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/{id}": {
+      "delete": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "删除数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "查看单行数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase": {
+      "delete": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDatabase"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "多行数据列表",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/import": {
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import",
+        "description": "依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误",
+        "requestBody": {
+          "description": "上传的 Excel/Csv/Json/Zip 文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，message 含导入行数",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/enableSelect": {
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/disableSelect": {
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/attachments": {
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "上传文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "附件编号、文件路径、MIME 类型",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/share": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/share/revoke": {
+      "post": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/shared": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/shared/meta": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/meta": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组",
+        "description": "默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/chart/{key}": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "单张图表数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "图表标识",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可视化配置",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/stats/{key}": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "一组数字卡片的数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "卡片组标识（通常是 stats 的 group 名）",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指标对象字典",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/charts": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取",
+        "responses": {
+          "200": {
+            "description": "可视化配置数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/export": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "统一导出接口。根据 format 参数分发到不同格式的导出逻辑",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "导出格式，支持 excel/csv/json/xml，默认 excel",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelDatabase/Develop/Develop": {
+      "get": {
+        "tags": [
+          "ModelDatabase"
+        ],
+        "summary": "高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop）",
+        "parameters": [
+          {
+            "name": "act",
+            "in": "query",
+            "description": "动作：Backup/BackupAndExport/Restore/Clear",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/{id}": {
+      "delete": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "删除数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ModelPage"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "查看单行数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage": {
+      "delete": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "多行数据列表",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/import": {
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import",
+        "description": "依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误",
+        "requestBody": {
+          "description": "上传的 Excel/Csv/Json/Zip 文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，message 含导入行数",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/enableSelect": {
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/disableSelect": {
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/attachments": {
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "上传文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "附件编号、文件路径、MIME 类型",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/share": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/share/revoke": {
+      "post": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/shared": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/shared/meta": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/meta": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组",
+        "description": "默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/chart/{key}": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "单张图表数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "图表标识",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可视化配置",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/stats/{key}": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "一组数字卡片的数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "卡片组标识（通常是 stats 的 group 名）",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指标对象字典",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/charts": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取",
+        "responses": {
+          "200": {
+            "description": "可视化配置数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/export": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "统一导出接口。根据 format 参数分发到不同格式的导出逻辑",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "导出格式，支持 excel/csv/json/xml，默认 excel",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelPage/Develop/Develop": {
+      "get": {
+        "tags": [
+          "ModelPage"
+        ],
+        "summary": "高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop）",
+        "parameters": [
+          {
+            "name": "act",
+            "in": "query",
+            "description": "动作：Backup/BackupAndExport/Restore/Clear",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/{id}": {
+      "delete": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "删除数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "查看单行数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery": {
+      "delete": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "多行数据列表",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/import": {
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import",
+        "description": "依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误",
+        "requestBody": {
+          "description": "上传的 Excel/Csv/Json/Zip 文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，message 含导入行数",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/enableSelect": {
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/disableSelect": {
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/attachments": {
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "上传文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "附件编号、文件路径、MIME 类型",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/share": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/share/revoke": {
+      "post": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/shared": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/shared/meta": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/meta": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组",
+        "description": "默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/chart/{key}": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "单张图表数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "图表标识",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可视化配置",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/stats/{key}": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "一组数字卡片的数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "卡片组标识（通常是 stats 的 group 名）",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指标对象字典",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/charts": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取",
+        "responses": {
+          "200": {
+            "description": "可视化配置数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/export": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "统一导出接口。根据 format 参数分发到不同格式的导出逻辑",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "导出格式，支持 excel/csv/json/xml，默认 excel",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelQuery/Develop/Develop": {
+      "get": {
+        "tags": [
+          "ModelQuery"
+        ],
+        "summary": "高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop）",
+        "parameters": [
+          {
+            "name": "act",
+            "in": "query",
+            "description": "动作：Backup/BackupAndExport/Restore/Clear",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/{id}": {
+      "delete": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "删除数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ModelTable"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "查看单行数据。主键在路径中",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "主键",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable": {
+      "delete": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "主键集合",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfstring"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelTable"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "多行数据列表",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/import": {
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import",
+        "description": "依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误",
+        "requestBody": {
+          "description": "上传的 Excel/Csv/Json/Zip 文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "统一 Json 响应，message 含导入行数",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/enableSelect": {
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/disableSelect": {
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）",
+        "description": "对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。",
+        "parameters": [
+          {
+            "name": "reason",
+            "in": "query",
+            "description": "操作原因，写入操作日志",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实际改动的行数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/attachments": {
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "上传文件",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "附件编号、文件路径、MIME 类型",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/share": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "按当前查询生成限时分享。需要列表查看权限，不要求开发模式",
+        "responses": {
+          "200": {
+            "description": "页面链接、过期时间和分享凭据。登录令牌不会出现在链接里",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/share/revoke": {
+      "post": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌",
+        "requestBody": {
+          "description": "分享凭据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "撤销结果",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/shared": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝",
+        "responses": {
+          "200": {
+            "description": "只读列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponseOfApiRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/shared/meta": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者",
+        "responses": {
+          "200": {
+            "description": "只读页面元数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/meta": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组",
+        "description": "默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/chart/{key}": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "单张图表数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "图表标识",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可视化配置",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/stats/{key}": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "一组数字卡片的数据",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "description": "卡片组标识（通常是 stats 的 group 名）",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指标对象字典",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/charts": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取",
+        "responses": {
+          "200": {
+            "description": "可视化配置数组",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/export": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "统一导出接口。根据 format 参数分发到不同格式的导出逻辑",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "导出格式，支持 excel/csv/json/xml，默认 excel",
+            "schema": {
+              "type": "string",
+              "default": "excel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件流",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/ModelTable/Develop/Develop": {
+      "get": {
+        "tags": [
+          "ModelTable"
+        ],
+        "summary": "高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop）",
+        "parameters": [
+          {
+            "name": "act",
+            "in": "query",
+            "description": "动作：Backup/BackupAndExport/Restore/Clear",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Page/{code}": {
+      "get": {
+        "tags": [
+          "Page"
+        ],
+        "summary": "获取页面定义。查询结果字段白名单与参数声明随定义下发，不包含 SQL 文本",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "页面定义",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/SmartPage/Query/{pageCode}/{queryName}/run": {
+      "post": {
+        "tags": [
+          "Query"
+        ],
+        "summary": "执行只读查询",
+        "parameters": [
+          {
+            "name": "pageCode",
+            "in": "path",
+            "description": "页面编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "queryName",
+            "in": "path",
+            "description": "查询编码",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageQueryRunRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageQueryRunRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SmartPageQueryRunRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "查询结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfSmartPageQueryResult"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2948,6 +7166,150 @@
         },
         "description": "激活模型。邮箱/手机验证码激活"
       },
+      "ApiListResponseOfApiRow": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "description": "分页信息。非列表响应或未分页时不输出",
+            "$ref": "#/components/schemas/PageModel"
+          },
+          "stat": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "统计行数据。无统计时不输出"
+          },
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "description": "接口数据行。按字段集合投影后的行数据，键为字段名"
+            },
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "列表响应模型"
+      },
+      "ApiListResponseOfModelAiSuggestionModel": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "description": "分页信息。非列表响应或未分页时不输出",
+            "$ref": "#/components/schemas/PageModel"
+          },
+          "stat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "统计行数据。无统计时不输出",
+                "$ref": "#/components/schemas/ModelAiSuggestionModel"
+              }
+            ]
+          },
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ModelAiSuggestionModel"
+            },
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "列表响应模型"
+      },
+      "ApiResponseOfApiRow": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
       "ApiResponseOfboolean": {
         "type": "object",
         "properties": {
@@ -2967,6 +7329,122 @@
           "data": {
             "type": "boolean",
             "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfDictionaryOfstringAndObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfIListOfDictionaryOfstringAndObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object"
+            },
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfint": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "响应数据。始终输出（可为 null）",
+            "format": "int32"
           },
           "traceId": {
             "type": "string",
@@ -3062,6 +7540,47 @@
         },
         "description": "响应模型"
       },
+      "ApiResponseOfModelAiSuggestionModel": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "响应数据。始终输出（可为 null）",
+                "$ref": "#/components/schemas/ModelAiSuggestionModel"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
       "ApiResponseOfOAuthPendingInfoModel": {
         "type": "object",
         "properties": {
@@ -3103,6 +7622,39 @@
         },
         "description": "响应模型"
       },
+      "ApiResponseOfObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "description": "响应数据。始终输出（可为 null）"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
       "ApiResponseOfRegisterResult": {
         "type": "object",
         "properties": {
@@ -3129,6 +7681,84 @@
                 "$ref": "#/components/schemas/RegisterResult"
               }
             ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfSmartPageQueryResult": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "响应数据。始终输出（可为 null）",
+                "$ref": "#/components/schemas/SmartPageQueryResult"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfstring": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "响应数据。始终输出（可为 null）"
           },
           "traceId": {
             "type": "string",
@@ -3422,6 +8052,1017 @@
         },
         "description": "MFA 校验入参（/Auth/Login 触发 MFA 流程时使用）"
       },
+      "ModelAiSuggestionModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "类型。metadata/sql/ddl/html"
+          },
+          "targetId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "目标编号。根据类型指向表、页面或连接",
+            "format": "int32"
+          },
+          "targetName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "目标名称"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "提示或需求"
+          },
+          "resultJson": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "AI 返回 JSON"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "状态。Pending/Accepted/Rejected/Executed/Failed"
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "模型"
+          },
+          "promptHash": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "提示摘要哈希"
+          },
+          "reviewedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "审核人"
+          },
+          "reviewedTime": {
+            "type": "string",
+            "description": "审核时间",
+            "format": "date-time"
+          },
+          "reviewRemark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "审核意见"
+          },
+          "executedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "执行人"
+          },
+          "executedTime": {
+            "type": "string",
+            "description": "执行时间",
+            "format": "date-time"
+          },
+          "backupPath": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "备份位置"
+          },
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "备注"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "智页 AI 建议。元数据、SQL、DDL 或 HTML 草稿，人工逐项接受或拒绝"
+      },
+      "ModelColumn": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "tableId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据表",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "字段名"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "dataType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据类型"
+          },
+          "itemType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "元素类型"
+          },
+          "length": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "长度",
+            "format": "int32"
+          },
+          "nullable": {
+            "type": "boolean",
+            "description": "允许空"
+          },
+          "primaryKey": {
+            "type": "boolean",
+            "description": "主键"
+          },
+          "master": {
+            "type": "boolean",
+            "description": "主字段。代表数据行意义"
+          },
+          "isDataObjectField": {
+            "type": "boolean",
+            "description": "数据字段"
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "必填"
+          },
+          "isReadOnly": {
+            "type": "boolean",
+            "description": "只读"
+          },
+          "sensitive": {
+            "type": "boolean",
+            "description": "敏感字段"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "showInList": {
+            "type": "boolean",
+            "description": "列表页显示"
+          },
+          "showInAddForm": {
+            "type": "boolean",
+            "description": "添加表单页显示"
+          },
+          "showInEditForm": {
+            "type": "boolean",
+            "description": "编辑表单页显示"
+          },
+          "showInDetailForm": {
+            "type": "boolean",
+            "description": "详情表单页显示"
+          },
+          "showInSearch": {
+            "type": "boolean",
+            "description": "搜索显示"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "启用"
+          },
+          "sort": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "排序",
+            "format": "int32"
+          },
+          "width": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "宽度"
+          },
+          "cellText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "单元格文字"
+          },
+          "cellTitle": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "单元格标题"
+          },
+          "cellUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "单元格链接"
+          },
+          "headerText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "头部文字"
+          },
+          "headerTitle": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "头部标题"
+          },
+          "headerUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "头部链接"
+          },
+          "dataAction": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据动作"
+          },
+          "dataSource": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据源"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "数据列。魔方智页数据表的字段和显示、搜索、表单配置"
+      },
+      "ModelDatabase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "连接名。DAL 使用的唯一名称"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "isManual": {
+            "type": "boolean",
+            "description": "手工连接。仅手工连接保存连接字符串"
+          },
+          "dbType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据库类型。如 SqlServer/MySql/SQLite"
+          },
+          "connectionString": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "连接字符串。仅手工连接，加密保存"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "启用"
+          },
+          "sort": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "排序",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名"
+      },
+      "ModelPage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "页面编码"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "名称"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "类型。query/dashboard/custom"
+          },
+          "route": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "路由"
+          },
+          "layout": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "布局 JSON"
+          },
+          "publishedVersionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "已发布版本编号。自定义 HTML 页面使用",
+            "format": "int32"
+          },
+          "publishedVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "已发布版本号",
+            "format": "int32"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "启用"
+          },
+          "sort": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "排序",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "数据页面。魔方智页的查询页或看板页面"
+      },
+      "ModelQuery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "pageId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "页面",
+            "format": "int32"
+          },
+          "databaseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据连接",
+            "format": "int32"
+          },
+          "tableId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据表。可选",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "查询编码"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "sql": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "SQL 模板。只读查询，@name 参数"
+          },
+          "parameters": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "参数定义 JSON"
+          },
+          "fields": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "结果字段 JSON"
+          },
+          "timeout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "超时秒数",
+            "format": "int32"
+          },
+          "maxRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "最大行数",
+            "format": "int32"
+          },
+          "cacheSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "缓存秒数",
+            "format": "int32"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "启用"
+          },
+          "sort": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "排序",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "数据查询。魔方智页的只读 SQL 查询模板"
+      },
+      "ModelTable": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "databaseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据连接",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "资源编码。稳定且唯一"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "tableName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "物理表名或视图名"
+          },
+          "rowFilter": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "行级权限。表达式，支持服务端变量，如 TenantId={#TenantId}"
+          },
+          "systemRoles": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "行级权限豁免角色。逗号分隔"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "启用"
+          },
+          "sort": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "排序",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "createUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "创建者",
+            "format": "int32"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建地址"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updateUserId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "更新者",
+            "format": "int32"
+          },
+          "updateUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新人"
+          },
+          "updateIP": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "更新地址"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "数据表。魔方智页可读取和写入的数据表或视图"
+      },
       "NotificationDeleteRequest": {
         "type": "object",
         "properties": {
@@ -3528,6 +9169,43 @@
         },
         "description": "OAuth回跳待注册信息"
       },
+      "PageModel": {
+        "type": "object",
+        "properties": {
+          "pageIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "获取 或 设置 页面索引。从1开始，默认1",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "获取 或 设置 页面大小。默认20，若为0表示不分页",
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "获取 或 设置 总记录数",
+            "format": "int64"
+          },
+          "longTotalCount": {
+            "type": "string",
+            "description": "获取 或 设置 总记录数，字符串类型"
+          }
+        },
+        "description": "分页模型"
+      },
       "RefreshTokenModel": {
         "type": "object",
         "properties": {
@@ -3611,6 +9289,365 @@
           }
         },
         "description": "重置密码模型"
+      },
+      "ShareRevokeRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "分享凭据"
+          }
+        },
+        "description": "撤销分享的请求体。凭据放在正文里，避免进入 URL"
+      },
+      "SmartPageAiAcceptRequest": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "元数据建议：只接受指定字段名的建议；为空表示全部"
+          },
+          "applyTable": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "元数据建议：是否应用表级建议，默认 true"
+          },
+          "allowList": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "HTML 草稿：允许宿主调用的查询编码"
+          }
+        },
+        "description": "AI 建议接受请求。按建议类型使用对应选项"
+      },
+      "SmartPageAiDdlRequest": {
+        "type": "object",
+        "properties": {
+          "databaseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据连接编号",
+            "format": "int32"
+          },
+          "tableName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "目标表名"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "用户要求"
+          }
+        },
+        "description": "AI DDL 草稿请求"
+      },
+      "SmartPageAiHtmlRequest": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "页面编号",
+            "format": "int32"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "用户要求"
+          }
+        },
+        "description": "AI 自定义 HTML 草稿请求"
+      },
+      "SmartPageAiMetadataRequest": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据表编号",
+            "format": "int32"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "用户补充要求"
+          }
+        },
+        "description": "AI 元数据建议请求"
+      },
+      "SmartPageAiRejectRequest": {
+        "type": "object",
+        "properties": {
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "驳回原因"
+          }
+        },
+        "description": "AI 建议驳回请求"
+      },
+      "SmartPageAiSqlRequest": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "页面编号",
+            "format": "int32"
+          },
+          "queryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "查询编号（必须为停用状态）",
+            "format": "int32"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "用户要求"
+          }
+        },
+        "description": "AI SQL 草稿请求"
+      },
+      "SmartPageHtmlDraftRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "HTML 内容"
+          },
+          "actionAllowList": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "动作白名单：允许宿主代为调用的查询编码"
+          },
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "备注"
+          }
+        },
+        "description": "自定义 HTML 版本草稿请求"
+      },
+      "SmartPageHtmlRemarkRequest": {
+        "type": "object",
+        "properties": {
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "备注"
+          }
+        },
+        "description": "自定义 HTML 审批备注请求"
+      },
+      "SmartPageHtmlVersionRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "版本号",
+            "format": "int32"
+          }
+        },
+        "description": "自定义 HTML 版本操作请求"
+      },
+      "SmartPageQueryField": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "字段名（与 SQL 结果列名一致）"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "类型"
+          }
+        },
+        "description": "查询结果字段定义"
+      },
+      "SmartPageQueryResult": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "查询编码"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "查询显示名"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SmartPageQueryField"
+            },
+            "description": "结果字段"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "结果行"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "读取到的行数（受 MaxRows 限制）",
+            "format": "int64"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "是否因为超过最大行数被截断"
+          },
+          "pageIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "当前页码",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "每页行数，0 表示不分页",
+            "format": "int32"
+          },
+          "elapsedMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "执行耗时（毫秒）",
+            "format": "int64"
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "是否命中缓存"
+          },
+          "maxRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "最大行数配置",
+            "format": "int32"
+          }
+        },
+        "description": "查询执行结果"
+      },
+      "SmartPageQueryRunRequest": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "查询参数值，键为参数声明名"
+          },
+          "pageIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "页码，从 1 开始；不传则返回全部读取行",
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "每页行数；不传或 0 表示不分页",
+            "format": "int32"
+          }
+        },
+        "description": "只读查询执行请求"
       },
       "SsoTokenModel": {
         "type": "object",
@@ -3777,6 +9814,36 @@
     },
     {
       "name": "Sso"
+    },
+    {
+      "name": "Data"
+    },
+    {
+      "name": "Ddl"
+    },
+    {
+      "name": "Html"
+    },
+    {
+      "name": "ModelColumn"
+    },
+    {
+      "name": "ModelDatabase"
+    },
+    {
+      "name": "ModelPage"
+    },
+    {
+      "name": "ModelQuery"
+    },
+    {
+      "name": "ModelTable"
+    },
+    {
+      "name": "Page"
+    },
+    {
+      "name": "Query"
     }
   ]
 }
