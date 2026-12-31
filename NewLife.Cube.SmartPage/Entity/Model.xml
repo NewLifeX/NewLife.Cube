@@ -1,0 +1,197 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityModel xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:schemaLocation="https://newlifex.com https://newlifex.com/Model202509.xsd" Document="https://newlifex.com/xcode/model" ModelVersion="2.0.2026.130" xmlns="https://newlifex.com/Model202509.xsd">
+  <Option>
+    <!--类名模板。其中{name}替换为Table.Name，如{name}Model/I{name}Dto等-->
+    <ClassNameTemplate />
+    <!--显示名模板。其中{displayName}替换为Table.DisplayName-->
+    <DisplayNameTemplate />
+    <!--基类。可能包含基类和接口，其中{name}替换为Table.Name-->
+    <BaseClass>Entity</BaseClass>
+    <!--命名空间-->
+    <Namespace>NewLife.Cube.SmartPage.Entity</Namespace>
+    <!--引用命名空间-->
+    <ExtendNameSpace />
+    <!--输出目录-->
+    <Output>.\</Output>
+    <!--是否使用中文文件名。默认false-->
+    <ChineseFileName>False</ChineseFileName>
+    <!--用于生成Copy函数的参数类型。例如{name}或I{name}-->
+    <ModelNameForCopy />
+    <!--带有索引器。实现IModel接口-->
+    <HasIModel>False</HasIModel>
+    <!--可为null上下文。生成String?等-->
+    <Nullable>False</Nullable>
+    <!--数据库连接名-->
+    <ConnName>Cube</ConnName>
+    <!--模型类模版。设置后生成模型类，用于接口数据传输，例如{name}Model-->
+    <ModelClass>{name}Model</ModelClass>
+    <!--模型类输出目录。默认当前目录的Models子目录-->
+    <ModelsOutput>.\Models\</ModelsOutput>
+    <!--模型接口模版。设置后生成模型接口，用于约束模型类和实体类，例如I{name}-->
+    <ModelInterface />
+    <!--模型接口输出目录。默认当前目录的Interfaces子目录-->
+    <InterfacesOutput>.\Interfaces\</InterfacesOutput>
+    <!--用户实体转为模型类的模型类。例如{name}或{name}DTO-->
+    <ModelNameForToModel />
+    <!--命名格式。Default/Upper/Lower/Underline-->
+    <NameFormat>Default</NameFormat>
+    <!--魔方区域显示名-->
+    <DisplayName />
+    <!--魔方控制器输出目录-->
+    <CubeOutput />
+  </Option>
+  <Tables>
+    <Table Name="ModelDatabase" Description="数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="Name" DataType="String" Master="True" Nullable="False" Description="连接名。DAL 使用的唯一名称" />
+        <Column Name="DisplayName" DataType="String" Length="100" Description="显示名" />
+        <Column Name="IsManual" DataType="Boolean" Description="手工连接。仅手工连接保存连接字符串" />
+        <Column Name="DbType" DataType="String" Description="数据库类型。如 SqlServer/MySql/SQLite" />
+        <Column Name="ConnectionString" DataType="String" ItemType="password" ShowIn="Add,Edit,Detail,-List,-Search" Length="2000" Description="连接字符串。仅手工连接，加密保存" />
+        <Column Name="Enable" DataType="Boolean" Description="启用" />
+        <Column Name="Sort" DataType="Int32" Description="排序" />
+        <Column Name="Description" DataType="String" Length="500" Description="说明" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="Name" Unique="True" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelTable" Description="数据表。魔方智页可读取和写入的数据表或视图">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="DatabaseId" DataType="Int32" Description="数据连接" />
+        <Column Name="Name" DataType="String" Master="True" Length="100" Nullable="False" Description="资源编码。稳定且唯一" />
+        <Column Name="DisplayName" DataType="String" Length="100" Description="显示名" />
+        <Column Name="TableName" DataType="String" Length="200" Description="物理表名或视图名" />
+        <Column Name="RowFilter" DataType="String" Length="1000" Description="行级权限。表达式，支持服务端变量，如 TenantId={#TenantId}" />
+        <Column Name="SystemRoles" DataType="String" Length="500" Description="行级权限豁免角色。逗号分隔" />
+        <Column Name="Enable" DataType="Boolean" Description="启用" />
+        <Column Name="Sort" DataType="Int32" Description="排序" />
+        <Column Name="Description" DataType="String" Length="500" Description="说明" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="DatabaseId,Name" Unique="True" />
+        <Index Columns="TableName" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelColumn" Description="数据列。魔方智页数据表的字段和显示、搜索、表单配置">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="TableId" DataType="Int32" Description="数据表" />
+        <Column Name="Name" DataType="String" Master="True" Length="100" Nullable="False" Description="字段名" />
+        <Column Name="DisplayName" DataType="String" Length="100" Description="显示名" />
+        <Column Name="DataType" DataType="String" Description="数据类型" />
+        <Column Name="ItemType" DataType="String" Description="元素类型" />
+        <Column Name="Length" DataType="Int32" Description="长度" />
+        <Column Name="Nullable" DataType="Boolean" Description="允许空" />
+        <Column Name="PrimaryKey" DataType="Boolean" Description="主键" />
+        <Column Name="Master" DataType="Boolean" Description="主字段。代表数据行意义" />
+        <Column Name="IsDataObjectField" DataType="Boolean" Description="数据字段" />
+        <Column Name="IsRequired" DataType="Boolean" Description="必填" />
+        <Column Name="IsReadOnly" DataType="Boolean" Description="只读" />
+        <Column Name="Sensitive" DataType="Boolean" Description="敏感字段" />
+        <Column Name="Description" DataType="String" Length="500" Description="说明" />
+        <Column Name="ShowInList" DataType="Boolean" Description="列表页显示" />
+        <Column Name="ShowInAddForm" DataType="Boolean" Description="添加表单页显示" />
+        <Column Name="ShowInEditForm" DataType="Boolean" Description="编辑表单页显示" />
+        <Column Name="ShowInDetailForm" DataType="Boolean" Description="详情表单页显示" />
+        <Column Name="ShowInSearch" DataType="Boolean" Description="搜索显示" />
+        <Column Name="Enable" DataType="Boolean" Description="启用" />
+        <Column Name="Sort" DataType="Int32" Description="排序" />
+        <Column Name="Width" DataType="String" Description="宽度" />
+        <Column Name="CellText" DataType="String" Length="500" Description="单元格文字" />
+        <Column Name="CellTitle" DataType="String" Length="500" Description="单元格标题" />
+        <Column Name="CellUrl" DataType="String" Length="500" Description="单元格链接" />
+        <Column Name="HeaderText" DataType="String" Length="500" Description="头部文字" />
+        <Column Name="HeaderTitle" DataType="String" Length="500" Description="头部标题" />
+        <Column Name="HeaderUrl" DataType="String" Length="500" Description="头部链接" />
+        <Column Name="DataAction" DataType="String" Length="100" Description="数据动作" />
+        <Column Name="DataSource" DataType="String" Length="1000" Description="数据源" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="TableId,Name" Unique="True" />
+        <Index Columns="Sort" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelQuery" Description="数据查询。魔方智页的只读 SQL 查询模板">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="PageId" DataType="Int32" Description="页面" />
+        <Column Name="DatabaseId" DataType="Int32" Description="数据连接" />
+        <Column Name="TableId" DataType="Int32" Description="数据表。可选" />
+        <Column Name="Name" DataType="String" Master="True" Length="100" Nullable="False" Description="查询编码" />
+        <Column Name="DisplayName" DataType="String" Length="100" Description="显示名" />
+        <Column Name="Sql" DataType="String" Length="-1" Description="SQL 模板。只读查询，@name 参数" />
+        <Column Name="Parameters" DataType="String" Length="-1" Description="参数定义 JSON" />
+        <Column Name="Fields" DataType="String" Length="-1" Description="结果字段 JSON" />
+        <Column Name="Timeout" DataType="Int32" Description="超时秒数" />
+        <Column Name="MaxRows" DataType="Int32" Description="最大行数" />
+        <Column Name="Enable" DataType="Boolean" Description="启用" />
+        <Column Name="Sort" DataType="Int32" Description="排序" />
+        <Column Name="Description" DataType="String" Length="500" Description="说明" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="PageId,Name" Unique="True" />
+        <Index Columns="DatabaseId" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelPage" Description="数据页面。魔方智页的查询页或看板页面">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="Code" DataType="String" Master="True" Nullable="False" Description="页面编码" />
+        <Column Name="Name" DataType="String" Length="100" Description="名称" />
+        <Column Name="DisplayName" DataType="String" Length="100" Description="显示名" />
+        <Column Name="Kind" DataType="String" Length="20" Description="类型。query/dashboard/custom" />
+        <Column Name="Route" DataType="String" Length="200" Description="路由" />
+        <Column Name="Layout" DataType="String" Length="-1" Description="布局 JSON" />
+        <Column Name="Enable" DataType="Boolean" Description="启用" />
+        <Column Name="Sort" DataType="Int32" Description="排序" />
+        <Column Name="Description" DataType="String" Length="500" Description="说明" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="Code" Unique="True" />
+      </Indexes>
+    </Table>
+  </Tables>
+</EntityModel>

@@ -32,6 +32,7 @@
     <Project Path="UserCenter/UserCenter.csproj" />
     <Project Path="NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj" />
     <Project Path="NewLife.Cube/NewLife.Cube.csproj" />
+    <Project Path="NewLife.Cube.SmartPage/NewLife.Cube.SmartPage.csproj" />
   </Folder>
   <Folder Name="/测试/">
     <Project Path="AotSmoke/AotSmoke.csproj" />

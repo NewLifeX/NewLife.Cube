@@ -23,6 +23,7 @@
     <Project Path="UserCenter/UserCenter.csproj" />
     <Project Path="NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj" />
     <Project Path="NewLife.Cube/NewLife.Cube.csproj" />
+    <Project Path="NewLife.Cube.SmartPage/NewLife.Cube.SmartPage.csproj" />
   </Folder>
   <Folder Name="/前端皮肤/">
     <Project Path="NewLife.Cube.Vue/NewLife.Cube.Vue.csproj" />
