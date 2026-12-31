@@ -18,6 +18,8 @@ using NewLife.Model;
 using NewLife.Reflection;
 using NewLife.Threading;
 using NewLife.Web;
+using System.Text.RegularExpressions;
+using NewLife.Cube.SmartPage.Services;
 using XCode;
 using XCode.Cache;
 using XCode.Configuration;
@@ -40,9 +42,9 @@ public partial class ModelPage : Entity<ModelPage>
         //df.Add(nameof(Sort));
 
         // 过滤器 UserFilter、TimeFilter、IPFilter
-        Meta.Filters.Add(new UserFilter { AllowEmpty = false });
+        Meta.Filters.Add(new UserFilter { AllowEmpty = true });
         Meta.Filters.Add<TimeFilter>();
-        Meta.Filters.Add(new IPFilter { AllowEmpty = false });
+        Meta.Filters.Add(new IPFilter { AllowEmpty = true });
 
         // 实体缓存
         // var ec = Meta.Cache;
@@ -85,6 +87,15 @@ public partial class ModelPage : Entity<ModelPage>
 
         // 检查唯一索引
         // CheckExist(method == DataMethod.Insert, nameof(Code));
+
+        if (!Regex.IsMatch(Code, "^[A-Za-z][A-Za-z0-9_-]{0,49}$"))
+            throw new ArgumentException("Page code must start with a letter and contain only letters, digits, underscore or hyphen.", nameof(Code));
+        var sameCode = FindByCode(Code);
+        if (sameCode != null && sameCode.Id != Id) throw new ArgumentException("Page code already exists.", nameof(Code));
+        if (!Kind.IsNullOrEmpty() && !String.Equals(Kind, SmartPagePageService.KindQuery, StringComparison.OrdinalIgnoreCase)
+            && !String.Equals(Kind, SmartPagePageService.KindDashboard, StringComparison.OrdinalIgnoreCase)
+            && !String.Equals(Kind, SmartPagePageService.KindCustom, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Page kind must be query, dashboard or custom.", nameof(Kind));
 
         return true;
     }

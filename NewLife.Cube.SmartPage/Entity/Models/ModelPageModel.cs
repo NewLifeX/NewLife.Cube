@@ -33,6 +33,12 @@ public partial class ModelPageModel
     /// <summary>布局 JSON</summary>
     public String Layout { get; set; }
 
+    /// <summary>已发布版本编号。自定义 HTML 页面使用</summary>
+    public Int32 PublishedVersionId { get; set; }
+
+    /// <summary>已发布版本号</summary>
+    public Int32 PublishedVersion { get; set; }
+
     /// <summary>启用</summary>
     public Boolean Enable { get; set; }
 
@@ -79,6 +85,8 @@ public partial class ModelPageModel
         Kind = model.Kind;
         Route = model.Route;
         Layout = model.Layout;
+        PublishedVersionId = model.PublishedVersionId;
+        PublishedVersion = model.PublishedVersion;
         Enable = model.Enable;
         Sort = model.Sort;
         Description = model.Description;

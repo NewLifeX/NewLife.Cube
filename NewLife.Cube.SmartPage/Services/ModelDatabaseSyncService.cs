@@ -19,6 +19,7 @@ public class ModelDatabaseSyncService : IHostedService
         try
         {
             Sync();
+            SmartPageMenuService.TrySyncAll();
         }
         catch (Exception ex)
         {

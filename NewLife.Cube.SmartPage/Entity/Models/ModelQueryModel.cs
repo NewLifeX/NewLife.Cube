@@ -45,6 +45,9 @@ public partial class ModelQueryModel
     /// <summary>最大行数</summary>
     public Int32 MaxRows { get; set; }
 
+    /// <summary>缓存秒数</summary>
+    public Int32 CacheSeconds { get; set; }
+
     /// <summary>启用</summary>
     public Boolean Enable { get; set; }
 
@@ -95,6 +98,7 @@ public partial class ModelQueryModel
         Fields = model.Fields;
         Timeout = model.Timeout;
         MaxRows = model.MaxRows;
+        CacheSeconds = model.CacheSeconds;
         Enable = model.Enable;
         Sort = model.Sort;
         Description = model.Description;

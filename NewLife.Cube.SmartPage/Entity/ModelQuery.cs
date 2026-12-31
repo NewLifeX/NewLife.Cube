@@ -112,6 +112,14 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
     [BindColumn("MaxRows", "最大行数", "")]
     public Int32 MaxRows { get => _MaxRows; set { if (OnPropertyChanging("MaxRows", value)) { _MaxRows = value; OnPropertyChanged("MaxRows"); } } }
 
+    private Int32 _CacheSeconds;
+    /// <summary>缓存秒数</summary>
+    [DisplayName("缓存秒数")]
+    [Description("缓存秒数")]
+    [DataObjectField(false, false, false, 0)]
+    [BindColumn("CacheSeconds", "缓存秒数", "")]
+    public Int32 CacheSeconds { get => _CacheSeconds; set { if (OnPropertyChanging("CacheSeconds", value)) { _CacheSeconds = value; OnPropertyChanged("CacheSeconds"); } } }
+
     private Boolean _Enable;
     /// <summary>启用</summary>
     [DisplayName("启用")]
@@ -225,6 +233,7 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
         Fields = model.Fields;
         Timeout = model.Timeout;
         MaxRows = model.MaxRows;
+        CacheSeconds = model.CacheSeconds;
         Enable = model.Enable;
         Sort = model.Sort;
         Description = model.Description;
@@ -258,6 +267,7 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
             "Fields" => _Fields,
             "Timeout" => _Timeout,
             "MaxRows" => _MaxRows,
+            "CacheSeconds" => _CacheSeconds,
             "Enable" => _Enable,
             "Sort" => _Sort,
             "Description" => _Description,
@@ -286,6 +296,7 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
                 case "Fields": _Fields = value?.ToString() ?? ""; break;
                 case "Timeout": _Timeout = value.ToInt(); break;
                 case "MaxRows": _MaxRows = value.ToInt(); break;
+                case "CacheSeconds": _CacheSeconds = value.ToInt(); break;
                 case "Enable": _Enable = value.ToBoolean(); break;
                 case "Sort": _Sort = value.ToInt(); break;
                 case "Description": _Description = value?.ToString() ?? ""; break;
@@ -426,6 +437,9 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
         /// <summary>最大行数</summary>
         public static readonly Field MaxRows = FindByName("MaxRows");
 
+        /// <summary>缓存秒数</summary>
+        public static readonly Field CacheSeconds = FindByName("CacheSeconds");
+
         /// <summary>启用</summary>
         public static readonly Field Enable = FindByName("Enable");
 
@@ -497,6 +511,9 @@ public partial class ModelQuery : IEntity<ModelQueryModel>
 
         /// <summary>最大行数</summary>
         public const String MaxRows = "MaxRows";
+
+        /// <summary>缓存秒数</summary>
+        public const String CacheSeconds = "CacheSeconds";
 
         /// <summary>启用</summary>
         public const String Enable = "Enable";

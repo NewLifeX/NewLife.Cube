@@ -18,6 +18,7 @@ using NewLife.Model;
 using NewLife.Reflection;
 using NewLife.Threading;
 using NewLife.Web;
+using NewLife.Cube.SmartPage.Services;
 using XCode;
 using XCode.Cache;
 using XCode.Configuration;
@@ -40,9 +41,9 @@ public partial class ModelQuery : Entity<ModelQuery>
         //df.Add(nameof(PageId));
 
         // 过滤器 UserFilter、TimeFilter、IPFilter
-        Meta.Filters.Add(new UserFilter { AllowEmpty = false });
+        Meta.Filters.Add(new UserFilter { AllowEmpty = true });
         Meta.Filters.Add<TimeFilter>();
-        Meta.Filters.Add(new IPFilter { AllowEmpty = false });
+        Meta.Filters.Add(new IPFilter { AllowEmpty = true });
 
         // 实体缓存
         // var ec = Meta.Cache;
@@ -79,6 +80,18 @@ public partial class ModelQuery : Entity<ModelQuery>
 
         // 检查唯一索引
         // CheckExist(method == DataMethod.Insert, nameof(PageId), nameof(Name));
+
+        if (!SmartPageSql.IsValidIdentifier(Name)) throw new ArgumentException("Query name must be a valid identifier.", nameof(Name));
+        if (!Sql.IsNullOrWhiteSpace() || Enable)
+        {
+            // 保存与启用前校验只读 SQL、参数声明与字段白名单
+            SmartPageQueryService.ValidateDefinition(Sql, Parameters, Fields);
+        }
+        else
+        {
+            SmartPageQueryService.ParseParameters(Parameters);
+            SmartPageQueryService.ParseFields(Fields);
+        }
 
         return true;
     }
@@ -143,6 +156,16 @@ public partial class ModelQuery : Entity<ModelQuery>
     #endregion
 
     #region 业务操作
+    /// <summary>获取页面的启用查询，按排序号升序</summary>
+    /// <param name="pageId">页面编号</param>
+    /// <returns>查询列表</returns>
+    public static IList<ModelQuery> FindEnabledByPageId(Int32 pageId)
+    {
+        if (pageId <= 0) return [];
+
+        return FindAll(_.PageId == pageId & _.Enable == true, _.Sort.Asc(), null, 0, 0);
+    }
+
     public ModelQueryModel ToModel()
     {
         var model = new ModelQueryModel();

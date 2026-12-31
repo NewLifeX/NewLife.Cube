@@ -79,6 +79,22 @@ public partial class ModelPage : IEntity<ModelPageModel>
     [BindColumn("Layout", "布局 JSON", "")]
     public String Layout { get => _Layout; set { if (OnPropertyChanging("Layout", value)) { _Layout = value; OnPropertyChanged("Layout"); } } }
 
+    private Int32 _PublishedVersionId;
+    /// <summary>已发布版本编号。自定义 HTML 页面使用</summary>
+    [DisplayName("已发布版本编号")]
+    [Description("已发布版本编号。自定义 HTML 页面使用")]
+    [DataObjectField(false, false, false, 0)]
+    [BindColumn("PublishedVersionId", "已发布版本编号。自定义 HTML 页面使用", "")]
+    public Int32 PublishedVersionId { get => _PublishedVersionId; set { if (OnPropertyChanging("PublishedVersionId", value)) { _PublishedVersionId = value; OnPropertyChanged("PublishedVersionId"); } } }
+
+    private Int32 _PublishedVersion;
+    /// <summary>已发布版本号</summary>
+    [DisplayName("已发布版本号")]
+    [Description("已发布版本号")]
+    [DataObjectField(false, false, false, 0)]
+    [BindColumn("PublishedVersion", "已发布版本号", "")]
+    public Int32 PublishedVersion { get => _PublishedVersion; set { if (OnPropertyChanging("PublishedVersion", value)) { _PublishedVersion = value; OnPropertyChanged("PublishedVersion"); } } }
+
     private Boolean _Enable;
     /// <summary>启用</summary>
     [DisplayName("启用")]
@@ -188,6 +204,8 @@ public partial class ModelPage : IEntity<ModelPageModel>
         Kind = model.Kind;
         Route = model.Route;
         Layout = model.Layout;
+        PublishedVersionId = model.PublishedVersionId;
+        PublishedVersion = model.PublishedVersion;
         Enable = model.Enable;
         Sort = model.Sort;
         Description = model.Description;
@@ -217,6 +235,8 @@ public partial class ModelPage : IEntity<ModelPageModel>
             "Kind" => _Kind,
             "Route" => _Route,
             "Layout" => _Layout,
+            "PublishedVersionId" => _PublishedVersionId,
+            "PublishedVersion" => _PublishedVersion,
             "Enable" => _Enable,
             "Sort" => _Sort,
             "Description" => _Description,
@@ -241,6 +261,8 @@ public partial class ModelPage : IEntity<ModelPageModel>
                 case "Kind": _Kind = value?.ToString() ?? ""; break;
                 case "Route": _Route = value?.ToString() ?? ""; break;
                 case "Layout": _Layout = value?.ToString() ?? ""; break;
+                case "PublishedVersionId": _PublishedVersionId = value.ToInt(); break;
+                case "PublishedVersion": _PublishedVersion = value.ToInt(); break;
                 case "Enable": _Enable = value.ToBoolean(); break;
                 case "Sort": _Sort = value.ToInt(); break;
                 case "Description": _Description = value?.ToString() ?? ""; break;
@@ -340,6 +362,12 @@ public partial class ModelPage : IEntity<ModelPageModel>
         /// <summary>布局 JSON</summary>
         public static readonly Field Layout = FindByName("Layout");
 
+        /// <summary>已发布版本编号。自定义 HTML 页面使用</summary>
+        public static readonly Field PublishedVersionId = FindByName("PublishedVersionId");
+
+        /// <summary>已发布版本号</summary>
+        public static readonly Field PublishedVersion = FindByName("PublishedVersion");
+
         /// <summary>启用</summary>
         public static readonly Field Enable = FindByName("Enable");
 
@@ -399,6 +427,12 @@ public partial class ModelPage : IEntity<ModelPageModel>
 
         /// <summary>布局 JSON</summary>
         public const String Layout = "Layout";
+
+        /// <summary>已发布版本编号。自定义 HTML 页面使用</summary>
+        public const String PublishedVersionId = "PublishedVersionId";
+
+        /// <summary>已发布版本号</summary>
+        public const String PublishedVersion = "PublishedVersion";
 
         /// <summary>启用</summary>
         public const String Enable = "Enable";

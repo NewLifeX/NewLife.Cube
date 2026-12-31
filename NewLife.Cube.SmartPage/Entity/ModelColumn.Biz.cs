@@ -18,6 +18,7 @@ using NewLife.Model;
 using NewLife.Reflection;
 using NewLife.Threading;
 using NewLife.Web;
+using NewLife.Cube.SmartPage.Services;
 using XCode;
 using XCode.Cache;
 using XCode.Configuration;
@@ -40,9 +41,9 @@ public partial class ModelColumn : Entity<ModelColumn>
         //df.Add(nameof(TableId));
 
         // 过滤器 UserFilter、TimeFilter、IPFilter
-        Meta.Filters.Add(new UserFilter { AllowEmpty = false });
+        Meta.Filters.Add(new UserFilter { AllowEmpty = true });
         Meta.Filters.Add<TimeFilter>();
-        Meta.Filters.Add(new IPFilter { AllowEmpty = false });
+        Meta.Filters.Add(new IPFilter { AllowEmpty = true });
 
         // 实体缓存
         // var ec = Meta.Cache;
@@ -79,6 +80,8 @@ public partial class ModelColumn : Entity<ModelColumn>
 
         // 检查唯一索引
         // CheckExist(method == DataMethod.Insert, nameof(TableId), nameof(Name));
+
+        if (!SmartPageSql.IsValidIdentifier(Name)) throw new ArgumentException("Column name must be a valid identifier.", nameof(Name));
 
         return true;
     }
@@ -160,6 +163,16 @@ public partial class ModelColumn : Entity<ModelColumn>
     #endregion
 
     #region 业务操作
+    /// <summary>获取数据表的启用字段，按排序号升序</summary>
+    /// <param name="tableId">数据表编号</param>
+    /// <returns>字段列表</returns>
+    public static IList<ModelColumn> FindEnabledByTableId(Int32 tableId)
+    {
+        if (tableId <= 0) return [];
+
+        return FindAll(_.TableId == tableId & _.Enable == true, _.Sort.Asc(), null, 0, 0);
+    }
+
     public ModelColumnModel ToModel()
     {
         var model = new ModelColumnModel();

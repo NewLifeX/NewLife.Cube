@@ -18,6 +18,7 @@ using NewLife.Model;
 using NewLife.Reflection;
 using NewLife.Threading;
 using NewLife.Web;
+using NewLife.Cube.SmartPage.Services;
 using XCode;
 using XCode.Cache;
 using XCode.Configuration;
@@ -40,9 +41,9 @@ public partial class ModelTable : Entity<ModelTable>
         //df.Add(nameof(DatabaseId));
 
         // 过滤器 UserFilter、TimeFilter、IPFilter
-        Meta.Filters.Add(new UserFilter { AllowEmpty = false });
+        Meta.Filters.Add(new UserFilter { AllowEmpty = true });
         Meta.Filters.Add<TimeFilter>();
-        Meta.Filters.Add(new IPFilter { AllowEmpty = false });
+        Meta.Filters.Add(new IPFilter { AllowEmpty = true });
 
         // 实体缓存
         // var ec = Meta.Cache;
@@ -79,6 +80,11 @@ public partial class ModelTable : Entity<ModelTable>
 
         // 检查唯一索引
         // CheckExist(method == DataMethod.Insert, nameof(DatabaseId), nameof(Name));
+
+        // 资源编码用于路由与菜单，必须全局唯一且可安全拼入 URL
+        if (!SmartPageSql.IsValidIdentifier(Name)) throw new ArgumentException("Table name must be a valid identifier.", nameof(Name));
+        var sameName = FindByName(Name);
+        if (sameName != null && sameName.Id != Id) throw new ArgumentException("Table name already exists.", nameof(Name));
 
         return true;
     }
@@ -139,6 +145,16 @@ public partial class ModelTable : Entity<ModelTable>
     #endregion
 
     #region 业务操作
+    /// <summary>根据资源编码查找数据表</summary>
+    /// <param name="name">资源编码</param>
+    /// <returns>数据表实体；不存在返回 null</returns>
+    public static ModelTable FindByName(String name)
+    {
+        if (name.IsNullOrEmpty()) return null;
+
+        return Find(_.Name == name);
+    }
+
     public ModelTableModel ToModel()
     {
         var model = new ModelTableModel();

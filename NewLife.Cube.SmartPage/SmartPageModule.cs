@@ -16,6 +16,7 @@ public class SmartPageModule : IModule
     public void Add(IServiceCollection services)
     {
         services.AddHostedService<ModelDatabaseSyncService>();
+        services.AddSingleton<ISmartPageAi, SmartPageAi>();
     }
 
     /// <summary>启用模块。注册魔方智页管理区域和菜单</summary>

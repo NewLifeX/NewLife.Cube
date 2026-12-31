@@ -16,6 +16,7 @@ using NewLife.Data;
 using NewLife.Log;
 using NewLife.Model;
 using NewLife.Reflection;
+using NewLife.Security;
 using NewLife.Threading;
 using NewLife.Web;
 using XCode;
@@ -40,9 +41,9 @@ public partial class ModelDatabase : Entity<ModelDatabase>
         //df.Add(nameof(Sort));
 
         // 过滤器 UserFilter、TimeFilter、IPFilter
-        Meta.Filters.Add(new UserFilter { AllowEmpty = false });
+        Meta.Filters.Add(new UserFilter { AllowEmpty = true });
         Meta.Filters.Add<TimeFilter>();
-        Meta.Filters.Add(new IPFilter { AllowEmpty = false });
+        Meta.Filters.Add(new IPFilter { AllowEmpty = true });
 
         // 实体缓存
         // var ec = Meta.Cache;
@@ -53,6 +54,37 @@ public partial class ModelDatabase : Entity<ModelDatabase>
         // sc.Expire = 60;
         sc.FindSlaveKeyMethod = k => Find(_.Name == k);
         sc.GetSlaveKeyMethod = e => e.Name;
+    }
+
+    /// <summary>保存前处理连接串：自动连接不保存连接串，手工连接加密保存</summary>
+    private void PrepareConnectionString()
+    {
+        if (!HasDirty) return;
+
+        if (!IsManual)
+        {
+            ConnectionString = null;
+            return;
+        }
+
+        if (!ConnectionString.IsNullOrEmpty() && !ConnectionString.Contains("$AES$", StringComparison.OrdinalIgnoreCase))
+            ConnectionString = ProtectedKey.Instance.Protect(ConnectionString);
+    }
+
+    /// <summary>新增数据</summary>
+    /// <returns></returns>
+    public override Int32 Insert()
+    {
+        PrepareConnectionString();
+        return base.Insert();
+    }
+
+    /// <summary>修改数据</summary>
+    /// <returns></returns>
+    public override Int32 Update()
+    {
+        PrepareConnectionString();
+        return base.Update();
     }
 
     /// <summary>验证并修补数据，返回验证结果，或者通过抛出异常的方式提示验证失败。</summary>

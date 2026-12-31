@@ -151,6 +151,7 @@
         <Column Name="Fields" DataType="String" Length="-1" Description="结果字段 JSON" />
         <Column Name="Timeout" DataType="Int32" Description="超时秒数" />
         <Column Name="MaxRows" DataType="Int32" Description="最大行数" />
+        <Column Name="CacheSeconds" DataType="Int32" Description="缓存秒数" />
         <Column Name="Enable" DataType="Boolean" Description="启用" />
         <Column Name="Sort" DataType="Int32" Description="排序" />
         <Column Name="Description" DataType="String" Length="500" Description="说明" />
@@ -177,6 +178,8 @@
         <Column Name="Kind" DataType="String" Length="20" Description="类型。query/dashboard/custom" />
         <Column Name="Route" DataType="String" Length="200" Description="路由" />
         <Column Name="Layout" DataType="String" Length="-1" Description="布局 JSON" />
+        <Column Name="PublishedVersionId" DataType="Int32" Description="已发布版本编号。自定义 HTML 页面使用" />
+        <Column Name="PublishedVersion" DataType="Int32" Description="已发布版本号" />
         <Column Name="Enable" DataType="Boolean" Description="启用" />
         <Column Name="Sort" DataType="Int32" Description="排序" />
         <Column Name="Description" DataType="String" Length="500" Description="说明" />
@@ -191,6 +194,63 @@
       </Columns>
       <Indexes>
         <Index Columns="Code" Unique="True" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelPageVersion" Description="数据页面版本。自定义 HTML 页面的不可变版本与审批记录">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="PageId" DataType="Int32" Description="页面" />
+        <Column Name="Version" DataType="Int32" Description="版本号" />
+        <Column Name="Content" DataType="String" Length="-1" Description="HTML 内容" />
+        <Column Name="ActionAllowList" DataType="String" Length="2000" Description="动作白名单 JSON" />
+        <Column Name="Status" DataType="String" Length="20" Description="状态。Draft/Approved/Rejected" />
+        <Column Name="ApprovedBy" DataType="String" Description="审批人" />
+        <Column Name="ApprovedTime" DataType="DateTime" Description="审批时间" />
+        <Column Name="Remark" DataType="String" Length="500" Description="备注" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="PageId,Version" Unique="True" />
+        <Index Columns="PageId" />
+      </Indexes>
+    </Table>
+    <Table Name="ModelAiSuggestion" Description="智页 AI 建议。元数据、SQL、DDL 或 HTML 草稿，人工逐项接受或拒绝">
+      <Columns>
+        <Column Name="Id" DataType="Int32" Identity="True" PrimaryKey="True" Description="编号" />
+        <Column Name="Kind" DataType="String" Master="True" Length="20" Nullable="False" Description="类型。metadata/sql/ddl/html" />
+        <Column Name="TargetId" DataType="Int32" Description="目标编号。根据类型指向表、页面或连接" />
+        <Column Name="TargetName" DataType="String" Length="100" Description="目标名称" />
+        <Column Name="Prompt" DataType="String" Length="2000" Description="提示或需求" />
+        <Column Name="ResultJson" DataType="String" Length="-1" Description="AI 返回 JSON" />
+        <Column Name="Status" DataType="String" Length="20" Description="状态。Pending/Accepted/Rejected/Executed/Failed" />
+        <Column Name="Model" DataType="String" Length="100" Description="模型" />
+        <Column Name="PromptHash" DataType="String" Length="64" Description="提示摘要哈希" />
+        <Column Name="ReviewedBy" DataType="String" Description="审核人" />
+        <Column Name="ReviewedTime" DataType="DateTime" Description="审核时间" />
+        <Column Name="ReviewRemark" DataType="String" Length="500" Description="审核意见" />
+        <Column Name="ExecutedBy" DataType="String" Description="执行人" />
+        <Column Name="ExecutedTime" DataType="DateTime" Description="执行时间" />
+        <Column Name="BackupPath" DataType="String" Length="500" Description="备份位置" />
+        <Column Name="Remark" DataType="String" Length="500" Description="备注" />
+        <Column Name="CreateUserId" DataType="Int32" Description="创建者" Category="扩展" />
+        <Column Name="CreateUser" DataType="String" Description="创建人" Category="扩展" />
+        <Column Name="CreateIP" DataType="String" Description="创建地址" Category="扩展" />
+        <Column Name="CreateTime" DataType="DateTime" Description="创建时间" Category="扩展" />
+        <Column Name="UpdateUserId" DataType="Int32" Description="更新者" Category="扩展" />
+        <Column Name="UpdateUser" DataType="String" Description="更新人" Category="扩展" />
+        <Column Name="UpdateIP" DataType="String" Description="更新地址" Category="扩展" />
+        <Column Name="UpdateTime" DataType="DateTime" Description="更新时间" Category="扩展" />
+      </Columns>
+      <Indexes>
+        <Index Columns="Kind,TargetId" />
+        <Index Columns="Status" />
       </Indexes>
     </Table>
   </Tables>

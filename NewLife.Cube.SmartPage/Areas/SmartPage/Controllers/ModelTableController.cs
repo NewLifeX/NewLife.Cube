@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Cube.SmartPage.Services;
 using XCode.Membership;
 
 namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
@@ -13,5 +14,36 @@ public class ModelTableController : EntityController<ModelTable>
     {
         // 数据表和行级权限都是重要元数据，保存字段级修改审计
         LogOnChange = true;
+    }
+
+    /// <summary>新增后同步资源菜单</summary>
+    /// <param name="entity">数据表元数据</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnInsert(ModelTable entity)
+    {
+        var rs = base.OnInsert(entity);
+        SmartPageMenuService.SyncTable(entity);
+        Role.CheckRole();
+        return rs;
+    }
+
+    /// <summary>修改后同步资源菜单</summary>
+    /// <param name="entity">数据表元数据</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnUpdate(ModelTable entity)
+    {
+        var rs = base.OnUpdate(entity);
+        SmartPageMenuService.SyncTable(entity);
+        return rs;
+    }
+
+    /// <summary>删除后隐藏资源菜单</summary>
+    /// <param name="entity">数据表元数据</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnDelete(ModelTable entity)
+    {
+        var rs = base.OnDelete(entity);
+        SmartPageMenuService.HideTable(entity);
+        return rs;
     }
 }
