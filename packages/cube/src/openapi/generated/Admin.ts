@@ -1555,7 +1555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 模型差异。对比数据库与实体类的表架构，返回数据库多出来的字段 */
+        /** 模型差异。对比数据库与实体类的表架构，返回数据库多出来的字段；无实体模型时返回完整 Table 片段 */
         get: {
             parameters: {
                 query?: {
@@ -17150,11 +17150,13 @@ export interface components {
             securityMode?: number | string;
             /** @description 自动封禁时长档位。逗号分隔秒数，按触发次数递增；空值使用默认档位 60,300,1800,7200,86400 */
             blockDurations?: string;
-            /** @description 可信代理。来自这些代理的转发头才被信任，逗号分隔IP或CIDR网段；空值兼容旧行为信任全部转发头 */
+            /** @description 可信代理。只填写自己掌控的反向代理/负载均衡入口（如机房 nginx），不要把第三方 CDN 回源地址写入；来自这些代理的转发头才被信任，逗号分隔IP或CIDR网段；空值兼容旧行为信任全部转发头 */
             trustedProxies?: string;
+            /** @description 使用最左端转发IP。兼容模式：不按可信代理链解析，直接取转发头中最左边的有效IP；客户端可伪造该地址，默认false */
+            useLeftmostForwardedIp?: boolean;
             /**
              * Format: int32
-             * @description 可信代理自动学习数量。可信代理未配置时，自动学习携带转发头的内网直连来源（反向代理/负载均衡入口），最多学习该数量，0=不学习
+             * @description 可信代理自动学习数量。可信代理未配置时，自动学习携带转发头的内网直连来源（反向代理/负载均衡入口），最多学习该数量，0=不学习；只学习直连来源，学不到转发头里的 CDN 地址
              */
             trustedProxyLearning?: number | string;
             /** @description 已学习代理。由系统自动维护，可信代理为空时参与链解析；清空可重置学习结果 */
@@ -17406,6 +17408,8 @@ export interface components {
             objectStorageAppId?: string;
             /** @description 对象存储应用密钥。AccessKeySecret */
             objectStorageSecret?: string;
+            /** @description 记录敏感数据。默认关闭：验证码记录不保存验证码与发送内容，OAuth日志不保存访问令牌与刷新令牌；仅排障时临时开启，开启后将明文保存 */
+            recordSensitiveData?: boolean;
             /**
              * Format: int32
              * @description 数据保留时间。无用户关联的系统日志，默认30天

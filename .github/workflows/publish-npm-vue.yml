@@ -12,6 +12,7 @@ on:
       - 'pnpm-lock.yaml'
       - 'scripts/cube-vue-npm-release.mjs'
       - 'scripts/npm-release-guard.mjs'
+      - 'scripts/pack-npm-vue.mjs'
       - '.github/workflows/publish-npm-vue.yml'
   workflow_dispatch:
 
@@ -55,16 +56,18 @@ jobs:
       if: steps.plan.outputs.skip == 'false'
       run: pnpm install --frozen-lockfile
 
-    - name: Test Vue
-      if: steps.plan.outputs.skip == 'false'
-      run: pnpm --filter @newlifex/cube-vue run test:unit
-
-    - name: Build and pack Vue npm package
+    - name: Test and build Vue npm package
       if: steps.plan.outputs.skip == 'false'
       env:
         CUBE_VUE_VERSION: ${{ steps.plan.outputs.version }}
         CUBE_JS_VERSION: ${{ steps.plan.outputs.cube-version }}
-      run: pnpm --filter @newlifex/cube-vue run pack:npm
+      run: |
+        node scripts/pack-npm-vue.mjs \
+          --skip-install \
+          --skip-pack \
+          --out out/npm-vue \
+          --version "$CUBE_VUE_VERSION" \
+          --cube-version "$CUBE_JS_VERSION"
 
     - name: Publish to npmjs.org
       id: publish-oidc

@@ -169,6 +169,7 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
 
                 // JSON 模式仍需清空缓存，确保后续读取拿到最新数据
                 Role.Meta.Session.ClearCache($"{type}-{entity}", true);
+                RolePermissionHelper.ClearCurrentUserRoleCache(current);
                 return rs;
             }
 
@@ -237,7 +238,11 @@ public class RoleController(ITenantContext tenantContext) : EntityController<Rol
         }
 
         // 清空缓存
-        if (post) Role.Meta.Session.ClearCache($"{type}-{entity}", true);
+        if (post)
+        {
+            Role.Meta.Session.ClearCache($"{type}-{entity}", true);
+            RolePermissionHelper.ClearCurrentUserRoleCache(ManageProvider.User as IUser);
+        }
 
         return rs;
     }

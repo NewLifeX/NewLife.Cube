@@ -263,9 +263,8 @@ public class LovController : ControllerBaseX
     /// <summary>列表数据代理。根据列表型值集配置代理请求外部接口（手工配置或 [LovList] 描述符）</summary>
     /// <param name="request">查询请求</param>
     /// <returns>代理查询结果</returns>
-    /// <remarks>用户 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF（t72 审查已核）。</remarks>
+    // 2026-10-25 裁定：值集列表数据登录即可读。目标地址由注册表配置、请求方无法指定，非 SSRF
     [HttpPost]
-    [HttpPost("/api/[area]/[controller]/ListData")]
     public async Task<Object> ListData([FromBody] LovListDataRequest request)
     {
         if (request == null || request.LovCode.IsNullOrEmpty())

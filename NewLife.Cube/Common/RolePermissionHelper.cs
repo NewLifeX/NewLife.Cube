@@ -1,4 +1,5 @@
 using System.Linq;
+using XCode;
 using XCode.Membership;
 
 namespace NewLife.Cube;
@@ -6,6 +7,13 @@ namespace NewLife.Cube;
 /// <summary>角色权限助手。负责权限字符串与权限字典之间的转换，MVC/API 两版本共用</summary>
 public static class RolePermissionHelper
 {
+    /// <summary>清除当前登录用户缓存的角色集合，使角色权限变更立即参与菜单过滤</summary>
+    /// <param name="current">当前登录用户</param>
+    public static void ClearCurrentUserRoleCache(IUser current)
+    {
+        if (current is IEntity entity) entity.Extends.Clear();
+    }
+
     /// <summary>应用权限字符串到角色权限字典。以字符串为准重建权限，避免 JSON 请求下把所有权限当成未授权而清空</summary>
     /// <remarks>
     /// 权限字符串格式：MenuId#Flags,MenuId#Flags，例如 "52#1,53#4"。
