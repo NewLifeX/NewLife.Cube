@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>魔方智页｜无实体表页面方案（简明版）</title>
+<meta name="description" content="魔方智页简明方案：独立后端包 NewLife.Cube.SmartPage、五张元数据表、标准页面与菜单权限、ModelTable 行级权限、SQL 参数化与审计。">
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+:root{
+  --paper:#f2eee5;
+  --paper-deep:#e8e1d4;
+  --surface:#faf6ed;
+  --surface-strong:#f5eee0;
+  --ink:#162320;
+  --ink-2:#2b3833;
+  --muted:#66706a;
+  --line:#d5cdbe;
+  --line-soft:#e4ddd0;
+  --line-strong:#b8ad9c;
+  --teal:#1e5b54;
+  --teal-deep:#113e3a;
+  --teal-soft:#dfeae5;
+  --accent:#c3552e;
+  --accent-deep:#9b3f20;
+  --accent-soft:#f2ddcf;
+  --ochre:#b1853d;
+  --ochre-soft:#f3e7ce;
+  --shadow:0 16px 40px rgba(22,35,32,.08);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",Arial,sans-serif;
+  --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:var(--sans);font-size:16.5px;line-height:1.82;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--ochre-soft);color:var(--ink)}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-deep)}
+button{font:inherit}
+[hidden]{display:none!important}
+img,svg{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skip-link{position:absolute;left:14px;top:-60px;z-index:300;padding:8px 12px;background:var(--ink);color:var(--paper);text-decoration:none}
+.skip-link:focus{top:10px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* 阅读进度与顶栏 */
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:200;pointer-events:none}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ochre));transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+.topbar{position:sticky;top:0;z-index:120;height:58px;border-bottom:1px solid var(--line);background:rgba(242,238,229,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100% - 36px,1480px);height:100%;margin:0 auto}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;white-space:nowrap;min-width:0}
+.brand-mark{flex:0 0 auto;width:27px;height:27px}
+.brand strong{font-family:var(--serif);font-size:18px;line-height:1;letter-spacing:.01em}
+.brand-sub{padding-left:10px;border-left:1px solid var(--line-strong);color:var(--muted);font-size:11px;line-height:1.2}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-date{margin-right:6px;color:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;white-space:nowrap}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line-strong);border-radius:2px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.btn-ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn-ghost svg{flex:0 0 auto;width:14px;height:14px}
+.menu-btn{display:none}
+
+/* 总体布局 */
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);align-items:start;width:min(100%,1480px);margin:0 auto}
+.sidebar{position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;padding:34px 26px 28px 0;border-right:1px solid var(--line);scrollbar-width:thin}
+.sidebar-inner{padding-left:28px}
+.toc-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.1em}
+.toc-label span{font-family:var(--sans);font-weight:700;letter-spacing:.12em}
+.toc{display:flex;flex-direction:column;gap:1px;margin:0;padding:0}
+.toc a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:5px;align-items:start;margin-left:-14px;padding:8px 8px 8px 12px;border-left:2px solid transparent;color:var(--muted);font-size:13px;line-height:1.55;text-decoration:none;transition:color .16s ease,border-color .16s ease,background .16s ease}
+.toc a b{color:var(--line-strong);font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.02em;line-height:1.75}
+.toc a:hover{color:var(--ink)}
+.toc a.is-active{border-left-color:var(--accent);background:rgba(195,85,46,.055);color:var(--ink);font-weight:700}
+.toc a.is-active b{color:var(--accent)}
+.sidebar-note{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.7}
+.sidebar-note p{display:flex;gap:10px;margin:0 0 4px}
+.sidebar-note span{min-width:46px;color:var(--line-strong);font-size:10px;letter-spacing:.06em}
+.main{min-width:0;padding:0 48px 56px}
+.report{width:100%;max-width:980px;margin:0 auto}
+.scrim{display:none}
+.back-top{position:fixed;right:24px;bottom:24px;z-index:80;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:17px;line-height:1;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+.back-top.is-visible{opacity:1;visibility:visible;transform:none}
+.back-top:hover{background:var(--accent);border-color:var(--accent)}
+
+/* 首屏 */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(235px,.72fr);gap:clamp(24px,4vw,42px);align-items:center;overflow:hidden;margin-top:30px;padding:clamp(30px,4.6vw,56px);border-radius:4px;background:radial-gradient(circle at 90% 9%,rgba(205,156,86,.24),transparent 28%),radial-gradient(circle at 4% 100%,rgba(30,91,84,.62),transparent 43%),linear-gradient(138deg,#0e1e1b 0%,#17312d 56%,#10211f 100%);box-shadow:var(--shadow);color:#f4efe3}
+.hero::before{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:linear-gradient(125deg,#000 0,transparent 68%);mask-image:linear-gradient(125deg,#000 0,transparent 68%);content:"";pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-copy,.hero-brief{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-brief{animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero-kicker{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#d8b170;font-size:11px;font-weight:700;letter-spacing:.16em;line-height:1.5;text-transform:uppercase}
+.hero-kicker::before{width:26px;height:1px;background:#d8b170;content:""}
+.hero h1{margin:0;font-family:var(--serif);font-size:clamp(45px,5.1vw,74px);font-weight:700;letter-spacing:-.035em;line-height:1.13}
+.hero h1 span{display:inline-block;color:#e0b172}
+.hero-deck{max-width:640px;margin:22px 0 0;color:#d4dfd8;font-size:clamp(16px,1.35vw,18px);line-height:1.88}
+.hero-deck strong{color:#fff7e8;font-weight:700}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid rgba(255,255,255,.2);border-radius:2px;background:rgba(255,255,255,.045);color:#e2ece6;font-size:11.5px;line-height:1.5}
+.hero-tag::before{width:4px;height:4px;border-radius:50%;background:#e0b172;content:""}
+.hero-brief{padding:24px 24px 20px;border-radius:3px;background:#f6efdf;box-shadow:10px 12px 0 rgba(4,16,14,.25);color:#18231f;transform:rotate(.5deg)}
+.brief-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding-bottom:12px;border-bottom:1px solid #d8cdbb}
+.brief-head b{font-family:var(--serif);font-size:19px;line-height:1.4}
+.brief-head span{color:#8a6a34;font-family:var(--mono);font-size:10px;letter-spacing:.06em}
+.brief-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;margin:0;padding:10px 0;border-bottom:1px solid rgba(140,122,95,.22)}
+.brief-row dt{color:#8b6d3c;font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.8}
+.brief-row dd{margin:0;font-size:14px;font-weight:700;line-height:1.58}
+.brief-foot{margin:13px 0 0;color:#6e6a5d;font-size:11px;line-height:1.65}
+.hero-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:0;padding-top:17px;border-top:1px solid rgba(255,255,255,.14);color:#9fb6ad;font-size:11.5px;line-height:1.65}
+
+/* 章节骨架 */
+.chapter{padding-top:78px}
+.chapter-head{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:25px;padding-top:16px;border-top:1px solid var(--ink)}
+.chapter-num{color:var(--accent);font-family:var(--serif);font-size:52px;font-weight:700;letter-spacing:-.05em;line-height:.95}
+.chapter-num.is-word{font-size:37px;letter-spacing:-.02em}
+.eyebrow{margin:0 0 7px;color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.15em;line-height:1.5;text-transform:uppercase}
+h2{margin:0;font-family:var(--serif);font-size:clamp(29px,3.2vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.32}
+h3{margin:35px 0 10px;font-family:var(--serif);font-size:clamp(22px,2.3vw,28px);font-weight:700;letter-spacing:-.01em;line-height:1.45}
+h4{margin:20px 0 7px;font-size:16.5px;font-weight:700;line-height:1.55}
+p{margin:0 0 1em}
+.lead{max-width:900px;margin-bottom:20px;color:var(--ink-2);font-size:clamp(17px,1.55vw,19px);line-height:1.82}
+.lead strong{color:var(--ink)}
+.small{color:var(--muted);font-size:12.5px;line-height:1.7}
+.note{color:var(--muted);font-size:12.5px;line-height:1.7}
+.keep{font-weight:700}
+mark{background:linear-gradient(transparent 58%,rgba(209,174,111,.44) 0);color:inherit;padding:0 2px}
+.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code,th code{font-family:var(--mono);font-size:.86em;line-height:1.5;color:var(--teal-deep);background:rgba(22,35,32,.065);border-radius:2px;padding:.12em .34em;overflow-wrap:anywhere}
+a.cite{display:inline-block;margin-left:2px;padding:0 3px;border:1px solid rgba(195,85,46,.38);border-radius:2px;color:var(--accent);font-family:var(--mono);font-size:9px;font-weight:600;line-height:1.55;text-decoration:none;vertical-align:2px;white-space:nowrap}
+a.cite:hover{background:var(--accent);color:#fffaf0}
+a.cite.c{color:var(--teal);border-color:rgba(30,91,84,.38)}
+a.cite.c:hover{background:var(--teal);color:#fffaf0}
+.cite-group{white-space:nowrap}
+
+/* 摘要 */
+.verdicts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;margin:23px 0 8px;border-bottom:1px solid var(--line)}
+.verdict{padding:17px 0 20px;border-top:1px solid var(--line-strong)}
+.v-kicker{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;line-height:1.5}
+.v-kicker::before{width:18px;height:2px;background:currentColor;content:""}
+.verdict.support .v-kicker{color:var(--teal)}
+.verdict.fix .v-kicker{color:#8a6225}
+.verdict.stop .v-kicker{color:var(--red,#a2402f)}
+.verdict.start .v-kicker{color:var(--accent)}
+.verdict h3{margin:0 0 7px;font-family:var(--serif);font-size:21px;line-height:1.48}
+.verdict p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.78}
+.decision-line{display:flex;align-items:flex-start;gap:13px;margin:20px 0 0;padding:15px 18px;border-left:4px solid var(--ochre);background:var(--teal-deep);color:#edf4ef;font-size:14.5px;line-height:1.75}
+.decision-line b{flex:0 0 auto;color:#f1d59c;font-size:11px;letter-spacing:.1em;line-height:2.2}
+.decision-line span{min-width:0}
+
+/* 命题 */
+.prop-list{margin:24px 0 0;border-top:1px solid var(--ink)}
+.prop{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:22px;padding:19px 0;border-bottom:1px solid var(--line)}
+.prop h3{margin:0 0 9px;font-size:21px;line-height:1.45}
+.prop p{margin:0 0 8px;font-size:15px;line-height:1.8}
+.prop .gap{margin:0;color:var(--muted);font-size:13px;line-height:1.72}
+.prop .gap b{color:var(--ink-2)}
+.tag{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border:1px solid;border-radius:2px;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.65;white-space:nowrap}
+.tag.green{color:#1b5c47;background:#e3efe8;border-color:#b7d1c4}
+.tag.amber{color:#785519;background:#f4e9d4;border-color:#d8c39b}
+.tag.red{color:#8e392a;background:#f3ddd6;border-color:#dcb3a7}
+.tag.teal{color:var(--teal-deep);background:var(--teal-soft);border-color:#adc9bf}
+.tag.gray{color:var(--muted);background:rgba(22,35,32,.035);border-color:var(--line)}
+.tag.ochre{color:#71521d;background:var(--ochre-soft);border-color:#dac59e}
+
+/* 引文、提示与列表 */
+.pullquote{margin:27px 0;padding:3px 0 3px 22px;border-left:3px solid var(--accent);font-family:var(--serif);font-size:clamp(21px,2.45vw,27px);font-weight:700;line-height:1.58;color:var(--ink)}
+.callout{max-width:900px;margin:24px 0;padding:16px 20px;border-left:3px solid var(--teal);border-radius:0 2px 2px 0;background:rgba(30,91,84,.07);font-size:14.5px;line-height:1.8}
+.callout.warn{border-left-color:var(--accent);background:rgba(195,85,46,.065)}
+.callout .label{display:block;margin-bottom:4px;color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.1em;line-height:1.6}
+.callout.warn .label{color:var(--accent-deep)}
+.callout p:last-child{margin-bottom:0}
+.laws{list-style:none;margin:23px 0 0;padding:0;border-top:1px solid var(--ink);counter-reset:law}
+.laws li{position:relative;margin:0;padding:15px 0 15px 48px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.8}
+.laws li::before{counter-increment:law;position:absolute;left:0;top:15px;color:var(--accent);font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.5;content:counter(law,decimal-leading-zero)}
+.laws strong{color:var(--ink)}
+.plain-list{margin:10px 0 16px;padding-left:20px}
+.plain-list li{margin:5px 0;font-size:14.5px;line-height:1.8}
+.check-list,.x-list{list-style:none;margin:12px 0 0;padding:0}
+.check-list li,.x-list li{position:relative;margin:0;padding:9px 0 9px 27px;border-bottom:1px solid var(--line-soft);font-size:14.5px;line-height:1.75}
+.check-list li::before{position:absolute;left:1px;top:9px;color:var(--teal);font-weight:700;content:"✓"}
+.x-list li::before{position:absolute;left:2px;top:9px;color:var(--accent);font-family:var(--mono);font-weight:700;content:"×"}
+
+/* 表格 */
+.table-wrap{width:100%;overflow-x:auto;margin:20px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);background:rgba(250,246,237,.38);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13.5px;line-height:1.68}
+th{padding:11px 14px;border-bottom:1px solid var(--line-strong);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.5;vertical-align:bottom;white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.35)}
+th:first-child,td:first-child{padding-left:6px}
+th:last-child,td:last-child{padding-right:6px}
+.table-market{min-width:930px}
+.table-market td:first-child{width:145px}
+.table-market .prod{display:block;color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.5}
+.table-market .cat{display:block;margin-top:1px;color:var(--muted);font-size:11px;line-height:1.5}
+.table-coverage{min-width:760px}
+.table-coverage td:first-child{font-weight:700;color:var(--ink);width:23%}
+.table-coverage .judge{font-size:13.5px}
+.table-origin{min-width:760px}
+.table-origin td:first-child{font-weight:700;color:var(--ink);width:19%}
+.table-decisions{min-width:830px}
+.table-decisions td:first-child{font-weight:700;color:var(--ink);width:15%}
+.table-risks{min-width:820px}
+.table-risks td:first-child{font-weight:700;color:var(--ink);width:18%}
+.table-compare{min-width:820px}
+.table-compare td:first-child{font-weight:700;color:var(--ink);width:18%}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 7px;border:1px solid;border-radius:2px;font-size:11px;font-weight:700;line-height:1.6;white-space:nowrap}
+.badge.high{color:#1b5c47;background:#e3efe8;border-color:#b7d1c4}
+.badge.mid{color:#785519;background:#f4e9d4;border-color:#d8c39b}
+.badge.low{color:#8e392a;background:#f3ddd6;border-color:#dcb3a7}
+.badge.no{color:#7b231c;background:#eed4ce;border-color:#d8a59c}
+.badge.read{color:var(--teal-deep);background:var(--teal-soft);border-color:#adc9bf}
+.legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin:8px 0 0;color:var(--muted);font-size:11.5px;line-height:1.65}
+.table-caption{margin:0 0 6px;color:var(--muted);font-size:12px;line-height:1.65}
+tr.group-row td{padding-top:9px;padding-bottom:8px;background:rgba(22,35,32,.035);color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line-strong);border-radius:2px;background:transparent;color:var(--ink-2);font-size:12px;font-weight:600;line-height:1.4;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip .n{font-family:var(--mono);font-size:10px;opacity:.65}
+
+/* 试算器 */
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px 34px;margin:25px 0 10px;padding:23px 25px 22px;border:1px solid var(--line-strong);border-top:3px solid var(--ink);border-radius:2px;background:var(--surface-strong)}
+.calc-title{margin:0 0 5px;font-family:var(--serif);font-size:22px;line-height:1.4}
+.calc-intro{margin:0 0 8px;color:var(--muted);font-size:12.5px;line-height:1.65}
+.slider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;margin:11px 0 13px}
+.slider-row label{font-size:13.5px;font-weight:700;line-height:1.5}
+.slider-row output{color:var(--teal-deep);font-family:var(--mono);font-size:13px;font-weight:700}
+.slider-row input[type="range"]{grid-column:1/-1;width:100%;height:22px;margin:0;accent-color:var(--teal);cursor:pointer}
+.slider-row small{grid-column:1/-1;color:var(--muted);font-size:11.5px;line-height:1.55}
+.calc-bar{display:flex;height:28px;overflow:hidden;margin:14px 0 13px;border-radius:2px;background:var(--paper-deep)}
+.calc-seg{height:100%;min-width:0;transition:width .22s ease}
+.calc-seg.a{background:#3a7a66}
+.calc-seg.b{background:#c59b53}
+.calc-seg.c{background:#b9532e}
+.calc-out{list-style:none;margin:0;padding:0}
+.calc-out li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(139,122,95,.3);font-size:13px;line-height:1.6}
+.calc-out strong{font-family:var(--serif);font-size:20px;line-height:1;white-space:nowrap}
+.calc-out .a-dot,.calc-out .b-dot,.calc-out .c-dot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:1px;vertical-align:0}
+.calc-out .a-dot{background:#3a7a66}
+.calc-out .b-dot{background:#c59b53}
+.calc-out .c-dot{background:#b9532e}
+.calc-summary{margin:12px 0 0;color:var(--ink-2);font-size:12.5px;line-height:1.72}
+.calc-summary b{color:var(--accent-deep)}
+
+/* 风险矩阵 */
+.risk-matrix{margin:22px 0 6px}
+.risk-axis{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.05em;line-height:1.6}
+.risk-axis.top{margin-bottom:7px}
+.risk-axis.bottom{margin-top:7px;text-align:right}
+.risk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.risk-cell{min-height:150px;padding:16px 17px 14px;border:1px solid var(--line);border-top-width:3px;background:var(--surface)}
+.risk-cell.green{border-top-color:#3a7a66;background:#edf3ef}
+.risk-cell.amber{border-top-color:#c49a52;background:#f6efe2}
+.risk-cell.red{border-top-color:#b9532e;background:#f6e8e2}
+.risk-cell h4{margin:8px 0 4px;font-family:var(--sans);font-size:14.5px;font-weight:700;line-height:1.55}
+.risk-cell p{margin:0;color:var(--ink-2);font-size:12.5px;line-height:1.72}
+.risk-cell .example{display:block;margin-top:6px;color:var(--muted);font-size:11.5px;line-height:1.6}
+
+/* 现状与目标流程 */
+.flow-strip{position:relative;margin:12px 0;padding:15px 17px 14px 20px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:0 2px 2px 0;background:var(--surface)}
+.flow-strip.target{border-left-color:var(--teal);background:#f4f9f6}
+.flow-strip.biz{margin-top:8px;border-left-color:var(--accent);background:#fbf5ef}
+.flow-label{display:block;margin-bottom:8px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.1em;line-height:1.5;text-transform:uppercase}
+.flow-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;line-height:1.5}
+.flow-chain .node{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid var(--line-strong);border-radius:2px;background:var(--paper);color:var(--ink);font-weight:600;line-height:1.45}
+.flow-chain .node.strong{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-deep)}
+.flow-chain .node.code{border-color:#d7ad95;background:var(--accent-soft);color:var(--accent-deep)}
+.flow-chain .arrow{color:var(--line-strong);font-family:var(--mono);font-size:12px}
+.flow-strip p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
+
+/* 架构图 */
+.figure{margin:23px 0 18px}
+.figure figcaption{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.65}
+.arch{padding:18px;border:1px solid var(--line-strong);border-top:3px solid var(--ink);border-radius:2px;background:#f7f3ea}
+.arch-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.arch-node{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border:1px solid var(--line-strong);border-radius:2px;background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;line-height:1.5;text-align:center}
+.arch-node.ai{border-color:var(--teal);background:var(--teal);color:#f7faf8}
+.arch-contract{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:10px 0 8px;padding:7px 10px;border:1px dashed var(--line-strong);background:rgba(250,246,237,.8);color:var(--muted);font-size:11px;line-height:1.6}
+.arch-contract b{color:var(--ink);font-size:11px;letter-spacing:.02em}
+.arch-contract span{padding-left:10px;border-left:1px solid var(--line-strong)}
+.arch-gen{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:10px 0 8px;padding:9px 12px;border:1px solid #a9c4b9;border-left:4px solid var(--teal);background:var(--teal-soft);color:var(--teal-deep);font-size:11.5px;line-height:1.6}
+.arch-gen b{color:var(--teal-deep);font-size:11.5px;letter-spacing:.04em}
+.arch-gen span{padding-left:10px;border-left:1px solid rgba(30,91,84,.25)}
+.arch-apis{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:10px}
+.api-node{padding:12px 14px;border:1px solid var(--line);border-top:3px solid var(--teal);background:var(--surface);border-radius:2px}
+.api-node.biz{border-top-color:var(--accent)}
+.api-node small{display:block;margin-bottom:2px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;line-height:1.5}
+.api-node code{display:inline-block;margin:1px 0 4px;color:var(--teal-deep);font-family:var(--mono);font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.api-node.biz code{color:var(--accent-deep)}
+.api-node p{margin:0;color:var(--ink-2);font-size:11.5px;line-height:1.65}
+.arch-policy{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:10px 0;padding:9px 12px;border:1px solid #c8b38c;background:var(--ochre-soft);color:#634a20;font-size:11.5px;line-height:1.6}
+.arch-policy b{color:#4c3715;font-size:11px;letter-spacing:.05em}
+.arch-policy span{padding-left:10px;border-left:1px solid rgba(100,73,28,.25)}
+.arch-core{display:grid;grid-template-columns:1.15fr 1.12fr .9fr;gap:10px}
+.arch-core-node{padding:11px 12px;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+.arch-core-node.registry{border-color:#b7cfc5;background:var(--teal-soft)}
+.arch-core-node.code{border-color:#dcc5b2;background:#fbf2e9}
+.arch-core-node small{display:block;margin-bottom:3px;color:var(--ink);font-size:11.5px;font-weight:700;line-height:1.5}
+.arch-core-node p{margin:0;color:var(--ink-2);font-size:11px;line-height:1.65}
+.arch-data{display:grid;grid-template-columns:1.1fr .9fr;gap:10px;margin-top:10px}
+.arch-data-node{padding:9px 12px;border:1px solid var(--line);border-radius:2px;background:var(--paper-deep)}
+.arch-data-node small{display:block;margin-bottom:2px;color:var(--ink-2);font-size:11px;font-weight:700;line-height:1.5}
+.arch-data-node p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+
+/* 契约标签页 */
+.api-tabs{margin:19px 0 8px}
+.tablist{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:0}
+.tab-btn{padding:9px 13px;border:1px solid transparent;border-bottom:0;border-radius:2px 2px 0 0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11.5px;font-weight:600;line-height:1.4;cursor:pointer;transition:background .16s ease,color .16s ease}
+.tab-btn:hover{background:rgba(22,35,32,.055);color:var(--ink)}
+.tab-btn[aria-selected="true"]{background:#10201e;color:#f6f1e7}
+.tab-panel{padding-top:0}
+.tab-desc{margin:0 0 8px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.codeblock{max-width:100%;margin:0;padding:17px 18px;overflow-x:auto;border-radius:0 3px 3px 3px;background:#10201e;color:#e6eee8;font-family:var(--mono);font-size:12.5px;line-height:1.75;tab-size:2}
+.codeblock code{font:inherit;color:inherit;background:none;padding:0;overflow-wrap:normal}
+.codeblock .c1{color:#9fb8ae}
+.codeblock .c2{color:#e2b476}
+.codeblock .c3{color:#93c7b6}
+.codeblock .c4{color:#f0a98f}
+
+/* 路线图 */
+.roadmap{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--ink)}
+.phase{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;padding:18px 0 19px;border-bottom:1px solid var(--line)}
+.phase-tag span{display:block;margin-bottom:3px;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.1em;line-height:1.5}
+.phase-tag b{display:block;color:var(--muted);font-family:var(--mono);font-size:11.5px;font-weight:600;line-height:1.7;white-space:nowrap}
+.phase h3{margin:0 0 5px;font-family:var(--serif);font-size:21px;line-height:1.45}
+.phase p{margin:0 0 7px;font-size:14.5px;line-height:1.8}
+.phase ul{margin:4px 0 8px;padding-left:18px;font-size:14px;line-height:1.76}
+.phase li{margin:2px 0}
+.exit{display:inline-block;margin:2px 0 0;padding:6px 9px;border-left:2px solid var(--teal);background:var(--teal-soft);color:var(--teal-deep);font-size:12px;line-height:1.7}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:18px 0 0;border-top:1px solid var(--line)}
+.metric{padding:13px 0 14px;border-bottom:1px solid var(--line)}
+.metric b{display:block;margin-bottom:4px;color:var(--accent);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.metric p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.7}
+.dodonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.dodonts h4{margin:0 0 6px;font-size:14px}
+.dodonts .check-list li,.dodonts .x-list li{font-size:13.5px}
+.decision-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:17px 0 0;padding:0;list-style:none;border-top:1px solid var(--line);counter-reset:dec}
+.decision-list li{position:relative;margin:0;padding:14px 0 14px 35px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.76}
+.decision-list li::before{counter-increment:dec;position:absolute;left:0;top:14px;color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:700;content:counter(dec,decimal-leading-zero)}
+.decision-list li b{color:var(--ink)}
+.final-box{margin:30px 0 0;padding:26px 28px;border-left:4px solid var(--ochre);background:linear-gradient(135deg,#10211e,#193c36);color:#edf3ed}
+.final-box .label{display:block;margin-bottom:9px;color:#f0d398;font-size:11px;font-weight:700;letter-spacing:.13em;line-height:1.5}
+.final-box p{margin:0;color:#dbe5de;font-size:15.5px;line-height:1.88}
+.final-box strong{color:#fff4df}
+
+/* 来源 */
+.appendix .chapter-head{border-top-color:var(--line-strong)}
+.source-list{margin:12px 0 0;padding-left:23px;color:var(--ink-2);font-size:13px;line-height:1.76}
+.source-list li{margin:8px 0;padding-left:3px}
+.source-list li::marker{color:var(--accent);font-family:var(--mono);font-size:11px}
+.source-list a{overflow-wrap:anywhere;word-break:break-word}
+.source-list code{font-size:.85em;overflow-wrap:anywhere}
+.source-list .src-note{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.65}
+.source-list.keep-ids{list-style:none;padding-left:0}
+.source-list.keep-ids li{position:relative;padding-left:39px}
+.source-list.keep-ids li::before{position:absolute;left:0;top:1px;color:var(--teal);font-family:var(--mono);font-size:10px;font-weight:700;content:attr(data-id)}
+.footer-inner{max-width:980px;margin:34px auto 0;padding:20px 0 32px;border-top:1px solid var(--ink);color:var(--muted);font-size:12px;line-height:1.7}
+.footer-inner p{margin:0 0 5px}
+.footer-inner b{color:var(--ink-2)}
+
+/* 响应式 */
+@media (max-width:1180px){
+  .main{padding:0 34px 48px}
+  .sidebar{padding-right:20px}
+  .sidebar-inner{padding-left:24px}
+  .hero{grid-template-columns:minmax(0,1.3fr) minmax(225px,.7fr);gap:24px}
+}
+@media (max-width:1040px){
+  html{scroll-padding-top:72px}
+  .menu-btn{display:inline-flex}
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;z-index:110;width:min(84vw,320px);height:100vh;padding:78px 24px 26px;border-right:1px solid var(--line-strong);background:var(--surface);box-shadow:14px 0 36px rgba(11,24,21,.16);transform:translateX(-105%);transition:transform .24s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+  .sidebar.is-open{transform:translateX(0);visibility:visible}
+  .sidebar-inner{padding-left:0}
+  .scrim{position:fixed;inset:0;z-index:100;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(9,20,18,.48);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+  .scrim.is-visible{opacity:1;visibility:visible}
+  .main{padding:0 26px 46px}
+  .hero{margin-top:24px}
+}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);padding:32px 28px 26px}
+  .hero h1{font-size:clamp(43px,9.4vw,64px)}
+  .hero-brief{max-width:420px;transform:none;box-shadow:7px 8px 0 rgba(4,16,14,.22)}
+  .hero-meta{gap:5px 16px}
+  .verdicts{grid-template-columns:minmax(0,1fr);gap:0}
+  .prop{grid-template-columns:minmax(0,1fr);gap:8px}
+  .calc{grid-template-columns:minmax(0,1fr);gap:8px}
+  .arch-core{grid-template-columns:minmax(0,1fr)}
+  .phase{grid-template-columns:92px minmax(0,1fr);gap:16px}
+  .brand-sub{display:none}
+}
+@media (max-width:760px){
+  .table-wrap::before{position:sticky;left:0;display:block;width:max-content;max-width:100%;padding:6px 10px;border-bottom:1px dashed var(--line);background:var(--paper);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1.5;content:"表格可左右滑动查看 →"}
+}
+@media (max-width:640px){
+  body{font-size:16px;line-height:1.78}
+  .topbar-inner{width:min(100% - 24px,1480px)}
+  .top-date{display:none}
+  .print-label{display:none}
+  .btn-ghost{width:34px;padding:0}
+  .brand strong{font-size:17px}
+  .main{padding:0 18px 38px}
+  .hero{margin-top:18px;padding:27px 21px 22px;gap:24px}
+  .hero h1{font-size:clamp(40px,12vw,54px);letter-spacing:-.04em}
+  .hero-deck{font-size:15.5px;line-height:1.82;margin-top:18px}
+  .hero-kicker{font-size:10px;letter-spacing:.11em;margin-bottom:15px}
+  .hero-tags{gap:6px;margin-top:19px}
+  .hero-tag{font-size:10.5px;padding:4px 8px}
+  .hero-brief{padding:20px 18px 17px}
+  .brief-row{grid-template-columns:48px minmax(0,1fr);padding:9px 0}
+  .brief-row dd{font-size:13.5px}
+  .hero-meta{padding-top:14px;font-size:10.5px}
+  .chapter{padding-top:57px}
+  .chapter-head{grid-template-columns:44px minmax(0,1fr);gap:10px;padding-top:13px;margin-bottom:20px}
+  .chapter-num{font-size:37px}
+  .chapter-num.is-word{font-size:25px}
+  .eyebrow{font-size:10px;letter-spacing:.11em;margin-bottom:5px}
+  h2{font-size:28px;line-height:1.36}
+  h3{font-size:23px;margin-top:28px}
+  .lead{font-size:16.5px;line-height:1.8}
+  .verdicts{gap:0}
+  .verdict h3{font-size:20px}
+  .verdict p{font-size:14px}
+  .decision-line{padding:13px 14px;gap:9px;font-size:13.5px}
+  .decision-line b{font-size:10px}
+  .prop h3{font-size:20px}
+  .prop p{font-size:14.5px}
+  .pullquote{font-size:21px;padding-left:17px;margin:23px 0}
+  .laws li{font-size:14.5px;padding-left:37px}
+  .laws li::before{font-size:16px}
+  .calc{padding:18px 15px 17px}
+  .calc-title{font-size:20px}
+  .risk-grid{grid-template-columns:minmax(0,1fr)}
+  .risk-cell{min-height:0}
+  .risk-axis.bottom{text-align:left}
+  .arch{padding:12px}
+  .arch-apis,.arch-data{grid-template-columns:minmax(0,1fr)}
+  .arch-contract,.arch-policy{justify-content:flex-start}
+  .arch-contract span,.arch-policy span{border-left:0;padding-left:0}
+  .arch-contract span::after,.arch-policy span::after{color:var(--line-strong);content:" ·"}
+  .arch-contract span:last-child::after,.arch-policy span:last-child::after{content:""}
+  .arch-gen{justify-content:flex-start}
+  .arch-gen span{border-left:0;padding-left:0}
+  .arch-gen span::after{color:var(--line-strong);content:" ·"}
+  .arch-gen span:last-child::after{content:""}
+  .tab-btn{font-size:10.5px;padding:8px 9px}
+  .codeblock{font-size:11px;line-height:1.7;padding:14px 13px;border-radius:0 2px 2px 2px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+  .phase{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
+  .phase-tag{display:flex;align-items:baseline;gap:9px}
+  .phase-tag span{margin:0;font-size:10px}
+  .phase-tag b{font-size:11px}
+  .metrics,.dodonts,.decision-list{grid-template-columns:minmax(0,1fr);gap:0}
+  .dodonts{gap:16px}
+  .final-box{padding:21px 19px}
+  .final-box p{font-size:14.5px}
+  .source-list{font-size:12.5px;padding-left:21px}
+  .table-wrap{margin-left:0;margin-right:0}
+  .back-top{right:15px;bottom:15px;width:36px;height:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* 打印 */
+@media print{
+  @page{margin:15mm 14mm}
+  body{background:#fff;color:#111;font-size:10.5pt;line-height:1.65}
+  .topbar,.sidebar,.scrim,.progress,.back-top,.chips,.tablist,.calc-controls,.skip-link{display:none!important}
+  .layout{display:block;width:100%}
+  .main{padding:0}
+  .report,.footer-inner{max-width:none}
+  .hero{margin-top:0;padding:27px 30px;grid-template-columns:1.3fr .7fr;gap:24px;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero h1{font-size:38pt}
+  .hero-deck{font-size:10.5pt}
+  .chapter{padding-top:26px}
+  .chapter-head,h2,h3,h4{break-after:avoid}
+  .table-wrap{overflow:visible;border:1px solid #999;background:#fff}
+  .table-wrap::before{display:none!important}
+  table{min-width:0!important;font-size:8.5pt}
+  th,td{padding:7px 8px}
+  .table-market tr[hidden],.table-coverage tr[hidden]{display:table-row!important}
+  tr,.phase,.verdict,.risk-cell,.arch,.final-box,.pullquote,.callout,.calc,.flow-strip,.figure{break-inside:avoid}
+  .arch,.hero,.hero-brief,.api-node,.arch-policy,.risk-cell,.final-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+  a.cite{border-color:#999;color:#333}
+  .calc{grid-template-columns:1fr}
+  .tab-panel[hidden]{display:none!important}
+  .footer-inner{margin-top:20px}
+}
+
+/* ==== AI 页面落地方案：独立配色与新增版式 ==== */
+:root{
+  --paper:#edf1ed;
+  --paper-deep:#e1e8e2;
+  --surface:#f8faf6;
+  --surface-strong:#eef2ed;
+  --ink:#14221e;
+  --ink-2:#2b3a34;
+  --muted:#617069;
+  --line:#d0d9d2;
+  --line-soft:#dfe6e0;
+  --line-strong:#b3c0b7;
+  --teal:#1c5b66;
+  --teal-deep:#113d45;
+  --teal-soft:#dcebee;
+  --accent:#b5502b;
+  --accent-deep:#8f3c1e;
+  --accent-soft:#f1ded4;
+  --ochre:#a98544;
+  --ochre-soft:#f1e9d8;
+  --shadow:0 18px 42px rgba(16,31,28,.10);
+}
+body{background:var(--paper)}
+.topbar{background:rgba(237,241,237,.94)}
+.hero{grid-template-columns:minmax(0,1.22fr) minmax(255px,.78fr);gap:28px;background:radial-gradient(circle at 90% 9%,rgba(196,154,90,.24),transparent 27%),radial-gradient(circle at 4% 100%,rgba(28,91,102,.62),transparent 44%),linear-gradient(135deg,#0b1d23 0%,#15323a 55%,#0f2326 100%)}
+.hero::before{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(45deg,transparent 49.6%,rgba(255,255,255,.03) 49.6%,rgba(255,255,255,.03) 50.4%,transparent 50.4%);background-size:46px 46px,46px 46px,92px 92px}
+.hero h1 span{color:#e6b675}
+.hero-deck strong{color:#fff3df}
+.arch-core-node.registry{background:#dcebee;border-color:#aac8ce}
+.page-stack{position:relative;z-index:1;min-height:294px;align-self:center}
+.stack-caption{position:absolute;left:0;top:-30px;display:flex;align-items:center;gap:7px;color:#b8ccc4;font-family:var(--mono);font-size:9px;line-height:1.5;letter-spacing:.04em}
+.stack-caption::before{width:6px;height:6px;border-radius:50%;background:var(--ochre);content:""}
+.mock-page{overflow:hidden;border:1px solid #d8d0bf;border-radius:3px;background:#f8f3e8;color:#18231f;box-shadow:10px 12px 0 rgba(4,16,14,.24)}
+.mock-page.list{width:100%}
+.mock-page.form{position:absolute;right:-8px;bottom:-30px;width:68%;transform:rotate(2.2deg)}
+.mock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #d8cfbf;background:#f2ebdc}
+.mock-head b{font-size:11px;font-weight:700;line-height:1.4}
+.mock-head em{font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.03em;color:#8a6a34;white-space:nowrap}
+.mock-body{padding:10px 12px 12px}
+.mock-row{display:grid;grid-template-columns:1.25fr .9fr .6fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(130,112,86,.2)}
+.mock-row:last-of-type{border-bottom:0}
+.mock-bar{height:5px;border-radius:2px;background:#d9d2c4}
+.mock-bar.dark{background:#9f998a}
+.mock-bar.short{width:62%}
+.mock-status{display:inline-block;width:44px;height:15px;border-radius:99px;background:#dce9df;color:#2c6652;font-size:8px;line-height:15px;text-align:center;font-weight:700}
+.mock-status.warm{background:#f3e3cf;color:#835b23}
+.mock-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mock-field span{display:block;margin-bottom:3px;color:#8a806d;font-size:8px;line-height:1.4}
+.mock-input{display:block;height:18px;border:1px solid #d7cdba;border-radius:2px;background:#fffaf0}
+.mock-input.tall{height:29px}
+.mock-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.mock-actions.left{justify-content:flex-start}
+.mock-btn{display:inline-block;padding:4px 8px;border-radius:2px;background:var(--accent);color:#fff7e9;font-size:8px;font-weight:700;line-height:1.4;white-space:nowrap}
+.mock-btn.ghost{border:1px solid #cdbfa7;background:transparent;color:#6e6048}
+.flow-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:22px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.flow-step{padding:15px 13px;border-left:1px solid var(--line)}
+.flow-step:first-child{border-left:0;padding-left:0}
+.flow-step .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #d6c3ae;border-radius:50%;color:var(--accent-deep);font-family:var(--mono);font-size:10px;font-weight:700;line-height:1}
+.flow-step h4{margin:8px 0 4px;font-size:14.5px;line-height:1.5}
+.flow-step p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.lede-tight{max-width:900px;color:var(--ink-2);font-size:16.5px;line-height:1.82}
+.x-note{color:var(--muted);font-size:12.5px;line-height:1.7}
+.kicker-small{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;color:var(--teal);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;line-height:1.5}
+.kicker-small::before{width:16px;height:1px;background:var(--teal);content:""}
+@media (max-width:860px){
+  .page-stack{display:none}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .flow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow-step{border-left:1px solid var(--line);padding:13px 13px 13px 0}
+  .flow-step:nth-child(odd){border-left:0;padding-left:0}
+  .flow-step:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .flow-steps{grid-template-columns:minmax(0,1fr)}
+  .flow-step,.flow-step:nth-child(odd){border-left:0;padding:12px 0;border-top:1px solid var(--line)}
+  .flow-step:first-child{border-top:0}
+  .flow-step:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media print{
+  .page-stack{display:none!important}
+  .hero{grid-template-columns:minmax(0,1fr)!important}
+}
+
+
+/* ==== 半径修订：只做无实体表 ==== */
+.hero-copy h1{font-size:clamp(45px,5.1vw,72px)}
+.hero-deck{max-width:660px}
+.stack-caption{top:-28px}
+@media (max-width:860px){.page-stack{display:none}}
+@media print{.page-stack{display:none!important}.hero{grid-template-columns:minmax(0,1fr)!important}}
+
+
+
+
+
+
+/* ==== 简明版：更紧凑的章节节奏 ==== */
+.chapter{padding-top:62px}
+.hero-copy h1{font-size:clamp(42px,5vw,68px)}
+.hero-deck{max-width:680px}
+.verdicts{gap:0 28px}
+@media print{.chapter{padding-top:24px}}
+
+/* ==== 界面设计稿：内嵌的静态原型，不是运行截图 ==== */
+.design-gallery{display:grid;gap:26px;margin:26px 0 6px}
+.cpd-shot{margin:0;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);box-shadow:0 16px 40px rgba(17,36,32,.10)}
+.cpd-shot figcaption{padding:14px 18px 16px;background:var(--surface);border-top:1px solid var(--line);font-size:13px;line-height:1.68;color:var(--ink-2)}
+.cpd-shot figcaption b{display:block;margin-bottom:3px;color:var(--ink);font-family:var(--serif);font-size:17px;letter-spacing:.02em}
+.cpd-shot figcaption em{font-style:normal;color:var(--accent);font-family:var(--mono);font-size:11px;letter-spacing:.08em;margin-right:8px}
+.cpd-window{background:#eef2f4}
+.cpd-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.cpd-topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:900px;padding:10px 16px;background:#103b3b;color:#eaf3ef;font-size:12px}
+.cpd-brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.04em}
+.cpd-brand i{display:inline-block;width:17px;height:17px;border:1.5px solid #f0c08b;border-radius:3px;position:relative}
+.cpd-brand i:after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;border:1.5px solid #8cd0bc;border-radius:2px;background:#103b3b}
+.cpd-brand small{font-weight:400;color:#a8c7c0;margin-left:2px;letter-spacing:0}
+.cpd-user{display:flex;align-items:center;gap:8px;color:#b8d1ca}
+.cpd-avatar{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e7b782;color:#103b3b;font-size:10px;font-weight:700}
+.cpd-topbar .cpd-top-actions{display:flex;gap:14px;color:#8fb5ad;font-size:11px}
+.cpd-app{display:grid;grid-template-columns:174px minmax(0,1fr);min-width:900px;background:#f2f5f5;color:#263633;font-size:12px;line-height:1.5}
+.cpd-nav{padding:17px 10px 18px;background:#fbfcfc;border-right:1px solid #d9e3e1}
+.cpd-nav-title{padding:0 9px 7px;color:#91a29d;font-size:10px;letter-spacing:.12em;font-family:var(--mono)}
+.cpd-nav-item{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:4px;color:#60736f}
+.cpd-nav-item b{font-weight:400}
+.cpd-nav-item.on{background:#dff0eb;color:#155d56;font-weight:700}
+.cpd-nav-item.on:after{content:"";width:5px;height:5px;border-radius:50%;background:#1e7d70}
+.cpd-nav-gap{height:16px}
+.cpd-main{min-width:0;padding:17px 20px 18px}
+.cpd-form-main{max-width:820px;margin:0 auto}
+.cpd-crumb{color:#8b9b97;font-size:10px;letter-spacing:.02em;margin-bottom:5px}
+.cpd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:13px}
+.cpd-head h4{margin:0;color:#1e302d;font-family:var(--serif);font-size:21px;letter-spacing:.01em;line-height:1.3}
+.cpd-head p{margin:4px 0 0;color:#83938f;font-size:11px}
+.cpd-head .cpd-head-actions{display:flex;gap:8px;align-items:center;flex:none}
+.cpd-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;border:1px solid #cedbd7;border-radius:4px;background:#fff;color:#51635f;font-size:11px;white-space:nowrap}
+.cpd-btn.primary{border-color:#1d6a61;background:#1d6a61;color:#fff}
+.cpd-btn.warm{border-color:#d4a172;background:#fff7ef;color:#9a602e}
+.cpd-filter{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:11px 12px;margin-bottom:12px;border:1px solid #dbe4e1;border-radius:5px;background:#fff}
+.cpd-field{display:flex;flex-direction:column;gap:4px;min-width:80px;color:#83948f;font-size:10px}
+.cpd-field > span{display:block}
+.cpd-input{display:flex;align-items:center;min-height:27px;box-sizing:border-box;padding:4px 8px;border:1px solid #d5dfdc;border-radius:3px;background:#fbfdfd;color:#354944;font-size:11px;white-space:nowrap}
+.cpd-input.select:after{content:"⌄";margin-left:12px;color:#91a29d}
+.cpd-input.wide{min-width:160px}
+.cpd-filter .cpd-filter-actions{display:flex;gap:7px;margin-left:auto}
+.cpd-table-wrap{border:1px solid #dbe4e1;border-radius:5px;overflow:hidden;background:#fff}
+.cpd-table{width:100%;border-collapse:collapse;table-layout:auto}
+.cpd-table th{padding:9px 10px;border-bottom:1px solid #e3eae8;background:#f7faf9;color:#849690;font-weight:500;font-size:10px;text-align:left;white-space:nowrap}
+.cpd-table td{padding:10px;border-bottom:1px solid #edf1ef;color:#4d615c;font-size:11px;white-space:nowrap}
+.cpd-table tr:last-child td{border-bottom:0}
+.cpd-table td.strong{color:#233733;font-weight:700}
+.cpd-table .num{color:#324742;font-variant-numeric:tabular-nums}
+.cpd-status{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;font-size:10px;background:#eef8f4;color:#287767}
+.cpd-status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.cpd-status.warm{background:#fff3e6;color:#a4642d}
+.cpd-status.gray{background:#f0f3f4;color:#7d8c89}
+.cpd-ops{display:flex;gap:7px;color:#26796e;font-size:10px}
+.cpd-ops span{white-space:nowrap}
+.cpd-ops .danger{color:#b06a55}
+.cpd-table-foot{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-top:1px solid #e7efec;color:#8b9b97;font-size:10px}
+.cpd-pager{display:flex;gap:5px;align-items:center}
+.cpd-pager span{padding:2px 6px;border:1px solid #dbe4e1;border-radius:3px;background:#fff;color:#73847f}
+.cpd-pager .on{border-color:#1f7469;color:#1f7469;background:#eaf6f2}
+.cpd-card{border:1px solid #dbe4e1;border-radius:5px;background:#fff;padding:15px 16px}
+.cpd-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 18px}
+.cpd-form-grid .full{grid-column:1 / -1}
+.cpd-form-item{display:flex;flex-direction:column;gap:5px}
+.cpd-form-item label{font-size:10px;color:#73847f}
+.cpd-form-item label i{font-style:normal;color:#c8734e;margin-left:2px}
+.cpd-form-item .cpd-input{min-height:31px;font-size:12px}
+.cpd-form-item textarea{display:block;box-sizing:border-box;min-height:64px;padding:8px;border:1px solid #d5dfdc;border-radius:3px;background:#fbfdfd;color:#526660;font:12px/1.6 inherit;resize:none}
+.cpd-upload{display:flex;align-items:center;gap:8px;padding:8px;border:1px dashed #cfdbd7;border-radius:3px;color:#889993;font-size:11px}
+.cpd-upload b{font-weight:500;color:#236f66}
+.cpd-form-note{margin:13px 0 0;padding:10px 12px;border-left:3px solid #d6a16c;background:#fdf6ed;color:#8b7159;font-size:10px;line-height:1.7}
+.cpd-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.cpd-master{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.cpd-panel{border:1px solid #dbe4e1;border-radius:5px;background:#fff;overflow:hidden}
+.cpd-panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 11px;border-bottom:1px solid #e7efec;color:#304641;font-size:11px;font-weight:700}
+.cpd-panel-head small{font-weight:400;color:#91a29d;font-size:10px}
+.cpd-list{padding:6px}
+.cpd-list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px;border-radius:4px;color:#536762}
+.cpd-list-item small{display:block;margin-top:2px;color:#96a6a2;font-size:9px}
+.cpd-list-item.on{background:#e6f3ef;color:#175c55}
+.cpd-list-item.on small{color:#4f988e}
+.cpd-badge{display:inline-flex;padding:2px 6px;border-radius:3px;background:#edf4f2;color:#6a847e;font-size:9px;white-space:nowrap}
+.cpd-badge.green{background:#e4f4ed;color:#247566}
+.cpd-badge.orange{background:#fff1e3;color:#9a602e}
+.cpd-detail-head{padding:12px 13px 10px;border-bottom:1px solid #e7efec}
+.cpd-detail-head h5{margin:0;font-size:14px;color:#263b35;font-family:var(--serif)}
+.cpd-detail-head p{margin:4px 0 0;color:#8b9b97;font-size:10px}
+.cpd-rule{margin:11px 12px;padding:10px 11px;border:1px solid #e8ded1;border-radius:4px;background:#fdf8f2;color:#8e755c;font-size:10px;line-height:1.7}
+.cpd-rule code{display:block;margin-top:4px;color:#866243;font-family:var(--mono);font-size:10px;word-break:break-all}
+.cpd-fields .cpd-table th,.cpd-fields .cpd-table td{padding:8px 10px;font-size:10px}
+.cpd-dots{display:inline-flex;gap:4px;align-items:center;color:#3c897d;font-size:10px}
+.cpd-dots i{width:6px;height:6px;border-radius:50%;background:#9acdc0;display:inline-block}
+.cpd-dots.off{color:#a3b0ad}
+.cpd-dots.off i{background:#d5dddb}
+.cpd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cpd-kpi{padding:11px 12px;border:1px solid #dbe4e1;border-radius:5px;background:#fff}
+.cpd-kpi small{display:block;color:#8a9a96;font-size:10px}
+.cpd-kpi strong{display:block;margin-top:6px;color:#243a35;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.01em}
+.cpd-kpi > span{display:block;margin-top:4px;color:#8ca09a;font-size:9px}
+.cpd-kpi > span.up{color:#2e8977}
+.cpd-dash-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
+.cpd-chart{padding:12px 13px 11px}
+.cpd-chart h5,.cpd-mini h5{margin:0 0 10px;color:#324843;font-size:11px;font-weight:700}
+.cpd-bars{display:flex;align-items:flex-end;gap:9px;height:116px;padding:0 4px;border-bottom:1px solid #dfe8e5}
+.cpd-bar{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;color:#9aaba6;font-size:8px}
+.cpd-bar i{display:block;width:70%;border-radius:3px 3px 0 0;background:linear-gradient(#6fb9aa,#2f8175)}
+.cpd-bar:nth-child(3n) i{background:linear-gradient(#f0c28e,#c8874f)}
+.cpd-bar b{font-weight:400;color:#91a29d;font-size:8px}
+.cpd-legend{display:flex;gap:12px;margin-top:9px;color:#8c9d98;font-size:9px}
+.cpd-legend i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#4b9f91}
+.cpd-legend .warm i{background:#d59a60}
+.cpd-mini .cpd-table td,.cpd-mini .cpd-table th{padding:7px 7px;font-size:10px}
+.cpd-note-line{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#91a29d;font-size:10px}
+.cpd-note-line b{font-weight:500;color:#47746d}
+@media (max-width:760px){
+  .cpd-shot figcaption{font-size:12px}
+  .design-gallery{gap:20px}
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="回到报告开头">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="11" height="11" stroke="currentColor" stroke-width="2"/>
+        <rect x="18" y="16" width="11" height="11" stroke="currentColor" stroke-width="2"/>
+        <path d="M14 10.5h9M9 16v7" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="23" cy="10.5" r="2" fill="var(--accent)"/>
+      </svg>
+      <strong>NewLife.Cube</strong>
+      <span class="brand-sub">魔方智页 · 简明方案</span>
+    </a>
+    <div class="top-actions">
+      <span class="top-date">2026.12.31</span>
+      <button class="btn-ghost" id="printBtn" type="button" aria-label="打印或导出 PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6"/></svg>
+        <span class="print-label">打印 / PDF</span>
+      </button>
+      <button class="btn-ghost menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false">目录</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="报告目录">
+    <div class="sidebar-inner">
+      <p class="toc-label">CONTENTS <span>目录</span></p>
+      <nav class="toc" id="toc" aria-label="章节导航">
+        <a href="#summary"><b>00</b><span>结论 · 页面优先</span></a>
+        <a href="#design"><b>01</b><span>界面设计</span></a>
+        <a href="#standard"><b>02</b><span>标准模式与权限</span></a>
+        <a href="#data"><b>03</b><span>数据与查询模型</span></a>
+        <a href="#security"><b>04</b><span>SQL、看板与安全</span></a>
+        <a href="#roadmap"><b>05</b><span>路线与进度</span></a>
+      </nav>
+      <div class="sidebar-note">
+        <p><span>阅读</span>约 6–8 分钟</p>
+        <p><span>版本</span>2026-12-31 · 简明版</p>
+        <p><span>设计稿</span>4 张界面示意</p>
+      </div>
+    </div>
+  </aside>
+  <button class="scrim" id="scrim" type="button" aria-label="关闭目录" tabindex="-1"></button>
+  <main id="main" class="main">
+    <article class="report">
+      <section class="hero" id="top" aria-labelledby="report-title">
+        <div class="hero-copy">
+          <p class="hero-kicker">NEWLIFE.CUBE · 魔方智页 CUBEPAGE · 简明方案</p>
+          <h1 id="report-title">无实体表，<br><span>标准页面优先</span></h1>
+          <p class="hero-deck">没有实体类、没有 Controller 的无实体表才进智页。标准模式复用官方页面与权限体系，像实体控制器一样维护菜单和查看/新增/修改/删除权限；SQL 查询、看板与自定义 HTML 各自分层。</p>
+          <div class="hero-tags" aria-label="方案关键词">
+            <span class="hero-tag">只做无实体表</span>
+            <span class="hero-tag">标准渲染</span>
+            <span class="hero-tag">菜单与 CRUD 权限</span>
+            <span class="hero-tag">SQL 参数化</span>
+          </div>
+        </div>
+        <aside class="hero-brief" aria-label="结论速览">
+          <div class="brief-head"><b>结论速览</b><span>READ FIRST</span></div>
+          <dl>
+            <div class="brief-row"><dt>对象</dt><dd>仅无实体、无 Controller 的表</dd></div>
+            <div class="brief-row"><dt>默认</dt><dd>元数据渲染，与实体页同款</dd></div>
+            <div class="brief-row"><dt>权限</dt><dd>菜单 + 增删改查权限</dd></div>
+            <div class="brief-row"><dt>查询</dt><dd>SQL 放 ModelQuery，看板组合多条查询</dd></div>
+            <div class="brief-row"><dt>特例</dt><dd>自定义 HTML 后置，沙箱与审批</dd></div>
+          </dl>
+          <p class="brief-foot">现有实体不进智页；AI 只辅助元数据或生成特例页面。</p>
+        </aside>
+        <div class="hero-meta">
+          <span>2026 年 12 月 31 日</span>
+          <span>简明版 · 决策与设计稿</span>
+          <span>含 4 张界面设计稿</span>
+          <span>本文为方案建议，不含性能实测</span>
+        </div>
+      </section>
+
+      <section class="chapter" id="summary" aria-labelledby="summary-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">00</span>
+          <div>
+            <p class="eyebrow">Decision summary</p>
+            <h2 id="summary-title">结论：标准页面优先，SQL 与看板分层</h2>
+          </div>
+        </header>
+        <p class="lead">这版只留下六个决定：<strong>无实体表用标准页，接入魔方的菜单和权限；SQL 模板与看板单独建模；自定义 HTML 放到最后。</strong></p>
+        <div class="verdicts">
+          <article class="verdict support">
+            <div class="v-kicker">范围</div>
+            <h3>只做没有实体和控制器的表</h3>
+            <p>现有实体已有 Controller、Vue 菜单和标准页面，不再进入智页。旧版 AI 首版和旧实体模型表已从主线移除，当前以独立包和五张元数据表重新开始。</p>
+          </article>
+          <article class="verdict start">
+            <div class="v-kicker">标准模式</div>
+            <h3>和实体控制器页面对齐</h3>
+            <p>元数据生成与实体同构的数据表 <code>/meta</code>，官方 Vue 复用现有组件和主题；字段显示、搜索由 <code>ModelColumn</code> 定义。页面不是“缩简版”。</p>
+          </article>
+          <article class="verdict fix">
+            <div class="v-kicker">菜单与权限</div>
+            <h3>菜单可维护，增删改查可配置</h3>
+            <p>复用现有菜单和角色授权：每个资源登记一个菜单节点，动作映射查看/新增/修改/删除；服务端逐请求校验，不能只靠隐藏按钮。行级数据权限由 <code>ModelTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明。</p>
+          </article>
+          <article class="verdict support">
+            <div class="v-kicker">数据模型</div>
+            <h3>五张表，各管一件事</h3>
+            <p><code>ModelDatabase</code> 管连接，<code>ModelTable</code> 管表，<code>ModelColumn</code> 管字段；SQL 模板放 <code>ModelQuery</code>，看板放 <code>ModelPage</code>。不把连接、SQL 和字段塞进一张 <code>ModelTable</code>。</p>
+          </article>
+          <article class="verdict fix">
+            <div class="v-kicker">SQL 安全</div>
+            <h3>参数绑定，不做字符串替换</h3>
+            <p>模板只允许审计过的只读查询，值走数据库参数；排序、列名走白名单；只读账号、超时、最大行数；行/租户数据优先走标准引擎，避免 SQL 模板绕过权限。</p>
+          </article>
+          <article class="verdict start">
+            <div class="v-kicker">落地顺序</div>
+            <h3>先只读，再写入与查询，最后自定义 HTML</h3>
+            <p>已完成的只是基础：独立包、五张元数据表、连接同步和通用维护页。后续阶段 1 建标准数据表页，阶段 2 补写入、SQL 查询与看板，阶段 3 再做自定义 HTML 与 AI 建模。</p>
+          </article>
+        </div>
+        <div class="decision-line"><b>先确认</b><span>首批选 10–20 张无实体表、3 个真实场景；先把“同款页面 + 菜单权限 + 审计”验收通过，再扩大范围。普通无实体表的标准页，就是无实体表的“实体控制器页面”。</span></div>
+        <div class="callout"><span class="label">独立包与皮肤</span><p>智页后端独立为 <code>NewLife.Cube.SmartPage</code>，只依赖 <code>NewLife.Cube</code>，不依赖任何皮肤。UserCenter 引用它启用后端；<code>NewLife.Cube.Vue</code> 不引用该项目，负责提供 AutoPage 基础维护页和后续定制维护页。下游没有引用后端包时，这些菜单和页面不会出现；其它 SPA 皮肤实现了对应管理页，宿主同样可以引用后端包。</p></div>
+      </section>
+
+      <section class="chapter" id="design" aria-labelledby="design-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">01</span>
+          <div>
+            <p class="eyebrow">Interface design</p>
+            <h2 id="design-title">界面设计：四个关键画面</h2>
+          </div>
+        </header>
+        <p class="lead">下面是设计稿示意，不是当前系统截图。四张图展示：标准数据表页、标准表单页、魔方智页管理、查询看板。</p>
+        <div class="design-gallery">
+          <figure class="cpd-shot">
+            <div class="cpd-window" role="img" aria-label="设计稿 01：标准数据表页。左侧是魔方智页导航，主区域为供应商对账列表，包含筛选条件、查询与重置、导出与新增按钮、数据表格和分页。">
+              <div class="cpd-scroll">
+                <div class="cpd-topbar">
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-user"><span class="cpd-avatar">管</span>管理员 <span>·</span> 退出</div>
+                </div>
+                <div class="cpd-app">
+                  <nav class="cpd-nav">
+                    <div class="cpd-nav-title">业务页面</div>
+                    <span class="cpd-nav-item on"><b>供应商对账</b></span>
+                    <span class="cpd-nav-item"><b>采购订单</b></span>
+                    <span class="cpd-nav-item"><b>付款流水</b></span>
+                    <div class="cpd-nav-gap"></div>
+                    <div class="cpd-nav-title">智页管理</div>
+                    <span class="cpd-nav-item"><b>数据连接</b></span>
+                    <span class="cpd-nav-item"><b>数据表</b></span>
+                    <span class="cpd-nav-item"><b>字段</b></span>
+                    <span class="cpd-nav-item"><b>查询</b></span>
+                    <span class="cpd-nav-item"><b>页面</b></span>
+                  </nav>
+                  <div class="cpd-main">
+                    <div class="cpd-crumb">魔方智页 / 供应商对账</div>
+                    <div class="cpd-head">
+                      <div>
+                        <h4>供应商对账</h4>
+                        <p>标准数据表页 · 与实体控制器页面同款</p>
+                      </div>
+                      <div class="cpd-head-actions"><span class="cpd-btn">导出</span><span class="cpd-btn primary">＋ 新增</span></div>
+                    </div>
+                    <div class="cpd-filter">
+                      <div class="cpd-field"><span>账期</span><span class="cpd-input">2026-12</span></div>
+                      <div class="cpd-field"><span>供应商</span><span class="cpd-input select">全部</span></div>
+                      <div class="cpd-field"><span>状态</span><span class="cpd-input select">未对账</span></div>
+                      <div class="cpd-field"><span>关键字</span><span class="cpd-input wide">供应商名称 / 对账单号</span></div>
+                      <div class="cpd-filter-actions"><span class="cpd-btn primary">查询</span><span class="cpd-btn">重置</span></div>
+                    </div>
+                    <div class="cpd-table-wrap">
+                      <table class="cpd-table">
+                        <thead>
+                          <tr><th>供应商</th><th>账期</th><th>应付金额</th><th>差异金额</th><th>状态</th><th>更新日期</th><th>操作</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td class="strong">华东供应链</td><td>2026-12</td><td class="num">¥128,600.00</td><td class="num">¥1,280.00</td><td><span class="cpd-status warm">未对账</span></td><td>12-30 14:20</td><td><span class="cpd-ops"><span>详情</span><span>编辑</span><span class="danger">删除</span></span></td></tr>
+                          <tr><td class="strong">北辰物流</td><td>2026-12</td><td class="num">¥86,420.00</td><td class="num">¥0.00</td><td><span class="cpd-status">已核对</span></td><td>12-30 13:05</td><td><span class="cpd-ops"><span>详情</span><span>编辑</span><span class="danger">删除</span></span></td></tr>
+                          <tr><td class="strong">云杉包装</td><td>2026-11</td><td class="num">¥42,300.00</td><td class="num">¥360.00</td><td><span class="cpd-status warm">未对账</span></td><td>12-29 17:42</td><td><span class="cpd-ops"><span>详情</span><span>编辑</span><span class="danger">删除</span></span></td></tr>
+                          <tr><td class="strong">远山电子</td><td>2026-11</td><td class="num">¥213,800.00</td><td class="num">¥2,150.00</td><td><span class="cpd-status gray">待复核</span></td><td>12-29 11:18</td><td><span class="cpd-ops"><span>详情</span><span>编辑</span><span class="danger">删除</span></span></td></tr>
+                        </tbody>
+                      </table>
+                      <div class="cpd-table-foot"><span>共 128 条 · 每页 20 条</span><span class="cpd-pager"><span>上一页</span><span class="on">1</span><span>2</span><span>3</span><span>下一页</span></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption><em>DESIGN 01</em><b>标准数据表页 · 列表与搜索</b>菜单、查看/新增/修改/删除权限来自魔方；显示哪些字段、哪些字段可搜索，由 <code>ModelColumn</code> 配置；行级数据范围由 <code>ModelTable</code> 声明并由引擎执行。</figcaption>
+          </figure>
+
+          <figure class="cpd-shot">
+            <div class="cpd-window" role="img" aria-label="设计稿 02：标准表单页。编辑供应商对账记录，包含供应商、账期、金额、状态、差异说明和附件字段，底部为取消与保存按钮。">
+              <div class="cpd-scroll">
+                <div class="cpd-topbar">
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
+                </div>
+                <div class="cpd-app" style="grid-template-columns:1fr">
+                  <div class="cpd-main">
+                    <div class="cpd-form-main">
+                      <div class="cpd-crumb">魔方智页 / 供应商对账 / 编辑</div>
+                      <div class="cpd-head">
+                        <div><h4>编辑对账记录</h4><p>标准表单页 · 字段由 ModelColumn 元数据生成</p></div>
+                        <div class="cpd-head-actions"><span class="cpd-btn">取消</span><span class="cpd-btn primary">保存</span></div>
+                      </div>
+                      <div class="cpd-card">
+                        <div class="cpd-form-grid">
+                          <div class="cpd-form-item"><label>供应商<i>*</i></label><span class="cpd-input select">华东供应链</span></div>
+                          <div class="cpd-form-item"><label>账期<i>*</i></label><span class="cpd-input select">2026-12</span></div>
+                          <div class="cpd-form-item"><label>应付金额<i>*</i></label><span class="cpd-input">128,600.00</span></div>
+                          <div class="cpd-form-item"><label>差异金额</label><span class="cpd-input">1,280.00</span></div>
+                          <div class="cpd-form-item"><label>状态</label><span class="cpd-input select">未对账</span></div>
+                          <div class="cpd-form-item"><label>更新日期</label><span class="cpd-input">2026-12-30 14:20</span></div>
+                          <div class="cpd-form-item full"><label>差异说明</label><textarea>运费差异 1,280.00 元，待采购确认。</textarea></div>
+                          <div class="cpd-form-item full"><label>附件</label><span class="cpd-upload"><b>＋ 上传附件</b> 对账单_2026-12.pdf 等 2 个文件</span></div>
+                        </div>
+                        <div class="cpd-form-note">保存时执行行级权限校验；主键、审计字段和未授权字段不参与写入。删除、批量等动作使用同一套权限。</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption><em>DESIGN 02</em><b>标准表单页 · 新增 / 编辑</b>字段类型、必填、只读、枚举和引用由 <code>ModelColumn</code> 决定；首期先只读，写入护栏完成后逐动作开放新增、修改和删除。</figcaption>
+          </figure>
+
+          <figure class="cpd-shot">
+            <div class="cpd-window" role="img" aria-label="设计稿 03：魔方智页管理界面。左侧为数据连接、数据表、字段、查询、页面导航，中间是数据表列表，右侧是供应商对账的字段和行级权限配置。">
+              <div class="cpd-scroll">
+                <div class="cpd-topbar">
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页 · 管理</small></div>
+                  <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
+                </div>
+                <div class="cpd-app">
+                  <nav class="cpd-nav">
+                    <div class="cpd-nav-title">元数据</div>
+                    <span class="cpd-nav-item"><b>数据连接</b><span class="cpd-badge">3</span></span>
+                    <span class="cpd-nav-item on"><b>数据表</b><span class="cpd-badge">5</span></span>
+                    <span class="cpd-nav-item"><b>字段</b><span class="cpd-badge">42</span></span>
+                    <span class="cpd-nav-item"><b>查询</b><span class="cpd-badge">3</span></span>
+                    <span class="cpd-nav-item"><b>页面</b><span class="cpd-badge">2</span></span>
+                    <div class="cpd-nav-gap"></div>
+                    <div class="cpd-nav-title">说明</div>
+                    <span class="cpd-nav-item"><b>自动连接</b><span class="cpd-badge green">同步</span></span>
+                    <span class="cpd-nav-item"><b>手工连接</b><span class="cpd-badge orange">加密</span></span>
+                  </nav>
+                  <div class="cpd-main">
+                    <div class="cpd-crumb">魔方智页 / 数据表</div>
+                    <div class="cpd-head">
+                      <div><h4>数据表</h4><p>魔方智页的五张元数据表 · 定制维护页设计稿</p></div>
+                      <div class="cpd-head-actions"><span class="cpd-btn primary">＋ 新增数据表</span></div>
+                    </div>
+                    <div class="cpd-master">
+                      <div class="cpd-panel">
+                        <div class="cpd-panel-head">表列表 <small>按连接</small></div>
+                        <div class="cpd-list">
+                          <span class="cpd-list-item on"><span><b>供应商对账</b><small>erp · 已启用</small></span><span class="cpd-badge green">标准</span></span>
+                          <span class="cpd-list-item"><span><b>采购订单</b><small>erp · 已启用</small></span></span>
+                          <span class="cpd-list-item"><span><b>付款流水</b><small>erp · 已启用</small></span></span>
+                          <span class="cpd-list-item"><span><b>成本中心</b><small>手工连接 · hr</small></span></span>
+                          <span class="cpd-list-item"><span><b>库存快照</b><small>erp · 只读</small></span></span>
+                        </div>
+                      </div>
+                      <div class="cpd-panel">
+                        <div class="cpd-detail-head"><h5>供应商对账 <span class="cpd-badge green">启用</span></h5><p>数据连接：erp · 表名：fin_supplier_recon</p></div>
+                        <div class="cpd-rule">行级权限（ModelTable）<code>TenantId = {#TenantId} and OwnerId = {#userId}</code>系统角色豁免：财务主管；列表、详情、导出一致执行。</div>
+                        <div class="cpd-panel-head">字段 <small>6 个字段</small><span class="cpd-btn">＋ 新增字段</span></div>
+                        <div class="cpd-fields">
+                          <table class="cpd-table">
+                            <thead><tr><th>字段</th><th>类型</th><th>配置</th><th>列表</th><th>搜索</th><th>操作</th></tr></thead>
+                            <tbody>
+                              <tr><td class="strong">供应商</td><td>varchar(100)</td><td>必填</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots"><i></i><i></i></span>支持</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                              <tr><td class="strong">账期</td><td>varchar(7)</td><td>必填</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots off"><i></i><i></i></span>关闭</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                              <tr><td class="strong">应付金额</td><td>decimal(18,2)</td><td>只读</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots off"><i></i><i></i></span>关闭</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                              <tr><td class="strong">差异金额</td><td>decimal(18,2)</td><td>只读</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots off"><i></i><i></i></span>关闭</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                              <tr><td class="strong">状态</td><td>enum</td><td>必填</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots"><i></i><i></i></span>支持</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                              <tr><td class="strong">更新日期</td><td>datetime</td><td>只读</td><td><span class="cpd-dots"><i></i><i></i></span>显示</td><td><span class="cpd-dots off"><i></i><i></i></span>关闭</td><td><span class="cpd-ops"><span>编辑</span></span></td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cpd-note-line"><span>五张元数据表：数据连接、数据表、字段、查询、页面</span><b>连接自动同步只保存连接名；手工连接保存连接串</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption><em>DESIGN 03</em><b>魔方智页管理 · 数据表与字段</b>数据连接、数据表、字段、查询、页面分别维护，基础页可由 AutoPage 动态渲染；这种更好用的定制维护页面由 Vue 皮肤提供，后端能力在 <code>NewLife.Cube.SmartPage</code>。</figcaption>
+          </figure>
+
+          <figure class="cpd-shot">
+            <div class="cpd-window" role="img" aria-label="设计稿 04：供应商对账看板。包含账期与供应商筛选、四个指标卡、近六个月差异金额柱状图、差异金额前三的表格，由多条只读查询组成。">
+              <div class="cpd-scroll">
+                <div class="cpd-topbar">
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
+                </div>
+                <div class="cpd-app" style="grid-template-columns:1fr">
+                  <div class="cpd-main">
+                    <div class="cpd-crumb">魔方智页 / 看板 / 供应商对账看板</div>
+                    <div class="cpd-head">
+                      <div><h4>供应商对账看板</h4><p>只读 · 3 条查询 · 最近更新 10:32</p></div>
+                      <div class="cpd-head-actions"><span class="cpd-btn">刷新数据</span></div>
+                    </div>
+                    <div class="cpd-filter">
+                      <div class="cpd-field"><span>账期</span><span class="cpd-input">2026-12</span></div>
+                      <div class="cpd-field"><span>供应商</span><span class="cpd-input select">全部供应商</span></div>
+                      <div class="cpd-filter-actions"><span class="cpd-btn primary">查询</span><span class="cpd-btn">重置</span></div>
+                    </div>
+                    <div class="cpd-kpis">
+                      <div class="cpd-kpi"><small>本期应付金额</small><strong>¥1,284,500</strong><span class="up">较上月 +6.2%</span></div>
+                      <div class="cpd-kpi"><small>未对账</small><strong>23 笔</strong><span>待采购确认</span></div>
+                      <div class="cpd-kpi"><small>差异率</small><strong>1.8%</strong><span class="up">较上月 -0.4%</span></div>
+                      <div class="cpd-kpi"><small>已核对</small><strong>82%</strong><span>105 / 128 笔</span></div>
+                    </div>
+                    <div class="cpd-dash-grid">
+                      <div class="cpd-card cpd-chart">
+                        <h5>近 6 个月差异金额</h5>
+                        <div class="cpd-bars">
+                          <div class="cpd-bar"><i style="height:38%"></i><b>07</b></div>
+                          <div class="cpd-bar"><i style="height:55%"></i><b>08</b></div>
+                          <div class="cpd-bar"><i style="height:47%"></i><b>09</b></div>
+                          <div class="cpd-bar"><i style="height:68%"></i><b>10</b></div>
+                          <div class="cpd-bar"><i style="height:58%"></i><b>11</b></div>
+                          <div class="cpd-bar"><i style="height:78%"></i><b>12</b></div>
+                        </div>
+                        <div class="cpd-legend"><span><i></i>差异金额</span><span class="warm"><i></i>本期最高</span></div>
+                      </div>
+                      <div class="cpd-card cpd-mini">
+                        <h5>差异金额 TOP 3</h5>
+                        <table class="cpd-table">
+                          <thead><tr><th>供应商</th><th>差异金额</th></tr></thead>
+                          <tbody>
+                            <tr><td class="strong">远山电子</td><td class="num">¥2,150</td></tr>
+                            <tr><td class="strong">华东供应链</td><td class="num">¥1,280</td></tr>
+                            <tr><td class="strong">云杉包装</td><td class="num">¥360</td></tr>
+                          </tbody>
+                        </table>
+                        <div class="cpd-table-foot"><span>查询：差异汇总</span><span class="cpd-badge green">只读</span></div>
+                      </div>
+                    </div>
+                    <div class="cpd-note-line"><span>页面权限：财务 / 采购；查询参数由服务端绑定</span><b>看板 = 1 个 ModelPage + 多条 ModelQuery</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption><em>DESIGN 04</em><b>查询看板 · 多条只读查询</b>看板是 <code>ModelPage</code>，可组合多条 <code>ModelQuery</code>（可来自不同连接）；页面和查询分别授权，参数必须绑定，SQL 结构走白名单。看板不是 <code>ModelTable</code>。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="standard" aria-labelledby="standard-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">02</span>
+          <div>
+            <p class="eyebrow">Standard pages</p>
+            <h2 id="standard-title">标准模式：对齐实体控制器页面</h2>
+          </div>
+        </header>
+        <p class="lead">普通关联数据表的智页，不应只是“只读列表”。它的目标形态和实体控制器页面一样：<strong>有菜单、有查看/新增/修改/删除权限，有列表、搜索、表单和详情</strong>；只是页面由数据表元数据驱动。首期先开放只读，写入护栏完成后逐动作启用。</p>
+        <ul class="check-list">
+          <li><strong>页面与字段。</strong>列表显示哪些字段、哪些字段可搜索、排序、宽度、枚举、引用、必填、只读，全部由 <code>ModelColumn</code> 定义。列表、搜索、详情、新增、编辑、删除都走同一套数据表元数据。</li>
+          <li><strong>菜单。</strong>复用魔方现有菜单表。五张元数据表的维护页已登记在“魔方智页”区域（<code>/SmartPage/ModelDatabase</code> 等）；标准数据表页也沿用同一套菜单和角色模型，不另造一套菜单。</li>
+          <li><strong>权限。</strong>菜单和查看、新增、修改、删除动作权限由魔方提供；行级数据权限由 <code>ModelTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明，标准页引擎必须在列表、详情、导出、修改和删除中统一执行。字段显示与敏感脱敏由 <code>ModelColumn</code> 负责。</li>
+          <li><strong>渲染。</strong>数据表 <code>/meta</code> 与实体 <code>/meta</code> 保持同构；官方 Vue 直接复用 <code>AutoPage</code>、<code>CubeTable</code>、<code>FormContent</code> 和主题。验收看“同组件、同风格、同交互”。</li>
+          <li><strong>AI 的位置。</strong>标准模式只让 AI 建议显示名、说明、枚举、引用、默认展示和搜索项；人工接受后保存并审计。AI 不写标准页 HTML。</li>
+        </ul>
+
+        <h3>四类页面，不要混为一类</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="四类页面及权限对比，可横向滚动">
+          <table class="table-origin">
+            <caption class="sr-only">标准资源页、SQL 查询页、看板页与自定义 HTML 的区别</caption>
+            <colgroup><col style="width:16%"><col style="width:36%"><col style="width:28%"><col style="width:20%"></colgroup>
+            <thead><tr><th scope="col">页面</th><th scope="col">数据与定义</th><th scope="col">权限</th><th scope="col">首期</th></tr></thead>
+            <tbody>
+              <tr><td>标准资源页</td><td><code>ModelTable</code> + <code>ModelColumn</code>；默认查询由元数据生成</td><td>资源菜单 + 查看/新增/修改/删除</td><td>阶段 1 只读；阶段 2 写入</td></tr>
+              <tr><td>SQL 查询页</td><td><code>ModelPage</code> + 1 条 <code>ModelQuery</code></td><td>页面 + 查询权限；只读</td><td>阶段 2</td></tr>
+              <tr><td>看板页</td><td><code>ModelPage</code> + N 条 <code>ModelQuery</code></td><td>页面权限 + 各查询权限；只读</td><td>阶段 2</td></tr>
+              <tr><td>自定义 HTML</td><td><code>ModelPage</code> 特例；AI 设计页面</td><td>页面审批 + 动作白名单；独立沙箱</td><td>阶段 3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><span class="label">标准页与自定义页的权限不一样</span><p>标准资源页像实体控制器，有菜单和增删改查权限；SQL 查询页、看板是只读页面，配置页面级与查询级权限；自定义 HTML 更特殊，需要沙箱、消息桥和审批，不套用 CRUD 权限。</p></div>
+      </section>
+
+      <section class="chapter" id="data" aria-labelledby="data-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">03</span>
+          <div>
+            <p class="eyebrow">Data model</p>
+            <h2 id="data-title">数据与查询：五张表，各管一件事</h2>
+          </div>
+        </header>
+        <p class="lead">表只描述数据，查询和页面单独建模。<strong>不要用一张 <code>ModelTable</code> 同时承担连接、表、字段、SQL 和页面。</strong></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="五张元数据表的职责，可横向滚动">
+          <table class="table-origin">
+            <caption class="sr-only">魔方智页的五张核心元数据表</caption>
+            <colgroup><col style="width:16%"><col style="width:22%"><col style="width:62%"></colgroup>
+            <thead><tr><th scope="col">表</th><th scope="col">职责</th><th scope="col">关键内容</th></tr></thead>
+            <tbody>
+              <tr><td><code>ModelDatabase</code></td><td>数据库连接</td><td>启动时把 <code>DAL</code> 已注册的连接同步进来，<strong>只存连接名，不存连接串</strong>；手工连接才保存数据库类型与加密连接串（只写不读、密码字段脱敏）。手工连接在后续使用时通过 <code>DAL.AddConnStr(name, connStr, null, provider)</code> 动态注册；启动同步不覆盖手工连接。</td></tr>
+              <tr><td><code>ModelTable</code></td><td>数据表/视图</td><td><code>DatabaseId</code>、资源编码、物理表名、显示名、启用；<code>RowFilter</code>/<code>SystemRoles</code> 声明行级数据权限。不存 SQL 模板、菜单和动作权限。</td></tr>
+              <tr><td><code>ModelColumn</code></td><td>字段元数据</td><td><code>TableId</code>、字段名、显示名、类型、长度、<code>IsRequired</code>/<code>IsReadOnly</code>、显示/搜索/排序/宽度、敏感标记等；一个字段一行。</td></tr>
+              <tr><td><code>ModelQuery</code></td><td>只读 SQL 查询</td><td>所属页面、连接（可关联表）、SQL 模板、参数定义、结果字段、超时、最大行数、启用。参数用 <code>@name</code> 占位。</td></tr>
+              <tr><td><code>ModelPage</code></td><td>页面/看板</td><td>编码、名称、类型（查询页/看板/自定义）、路由、布局、启用；看板挂多条 <code>ModelQuery</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">同步规则：启动时只维护自动连接，不覆盖或删除手工记录；连接名唯一，手工连接不得覆盖已注册的自动连接。</p>
+        <ul class="plain-list">
+          <li><strong>为什么保留 <code>ModelColumn</code>。</strong>字段是独立对象：AI 可逐字段建议、人工逐项接受；显示/搜索、枚举/引用和字段级审计都要按字段落。字段配置不存 XML/JSON 大字段，JSON/XML 只作扩展或导出。</li>
+          <li><strong>为什么加 <code>ModelDatabase</code>。</strong>启动时从 <code>DAL</code> 自动发现已注册连接，把连接名同步进表；现成连接不需要再配置。<strong>只有手工连接才保存连接串</strong>，并在使用时通过 <code>DAL.AddConnStr</code> 动态加入 <code>DAL</code>。没有这层，每张表都会重复 <code>ConnName</code>/<code>DbType</code>，手工连接也没有落点。</li>
+          <li><strong>SQL 模板不放进 <code>ModelTable</code>。</strong>一张表可能有多条查询和多个页面，看板还必须组合多条查询。<code>ModelQuery</code> 独立后，参数、结果字段、超时、权限和审计都有落点；模板可按需复用。</li>
+          <li><strong>查询字段。</strong>标准资源页的显示和搜索配置来自 <code>ModelColumn</code>；SQL 查询/看板出现计算列时，在 <code>ModelQuery</code> 上定义自己的结果字段和搜索参数，不硬套物理 <code>ModelColumn</code>。</li>
+        </ul>
+        <div class="callout"><span class="label">审计</span><p>五张元数据表都开启修改审计，记录操作人、来源和字段级的“旧值 → 新值”。连接串/密码字段脱敏；AI 建议被接受、结构同步等写入也走统一审计入口。SQL 模板是安全资产，它的修改和发布必须审计。</p></div>
+        <p class="note">当前已完成：独立包、五张元数据表、启动连接同步、五个管理控制器与菜单、AutoPage 基础维护页、修改审计。标准数据表页引擎、SQL 执行、看板运行时和 Vue 定制维护页仍在后续阶段。</p>
+      </section>
+
+      <section class="chapter" id="security" aria-labelledby="security-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">04</span>
+          <div>
+            <p class="eyebrow">SQL &amp; boundaries</p>
+            <h2 id="security-title">SQL、看板与安全：模板受控，值参数化</h2>
+          </div>
+        </header>
+        <p class="lead">SQL 模板只用于标准元数据查询表达不了的只读场景和看板。核心原则是：<strong>模板由管理员维护；用户输入只作为参数值；SQL 结构由服务端白名单控制；数据库连接只读。</strong></p>
+        <ul class="check-list">
+          <li><strong>只读模板。</strong>只允许单条 <code>SELECT</code> 或 <code>WITH</code> 查询；拒绝多语句、DDL/DML、存储过程调用和危险函数。模板保存和发布时校验，执行时再检查；最终防线是只读数据库账号。</li>
+          <li><strong>参数绑定。</strong>模板里的 <code>@status</code>、<code>@keyword</code> 通过数据库参数绑定，不做字符串替换；<code>LIKE</code> 的通配符由服务端加并转义；<code>IN</code> 动态生成参数占位符；缺参数直接报错。</li>
+          <li><strong>结构白名单。</strong>可选条件只使用预先审核的静态 SQL 块；排序字段、返回字段和方向从白名单映射；不接受用户传入 SQL 片段、表达式或任意 <code>ORDER BY</code>。</li>
+          <li><strong>权限边界。</strong>页面权限 + 查询权限；结果字段按白名单输出。SQL 模板不会自动继承字段级/行级权限，所以带租户或行级限制的数据优先走标准资源引擎，或通过数据库视图/行级安全策略提供；不能让模板绕过权限。</li>
+          <li><strong>运行护栏。</strong>每条查询有超时、最大行数、分页和并发/成本限制；按查询配置缓存；前端不接触 SQL 文本和连接串。模板由管理员编辑、审核和发布，AI 可起草但不能自动发布。</li>
+          <li><strong>看板。</strong><code>ModelPage</code> 组合多条 <code>ModelQuery</code>，可以来自不同连接；每条查询独立配置权限、超时、最大行数和缓存，结果按块渲染；不在页面层做跨查询的数据库 join。</li>
+          <li><strong>自定义 HTML（后置）。</strong>独立沙箱 iframe、严格 CSP、宿主消息桥和动作白名单；页面无同源权限，不能直连外网；发布前人工审批，支持版本与回滚。不能把 AI 生成的页面直接嵌进魔方主页面。</li>
+        </ul>
+        <div class="callout warn"><span class="label">上线前的负向测试</span><p>用引号、注释、多语句、<code>UNION</code>、耗时函数和越权字段等样例验证 SQL 参数化；分别测试无菜单权限、越权动作、跨租户读取和未发布页面。SQL 模板与标准数据 API 分开验收。</p></div>
+      </section>
+
+      <section class="chapter" id="roadmap" aria-labelledby="roadmap-title">
+        <header class="chapter-head">
+          <span class="chapter-num" aria-hidden="true">05</span>
+          <div>
+            <p class="eyebrow">Roadmap</p>
+            <h2 id="roadmap-title">路线与存量处置：先标准页，后写入与查询</h2>
+          </div>
+        </header>
+        <p class="lead">分三段交付：<strong>先把标准资源页、菜单权限和审计做对；再补写入和 SQL 查询/看板；最后才做自定义 HTML。</strong></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="三阶段落地路线，可横向滚动">
+          <table class="table-risks">
+            <caption class="sr-only">魔方智页三阶段路线与退出标准</caption>
+            <colgroup><col style="width:18%"><col style="width:48%"><col style="width:34%"></colgroup>
+            <thead><tr><th scope="col">阶段</th><th scope="col">做什么</th><th scope="col">退出标准</th></tr></thead>
+            <tbody>
+              <tr><td><strong>阶段 1</strong><br>约 6–9 周</td><td>选 10–20 张无实体表 + 3 个场景；建立标准数据表页的 <code>/meta</code>、只读列表/搜索/详情 API，复用官方 Vue 页面；接入 Cube 菜单与查看权限（新增/修改/删除权限项先建好）；由 <code>ModelTable</code> 的行级规则统一过滤；接入 AI 元数据建议。</td><td>10–20 张无实体表可读；至少 3 个场景；与实体页同款验收；角色菜单权限正确；行级权限与越权测试通过；审计可回放；AI 建议可全部拒绝。</td></tr>
+              <tr><td><strong>阶段 2</strong><br>约 4–6 周</td><td>写入护栏（字段白名单、行/租户策略、乐观锁、幂等、事务边界、before/after 审计）→ 新增/修改/删除按动作开放；<code>ModelQuery</code>/<code>ModelPage</code> 的只读 SQL、查询字段和看板；手工连接按需解析。</td><td>至少 2 个标准表单场景；CRUD 权限按角色生效；看板至少 2 条查询；SQL 注入、越权和回滚负向测试通过。</td></tr>
+              <tr><td><strong>阶段 3</strong><br>下一季度</td><td>自定义 HTML 生产化：独立沙箱宿主、消息桥、CSP、审批、版本/回滚；AI 建模/DDL 另走审批。</td><td>至少 1 个自定义 HTML 页面通过安全评审（如确有需求）；未审批的生产 DDL 为零；AI 不自动发布。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>当前进度</h3>
+        <ul class="plain-list">
+          <li><strong>已完成基础。</strong>独立包 <code>NewLife.Cube.SmartPage</code>、五张元数据表、启动连接同步、五个管理控制器与自动菜单、AutoPage 基础维护页、<code>LogOnChange</code> 审计，以及元数据表单测。</li>
+          <li><strong>已移除。</strong>旧版 AI 首版、旧 <code>ModelTable</code>/<code>ModelColumn</code> 语义和旧实体扫描逻辑不再留在主线；不保留兼容层。UserCenter 已引用新包。</li>
+          <li><strong>还没做。</strong>标准数据表页面引擎、SQL 执行与看板运行时、Vue 定制维护页、AI 元数据建议和自定义 HTML 宿主，按阶段推进。</li>
+        </ul>
+
+        <h3>现在就可以拍板的五件事</h3>
+        <ol class="decision-list">
+          <li><b>首批范围：</b>10–20 张无实体、无 Controller 的数据表，3 个真实场景，谁认领？</li>
+          <li><b>菜单与权限：</b>标准资源菜单挂在哪一级，谁维护？查看/新增/修改/删除默认授予哪些角色？</li>
+          <li><b>写入边界：</b>哪些动作先开放？写入护栏和业务命令 API 的边界谁审批？</li>
+          <li><b>SQL 与看板：</b>哪些角色可以查看，谁审核和发布 SQL 模板？</li>
+          <li><b>投入与停手：</b>批准阶段 1 的投入；标准页仍需要大量前端改动或没人用时，先收窄场景，不转向“AI 写每页 HTML”。</li>
+        </ol>
+        <p class="note">周期是规划假设：以 2 名后端、1 名前端/全栈、1 名架构负责人，测试/安全/DBA 兼职，范围冻结为前提；真实排期按数据接口、菜单权限适配和元数据复杂度重估。首期验收看四件事：标准页覆盖、交付时间、持续使用、越权/审计事故是否为零。</p>
+      </section>
+
+      <footer class="footer-inner">
+        <p><b>魔方智页</b>｜无实体表页面方案 · 简明版</p>
+        <p>内部技术方案 · 2026-12-31 · 基于 NewLife.Cube 与 NewLife.XCode 的只读核查；这是方案建议，不代表全部已经实现。</p>
+      </footer>
+    </article>
+  </main>
+</div>
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+<script>
+(function(){
+  'use strict';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar=document.getElementById('progressBar');
+  var backTop=document.getElementById('backTop');
+  var ticking=false;
+  function updateScroll(){
+    var doc=document.documentElement;
+    var max=doc.scrollHeight-window.innerHeight;
+    var y=window.scrollY||doc.scrollTop||0;
+    var p=max>0?Math.max(0,Math.min(1,y/max)):0;
+    if(bar) bar.style.transform='scaleX('+p.toFixed(4)+')';
+    if(backTop) backTop.classList.toggle('is-visible',y>700);
+    ticking=false;
+  }
+  function onScroll(){if(!ticking){ticking=true;window.requestAnimationFrame(updateScroll);}}
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  updateScroll();
+  if(backTop) backTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+  var printBtn=document.getElementById('printBtn');
+  if(printBtn) printBtn.addEventListener('click',function(){window.print();});
+  var sidebar=document.getElementById('sidebar');
+  var menuBtn=document.getElementById('menuBtn');
+  var scrim=document.getElementById('scrim');
+  function setNav(open){
+    if(!sidebar||!menuBtn||!scrim) return;
+    sidebar.classList.toggle('is-open',open);
+    scrim.classList.toggle('is-visible',open);
+    menuBtn.setAttribute('aria-expanded',open?'true':'false');
+    scrim.tabIndex=open?0:-1;
+    document.body.style.overflow=open?'hidden':'';
+    if(open){var first=sidebar.querySelector('a'); if(first) first.focus({preventScroll:true});}
+    else{menuBtn.focus({preventScroll:true});}
+  }
+  if(menuBtn) menuBtn.addEventListener('click',function(){setNav(!sidebar.classList.contains('is-open'));});
+  if(scrim) scrim.addEventListener('click',function(){setNav(false);});
+  if(sidebar) sidebar.addEventListener('click',function(e){if(e.target.closest('a')&&window.innerWidth<=1040) setNav(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sidebar&&sidebar.classList.contains('is-open')) setNav(false);});
+  window.addEventListener('resize',function(){if(window.innerWidth>1040&&sidebar&&sidebar.classList.contains('is-open')){sidebar.classList.remove('is-open');scrim.classList.remove('is-visible');menuBtn.setAttribute('aria-expanded','false');scrim.tabIndex=-1;document.body.style.overflow='';}});
+  var links=Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections=links.map(function(a){var id=a.getAttribute('href').slice(1);return document.getElementById(id);}).filter(Boolean);
+  function setActive(id){
+    links.forEach(function(a){
+      var on=a.getAttribute('href')==='#'+id;
+      a.classList.toggle('is-active',on);
+      if(on) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
+    });
+  }
+  if('IntersectionObserver' in window && sections.length){
+    var visible={};
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){visible[en.target.id]=en.isIntersecting;});
+      var current=null;
+      sections.forEach(function(sec){if(visible[sec.id]) current=sec.id;});
+      if(!current){
+        var y=window.scrollY+150;
+        sections.forEach(function(sec){if(sec.offsetTop<=y) current=sec.id;});
+      }
+      if(current) setActive(current); else if(sections.length) setActive(sections[0].id);
+    },{rootMargin:'-18% 0px -70% 0px',threshold:0});
+    sections.forEach(function(sec){obs.observe(sec);});
+    setActive((sections.find(function(s){return window.scrollY>=s.offsetTop-140;})||sections[0]).id);
+  } else if(links.length){setActive(sections[0]?sections[0].id:'summary');}
+})();
+</script>
+</body>
+</html>
