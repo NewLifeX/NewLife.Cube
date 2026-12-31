@@ -59,7 +59,8 @@ public static class SmartPageMenuService
         if (root == null) return null;
 
         var url = DataUrlPrefix + table.Name;
-        var fullName = "NewLife.Cube.SmartPage.Data." + table.Name;
+        // 自定义资源的全名留空：菜单可用性过滤放行，且显示名使用库中配置（不按控制器类型名派生）
+        String? fullName = null;
         var menu = EnsureMenu(root, "Data_" + table.Name, table.DisplayName ?? table.Name, fullName, url);
         if (menu == null) return null;
 
@@ -82,7 +83,7 @@ public static class SmartPageMenuService
         if (root == null) return null;
 
         var url = PageUrlPrefix + page.Code;
-        var fullName = "NewLife.Cube.SmartPage.Page." + page.Code;
+        String? fullName = null;
         var menu = EnsureMenu(root, "Page_" + page.Code, page.DisplayName ?? page.Name ?? page.Code, fullName, url);
         if (menu == null) return null;
 
@@ -99,7 +100,7 @@ public static class SmartPageMenuService
             if (query.Name.IsNullOrEmpty()) continue;
 
             var qUrl = QueryUrlPrefix + page.Code + "/" + query.Name;
-            var qFullName = "NewLife.Cube.SmartPage.Query." + page.Code + "." + query.Name;
+            String? qFullName = null;
             var qMenu = EnsureMenu(menu, "Query_" + query.Name, query.DisplayName ?? query.Name, qFullName, qUrl);
             if (qMenu == null) continue;
 
@@ -222,12 +223,14 @@ public static class SmartPageMenuService
         var root = GetOrCreateRoot();
         if (root == null) return null;
 
-        var menu = EnsureMenu(root, "Ai", "AI 助手", "NewLife.Cube.SmartPage.Ai", AiUrl);
+        var menu = EnsureMenu(root, "Ai", "智页工作台", null, AiUrl);
         if (menu == null) return null;
 
         menu.Visible = true;
         menu.Sort = 85;
         menu.Icon = "MagicStick";
+        if (menu.DisplayName.IsNullOrEmpty() || menu.DisplayName.EqualIgnoreCase("Ai") || menu.DisplayName == "AI 助手")
+            menu.DisplayName = "智页工作台";
         var changed = ApplyPermissions(menu, PermissionFlags.Detail, PermissionFlags.Insert, PermissionFlags.Update, PermissionFlags.Delete);
         SaveMenu(menu, changed);
         return menu;
@@ -284,12 +287,12 @@ public static class SmartPageMenuService
         }
     }
 
-    private static IMenu? EnsureMenu(IMenu root, String name, String displayName, String fullName, String url)
+    private static IMenu? EnsureMenu(IMenu root, String name, String displayName, String? fullName, String url)
     {
         var mf = ManageProvider.Menu;
         if (mf == null) return null;
 
-        var menu = mf.FindByUrl(url) ?? mf.FindByFullName(fullName);
+        var menu = mf.FindByUrl(url);
         if (menu == null)
         {
             menu = root.Add(name, displayName, fullName, url);

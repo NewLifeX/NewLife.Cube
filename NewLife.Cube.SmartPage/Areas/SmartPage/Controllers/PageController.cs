@@ -5,10 +5,9 @@ using NewLife.Model;
 using NewLife.Remoting;
 using XCode.Membership;
 
-namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
+namespace NewLife.Cube.SmartPage.Controllers;
 
 /// <summary>智页页面运行时定义接口</summary>
-[Area("SmartPage")]
 public class PageController : ControllerBaseX
 {
     /// <summary>获取页面定义。查询结果字段白名单与参数声明随定义下发，不包含 SQL 文本</summary>

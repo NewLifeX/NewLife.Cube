@@ -87,12 +87,19 @@ public sealed class SmartPageRowFilter
         if (user is not IUser u) return list;
 
         var ids = new HashSet<Int32>();
-        if (u.RoleId > 0) ids.Add(u.RoleId);
-        if (!u.RoleIds.IsNullOrEmpty())
+        if (user is User account)
         {
-            foreach (var part in u.RoleIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var id in account.GetRoleIds()) ids.Add(id);
+        }
+        else
+        {
+            if (u.RoleId > 0) ids.Add(u.RoleId);
+            if (!u.RoleIds.IsNullOrEmpty())
             {
-                if (Int32.TryParse(part, out var id) && id > 0) ids.Add(id);
+                foreach (var part in u.RoleIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (Int32.TryParse(part, out var id) && id > 0) ids.Add(id);
+                }
             }
         }
 

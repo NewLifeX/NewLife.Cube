@@ -2,16 +2,16 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Cube.SmartPage.Models;
 using NewLife.Cube.SmartPage.Services;
 using NewLife.Model;
 using NewLife.Remoting;
 using NewLife.Web;
 using XCode.Membership;
 
-namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
+namespace NewLife.Cube.SmartPage.Controllers;
 
 /// <summary>智页 AI 助手接口。负责生成记录、配额、人工接受与驳回，不自动发布</summary>
-[Area("SmartPage")]
 [Route("api/SmartPage/Ai")]
 public class AiController : ControllerBaseX
 {
@@ -90,16 +90,15 @@ public class AiController : ControllerBaseX
     /// <param name="body">请求体：{ tableId, prompt? }</param>
     /// <returns>待处理建议</returns>
     [HttpPost("metadata")]
-    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestMetadata([FromBody] JsonElement body)
+    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestMetadata([FromBody] SmartPageAiMetadataRequest body)
     {
         Demand(PermissionFlags.Insert);
         var user = Actor;
-        var tableId = SmartPageApiHelper.GetInt(body, "tableId");
-        var table = ModelTable.FindById(tableId) ?? throw new ApiException(404, "Table was not found.");
+        var table = ModelTable.FindById(body.TableId) ?? throw new ApiException(404, "Table was not found.");
         var columns = ModelColumn.FindAllByTableId(table.Id).OrderBy(e => e.Sort).ThenBy(e => e.Id).ToList();
         SmartPageAiQuota.Check(user);
 
-        var entity = await SmartPageAiService.SuggestMetadataAsync(_ai, table, columns, SmartPageApiHelper.GetString(body, "prompt"), user, UserIp, HttpContext.RequestAborted);
+        var entity = await SmartPageAiService.SuggestMetadataAsync(_ai, table, columns, body.Prompt, user, UserIp, HttpContext.RequestAborted);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }
 
@@ -107,18 +106,16 @@ public class AiController : ControllerBaseX
     /// <param name="body">请求体：{ pageId, queryId, prompt? }</param>
     /// <returns>待处理建议</returns>
     [HttpPost("sql")]
-    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestSql([FromBody] JsonElement body)
+    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestSql([FromBody] SmartPageAiSqlRequest body)
     {
         Demand(PermissionFlags.Insert);
         var user = Actor;
-        var pageId = SmartPageApiHelper.GetInt(body, "pageId");
-        var queryId = SmartPageApiHelper.GetInt(body, "queryId");
-        var page = ModelPage.FindById(pageId) ?? throw new ApiException(404, "Page was not found.");
-        var query = ModelQuery.FindById(queryId) ?? throw new ApiException(404, "Query was not found.");
+        var page = ModelPage.FindById(body.PageId) ?? throw new ApiException(404, "Page was not found.");
+        var query = ModelQuery.FindById(body.QueryId) ?? throw new ApiException(404, "Query was not found.");
         if (query.PageId != page.Id) throw new ApiException(400, "Query does not belong to the page.");
         SmartPageAiQuota.Check(user);
 
-        var entity = await SmartPageAiService.SuggestSqlAsync(_ai, page, query, SmartPageApiHelper.GetString(body, "prompt"), user, UserIp, HttpContext.RequestAborted);
+        var entity = await SmartPageAiService.SuggestSqlAsync(_ai, page, query, body.Prompt, user, UserIp, HttpContext.RequestAborted);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }
 
@@ -126,15 +123,14 @@ public class AiController : ControllerBaseX
     /// <param name="body">请求体：{ pageId, prompt? }</param>
     /// <returns>待处理建议</returns>
     [HttpPost("html")]
-    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestHtml([FromBody] JsonElement body)
+    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestHtml([FromBody] SmartPageAiHtmlRequest body)
     {
         Demand(PermissionFlags.Insert);
         var user = Actor;
-        var pageId = SmartPageApiHelper.GetInt(body, "pageId");
-        var page = ModelPage.FindById(pageId) ?? throw new ApiException(404, "Page was not found.");
+        var page = ModelPage.FindById(body.PageId) ?? throw new ApiException(404, "Page was not found.");
         SmartPageAiQuota.Check(user);
 
-        var entity = await SmartPageAiService.SuggestHtmlAsync(_ai, page, SmartPageApiHelper.GetString(body, "prompt"), user, UserIp, HttpContext.RequestAborted);
+        var entity = await SmartPageAiService.SuggestHtmlAsync(_ai, page, body.Prompt, user, UserIp, HttpContext.RequestAborted);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }
 
@@ -142,15 +138,14 @@ public class AiController : ControllerBaseX
     /// <param name="body">请求体：{ databaseId, tableName?, prompt? }</param>
     /// <returns>待处理建议</returns>
     [HttpPost("ddl")]
-    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestDdl([FromBody] JsonElement body)
+    public async Task<ApiResponse<ModelAiSuggestionModel>> SuggestDdl([FromBody] SmartPageAiDdlRequest body)
     {
         Demand(PermissionFlags.Insert);
         var user = Actor;
-        var databaseId = SmartPageApiHelper.GetInt(body, "databaseId");
-        var database = ModelDatabase.FindById(databaseId) ?? throw new ApiException(404, "Database was not found.");
+        var database = ModelDatabase.FindById(body.DatabaseId) ?? throw new ApiException(404, "Database was not found.");
         SmartPageAiQuota.Check(user);
 
-        var entity = await SmartPageAiService.SuggestDdlAsync(_ai, database, SmartPageApiHelper.GetString(body, "tableName"), SmartPageApiHelper.GetString(body, "prompt"), user, UserIp, HttpContext.RequestAborted);
+        var entity = await SmartPageAiService.SuggestDdlAsync(_ai, database, body.TableName, body.Prompt, user, UserIp, HttpContext.RequestAborted);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }
     #endregion
@@ -161,10 +156,10 @@ public class AiController : ControllerBaseX
     /// <param name="options">选项：metadata { columns?, applyTable? }；html { allowList? }</param>
     /// <returns>更新后的记录</returns>
     [HttpPost("{id:int}/accept")]
-    public ApiResponse<ModelAiSuggestionModel> Accept(Int32 id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? options = null)
+    public ApiResponse<ModelAiSuggestionModel> Accept(Int32 id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SmartPageAiAcceptRequest? options = null)
     {
         Demand(PermissionFlags.Update);
-        var entity = SmartPageAiService.Accept(id, options, Actor, UserIp);
+        var entity = SmartPageAiService.AcceptRequest(id, options, Actor, UserIp);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }
 
@@ -173,10 +168,10 @@ public class AiController : ControllerBaseX
     /// <param name="body">请求体：{ remark? }</param>
     /// <returns>更新后的记录</returns>
     [HttpPost("{id:int}/reject")]
-    public ApiResponse<ModelAiSuggestionModel> Reject(Int32 id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body = null)
+    public ApiResponse<ModelAiSuggestionModel> Reject(Int32 id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SmartPageAiRejectRequest? body = null)
     {
         Demand(PermissionFlags.Update);
-        var remark = body.HasValue ? SmartPageApiHelper.GetString(body.Value, "remark") : null;
+        var remark = body?.Remark;
         var entity = SmartPageAiService.Reject(id, remark, Actor, UserIp);
         return new ApiResponse<ModelAiSuggestionModel> { Code = 0, Data = entity.ToModel() };
     }

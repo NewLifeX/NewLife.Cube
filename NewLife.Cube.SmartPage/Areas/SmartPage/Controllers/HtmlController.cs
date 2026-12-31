@@ -2,16 +2,16 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Cube.SmartPage.Models;
 using NewLife.Cube.SmartPage.Services;
 using NewLife.Model;
 using NewLife.Remoting;
 using NewLife.Web;
 using XCode.Membership;
 
-namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
+namespace NewLife.Cube.SmartPage.Controllers;
 
 /// <summary>自定义 HTML 页面版本、审批、发布与运行时接口</summary>
-[Area("SmartPage")]
 [Route("api/SmartPage/Html")]
 public class HtmlController : ControllerBaseX
 {
@@ -81,15 +81,12 @@ public class HtmlController : ControllerBaseX
     /// <param name="body">请求体：{ content, actionAllowList?, remark? }</param>
     /// <returns>新版本</returns>
     [HttpPost("{pageCode}/versions")]
-    public ApiResponse<Dictionary<String, Object?>> CreateDraft(String pageCode, [FromBody] JsonElement body)
+    public ApiResponse<Dictionary<String, Object?>> CreateDraft(String pageCode, [FromBody] SmartPageHtmlDraftRequest body)
     {
         var page = FindPage(pageCode);
         Demand(page, PermissionFlags.Update);
 
-        var content = SmartPageApiHelper.GetString(body, "content");
-        var allowList = SmartPageApiHelper.GetStringArray(body, "actionAllowList");
-        var remark = SmartPageApiHelper.GetString(body, "remark");
-        var version = SmartPageHtmlService.CreateDraft(page, content, allowList, remark, Actor, UserIp);
+        var version = SmartPageHtmlService.CreateDraft(page, body.Content, body.ActionAllowList, body.Remark, Actor, UserIp);
 
         return new ApiResponse<Dictionary<String, Object?>> { Code = 0, Data = ToModel(version, page) };
     }
@@ -100,11 +97,11 @@ public class HtmlController : ControllerBaseX
     /// <param name="body">请求体：{ remark? }</param>
     /// <returns>更新后的版本</returns>
     [HttpPost("{pageCode}/versions/{version:int}/approve")]
-    public ApiResponse<Dictionary<String, Object?>> Approve(String pageCode, Int32 version, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body = null)
+    public ApiResponse<Dictionary<String, Object?>> Approve(String pageCode, Int32 version, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SmartPageHtmlRemarkRequest? body = null)
     {
         var page = FindPage(pageCode);
         Demand(page, PermissionFlags.Update);
-        var remark = body.HasValue ? SmartPageApiHelper.GetString(body.Value, "remark") : null;
+        var remark = body?.Remark;
         var entity = SmartPageHtmlService.Approve(page, version, remark, Actor, UserIp);
         return new ApiResponse<Dictionary<String, Object?>> { Code = 0, Data = ToModel(entity, page) };
     }
@@ -115,11 +112,11 @@ public class HtmlController : ControllerBaseX
     /// <param name="body">请求体：{ remark? }</param>
     /// <returns>更新后的版本</returns>
     [HttpPost("{pageCode}/versions/{version:int}/reject")]
-    public ApiResponse<Dictionary<String, Object?>> Reject(String pageCode, Int32 version, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body = null)
+    public ApiResponse<Dictionary<String, Object?>> Reject(String pageCode, Int32 version, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] SmartPageHtmlRemarkRequest? body = null)
     {
         var page = FindPage(pageCode);
         Demand(page, PermissionFlags.Update);
-        var remark = body.HasValue ? SmartPageApiHelper.GetString(body.Value, "remark") : null;
+        var remark = body?.Remark;
         var entity = SmartPageHtmlService.Reject(page, version, remark, Actor, UserIp);
         return new ApiResponse<Dictionary<String, Object?>> { Code = 0, Data = ToModel(entity, page) };
     }
@@ -129,12 +126,11 @@ public class HtmlController : ControllerBaseX
     /// <param name="body">请求体：{ version }</param>
     /// <returns>发布后的版本</returns>
     [HttpPost("{pageCode}/publish")]
-    public ApiResponse<Dictionary<String, Object?>> Publish(String pageCode, [FromBody] JsonElement body)
+    public ApiResponse<Dictionary<String, Object?>> Publish(String pageCode, [FromBody] SmartPageHtmlVersionRequest body)
     {
         var page = FindPage(pageCode);
         Demand(page, PermissionFlags.Update);
-        var version = SmartPageApiHelper.GetInt(body, "version");
-        var entity = SmartPageHtmlService.Publish(page, version, Actor, UserIp);
+        var entity = SmartPageHtmlService.Publish(page, body.Version, Actor, UserIp);
         return new ApiResponse<Dictionary<String, Object?>> { Code = 0, Data = ToModel(entity, page) };
     }
 
@@ -143,12 +139,11 @@ public class HtmlController : ControllerBaseX
     /// <param name="body">请求体：{ version }</param>
     /// <returns>目标版本</returns>
     [HttpPost("{pageCode}/rollback")]
-    public ApiResponse<Dictionary<String, Object?>> Rollback(String pageCode, [FromBody] JsonElement body)
+    public ApiResponse<Dictionary<String, Object?>> Rollback(String pageCode, [FromBody] SmartPageHtmlVersionRequest body)
     {
         var page = FindPage(pageCode);
         Demand(page, PermissionFlags.Update);
-        var version = SmartPageApiHelper.GetInt(body, "version");
-        var entity = SmartPageHtmlService.Rollback(page, version, Actor, UserIp);
+        var entity = SmartPageHtmlService.Rollback(page, body.Version, Actor, UserIp);
         return new ApiResponse<Dictionary<String, Object?>> { Code = 0, Data = ToModel(entity, page) };
     }
 

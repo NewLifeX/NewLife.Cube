@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Cube.SmartPage.Models;
 using NewLife.Model;
 using NewLife.Remoting;
 using XCode.Membership;
@@ -271,6 +272,26 @@ public static class SmartPageAiService
         suggestion.ReviewedTime = DateTime.Now;
         suggestion.Update();
         return suggestion;
+    }
+
+    /// <summary>接受建议（契约 DTO 入口）</summary>
+    /// <param name="id">建议编号</param>
+    /// <param name="options">接受选项</param>
+    /// <param name="user">操作人</param>
+    /// <param name="ip">来源地址</param>
+    /// <returns>更新后的建议</returns>
+    public static ModelAiSuggestion AcceptRequest(Int32 id, SmartPageAiAcceptRequest? options, IManageUser? user, String? ip)
+    {
+        JsonElement? json = null;
+        if (options != null)
+        {
+            var dic = new Dictionary<String, Object?>();
+            if (options.Columns != null) dic["columns"] = options.Columns;
+            if (options.ApplyTable.HasValue) dic["applyTable"] = options.ApplyTable.Value;
+            if (options.AllowList != null) dic["allowList"] = options.AllowList;
+            json = JsonSerializer.SerializeToElement(dic, _jsonOptions);
+        }
+        return Accept(id, json, user, ip);
     }
 
     /// <summary>驳回建议</summary>

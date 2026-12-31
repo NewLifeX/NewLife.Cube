@@ -6,10 +6,9 @@ using NewLife.Remoting;
 using NewLife.Web;
 using XCode.Membership;
 
-namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
+namespace NewLife.Cube.SmartPage.Controllers;
 
 /// <summary>AI 建模 DDL 执行接口。审批与驳回复用 AI 建议接口</summary>
-[Area("SmartPage")]
 [Route("api/SmartPage/Ddl")]
 public class DdlController : ControllerBaseX
 {

@@ -8,10 +8,10 @@ using NewLife.Office.Excel;
 using NewLife.Remoting;
 using XCode.Membership;
 
-namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
+namespace NewLife.Cube.SmartPage.Controllers;
 
 /// <summary>标准智页资源接口。按 ModelTable/ModelColumn 元数据提供列表、详情、增删改与导出</summary>
-[Area("SmartPage")]
+[Route("api/SmartPage/Data")]
 public class DataController : ControllerBaseX
 {
     #region 辅助

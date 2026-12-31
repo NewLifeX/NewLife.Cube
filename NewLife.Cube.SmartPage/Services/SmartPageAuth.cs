@@ -15,12 +15,20 @@ public static class SmartPageAuth
         if (user is not IUser u) return [];
 
         var ids = new HashSet<Int32>();
-        if (u.RoleId > 0) ids.Add(u.RoleId);
-        if (!u.RoleIds.IsNullOrEmpty())
+        if (user is User account)
         {
-            foreach (var part in u.RoleIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            // 用户实体按当前租户上下文解析角色组（进入租户后以租户关系角色组替代自有角色组）
+            foreach (var id in account.GetRoleIds()) ids.Add(id);
+        }
+        else
+        {
+            if (u.RoleId > 0) ids.Add(u.RoleId);
+            if (!u.RoleIds.IsNullOrEmpty())
             {
-                if (Int32.TryParse(part, out var id) && id > 0) ids.Add(id);
+                foreach (var part in u.RoleIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (Int32.TryParse(part, out var id) && id > 0) ids.Add(id);
+                }
             }
         }
 
