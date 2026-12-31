@@ -34,6 +34,7 @@
     <ProjectReference Include="..\NewLife.Cube.Swagger\NewLife.Cube.Swagger.csproj" />
     <ProjectReference Include="..\NewLife.Cube.Vue\NewLife.Cube.Vue.csproj" />
     <ProjectReference Include="..\NewLife.Cube\NewLife.Cube.csproj" />
+    <ProjectReference Include="..\NewLife.Cube.SmartPage\NewLife.Cube.SmartPage.csproj" />
   </ItemGroup>
 
   <ItemGroup>
