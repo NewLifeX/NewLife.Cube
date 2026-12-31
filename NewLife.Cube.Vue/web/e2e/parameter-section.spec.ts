@@ -53,7 +53,7 @@ test.describe('参数管理（标准动态页）', () => {
     await page.route(/\/api\/Admin\/Parameter\/meta(?:\?|$)/, async (route) => {
       const response = await route.fetch();
       const body = await response.json();
-      body.data = { ...body.data, setting: { ...(body.data?.setting ?? {}), isReadOnly: true } };
+      body.data = { ...body.data, setting: { ...body.data?.setting, isReadOnly: true } };
       await route.fulfill({ response, json: body });
     });
     await page.goto(basePath);
