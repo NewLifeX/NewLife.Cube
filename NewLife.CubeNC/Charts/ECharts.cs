@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Text.Json;
 using System.Web.Script.Serialization;
@@ -10,6 +10,7 @@ using NewLife.Reflection;
 using NewLife.Security;
 using NewLife.Serialization;
 using NewLife.Web;
+using XCode;
 using XCode.Configuration;
 
 namespace NewLife.Cube.Charts;
@@ -102,8 +103,16 @@ public class ECharts : IExtend
     /// <param name="list">数据列表，从中选择数据构建X轴</param>
     /// <param name="name">作为X轴的字段，支持time时间轴</param>
     /// <param name="selector">构建X轴的委托</param>
+    /// <remarks>传入日期时间字段名且未指定格式化委托时自动使用 time 时间轴，避免缺失时段被类目轴压缩成等间距。</remarks>
     public XAxis SetX<T>(IList<T> list, String name, Func<T, String> selector = null) where T : class, IModel
     {
+        if (selector == null)
+        {
+            var type = typeof(T).AsFactory().Table?.FindByName(name)?.Type;
+            if (type == typeof(DateTime) || type == typeof(DateTime?))
+                return SetX4Time(list, name);
+        }
+
         var axis = new XAxis
         {
             Data = list.Select(e => selector == null ? e[name] + "" : selector(e)).ToArray()

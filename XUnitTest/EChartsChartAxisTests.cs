@@ -77,4 +77,44 @@ public class EChartsChartAxisTests
             PageSetting.Global.OrderByKey = old;
         }
     }
+
+    [Fact(DisplayName = "图表 - SetX 传入日期字段名自动使用时间轴")]
+    public void SetX_DateTimeFieldName_UsesTimeAxis()
+    {
+        var list = new List<User>
+        {
+            new() { ID = 1, LastLogin = new DateTime(2026, 12, 30, 7, 50, 0) },
+            new() { ID = 2, LastLogin = new DateTime(2026, 12, 31, 7, 50, 0) },
+        };
+
+        var chart = new ECharts();
+        chart.SetX(list, nameof(User.LastLogin));
+        chart.AddLine(list, "ID", e => e.ID, false);
+
+        Assert.Single(chart.XAxis);
+        Assert.Equal("time", chart.XAxis[0].Type);
+        Assert.Empty(chart.XAxis[0].Data ?? []);
+        Assert.Single(chart.Series);
+        var data = chart.Series[0].Data;
+        Assert.NotNull(data);
+        Assert.Equal(2, data.Length);
+        var first = Assert.IsType<Object[]>(data[0]);
+        Assert.Equal(typeof(DateTime), first[0].GetType());
+        Assert.Equal(1, first[1]);
+    }
+
+    [Fact(DisplayName = "图表 - SetX 自定义日期格式化仍保持类目轴")]
+    public void SetX_DateTimeFieldWithSelector_KeepsCategoryAxis()
+    {
+        var list = new List<User>
+        {
+            new() { ID = 1, LastLogin = new DateTime(2026, 12, 30, 7, 50, 0) },
+        };
+
+        var chart = new ECharts();
+        chart.SetX(list, nameof(User.LastLogin), e => e.LastLogin.ToString("MM-dd"));
+
+        Assert.Single(chart.XAxis);
+        Assert.NotEqual("time", chart.XAxis[0].Type);
+    }
 }
