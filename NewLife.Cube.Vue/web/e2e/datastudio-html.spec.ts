@@ -30,7 +30,6 @@ const htmlV3 = '<!DOCTYPE html><html><body><h1 id="e2e-v3">E2E_THIRD_PUBLISHED</
 let api: APIRequestContext;
 let token: string;
 let pageId = 0;
-let v2Id = 0;
 
 function versionRow(page: Page, version: number): Locator {
   return page
@@ -188,7 +187,6 @@ test('HTML 版本：审批/发布/新建草稿/驳回必填/回滚/下线/重新
   expect(createDraftResponse.ok(), '创建草稿接口应成功').toBeTruthy();
   const createdDraft = await createDraftResponse.json();
   expect(createdDraft.data?.version, 'UI 新建草稿版本号应为 2').toBe(2);
-  v2Id = createdDraft.data?.id;
   await expect(draftDialog).toBeHidden({ timeout: 20000 });
 
   const v2 = versionRow(page, 2);

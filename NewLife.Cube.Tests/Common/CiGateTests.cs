@@ -70,29 +70,45 @@ public class CiGateTests
         Assert.True(yml.Contains("dotnet test") || yml.Contains("test:unit"), "测试工作流应包含后端或前端测试步骤");
     }
 
-    [Fact(DisplayName = "发布工作流_统一打包四个NuGet包")]
+    [Fact(DisplayName = "发布工作流_统一打包五个NuGet包")]
     public void PublishWorkflows_PackAllPackages()
     {
         var dir = FindWorkflowDir();
         if (dir == null) return;
 
+        var root = Directory.GetParent(dir)!.Parent!.FullName;
+        var script = File.ReadAllText(Path.Combine(root, "scripts", "pack-nuget.mjs"));
+
         foreach (var name in new[] { "publish.yml", "publish-beta.yml" })
         {
             var yml = ReadWorkflow(dir, name);
 
-            Assert.Contains("NewLife.Cube/NewLife.Cube.csproj", yml);
-            Assert.Contains("NewLife.CubeNC/NewLife.CubeNC.csproj", yml);
-            Assert.Contains("NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj", yml);
-            Assert.Contains("NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
-            Assert.Contains("dotnet build NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
-            Assert.Contains("dotnet pack --no-build --version-suffix ${{ env.VERSION }} -c Release -o out NewLife.Cube.Vue/NewLife.Cube.Vue.csproj", yml);
-            Assert.Contains("Verify packages", yml);
-
-            // 前端必须先构建，再打包 Vue，否则会把空 wwwroot 发出去
-            var frontend = yml.IndexOf("pnpm build:vue", StringComparison.Ordinal);
-            var pack = yml.IndexOf("dotnet pack --no-build", StringComparison.Ordinal);
-            Assert.True(frontend >= 0 && pack > frontend, $"{name} 中 Vue 前端构建应早于打包");
+            Assert.Contains("scripts/pack-nuget.mjs", yml);
+            Assert.Contains(name == "publish.yml" ? "--channel stable" : "--channel beta", yml);
         }
+
+        // 发布工程清单已集中到 pack-nuget.mjs，工作流只调用脚本，避免两处清单漂移。
+        foreach (var project in new[]
+        {
+            "NewLife.Cube/NewLife.Cube.csproj",
+            "NewLife.CubeNC/NewLife.CubeNC.csproj",
+            "NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj",
+            "NewLife.Cube.Vue/NewLife.Cube.Vue.csproj",
+            "NewLife.Cube.DataStudio/NewLife.Cube.DataStudio.csproj",
+        })
+        {
+            Assert.Contains(project, script);
+        }
+        Assert.Contains("['NewLife.Cube', 'NewLife.Cube.Core', 'NewLife.Cube.Swagger', 'NewLife.Cube.Vue', 'NewLife.Cube.DataStudio']", script);
+        Assert.Contains("未找到 NuGet 包", script);
+        Assert.Contains("未找到符号包", script);
+        Assert.Contains("'--version-suffix'", script);
+        Assert.Contains("'--no-build'", script);
+
+        // 前端必须先构建，再打包 Vue，否则会把空 wwwroot 发出去
+        var frontend = script.IndexOf("'build:vue'", StringComparison.Ordinal);
+        var pack = script.IndexOf("'pack'", StringComparison.Ordinal);
+        Assert.True(frontend >= 0 && pack > frontend, "pack-nuget.mjs 中 Vue 前端构建应早于打包");
     }
 
     [Fact(DisplayName = "稳定版发布_创建GitHub Release并校验标签")]

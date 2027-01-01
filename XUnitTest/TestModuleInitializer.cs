@@ -31,6 +31,9 @@ internal static class TestModuleInitializer
             // 日志初始化失败不阻断测试
         }
 
+        // .NET 延迟加载程序集；先执行 CubeNC 的公开入口，让运行时加载程序集并注册其生成的词表
+        _ = NewLife.Cube.CubeLocalization.SupportedCultures.Length;
+
         // 断言基于简体中文文案。固定运行时语言，避免无 LANG 的 CI 走英文源文兜底、与本地中文环境结果不一致
         try
         {

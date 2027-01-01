@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using NewLife;
 using Xunit;
 
@@ -21,9 +22,10 @@ public class EnLocaleTableTests
     /// <summary>读取运行时 en 语言表</summary>
     private static IDictionary<String, String> GetEnTable()
     {
-        var method = typeof(Localization).GetMethod("GetTable", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-        if (method == null) return null;
-        return method.Invoke(null, ["en"]) as IDictionary<String, String>;
+        // Core 的内置词表不包含宿主注册的覆盖表，这里读取 Localization 的 en 覆盖表
+        var field = typeof(Localization).GetField("_overrides", BindingFlags.Static | BindingFlags.NonPublic);
+        if (field?.GetValue(null) is System.Collections.IDictionary overrides && overrides["en"] is IDictionary<String, String> table) return table;
+        return null;
     }
 
     [Fact(DisplayName = "英文词表 - en 语言表被真正装载")]
@@ -59,15 +61,6 @@ public class EnLocaleTableTests
         var old = Localization.Culture;
         try
         {
-            // 测试宿主不自带 Locales/en.yml（宿主工程各自维护词表），这里按宿主方式注册一份最小映射
-            Localization.Register(culture, new Dictionary<String, String>
-            {
-                [source] = expected,
-                ["工作台部件"] = "Dashboard widgets",
-                ["委托代理"] = "Delegation",
-                ["应用系统"] = "Applications",
-                ["应用日志"] = "App log",
-            }, overwrite: true);
             Localization.Culture = culture;
 
             Assert.Equal(expected, Localization.Translate(source));
@@ -75,8 +68,6 @@ public class EnLocaleTableTests
         finally
         {
             Localization.Culture = old;
-            Localization.Unregister(culture);
         }
     }
 }
-

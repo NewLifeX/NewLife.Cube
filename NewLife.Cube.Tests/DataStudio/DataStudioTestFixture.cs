@@ -78,6 +78,7 @@ public sealed class DataStudioTestFixture : IDisposable
         dal.Execute("INSERT INTO ModelColumn (TableId, Name, DisplayName, Enable, Sort) VALUES (1, 'LegacyField', 'Legacy Field', 1, 1)");
 
         var tables = new List<IDataTable>();
+        tables.Add((IDataTable)XCode.Membership.Log.Meta.Table.DataTable.Clone());
         foreach (var entityTable in new[]
         {
             StudioDatabase.Meta.Table, StudioTable.Meta.Table, StudioColumn.Meta.Table, StudioQuery.Meta.Table,
