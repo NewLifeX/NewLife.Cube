@@ -4156,6 +4156,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/DataStudio/StudioDatabase/Test/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 测试数据连接是否可用。只执行一次轻量探测，不修改配置 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 数据连接编号 */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 测试结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfDataStudioConnectionTestResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/DataStudio/StudioDatabase/{id}": {
         parameters: {
             query?: never;
@@ -7072,6 +7111,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/DataStudio/Workbench/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取工作台概览 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 统计、待办与最近更新 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfDataStudioWorkbenchOverview"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/DataStudio/Ai": {
         parameters: {
             query?: never;
@@ -8264,6 +8339,21 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldError"][];
         };
         /** @description 响应模型 */
+        ApiResponseOfDataStudioConnectionTestResult: {
+            /**
+             * Format: int32
+             * @description 代码。0表示成功，其它为错误代码
+             */
+            code?: number | string;
+            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
+            message?: string;
+            data?: null | components["schemas"]["DataStudioConnectionTestResult"];
+            /** @description 跟踪编号。为 null 时不输出 */
+            traceId?: string;
+            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
+            fieldErrors?: components["schemas"]["FieldError"][];
+        };
+        /** @description 响应模型 */
         ApiResponseOfDataStudioQueryResult: {
             /**
              * Format: int32
@@ -8273,6 +8363,21 @@ export interface components {
             /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
             message?: string;
             data?: null | components["schemas"]["DataStudioQueryResult"];
+            /** @description 跟踪编号。为 null 时不输出 */
+            traceId?: string;
+            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
+            fieldErrors?: components["schemas"]["FieldError"][];
+        };
+        /** @description 响应模型 */
+        ApiResponseOfDataStudioWorkbenchOverview: {
+            /**
+             * Format: int32
+             * @description 代码。0表示成功，其它为错误代码
+             */
+            code?: number | string;
+            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
+            message?: string;
+            data?: null | components["schemas"]["DataStudioWorkbenchOverview"];
             /** @description 跟踪编号。为 null 时不输出 */
             traceId?: string;
             /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
@@ -8548,6 +8653,51 @@ export interface components {
             /** @description 用户要求 */
             prompt?: null | string;
         };
+        /** @description 数据连接测试结果 */
+        DataStudioConnectionTestResult: {
+            /** @description 是否成功 */
+            success?: boolean;
+            /**
+             * Format: int64
+             * @description 耗时毫秒
+             */
+            elapsedMs?: number | string;
+            /** @description 错误消息 */
+            message?: null | string;
+        };
+        /** @description 工作台数据连接摘要 */
+        DataStudioDatabaseBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 连接名 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 是否手工连接 */
+            isManual?: boolean;
+            /** @description 数据库类型 */
+            dbType?: null | string;
+            /** @description 是否启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 引用数据表数
+             */
+            tableCount?: number | string;
+            /**
+             * Format: int32
+             * @description 引用且启用的数据表数
+             */
+            enabledTableCount?: number | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
         /** @description 自定义 HTML 版本草稿请求 */
         DataStudioHtmlDraftRequest: {
             /** @description HTML 内容 */
@@ -8569,6 +8719,67 @@ export interface components {
              * @description 版本号
              */
             version?: number | string;
+        };
+        /** @description 工作台页面摘要 */
+        DataStudioPageBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 页面编码 */
+            code?: null | string;
+            /** @description 名称 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 页面类型：query/dashboard/custom */
+            kind?: null | string;
+            /** @description 是否启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 查询数
+             */
+            queryCount?: number | string;
+            /**
+             * Format: int32
+             * @description 已发布版本号
+             */
+            publishedVersion?: number | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 工作台停用查询摘要 */
+        DataStudioQueryBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /**
+             * Format: int32
+             * @description 所属页面编号
+             */
+            pageId?: number | string;
+            /** @description 所属页面编码 */
+            pageCode?: null | string;
+            /** @description 所属页面显示名 */
+            pageDisplayName?: null | string;
+            /** @description 查询编码 */
+            name?: null | string;
+            /** @description 查询显示名 */
+            displayName?: null | string;
+            /** @description 是否启用 */
+            enable?: boolean;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
         };
         /** @description 查询结果字段定义 */
         DataStudioQueryField: {
@@ -8635,6 +8846,207 @@ export interface components {
              * @description 每页行数；不传或 0 表示不分页
              */
             pageSize?: null | number | string;
+        };
+        /** @description 工作台最近更新条目 */
+        DataStudioRecentBrief: {
+            /** @description 类型：database/table/page/suggestion/version */
+            type?: null | string;
+            /** @description 标题 */
+            title?: null | string;
+            /** @description 说明 */
+            description?: null | string;
+            /**
+             * Format: date-time
+             * @description 时间
+             */
+            time?: string;
+            /** @description 跳转地址 */
+            link?: null | string;
+        };
+        /** @description 工作台 AI 建议摘要 */
+        DataStudioSuggestionBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 类型：metadata/sql/html/ddl */
+            kind?: null | string;
+            /**
+             * Format: int32
+             * @description 目标编号
+             */
+            targetId?: number | string;
+            /** @description 目标名称 */
+            targetName?: null | string;
+            /** @description 状态 */
+            status?: null | string;
+            /** @description 模型 */
+            model?: null | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /** @description 提示摘要 */
+            prompt?: null | string;
+        };
+        /** @description 工作台数据表摘要 */
+        DataStudioTableBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 资源编码 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 物理表名 */
+            tableName?: null | string;
+            /**
+             * Format: int32
+             * @description 数据连接编号
+             */
+            databaseId?: number | string;
+            /** @description 数据连接名 */
+            databaseName?: null | string;
+            /** @description 是否启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 字段数
+             */
+            columnCount?: number | string;
+            /**
+             * Format: int32
+             * @description 启用字段数
+             */
+            enabledColumnCount?: number | string;
+            /** @description 是否配置行级权限 */
+            hasRowFilter?: boolean;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 工作台待审批 HTML 版本摘要 */
+        DataStudioVersionBrief: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /**
+             * Format: int32
+             * @description 所属页面编号
+             */
+            pageId?: number | string;
+            /** @description 所属页面编码 */
+            pageCode?: null | string;
+            /** @description 所属页面显示名 */
+            pageDisplayName?: null | string;
+            /**
+             * Format: int32
+             * @description 版本号
+             */
+            version?: number | string;
+            /** @description 状态 */
+            status?: null | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /** @description 备注 */
+            remark?: null | string;
+        };
+        /** @description 数据工坊工作台概览。汇总连接、数据表、页面、待办与最近更新，不包含连接串与 SQL 原文 */
+        DataStudioWorkbenchOverview: {
+            /**
+             * Format: int32
+             * @description 连接总数
+             */
+            databaseCount?: number | string;
+            /**
+             * Format: int32
+             * @description 手工连接数
+             */
+            manualDatabaseCount?: number | string;
+            /**
+             * Format: int32
+             * @description 数据表总数
+             */
+            tableCount?: number | string;
+            /**
+             * Format: int32
+             * @description 启用的数据表数
+             */
+            enabledTableCount?: number | string;
+            /**
+             * Format: int32
+             * @description 页面总数
+             */
+            pageCount?: number | string;
+            /**
+             * Format: int32
+             * @description 查询页数
+             */
+            queryPageCount?: number | string;
+            /**
+             * Format: int32
+             * @description 看板页数
+             */
+            dashboardPageCount?: number | string;
+            /**
+             * Format: int32
+             * @description 自定义 HTML 页数
+             */
+            customPageCount?: number | string;
+            /**
+             * Format: int32
+             * @description 待处理 AI 建议数
+             */
+            pendingSuggestionCount?: number | string;
+            /**
+             * Format: int32
+             * @description 待处理元数据建议数
+             */
+            pendingMetadataCount?: number | string;
+            /**
+             * Format: int32
+             * @description 待处理 SQL 草稿数
+             */
+            pendingSqlCount?: number | string;
+            /**
+             * Format: int32
+             * @description 待处理 HTML 草稿数
+             */
+            pendingHtmlCount?: number | string;
+            /**
+             * Format: int32
+             * @description 待处理 DDL 草稿数
+             */
+            pendingDdlCount?: number | string;
+            /** @description 数据连接摘要 */
+            databases?: components["schemas"]["DataStudioDatabaseBrief"][];
+            /** @description 数据表摘要 */
+            tables?: components["schemas"]["DataStudioTableBrief"][];
+            /** @description 页面摘要 */
+            pages?: components["schemas"]["DataStudioPageBrief"][];
+            /** @description 待处理 AI 建议 */
+            pendingSuggestions?: components["schemas"]["DataStudioSuggestionBrief"][];
+            /** @description 停用的查询草稿 */
+            disabledQueries?: components["schemas"]["DataStudioQueryBrief"][];
+            /** @description 待审批的 HTML 版本草稿 */
+            pendingVersions?: components["schemas"]["DataStudioVersionBrief"][];
+            /** @description 最近更新 */
+            recents?: components["schemas"]["DataStudioRecentBrief"][];
         };
         /** @description 字段级验证错误 */
         FieldError: {

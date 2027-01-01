@@ -6,7 +6,7 @@ namespace NewLife.Cube.DataStudio.Areas.DataStudio.Controllers;
 
 /// <summary>数据列管理。字段从属于数据表，不单独占用导航菜单，由数据表列表带 tableId 跳转进入</summary>
 [Area("DataStudio")]
-[Menu(82, false, Icon = "List", LastUpdate = "20270101")]
+[Menu(81, false, Icon = "List", LastUpdate = "20271231")]
 public class StudioColumnController : EntityController<StudioColumn>
 {
     static StudioColumnController()

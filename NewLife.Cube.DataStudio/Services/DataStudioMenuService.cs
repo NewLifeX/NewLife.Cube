@@ -18,7 +18,7 @@ public static class DataStudioMenuService
     /// <summary>查询权限菜单 URL 前缀。仅供权限承载，不对应前端路由</summary>
     public const String QueryUrlPrefix = "/DataStudio/Query/";
 
-    /// <summary>AI 助手菜单 URL</summary>
+    /// <summary>AI 建议菜单 URL</summary>
     public const String AiUrl = "/DataStudio/Ai";
 
     /// <summary>获取或创建数据工坊区域根菜单</summary>
@@ -223,14 +223,14 @@ public static class DataStudioMenuService
         var root = GetOrCreateRoot();
         if (root == null) return null;
 
-        var menu = EnsureMenu(root, "Ai", "数据工坊工作台", null, AiUrl);
+        var menu = EnsureMenu(root, "Ai", "AI 建议", null, AiUrl);
         if (menu == null) return null;
 
         menu.Visible = true;
-        menu.Sort = 85;
+        menu.Sort = 82;
         menu.Icon = "MagicStick";
-        if (menu.DisplayName.IsNullOrEmpty() || menu.DisplayName.EqualIgnoreCase("Ai") || menu.DisplayName == "AI 助手")
-            menu.DisplayName = "数据工坊工作台";
+        if (menu.DisplayName.IsNullOrEmpty() || menu.DisplayName.EqualIgnoreCase("Ai") || menu.DisplayName == "AI 助手" || menu.DisplayName == "数据工坊工作台")
+            menu.DisplayName = "AI 建议";
         var changed = ApplyPermissions(menu, PermissionFlags.Detail, PermissionFlags.Insert, PermissionFlags.Update, PermissionFlags.Delete);
         SaveMenu(menu, changed);
         return menu;
@@ -254,7 +254,7 @@ public static class DataStudioMenuService
     {
         if (ManageProvider.Menu == null) return 0;
 
-        var count = 0;
+        var count = CleanupLegacyMenus();
         var validUrls = new HashSet<String>(StringComparer.OrdinalIgnoreCase);
         foreach (var table in StudioTable.FindAll())
         {
@@ -284,6 +284,23 @@ public static class DataStudioMenuService
         {
             // 新菜单无人拥有查看权限时，给首个系统角色补齐全部权限
             Role.CheckRole();
+        }
+        return count;
+    }
+
+    /// <summary>清理旧版“魔方智页”遗留菜单。产品已全面改名，不保留旧入口与角色授权</summary>
+    /// <returns>删除的菜单数量</returns>
+    public static Int32 CleanupLegacyMenus()
+    {
+        var menus = XCode.Membership.Menu.FindAll()
+            .Where(e => e.Url == "/SmartPage" || (e.Url != null && e.Url.StartsWith("/SmartPage/", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(e => e.Id)
+            .ToList();
+        var count = 0;
+        foreach (var menu in menus)
+        {
+            menu.Delete();
+            count++;
         }
         return count;
     }

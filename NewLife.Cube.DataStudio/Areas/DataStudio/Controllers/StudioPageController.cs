@@ -1,13 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.DataStudio.Entity;
 using NewLife.Cube.DataStudio.Services;
+using System.ComponentModel;
 using XCode.Membership;
 
 namespace NewLife.Cube.DataStudio.Areas.DataStudio.Controllers;
 
 /// <summary>数据页面管理</summary>
 [Area("DataStudio")]
-[Menu(84, true, Icon = "Document")]
+[DisplayName("查询与看板")]
+[Description("数据页面与只读查询模板")]
+[Menu(83, true, Icon = "DataLine", LastUpdate = "20271231")]
 public class StudioPageController : EntityController<StudioPage>
 {
     static StudioPageController()

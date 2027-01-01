@@ -103,4 +103,12 @@
              Text="未找到 bash，已跳过 OpenAPI 契约校验；可在 CI 或安装 Git for Windows 后运行 scripts/check-openapi.sh" />
   </Target>
 
+  <!-- 产品已从 SmartPage 更名为 DataStudio；清理输出目录中遗留的旧程序集，避免模块自动发现加载两个功能模块 -->
+  <Target Name="RemoveLegacySmartPageArtifacts" BeforeTargets="Build">
+    <ItemGroup>
+      <_LegacySmartPageArtifacts Include="$(OutputPath)NewLife.Cube.SmartPage.dll;$(OutputPath)NewLife.Cube.SmartPage.pdb;$(OutputPath)NewLife.Cube.SmartPage.xml" />
+    </ItemGroup>
+    <Delete Files="@(_LegacySmartPageArtifacts)" />
+  </Target>
+
 </Project>

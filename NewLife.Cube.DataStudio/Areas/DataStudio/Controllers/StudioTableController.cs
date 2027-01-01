@@ -8,7 +8,7 @@ namespace NewLife.Cube.DataStudio.Areas.DataStudio.Controllers;
 
 /// <summary>数据表管理</summary>
 [Area("DataStudio")]
-[Menu(81, true, Icon = "Grid", LastUpdate = "20270101")]
+[Menu(85, true, Icon = "Grid", LastUpdate = "20271231")]
 public class StudioTableController : EntityController<StudioTable>
 {
     static StudioTableController()

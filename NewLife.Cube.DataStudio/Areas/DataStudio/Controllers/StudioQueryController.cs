@@ -7,7 +7,7 @@ namespace NewLife.Cube.DataStudio.Areas.DataStudio.Controllers;
 
 /// <summary>数据查询管理</summary>
 [Area("DataStudio")]
-[Menu(83, true, Icon = "Search")]
+[Menu(82, false, Icon = "Search", LastUpdate = "20271231")]
 public class StudioQueryController : EntityController<StudioQuery>
 {
     static StudioQueryController()

@@ -3508,6 +3508,39 @@
         }
       }
     },
+    "/api/DataStudio/StudioDatabase/Test/{id}/test": {
+      "post": {
+        "tags": [
+          "StudioDatabase"
+        ],
+        "summary": "测试数据连接是否可用。只执行一次轻量探测，不修改配置",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "数据连接编号",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "测试结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDataStudioConnectionTestResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/DataStudio/StudioDatabase/{id}": {
       "delete": {
         "tags": [
@@ -5832,6 +5865,26 @@
         }
       }
     },
+    "/api/DataStudio/Workbench/overview": {
+      "get": {
+        "tags": [
+          "Workbench"
+        ],
+        "summary": "获取工作台概览",
+        "responses": {
+          "200": {
+            "description": "统计、待办与最近更新",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfDataStudioWorkbenchOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/DataStudio/Ai": {
       "get": {
         "tags": [
@@ -7344,6 +7397,47 @@
         },
         "description": "响应模型"
       },
+      "ApiResponseOfDataStudioConnectionTestResult": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "响应数据。始终输出（可为 null）",
+                "$ref": "#/components/schemas/DataStudioConnectionTestResult"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
       "ApiResponseOfDataStudioQueryResult": {
         "type": "object",
         "properties": {
@@ -7368,6 +7462,47 @@
               {
                 "description": "响应数据。始终输出（可为 null）",
                 "$ref": "#/components/schemas/DataStudioQueryResult"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "跟踪编号。为 null 时不输出"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段"
+          }
+        },
+        "description": "响应模型"
+      },
+      "ApiResponseOfDataStudioWorkbenchOverview": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "代码。0表示成功，其它为错误代码",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "消息内容。成功或错误时的提示文本；为 null 时不输出"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "响应数据。始终输出（可为 null）",
+                "$ref": "#/components/schemas/DataStudioWorkbenchOverview"
               }
             ]
           },
@@ -8054,6 +8189,99 @@
         },
         "description": "AI SQL 草稿请求"
       },
+      "DataStudioConnectionTestResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "是否成功"
+          },
+          "elapsedMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "耗时毫秒",
+            "format": "int64"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "错误消息"
+          }
+        },
+        "description": "数据连接测试结果"
+      },
+      "DataStudioDatabaseBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "连接名"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "isManual": {
+            "type": "boolean",
+            "description": "是否手工连接"
+          },
+          "dbType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据库类型"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "是否启用"
+          },
+          "tableCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "引用数据表数",
+            "format": "int32"
+          },
+          "enabledTableCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "引用且启用的数据表数",
+            "format": "int32"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "工作台数据连接摘要"
+      },
       "DataStudioHtmlDraftRequest": {
         "type": "object",
         "properties": {
@@ -8111,6 +8339,137 @@
           }
         },
         "description": "自定义 HTML 版本操作请求"
+      },
+      "DataStudioPageBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "页面编码"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "名称"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "页面类型：query/dashboard/custom"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "是否启用"
+          },
+          "queryCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "查询数",
+            "format": "int32"
+          },
+          "publishedVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "已发布版本号",
+            "format": "int32"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "工作台页面摘要"
+      },
+      "DataStudioQueryBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "pageId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "所属页面编号",
+            "format": "int32"
+          },
+          "pageCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "所属页面编码"
+          },
+          "pageDisplayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "所属页面显示名"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "查询编码"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "查询显示名"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "是否启用"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "工作台停用查询摘要"
       },
       "DataStudioQueryField": {
         "type": "object",
@@ -8252,6 +8611,444 @@
           }
         },
         "description": "只读查询执行请求"
+      },
+      "DataStudioRecentBrief": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "类型：database/table/page/suggestion/version"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "标题"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "说明"
+          },
+          "time": {
+            "type": "string",
+            "description": "时间",
+            "format": "date-time"
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "跳转地址"
+          }
+        },
+        "description": "工作台最近更新条目"
+      },
+      "DataStudioSuggestionBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "类型：metadata/sql/html/ddl"
+          },
+          "targetId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "目标编号",
+            "format": "int32"
+          },
+          "targetName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "目标名称"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "状态"
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "模型"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "prompt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "提示摘要"
+          }
+        },
+        "description": "工作台 AI 建议摘要"
+      },
+      "DataStudioTableBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "资源编码"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "显示名"
+          },
+          "tableName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "物理表名"
+          },
+          "databaseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据连接编号",
+            "format": "int32"
+          },
+          "databaseName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "数据连接名"
+          },
+          "enable": {
+            "type": "boolean",
+            "description": "是否启用"
+          },
+          "columnCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "字段数",
+            "format": "int32"
+          },
+          "enabledColumnCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "启用字段数",
+            "format": "int32"
+          },
+          "hasRowFilter": {
+            "type": "boolean",
+            "description": "是否配置行级权限"
+          },
+          "updateTime": {
+            "type": "string",
+            "description": "更新时间",
+            "format": "date-time"
+          }
+        },
+        "description": "工作台数据表摘要"
+      },
+      "DataStudioVersionBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "编号",
+            "format": "int32"
+          },
+          "pageId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "所属页面编号",
+            "format": "int32"
+          },
+          "pageCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "所属页面编码"
+          },
+          "pageDisplayName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "所属页面显示名"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "版本号",
+            "format": "int32"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "状态"
+          },
+          "createUser": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "创建人"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "备注"
+          }
+        },
+        "description": "工作台待审批 HTML 版本摘要"
+      },
+      "DataStudioWorkbenchOverview": {
+        "type": "object",
+        "properties": {
+          "databaseCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "连接总数",
+            "format": "int32"
+          },
+          "manualDatabaseCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "手工连接数",
+            "format": "int32"
+          },
+          "tableCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "数据表总数",
+            "format": "int32"
+          },
+          "enabledTableCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "启用的数据表数",
+            "format": "int32"
+          },
+          "pageCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "页面总数",
+            "format": "int32"
+          },
+          "queryPageCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "查询页数",
+            "format": "int32"
+          },
+          "dashboardPageCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "看板页数",
+            "format": "int32"
+          },
+          "customPageCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "自定义 HTML 页数",
+            "format": "int32"
+          },
+          "pendingSuggestionCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "待处理 AI 建议数",
+            "format": "int32"
+          },
+          "pendingMetadataCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "待处理元数据建议数",
+            "format": "int32"
+          },
+          "pendingSqlCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "待处理 SQL 草稿数",
+            "format": "int32"
+          },
+          "pendingHtmlCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "待处理 HTML 草稿数",
+            "format": "int32"
+          },
+          "pendingDdlCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "待处理 DDL 草稿数",
+            "format": "int32"
+          },
+          "databases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioDatabaseBrief"
+            },
+            "description": "数据连接摘要"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioTableBrief"
+            },
+            "description": "数据表摘要"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioPageBrief"
+            },
+            "description": "页面摘要"
+          },
+          "pendingSuggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioSuggestionBrief"
+            },
+            "description": "待处理 AI 建议"
+          },
+          "disabledQueries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioQueryBrief"
+            },
+            "description": "停用的查询草稿"
+          },
+          "pendingVersions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioVersionBrief"
+            },
+            "description": "待审批的 HTML 版本草稿"
+          },
+          "recents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataStudioRecentBrief"
+            },
+            "description": "最近更新"
+          }
+        },
+        "description": "数据工坊工作台概览。汇总连接、数据表、页面、待办与最近更新，不包含连接串与 SQL 原文"
       },
       "FieldError": {
         "type": "object",
@@ -9829,6 +10626,9 @@
     },
     {
       "name": "StudioTable"
+    },
+    {
+      "name": "Workbench"
     },
     {
       "name": "Data"
