@@ -335,9 +335,11 @@ public class OnlineService(ITracer tracer) : IHostedService
 
         // 减少Sql日志。DbSession 按线程缓存，Db.ShowSQL 只影响之后新建的会话，必须直接关闭当前线程会话
         var dal = UserOnline.Meta.Session.Dal;
+        var memberDal = UserStat.Meta.Session.Dal;
         try
         {
             using var showSql = dal.Session.SetShowSql(false);
+            using var showMemberSql = memberDal.Session.SetShowSql(false);
 
             // 10分钟不活跃将会被删除
             var exp = UserOnline._.UpdateTime < DateTime.Now.AddSeconds(-secTimeout);
@@ -454,18 +456,18 @@ public class OnlineService(ITracer tracer) : IHostedService
 
         using var span = tracer?.NewSpan("UserStat");
 
-        var t1 = DateTime.Today.AddDays(-0);
-        var t7 = DateTime.Today.AddDays(-7);
-        var t30 = DateTime.Today.AddDays(-30);
-
-        var selects = UserStat._.Id.Count();
-        selects &= User.BuildStatSelects(t1, t7, t30);
-
         // 减少Sql日志。DbSession 按线程缓存，Db.ShowSQL 只影响之后新建的会话，必须直接关闭当前线程会话
         var dal = User.Meta.Session.Dal;
         try
         {
             using var showSql = dal.Session.SetShowSql(false);
+
+            var t1 = DateTime.Today.AddDays(-0);
+            var t7 = DateTime.Today.AddDays(-7);
+            var t30 = DateTime.Today.AddDays(-30);
+
+            var selects = UserStat._.Id.Count();
+            selects &= User.BuildStatSelects(t1, t7, t30);
 
             var list = User.FindAll(null, null, selects, 0, 1);
             if (list.Count > 0)
