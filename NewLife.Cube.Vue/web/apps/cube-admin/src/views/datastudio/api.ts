@@ -13,6 +13,8 @@ export type DataStudioQuery = Schemas['StudioQuery'];
 export type StudioTable = Schemas['StudioTable'];
 export type StudioColumn = Schemas['StudioColumn'];
 export type StudioDatabase = Schemas['StudioDatabase'];
+export type StudioPage = Schemas['StudioPage'];
+export type StudioQuery = Schemas['StudioQuery'];
 type GeneratedQueryResult = Schemas['DataStudioQueryResult'];
 /** 生成器把 Object 值字典映射为 never，这里按运行时实际返回的行结构修正 */
 export type DataStudioQueryResult = Omit<GeneratedQueryResult, 'rows'> & {
@@ -114,6 +116,167 @@ export interface DataStudioQuota {
 export interface DataStudioList<T> {
   data: T[];
   total: number;
+}
+
+export interface DataStudioOverviewDatabase {
+  id: number;
+  name?: string;
+  displayName?: string;
+  isManual?: boolean;
+  dbType?: string;
+  enable?: boolean;
+  tableCount?: number;
+  enabledTableCount?: number;
+  updateTime?: string;
+}
+
+export interface DataStudioOverviewTable {
+  id: number;
+  name?: string;
+  displayName?: string;
+  tableName?: string;
+  databaseId?: number;
+  databaseName?: string;
+  enable?: boolean;
+  columnCount?: number;
+  enabledColumnCount?: number;
+  hasRowFilter?: boolean;
+  updateTime?: string;
+}
+
+export interface DataStudioOverviewPage {
+  id: number;
+  code?: string;
+  name?: string;
+  displayName?: string;
+  kind?: string;
+  enable?: boolean;
+  queryCount?: number;
+  publishedVersion?: number;
+  updateTime?: string;
+}
+
+export interface DataStudioOverviewSuggestion {
+  id: number;
+  kind?: string;
+  targetId?: number;
+  targetName?: string;
+  status?: string;
+  model?: string;
+  createUser?: string;
+  createTime?: string;
+  prompt?: string;
+}
+
+export interface DataStudioOverviewQuery {
+  id: number;
+  pageId?: number;
+  pageCode?: string;
+  pageDisplayName?: string;
+  name?: string;
+  displayName?: string;
+  enable?: boolean;
+  updateTime?: string;
+}
+
+export interface DataStudioOverviewVersion {
+  id: number;
+  pageId?: number;
+  pageCode?: string;
+  pageDisplayName?: string;
+  version?: number;
+  status?: string;
+  createUser?: string;
+  createTime?: string;
+  remark?: string;
+}
+
+export interface DataStudioOverviewRecent {
+  type?: string;
+  title?: string;
+  description?: string;
+  time?: string;
+  link?: string;
+}
+
+export interface DataStudioWorkbenchOverview {
+  databaseCount?: number;
+  manualDatabaseCount?: number;
+  tableCount?: number;
+  enabledTableCount?: number;
+  pageCount?: number;
+  queryPageCount?: number;
+  dashboardPageCount?: number;
+  customPageCount?: number;
+  pendingSuggestionCount?: number;
+  pendingMetadataCount?: number;
+  pendingSqlCount?: number;
+  pendingHtmlCount?: number;
+  pendingDdlCount?: number;
+  databases?: DataStudioOverviewDatabase[];
+  tables?: DataStudioOverviewTable[];
+  pages?: DataStudioOverviewPage[];
+  pendingSuggestions?: DataStudioOverviewSuggestion[];
+  disabledQueries?: DataStudioOverviewQuery[];
+  pendingVersions?: DataStudioOverviewVersion[];
+  recents?: DataStudioOverviewRecent[];
+}
+
+export interface DataStudioConnectionTestResult {
+  success?: boolean;
+  elapsedMs?: number;
+  message?: string;
+}
+
+export const dataStudioApi = {
+  databases: '/api/DataStudio/StudioDatabase',
+  tables: '/api/DataStudio/StudioTable',
+  columns: '/api/DataStudio/StudioColumn',
+  queries: '/api/DataStudio/StudioQuery',
+  pages: '/api/DataStudio/StudioPage',
+  ai: '/api/DataStudio/Ai',
+  workbench: '/api/DataStudio/Workbench',
+} as const;
+
+/** 读取集合（实体控制器或兼容 /meta 的接口），返回列表与总数 */
+export async function fetchCollection<T>(
+  endpoint: string,
+  params: Record<string, unknown> = {},
+): Promise<DataStudioList<T>> {
+  return fetchEntityList<T>(endpoint, params);
+}
+
+/** 新增实体 */
+export async function createEntity<T>(endpoint: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await request({ url: endpoint, method: 'post', data: payload });
+  return unwrapApiData<T>(response) as T;
+}
+
+/** 修改实体 */
+export async function updateEntity<T>(endpoint: string, id: number | string, payload: Record<string, unknown>): Promise<T> {
+  const response = await request({
+    url: `${endpoint}/${encodeURIComponent(String(id))}`,
+    method: 'put',
+    data: payload,
+  });
+  return unwrapApiData<T>(response) as T;
+}
+
+/** 删除实体 */
+export async function deleteEntity(endpoint: string, id: number | string): Promise<void> {
+  await request({ url: `${endpoint}/${encodeURIComponent(String(id))}`, method: 'delete' });
+}
+
+/** 读取工作台概览 */
+export async function fetchWorkbenchOverview(): Promise<DataStudioWorkbenchOverview> {
+  const response = await request({ url: `${dataStudioApi.workbench}/overview`, method: 'get' });
+  return (unwrapApiData<DataStudioWorkbenchOverview>(response) ?? {}) as DataStudioWorkbenchOverview;
+}
+
+/** 测试数据连接可用性 */
+export async function testDatabaseConnection(id: number | string): Promise<DataStudioConnectionTestResult> {
+  const response = await request({ url: `${dataStudioApi.databases}/${encodeURIComponent(String(id))}/test`, method: 'post' });
+  return (unwrapApiData<DataStudioConnectionTestResult>(response) ?? {}) as DataStudioConnectionTestResult;
 }
 
 function asList<T>(response: unknown): DataStudioList<T> {

@@ -1,0 +1,1631 @@
+/* AI 工作台专用样式。颜色全部来自 Element Plus 语义变量，基础卡片/标签/代码块复用 datastudio.css。 */
+
+/* ---------- 头部提示条与配额 ---------- */
+.ds-ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 14px;
+  box-shadow: var(--el-box-shadow-lighter);
+}
+
+.ds-ai-banner-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  flex: 1;
+  min-width: 250px;
+}
+
+.ds-ai-orb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--el-color-white);
+  background: linear-gradient(140deg, var(--el-color-primary-light-3), var(--el-color-primary));
+  box-shadow: var(--el-box-shadow-lighter);
+}
+
+.ds-ai-orb .el-icon {
+  font-size: 18px;
+}
+
+.ds-ai-banner-text {
+  min-width: 0;
+}
+
+.ds-ai-banner-text b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-banner-text p {
+  margin: 1px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-quota {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.ds-ai-quota-item {
+  flex: 0 1 160px;
+  min-width: 138px;
+}
+
+.ds-ai-quota-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.ds-ai-quota-top span {
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-quota-top b {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.ds-ai-quota-bar {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--el-fill-color);
+}
+
+.ds-ai-quota-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--el-color-primary-light-3), var(--el-color-primary));
+  transition: width 0.2s ease;
+}
+
+.ds-ai-quota-item.is-low .ds-ai-quota-bar i {
+  background: linear-gradient(90deg, var(--el-color-warning-light-3), var(--el-color-warning));
+}
+
+.ds-ai-quota-error {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--el-color-danger);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-tabs {
+  margin-top: -2px;
+}
+
+/* ---------- 通用提示块、区域、图标与状态 ---------- */
+.ds-ai-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-gap-top {
+  margin-top: 6px;
+}
+
+.ds-ai-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-callout > .el-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-callout-body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-callout-body b {
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+
+.ds-ai-callout--info {
+  background: var(--el-color-primary-light-9);
+  border-color: var(--el-color-primary-light-7);
+}
+
+.ds-ai-callout--info > .el-icon {
+  color: var(--el-color-primary);
+}
+
+.ds-ai-callout--warning {
+  background: var(--el-color-warning-light-9);
+  border-color: var(--el-color-warning-light-7);
+}
+
+.ds-ai-callout--warning > .el-icon {
+  color: var(--el-color-warning);
+}
+
+.ds-ai-callout--danger {
+  background: var(--el-color-danger-light-9);
+  border-color: var(--el-color-danger-light-7);
+}
+
+.ds-ai-callout--danger > .el-icon {
+  color: var(--el-color-danger);
+}
+
+.ds-ai-callout--success {
+  background: var(--el-color-success-light-9);
+  border-color: var(--el-color-success-light-7);
+}
+
+.ds-ai-callout--success > .el-icon {
+  color: var(--el-color-success);
+}
+
+.ds-ai-callout + .ds-ai-callout {
+  margin-top: 8px;
+}
+
+.ds-ai-section {
+  margin-top: 14px;
+}
+
+.ds-ai-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.ds-ai-section-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-section-head h4 .el-icon {
+  font-size: 14px;
+  color: var(--el-color-primary);
+}
+
+.ds-ai-kind-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--el-color-info);
+  background: var(--el-color-info-light-9);
+}
+
+.ds-ai-kind-icon .el-icon {
+  font-size: 15px;
+}
+
+.ds-ai-kind-icon.is-primary {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.ds-ai-kind-icon.is-success {
+  color: var(--el-color-success);
+  background: var(--el-color-success-light-9);
+}
+
+.ds-ai-kind-icon.is-warning {
+  color: var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+}
+
+.ds-ai-kind-icon.is-danger {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+.ds-ai-kind-icon.is-info {
+  color: var(--el-color-info);
+  background: var(--el-color-info-light-9);
+}
+
+.ds-ai-kind-icon--lg {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.ds-ai-kind-icon--lg .el-icon {
+  font-size: 18px;
+}
+
+.ds-pill.ds-ai-kind-pill.is-primary {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.ds-pill.ds-ai-kind-pill.is-success {
+  color: var(--el-color-success);
+  background: var(--el-color-success-light-9);
+}
+
+.ds-pill.ds-ai-kind-pill.is-warning {
+  color: var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
+}
+
+.ds-pill.ds-ai-kind-pill.is-danger {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+.ds-pill.ds-ai-kind-pill.is-info {
+  color: var(--el-color-info);
+  background: var(--el-color-info-light-9);
+}
+
+.ds-pill.ds-ai-flag-on {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.ds-pill.ds-ai-flag-off {
+  opacity: 0.6;
+}
+
+.ds-ai-inline-code {
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  word-break: break-all;
+  color: var(--el-text-color-primary);
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 5px;
+}
+
+.ds-ai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--el-color-info);
+}
+
+.ds-ai-status::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ds-ai-status.is-primary {
+  color: var(--el-color-primary);
+}
+
+.ds-ai-status.is-success {
+  color: var(--el-color-success);
+}
+
+.ds-ai-status.is-warning {
+  color: var(--el-color-warning);
+}
+
+.ds-ai-status.is-danger {
+  color: var(--el-color-danger);
+}
+
+.ds-ai-status.is-info {
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-light);
+  border-radius: 999px;
+}
+
+.ds-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.5;
+  color: var(--el-text-color-regular);
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ds-ai-chip:hover {
+  border-color: var(--el-color-primary-light-5);
+  color: var(--el-color-primary);
+}
+
+.ds-ai-chip.is-active {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  border-color: var(--el-color-primary-light-5);
+  font-weight: 600;
+}
+
+.ds-ai-chip:focus-visible,
+.ds-ai-suggest-item:focus-visible {
+  outline: 2px solid var(--el-color-primary-light-5);
+  outline-offset: 1px;
+}
+
+.ds-ai-field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ds-ai-field-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+}
+
+.ds-ai-field-chip b {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-field-chip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-field-chip i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--el-text-color-placeholder);
+}
+
+.ds-ai-param-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-ai-param-item {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-param-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--el-color-primary);
+}
+
+.ds-ai-param-label {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-param-required {
+  color: var(--el-color-danger);
+}
+
+.ds-ai-param-default {
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-param-note {
+  flex-basis: 100%;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-code-card {
+  overflow: hidden;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px 7px 12px;
+  background: var(--el-fill-color-light);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-code-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-code-title .el-icon {
+  color: var(--el-color-primary);
+}
+
+.ds-ai-code-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-ai-code-lang {
+  padding: 0 5px;
+  font-size: 10.5px;
+  line-height: 18px;
+  color: var(--el-text-color-secondary);
+  border: 1px solid var(--el-border-color);
+  border-radius: 5px;
+}
+
+.ds-ai-code-card .ds-code-block {
+  max-height: 320px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--el-fill-color-extra-light);
+}
+
+.ds-ai-code-card--tall .ds-code-block {
+  max-height: 420px;
+}
+
+.ds-ai-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ds-ai-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-light);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-table td {
+  padding: 8px 10px;
+  vertical-align: top;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
+  border-bottom: 1px solid var(--el-border-color-extra-light);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ds-ai-table code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-table .ds-ai-field-chips {
+  gap: 4px;
+}
+
+.ds-ai-table .ds-pill {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.ds-ai-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ds-ai-subcard {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-subcard-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ds-ai-subcard-head h5 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-subcard .ds-pill {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+/* ---------- 建议列表 + 详情 ---------- */
+.ds-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ds-two-col.ds-ai-suggest-layout {
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+}
+
+.ds-card.ds-ai-suggest-list {
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ds-ai-list-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 11px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-list-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ds-ai-list-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-list-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ds-ai-list-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 90px;
+  max-height: 650px;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ds-ai-list-alert {
+  margin: 8px 8px 0;
+}
+
+.ds-ai-suggest-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 9px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.ds-ai-suggest-item:hover {
+  background: var(--el-fill-color-lighter);
+}
+
+.ds-ai-suggest-item.is-active {
+  background: var(--el-color-primary-light-9);
+  border-color: var(--el-color-primary-light-5);
+  box-shadow: inset 3px 0 0 var(--el-color-primary);
+}
+
+.ds-ai-suggest-item.is-dim {
+  opacity: 0.78;
+}
+
+.ds-ai-suggest-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-ai-suggest-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-suggest-prompt {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ds-ai-suggest-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-suggest-meta .ds-pill {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+.ds-ai-suggest-status {
+  flex: none;
+  padding-top: 1px;
+}
+
+.ds-ai-list-foot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-list-empty {
+  padding: 10px 8px 18px;
+}
+
+.ds-ai-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ds-ai-empty-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.ds-card.ds-ai-detail {
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ds-card.ds-ai-detail-empty {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  padding: 32px 16px;
+}
+
+.ds-ai-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 18px 0;
+}
+
+.ds-ai-detail-head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-ai-detail-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-detail-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.ds-ai-detail-id {
+  flex: none;
+  padding: 2px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+
+.ds-ai-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 18px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-detail-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-ai-detail-meta .el-icon {
+  font-size: 12px;
+}
+
+.ds-ai-detail-meta b {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-prompt-box {
+  margin: 11px 18px 0;
+  padding: 10px 12px;
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-prompt-box span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-prompt-box p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--el-text-color-regular);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-detail-body {
+  padding: 2px 18px 4px;
+}
+
+.ds-ai-detail-body > .ds-ai-callout:first-child {
+  margin-top: 12px;
+}
+
+.ds-ai-review-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 4px 18px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-review-meta b {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-review-remark {
+  margin: 8px 18px 0;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-extra-light);
+  border: 1px dashed var(--el-border-color);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-review-remark b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-detail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+  padding: 12px 18px 15px;
+  background: var(--el-fill-color-extra-light);
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-detail-foot-note {
+  max-width: 420px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-detail-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.ds-ai-detail-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.ds-ai-detail-actions .el-button--primary {
+  min-width: 104px;
+}
+
+/* ---------- 生成草稿 ---------- */
+.ds-ai-generate {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ds-ai-gen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.ds-card.ds-ai-gen-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ds-ai-gen-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 16px 8px;
+}
+
+.ds-ai-gen-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-gen-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-gen-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 16px 12px;
+}
+
+.ds-ai-gen-body .el-form-item {
+  margin-bottom: 10px;
+}
+
+.ds-ai-gen-body .el-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.ds-ai-gen-body .el-form-item__label {
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-gen-body .el-select,
+.ds-ai-gen-body .el-input {
+  width: 100%;
+}
+
+.ds-ai-gen-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-gen-hint .el-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.ds-ai-gen-hint.is-warn {
+  color: var(--el-color-warning);
+}
+
+.ds-ai-gen-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 11px 16px 13px;
+  background: var(--el-fill-color-extra-light);
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.ds-ai-gen-quota {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-gen-foot .el-button {
+  margin-left: auto;
+}
+
+.ds-ai-gen-alert {
+  margin: 0 16px 12px;
+}
+
+.ds-ai-gen-alert + .ds-ai-gen-alert {
+  margin-top: -4px;
+}
+
+.ds-card.ds-ai-gen-tips {
+  grid-column: 1 / -1;
+}
+
+.ds-ai-gen-tips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ds-ai-gen-tips-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-gen-tips-head h2 .el-icon {
+  color: var(--el-color-primary);
+}
+
+.ds-ai-gen-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ds-ai-gen-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 11px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.ds-ai-gen-tip > .el-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--el-color-primary);
+}
+
+.ds-ai-gen-tip b {
+  display: block;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+/* ---------- HTML 版本 ---------- */
+.ds-ai-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ds-card.ds-ai-version-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-version-note > .el-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--el-color-primary);
+}
+
+.ds-ai-version-note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-ai-version-note-body b {
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+}
+
+.ds-ai-version-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-weight: 500;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-7);
+  border-radius: 6px;
+}
+
+.ds-ai-version-flow .el-icon {
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
+}
+
+.ds-card.ds-ai-version-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+}
+
+.ds-ai-version-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-version-toolbar .el-select {
+  width: 280px;
+  max-width: 100%;
+}
+
+.ds-ai-version-state {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.ds-ai-version-state b {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-version-spacer {
+  flex: 1 1 auto;
+}
+
+.ds-card.ds-ai-version-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ds-ai-version-table-card .el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-header-text-color: var(--el-text-color-secondary);
+  --el-table-border-color: var(--el-border-color-lighter);
+  font-size: 12px;
+}
+
+.ds-ai-version-table-card .el-table th.el-table__cell {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ds-ai-version-table-card .el-table .cell {
+  line-height: 1.55;
+}
+
+.ds-ai-version-table-card .el-table__empty-block {
+  min-height: 180px;
+}
+
+.ds-ai-version-version {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-version-actor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-version-actor b {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-version-remark {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-allow-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ds-ai-allow-code {
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--el-text-color-regular);
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 5px;
+}
+
+.ds-ai-version-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+
+.ds-ai-version-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.ds-ai-version-empty {
+  padding: 4px 0 12px;
+}
+
+.ds-ai-version-pager {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ds-ai-draft-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ds-ai-draft-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ds-ai-draft-side .el-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.ds-ai-code-input .el-textarea__inner {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ds-ai-draft-dialog .el-dialog__body {
+  padding-top: 6px;
+}
+
+.ds-ai-draft-dialog .el-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ds-ai-draft-dialog .el-checkbox-group .el-checkbox {
+  height: auto;
+  margin-right: 0;
+  padding: 3px 0;
+  white-space: normal;
+}
+
+.ds-ai-draft-dialog .el-checkbox__label {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-draft-error {
+  margin-top: 10px;
+}
+
+.ds-ai-dialog-note {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-dialog-note b {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ds-ai-ddl-check {
+  display: flex;
+  align-items: flex-start;
+  height: auto;
+  margin-top: 12px;
+  white-space: normal;
+}
+
+.ds-ai-ddl-check .el-checkbox__input {
+  margin-top: 2px;
+}
+
+.ds-ai-ddl-check .el-checkbox__label {
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: normal;
+  color: var(--el-color-danger);
+}
+
+.ds-ai-ddl-check .el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: var(--el-color-danger);
+  border-color: var(--el-color-danger);
+}
+
+.ds-ai-check-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ds-ai-check-list .el-checkbox {
+  height: auto;
+  margin-right: 0;
+  padding: 3px 0;
+  white-space: normal;
+}
+
+.ds-ai-check-list .el-checkbox__label {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-accept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ds-ai-accept-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--el-fill-color-extra-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.ds-ai-accept-row .el-checkbox {
+  flex: none;
+  height: auto;
+  margin-right: 0;
+}
+
+.ds-ai-accept-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-accept-name {
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ds-ai-accept-desc .ds-ai-hint {
+  margin-top: 2px;
+}
+
+.ds-ai-dialog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.ds-ai-dialog-meta b {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+}
+
+.ds-ai-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ds-ai-dialog-footer .el-button + .el-button {
+  margin-left: 0;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .ds-two-col.ds-ai-suggest-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-ai-list-scroll {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 960px) {
+  .ds-ai-gen-grid,
+  .ds-ai-gen-tips-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .ds-ai-draft-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .ds-workspace .ds-page-actions {
+    width: 100%;
+  }
+
+  .ds-workspace .ds-page-actions .el-button {
+    flex: 1 1 0;
+    margin-left: 0;
+  }
+
+  .ds-ai-banner {
+    align-items: flex-start;
+  }
+
+  .ds-ai-quota {
+    width: 100%;
+  }
+
+  .ds-ai-quota-item {
+    flex: 1 1 120px;
+  }
+
+  .ds-ai-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-ai-version-toolbar .el-select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .ds-ai-detail-head,
+  .ds-ai-detail-meta,
+  .ds-ai-prompt-box,
+  .ds-ai-detail-body,
+  .ds-ai-review-meta,
+  .ds-ai-review-remark,
+  .ds-ai-detail-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .ds-ai-prompt-box {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .ds-ai-review-remark {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .ds-ai-detail-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .ds-ai-detail-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}

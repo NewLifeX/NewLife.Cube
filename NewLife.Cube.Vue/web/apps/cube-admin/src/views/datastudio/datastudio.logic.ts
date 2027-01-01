@@ -407,3 +407,63 @@ export function isDateParam(param: DataStudioQueryParameterDef): boolean {
 export function joinNames(names: readonly string[] | null | undefined): string {
   return (names ?? []).filter(Boolean).join('、');
 }
+
+/** 页面类型显示名 */
+export function pageKindLabel(kind: string | null | undefined): string {
+  switch ((kind || '').toLowerCase()) {
+    case 'query':
+      return '标准查询页';
+    case 'dashboard':
+      return '数据看板';
+    case 'custom':
+      return '自定义 HTML';
+    default:
+      return '标准查询页';
+  }
+}
+
+/** 页面类型标签色 */
+export function pageKindTag(kind: string | null | undefined): 'primary' | 'success' | 'warning' | 'info' {
+  switch ((kind || '').toLowerCase()) {
+    case 'custom':
+      return 'warning';
+    case 'dashboard':
+      return 'success';
+    default:
+      return 'primary';
+  }
+}
+
+function parseDate(value: string | number | Date | null | undefined): Date | null {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function pad(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+/** 格式化日期时间（YYYY-MM-DD HH:mm） */
+export function formatDateTime(value: string | number | Date | null | undefined): string {
+  const date = parseDate(value);
+  if (!date) return '—';
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** 格式化为相对时间，超过 7 天显示日期 */
+export function formatRelativeTime(value: string | number | Date | null | undefined, now: Date = new Date()): string {
+  const date = parseDate(value);
+  if (!date) return '—';
+  const diff = now.getTime() - date.getTime();
+  if (diff >= 0 && diff < 60_000) return '刚刚';
+  if (diff >= 0 && diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`;
+  const sameDay = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  if (sameDay) return `今天 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (date.getFullYear() === yesterday.getFullYear() && date.getMonth() === yesterday.getMonth() && date.getDate() === yesterday.getDate()) {
+    return `昨天 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  if (diff >= 0 && diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)} 天前`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

@@ -96,7 +96,32 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '数据工坊', auth: true, menuDynamic: true },
     component: () => import('../views/datastudio/page/index.vue'),
   },
-  // 数据工坊工作台：AI 建议、生成与页面版本发布
+  // 数据工坊：工作台、数据表、数据连接、查询与看板四个管理视图（菜单 URL 与实体控制器菜单保持一致）
+  {
+    path: '/DataStudio/Workbench',
+    name: 'datastudio-workbench',
+    meta: { title: '工作台', auth: true },
+    component: () => import('../views/datastudio/workbench/index.vue'),
+  },
+  {
+    path: '/DataStudio/StudioTable',
+    name: 'datastudio-tables',
+    meta: { title: '数据表', auth: true },
+    component: () => import('../views/datastudio/tables/index.vue'),
+  },
+  {
+    path: '/DataStudio/StudioDatabase',
+    name: 'datastudio-connections',
+    meta: { title: '数据连接', auth: true },
+    component: () => import('../views/datastudio/connections/index.vue'),
+  },
+  {
+    path: '/DataStudio/StudioPage',
+    name: 'datastudio-queries',
+    meta: { title: '查询与看板', auth: true },
+    component: () => import('../views/datastudio/queries/index.vue'),
+  },
+  // 数据工坊 AI 工作台：AI 建议、草稿生成与页面版本发布
   {
     path: '/DataStudio/Ai',
     name: 'datastudio-ai',
