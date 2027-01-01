@@ -32,11 +32,13 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName);魔方;数据工坊</PackageTags>
+    <PackageReleaseNotes>首次发布 NewLife.Cube.DataStudio 1.0 独立后端包；提供 StudioDatabase、StudioTable、StudioColumn、StudioQuery、StudioPage 五张元数据表及 StudioPageVersion、StudioAiSuggestion 两张治理表；新增数据连接同步与测试、标准数据页引擎、只读 SQL 查询/看板运行时；支持 AI 建议接受驳回、DDL 审批执行与 HTML 版本审批发布回滚；按菜单权限位、字段白名单、敏感字段脱敏与行级权限控制数据访问；依赖 NewLife.Cube 6.18.2027.0101</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -60,6 +62,10 @@
 
   <ItemGroup>
     <Content Include="..\Doc\leaf.png" Link="leaf.png" PackagePath="\" />
+    <None Include="..\README.nuget.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>

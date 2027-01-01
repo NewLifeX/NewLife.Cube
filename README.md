@@ -43,6 +43,7 @@ Three things make it different:
 | APIs for other clients | RESTful CRUD, `/meta` field metadata, Swagger/Scalar docs and a standard `ApiResponse` envelope |
 | Big data | XCode ORM with automatic sharding, read/write splitting and second-level cache; proven with a single 10-billion-row table |
 | AI | Built-in assistant: chat, form filling, data insight and SSE streaming |
+| Data workbench | `NewLife.Cube.DataStudio`: connect databases, define tables, queries and dashboards, render standard data pages, and manage AI-assisted page governance |
 | Multi-language | Backend runtime localization (32 locales) plus a shared 11-language front-end dictionary (`@newlifex/cube/i18n`); system name, menus and `/meta` fields follow the request language |
 | Any front end | Official Vue skin plus 10 independent skins, all driven by the same metadata |
 

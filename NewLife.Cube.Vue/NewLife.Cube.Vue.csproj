@@ -7,7 +7,7 @@
     <Description>魔方Vue前端皮肤包，基于Vue3+Element Plus，提供开箱即用的管理后台前端。支持动态菜单、字段元数据驱动的列表和表单、CRUD操作、OAuth登录等功能。引用NuGet包即可获得完整前端，无需前端开发。</Description>
     <Company>新生命开发团队</Company>
     <Copyright>©2002-2027 NewLife</Copyright>
-    <VersionPrefix>1.1</VersionPrefix>
+    <VersionPrefix>1.2</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <FileVersion>$(Version)</FileVersion>
@@ -37,7 +37,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName);Vue;ElementPlus</PackageTags>
-    <PackageReleaseNotes>内置 Vue3 + Element Plus 前端同步至 2026-12 版本：新增通知中心与铃铛实时提醒、个人中心、菜单搜索、记住我/令牌刷新联动；列表与表单接入共享字段规则引擎，补齐 ItemType 控件、地区级联、时长换算与动态必填，新增表单不再要求手工填写审计字段；统一 CubeTable 筛选/工具栏样式与列头本地化，修复登录回跳、用户选择器搜索与窄屏布局问题；AI 对话助手支持流式输出与 Markdown 渲染，修复悬浮球入口、通知实时流与字段键大小写取值</PackageReleaseNotes>
+    <PackageReleaseNotes>新增数据工坊工作台、数据表、数据连接、查询与看板、AI 建议五个管理视图，以及标准数据页、看板页与独立沙箱宿主；按设计稿重建登录、认证、工作台、设置与租户页面，统一导航壳层与六套主题；重构列表工作区，新增专注操作模式、显示密度、日期区间筛选、行内启停与个人列布局；设置中心支持地图服务商与密钥联动，完善角色权限、审计日志、文件管理与用户资料页面；同步发布 @newlifex/cube-vue 0.3.0 并与 @newlifex/cube 0.3.0 对齐依赖；修复分享链接匿名访问、菜单路由未使用参数与工作台部件注册告警</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

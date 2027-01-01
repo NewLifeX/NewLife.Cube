@@ -34,7 +34,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>枚举 Description 自动写入 Swagger/OpenAPI schema；Basic 认证守卫前移，修复 /swagger 未被拦截的问题；按区域分组的接口文档与 Scalar 调试页保持兼容；升级 Stardust.Extensions 3.11 等最新正式版依赖</PackageReleaseNotes>
+    <PackageReleaseNotes>修复 OpenAPI 全局 OAuth2/JwtBearer 安全引用未绑定文档导致序列化失败的问题；文档标题与 Scalar 页面标题改用 CubeLocalization 本地化系统名；按区域分组的接口文档与 Scalar 调试页保持兼容；升级 NewLife.Stardust.Extensions 3.12.2027.0101 正式版依赖</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

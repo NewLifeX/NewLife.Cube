@@ -45,6 +45,7 @@ Three things make it different:
 | APIs for other clients | RESTful CRUD, `/meta` field metadata, Swagger/Scalar docs and a standard `ApiResponse` envelope |
 | Big data | XCode ORM with automatic sharding, read/write splitting and second-level cache; proven with a single 10-billion-row table |
 | AI | Built-in assistant: chat, form filling, data insight and SSE streaming |
+| Data workbench | `NewLife.Cube.DataStudio`: connect databases, define tables, queries and dashboards, render standard data pages, and manage AI-assisted page governance |
 | Multi-language | Backend runtime localization (32 locales) plus a shared 11-language front-end dictionary (`@newlifex/cube/i18n`); system name, menus and `/meta` fields follow the request language |
 | Any front end | Official Vue skin plus 10 independent skins, all driven by the same metadata |
 
@@ -144,7 +145,7 @@ That is all the front-end work. Cube generates the list, form, search, detail an
 | Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
 | Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
 
-> All generation-3 skins consume the same backend metadata and the shared npm package `@newlifex/cube`. Reference a skin package (or project) and Cube discovers it; choose the active skin with the `SpaSkin` setting. `NewLife.Cube.Vue`, `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` and `NewLife.Cube.Soybean` are already on NuGet; the other skins build from their own repositories.
+> All generation-3 skins consume the same backend metadata and the shared npm package `@newlifex/cube`. Reference a skin package (or project) and Cube discovers it; choose the active skin with the `SpaSkin` setting. The official Vue skin and the 10 independent skins each ship with a `publish.yml` (NuGet) and a `publish-npm.yml` (npm) workflow: NuGet package `NewLife.Cube.<Skin>`, npm package `@newlifex/cube-<skin>` (`@newlifex/cube-vue` for Vue, `@newlifex/cube-soybean` for Soybean). Before the first npm release, configure a Trusted Publisher or the `NPM_TOKEN` secret on that repository.
 
 ## NewLife user center
 

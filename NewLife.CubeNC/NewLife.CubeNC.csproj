@@ -10,7 +10,7 @@
     <PackageDescription>Cube MVC/Razor layer of the NewLife framework: ASP.NET Core MVC hosting, Razor view templates, user permission management, SSO sign-in, OAuth server, data export and runtime localization, validated with 10 billion rows in a single table. 魔方MVC/Razor兼容层：支持ASP.NET Core MVC传统开发模式，提供用户权限管理、Razor视图模板、SSO登录、OAuth服务端、数据导出与运行时多语言，单表100亿级数据验证。</PackageDescription>
     <Company>新生命开发团队</Company>
     <Copyright>©2002-2027 NewLife</Copyright>
-    <VersionPrefix>6.17</VersionPrefix>
+    <VersionPrefix>6.18</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <FileVersion>$(Version)</FileVersion>
@@ -39,7 +39,7 @@
     <RepositoryUrl>https://github.com/NewLifeX/NewLife.Cube</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>新生命团队;X组件;NewLife;$(AssemblyName)</PackageTags>
-    <PackageReleaseNotes>内置实体字段统一 Id 命名，不保留旧 ID 别名，下游升级时按编译错误调整；新增统一通知中心，支持 BizId 发布、延迟投递、邮件短信通道与 Vue 铃铛实时提醒；新增集群配置同步与外部认证 DI 扩展点，登录支持记住我、可选令牌刷新与二步验证重试；页面呈现配置支持可见性/栅格/工具栏、动态必填与默认值，共享字段规则引擎补齐 ItemType 控件、地区级联与时长换算；Vue 前端新增个人中心、菜单搜索与用户角色快捷操作，七套内置 SPA 皮肤对齐通知与 ItemType 控件；加固租户校验、只写凭据字段、附件访问控制与登录日志脱敏，修复认证绕过与越权风险；升级 NewLife.Core 12.1、XCode 12.4、Remoting 4.1、Stardust.Extensions 3.11、Office 1.6、AI 1.8、IP 2.6 等最新正式版依赖</PackageReleaseNotes>
+    <PackageReleaseNotes>同步发布 NewLife.Cube.DataStudio 1.0 独立后端包，提供数据工坊元数据、工作台、标准数据页与 AI 治理接口；统一用户令牌类型与有效期，支持定时清理失效令牌、已绑定手机号解绑、账号禁用专用业务码与分级数据保留；新增敏感日志开关、最左端转发 IP 兼容模式与对象存储目录前缀；租户支持按手机号邮箱加入成员、登录页提示与切换，登录支持自定义登录壳与验证码自动获取；ACE、Layui、Tabler 皮肤对齐设计稿，补齐文件管理、设置中心、权限树、地图服务商设置与个人中心；升级 NewLife.Core 12.2、XCode 12.5、Remoting 4.2、Stardust.Extensions 3.12、Office 1.7、AI 2.0、IP 2.7 等 2027.0101 正式版依赖</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
