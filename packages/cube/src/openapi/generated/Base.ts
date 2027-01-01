@@ -4156,7 +4156,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/DataStudio/StudioDatabase/Test/{id}/test": {
+    "/api/DataStudio/StudioDatabase/{id}/test": {
         parameters: {
             query?: never;
             header?: never;

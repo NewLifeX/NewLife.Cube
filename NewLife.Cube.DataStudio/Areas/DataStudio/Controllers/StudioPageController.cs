@@ -16,6 +16,9 @@ public class StudioPageController : EntityController<StudioPage>
     static StudioPageController()
     {
         LogOnChange = true;
+
+        // 看板布局 JSON 是页面编辑的必需内容，列表接口不能按长文本省略
+        ListFields.AddField("Layout");
     }
 
     /// <summary>新增后同步页面菜单</summary>

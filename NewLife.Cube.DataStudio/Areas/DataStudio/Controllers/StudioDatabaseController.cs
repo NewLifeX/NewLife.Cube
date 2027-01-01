@@ -35,7 +35,7 @@ public class StudioDatabaseController : EntityController<StudioDatabase>
     /// <summary>测试数据连接是否可用。只执行一次轻量探测，不修改配置</summary>
     /// <param name="id">数据连接编号</param>
     /// <returns>测试结果</returns>
-    [HttpPost("{id:int}/test")]
+    [HttpPost("/api/[area]/[controller]/{id:int}/test")]
     [EntityAuthorize(PermissionFlags.Detail)]
     public ApiResponse<DataStudioConnectionTestResult> Test(Int32 id)
     {

@@ -3508,7 +3508,7 @@
         }
       }
     },
-    "/api/DataStudio/StudioDatabase/Test/{id}/test": {
+    "/api/DataStudio/StudioDatabase/{id}/test": {
       "post": {
         "tags": [
           "StudioDatabase"

@@ -13,6 +13,9 @@ public class StudioQueryController : EntityController<StudioQuery>
     static StudioQueryController()
     {
         LogOnChange = true;
+
+        // SQL 模板、参数与字段白名单是查询编辑和审核的必需内容，列表接口不能按长文本省略
+        ListFields.AddField("Sql").AddField("Parameters").AddField("Fields");
     }
 
     /// <summary>新增后同步查询权限菜单</summary>

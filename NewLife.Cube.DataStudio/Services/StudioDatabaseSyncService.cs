@@ -51,18 +51,47 @@ public class StudioDatabaseSyncService : IHostedService
         var added = 0;
         foreach (var name in names)
         {
-            if (name.IsNullOrEmpty() || map.ContainsKey(name)) continue;
+            if (name.IsNullOrEmpty()) continue;
+
+            if (map.TryGetValue(name, out var existed))
+            {
+                // 历史自动连接缺少数据库类型时补齐，便于连接卡片展示；手工连接保持人工配置
+                if (!existed.IsManual && existed.DbType.IsNullOrEmpty())
+                {
+                    var dbType = ResolveDbType(name);
+                    if (!dbType.IsNullOrEmpty())
+                    {
+                        existed.DbType = dbType;
+                        existed.Update();
+                    }
+                }
+                continue;
+            }
 
             var entity = new StudioDatabase
             {
                 Name = name,
                 DisplayName = name,
                 IsManual = false,
+                DbType = ResolveDbType(name),
                 Enable = true,
             };
             if (entity.Insert() > 0) added++;
         }
 
         return added;
+    }
+
+    private static String? ResolveDbType(String name)
+    {
+        try
+        {
+            var dbType = DAL.Create(name)?.DbType ?? DatabaseType.None;
+            return dbType == DatabaseType.None ? null : dbType.ToString();
+        }
+        catch
+        {
+            return null;
+        }
     }
 }

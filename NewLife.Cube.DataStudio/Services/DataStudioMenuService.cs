@@ -64,7 +64,8 @@ public static class DataStudioMenuService
         var menu = EnsureMenu(root, "Data_" + table.Name, table.DisplayName ?? table.Name, fullName, url);
         if (menu == null) return null;
 
-        menu.Visible = table.Enable;
+        // 数据表资源页由「数据表」管理视图进入，不占用「数据工坊」一级导航；菜单仍保留用于权限授权
+        menu.Visible = false;
         menu.Sort = table.Sort;
         menu.Icon = "Grid";
         var changed = ApplyPermissions(menu, PermissionFlags.Detail, PermissionFlags.Insert, PermissionFlags.Update, PermissionFlags.Delete);
@@ -87,7 +88,8 @@ public static class DataStudioMenuService
         var menu = EnsureMenu(root, "Page_" + page.Code, page.DisplayName ?? page.Name ?? page.Code, fullName, url);
         if (menu == null) return null;
 
-        menu.Visible = page.Enable;
+        // 页面资源由「查询与看板」管理视图进入，不占用「数据工坊」一级导航；菜单仍保留用于权限授权
+        menu.Visible = false;
         menu.Sort = page.Sort;
         menu.Icon = string.Equals(page.Kind, "custom", StringComparison.OrdinalIgnoreCase) ? "Monitor" : "DataLine";
         var changed = ApplyPermissions(menu, PermissionFlags.Detail);
