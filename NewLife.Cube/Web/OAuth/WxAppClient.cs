@@ -1,3 +1,4 @@
+using NewLife.Cube;
 using NewLife.Model;
 
 namespace NewLife.Web.OAuth;
@@ -34,8 +35,8 @@ public class WxAppClient : OAuthClient
         // 检查错误
         if (dic.TryGetValue("errcode", out var err) && err != "0")
         {
-            var msg = dic.TryGetValue("errmsg", out var m) ? m : L.T("Unknown error");
-            throw new InvalidOperationException(L.T("WeChat app sign-in failed [{0}]: {1}", err, msg));
+            var msg = dic.TryGetValue("errmsg", out var m) ? m : CubeLocalization.T("Unknown error");
+            throw new InvalidOperationException(CubeLocalization.T("WeChat app sign-in failed [{0}]: {1}", err, msg));
         }
     }
 
@@ -54,4 +55,3 @@ public class WxAppClient : OAuthClient
             user.Name = $"微信用户{OpenId[^8..]}";
     }
 }
-
