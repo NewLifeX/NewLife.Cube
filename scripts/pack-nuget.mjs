@@ -74,23 +74,32 @@ try {
     throw new Error(`未找到 Vue JS 资产：${vueAssets}`);
   }
 
-  run('dotnet', ['build', '魔方.slnx', '-c', 'Release', '--version-suffix', suffix, '--nologo']);
-  run('dotnet', [
-    'build',
-    'NewLife.Cube.Vue/NewLife.Cube.Vue.csproj',
-    '-c',
-    'Release',
-    '--version-suffix',
-    suffix,
-  ]);
+  run('dotnet', ['build', '魔方.slnx', '-c', 'Release', '--nologo']);
 
-  for (const project of [
+  const projects = [
     'NewLife.Cube/NewLife.Cube.csproj',
     'NewLife.CubeNC/NewLife.CubeNC.csproj',
     'NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj',
     'NewLife.Cube.Vue/NewLife.Cube.Vue.csproj',
     'NewLife.Cube.DataStudio/NewLife.Cube.DataStudio.csproj',
-  ]) {
+  ];
+
+  // 日期后缀含前导零（如 2027.0101）时，--version-suffix 会让无 VersionPrefix 的测试/示例工程
+  // 生成非法的预发布版本 1.0.0-2027.0101（SemVer 数字标识符不允许前导零），
+  // 因此仅对真正打包的工程传入版本后缀，解决方案本身按默认版本编译。
+  for (const project of projects) {
+    run('dotnet', [
+      'build',
+      project,
+      '-c',
+      'Release',
+      '--version-suffix',
+      suffix,
+      '--nologo',
+    ]);
+  }
+
+  for (const project of projects) {
     run('dotnet', [
       'pack',
       '--no-build',
