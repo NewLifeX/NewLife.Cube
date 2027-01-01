@@ -12,7 +12,7 @@ public class SmartPageMetadataTests
     public void ModelDatabase_HasExpectedColumns()
     {
         var table = ModelDatabase.Meta.Table;
-        Assert.Equal("ModelDatabase", table.TableName);
+        Assert.Equal("SmartPageDatabase", table.TableName);
         Assert.NotNull(table.FindByName("Name"));
         Assert.NotNull(table.FindByName("IsManual"));
         Assert.NotNull(table.FindByName("DbType"));
@@ -25,7 +25,7 @@ public class SmartPageMetadataTests
     public void ModelTable_HasExpectedColumns()
     {
         var table = ModelTable.Meta.Table;
-        Assert.Equal("ModelTable", table.TableName);
+        Assert.Equal("SmartPageTable", table.TableName);
         Assert.NotNull(table.FindByName("DatabaseId"));
         Assert.NotNull(table.FindByName("Name"));
         Assert.NotNull(table.FindByName("TableName"));
@@ -39,7 +39,7 @@ public class SmartPageMetadataTests
     public void ModelColumn_HasExpectedColumns()
     {
         var table = ModelColumn.Meta.Table;
-        Assert.Equal("ModelColumn", table.TableName);
+        Assert.Equal("SmartPageColumn", table.TableName);
         Assert.NotNull(table.FindByName("TableId"));
         Assert.NotNull(table.FindByName("Name"));
         Assert.NotNull(table.FindByName("ShowInList"));
@@ -68,4 +68,5 @@ public class SmartPageMetadataTests
         Assert.NotNull(page.FindByName("Layout"));
         Assert.Contains(page.DataTable.Indexes, index => index.Unique && index.Columns.ToArray().SequenceEqual(["Code"]));
     }
+
 }

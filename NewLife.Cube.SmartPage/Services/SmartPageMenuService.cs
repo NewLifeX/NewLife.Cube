@@ -255,15 +255,31 @@ public static class SmartPageMenuService
         if (ManageProvider.Menu == null) return 0;
 
         var count = 0;
+        var validUrls = new HashSet<String>(StringComparer.OrdinalIgnoreCase);
         foreach (var table in ModelTable.FindAll())
         {
+            if (!table.Name.IsNullOrEmpty()) validUrls.Add(DataUrlPrefix + table.Name);
             if (SyncTable(table) != null) count++;
         }
         foreach (var page in ModelPage.FindAll())
         {
+            if (!page.Code.IsNullOrEmpty())
+            {
+                validUrls.Add(PageUrlPrefix + page.Code);
+                foreach (var query in ModelQuery.FindAllByPageId(page.Id))
+                {
+                    if (!query.Name.IsNullOrEmpty()) validUrls.Add(QueryUrlPrefix + page.Code + "/" + query.Name);
+                }
+            }
             if (SyncPage(page) != null) count++;
         }
         if (SyncAiMenu() != null) count++;
+
+        // 表或页面改名、删除，以及历史版本误登记的资源菜单，都会残留为指向不存在资源的入口。
+        // 这里只隐藏智页前缀下的过期节点，保留角色授权记录，避免管理员误删后权限丢失。
+        var root = GetOrCreateRoot();
+        if (root != null) count += HideStaleMenus(root, validUrls);
+
         if (count > 0)
         {
             // 新菜单无人拥有查看权限时，给首个系统角色补齐全部权限
@@ -271,6 +287,38 @@ public static class SmartPageMenuService
         }
         return count;
     }
+
+    /// <summary>隐藏不再对应有效数据表、页面或查询的资源菜单</summary>
+    /// <param name="parent">父菜单</param>
+    /// <param name="validUrls">当前仍然有效的资源地址集合</param>
+    /// <returns>隐藏的菜单数量</returns>
+    public static Int32 HideStaleMenus(IMenu parent, ISet<String> validUrls)
+    {
+        if (parent == null || validUrls == null) return 0;
+
+        var count = 0;
+        foreach (var child in parent.Childs)
+        {
+            count += HideStaleMenus(child, validUrls);
+
+            var url = child.Url;
+            if (url.IsNullOrEmpty() || validUrls.Contains(url) || !IsResourceUrl(url)) continue;
+            if (!child.Visible) continue;
+
+            child.Visible = false;
+            if (child is IEntity entity)
+            {
+                entity.Save();
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static Boolean IsResourceUrl(String url) =>
+        url.StartsWith(DataUrlPrefix, StringComparison.OrdinalIgnoreCase) ||
+        url.StartsWith(PageUrlPrefix, StringComparison.OrdinalIgnoreCase) ||
+        url.StartsWith(QueryUrlPrefix, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>在后台任务中尝试同步，不影响主流程</summary>
     /// <returns>同步数量</returns>

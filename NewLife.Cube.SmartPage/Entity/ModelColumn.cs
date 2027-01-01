@@ -18,9 +18,9 @@ namespace NewLife.Cube.SmartPage.Entity;
 [Serializable]
 [DataObject]
 [Description("数据列。魔方智页数据表的字段和显示、搜索、表单配置")]
-[BindIndex("IU_ModelColumn_TableId_Name", true, "TableId,Name")]
-[BindIndex("IX_ModelColumn_Sort", false, "Sort")]
-[BindTable("ModelColumn", Description = "数据列。魔方智页数据表的字段和显示、搜索、表单配置", ConnName = "Cube", DbType = DatabaseType.None)]
+[BindIndex("IU_SmartPageColumn_TableId_Name", true, "TableId,Name")]
+[BindIndex("IX_SmartPageColumn_Sort", false, "Sort")]
+[BindTable("SmartPageColumn", Description = "数据列。魔方智页数据表的字段和显示、搜索、表单配置", ConnName = "Cube", DbType = DatabaseType.None)]
 public partial class ModelColumn : IEntity<ModelColumnModel>
 {
     #region 属性

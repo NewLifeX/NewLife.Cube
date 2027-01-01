@@ -18,8 +18,8 @@ namespace NewLife.Cube.SmartPage.Entity;
 [Serializable]
 [DataObject]
 [Description("数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名")]
-[BindIndex("IU_ModelDatabase_Name", true, "Name")]
-[BindTable("ModelDatabase", Description = "数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名", ConnName = "Cube", DbType = DatabaseType.None)]
+[BindIndex("IU_SmartPageDatabase_Name", true, "Name")]
+[BindTable("SmartPageDatabase", Description = "数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名", ConnName = "Cube", DbType = DatabaseType.None)]
 public partial class ModelDatabase : IEntity<ModelDatabaseModel>
 {
     #region 属性

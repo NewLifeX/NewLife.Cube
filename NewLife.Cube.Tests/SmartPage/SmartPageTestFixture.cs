@@ -66,6 +66,16 @@ public sealed class SmartPageTestFixture : IDisposable
 
         // 元数据表与角色、日志表
         var dal = DAL.Create("Cube");
+
+        // 魔方历史版本在 Cube 库中已有 ModelDatabase/ModelTable/ModelColumn 三张同名元数据表。
+        // 这里模拟旧库存在这些表和数据，确保智页使用独立物理表并忽略历史记录。
+        dal.Execute("CREATE TABLE ModelDatabase (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, DisplayName TEXT, Enable INTEGER)");
+        dal.Execute("INSERT INTO ModelDatabase (Name, DisplayName, Enable) VALUES ('LegacyDb', 'Legacy Database', 1)");
+        dal.Execute("CREATE TABLE ModelTable (Id INTEGER PRIMARY KEY AUTOINCREMENT, Category TEXT, Name TEXT, DisplayName TEXT, Enable INTEGER, Url TEXT, TableName TEXT, ConnName TEXT)");
+        dal.Execute("INSERT INTO ModelTable (Category, Name, DisplayName, Enable, Url, TableName, ConnName) VALUES ('Cube', 'LegacyEntity', 'Legacy Entity', 1, '/Cube/LegacyEntity', 'LegacyEntity', 'Cube')");
+        dal.Execute("CREATE TABLE ModelColumn (Id INTEGER PRIMARY KEY AUTOINCREMENT, TableId INTEGER, Name TEXT, DisplayName TEXT, Enable INTEGER, Sort INTEGER)");
+        dal.Execute("INSERT INTO ModelColumn (TableId, Name, DisplayName, Enable, Sort) VALUES (1, 'LegacyField', 'Legacy Field', 1, 1)");
+
         var tables = new List<IDataTable>();
         foreach (var entityTable in new[]
         {

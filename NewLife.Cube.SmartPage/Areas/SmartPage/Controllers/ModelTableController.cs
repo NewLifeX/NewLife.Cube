@@ -1,19 +1,24 @@
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.SmartPage.Entity;
 using NewLife.Cube.SmartPage.Services;
+using NewLife.Cube.ViewModels;
 using XCode.Membership;
 
 namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
 
 /// <summary>数据表管理</summary>
 [Area("SmartPage")]
-[Menu(81, true, Icon = "Grid")]
+[Menu(81, true, Icon = "Grid", LastUpdate = "20270101")]
 public class ModelTableController : EntityController<ModelTable>
 {
     static ModelTableController()
     {
         // 数据表和行级权限都是重要元数据，保存字段级修改审计
         LogOnChange = true;
+
+        // 数据列是数据表的从属资源，不单独占一级菜单；点击数据表名称进入该表的字段配置
+        if (ListFields.GetField("Name") is ListField name)
+            name.Url = "/SmartPage/ModelColumn?tableId={Id}";
     }
 
     /// <summary>新增后同步资源菜单</summary>

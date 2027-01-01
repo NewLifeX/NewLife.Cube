@@ -18,9 +18,9 @@ namespace NewLife.Cube.SmartPage.Entity;
 [Serializable]
 [DataObject]
 [Description("数据表。魔方智页可读取和写入的数据表或视图")]
-[BindIndex("IU_ModelTable_DatabaseId_Name", true, "DatabaseId,Name")]
-[BindIndex("IX_ModelTable_TableName", false, "TableName")]
-[BindTable("ModelTable", Description = "数据表。魔方智页可读取和写入的数据表或视图", ConnName = "Cube", DbType = DatabaseType.None)]
+[BindIndex("IU_SmartPageTable_DatabaseId_Name", true, "DatabaseId,Name")]
+[BindIndex("IX_SmartPageTable_TableName", false, "TableName")]
+[BindTable("SmartPageTable", Description = "数据表。魔方智页可读取和写入的数据表或视图", ConnName = "Cube", DbType = DatabaseType.None)]
 public partial class ModelTable : IEntity<ModelTableModel>
 {
     #region 属性
