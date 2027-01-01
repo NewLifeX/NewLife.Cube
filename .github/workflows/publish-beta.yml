@@ -8,7 +8,7 @@ on:
         - 'NewLife.CubeNC/**'
         - 'NewLife.Cube.Swagger/**'
         - 'NewLife.Cube.Vue/**'
-        - 'NewLife.Cube.SmartPage/**'
+        - 'NewLife.Cube.DataStudio/**'
         - 'packages/**'
         - 'package.json'
         - 'pnpm-lock.yaml'
@@ -21,7 +21,7 @@ on:
         - 'NewLife.CubeNC/**'
         - 'NewLife.Cube.Swagger/**'
         - 'NewLife.Cube.Vue/**'
-        - 'NewLife.Cube.SmartPage/**'
+        - 'NewLife.Cube.DataStudio/**'
   workflow_dispatch:
 
 permissions:

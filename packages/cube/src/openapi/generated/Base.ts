@@ -3427,7 +3427,3652 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai": {
+    "/api/DataStudio/StudioColumn/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看单行数据。主键在路径中 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioColumn"];
+                    "text/json": components["schemas"]["StudioColumn"];
+                    "application/*+json": components["schemas"]["StudioColumn"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** 删除数据。主键在路径中 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多行数据列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioColumn"];
+                    "text/json": components["schemas"]["StudioColumn"];
+                    "application/*+json": components["schemas"]["StudioColumn"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description 主键集合 */
+                    ids?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfstring"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
+         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 统一 Json 响应，message 含导入行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/enableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/disableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
+                    id?: string;
+                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
+                    title?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 附件编号、文件路径、MIME 类型 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/share/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 分享凭据 */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShareRevokeRequest"];
+                    "text/json": components["schemas"]["ShareRevokeRequest"];
+                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
+                };
+            };
+            responses: {
+                /** @description 撤销结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/shared/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读页面元数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
+         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/chart/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单张图表数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 图表标识 */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/stats/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 一组数字卡片的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 卡片组标识（通常是 stats 的 group 名） */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 指标对象字典 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置数组 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 文件流 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioColumn/Develop/Develop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
+                    act?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看单行数据。主键在路径中 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioDatabase"];
+                    "text/json": components["schemas"]["StudioDatabase"];
+                    "application/*+json": components["schemas"]["StudioDatabase"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** 删除数据。主键在路径中 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多行数据列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioDatabase"];
+                    "text/json": components["schemas"]["StudioDatabase"];
+                    "application/*+json": components["schemas"]["StudioDatabase"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description 主键集合 */
+                    ids?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfstring"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
+         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 统一 Json 响应，message 含导入行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/enableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/disableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
+                    id?: string;
+                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
+                    title?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 附件编号、文件路径、MIME 类型 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/share/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 分享凭据 */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShareRevokeRequest"];
+                    "text/json": components["schemas"]["ShareRevokeRequest"];
+                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
+                };
+            };
+            responses: {
+                /** @description 撤销结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/shared/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读页面元数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
+         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/chart/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单张图表数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 图表标识 */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/stats/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 一组数字卡片的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 卡片组标识（通常是 stats 的 group 名） */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 指标对象字典 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置数组 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 文件流 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioDatabase/Develop/Develop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
+                    act?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看单行数据。主键在路径中 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioPage"];
+                    "text/json": components["schemas"]["StudioPage"];
+                    "application/*+json": components["schemas"]["StudioPage"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** 删除数据。主键在路径中 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多行数据列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioPage"];
+                    "text/json": components["schemas"]["StudioPage"];
+                    "application/*+json": components["schemas"]["StudioPage"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description 主键集合 */
+                    ids?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfstring"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
+         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 统一 Json 响应，message 含导入行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/enableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/disableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
+                    id?: string;
+                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
+                    title?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 附件编号、文件路径、MIME 类型 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/share/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 分享凭据 */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShareRevokeRequest"];
+                    "text/json": components["schemas"]["ShareRevokeRequest"];
+                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
+                };
+            };
+            responses: {
+                /** @description 撤销结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/shared/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读页面元数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
+         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/chart/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单张图表数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 图表标识 */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/stats/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 一组数字卡片的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 卡片组标识（通常是 stats 的 group 名） */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 指标对象字典 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置数组 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 文件流 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioPage/Develop/Develop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
+                    act?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看单行数据。主键在路径中 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioQuery"];
+                    "text/json": components["schemas"]["StudioQuery"];
+                    "application/*+json": components["schemas"]["StudioQuery"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** 删除数据。主键在路径中 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多行数据列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioQuery"];
+                    "text/json": components["schemas"]["StudioQuery"];
+                    "application/*+json": components["schemas"]["StudioQuery"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description 主键集合 */
+                    ids?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfstring"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
+         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 统一 Json 响应，message 含导入行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/enableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/disableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
+                    id?: string;
+                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
+                    title?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 附件编号、文件路径、MIME 类型 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/share/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 分享凭据 */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShareRevokeRequest"];
+                    "text/json": components["schemas"]["ShareRevokeRequest"];
+                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
+                };
+            };
+            responses: {
+                /** @description 撤销结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/shared/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读页面元数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
+         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/chart/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单张图表数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 图表标识 */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/stats/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 一组数字卡片的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 卡片组标识（通常是 stats 的 group 名） */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 指标对象字典 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置数组 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 文件流 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioQuery/Develop/Develop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
+                    act?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看单行数据。主键在路径中 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioTable"];
+                    "text/json": components["schemas"]["StudioTable"];
+                    "application/*+json": components["schemas"]["StudioTable"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** 删除数据。主键在路径中 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 主键 */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 多行数据列表 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioTable"];
+                    "text/json": components["schemas"]["StudioTable"];
+                    "application/*+json": components["schemas"]["StudioTable"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description 主键集合 */
+                    ids?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfstring"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
+         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 统一 Json 响应，message 含导入行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/enableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/disableSelect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
+         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 操作原因，写入操作日志 */
+                    reason?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 实际改动的行数 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfint"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
+                    id?: string;
+                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
+                    title?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 上传文件 */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 附件编号、文件路径、MIME 类型 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/share/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description 分享凭据 */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShareRevokeRequest"];
+                    "text/json": components["schemas"]["ShareRevokeRequest"];
+                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
+                };
+            };
+            responses: {
+                /** @description 撤销结果 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/shared/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 只读页面元数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
+         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiResponseOfObject"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/chart/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 单张图表数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 图表标识 */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/stats/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 一组数字卡片的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 卡片组标识（通常是 stats 的 group 名） */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 指标对象字典 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 可视化配置数组 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
+                    format?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 文件流 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/StudioTable/Develop/Develop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
+                    act?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/DataStudio/Ai": {
         parameters: {
             query?: never;
             header?: never;
@@ -3461,7 +7106,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiListResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiListResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3474,7 +7119,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/{id}": {
+    "/api/DataStudio/Ai/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3500,7 +7145,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3513,7 +7158,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/quota": {
+    "/api/DataStudio/Ai/quota": {
         parameters: {
             query?: never;
             header?: never;
@@ -3549,7 +7194,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/metadata": {
+    "/api/DataStudio/Ai/metadata": {
         parameters: {
             query?: never;
             header?: never;
@@ -3568,9 +7213,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageAiMetadataRequest"];
-                    "text/json": components["schemas"]["SmartPageAiMetadataRequest"];
-                    "application/*+json": components["schemas"]["SmartPageAiMetadataRequest"];
+                    "application/json": components["schemas"]["DataStudioAiMetadataRequest"];
+                    "text/json": components["schemas"]["DataStudioAiMetadataRequest"];
+                    "application/*+json": components["schemas"]["DataStudioAiMetadataRequest"];
                 };
             };
             responses: {
@@ -3580,7 +7225,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3591,7 +7236,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/sql": {
+    "/api/DataStudio/Ai/sql": {
         parameters: {
             query?: never;
             header?: never;
@@ -3610,9 +7255,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageAiSqlRequest"];
-                    "text/json": components["schemas"]["SmartPageAiSqlRequest"];
-                    "application/*+json": components["schemas"]["SmartPageAiSqlRequest"];
+                    "application/json": components["schemas"]["DataStudioAiSqlRequest"];
+                    "text/json": components["schemas"]["DataStudioAiSqlRequest"];
+                    "application/*+json": components["schemas"]["DataStudioAiSqlRequest"];
                 };
             };
             responses: {
@@ -3622,7 +7267,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3633,7 +7278,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/html": {
+    "/api/DataStudio/Ai/html": {
         parameters: {
             query?: never;
             header?: never;
@@ -3652,9 +7297,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageAiHtmlRequest"];
-                    "text/json": components["schemas"]["SmartPageAiHtmlRequest"];
-                    "application/*+json": components["schemas"]["SmartPageAiHtmlRequest"];
+                    "application/json": components["schemas"]["DataStudioAiHtmlRequest"];
+                    "text/json": components["schemas"]["DataStudioAiHtmlRequest"];
+                    "application/*+json": components["schemas"]["DataStudioAiHtmlRequest"];
                 };
             };
             responses: {
@@ -3664,7 +7309,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3675,7 +7320,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/ddl": {
+    "/api/DataStudio/Ai/ddl": {
         parameters: {
             query?: never;
             header?: never;
@@ -3694,9 +7339,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageAiDdlRequest"];
-                    "text/json": components["schemas"]["SmartPageAiDdlRequest"];
-                    "application/*+json": components["schemas"]["SmartPageAiDdlRequest"];
+                    "application/json": components["schemas"]["DataStudioAiDdlRequest"];
+                    "text/json": components["schemas"]["DataStudioAiDdlRequest"];
+                    "application/*+json": components["schemas"]["DataStudioAiDdlRequest"];
                 };
             };
             responses: {
@@ -3706,7 +7351,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3717,7 +7362,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/{id}/accept": {
+    "/api/DataStudio/Ai/{id}/accept": {
         parameters: {
             query?: never;
             header?: never;
@@ -3739,9 +7384,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": null | components["schemas"]["SmartPageAiAcceptRequest"];
-                    "text/json": null | components["schemas"]["SmartPageAiAcceptRequest"];
-                    "application/*+json": null | components["schemas"]["SmartPageAiAcceptRequest"];
+                    "application/json": null | components["schemas"]["DataStudioAiAcceptRequest"];
+                    "text/json": null | components["schemas"]["DataStudioAiAcceptRequest"];
+                    "application/*+json": null | components["schemas"]["DataStudioAiAcceptRequest"];
                 };
             };
             responses: {
@@ -3751,7 +7396,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3762,7 +7407,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ai/{id}/reject": {
+    "/api/DataStudio/Ai/{id}/reject": {
         parameters: {
             query?: never;
             header?: never;
@@ -3784,9 +7429,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": null | components["schemas"]["SmartPageAiRejectRequest"];
-                    "text/json": null | components["schemas"]["SmartPageAiRejectRequest"];
-                    "application/*+json": null | components["schemas"]["SmartPageAiRejectRequest"];
+                    "application/json": null | components["schemas"]["DataStudioAiRejectRequest"];
+                    "text/json": null | components["schemas"]["DataStudioAiRejectRequest"];
+                    "application/*+json": null | components["schemas"]["DataStudioAiRejectRequest"];
                 };
             };
             responses: {
@@ -3796,7 +7441,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -3807,7 +7452,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Data/{table}/meta": {
+    "/api/DataStudio/Data/{table}/meta": {
         parameters: {
             query?: never;
             header?: never;
@@ -3846,7 +7491,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Data/{table}": {
+    "/api/DataStudio/Data/{table}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3940,7 +7585,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Data/{table}/{id}": {
+    "/api/DataStudio/Data/{table}/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4037,7 +7682,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Data/{table}/export": {
+    "/api/DataStudio/Data/{table}/export": {
         parameters: {
             query?: never;
             header?: never;
@@ -4079,7 +7724,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Ddl/{id}/execute": {
+    "/api/DataStudio/Ddl/{id}/execute": {
         parameters: {
             query?: never;
             header?: never;
@@ -4107,7 +7752,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfModelAiSuggestionModel"];
+                        "application/json": components["schemas"]["ApiResponseOfStudioAiSuggestionModel"];
                     };
                 };
             };
@@ -4118,7 +7763,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/runtime": {
+    "/api/DataStudio/Html/{pageCode}/runtime": {
         parameters: {
             query?: never;
             header?: never;
@@ -4157,7 +7802,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/versions": {
+    "/api/DataStudio/Html/{pageCode}/versions": {
         parameters: {
             query?: never;
             header?: never;
@@ -4202,9 +7847,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageHtmlDraftRequest"];
-                    "text/json": components["schemas"]["SmartPageHtmlDraftRequest"];
-                    "application/*+json": components["schemas"]["SmartPageHtmlDraftRequest"];
+                    "application/json": components["schemas"]["DataStudioHtmlDraftRequest"];
+                    "text/json": components["schemas"]["DataStudioHtmlDraftRequest"];
+                    "application/*+json": components["schemas"]["DataStudioHtmlDraftRequest"];
                 };
             };
             responses: {
@@ -4225,7 +7870,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/versions/{version}/approve": {
+    "/api/DataStudio/Html/{pageCode}/versions/{version}/approve": {
         parameters: {
             query?: never;
             header?: never;
@@ -4249,9 +7894,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
-                    "text/json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
-                    "application/*+json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
+                    "application/json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
+                    "text/json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
+                    "application/*+json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
                 };
             };
             responses: {
@@ -4272,7 +7917,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/versions/{version}/reject": {
+    "/api/DataStudio/Html/{pageCode}/versions/{version}/reject": {
         parameters: {
             query?: never;
             header?: never;
@@ -4296,9 +7941,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
-                    "text/json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
-                    "application/*+json": null | components["schemas"]["SmartPageHtmlRemarkRequest"];
+                    "application/json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
+                    "text/json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
+                    "application/*+json": null | components["schemas"]["DataStudioHtmlRemarkRequest"];
                 };
             };
             responses: {
@@ -4319,7 +7964,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/publish": {
+    "/api/DataStudio/Html/{pageCode}/publish": {
         parameters: {
             query?: never;
             header?: never;
@@ -4341,9 +7986,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageHtmlVersionRequest"];
-                    "text/json": components["schemas"]["SmartPageHtmlVersionRequest"];
-                    "application/*+json": components["schemas"]["SmartPageHtmlVersionRequest"];
+                    "application/json": components["schemas"]["DataStudioHtmlVersionRequest"];
+                    "text/json": components["schemas"]["DataStudioHtmlVersionRequest"];
+                    "application/*+json": components["schemas"]["DataStudioHtmlVersionRequest"];
                 };
             };
             responses: {
@@ -4364,7 +8009,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/rollback": {
+    "/api/DataStudio/Html/{pageCode}/rollback": {
         parameters: {
             query?: never;
             header?: never;
@@ -4386,9 +8031,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["SmartPageHtmlVersionRequest"];
-                    "text/json": components["schemas"]["SmartPageHtmlVersionRequest"];
-                    "application/*+json": components["schemas"]["SmartPageHtmlVersionRequest"];
+                    "application/json": components["schemas"]["DataStudioHtmlVersionRequest"];
+                    "text/json": components["schemas"]["DataStudioHtmlVersionRequest"];
+                    "application/*+json": components["schemas"]["DataStudioHtmlVersionRequest"];
                 };
             };
             responses: {
@@ -4409,7 +8054,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Html/{pageCode}/offline": {
+    "/api/DataStudio/Html/{pageCode}/offline": {
         parameters: {
             query?: never;
             header?: never;
@@ -4448,3652 +8093,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/ModelColumn/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查看单行数据。主键在路径中 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelColumn"];
-                    "text/json": components["schemas"]["ModelColumn"];
-                    "application/*+json": components["schemas"]["ModelColumn"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** 删除数据。主键在路径中 */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 多行数据列表 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelColumn"];
-                    "text/json": components["schemas"]["ModelColumn"];
-                    "application/*+json": components["schemas"]["ModelColumn"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description 主键集合 */
-                    ids?: string[];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfstring"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
-         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 统一 Json 响应，message 含导入行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/enableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/disableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
-                    id?: string;
-                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
-                    title?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 附件编号、文件路径、MIME 类型 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/share/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 分享凭据 */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShareRevokeRequest"];
-                    "text/json": components["schemas"]["ShareRevokeRequest"];
-                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
-                };
-            };
-            responses: {
-                /** @description 撤销结果 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读列表 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/shared/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读页面元数据 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
-         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/chart/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 单张图表数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 图表标识 */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 一组数字卡片的数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 卡片组标识（通常是 stats 的 group 名） */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 指标对象字典 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/charts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置数组 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
-                    format?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 文件流 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelColumn/Develop/Develop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
-                    act?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查看单行数据。主键在路径中 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelDatabase"];
-                    "text/json": components["schemas"]["ModelDatabase"];
-                    "application/*+json": components["schemas"]["ModelDatabase"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** 删除数据。主键在路径中 */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 多行数据列表 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelDatabase"];
-                    "text/json": components["schemas"]["ModelDatabase"];
-                    "application/*+json": components["schemas"]["ModelDatabase"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description 主键集合 */
-                    ids?: string[];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfstring"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
-         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 统一 Json 响应，message 含导入行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/enableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/disableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
-                    id?: string;
-                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
-                    title?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 附件编号、文件路径、MIME 类型 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/share/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 分享凭据 */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShareRevokeRequest"];
-                    "text/json": components["schemas"]["ShareRevokeRequest"];
-                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
-                };
-            };
-            responses: {
-                /** @description 撤销结果 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读列表 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/shared/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读页面元数据 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
-         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/chart/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 单张图表数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 图表标识 */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 一组数字卡片的数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 卡片组标识（通常是 stats 的 group 名） */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 指标对象字典 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/charts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置数组 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
-                    format?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 文件流 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelDatabase/Develop/Develop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
-                    act?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查看单行数据。主键在路径中 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelPage"];
-                    "text/json": components["schemas"]["ModelPage"];
-                    "application/*+json": components["schemas"]["ModelPage"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** 删除数据。主键在路径中 */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 多行数据列表 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelPage"];
-                    "text/json": components["schemas"]["ModelPage"];
-                    "application/*+json": components["schemas"]["ModelPage"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description 主键集合 */
-                    ids?: string[];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfstring"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
-         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 统一 Json 响应，message 含导入行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/enableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/disableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
-                    id?: string;
-                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
-                    title?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 附件编号、文件路径、MIME 类型 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/share/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 分享凭据 */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShareRevokeRequest"];
-                    "text/json": components["schemas"]["ShareRevokeRequest"];
-                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
-                };
-            };
-            responses: {
-                /** @description 撤销结果 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读列表 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/shared/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读页面元数据 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
-         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/chart/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 单张图表数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 图表标识 */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 一组数字卡片的数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 卡片组标识（通常是 stats 的 group 名） */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 指标对象字典 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/charts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置数组 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
-                    format?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 文件流 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelPage/Develop/Develop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
-                    act?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查看单行数据。主键在路径中 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelQuery"];
-                    "text/json": components["schemas"]["ModelQuery"];
-                    "application/*+json": components["schemas"]["ModelQuery"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** 删除数据。主键在路径中 */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 多行数据列表 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelQuery"];
-                    "text/json": components["schemas"]["ModelQuery"];
-                    "application/*+json": components["schemas"]["ModelQuery"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description 主键集合 */
-                    ids?: string[];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfstring"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
-         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 统一 Json 响应，message 含导入行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/enableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/disableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
-                    id?: string;
-                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
-                    title?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 附件编号、文件路径、MIME 类型 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/share/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 分享凭据 */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShareRevokeRequest"];
-                    "text/json": components["schemas"]["ShareRevokeRequest"];
-                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
-                };
-            };
-            responses: {
-                /** @description 撤销结果 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读列表 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/shared/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读页面元数据 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
-         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/chart/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 单张图表数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 图表标识 */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 一组数字卡片的数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 卡片组标识（通常是 stats 的 group 名） */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 指标对象字典 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/charts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置数组 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
-                    format?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 文件流 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelQuery/Develop/Develop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
-                    act?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查看单行数据。主键在路径中 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelTable"];
-                    "text/json": components["schemas"]["ModelTable"];
-                    "application/*+json": components["schemas"]["ModelTable"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** 删除数据。主键在路径中 */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 主键 */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 多行数据列表 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ModelTable"];
-                    "text/json": components["schemas"]["ModelTable"];
-                    "application/*+json": components["schemas"]["ModelTable"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        /** 批量或按条件删除。ids 传选中主键（逗号分隔或重复参数，最多  个）；未传 ids 时按当前搜索条件删除全部匹配行 */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description 主键集合 */
-                    ids?: string[];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 删除结果响应；Data 为受影响行数说明，失败时携带错误码与消息 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfstring"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 导入文件（Excel/Csv/Json/Zip），然后批量写入数据库。路由为 POST /api/{area}/{controller}/import
-         * @description 依据文件扩展名分发到 ImportExcel/ImportCsv/ImportJson/ImportZip；导入失败时返回 code!=0 的业务错误
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传的 Excel/Csv/Json/Zip 文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 统一 Json 响应，message 含导入行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/enableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量启用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 EnableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/disableSelect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 批量禁用。主键集合放在请求的 keys 参数（查询串、表单或 JSON 体均可）
-         * @description 对齐 MVC 的 DisableSelect 动作：实体必须含 Boolean 类型 Enable 字段，权限要求为修改。
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 操作原因，写入操作日志 */
-                    reason?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 实际改动的行数 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfint"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/attachments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 上传附件，关联当前实体。路由为 POST /api/{area}/{controller}/attachments */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description 实体主键。大于零时关联已有实体；为零时属新增场景，以临时实体归类路径，表单保存后通过 attachmentIds 绑定主记录 */
-                    id?: string;
-                    /** @description 附件标题（主记录显示名）。为空时使用 entity.ToString()；新增场景下主记录尚未保存，可传入预期标题 */
-                    title?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 上传文件 */
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        file?: components["schemas"]["IFormFile"];
-                    };
-                };
-            };
-            responses: {
-                /** @description 附件编号、文件路径、MIME 类型 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/share": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按当前查询生成限时分享。需要列表查看权限，不要求开发模式 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 页面链接、过期时间和分享凭据。登录令牌不会出现在链接里 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/share/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 撤销当前用户自己的分享。请求体携带凭据，地址栏不放令牌 */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description 分享凭据 */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShareRevokeRequest"];
-                    "text/json": components["schemas"]["ShareRevokeRequest"];
-                    "application/*+json": components["schemas"]["ShareRevokeRequest"];
-                };
-            };
-            responses: {
-                /** @description 撤销结果 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 用分享凭据读取被锁定的列表。凭据只能放在 X-Share 头里，查询字符串里的令牌会被拒绝 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读列表 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiListResponseOfApiRow"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/shared/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 分享页的元数据。凭据同样只走 X-Share，登录用户才能打开的 /meta 不会挡住接收者 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 只读页面元数据 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/meta": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 获取页面元数据。视图自描述，list/form/add/detail/search 各自输出完整字段数组
-         * @description 默认要求登录（不需要具体权限位）。公开页面需要匿名获取元数据时，在子类重写本方法并标注 。
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiResponseOfObject"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/chart/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 单张图表数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 图表标识 */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 一组数字卡片的数据 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description 卡片组标识（通常是 stats 的 group 名） */
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 指标对象字典 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/charts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 兼容入口：按声明顺序返回全部图表数据。新前端按 key 逐张取 */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 可视化配置数组 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown[];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 统一导出接口。根据 format 参数分发到不同格式的导出逻辑 */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 导出格式，支持 excel/csv/json/xml，默认 excel */
-                    format?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description 文件流 */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/ModelTable/Develop/Develop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 高级开发接口。开发模式下系统管理员可执行备份/还原/备份导出/清空数据表（对齐 MVC Develop） */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description 动作：Backup/BackupAndExport/Restore/Clear */
-                    act?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": unknown;
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/SmartPage/Page/{code}": {
+    "/api/DataStudio/Page/{code}": {
         parameters: {
             query?: never;
             header?: never;
@@ -8132,7 +8132,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/SmartPage/Query/{pageCode}/{queryName}/run": {
+    "/api/DataStudio/Query/{pageCode}/{queryName}/run": {
         parameters: {
             query?: never;
             header?: never;
@@ -8156,9 +8156,9 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": null | components["schemas"]["SmartPageQueryRunRequest"];
-                    "text/json": null | components["schemas"]["SmartPageQueryRunRequest"];
-                    "application/*+json": null | components["schemas"]["SmartPageQueryRunRequest"];
+                    "application/json": null | components["schemas"]["DataStudioQueryRunRequest"];
+                    "text/json": null | components["schemas"]["DataStudioQueryRunRequest"];
+                    "application/*+json": null | components["schemas"]["DataStudioQueryRunRequest"];
                 };
             };
             responses: {
@@ -8168,7 +8168,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ApiResponseOfSmartPageQueryResult"];
+                        "application/json": components["schemas"]["ApiResponseOfDataStudioQueryResult"];
                     };
                 };
             };
@@ -8213,10 +8213,10 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldError"][];
         };
         /** @description 列表响应模型 */
-        ApiListResponseOfModelAiSuggestionModel: {
+        ApiListResponseOfStudioAiSuggestionModel: {
             /** @description 分页信息。非列表响应或未分页时不输出 */
             page?: components["schemas"]["PageModel"];
-            stat?: null | components["schemas"]["ModelAiSuggestionModel"];
+            stat?: null | components["schemas"]["StudioAiSuggestionModel"];
             /**
              * Format: int32
              * @description 代码。0表示成功，其它为错误代码
@@ -8225,7 +8225,7 @@ export interface components {
             /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
             message?: string;
             /** @description 响应数据。始终输出（可为 null） */
-            data?: null | components["schemas"]["ModelAiSuggestionModel"][];
+            data?: null | components["schemas"]["StudioAiSuggestionModel"][];
             /** @description 跟踪编号。为 null 时不输出 */
             traceId?: string;
             /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
@@ -8258,6 +8258,21 @@ export interface components {
             message?: string;
             /** @description 响应数据。始终输出（可为 null） */
             data?: boolean;
+            /** @description 跟踪编号。为 null 时不输出 */
+            traceId?: string;
+            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
+            fieldErrors?: components["schemas"]["FieldError"][];
+        };
+        /** @description 响应模型 */
+        ApiResponseOfDataStudioQueryResult: {
+            /**
+             * Format: int32
+             * @description 代码。0表示成功，其它为错误代码
+             */
+            code?: number | string;
+            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
+            message?: string;
+            data?: null | components["schemas"]["DataStudioQueryResult"];
             /** @description 跟踪编号。为 null 时不输出 */
             traceId?: string;
             /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
@@ -8349,21 +8364,6 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldError"][];
         };
         /** @description 响应模型 */
-        ApiResponseOfModelAiSuggestionModel: {
-            /**
-             * Format: int32
-             * @description 代码。0表示成功，其它为错误代码
-             */
-            code?: number | string;
-            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
-            message?: string;
-            data?: null | components["schemas"]["ModelAiSuggestionModel"];
-            /** @description 跟踪编号。为 null 时不输出 */
-            traceId?: string;
-            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
-            fieldErrors?: components["schemas"]["FieldError"][];
-        };
-        /** @description 响应模型 */
         ApiResponseOfOAuthPendingInfoModel: {
             /**
              * Format: int32
@@ -8410,21 +8410,6 @@ export interface components {
             fieldErrors?: components["schemas"]["FieldError"][];
         };
         /** @description 响应模型 */
-        ApiResponseOfSmartPageQueryResult: {
-            /**
-             * Format: int32
-             * @description 代码。0表示成功，其它为错误代码
-             */
-            code?: number | string;
-            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
-            message?: string;
-            data?: null | components["schemas"]["SmartPageQueryResult"];
-            /** @description 跟踪编号。为 null 时不输出 */
-            traceId?: string;
-            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
-            fieldErrors?: components["schemas"]["FieldError"][];
-        };
-        /** @description 响应模型 */
         ApiResponseOfstring: {
             /**
              * Format: int32
@@ -8435,6 +8420,21 @@ export interface components {
             message?: string;
             /** @description 响应数据。始终输出（可为 null） */
             data?: null | string;
+            /** @description 跟踪编号。为 null 时不输出 */
+            traceId?: string;
+            /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
+            fieldErrors?: components["schemas"]["FieldError"][];
+        };
+        /** @description 响应模型 */
+        ApiResponseOfStudioAiSuggestionModel: {
+            /**
+             * Format: int32
+             * @description 代码。0表示成功，其它为错误代码
+             */
+            code?: number | string;
+            /** @description 消息内容。成功或错误时的提示文本；为 null 时不输出 */
+            message?: string;
+            data?: null | components["schemas"]["StudioAiSuggestionModel"];
             /** @description 跟踪编号。为 null 时不输出 */
             traceId?: string;
             /** @description 字段级验证错误列表。每个元素对应一个字段的验证错误；无字段错误时不输出该字段 */
@@ -8486,6 +8486,155 @@ export interface components {
             captchaCode?: null | string;
             /** @description 兼容旧版字段，建议改用 ConfirmPassword */
             password2?: null | string;
+        };
+        /** @description AI 建议接受请求。按建议类型使用对应选项 */
+        DataStudioAiAcceptRequest: {
+            /** @description 元数据建议：只接受指定字段名的建议；为空表示全部 */
+            columns?: null | string[];
+            /** @description 元数据建议：是否应用表级建议，默认 true */
+            applyTable?: null | boolean;
+            /** @description HTML 草稿：允许宿主调用的查询编码 */
+            allowList?: null | string[];
+        };
+        /** @description AI DDL 草稿请求 */
+        DataStudioAiDdlRequest: {
+            /**
+             * Format: int32
+             * @description 数据连接编号
+             */
+            databaseId?: number | string;
+            /** @description 目标表名 */
+            tableName?: null | string;
+            /** @description 用户要求 */
+            prompt?: null | string;
+        };
+        /** @description AI 自定义 HTML 草稿请求 */
+        DataStudioAiHtmlRequest: {
+            /**
+             * Format: int32
+             * @description 页面编号
+             */
+            pageId?: number | string;
+            /** @description 用户要求 */
+            prompt?: null | string;
+        };
+        /** @description AI 元数据建议请求 */
+        DataStudioAiMetadataRequest: {
+            /**
+             * Format: int32
+             * @description 数据表编号
+             */
+            tableId?: number | string;
+            /** @description 用户补充要求 */
+            prompt?: null | string;
+        };
+        /** @description AI 建议驳回请求 */
+        DataStudioAiRejectRequest: {
+            /** @description 驳回原因 */
+            remark?: null | string;
+        };
+        /** @description AI SQL 草稿请求 */
+        DataStudioAiSqlRequest: {
+            /**
+             * Format: int32
+             * @description 页面编号
+             */
+            pageId?: number | string;
+            /**
+             * Format: int32
+             * @description 查询编号（必须为停用状态）
+             */
+            queryId?: number | string;
+            /** @description 用户要求 */
+            prompt?: null | string;
+        };
+        /** @description 自定义 HTML 版本草稿请求 */
+        DataStudioHtmlDraftRequest: {
+            /** @description HTML 内容 */
+            content?: null | string;
+            /** @description 动作白名单：允许宿主代为调用的查询编码 */
+            actionAllowList?: null | string[];
+            /** @description 备注 */
+            remark?: null | string;
+        };
+        /** @description 自定义 HTML 审批备注请求 */
+        DataStudioHtmlRemarkRequest: {
+            /** @description 备注 */
+            remark?: null | string;
+        };
+        /** @description 自定义 HTML 版本操作请求 */
+        DataStudioHtmlVersionRequest: {
+            /**
+             * Format: int32
+             * @description 版本号
+             */
+            version?: number | string;
+        };
+        /** @description 查询结果字段定义 */
+        DataStudioQueryField: {
+            /** @description 字段名（与 SQL 结果列名一致） */
+            name?: string;
+            /** @description 显示名 */
+            label?: null | string;
+            /** @description 类型 */
+            type?: null | string;
+        };
+        /** @description 查询执行结果 */
+        DataStudioQueryResult: {
+            /** @description 查询编码 */
+            name?: string;
+            /** @description 查询显示名 */
+            displayName?: string;
+            /** @description 结果字段 */
+            fields?: components["schemas"]["DataStudioQueryField"][];
+            /** @description 结果行 */
+            rows?: Record<string, never>[];
+            /**
+             * Format: int64
+             * @description 读取到的行数（受 MaxRows 限制）
+             */
+            total?: number | string;
+            /** @description 是否因为超过最大行数被截断 */
+            truncated?: boolean;
+            /**
+             * Format: int32
+             * @description 当前页码
+             */
+            pageIndex?: number | string;
+            /**
+             * Format: int32
+             * @description 每页行数，0 表示不分页
+             */
+            pageSize?: number | string;
+            /**
+             * Format: int64
+             * @description 执行耗时（毫秒）
+             */
+            elapsedMs?: number | string;
+            /** @description 是否命中缓存 */
+            cached?: boolean;
+            /**
+             * Format: int32
+             * @description 最大行数配置
+             */
+            maxRows?: number | string;
+        };
+        /** @description 只读查询执行请求 */
+        DataStudioQueryRunRequest: {
+            /** @description 查询参数值，键为参数声明名 */
+            params?: null | {
+                [key: string]: string;
+            };
+            /**
+             * Format: int32
+             * @description 页码，从 1 开始；不传则返回全部读取行
+             */
+            pageIndex?: null | number | string;
+            /**
+             * Format: int32
+             * @description 每页行数；不传或 0 表示不分页
+             */
+            pageSize?: null | number | string;
         };
         /** @description 字段级验证错误 */
         FieldError: {
@@ -8543,453 +8692,6 @@ export interface components {
             mfaToken?: string;
             /** @description 用户输入的 6 位 TOTP 验证码或 10 位备用码 */
             code?: string;
-        };
-        /** @description 智页 AI 建议。元数据、SQL、DDL 或 HTML 草稿，人工逐项接受或拒绝 */
-        ModelAiSuggestionModel: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /** @description 类型。metadata/sql/ddl/html */
-            kind?: null | string;
-            /**
-             * Format: int32
-             * @description 目标编号。根据类型指向表、页面或连接
-             */
-            targetId?: number | string;
-            /** @description 目标名称 */
-            targetName?: null | string;
-            /** @description 提示或需求 */
-            prompt?: null | string;
-            /** @description AI 返回 JSON */
-            resultJson?: null | string;
-            /** @description 状态。Pending/Accepted/Rejected/Executed/Failed */
-            status?: null | string;
-            /** @description 模型 */
-            model?: null | string;
-            /** @description 提示摘要哈希 */
-            promptHash?: null | string;
-            /** @description 审核人 */
-            reviewedBy?: null | string;
-            /**
-             * Format: date-time
-             * @description 审核时间
-             */
-            reviewedTime?: string;
-            /** @description 审核意见 */
-            reviewRemark?: null | string;
-            /** @description 执行人 */
-            executedBy?: null | string;
-            /**
-             * Format: date-time
-             * @description 执行时间
-             */
-            executedTime?: string;
-            /** @description 备份位置 */
-            backupPath?: null | string;
-            /** @description 备注 */
-            remark?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
-        };
-        /** @description 数据列。魔方智页数据表的字段和显示、搜索、表单配置 */
-        ModelColumn: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /**
-             * Format: int32
-             * @description 数据表
-             */
-            tableId?: number | string;
-            /** @description 字段名 */
-            name?: null | string;
-            /** @description 显示名 */
-            displayName?: null | string;
-            /** @description 数据类型 */
-            dataType?: null | string;
-            /** @description 元素类型 */
-            itemType?: null | string;
-            /**
-             * Format: int32
-             * @description 长度
-             */
-            length?: number | string;
-            /** @description 允许空 */
-            nullable?: boolean;
-            /** @description 主键 */
-            primaryKey?: boolean;
-            /** @description 主字段。代表数据行意义 */
-            master?: boolean;
-            /** @description 数据字段 */
-            isDataObjectField?: boolean;
-            /** @description 必填 */
-            isRequired?: boolean;
-            /** @description 只读 */
-            isReadOnly?: boolean;
-            /** @description 敏感字段 */
-            sensitive?: boolean;
-            /** @description 说明 */
-            description?: null | string;
-            /** @description 列表页显示 */
-            showInList?: boolean;
-            /** @description 添加表单页显示 */
-            showInAddForm?: boolean;
-            /** @description 编辑表单页显示 */
-            showInEditForm?: boolean;
-            /** @description 详情表单页显示 */
-            showInDetailForm?: boolean;
-            /** @description 搜索显示 */
-            showInSearch?: boolean;
-            /** @description 启用 */
-            enable?: boolean;
-            /**
-             * Format: int32
-             * @description 排序
-             */
-            sort?: number | string;
-            /** @description 宽度 */
-            width?: null | string;
-            /** @description 单元格文字 */
-            cellText?: null | string;
-            /** @description 单元格标题 */
-            cellTitle?: null | string;
-            /** @description 单元格链接 */
-            cellUrl?: null | string;
-            /** @description 头部文字 */
-            headerText?: null | string;
-            /** @description 头部标题 */
-            headerTitle?: null | string;
-            /** @description 头部链接 */
-            headerUrl?: null | string;
-            /** @description 数据动作 */
-            dataAction?: null | string;
-            /** @description 数据源 */
-            dataSource?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
-        };
-        /** @description 数据连接。魔方智页可访问的数据库连接，自动同步只保存连接名 */
-        ModelDatabase: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /** @description 连接名。DAL 使用的唯一名称 */
-            name?: null | string;
-            /** @description 显示名 */
-            displayName?: null | string;
-            /** @description 手工连接。仅手工连接保存连接字符串 */
-            isManual?: boolean;
-            /** @description 数据库类型。如 SqlServer/MySql/SQLite */
-            dbType?: null | string;
-            /** @description 连接字符串。仅手工连接，加密保存 */
-            connectionString?: null | string;
-            /** @description 启用 */
-            enable?: boolean;
-            /**
-             * Format: int32
-             * @description 排序
-             */
-            sort?: number | string;
-            /** @description 说明 */
-            description?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
-        };
-        /** @description 数据页面。魔方智页的查询页或看板页面 */
-        ModelPage: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /** @description 页面编码 */
-            code?: null | string;
-            /** @description 名称 */
-            name?: null | string;
-            /** @description 显示名 */
-            displayName?: null | string;
-            /** @description 类型。query/dashboard/custom */
-            kind?: null | string;
-            /** @description 路由 */
-            route?: null | string;
-            /** @description 布局 JSON */
-            layout?: null | string;
-            /**
-             * Format: int32
-             * @description 已发布版本编号。自定义 HTML 页面使用
-             */
-            publishedVersionId?: number | string;
-            /**
-             * Format: int32
-             * @description 已发布版本号
-             */
-            publishedVersion?: number | string;
-            /** @description 启用 */
-            enable?: boolean;
-            /**
-             * Format: int32
-             * @description 排序
-             */
-            sort?: number | string;
-            /** @description 说明 */
-            description?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
-        };
-        /** @description 数据查询。魔方智页的只读 SQL 查询模板 */
-        ModelQuery: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /**
-             * Format: int32
-             * @description 页面
-             */
-            pageId?: number | string;
-            /**
-             * Format: int32
-             * @description 数据连接
-             */
-            databaseId?: number | string;
-            /**
-             * Format: int32
-             * @description 数据表。可选
-             */
-            tableId?: number | string;
-            /** @description 查询编码 */
-            name?: null | string;
-            /** @description 显示名 */
-            displayName?: null | string;
-            /** @description SQL 模板。只读查询，@name 参数 */
-            sql?: null | string;
-            /** @description 参数定义 JSON */
-            parameters?: null | string;
-            /** @description 结果字段 JSON */
-            fields?: null | string;
-            /**
-             * Format: int32
-             * @description 超时秒数
-             */
-            timeout?: number | string;
-            /**
-             * Format: int32
-             * @description 最大行数
-             */
-            maxRows?: number | string;
-            /**
-             * Format: int32
-             * @description 缓存秒数
-             */
-            cacheSeconds?: number | string;
-            /** @description 启用 */
-            enable?: boolean;
-            /**
-             * Format: int32
-             * @description 排序
-             */
-            sort?: number | string;
-            /** @description 说明 */
-            description?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
-        };
-        /** @description 数据表。魔方智页可读取和写入的数据表或视图 */
-        ModelTable: {
-            /**
-             * Format: int32
-             * @description 编号
-             */
-            id?: number | string;
-            /**
-             * Format: int32
-             * @description 数据连接
-             */
-            databaseId?: number | string;
-            /** @description 资源编码。稳定且唯一 */
-            name?: null | string;
-            /** @description 显示名 */
-            displayName?: null | string;
-            /** @description 物理表名或视图名 */
-            tableName?: null | string;
-            /** @description 行级权限。表达式，支持服务端变量，如 TenantId={#TenantId} */
-            rowFilter?: null | string;
-            /** @description 行级权限豁免角色。逗号分隔 */
-            systemRoles?: null | string;
-            /** @description 启用 */
-            enable?: boolean;
-            /**
-             * Format: int32
-             * @description 排序
-             */
-            sort?: number | string;
-            /** @description 说明 */
-            description?: null | string;
-            /**
-             * Format: int32
-             * @description 创建者
-             */
-            createUserId?: number | string;
-            /** @description 创建人 */
-            createUser?: null | string;
-            /** @description 创建地址 */
-            createIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 创建时间
-             */
-            createTime?: string;
-            /**
-             * Format: int32
-             * @description 更新者
-             */
-            updateUserId?: number | string;
-            /** @description 更新人 */
-            updateUser?: null | string;
-            /** @description 更新地址 */
-            updateIP?: null | string;
-            /**
-             * Format: date-time
-             * @description 更新时间
-             */
-            updateTime?: string;
         };
         /** @description 删除通知请求 */
         NotificationDeleteRequest: {
@@ -9108,155 +8810,6 @@ export interface components {
             /** @description 分享凭据 */
             token?: string;
         };
-        /** @description AI 建议接受请求。按建议类型使用对应选项 */
-        SmartPageAiAcceptRequest: {
-            /** @description 元数据建议：只接受指定字段名的建议；为空表示全部 */
-            columns?: null | string[];
-            /** @description 元数据建议：是否应用表级建议，默认 true */
-            applyTable?: null | boolean;
-            /** @description HTML 草稿：允许宿主调用的查询编码 */
-            allowList?: null | string[];
-        };
-        /** @description AI DDL 草稿请求 */
-        SmartPageAiDdlRequest: {
-            /**
-             * Format: int32
-             * @description 数据连接编号
-             */
-            databaseId?: number | string;
-            /** @description 目标表名 */
-            tableName?: null | string;
-            /** @description 用户要求 */
-            prompt?: null | string;
-        };
-        /** @description AI 自定义 HTML 草稿请求 */
-        SmartPageAiHtmlRequest: {
-            /**
-             * Format: int32
-             * @description 页面编号
-             */
-            pageId?: number | string;
-            /** @description 用户要求 */
-            prompt?: null | string;
-        };
-        /** @description AI 元数据建议请求 */
-        SmartPageAiMetadataRequest: {
-            /**
-             * Format: int32
-             * @description 数据表编号
-             */
-            tableId?: number | string;
-            /** @description 用户补充要求 */
-            prompt?: null | string;
-        };
-        /** @description AI 建议驳回请求 */
-        SmartPageAiRejectRequest: {
-            /** @description 驳回原因 */
-            remark?: null | string;
-        };
-        /** @description AI SQL 草稿请求 */
-        SmartPageAiSqlRequest: {
-            /**
-             * Format: int32
-             * @description 页面编号
-             */
-            pageId?: number | string;
-            /**
-             * Format: int32
-             * @description 查询编号（必须为停用状态）
-             */
-            queryId?: number | string;
-            /** @description 用户要求 */
-            prompt?: null | string;
-        };
-        /** @description 自定义 HTML 版本草稿请求 */
-        SmartPageHtmlDraftRequest: {
-            /** @description HTML 内容 */
-            content?: null | string;
-            /** @description 动作白名单：允许宿主代为调用的查询编码 */
-            actionAllowList?: null | string[];
-            /** @description 备注 */
-            remark?: null | string;
-        };
-        /** @description 自定义 HTML 审批备注请求 */
-        SmartPageHtmlRemarkRequest: {
-            /** @description 备注 */
-            remark?: null | string;
-        };
-        /** @description 自定义 HTML 版本操作请求 */
-        SmartPageHtmlVersionRequest: {
-            /**
-             * Format: int32
-             * @description 版本号
-             */
-            version?: number | string;
-        };
-        /** @description 查询结果字段定义 */
-        SmartPageQueryField: {
-            /** @description 字段名（与 SQL 结果列名一致） */
-            name?: string;
-            /** @description 显示名 */
-            label?: null | string;
-            /** @description 类型 */
-            type?: null | string;
-        };
-        /** @description 查询执行结果 */
-        SmartPageQueryResult: {
-            /** @description 查询编码 */
-            name?: string;
-            /** @description 查询显示名 */
-            displayName?: string;
-            /** @description 结果字段 */
-            fields?: components["schemas"]["SmartPageQueryField"][];
-            /** @description 结果行 */
-            rows?: Record<string, never>[];
-            /**
-             * Format: int64
-             * @description 读取到的行数（受 MaxRows 限制）
-             */
-            total?: number | string;
-            /** @description 是否因为超过最大行数被截断 */
-            truncated?: boolean;
-            /**
-             * Format: int32
-             * @description 当前页码
-             */
-            pageIndex?: number | string;
-            /**
-             * Format: int32
-             * @description 每页行数，0 表示不分页
-             */
-            pageSize?: number | string;
-            /**
-             * Format: int64
-             * @description 执行耗时（毫秒）
-             */
-            elapsedMs?: number | string;
-            /** @description 是否命中缓存 */
-            cached?: boolean;
-            /**
-             * Format: int32
-             * @description 最大行数配置
-             */
-            maxRows?: number | string;
-        };
-        /** @description 只读查询执行请求 */
-        SmartPageQueryRunRequest: {
-            /** @description 查询参数值，键为参数声明名 */
-            params?: null | {
-                [key: string]: string;
-            };
-            /**
-             * Format: int32
-             * @description 页码，从 1 开始；不传则返回全部读取行
-             */
-            pageIndex?: null | number | string;
-            /**
-             * Format: int32
-             * @description 每页行数；不传或 0 表示不分页
-             */
-            pageSize?: null | number | string;
-        };
         /** @description Sso令牌模型 */
         SsoTokenModel: {
             /** @description 应用标识 */
@@ -9269,6 +8822,453 @@ export interface components {
             password?: string;
             /** @description 授权类型 */
             grant_type?: string;
+        };
+        /** @description 数据工坊 AI 建议。元数据、SQL、DDL 或 HTML 草稿，人工逐项接受或拒绝 */
+        StudioAiSuggestionModel: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 类型。metadata/sql/ddl/html */
+            kind?: null | string;
+            /**
+             * Format: int32
+             * @description 目标编号。根据类型指向表、页面或连接
+             */
+            targetId?: number | string;
+            /** @description 目标名称 */
+            targetName?: null | string;
+            /** @description 提示或需求 */
+            prompt?: null | string;
+            /** @description AI 返回 JSON */
+            resultJson?: null | string;
+            /** @description 状态。Pending/Accepted/Rejected/Executed/Failed */
+            status?: null | string;
+            /** @description 模型 */
+            model?: null | string;
+            /** @description 提示摘要哈希 */
+            promptHash?: null | string;
+            /** @description 审核人 */
+            reviewedBy?: null | string;
+            /**
+             * Format: date-time
+             * @description 审核时间
+             */
+            reviewedTime?: string;
+            /** @description 审核意见 */
+            reviewRemark?: null | string;
+            /** @description 执行人 */
+            executedBy?: null | string;
+            /**
+             * Format: date-time
+             * @description 执行时间
+             */
+            executedTime?: string;
+            /** @description 备份位置 */
+            backupPath?: null | string;
+            /** @description 备注 */
+            remark?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 数据列。数据工坊数据表的字段和显示、搜索、表单配置 */
+        StudioColumn: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /**
+             * Format: int32
+             * @description 数据表
+             */
+            tableId?: number | string;
+            /** @description 字段名 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 数据类型 */
+            dataType?: null | string;
+            /** @description 元素类型 */
+            itemType?: null | string;
+            /**
+             * Format: int32
+             * @description 长度
+             */
+            length?: number | string;
+            /** @description 允许空 */
+            nullable?: boolean;
+            /** @description 主键 */
+            primaryKey?: boolean;
+            /** @description 主字段。代表数据行意义 */
+            master?: boolean;
+            /** @description 数据字段 */
+            isDataObjectField?: boolean;
+            /** @description 必填 */
+            isRequired?: boolean;
+            /** @description 只读 */
+            isReadOnly?: boolean;
+            /** @description 敏感字段 */
+            sensitive?: boolean;
+            /** @description 说明 */
+            description?: null | string;
+            /** @description 列表页显示 */
+            showInList?: boolean;
+            /** @description 添加表单页显示 */
+            showInAddForm?: boolean;
+            /** @description 编辑表单页显示 */
+            showInEditForm?: boolean;
+            /** @description 详情表单页显示 */
+            showInDetailForm?: boolean;
+            /** @description 搜索显示 */
+            showInSearch?: boolean;
+            /** @description 启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 排序
+             */
+            sort?: number | string;
+            /** @description 宽度 */
+            width?: null | string;
+            /** @description 单元格文字 */
+            cellText?: null | string;
+            /** @description 单元格标题 */
+            cellTitle?: null | string;
+            /** @description 单元格链接 */
+            cellUrl?: null | string;
+            /** @description 头部文字 */
+            headerText?: null | string;
+            /** @description 头部标题 */
+            headerTitle?: null | string;
+            /** @description 头部链接 */
+            headerUrl?: null | string;
+            /** @description 数据动作 */
+            dataAction?: null | string;
+            /** @description 数据源 */
+            dataSource?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 数据连接。数据工坊可访问的数据库连接，自动同步只保存连接名 */
+        StudioDatabase: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 连接名。DAL 使用的唯一名称 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 手工连接。仅手工连接保存连接字符串 */
+            isManual?: boolean;
+            /** @description 数据库类型。如 SqlServer/MySql/SQLite */
+            dbType?: null | string;
+            /** @description 连接字符串。仅手工连接，加密保存 */
+            connectionString?: null | string;
+            /** @description 启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 排序
+             */
+            sort?: number | string;
+            /** @description 说明 */
+            description?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 数据页面。数据工坊的查询页或看板页面 */
+        StudioPage: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /** @description 页面编码 */
+            code?: null | string;
+            /** @description 名称 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 类型。query/dashboard/custom */
+            kind?: null | string;
+            /** @description 路由 */
+            route?: null | string;
+            /** @description 布局 JSON */
+            layout?: null | string;
+            /**
+             * Format: int32
+             * @description 已发布版本编号。自定义 HTML 页面使用
+             */
+            publishedVersionId?: number | string;
+            /**
+             * Format: int32
+             * @description 已发布版本号
+             */
+            publishedVersion?: number | string;
+            /** @description 启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 排序
+             */
+            sort?: number | string;
+            /** @description 说明 */
+            description?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 数据查询。数据工坊的只读 SQL 查询模板 */
+        StudioQuery: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /**
+             * Format: int32
+             * @description 页面
+             */
+            pageId?: number | string;
+            /**
+             * Format: int32
+             * @description 数据连接
+             */
+            databaseId?: number | string;
+            /**
+             * Format: int32
+             * @description 数据表。可选
+             */
+            tableId?: number | string;
+            /** @description 查询编码 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description SQL 模板。只读查询，@name 参数 */
+            sql?: null | string;
+            /** @description 参数定义 JSON */
+            parameters?: null | string;
+            /** @description 结果字段 JSON */
+            fields?: null | string;
+            /**
+             * Format: int32
+             * @description 超时秒数
+             */
+            timeout?: number | string;
+            /**
+             * Format: int32
+             * @description 最大行数
+             */
+            maxRows?: number | string;
+            /**
+             * Format: int32
+             * @description 缓存秒数
+             */
+            cacheSeconds?: number | string;
+            /** @description 启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 排序
+             */
+            sort?: number | string;
+            /** @description 说明 */
+            description?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
+        };
+        /** @description 数据表。数据工坊可读取和写入的数据表或视图 */
+        StudioTable: {
+            /**
+             * Format: int32
+             * @description 编号
+             */
+            id?: number | string;
+            /**
+             * Format: int32
+             * @description 数据连接
+             */
+            databaseId?: number | string;
+            /** @description 资源编码。稳定且唯一 */
+            name?: null | string;
+            /** @description 显示名 */
+            displayName?: null | string;
+            /** @description 物理表名或视图名 */
+            tableName?: null | string;
+            /** @description 行级权限。表达式，支持服务端变量，如 TenantId={#TenantId} */
+            rowFilter?: null | string;
+            /** @description 行级权限豁免角色。逗号分隔 */
+            systemRoles?: null | string;
+            /** @description 启用 */
+            enable?: boolean;
+            /**
+             * Format: int32
+             * @description 排序
+             */
+            sort?: number | string;
+            /** @description 说明 */
+            description?: null | string;
+            /**
+             * Format: int32
+             * @description 创建者
+             */
+            createUserId?: number | string;
+            /** @description 创建人 */
+            createUser?: null | string;
+            /** @description 创建地址 */
+            createIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            createTime?: string;
+            /**
+             * Format: int32
+             * @description 更新者
+             */
+            updateUserId?: number | string;
+            /** @description 更新人 */
+            updateUser?: null | string;
+            /** @description 更新地址 */
+            updateIP?: null | string;
+            /**
+             * Format: date-time
+             * @description 更新时间
+             */
+            updateTime?: string;
         };
         /** @description 响应数据。始终输出（可为 null） */
         TokenModel: {

@@ -54,7 +54,7 @@ const out = path.resolve(root, outArg);
 try {
   mkdirSync(out, { recursive: true });
   for (const file of readdirSync(out)) {
-    if (/^NewLife\.Cube(?:\.Core|\.Swagger|\.Vue|\.SmartPage)?\..*\.(?:nupkg|snupkg)$/.test(file)) {
+    if (/^NewLife\.Cube(?:\.Core|\.Swagger|\.Vue|\.DataStudio)?\..*\.(?:nupkg|snupkg)$/.test(file)) {
       unlinkSync(path.join(out, file));
     }
   }
@@ -89,7 +89,7 @@ try {
     'NewLife.CubeNC/NewLife.CubeNC.csproj',
     'NewLife.Cube.Swagger/NewLife.Cube.Swagger.csproj',
     'NewLife.Cube.Vue/NewLife.Cube.Vue.csproj',
-    'NewLife.Cube.SmartPage/NewLife.Cube.SmartPage.csproj',
+    'NewLife.Cube.DataStudio/NewLife.Cube.DataStudio.csproj',
   ]) {
     run('dotnet', [
       'pack',
@@ -105,7 +105,7 @@ try {
   }
 
   const files = readdirSync(out);
-  for (const id of ['NewLife.Cube', 'NewLife.Cube.Core', 'NewLife.Cube.Swagger', 'NewLife.Cube.Vue', 'NewLife.Cube.SmartPage']) {
+  for (const id of ['NewLife.Cube', 'NewLife.Cube.Core', 'NewLife.Cube.Swagger', 'NewLife.Cube.Vue', 'NewLife.Cube.DataStudio']) {
     if (!files.some((file) => file.startsWith(`${id}.`) && file.endsWith('.nupkg'))) {
       throw new Error(`未找到 NuGet 包：${id}`);
     }

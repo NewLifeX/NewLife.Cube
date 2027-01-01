@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>魔方智页｜无实体表页面方案（简明版）</title>
-<meta name="description" content="魔方智页简明方案：独立后端包 NewLife.Cube.SmartPage、五张元数据表、标准页面与菜单权限、ModelTable 行级权限、SQL 参数化与审计。">
+<title>数据工坊｜无实体表页面方案（简明版）</title>
+<meta name="description" content="数据工坊简明方案：独立后端包 NewLife.Cube.DataStudio、五张元数据表、标准页面与菜单权限、StudioTable 行级权限、SQL 参数化与审计。">
 <style>
 
 
@@ -739,7 +739,7 @@ body{background:var(--paper)}
         <circle cx="23" cy="10.5" r="2" fill="var(--accent)"/>
       </svg>
       <strong>NewLife.Cube</strong>
-      <span class="brand-sub">魔方智页 · 简明方案</span>
+      <span class="brand-sub">数据工坊 · 简明方案</span>
     </a>
     <div class="top-actions">
       <span class="top-date">2026.12.31</span>
@@ -776,9 +776,9 @@ body{background:var(--paper)}
     <article class="report">
       <section class="hero" id="top" aria-labelledby="report-title">
         <div class="hero-copy">
-          <p class="hero-kicker">NEWLIFE.CUBE · 魔方智页 CUBEPAGE · 简明方案</p>
+          <p class="hero-kicker">NEWLIFE.CUBE · 数据工坊 CUBEPAGE · 简明方案</p>
           <h1 id="report-title">无实体表，<br><span>标准页面优先</span></h1>
-          <p class="hero-deck">没有实体类、没有 Controller 的无实体表才进智页。标准模式复用官方页面与权限体系，像实体控制器一样维护菜单和查看/新增/修改/删除权限；SQL 查询、看板与自定义 HTML 各自分层。</p>
+          <p class="hero-deck">没有实体类、没有 Controller 的无实体表才进数据工坊。标准模式复用官方页面与权限体系，像实体控制器一样维护菜单和查看/新增/修改/删除权限；SQL 查询、看板与自定义 HTML 各自分层。</p>
           <div class="hero-tags" aria-label="方案关键词">
             <span class="hero-tag">只做无实体表</span>
             <span class="hero-tag">标准渲染</span>
@@ -792,10 +792,10 @@ body{background:var(--paper)}
             <div class="brief-row"><dt>对象</dt><dd>仅无实体、无 Controller 的表</dd></div>
             <div class="brief-row"><dt>默认</dt><dd>元数据渲染，与实体页同款</dd></div>
             <div class="brief-row"><dt>权限</dt><dd>菜单 + 增删改查权限</dd></div>
-            <div class="brief-row"><dt>查询</dt><dd>SQL 放 ModelQuery，看板组合多条查询</dd></div>
+            <div class="brief-row"><dt>查询</dt><dd>SQL 放 StudioQuery，看板组合多条查询</dd></div>
             <div class="brief-row"><dt>特例</dt><dd>自定义 HTML 后置，沙箱与审批</dd></div>
           </dl>
-          <p class="brief-foot">现有实体不进智页；AI 只辅助元数据或生成特例页面。</p>
+          <p class="brief-foot">现有实体不进数据工坊；AI 只辅助元数据或生成特例页面。</p>
         </aside>
         <div class="hero-meta">
           <span>2026 年 12 月 31 日</span>
@@ -818,22 +818,22 @@ body{background:var(--paper)}
           <article class="verdict support">
             <div class="v-kicker">范围</div>
             <h3>只做没有实体和控制器的表</h3>
-            <p>现有实体已有 Controller、Vue 菜单和标准页面，不再进入智页。旧版 AI 首版和旧实体模型表已从主线移除，当前以独立包和五张元数据表重新开始。</p>
+            <p>现有实体已有 Controller、Vue 菜单和标准页面，不再进入数据工坊。旧版 AI 首版和旧实体模型表已从主线移除，当前以独立包和五张元数据表重新开始。</p>
           </article>
           <article class="verdict start">
             <div class="v-kicker">标准模式</div>
             <h3>和实体控制器页面对齐</h3>
-            <p>元数据生成与实体同构的数据表 <code>/meta</code>，官方 Vue 复用现有组件和主题；字段显示、搜索由 <code>ModelColumn</code> 定义。页面不是“缩简版”。</p>
+            <p>元数据生成与实体同构的数据表 <code>/meta</code>，官方 Vue 复用现有组件和主题；字段显示、搜索由 <code>StudioColumn</code> 定义。页面不是“缩简版”。</p>
           </article>
           <article class="verdict fix">
             <div class="v-kicker">菜单与权限</div>
             <h3>菜单可维护，增删改查可配置</h3>
-            <p>复用现有菜单和角色授权：每个资源登记一个菜单节点，动作映射查看/新增/修改/删除；服务端逐请求校验，不能只靠隐藏按钮。行级数据权限由 <code>ModelTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明。</p>
+            <p>复用现有菜单和角色授权：每个资源登记一个菜单节点，动作映射查看/新增/修改/删除；服务端逐请求校验，不能只靠隐藏按钮。行级数据权限由 <code>StudioTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明。</p>
           </article>
           <article class="verdict support">
             <div class="v-kicker">数据模型</div>
             <h3>五张表，各管一件事</h3>
-            <p><code>ModelDatabase</code> 管连接，<code>ModelTable</code> 管表，<code>ModelColumn</code> 管字段；SQL 模板放 <code>ModelQuery</code>，看板放 <code>ModelPage</code>。不把连接、SQL 和字段塞进一张 <code>ModelTable</code>。</p>
+            <p><code>StudioDatabase</code> 管连接，<code>StudioTable</code> 管表，<code>StudioColumn</code> 管字段；SQL 模板放 <code>StudioQuery</code>，看板放 <code>StudioPage</code>。不把连接、SQL 和字段塞进一张 <code>StudioTable</code>。</p>
           </article>
           <article class="verdict fix">
             <div class="v-kicker">SQL 安全</div>
@@ -847,7 +847,7 @@ body{background:var(--paper)}
           </article>
         </div>
         <div class="decision-line"><b>先确认</b><span>首批选 10–20 张无实体表、3 个真实场景；先把“同款页面 + 菜单权限 + 审计”验收通过，再扩大范围。普通无实体表的标准页，就是无实体表的“实体控制器页面”。</span></div>
-        <div class="callout"><span class="label">独立包与皮肤</span><p>智页后端独立为 <code>NewLife.Cube.SmartPage</code>，只依赖 <code>NewLife.Cube</code>，不依赖任何皮肤。UserCenter 引用它启用后端；<code>NewLife.Cube.Vue</code> 不引用该项目，负责提供 AutoPage 基础维护页和后续定制维护页。下游没有引用后端包时，这些菜单和页面不会出现；其它 SPA 皮肤实现了对应管理页，宿主同样可以引用后端包。</p></div>
+        <div class="callout"><span class="label">独立包与皮肤</span><p>数据工坊后端独立为 <code>NewLife.Cube.DataStudio</code>，只依赖 <code>NewLife.Cube</code>，不依赖任何皮肤。UserCenter 引用它启用后端；<code>NewLife.Cube.Vue</code> 不引用该项目，负责提供 AutoPage 基础维护页和后续定制维护页。下游没有引用后端包时，这些菜单和页面不会出现；其它 SPA 皮肤实现了对应管理页，宿主同样可以引用后端包。</p></div>
       </section>
 
       <section class="chapter" id="design" aria-labelledby="design-title">
@@ -858,13 +858,13 @@ body{background:var(--paper)}
             <h2 id="design-title">界面设计：四个关键画面</h2>
           </div>
         </header>
-        <p class="lead">下面是设计稿示意，不是当前系统截图。四张图展示：标准数据表页、标准表单页、魔方智页管理、查询看板。</p>
+        <p class="lead">下面是设计稿示意，不是当前系统截图。四张图展示：标准数据表页、标准表单页、数据工坊管理、查询看板。</p>
         <div class="design-gallery">
           <figure class="cpd-shot">
-            <div class="cpd-window" role="img" aria-label="设计稿 01：标准数据表页。左侧是魔方智页导航，主区域为供应商对账列表，包含筛选条件、查询与重置、导出与新增按钮、数据表格和分页。">
+            <div class="cpd-window" role="img" aria-label="设计稿 01：标准数据表页。左侧是数据工坊导航，主区域为供应商对账列表，包含筛选条件、查询与重置、导出与新增按钮、数据表格和分页。">
               <div class="cpd-scroll">
                 <div class="cpd-topbar">
-                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>数据工坊</small></div>
                   <div class="cpd-user"><span class="cpd-avatar">管</span>管理员 <span>·</span> 退出</div>
                 </div>
                 <div class="cpd-app">
@@ -874,7 +874,7 @@ body{background:var(--paper)}
                     <span class="cpd-nav-item"><b>采购订单</b></span>
                     <span class="cpd-nav-item"><b>付款流水</b></span>
                     <div class="cpd-nav-gap"></div>
-                    <div class="cpd-nav-title">智页管理</div>
+                    <div class="cpd-nav-title">数据工坊管理</div>
                     <span class="cpd-nav-item"><b>数据连接</b></span>
                     <span class="cpd-nav-item"><b>数据表</b></span>
                     <span class="cpd-nav-item"><b>字段</b></span>
@@ -882,7 +882,7 @@ body{background:var(--paper)}
                     <span class="cpd-nav-item"><b>页面</b></span>
                   </nav>
                   <div class="cpd-main">
-                    <div class="cpd-crumb">魔方智页 / 供应商对账</div>
+                    <div class="cpd-crumb">数据工坊 / 供应商对账</div>
                     <div class="cpd-head">
                       <div>
                         <h4>供应商对账</h4>
@@ -915,22 +915,22 @@ body{background:var(--paper)}
                 </div>
               </div>
             </div>
-            <figcaption><em>DESIGN 01</em><b>标准数据表页 · 列表与搜索</b>菜单、查看/新增/修改/删除权限来自魔方；显示哪些字段、哪些字段可搜索，由 <code>ModelColumn</code> 配置；行级数据范围由 <code>ModelTable</code> 声明并由引擎执行。</figcaption>
+            <figcaption><em>DESIGN 01</em><b>标准数据表页 · 列表与搜索</b>菜单、查看/新增/修改/删除权限来自魔方；显示哪些字段、哪些字段可搜索，由 <code>StudioColumn</code> 配置；行级数据范围由 <code>StudioTable</code> 声明并由引擎执行。</figcaption>
           </figure>
 
           <figure class="cpd-shot">
             <div class="cpd-window" role="img" aria-label="设计稿 02：标准表单页。编辑供应商对账记录，包含供应商、账期、金额、状态、差异说明和附件字段，底部为取消与保存按钮。">
               <div class="cpd-scroll">
                 <div class="cpd-topbar">
-                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>数据工坊</small></div>
                   <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
                 </div>
                 <div class="cpd-app" style="grid-template-columns:1fr">
                   <div class="cpd-main">
                     <div class="cpd-form-main">
-                      <div class="cpd-crumb">魔方智页 / 供应商对账 / 编辑</div>
+                      <div class="cpd-crumb">数据工坊 / 供应商对账 / 编辑</div>
                       <div class="cpd-head">
-                        <div><h4>编辑对账记录</h4><p>标准表单页 · 字段由 ModelColumn 元数据生成</p></div>
+                        <div><h4>编辑对账记录</h4><p>标准表单页 · 字段由 StudioColumn 元数据生成</p></div>
                         <div class="cpd-head-actions"><span class="cpd-btn">取消</span><span class="cpd-btn primary">保存</span></div>
                       </div>
                       <div class="cpd-card">
@@ -951,14 +951,14 @@ body{background:var(--paper)}
                 </div>
               </div>
             </div>
-            <figcaption><em>DESIGN 02</em><b>标准表单页 · 新增 / 编辑</b>字段类型、必填、只读、枚举和引用由 <code>ModelColumn</code> 决定；首期先只读，写入护栏完成后逐动作开放新增、修改和删除。</figcaption>
+            <figcaption><em>DESIGN 02</em><b>标准表单页 · 新增 / 编辑</b>字段类型、必填、只读、枚举和引用由 <code>StudioColumn</code> 决定；首期先只读，写入护栏完成后逐动作开放新增、修改和删除。</figcaption>
           </figure>
 
           <figure class="cpd-shot">
-            <div class="cpd-window" role="img" aria-label="设计稿 03：魔方智页管理界面。左侧为数据连接、数据表、字段、查询、页面导航，中间是数据表列表，右侧是供应商对账的字段和行级权限配置。">
+            <div class="cpd-window" role="img" aria-label="设计稿 03：数据工坊管理界面。左侧为数据连接、数据表、字段、查询、页面导航，中间是数据表列表，右侧是供应商对账的字段和行级权限配置。">
               <div class="cpd-scroll">
                 <div class="cpd-topbar">
-                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页 · 管理</small></div>
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>数据工坊 · 管理</small></div>
                   <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
                 </div>
                 <div class="cpd-app">
@@ -975,9 +975,9 @@ body{background:var(--paper)}
                     <span class="cpd-nav-item"><b>手工连接</b><span class="cpd-badge orange">加密</span></span>
                   </nav>
                   <div class="cpd-main">
-                    <div class="cpd-crumb">魔方智页 / 数据表</div>
+                    <div class="cpd-crumb">数据工坊 / 数据表</div>
                     <div class="cpd-head">
-                      <div><h4>数据表</h4><p>魔方智页的五张元数据表 · 定制维护页设计稿</p></div>
+                      <div><h4>数据表</h4><p>数据工坊的五张元数据表 · 定制维护页设计稿</p></div>
                       <div class="cpd-head-actions"><span class="cpd-btn primary">＋ 新增数据表</span></div>
                     </div>
                     <div class="cpd-master">
@@ -993,7 +993,7 @@ body{background:var(--paper)}
                       </div>
                       <div class="cpd-panel">
                         <div class="cpd-detail-head"><h5>供应商对账 <span class="cpd-badge green">启用</span></h5><p>数据连接：erp · 表名：fin_supplier_recon</p></div>
-                        <div class="cpd-rule">行级权限（ModelTable）<code>TenantId = {#TenantId} and OwnerId = {#userId}</code>系统角色豁免：财务主管；列表、详情、导出一致执行。</div>
+                        <div class="cpd-rule">行级权限（StudioTable）<code>TenantId = {#TenantId} and OwnerId = {#userId}</code>系统角色豁免：财务主管；列表、详情、导出一致执行。</div>
                         <div class="cpd-panel-head">字段 <small>6 个字段</small><span class="cpd-btn">＋ 新增字段</span></div>
                         <div class="cpd-fields">
                           <table class="cpd-table">
@@ -1015,19 +1015,19 @@ body{background:var(--paper)}
                 </div>
               </div>
             </div>
-            <figcaption><em>DESIGN 03</em><b>魔方智页管理 · 数据表与字段</b>数据连接、数据表、字段、查询、页面分别维护，基础页可由 AutoPage 动态渲染；这种更好用的定制维护页面由 Vue 皮肤提供，后端能力在 <code>NewLife.Cube.SmartPage</code>。</figcaption>
+            <figcaption><em>DESIGN 03</em><b>数据工坊管理 · 数据表与字段</b>数据连接、数据表、字段、查询、页面分别维护，基础页可由 AutoPage 动态渲染；这种更好用的定制维护页面由 Vue 皮肤提供，后端能力在 <code>NewLife.Cube.DataStudio</code>。</figcaption>
           </figure>
 
           <figure class="cpd-shot">
             <div class="cpd-window" role="img" aria-label="设计稿 04：供应商对账看板。包含账期与供应商筛选、四个指标卡、近六个月差异金额柱状图、差异金额前三的表格，由多条只读查询组成。">
               <div class="cpd-scroll">
                 <div class="cpd-topbar">
-                  <div class="cpd-brand"><i></i>NewLife.Cube <small>魔方智页</small></div>
+                  <div class="cpd-brand"><i></i>NewLife.Cube <small>数据工坊</small></div>
                   <div class="cpd-user"><span class="cpd-avatar">管</span>管理员</div>
                 </div>
                 <div class="cpd-app" style="grid-template-columns:1fr">
                   <div class="cpd-main">
-                    <div class="cpd-crumb">魔方智页 / 看板 / 供应商对账看板</div>
+                    <div class="cpd-crumb">数据工坊 / 看板 / 供应商对账看板</div>
                     <div class="cpd-head">
                       <div><h4>供应商对账看板</h4><p>只读 · 3 条查询 · 最近更新 10:32</p></div>
                       <div class="cpd-head-actions"><span class="cpd-btn">刷新数据</span></div>
@@ -1069,12 +1069,12 @@ body{background:var(--paper)}
                         <div class="cpd-table-foot"><span>查询：差异汇总</span><span class="cpd-badge green">只读</span></div>
                       </div>
                     </div>
-                    <div class="cpd-note-line"><span>页面权限：财务 / 采购；查询参数由服务端绑定</span><b>看板 = 1 个 ModelPage + 多条 ModelQuery</b></div>
+                    <div class="cpd-note-line"><span>页面权限：财务 / 采购；查询参数由服务端绑定</span><b>看板 = 1 个 StudioPage + 多条 StudioQuery</b></div>
                   </div>
                 </div>
               </div>
             </div>
-            <figcaption><em>DESIGN 04</em><b>查询看板 · 多条只读查询</b>看板是 <code>ModelPage</code>，可组合多条 <code>ModelQuery</code>（可来自不同连接）；页面和查询分别授权，参数必须绑定，SQL 结构走白名单。看板不是 <code>ModelTable</code>。</figcaption>
+            <figcaption><em>DESIGN 04</em><b>查询看板 · 多条只读查询</b>看板是 <code>StudioPage</code>，可组合多条 <code>StudioQuery</code>（可来自不同连接）；页面和查询分别授权，参数必须绑定，SQL 结构走白名单。看板不是 <code>StudioTable</code>。</figcaption>
           </figure>
         </div>
       </section>
@@ -1087,11 +1087,11 @@ body{background:var(--paper)}
             <h2 id="standard-title">标准模式：对齐实体控制器页面</h2>
           </div>
         </header>
-        <p class="lead">普通关联数据表的智页，不应只是“只读列表”。它的目标形态和实体控制器页面一样：<strong>有菜单、有查看/新增/修改/删除权限，有列表、搜索、表单和详情</strong>；只是页面由数据表元数据驱动。首期先开放只读，写入护栏完成后逐动作启用。</p>
+        <p class="lead">普通关联数据表的数据工坊，不应只是“只读列表”。它的目标形态和实体控制器页面一样：<strong>有菜单、有查看/新增/修改/删除权限，有列表、搜索、表单和详情</strong>；只是页面由数据表元数据驱动。首期先开放只读，写入护栏完成后逐动作启用。</p>
         <ul class="check-list">
-          <li><strong>页面与字段。</strong>列表显示哪些字段、哪些字段可搜索、排序、宽度、枚举、引用、必填、只读，全部由 <code>ModelColumn</code> 定义。列表、搜索、详情、新增、编辑、删除都走同一套数据表元数据。</li>
-          <li><strong>菜单。</strong>复用魔方现有菜单表。五张元数据表的维护页已登记在“魔方智页”区域（<code>/SmartPage/ModelDatabase</code> 等）；标准数据表页也沿用同一套菜单和角色模型，不另造一套菜单。</li>
-          <li><strong>权限。</strong>菜单和查看、新增、修改、删除动作权限由魔方提供；行级数据权限由 <code>ModelTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明，标准页引擎必须在列表、详情、导出、修改和删除中统一执行。字段显示与敏感脱敏由 <code>ModelColumn</code> 负责。</li>
+          <li><strong>页面与字段。</strong>列表显示哪些字段、哪些字段可搜索、排序、宽度、枚举、引用、必填、只读，全部由 <code>StudioColumn</code> 定义。列表、搜索、详情、新增、编辑、删除都走同一套数据表元数据。</li>
+          <li><strong>菜单。</strong>复用魔方现有菜单表。五张元数据表的维护页已登记在“数据工坊”区域（<code>/DataStudio/StudioDatabase</code> 等）；标准数据表页也沿用同一套菜单和角色模型，不另造一套菜单。</li>
+          <li><strong>权限。</strong>菜单和查看、新增、修改、删除动作权限由魔方提供；行级数据权限由 <code>StudioTable</code> 的 <code>RowFilter</code>/<code>SystemRoles</code> 声明，标准页引擎必须在列表、详情、导出、修改和删除中统一执行。字段显示与敏感脱敏由 <code>StudioColumn</code> 负责。</li>
           <li><strong>渲染。</strong>数据表 <code>/meta</code> 与实体 <code>/meta</code> 保持同构；官方 Vue 直接复用 <code>AutoPage</code>、<code>CubeTable</code>、<code>FormContent</code> 和主题。验收看“同组件、同风格、同交互”。</li>
           <li><strong>AI 的位置。</strong>标准模式只让 AI 建议显示名、说明、枚举、引用、默认展示和搜索项；人工接受后保存并审计。AI 不写标准页 HTML。</li>
         </ul>
@@ -1103,10 +1103,10 @@ body{background:var(--paper)}
             <colgroup><col style="width:16%"><col style="width:36%"><col style="width:28%"><col style="width:20%"></colgroup>
             <thead><tr><th scope="col">页面</th><th scope="col">数据与定义</th><th scope="col">权限</th><th scope="col">首期</th></tr></thead>
             <tbody>
-              <tr><td>标准资源页</td><td><code>ModelTable</code> + <code>ModelColumn</code>；默认查询由元数据生成</td><td>资源菜单 + 查看/新增/修改/删除</td><td>阶段 1 只读；阶段 2 写入</td></tr>
-              <tr><td>SQL 查询页</td><td><code>ModelPage</code> + 1 条 <code>ModelQuery</code></td><td>页面 + 查询权限；只读</td><td>阶段 2</td></tr>
-              <tr><td>看板页</td><td><code>ModelPage</code> + N 条 <code>ModelQuery</code></td><td>页面权限 + 各查询权限；只读</td><td>阶段 2</td></tr>
-              <tr><td>自定义 HTML</td><td><code>ModelPage</code> 特例；AI 设计页面</td><td>页面审批 + 动作白名单；独立沙箱</td><td>阶段 3</td></tr>
+              <tr><td>标准资源页</td><td><code>StudioTable</code> + <code>StudioColumn</code>；默认查询由元数据生成</td><td>资源菜单 + 查看/新增/修改/删除</td><td>阶段 1 只读；阶段 2 写入</td></tr>
+              <tr><td>SQL 查询页</td><td><code>StudioPage</code> + 1 条 <code>StudioQuery</code></td><td>页面 + 查询权限；只读</td><td>阶段 2</td></tr>
+              <tr><td>看板页</td><td><code>StudioPage</code> + N 条 <code>StudioQuery</code></td><td>页面权限 + 各查询权限；只读</td><td>阶段 2</td></tr>
+              <tr><td>自定义 HTML</td><td><code>StudioPage</code> 特例；AI 设计页面</td><td>页面审批 + 动作白名单；独立沙箱</td><td>阶段 3</td></tr>
             </tbody>
           </table>
         </div>
@@ -1121,27 +1121,27 @@ body{background:var(--paper)}
             <h2 id="data-title">数据与查询：五张表，各管一件事</h2>
           </div>
         </header>
-        <p class="lead">表只描述数据，查询和页面单独建模。<strong>不要用一张 <code>ModelTable</code> 同时承担连接、表、字段、SQL 和页面。</strong></p>
+        <p class="lead">表只描述数据，查询和页面单独建模。<strong>不要用一张 <code>StudioTable</code> 同时承担连接、表、字段、SQL 和页面。</strong></p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="五张元数据表的职责，可横向滚动">
           <table class="table-origin">
-            <caption class="sr-only">魔方智页的五张核心元数据表</caption>
+            <caption class="sr-only">数据工坊的五张核心元数据表</caption>
             <colgroup><col style="width:16%"><col style="width:22%"><col style="width:62%"></colgroup>
             <thead><tr><th scope="col">表</th><th scope="col">职责</th><th scope="col">关键内容</th></tr></thead>
             <tbody>
-              <tr><td><code>ModelDatabase</code></td><td>数据库连接</td><td>启动时把 <code>DAL</code> 已注册的连接同步进来，<strong>只存连接名，不存连接串</strong>；手工连接才保存数据库类型与加密连接串（只写不读、密码字段脱敏）。手工连接在后续使用时通过 <code>DAL.AddConnStr(name, connStr, null, provider)</code> 动态注册；启动同步不覆盖手工连接。</td></tr>
-              <tr><td><code>ModelTable</code></td><td>数据表/视图</td><td><code>DatabaseId</code>、资源编码、物理表名、显示名、启用；<code>RowFilter</code>/<code>SystemRoles</code> 声明行级数据权限。不存 SQL 模板、菜单和动作权限。</td></tr>
-              <tr><td><code>ModelColumn</code></td><td>字段元数据</td><td><code>TableId</code>、字段名、显示名、类型、长度、<code>IsRequired</code>/<code>IsReadOnly</code>、显示/搜索/排序/宽度、敏感标记等；一个字段一行。</td></tr>
-              <tr><td><code>ModelQuery</code></td><td>只读 SQL 查询</td><td>所属页面、连接（可关联表）、SQL 模板、参数定义、结果字段、超时、最大行数、启用。参数用 <code>@name</code> 占位。</td></tr>
-              <tr><td><code>ModelPage</code></td><td>页面/看板</td><td>编码、名称、类型（查询页/看板/自定义）、路由、布局、启用；看板挂多条 <code>ModelQuery</code>。</td></tr>
+              <tr><td><code>StudioDatabase</code></td><td>数据库连接</td><td>启动时把 <code>DAL</code> 已注册的连接同步进来，<strong>只存连接名，不存连接串</strong>；手工连接才保存数据库类型与加密连接串（只写不读、密码字段脱敏）。手工连接在后续使用时通过 <code>DAL.AddConnStr(name, connStr, null, provider)</code> 动态注册；启动同步不覆盖手工连接。</td></tr>
+              <tr><td><code>StudioTable</code></td><td>数据表/视图</td><td><code>DatabaseId</code>、资源编码、物理表名、显示名、启用；<code>RowFilter</code>/<code>SystemRoles</code> 声明行级数据权限。不存 SQL 模板、菜单和动作权限。</td></tr>
+              <tr><td><code>StudioColumn</code></td><td>字段元数据</td><td><code>TableId</code>、字段名、显示名、类型、长度、<code>IsRequired</code>/<code>IsReadOnly</code>、显示/搜索/排序/宽度、敏感标记等；一个字段一行。</td></tr>
+              <tr><td><code>StudioQuery</code></td><td>只读 SQL 查询</td><td>所属页面、连接（可关联表）、SQL 模板、参数定义、结果字段、超时、最大行数、启用。参数用 <code>@name</code> 占位。</td></tr>
+              <tr><td><code>StudioPage</code></td><td>页面/看板</td><td>编码、名称、类型（查询页/看板/自定义）、路由、布局、启用；看板挂多条 <code>StudioQuery</code>。</td></tr>
             </tbody>
           </table>
         </div>
         <p class="note">同步规则：启动时只维护自动连接，不覆盖或删除手工记录；连接名唯一，手工连接不得覆盖已注册的自动连接。</p>
         <ul class="plain-list">
-          <li><strong>为什么保留 <code>ModelColumn</code>。</strong>字段是独立对象：AI 可逐字段建议、人工逐项接受；显示/搜索、枚举/引用和字段级审计都要按字段落。字段配置不存 XML/JSON 大字段，JSON/XML 只作扩展或导出。</li>
-          <li><strong>为什么加 <code>ModelDatabase</code>。</strong>启动时从 <code>DAL</code> 自动发现已注册连接，把连接名同步进表；现成连接不需要再配置。<strong>只有手工连接才保存连接串</strong>，并在使用时通过 <code>DAL.AddConnStr</code> 动态加入 <code>DAL</code>。没有这层，每张表都会重复 <code>ConnName</code>/<code>DbType</code>，手工连接也没有落点。</li>
-          <li><strong>SQL 模板不放进 <code>ModelTable</code>。</strong>一张表可能有多条查询和多个页面，看板还必须组合多条查询。<code>ModelQuery</code> 独立后，参数、结果字段、超时、权限和审计都有落点；模板可按需复用。</li>
-          <li><strong>查询字段。</strong>标准资源页的显示和搜索配置来自 <code>ModelColumn</code>；SQL 查询/看板出现计算列时，在 <code>ModelQuery</code> 上定义自己的结果字段和搜索参数，不硬套物理 <code>ModelColumn</code>。</li>
+          <li><strong>为什么保留 <code>StudioColumn</code>。</strong>字段是独立对象：AI 可逐字段建议、人工逐项接受；显示/搜索、枚举/引用和字段级审计都要按字段落。字段配置不存 XML/JSON 大字段，JSON/XML 只作扩展或导出。</li>
+          <li><strong>为什么加 <code>StudioDatabase</code>。</strong>启动时从 <code>DAL</code> 自动发现已注册连接，把连接名同步进表；现成连接不需要再配置。<strong>只有手工连接才保存连接串</strong>，并在使用时通过 <code>DAL.AddConnStr</code> 动态加入 <code>DAL</code>。没有这层，每张表都会重复 <code>ConnName</code>/<code>DbType</code>，手工连接也没有落点。</li>
+          <li><strong>SQL 模板不放进 <code>StudioTable</code>。</strong>一张表可能有多条查询和多个页面，看板还必须组合多条查询。<code>StudioQuery</code> 独立后，参数、结果字段、超时、权限和审计都有落点；模板可按需复用。</li>
+          <li><strong>查询字段。</strong>标准资源页的显示和搜索配置来自 <code>StudioColumn</code>；SQL 查询/看板出现计算列时，在 <code>StudioQuery</code> 上定义自己的结果字段和搜索参数，不硬套物理 <code>StudioColumn</code>。</li>
         </ul>
         <div class="callout"><span class="label">审计</span><p>五张元数据表都开启修改审计，记录操作人、来源和字段级的“旧值 → 新值”。连接串/密码字段脱敏；AI 建议被接受、结构同步等写入也走统一审计入口。SQL 模板是安全资产，它的修改和发布必须审计。</p></div>
         <p class="note">当前已完成：独立包、五张元数据表、启动连接同步、五个管理控制器与菜单、AutoPage 基础维护页、修改审计。标准数据表页引擎、SQL 执行、看板运行时和 Vue 定制维护页仍在后续阶段。</p>
@@ -1162,7 +1162,7 @@ body{background:var(--paper)}
           <li><strong>结构白名单。</strong>可选条件只使用预先审核的静态 SQL 块；排序字段、返回字段和方向从白名单映射；不接受用户传入 SQL 片段、表达式或任意 <code>ORDER BY</code>。</li>
           <li><strong>权限边界。</strong>页面权限 + 查询权限；结果字段按白名单输出。SQL 模板不会自动继承字段级/行级权限，所以带租户或行级限制的数据优先走标准资源引擎，或通过数据库视图/行级安全策略提供；不能让模板绕过权限。</li>
           <li><strong>运行护栏。</strong>每条查询有超时、最大行数、分页和并发/成本限制；按查询配置缓存；前端不接触 SQL 文本和连接串。模板由管理员编辑、审核和发布，AI 可起草但不能自动发布。</li>
-          <li><strong>看板。</strong><code>ModelPage</code> 组合多条 <code>ModelQuery</code>，可以来自不同连接；每条查询独立配置权限、超时、最大行数和缓存，结果按块渲染；不在页面层做跨查询的数据库 join。</li>
+          <li><strong>看板。</strong><code>StudioPage</code> 组合多条 <code>StudioQuery</code>，可以来自不同连接；每条查询独立配置权限、超时、最大行数和缓存，结果按块渲染；不在页面层做跨查询的数据库 join。</li>
           <li><strong>自定义 HTML（后置）。</strong>独立沙箱 iframe、严格 CSP、宿主消息桥和动作白名单；页面无同源权限，不能直连外网；发布前人工审批，支持版本与回滚。不能把 AI 生成的页面直接嵌进魔方主页面。</li>
         </ul>
         <div class="callout warn"><span class="label">上线前的负向测试</span><p>用引号、注释、多语句、<code>UNION</code>、耗时函数和越权字段等样例验证 SQL 参数化；分别测试无菜单权限、越权动作、跨租户读取和未发布页面。SQL 模板与标准数据 API 分开验收。</p></div>
@@ -1179,12 +1179,12 @@ body{background:var(--paper)}
         <p class="lead">分三段交付：<strong>先把标准资源页、菜单权限和审计做对；再补写入和 SQL 查询/看板；最后才做自定义 HTML。</strong></p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="三阶段落地路线，可横向滚动">
           <table class="table-risks">
-            <caption class="sr-only">魔方智页三阶段路线与退出标准</caption>
+            <caption class="sr-only">数据工坊三阶段路线与退出标准</caption>
             <colgroup><col style="width:18%"><col style="width:48%"><col style="width:34%"></colgroup>
             <thead><tr><th scope="col">阶段</th><th scope="col">做什么</th><th scope="col">退出标准</th></tr></thead>
             <tbody>
-              <tr><td><strong>阶段 1</strong><br>约 6–9 周</td><td>选 10–20 张无实体表 + 3 个场景；建立标准数据表页的 <code>/meta</code>、只读列表/搜索/详情 API，复用官方 Vue 页面；接入 Cube 菜单与查看权限（新增/修改/删除权限项先建好）；由 <code>ModelTable</code> 的行级规则统一过滤；接入 AI 元数据建议。</td><td>10–20 张无实体表可读；至少 3 个场景；与实体页同款验收；角色菜单权限正确；行级权限与越权测试通过；审计可回放；AI 建议可全部拒绝。</td></tr>
-              <tr><td><strong>阶段 2</strong><br>约 4–6 周</td><td>写入护栏（字段白名单、行/租户策略、乐观锁、幂等、事务边界、before/after 审计）→ 新增/修改/删除按动作开放；<code>ModelQuery</code>/<code>ModelPage</code> 的只读 SQL、查询字段和看板；手工连接按需解析。</td><td>至少 2 个标准表单场景；CRUD 权限按角色生效；看板至少 2 条查询；SQL 注入、越权和回滚负向测试通过。</td></tr>
+              <tr><td><strong>阶段 1</strong><br>约 6–9 周</td><td>选 10–20 张无实体表 + 3 个场景；建立标准数据表页的 <code>/meta</code>、只读列表/搜索/详情 API，复用官方 Vue 页面；接入 Cube 菜单与查看权限（新增/修改/删除权限项先建好）；由 <code>StudioTable</code> 的行级规则统一过滤；接入 AI 元数据建议。</td><td>10–20 张无实体表可读；至少 3 个场景；与实体页同款验收；角色菜单权限正确；行级权限与越权测试通过；审计可回放；AI 建议可全部拒绝。</td></tr>
+              <tr><td><strong>阶段 2</strong><br>约 4–6 周</td><td>写入护栏（字段白名单、行/租户策略、乐观锁、幂等、事务边界、before/after 审计）→ 新增/修改/删除按动作开放；<code>StudioQuery</code>/<code>StudioPage</code> 的只读 SQL、查询字段和看板；手工连接按需解析。</td><td>至少 2 个标准表单场景；CRUD 权限按角色生效；看板至少 2 条查询；SQL 注入、越权和回滚负向测试通过。</td></tr>
               <tr><td><strong>阶段 3</strong><br>下一季度</td><td>自定义 HTML 生产化：独立沙箱宿主、消息桥、CSP、审批、版本/回滚；AI 建模/DDL 另走审批。</td><td>至少 1 个自定义 HTML 页面通过安全评审（如确有需求）；未审批的生产 DDL 为零；AI 不自动发布。</td></tr>
             </tbody>
           </table>
@@ -1192,8 +1192,8 @@ body{background:var(--paper)}
 
         <h3>当前进度</h3>
         <ul class="plain-list">
-          <li><strong>已完成基础。</strong>独立包 <code>NewLife.Cube.SmartPage</code>、五张元数据表、启动连接同步、五个管理控制器与自动菜单、AutoPage 基础维护页、<code>LogOnChange</code> 审计，以及元数据表单测。</li>
-          <li><strong>已移除。</strong>旧版 AI 首版、旧 <code>ModelTable</code>/<code>ModelColumn</code> 语义和旧实体扫描逻辑不再留在主线；不保留兼容层。UserCenter 已引用新包。</li>
+          <li><strong>已完成基础。</strong>独立包 <code>NewLife.Cube.DataStudio</code>、五张元数据表、启动连接同步、五个管理控制器与自动菜单、AutoPage 基础维护页、<code>LogOnChange</code> 审计，以及元数据表单测。</li>
+          <li><strong>已移除。</strong>旧版 AI 首版、旧 <code>StudioTable</code>/<code>StudioColumn</code> 语义和旧实体扫描逻辑不再留在主线；不保留兼容层。UserCenter 已引用新包。</li>
           <li><strong>还没做。</strong>标准数据表页面引擎、SQL 执行与看板运行时、Vue 定制维护页、AI 元数据建议和自定义 HTML 宿主，按阶段推进。</li>
         </ul>
 
@@ -1209,7 +1209,7 @@ body{background:var(--paper)}
       </section>
 
       <footer class="footer-inner">
-        <p><b>魔方智页</b>｜无实体表页面方案 · 简明版</p>
+        <p><b>数据工坊</b>｜无实体表页面方案 · 简明版</p>
         <p>内部技术方案 · 2026-12-31 · 基于 NewLife.Cube 与 NewLife.XCode 的只读核查；这是方案建议，不代表全部已经实现。</p>
       </footer>
     </article>

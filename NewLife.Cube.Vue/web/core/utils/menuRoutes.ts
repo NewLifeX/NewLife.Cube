@@ -342,7 +342,7 @@ export function registerMenuRoutes(
       continue;
     }
 
-    // 带 menuDynamic 标记的静态参数路由（如 /SmartPage/Data/:name）承接同形态菜单 URL：
+    // 带 menuDynamic 标记的静态参数路由（如 /DataStudio/Data/:name）承接同形态菜单 URL：
     // 不注册精确菜单路由（否则会压过参数路由并回落 AutoPage），只把菜单元信息写回命中的静态路由
     let dynamicRecord: RouteRecordNormalized | undefined;
     try {

@@ -88,13 +88,13 @@ AI 相关配置集中在 `CubeSetting`（`Setting.cs`）的「AI」分类，可�
 
 两个作业均继承 `CubeJobBase`，走 `ChatAsync` 非流式，推送结果经通知系统（`NotificationRecord`）。可在管理后台「系统管理 → 定时作业」中启用。
 
-## 魔方智页 AI 辅助
+## 数据工坊 AI 辅助
 
-- **复用配置**：智页 AI 通过 `ISmartPageAi` 适配 `IAIService`，沿用 `CubeSetting.AISwitch`、服务商、模型、端点与密钥配置；每次请求 60 秒超时，未开启 AI 时返回明确提示。
-- **只产出草稿**：AI 生成元数据建议、SQL 草稿、自定义 HTML 草稿和受控 DDL 草稿，统一写入 `ModelAiSuggestion`（含类型、目标、提示词、结果 JSON、模型、提示词哈希与状态）；不会自动修改元数据、发布页面或执行 DDL。失败输出记录 `Failed` 与原因。
+- **复用配置**：数据工坊 AI 通过 `IDataStudioAi` 适配 `IAIService`，沿用 `CubeSetting.AISwitch`、服务商、模型、端点与密钥配置；每次请求 60 秒超时，未开启 AI 时返回明确提示。
+- **只产出草稿**：AI 生成元数据建议、SQL 草稿、自定义 HTML 草稿和受控 DDL 草稿，统一写入 `StudioAiSuggestion`（含类型、目标、提示词、结果 JSON、模型、提示词哈希与状态）；不会自动修改元数据、发布页面或执行 DDL。失败输出记录 `Failed` 与原因。
 - **人工接受**：元数据建议按字段与表级逐项勾选接受，只应用显示名、说明、展示/搜索开关、控件类型、宽度和数据源等白名单属性；SQL 草稿只写入停用状态查询且不自动启用；HTML 草稿只生成 Draft 版本，仍需审批与发布；DDL 草稿接受只表示审批通过，还需单独执行。
-- **配额与记录**：`SmartPageAiQuota` 按当前用户统计当日与每分钟生成记录，默认每日 200 次、每分钟 10 次，超限返回 429；`GET /api/SmartPage/Ai` 可按类型、状态与目标分页检索记录，`GET /api/SmartPage/Ai/quota` 返回剩余额度。
-- **接口**：`POST /api/SmartPage/Ai/{metadata|sql|html|ddl}` 生成草稿；`POST /api/SmartPage/Ai/{id}/accept|reject` 人工处理；`POST /api/SmartPage/Ddl/{id}/execute` 执行已审批 DDL（要求删除权限位，执行前写结构备份）。
+- **配额与记录**：`DataStudioAiQuota` 按当前用户统计当日与每分钟生成记录，默认每日 200 次、每分钟 10 次，超限返回 429；`GET /api/DataStudio/Ai` 可按类型、状态与目标分页检索记录，`GET /api/DataStudio/Ai/quota` 返回剩余额度。
+- **接口**：`POST /api/DataStudio/Ai/{metadata|sql|html|ddl}` 生成草稿；`POST /api/DataStudio/Ai/{id}/accept|reject` 人工处理；`POST /api/DataStudio/Ddl/{id}/execute` 执行已审批 DDL（要求删除权限位，执行前写结构备份）。
 - **安全约束**：AI 输出经过 JSON 结构校验、字段白名单与 SQL/DDL 校验；DDL 只允许建表、建索引与加列，拒绝注释、多语句、DML 与危险对象；HTML 只进入沙箱草稿流程，由宿主 CSP 与动作白名单限制运行。
 
 ## 测试
