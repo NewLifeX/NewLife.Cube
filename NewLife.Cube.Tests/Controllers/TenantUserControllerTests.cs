@@ -41,6 +41,7 @@ public sealed class TenantUserDbFixture : IDisposable
         DAL.Create("Membership").SetTables(
             (IDataTable)Tenant.Meta.Table.DataTable.Clone(),
             (IDataTable)TenantUser.Meta.Table.DataTable.Clone(),
+            (IDataTable)Role.Meta.Table.DataTable.Clone(),
             (IDataTable)XCode.Membership.Log.Meta.Table.DataTable.Clone(),
             (IDataTable)XCode.Membership.User.Meta.Table.DataTable.Clone());
     }
