@@ -273,6 +273,6 @@ Website: https://newlifex.com · Open-Source-Organisation: https://github.com/Ne
 
 ## Lizenz
 
-MIT License © 2002-2026 NewLife-Team
+MIT License © 2002-2027 NewLife-Team
 
 [GitHub](https://github.com/NewLifeX/NewLife.Cube) | [Website](https://newlifex.com)

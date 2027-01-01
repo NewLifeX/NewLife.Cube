@@ -6,7 +6,7 @@
     <AssemblyTitle>数据工坊后端</AssemblyTitle>
     <Description>数据工坊独立后端包：数据连接、数据表、字段、查询与页面元数据，以及标准页面所需的运行能力。依赖 NewLife.Cube，不依赖任何前端皮肤。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>1.0</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

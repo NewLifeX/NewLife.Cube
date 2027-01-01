@@ -6,7 +6,7 @@
     <AssemblyTitle>魔方ElementUI主题</AssemblyTitle>
     <Description>魔方ElementUI主题皮肤包，基于饿了么前端UI框架Element，提供Vue风格的组件设计、流畅的交互体验，适合前后端分离架构。包含Razor视图、静态资源，支持视图覆写和深度定制。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.9</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

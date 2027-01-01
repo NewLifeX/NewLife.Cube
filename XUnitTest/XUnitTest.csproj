@@ -6,7 +6,7 @@
     <AssemblyTitle>魔方单元测试</AssemblyTitle>
     <Description>魔方xUnit单元测试项目，覆盖核心功能、控制器、权限、字段元数据等模块的自动化测试。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <OutputPath>..\Bin\UnitTest</OutputPath>
     <IsPackable>false</IsPackable>
     <!-- 测试直接用实体字段句柄构造查询，XC0001 面向应用层代码，不适用于测试 -->

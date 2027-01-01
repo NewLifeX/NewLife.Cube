@@ -6,7 +6,7 @@
     <AssemblyTitle>魔方Tabler主题</AssemblyTitle>
     <Description>魔方Tabler主题兼容包。Tabler 1.8.1 皮肤已内置到 NewLife.Cube.Core，本包仅保留 UseTabler() 兼容入口，不再携带视图与静态资源。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.9</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

@@ -6,7 +6,7 @@
     <AssemblyTitle>魔方Metronic主题</AssemblyTitle>
     <Description>魔方Metronic主题皮肤包，基于商业级Bootstrap框架Metronic，提供专业美观的后台界面、丰富的图表组件和现代化设计风格。包含Razor视图、静态资源，支持视图覆写和深度定制。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.11</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

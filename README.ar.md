@@ -273,6 +273,6 @@ dotnet run --project UserCenter/UserCenter.csproj
 
 ## الترخيص
 
-MIT License © 2002-2026 فريق NewLife
+MIT License © 2002-2027 فريق NewLife
 
 [GitHub](https://github.com/NewLifeX/NewLife.Cube) | [Website](https://newlifex.com)

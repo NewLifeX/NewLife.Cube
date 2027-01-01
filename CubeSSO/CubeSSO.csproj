@@ -5,7 +5,7 @@
     <AssemblyTitle>魔方用户中心</AssemblyTitle>
     <Description>二代 MVC 版用户中心与 OAuth 服务端，提供 SSO 单点登录、OAuth 2.0 授权、用户认证等功能。新项目请使用三代 UserCenter（API + 皮肤），本项目的职责将逐步迁移过去。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.8</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

@@ -5,7 +5,7 @@
     <AssemblyTitle>魔方用户中心</AssemblyTitle>
     <Description>基于第三代魔方（API 前后端分离）的正式用户中心：统一身份、角色菜单权限、OAuth/SSO、多租户与安全审计。内置 Vue 官方皮肤，也可替换为任意魔方皮肤包；薄宿主不新增实体、表或演示控制器。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.8</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>

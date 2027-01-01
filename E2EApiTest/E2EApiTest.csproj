@@ -5,7 +5,7 @@
     <AssemblyTitle>魔方WebAPI端到端测试</AssemblyTitle>
     <Description>NewLife.Cube WebAPI 端到端自动化测试，覆盖认证、实体 CRUD、信封契约、元数据、权限与服务接口。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <OutputPath>..\Bin\E2ETestApi\</OutputPath>
     <IsPackable>false</IsPackable>
     <LangVersion>latest</LangVersion>

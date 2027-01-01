@@ -5,7 +5,7 @@
     <AssemblyTitle>魔方MVC端到端测试</AssemblyTitle>
     <Description>NewLife.CubeNC MVC 端到端自动化测试，覆盖认证、菜单导航、用户信息等核心场景。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <OutputPath>..\Bin\E2ETest\</OutputPath>
     <IsPackable>false</IsPackable>
     <LangVersion>latest</LangVersion>

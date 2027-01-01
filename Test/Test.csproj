@@ -5,7 +5,7 @@
     <AssemblyTitle>魔方测试工具</AssemblyTitle>
     <Description>魔方功能测试与验证项目，用于测试核心功能、性能验证、API调试等。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <OutputPath>..\Bin\Test\</OutputPath>
     <LangVersion>latest</LangVersion>
     <Version>1.0.0.1130</Version>

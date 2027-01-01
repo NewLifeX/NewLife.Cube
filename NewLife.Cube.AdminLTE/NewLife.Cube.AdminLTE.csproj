@@ -6,7 +6,7 @@
     <AssemblyTitle>魔方AdminLTE主题</AssemblyTitle>
     <Description>魔方AdminLTE主题皮肤包，基于经典开源后台模板AdminLTE，提供响应式布局、丰富的UI组件和良好的用户体验。包含Razor视图、静态资源，支持视图覆写和深度定制。</Description>
     <Company>新生命开发团队</Company>
-    <Copyright>©2002-2026 NewLife</Copyright>
+    <Copyright>©2002-2027 NewLife</Copyright>
     <VersionPrefix>6.9</VersionPrefix>
     <VersionSuffix>$([System.DateTime]::Now.ToString(`yyyy.MMdd`))</VersionSuffix>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
