@@ -593,6 +593,7 @@
 "Data retention. Days to keep audit and OAuth logs, default 30": "数据保留时间。审计日志与OAuth日志，默认30天"
 "System log retention. Days to keep logs without a linked user, default 30; 0 disables cleanup": "数据保留时间。无用户关联的系统日志保留天数，默认30天；0表示不清理"
 "Anonymous OAuth log retention. Days to keep OAuth logs without a linked user, default 7; 0 disables cleanup": "OAuth匿名日志保留时间。无用户关联的OAuth日志保留天数，默认7天；0表示不清理"
+"Record sensitive data. Default false: verification-code records omit Code and Content, and OAuth logs omit access and refresh tokens. Enable only for troubleshooting; values are stored in plaintext": "记录敏感数据。默认关闭：验证码记录不保存验证码和发送内容，OAuth日志不保存访问令牌与刷新令牌；仅在排障时开启，开启后以明文保存"
 "User data retention. Days to keep user-related logs, notification records and verification-code records, default 365; 0 keeps them indefinitely": "用户相关数据保留时间。用户日志、通知记录和验证码记录的保留天数，默认365天；0表示不清理"
 "User data retention. Days to keep user-related logs, notification records, verification-code records and retired user tokens, default 365; 0 keeps them indefinitely": "用户相关数据保留时间。用户日志、通知记录、验证码记录和已失效用户令牌的保留天数，默认365天；0表示不清理"
 "File retention. Days to keep backup files, default 15": "文件保留时间。备份文件保留时间，默认15天"

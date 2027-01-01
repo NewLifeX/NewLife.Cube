@@ -1886,6 +1886,7 @@
 "令牌地址。根据code换取令牌的地址": "Token URL. Endpoint that exchanges the code for a token"
 "令牌服务地址": "Token service URL"
 "令牌服务地址。可以不同于验证地址的内网直达地址": "Token service URL. Internal direct address that may differ from the authorization URL"
+"令牌类型": "Token type"
 "浏览器": "Browser"
 "浏览器。浏览器名称，带版本": "Browser. Browser name with version"
 "路径": "Path"
