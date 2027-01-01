@@ -142,7 +142,7 @@ public class StudentController : EntityController<Student>
 | Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
 | Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
 
-> 三代皮肤都消费同一份后端元数据和共享 npm 包 `@newlifex/cube`。引用皮肤包（或项目）后魔方自动发现，用 `SpaSkin` 配置切换当前皮肤。`NewLife.Cube.Vue`、`NewLife.Cube.React`、`NewLife.Cube.ArcoVue`、`NewLife.Cube.Soybean` 已发布 NuGet，其余皮肤在各自仓库构建。
+> 三代皮肤都消费同一份后端元数据和共享 npm 包 `@newlifex/cube`。引用皮肤包（或项目）后魔方自动发现，用 `SpaSkin` 配置切换当前皮肤。官方 Vue 与 10 套独立皮肤各自仓库都带有 `publish.yml`（NuGet）和 `publish-npm.yml`（npm）发布流水线：NuGet 包名为 `NewLife.Cube.<皮肤>`，npm 包名为 `@newlifex/cube-<皮肤>`（Vue 为 `@newlifex/cube-vue`，Soybean 为 `@newlifex/cube-soybean`）。npm 首次发布需在 npm 上为该包配置 Trusted Publisher 或仓库 Secret `NPM_TOKEN`。
 
 ## 新生命用户中心
 

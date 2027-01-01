@@ -142,7 +142,7 @@ That is all the front-end work. Cube generates the list, form, search, detail an
 | Angular | Angular 19 + NG-ZORRO | [NewLife.Cube.Angular](https://github.com/NewLifeX/NewLife.Cube.Angular) |
 | Svelte | SvelteKit 2 + Svelte 5 + Tailwind CSS 4 | [NewLife.Cube.Svelte](https://github.com/NewLifeX/NewLife.Cube.Svelte) |
 
-> All generation-3 skins consume the same backend metadata and the shared npm package `@newlifex/cube`. Reference a skin package (or project) and Cube discovers it; choose the active skin with the `SpaSkin` setting. `NewLife.Cube.Vue`, `NewLife.Cube.React`, `NewLife.Cube.ArcoVue` and `NewLife.Cube.Soybean` are already on NuGet; the other skins build from their own repositories.
+> All generation-3 skins consume the same backend metadata and the shared npm package `@newlifex/cube`. Reference a skin package (or project) and Cube discovers it; choose the active skin with the `SpaSkin` setting. The official Vue skin and the 10 independent skins each ship with a `publish.yml` (NuGet) and a `publish-npm.yml` (npm) workflow: NuGet package `NewLife.Cube.<Skin>`, npm package `@newlifex/cube-<skin>` (`@newlifex/cube-vue` for Vue, `@newlifex/cube-soybean` for Soybean). Before the first npm release, configure a Trusted Publisher or the `NPM_TOKEN` secret on that repository.
 
 ## NewLife user center
 
