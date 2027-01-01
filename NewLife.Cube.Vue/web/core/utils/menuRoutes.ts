@@ -168,8 +168,8 @@ function scanViewModules(
  */
 function pickBestMatch(
   matches: MatchResult[],
-  appName: string,
-  viewPathSegments: string[],
+  _appName: string,
+  _viewPathSegments: string[],
 ): ComponentLoader {
   if (matches.length > 0) {
     matches.sort((a, b) => a.priority - b.priority);
@@ -184,7 +184,7 @@ function pickBestMatch(
  */
 function pickDirectMatch(
   matches: MatchResult[],
-  segments: string[],
+  _segments: string[],
 ): ComponentLoader {
   if (matches.length > 0) {
     matches.sort((a, b) => a.priority - b.priority);

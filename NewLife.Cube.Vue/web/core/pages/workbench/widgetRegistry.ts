@@ -37,11 +37,11 @@ export function registerWorkbenchWidget(name: string, component: Component): boo
   const key = normalizeName(displayName);
   if (!key || !component) return false;
   if (reservedNames.has(key)) {
-    console.warn(`[工作台部件] 系统部件不允许被业务渲染器覆盖: ${displayName}`);
+    console.warn(`[Workbench widget] System widget cannot be overridden by a business renderer: ${displayName}`);
     return false;
   }
   if (renderers.has(key)) {
-    console.warn(`[工作台部件] 重复注册渲染器: ${displayName}`);
+    console.warn(`[Workbench widget] Duplicate renderer registration: ${displayName}`);
     return false;
   }
 
