@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Cube.SmartPage.Services;
 using NewLife.Cube.Tests.Common;
 using NewLife.Model;
 using XCode;
@@ -181,6 +182,24 @@ public sealed class SmartPageTestFixture : IDisposable
             Sort = 2,
         };
         DraftQuery.Insert();
+
+        // 菜单工厂可用时，预建智页菜单并给测试管理员角色全部权限，
+        // 避免查询权限校验依赖测试进程里菜单工厂的初始化时机。
+        SmartPageMenuService.SyncAll();
+        var menus = XCode.Membership.Menu.FindAll();
+        if (menus.Count > 0)
+        {
+            var granted = Role.FindById(adminRole.Id);
+            if (granted != null)
+            {
+                foreach (var menu in menus)
+                {
+                    granted.Set(menu.Id, PermissionFlags.All);
+                }
+                granted.Save();
+                Role.Meta.Cache.Clear("SmartPage tests", true);
+            }
+        }
     }
 
     /// <summary>新增字段元数据</summary>

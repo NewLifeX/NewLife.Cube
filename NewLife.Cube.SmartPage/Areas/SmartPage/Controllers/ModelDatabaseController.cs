@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using NewLife.Cube.SmartPage.Entity;
+using NewLife.Remoting;
 using XCode.Membership;
 
 namespace NewLife.Cube.SmartPage.Areas.SmartPage.Controllers;
@@ -13,5 +14,17 @@ public class ModelDatabaseController : EntityController<ModelDatabase>
     {
         // 连接是重要元数据，保存字段级修改审计；连接串字段已标记为密码并自动脱敏
         LogOnChange = true;
+    }
+
+    /// <summary>删除前校验是否仍被数据表引用</summary>
+    /// <param name="entity">数据连接元数据</param>
+    /// <returns>受影响行数</returns>
+    protected override Int32 OnDelete(ModelDatabase entity)
+    {
+        var tables = ModelTable.FindAllByDatabaseId(entity.Id);
+        if (tables.Count > 0)
+            throw new ApiException(409, String.Format("Database connection [{0}] is referenced by {1} data table(s). Delete or move the tables first.", entity.Name, tables.Count));
+
+        return base.OnDelete(entity);
     }
 }

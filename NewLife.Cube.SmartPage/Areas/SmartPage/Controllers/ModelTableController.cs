@@ -42,12 +42,20 @@ public class ModelTableController : EntityController<ModelTable>
         return rs;
     }
 
-    /// <summary>删除后隐藏资源菜单</summary>
+    /// <summary>删除后清理从属字段并隐藏资源菜单</summary>
     /// <param name="entity">数据表元数据</param>
     /// <returns>受影响行数</returns>
     protected override Int32 OnDelete(ModelTable entity)
     {
         var rs = base.OnDelete(entity);
+        if (rs > 0)
+        {
+            // 字段从属于数据表，父表删除后同步清理，避免留下无归属的孤立字段
+            foreach (var column in ModelColumn.FindAllByTableId(entity.Id))
+            {
+                column.Delete();
+            }
+        }
         SmartPageMenuService.HideTable(entity);
         return rs;
     }

@@ -36,12 +36,24 @@ public class ModelPageController : EntityController<ModelPage>
         return rs;
     }
 
-    /// <summary>删除后隐藏页面菜单</summary>
+    /// <summary>删除后清理从属查询与版本并隐藏页面菜单</summary>
     /// <param name="entity">页面元数据</param>
     /// <returns>受影响行数</returns>
     protected override Int32 OnDelete(ModelPage entity)
     {
         var rs = base.OnDelete(entity);
+        if (rs > 0)
+        {
+            // 查询和 HTML 版本从属于页面，页面删除后同步清理，避免孤立元数据继续占用权限或无法维护
+            foreach (var query in ModelQuery.FindAllByPageId(entity.Id))
+            {
+                query.Delete();
+            }
+            foreach (var version in ModelPageVersion.FindAllByPageId(entity.Id))
+            {
+                version.Delete();
+            }
+        }
         SmartPageMenuService.HidePage(entity);
         return rs;
     }
