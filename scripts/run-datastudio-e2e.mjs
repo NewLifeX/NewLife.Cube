@@ -5,15 +5,15 @@
  * 做法：
  * 1. 复制 Bin/UserCenter 到临时目录（排除数据、日志、配置等运行期目录）；
  * 2. 用本次运行专用的空 SQLite 库启动独立 UserCenter（随机端口）；
- * 3. 通过 Playwright 启动 Vite 并运行 e2e/datastudio*.spec.ts；
- * 4. 退出时停止临时 UserCenter，保留运行目录与日志便于排查。
+ * 3. 要求 5187 空闲，由 Playwright 的 webServer 启动 Vite（注入本次临时后端地址）并运行 e2e/datastudio.*\.spec\.ts；
+ * 4. 退出时停止并确认临时 UserCenter 已结束，保留运行目录与日志便于排查。
  *
  * 依赖：已构建 UserCenter（dotnet build UserCenter/UserCenter.csproj），Node 24，pnpm。
  */
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,11 +24,22 @@ const runDir = path.join(root, '.tmp', 'datastudio-e2e', stamp);
 const appDir = path.join(runDir, 'app');
 const dataDir = path.join(runDir, 'Data');
 const logFile = path.join(runDir, 'server.log');
+const webPort = 5187;
+const webUrl = `http://localhost:${webPort}`;
 
 const buildExeName = process.platform === 'win32' ? 'UserCenter.exe' : 'UserCenter.dll';
 const buildExe = path.join(buildDir, buildExeName);
 if (!fs.existsSync(buildExe)) {
   console.error(`未找到 ${buildExe}。请先停止占用输出的站点并执行 dotnet build UserCenter/UserCenter.csproj`);
+  process.exit(1);
+}
+
+// Playwright webServer 在 5187 已被占用时会复用旧 Vite，其 VITE_API_URL 指向的是旧后端（例如 7199），
+// 导致 UI 请求与本次隔离后端不一致。因此必须先确认 5187 空闲，不能静默复用。
+if (await isWebPortOccupied(webPort)) {
+  console.error(
+    `[datastudio-e2e] 端口 ${webPort} 已被占用（可能是正在运行的 Vite）。本脚本需要自行启动 Vite 并把 VITE_API_URL 指向本次临时后端，请先停止占用 ${webPort} 的服务后重试。`,
+  );
   process.exit(1);
 }
 
@@ -62,13 +73,17 @@ const child = spawn(
   },
 );
 
-let stopped = false;
-function stopServer() {
-  if (stopped) return;
-  stopped = true;
+let serverExited = false;
+let killRequested = false;
+child.once('exit', () => {
+  serverExited = true;
+});
+function killServerTreeSync() {
+  if (killRequested || serverExited) return;
+  killRequested = true;
   try {
     if (process.platform === 'win32' && child.pid) {
-      spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+      spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
     } else {
       child.kill('SIGTERM');
     }
@@ -76,10 +91,12 @@ function stopServer() {
     // 忽略已退出场景
   }
 }
-process.on('exit', stopServer);
+process.on('exit', killServerTreeSync);
 process.on('SIGINT', () => {
-  stopServer();
-  process.exit(130);
+  void (async () => {
+    await stopServerAndVerify();
+    process.exit(130);
+  })();
 });
 
 try {
@@ -105,7 +122,7 @@ try {
         cwd: webDir,
         env: {
           ...process.env,
-          PLAYWRIGHT_BASE_URL: 'http://localhost:5187',
+          PLAYWRIGHT_BASE_URL: webUrl,
           PLAYWRIGHT_API_URL: baseUrl,
         },
         stdio: 'inherit',
@@ -116,13 +133,79 @@ try {
   });
 
   console.log(`[datastudio-e2e] Playwright 退出码 ${code}；后端日志：${logFile}`);
-  stopServer();
-  process.exit(code);
+  const stopped = await stopServerAndVerify();
+  console.log(`[datastudio-e2e] 临时后端 ${baseUrl} ${stopped ? '已确认停止' : `未能确认停止（pid ${child.pid}），请手动检查`}`);
+  // Playwright webServer 应在运行结束后回收 Vite；运行前已确认 5187 空闲，这里再确认一次
+  let webFreed = false;
+  for (let i = 0; i < 25; i++) {
+    if (!(await isWebPortOccupied(webPort))) {
+      webFreed = true;
+      break;
+    }
+    await sleep(200);
+  }
+  if (!webFreed) {
+    console.warn(`[datastudio-e2e] 警告：端口 ${webPort} 仍被占用，可能存在未回收的 Vite 进程，请检查。`);
+  } else {
+    console.log(`[datastudio-e2e] 端口 ${webPort} 已释放`);
+  }
+  process.exit(stopped ? code : 1);
 } catch (err) {
   console.error(`[datastudio-e2e] 启动失败：${err.message}`);
   console.error(`请查看后端日志：${logFile}`);
-  stopServer();
+  const stopped = await stopServerAndVerify();
+  if (!stopped) console.error(`[datastudio-e2e] 未能确认临时后端停止（pid ${child.pid}），请手动检查`);
   process.exit(1);
+}
+
+async function stopServerAndVerify() {
+  if (serverExited) return true;
+  killServerTreeSync();
+  // 等待子进程退出或端口关闭，确认临时后端确实结束
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (serverExited || !(await isPortOpen(port))) return true;
+    await sleep(200);
+  }
+  return false;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** 端口上是否可以建立 TCP 连接（用于确认临时后端已停止） */
+function isPortOpen(targetPort) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ port: targetPort, host: '127.0.0.1' });
+    socket.setTimeout(800);
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once('timeout', () => {
+      socket.destroy();
+      resolve(false);
+    });
+    socket.once('error', () => resolve(false));
+  });
+}
+
+/** 5187 是否已被占用：先尝试 HTTP 探测，再尝试绑定端口 */
+async function isWebPortOccupied(targetPort) {
+  try {
+    const res = await fetch(`http://localhost:${targetPort}/`, { signal: AbortSignal.timeout(2000) });
+    await res.body?.cancel?.().catch(() => undefined);
+    return true;
+  } catch {
+    // 没有 HTTP 响应时继续用端口绑定探测
+  }
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once('error', () => resolve(true));
+    server.once('listening', () => server.close(() => resolve(false)));
+    server.listen(targetPort);
+  });
 }
 
 function copyDir(src, dest, topLevel = false) {
