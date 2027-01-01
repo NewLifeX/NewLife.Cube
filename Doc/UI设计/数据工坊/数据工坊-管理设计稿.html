@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="魔方智页（SmartPage）管理端界面重设计稿：工作台、数据表与字段抽屉、数据连接、查询与看板、AI 工作台。单文件、无外部依赖。">
-<title>魔方智页 · 管理端界面重设计稿</title>
+<meta name="description" content="数据工坊（DataStudio）管理端界面重设计稿：工作台、数据表与字段抽屉、数据连接、查询与看板、AI 工作台。单文件、无外部依赖。">
+<title>数据工坊 · 管理端界面重设计稿</title>
 <style>
-/* ===== 魔方智页 · 管理端重设计稿 · 基础样式 ===== */
+/* ===== 数据工坊 · 管理端重设计稿 · 基础样式 ===== */
 :root {
   --primary: #409eff;
   --primary-600: #337ecc;
@@ -1260,8 +1260,8 @@ svg.ic.ic-lg { width: 22px; height: 22px; }
       </span>
       <span class="brand-text"><b>魔方管理平台</b><small>新生命用户中心</small></span>
     </div>
-    <nav class="nav" aria-label="魔方智页导航">
-      <div class="nav-label">魔方智页</div>
+    <nav class="nav" aria-label="数据工坊导航">
+      <div class="nav-label">数据工坊</div>
       <a class="nav-item" href="#workbench" data-nav="workbench"><svg class="ic"><use href="#i-dashboard"/></svg><span class="nav-text">工作台</span></a>
       <a class="nav-item" href="#tables" data-nav="tables"><svg class="ic"><use href="#i-table"/></svg><span class="nav-text">数据表</span></a>
       <a class="nav-item" href="#connections" data-nav="connections"><svg class="ic"><use href="#i-database"/></svg><span class="nav-text">数据连接</span></a>
@@ -1275,10 +1275,10 @@ svg.ic.ic-lg { width: 22px; height: 22px; }
     <div class="sidebar-foot">
       <button class="side-help" type="button" data-action="help">
         <span class="sh-icon"><svg class="ic"><use href="#i-help"/></svg></span>
-        <span class="sh-text"><b>智页快速上手</b><small>五步工作流与安全边界</small></span>
+        <span class="sh-text"><b>数据工坊快速上手</b><small>五步工作流与安全边界</small></span>
         <svg class="ic" style="width:14px;height:14px;color:#8296b1"><use href="#i-chevron-right"/></svg>
       </button>
-      <div class="side-version">Cube Admin · v6.8 · SmartPage 2.4</div>
+      <div class="side-version">Cube Admin · v6.8 · DataStudio 2.4</div>
     </div>
   </aside>
 
@@ -1288,7 +1288,7 @@ svg.ic.ic-lg { width: 22px; height: 22px; }
       <div class="crumb" aria-label="面包屑">
         <span class="crumb-home"><svg class="ic" style="width:14px;height:14px"><use href="#i-home"/></svg>魔方后台</span>
         <span class="crumb-sep">/</span>
-        <span>魔方智页</span>
+        <span>数据工坊</span>
         <span class="crumb-sep">/</span>
         <b id="crumb-current">工作台</b>
       </div>
@@ -1317,7 +1317,7 @@ svg.ic.ic-lg { width: 22px; height: 22px; }
                 <div><b>客户门户首页已发布 v4</b><p>由陈主任审批、管理员发布，前台立即生效。</p><small>12-29 16:30</small></div>
               </div>
             </div>
-            <div class="popover-foot"><span class="muted" style="font-size:11.5px">通知示例：仅展示与智页治理相关的提醒</span></div>
+            <div class="popover-foot"><span class="muted" style="font-size:11.5px">通知示例：仅展示与数据工坊治理相关的提醒</span></div>
           </div>
         </div>
         <div class="top-divider"></div>
@@ -1357,11 +1357,11 @@ function fmtNum(n) { return Number(n).toLocaleString('zh-CN'); }
 
 /* ================= 标签字典 ================= */
 const VIEWS = {
-  workbench: { label: '工作台', crumb: '工作台', title: '魔方智页 · 工作台' },
-  tables: { label: '数据表', crumb: '数据表', title: '数据表 · 魔方智页' },
-  connections: { label: '数据连接', crumb: '数据连接', title: '数据连接 · 魔方智页' },
-  pages: { label: '查询与看板', crumb: '查询与看板', title: '查询与看板 · 魔方智页' },
-  ai: { label: 'AI 建议', crumb: 'AI 工作台', title: 'AI 工作台 · 魔方智页' },
+  workbench: { label: '工作台', crumb: '工作台', title: '数据工坊 · 工作台' },
+  tables: { label: '数据表', crumb: '数据表', title: '数据表 · 数据工坊' },
+  connections: { label: '数据连接', crumb: '数据连接', title: '数据连接 · 数据工坊' },
+  pages: { label: '查询与看板', crumb: '查询与看板', title: '查询与看板 · 数据工坊' },
+  ai: { label: 'AI 建议', crumb: 'AI 工作台', title: 'AI 工作台 · 数据工坊' },
 };
 const KIND = {
   metadata: { label: '元数据', full: '元数据建议', icon: 'columns', tone: 'cyan', desc: '补全字段显示名、列表与搜索配置' },
@@ -2060,7 +2060,7 @@ function workbenchHeader() {
     <div class="page-head-main">
       <div class="page-eyebrow">${icon('sparkles')}元数据驱动建页</div>
       <h1 class="page-title">工作台</h1>
-      <p class="page-desc">从数据连接、数据表到页面，一处掌握魔方智页的运行状态。字段配置已收进数据表，只读查询跟随页面授权。</p>
+      <p class="page-desc">从数据连接、数据表到页面，一处掌握数据工坊的运行状态。字段配置已收进数据表，只读查询跟随页面授权。</p>
     </div>
     <div class="page-actions">
       <button class="btn btn-plain" type="button" data-action="refresh-workbench" ${loading ? 'disabled' : ''}>${loading ? '<span class="spinner is-gray"></span>刷新中' : `${icon('refresh')}刷新`}</button>
@@ -2197,7 +2197,7 @@ function renderWorkbench() {
           <div class="quick-grid">${quickHtml}</div>
         </section>
         <section class="card">
-          <div class="card-head"><h2 class="card-title">${icon('layers')}智页工作流</h2><span class="card-sub">5 步完成一张数据页面</span></div>
+          <div class="card-head"><h2 class="card-title">${icon('layers')}数据工坊工作流</h2><span class="card-sub">5 步完成一张数据页面</span></div>
           <div class="flow-steps">${flowSteps}</div>
           <div class="flow-note">菜单只保留「工作台 / 数据表 / 数据连接 / 查询与看板 / AI 建议」五项；字段从属于数据表，查询从属于页面。</div>
         </section>
@@ -2775,7 +2775,7 @@ function requestDeleteDrawerTable() {
     title: `删除数据表「${table.name}」？`, subtitle: '此操作不可撤销，请确认影响范围', iconName: 'trash', tone: 'danger',
     body: `<p>删除后将同时移除该数据表的 <b>${d.workFields.length} 个字段配置</b>，并影响引用它的页面与查询。</p>
       <ul class="bullets">
-        <li>物理库中的表与数据 <b>不会被删除</b>，只是魔方智页不再读取它。</li>
+        <li>物理库中的表与数据 <b>不会被删除</b>，只是数据工坊不再读取它。</li>
         <li>该表的行级权限、字段展示、表单与校验配置将全部丢失。</li>
         <li>如果只是暂时不用，建议先在「表设置」中关闭启用开关。</li>
       </ul>
@@ -2904,7 +2904,7 @@ function connCardHtml(conn) {
     </div>
     <p class="conn-desc">${esc(conn.desc)}</p>
     <div class="conn-facts">
-      <div class="conn-fact ${conn.isManual ? 'is-lock' : 'is-auto'}">${icon(conn.isManual ? 'lock' : 'cloud')}<span>${conn.isManual ? '<b>连接串已加密保存</b>，保存后不再回显明文' : '<b>只保存连接名</b>，连接串由配置中心维护，不落智页库'}</span></div>
+      <div class="conn-fact ${conn.isManual ? 'is-lock' : 'is-auto'}">${icon(conn.isManual ? 'lock' : 'cloud')}<span>${conn.isManual ? '<b>连接串已加密保存</b>，保存后不再回显明文' : '<b>只保存连接名</b>，连接串由配置中心维护，不落数据工坊库'}</span></div>
       ${conn.isManual
         ? `<div class="conn-fact">${icon('key')}<span><code>${esc(conn.code)}</code> · ${esc(conn.secretHint || '连接串已加密保存')}</span></div>`
         : `<div class="conn-fact">${icon('link')}<span>DAL 连接名 <code>${esc(conn.code)}</code> · 由配置中心自动同步</span></div>`}
@@ -2923,7 +2923,7 @@ function connCardHtml(conn) {
         <button class="icon-btn is-small" type="button" data-action="edit-connection" data-id="${conn.id}" title="编辑连接" aria-label="编辑连接">${icon('edit')}</button>
         ${conn.isManual
           ? `<button class="icon-btn is-small is-danger" type="button" data-action="delete-connection" data-id="${conn.id}" title="删除连接" aria-label="删除连接">${icon('trash')}</button>`
-          : `<button class="icon-btn is-small" type="button" disabled title="自动同步连接由配置中心管理，不能在智页删除" aria-label="自动同步连接不可删除">${icon('lock')}</button>`}
+          : `<button class="icon-btn is-small" type="button" disabled title="自动同步连接由配置中心管理，不能在数据工坊删除" aria-label="自动同步连接不可删除">${icon('lock')}</button>`}
       </div>
     </div>
   </article>`;
@@ -2961,7 +2961,7 @@ function requestDeleteConnection(id) {
   const conn = getConn(id);
   if (!conn) return;
   const tables = tablesOfConn(id);
-  if (!conn.isManual) { toast('自动同步连接由配置中心管理，不能在智页删除', 'warning'); return; }
+  if (!conn.isManual) { toast('自动同步连接由配置中心管理，不能在数据工坊删除', 'warning'); return; }
   if (tables.length) {
     confirmDialog({
       title: `无法直接删除「${conn.name}」`, subtitle: '仍有数据表引用此连接',
@@ -3027,7 +3027,7 @@ function openConnectionModal(connId = null) {
         const note = $('#nc-mode-note', modal);
         note.innerHTML = mode === 'manual'
           ? `${icon('lock')}<div class="grow"><b>手工连接：</b>连接字符串使用服务端密钥加密保存；保存后任何接口都不会再返回明文，编辑时留空即保持原值。</div>`
-          : `${icon('cloud')}<div class="grow"><b>自动同步连接：</b>只保存连接名，连接字符串由配置中心维护，魔方智页库不落库。</div>`;
+          : `${icon('cloud')}<div class="grow"><b>自动同步连接：</b>只保存连接名，连接字符串由配置中心维护，数据工坊库不落库。</div>`;
       };
       $$('input[name="nc-mode"]', modal).forEach((input) => input.addEventListener('change', syncMode));
       syncMode();
@@ -3802,7 +3802,7 @@ function executeDdl(id) {
     body: `<p>以下语句将立即在 <b>${esc(r.database || '目标连接')}</b> 执行，目标表：<b>${esc(r.tableName || '—')}</b>。</p>
       ${rawCodeCard((r.statements || []).join(';\n\n') + ';', { label: '待执行语句', lang: 'SQL' })}
       <div class="sd-section"><div class="sd-section-head"><h4 style="font-size:12.5px;color:var(--text-1)">回滚语句（执行前写入备份）</h4></div>${rawCodeCard((r.rollback || []).join(';\n\n') + ';', { label: '回滚语句', lang: 'SQL' })}</div>
-      <div class="callout is-danger" style="margin-top:10px">${icon('warning')}<div class="grow"><b>风险提示：</b>DDL 会在物理数据库直接执行，无法自动撤销；执行前会把表结构与回滚语句写入备份文件。执行完成后，还需要到「数据表」登记新表才能被智页读取。</div></div>`,
+      <div class="callout is-danger" style="margin-top:10px">${icon('warning')}<div class="grow"><b>风险提示：</b>DDL 会在物理数据库直接执行，无法自动撤销；执行前会把表结构与回滚语句写入备份文件。执行完成后，还需要到「数据表」登记新表才能被数据工坊读取。</div></div>`,
     requireCheck: '我已知悉：DDL 将立即在目标数据库执行，可能导致表结构变化且无法自动撤销',
     confirmText: '确认执行 DDL', danger: true,
     onConfirm: () => {
@@ -4443,11 +4443,11 @@ function runGlobalSearch() {
 function openHelpModal() {
   const html = `<div class="modal-head">
       <span class="modal-icon">${icon('help')}</span>
-      <div class="modal-head-text"><div class="modal-title">智页快速上手</div><div class="modal-sub">五步工作流、菜单调整与安全边界</div></div>
+      <div class="modal-head-text"><div class="modal-title">数据工坊快速上手</div><div class="modal-sub">五步工作流、菜单调整与安全边界</div></div>
       <button class="icon-btn is-small modal-close" type="button" data-modal-close aria-label="关闭">${icon('x')}</button>
     </div>
     <div class="modal-body">
-      <p>魔方智页用「<b>数据连接 → 数据表（字段）→ 查询 → 页面</b>」组织元数据。新版把字段配置收进数据表、查询收进页面，菜单更短、更贴近工作顺序。</p>
+      <p>数据工坊用「<b>数据连接 → 数据表（字段）→ 查询 → 页面</b>」组织元数据。新版把字段配置收进数据表、查询收进页面，菜单更短、更贴近工作顺序。</p>
       <ul class="bullets" style="margin-top:8px">
         <li><b>工作台</b>：看概览、待办与最近更新，一键直达处理位置。</li>
         <li><b>数据表</b>：点击任意一行打开字段抽屉，按「展示 / 表单 / 校验 / 权限」分组配置字段；行级权限、豁免角色与删除入口在「表设置与行级权限」。</li>
@@ -4459,7 +4459,7 @@ function openHelpModal() {
       <div class="callout is-warning" style="margin-top:9px">${icon('warning')}<div class="grow"><b>危险操作：</b>删除数据表 / 连接、下线页面、回滚版本、执行 DDL 都会弹出二次确认，并明确影响范围；其中删除数据表与执行 DDL 需要勾选确认后才能继续。</div></div>
     </div>
     <div class="modal-foot"><button class="btn btn-primary" type="button" data-modal-close>知道了</button></div>`;
-  openModal({ html, wide: 'is-wide', label: '智页快速上手' });
+  openModal({ html, wide: 'is-wide', label: '数据工坊快速上手' });
 }
 
 /* ================= 动作处理 ================= */
@@ -4469,7 +4469,7 @@ const actions = {
     $('#app')?.classList.toggle('nav-open', state.ui.navOpen);
   },
   'close-nav': () => closeMobileNav(),
-  'scope-toast': () => toast('本设计稿聚焦「魔方智页」；平台其他菜单不在本次设计范围', 'info'),
+  'scope-toast': () => toast('本设计稿聚焦「数据工坊」；平台其他菜单不在本次设计范围', 'info'),
   help: () => openHelpModal(),
   'toggle-notify': () => {
     state.ui.notifyOpen = !state.ui.notifyOpen;
